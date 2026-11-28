@@ -134,8 +134,14 @@ def _register(item: dict) -> None:
 # ------------------------------------------------------------------ request (import) + rules
 
 
+def require_full_source(project: Project) -> None:
+    if (project.load_meta().get("source") or {}).get("range"):
+        raise SharkyClipsError("Full-video upload is disabled for projects with a timestamp range.")
+
+
 def request(project: Project, want: bool | None = None) -> dict | None:
     """The import asked for the full video (want None = the setting's default)."""
+    require_full_source(project)
     want = enabled_by_default() if want is None else bool(want)
     cur = load(project)
     if cur and cur.get("status") not in (None, "skipped"):
@@ -283,6 +289,7 @@ def prepare(project: Project, on_stage=None, force: bool = False) -> dict:
     """Write the draft (LLM: the channel's long-video style) and open the confirm screen."""
     from . import channelstyle, longmeta
 
+    require_full_source(project)
     cur = load(project) or {}
     if cur.get("status") in ("uploading", "scheduled", "published") and not force:
         return cur
@@ -373,6 +380,7 @@ def body_for_upload(draft: dict) -> dict:
 
 
 def source_file(project: Project) -> Path:
+    require_full_source(project)
     src = project.source_path
     if src is None or not Path(src).is_file():
         raise SharkyClipsError("The original video of this project is missing.",

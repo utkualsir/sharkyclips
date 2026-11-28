@@ -361,6 +361,12 @@ Python, FFmpeg, Git and Ollama stay installed, because other programs may use th
 5. Download the MP4s from the **Clips** tab, copy a title and the description from the publish package, and
    post.
 
+In Pro mode, **New project** also accepts a **Start** and **End** in seconds, `M:SS`,
+or `H:MM:SS`. Leave one field blank to use that edge of the video, or both blank to import the
+whole video. SharkyClips requests only the selected range when the source supports it. If a site
+can't serve that range, use a local copy. Clip cards show the original source timestamps alongside
+the project time, and full-video publishing is disabled for range projects.
+
 Optional: **Best-of video** turns your accepted clips into one YouTube video. **Add YouTube views**
 on published clips lets SharkyClips learn your channel. Settings has the UI language, the output
 language for titles and subtitles, the AI model, your own trigger words and a glossary.

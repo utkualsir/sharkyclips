@@ -129,6 +129,9 @@ export function NewProjectModal({ onClose }: { onClose: () => void }) {
   const [file, setFile] = useState<File | null>(null);
   const [mode, setMode] = useState<Mode>("gaming");
   const [language, setLanguage] = useState("auto");
+  const [start, setStart] = useState("");
+  const [end, setEnd] = useState("");
+  const partial = !!(start.trim() || end.trim());
   const [fullUpload, setFullUpload] = useState(true);
   const [busy, setBusy] = useState(false);
   const [upload, setUpload] = useState<number | null>(null);
@@ -157,16 +160,31 @@ export function NewProjectModal({ onClose }: { onClose: () => void }) {
   };
 
   const submit = async () => {
-    setBusy(true);
     setError(null);
+    const range = partial ? { start: start.trim(), end: end.trim() } : undefined;
+    if (range) {
+      const seconds = (value: string) => {
+        if (!/^(?:[0-9]+:)?(?:[0-9]+:)?[0-9]+(?:\.[0-9]{1,3})?$/.test(value)) return NaN;
+        const fields = value.split(":").map(Number);
+        if (fields.slice(1).some((part) => part >= 60)) return NaN;
+        return fields.reduce((total, part) => total * 60 + part, 0);
+      };
+      const a = range.start ? seconds(range.start) : 0;
+      const b = range.end ? seconds(range.end) : Infinity;
+      if (!Number.isFinite(a) || (range.end && (!Number.isFinite(b) || b <= a))) {
+        setError(new ApiError(t("new.range_error"), null, 0));
+        return;
+      }
+    }
+    setBusy(true);
     try {
       if (tab === "link") {
         const v = url.trim();
         const isUrl = /^https?:\/\//i.test(v);
-        const full_upload = fullUpload;
-        await api.create(isUrl ? { url: v, mode, language, full_upload } : { path: v, mode, language, full_upload });
+        await api.create({ ...(isUrl ? { url: v } : { path: v }), mode, language,
+          full_upload: !partial && fullUpload, ...range });
       } else if (file) {
-        const up = uploadFile(file, mode, language, setUpload, fullUpload);
+        const up = uploadFile(file, mode, language, setUpload, !partial && fullUpload, range);
         abortRef.current = up.abort;
         await up.promise;
       }
@@ -276,6 +294,22 @@ export function NewProjectModal({ onClose }: { onClose: () => void }) {
       )}
 
       <div className="field">
+        <div style={{ display: "flex", gap: 12 }}>
+          <label className="field" style={{ flex: 1, minWidth: 0 }}>
+            <span className="field-label">{t("new.range_start")}</span>
+            <input className="input" dir="ltr" value={start} disabled={busy} placeholder="1:20"
+              onChange={(e) => setStart(e.target.value)} />
+          </label>
+          <label className="field" style={{ flex: 1, minWidth: 0 }}>
+            <span className="field-label">{t("new.range_end")}</span>
+            <input className="input" dir="ltr" value={end} disabled={busy} placeholder="2:50"
+              onChange={(e) => setEnd(e.target.value)} />
+          </label>
+        </div>
+        <span className="field-hint">{t("new.range_hint")}</span>
+      </div>
+
+      <div className="field">
         <span className="field-label">{t("new.mode")}</span>
         <div className="mode-grid">
           {modes.map((m) => (
@@ -301,15 +335,17 @@ export function NewProjectModal({ onClose }: { onClose: () => void }) {
         </select>
       </label>
 
-      <div className="toggle-line">
-        <span>
-          <span className="field-label" style={{ display: "block" }}>
-            {t("full.import_switch")}
+      {partial ? <p className="field-hint">{t("new.range_upload_off")}</p> : (
+        <div className="toggle-line">
+          <span>
+            <span className="field-label" style={{ display: "block" }}>
+              {t("full.import_switch")}
+            </span>
+            <span className="field-hint">{t("full.import_hint")}</span>
           </span>
-          <span className="field-hint">{t("full.import_hint")}</span>
-        </span>
-        <Toggle checked={fullUpload} onChange={setFullUpload} label={t("full.import_switch")} />
-      </div>
+          <Toggle checked={fullUpload} onChange={setFullUpload} label={t("full.import_switch")} />
+        </div>
+      )}
 
       {before && <AlreadyShared h={before} />}
       {error && (

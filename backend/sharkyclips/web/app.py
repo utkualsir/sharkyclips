@@ -15,6 +15,7 @@ import subprocess
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from tempfile import mkdtemp
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query, Request
@@ -254,16 +255,21 @@ def submit_proxy(project_id: str) -> Job:
 
 
 def submit_import(source: str, mode: str, language: str, title: str,
-                  cleanup: Path | None = None, extra: dict | None = None) -> Job:
+                  cleanup: Path | None = None, extra: dict | None = None,
+                  cleanup_dir: Path | None = None) -> Job:
+    def discard_range_upload() -> None:
+        if cleanup_dir is not None:
+            shutil.rmtree(cleanup_dir, ignore_errors=True)
+
     def run(job: Job):
         from ..ingest import ingest
 
-        jobs.update(job, stage="starting", progress=None)
         try:
-            project = ingest(source, mode=mode)
+            jobs.update(job, stage="starting", progress=None)
+            project = ingest(source, mode=mode, segment=(extra or {}).get("range"))
         finally:
-            if cleanup is not None:
-                cleanup.unlink(missing_ok=True)  # the project keeps its own (hard-linked) copy
+            if cleanup is not None and cleanup_dir is None:
+                cleanup.unlink(missing_ok=True)  # the project keeps its own copy
         job.project_id = project.id
         expect = (extra or {}).get("expect_duration")
         if expect:  # 1.2.57 channel VODs: a download much shorter than the stream is incomplete
@@ -280,12 +286,13 @@ def submit_import(source: str, mode: str, language: str, title: str,
     def then(job: Job):
         pid = job.result["project_id"]
         project = get_project(pid)
-        try:  # 1.2.51: "Upload the full video to YouTube" (the import's switch, on by default)
-            from .. import fullvideo
+        if not (extra or {}).get("range"):
+            try:  # 1.2.51: "Upload the full video to YouTube" (the import's switch, on by default)
+                from .. import fullvideo
 
-            fullvideo.request(project, (extra or {}).get("full_upload"))
-        except Exception:  # noqa: BLE001 - never stops the import
-            pass
+                fullvideo.request(project, (extra or {}).get("full_upload"))
+            except Exception:  # noqa: BLE001 - never stops the import
+                pass
         if not _playable(project) and not _proxy_path(project).is_file():
             submit_proxy(pid)
         if (project.load_meta().get("source") or {}).get("type") == "url":
@@ -297,7 +304,7 @@ def submit_import(source: str, mode: str, language: str, title: str,
 
     return jobs.submit("import", "io", None,
                        {"source": source, "title": title, "mode": mode, "language": language, **(extra or {})},
-                       run, then, dedupe=False)
+                       run, then, dedupe=False, cleanup=discard_range_upload if cleanup_dir is not None else None)
 
 
 def submit_render_clip(project_id: str, cid: str, options: dict, hook: str = "",
@@ -931,7 +938,8 @@ def rebuild_job(saved: dict, attempt: int | None = None) -> Job | None:
 
         if is_url(p.get("source") or ""):
             return submit_import(p["source"], p.get("mode") or "gaming", p.get("language") or "auto",
-                                 p.get("title") or p["source"])
+                                 p.get("title") or p["source"],
+                                 extra={"range": p["range"], "full_upload": False} if p.get("range") else None)
     return None
 
 
@@ -1644,8 +1652,9 @@ def api_create(body: dict, request: Request) -> dict:
         languages.require(language)
     if not source:
         raise SharkyClipsError("Paste a video URL or choose a file.")
-    from ..ingest import is_url
+    from ..ingest import is_url, parse_range
 
+    segment = parse_range(body.get("start"), body.get("end"))
     if is_url(source):
         from ..netguard import check_public_url
 
@@ -1657,16 +1666,22 @@ def api_create(body: dict, request: Request) -> dict:
         if not Path(source).expanduser().is_file():
             raise SharkyClipsError(f"File not found: {source}")
     title = source if is_url(source) else Path(source).name
-    extra = {"full_upload": bool(body["full_upload"])} if "full_upload" in body else None
-    return submit_import(source, mode, language, title, extra=extra).to_dict()
+    extra = {"full_upload": bool(body["full_upload"])} if "full_upload" in body else {}
+    if segment:
+        extra.update(range=segment, full_upload=False)
+    return submit_import(source, mode, language, title, extra=extra or None).to_dict()
 
 
 @app.put("/api/uploads")
 async def api_upload(request: Request, filename: str = Query(...), mode: str = Query("gaming"),
                      language: str = Query("auto"), easy: bool = Query(False),
-                     full_upload: bool | None = Query(None)) -> dict:
+                     full_upload: bool | None = Query(None), start: str | None = Query(None),
+                     end: str | None = Query(None)) -> dict:
     """Raw file upload (streamed straight to disk - works for multi-GB stream files).
     easy=true: an Easy mode project (mode "auto" = detect the content type)."""
+    from ..ingest import parse_range
+
+    segment = parse_range(start, end)
     mode_auto = mode == "auto"
     if mode_auto:
         mode = config.get("default_mode") or "gaming"
@@ -1695,6 +1710,10 @@ async def api_upload(request: Request, filename: str = Query(...), mode: str = Q
     if declared and shutil.disk_usage(up_dir).free - declared < keep_free:
         raise SharkyClipsError("Not enough free disk space for this video.",
                                "Free some space (Settings > Storage) and try again.")
+    upload_dir = Path(mkdtemp(dir=up_dir)) if segment else None
+    if upload_dir is not None:
+        dest = upload_dir / dest.name
+        part = upload_dir / part.name
     try:
         with open(part, "wb") as f:
             async for chunk in request.stream():
@@ -1703,17 +1722,22 @@ async def api_upload(request: Request, filename: str = Query(...), mode: str = Q
                 if size % (256 * 1024**2) < len(chunk) and shutil.disk_usage(up_dir).free < keep_free:
                     raise SharkyClipsError("The disk is almost full, so the upload stopped.",
                                            "Free some space (Settings > Storage) and try again.")
+        if size == 0:
+            raise SharkyClipsError("The uploaded file is empty.")
+        part.replace(dest)
     except BaseException:
-        part.unlink(missing_ok=True)
+        if upload_dir is not None:
+            shutil.rmtree(upload_dir)
+        else:
+            part.unlink(missing_ok=True)
         raise
-    if size == 0:
-        part.unlink(missing_ok=True)
-        raise SharkyClipsError("The uploaded file is empty.")
-    part.replace(dest)
     extra = {"easy": True, "mode_auto": mode_auto} if easy else {}
     if full_upload is not None:
         extra["full_upload"] = bool(full_upload)
-    return submit_import(str(dest), mode, language, name, cleanup=dest, extra=extra or None).to_dict()
+    if segment:
+        extra.update(range=segment, full_upload=False)
+    return submit_import(str(dest), mode, language, name, cleanup=dest, extra=extra or None,
+                         cleanup_dir=upload_dir).to_dict()
 
 
 @app.get("/api/projects/{project_id}")

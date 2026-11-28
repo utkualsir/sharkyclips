@@ -54,6 +54,7 @@ def submit_upload(project_id: str, job_id: str | None = None, attempt: int = 1) 
 
     A = _app()
     project = A.get_project(project_id)
+    fullvideo.require_full_source(project)
     d = fullvideo.load(project) or {}
     draft = d.get("draft")
     if not draft:
@@ -149,6 +150,7 @@ def api_full_view(project_id: str) -> dict:
 @router.post("/api/projects/{project_id}/full-upload/prepare")
 def api_full_prepare(project_id: str, body: dict | None = None) -> dict:
     project = _app()._project(project_id)
+    fullvideo.require_full_source(project)
     d = fullvideo.load(project) or {}
     if d.get("status") in (None, "skipped", "failed", "review", "wanted"):
         fullvideo.patch(project, status="wanted", error=None)

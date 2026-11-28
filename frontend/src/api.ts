@@ -174,6 +174,8 @@ export interface SpeedEntry {
   updated: string;
 }
 
+export type ImportRange = { start?: string; end?: string };
+
 export interface ProjectSummary {
   id: string;
   channel?: ChannelLine | null;
@@ -181,7 +183,7 @@ export interface ProjectSummary {
   mode: Mode | null;
   duration: number | null;
   resolution: string | null;
-  source: { type: string | null; value: string | null; extractor: string | null; uploader: string | null };
+  source: { type: string | null; value: string | null; extractor: string | null; uploader: string | null; range?: { start: number; end: number; source_start?: number } };
   language: string | null;
   created_at: string | null;
   state: "running" | "queued" | "error" | "ready" | "transcribed" | "imported" | "importing";
@@ -1700,7 +1702,7 @@ export const api = {
   hype: (id: string) => req<HypeCurve>("GET", `${P(id)}/hype`),
   words: (id: string, start: number, end: number) =>
     req<Word[]>("GET", `${P(id)}/words?start=${start}&end=${end}`),
-  create: (body: { url?: string; path?: string; mode: Mode; language: string; full_upload?: boolean }) =>
+  create: (body: { url?: string; path?: string; mode: Mode; language: string; full_upload?: boolean } & ImportRange) =>
     req<Job>("POST", "/api/projects", body),
   transcribe: (id: string, language = "auto", force = false) =>
     req<Job>("POST", `${P(id)}/transcribe`, { language, force }),
@@ -2104,10 +2106,13 @@ export function uploadFile(
   language: string,
   onProgress: (fraction: number) => void,
   fullUpload?: boolean,
+  range?: ImportRange,
 ): { promise: Promise<Job>; abort: () => void } {
   const xhr = new XMLHttpRequest();
   const q = new URLSearchParams({ filename: file.name, mode, language });
   if (fullUpload !== undefined) q.set("full_upload", String(fullUpload));
+  if (range?.start) q.set("start", range.start);
+  if (range?.end) q.set("end", range.end);
   const promise = guardHeavy("PUT", "/api/uploads").then(() => new Promise<Job>((resolve, reject) => {
     xhr.open("PUT", `/api/uploads?${q}`);
     xhr.setRequestHeader("Content-Type", "application/octet-stream");

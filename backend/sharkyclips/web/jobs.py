@@ -148,6 +148,7 @@ class Job:
     paused: bool = False  # waiting at a governor checkpoint right now
     pause_base: float = 0.0  # governor.paused_total() when the job started
     blocked: bool = False  # not started: the user cancelled this job before (see JobManager.submit)
+    cleanup: Callable[[], None] | None = field(default=None, repr=False)
     explicit: bool = False  # asked for by the user: its own follow-ups (then) may restart cancelled work
 
     def paused_seconds(self) -> float:
@@ -202,7 +203,8 @@ class JobManager:
     def submit(self, kind: str, lane: str, project_id: str | None, params: dict,
                fn: Callable[[Job], Any], then: Callable[[Job], None] | None = None,
                dedupe: bool = True, key: str | None = None, persist: bool = False,
-               job_id: str | None = None, attempt: int = 1, front: bool = False) -> Job:
+               job_id: str | None = None, attempt: int = 1, front: bool = False,
+               cleanup: Callable[[], None] | None = None) -> Job:
         with self._lock:
             tk = tomb_key(kind, project_id, key)
             if tk is not None and self._tombstoned(tk):
@@ -223,7 +225,7 @@ class JobManager:
                 job_id = f"j{self._next_id}"
                 self._next_id += 1
             job = Job(job_id, kind, lane, project_id, params, fn, then, key=key, persist=persist,
-                      attempt=attempt, explicit=_EXPLICIT.get())
+                      attempt=attempt, explicit=_EXPLICIT.get(), cleanup=cleanup)
             self._jobs[job.id] = job
             if front:  # interactive work (e.g. one clip's titles) goes before a long batch
                 queued = [i for i, j in enumerate(self._lanes[lane]) if j.status == "queued"]
@@ -240,6 +242,7 @@ class JobManager:
         killed now (its thread unwinds at the next safe point), and automatic code can't
         submit it again (tombstone)."""
         killed = False
+        discard = None
         with self._lock:
             job = self._jobs.get(job_id)
             if job and job.status in ACTIVE:
@@ -249,6 +252,7 @@ class JobManager:
                 if not running:
                     job.finished = time.time()
                     self._remove_from_lane(job)
+                    discard, job.cleanup = job.cleanup, None
                 self._tomb(job)
                 g = governor.get()
                 if g is not None and running:
@@ -260,6 +264,8 @@ class JobManager:
             from .. import procs
 
             procs.kill_owned(job.id)
+        if discard is not None:
+            discard()
         return job
 
     def cancel_all(self) -> int:
@@ -573,6 +579,9 @@ class JobManager:
                     job.error = {"message": redact(f"{type(exc).__name__}: {exc}")[:600], "hint": None}
                     console.print(f"[red]Job {job.kind} failed:[/]\n{traceback.format_exc()}")
             finally:
+                if job.cleanup is not None:
+                    job.cleanup()
+                    job.cleanup = None
                 set_progress_sink(None)
                 governor.set_current_job(None)
                 job.paused = False

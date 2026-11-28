@@ -168,7 +168,7 @@ def import_file(project: Project, path: Path) -> dict:
 # ------------------------------------------------------------------ download
 
 
-def _download_youtube(project: Project, url: str) -> dict:
+def _download_youtube(project: Project, url: str, segment: dict | None = None) -> dict:
     from .errors import require_module
     from .ingest import _YdlLogger, js_runtimes
 
@@ -205,6 +205,12 @@ def _download_youtube(project: Project, url: str) -> dict:
         return _save_none(project, "youtube", "chat replay download produced no file")
     with open(files[0], encoding="utf-8", errors="replace") as f:
         rows = parse_ytdlp_live_chat(f)
+    if segment:
+        # yt-dlp downloads replay as a subtitle track in full; retain only this project's window.
+        offset = float(info.get("section_start") or 0)
+        start = offset + segment["start"]
+        end = offset + segment["end"]
+        rows = [(t - start, text, author) for t, text, author in rows if start <= t < end]
     return _save(project, "youtube", rows)
 
 
@@ -273,7 +279,7 @@ def _twitch_segment(video_id: str, a: float, b: float, on_page) -> list[tuple[fl
     return rows
 
 
-def _download_twitch(project: Project, url: str, duration: float) -> dict:
+def _download_twitch(project: Project, url: str, duration: float, segment: dict | None = None) -> dict:
     from concurrent.futures import ThreadPoolExecutor
 
     from .ui import time_progress
@@ -282,10 +288,12 @@ def _download_twitch(project: Project, url: str, duration: float) -> dict:
     if not m:
         return _save_none(project, "twitch", "only Twitch VODs (twitch.tv/videos/...) have chat replays")
     video_id = m.group(1)
-    duration = duration or 6 * 3600
+    start = segment["start"] if segment else 0
+    duration = min(duration, segment["end"] - start) if segment else duration or 6 * 3600
     parts = max(1, min(8, int(duration // 900)))  # ~15+ min per worker, at most 8 in parallel
-    bounds = [duration * i / parts for i in range(parts + 1)]
-    bounds[-1] = duration + 60
+    bounds = [start + duration * i / parts for i in range(parts + 1)]
+    if not segment:
+        bounds[-1] += 60
     done = [0.0] * parts
     console.print(f"Downloading Twitch chat replay ({parts} parallel parts) ...")
     with time_progress() as prog:
@@ -301,24 +309,26 @@ def _download_twitch(project: Project, url: str, duration: float) -> dict:
         with ThreadPoolExecutor(parts) as pool:
             chunks = list(pool.map(run, range(parts)))
         prog.update(task, completed=duration)
-    return _save(project, "twitch", [r for c in chunks for r in c])
+    return _save(project, "twitch", [(t - start, text, author) for chunk in chunks for t, text, author in chunk])
 
 
-def _download_kick(project: Project, url: str, duration: float) -> dict:
+def _download_kick(project: Project, url: str, duration: float, segment: dict | None = None) -> dict:
     from concurrent.futures import ThreadPoolExecutor
 
     from . import kick
     from .ui import time_progress
 
-    plan = kick.chat_plan(url, duration)
+    plan = kick.chat_plan(url, (segment or {}).get("end", duration))
     if plan is None:
         return _save_none(project, "kick", "Kick has no chat replay for this link")
     chat_id, t0, length = plan
-    length = length or duration or 3600
+    start = segment["start"] if segment else 0
+    length = min(duration, segment["end"] - start) if segment else length or duration or 3600
     # ~5 s of chat per call: 15+ min per worker, at most 6 in parallel (polite to Kick)
     parts = max(1, min(6, int(length // 900)))
-    bounds = [length * i / parts for i in range(parts + 1)]
-    bounds[-1] = length + 5
+    bounds = [start + length * i / parts for i in range(parts + 1)]
+    if not segment:
+        bounds[-1] += 5
     done = [0.0] * parts
     console.print(f"Downloading Kick chat replay ({parts} parallel parts) ...")
     with time_progress() as prog:
@@ -334,7 +344,7 @@ def _download_kick(project: Project, url: str, duration: float) -> dict:
         with ThreadPoolExecutor(parts) as pool:
             chunks = list(pool.map(run, range(parts)))
         prog.update(task, completed=length)
-    return _save(project, "kick", [r for c in chunks for r in c])
+    return _save(project, "kick", [(t - start, text, author) for chunk in chunks for t, text, author in chunk])
 
 
 def ensure_chat(project: Project, force: bool = False) -> dict:
@@ -346,15 +356,17 @@ def ensure_chat(project: Project, force: bool = False) -> dict:
     src = meta.get("source") or {}
     url = src.get("webpage_url") or src.get("value") or ""
     extractor = (src.get("extractor") or "").lower()
+    segment = src.get("range")
     if src.get("type") != "url":
         return _save_none(project, "file", "local video - import a chat log file to use chat")
     try:
         if "youtube" in extractor or "youtu" in url:
-            return _download_youtube(project, url)
+            replay_url = (src.get("value") or url) if segment else url
+            return _download_youtube(project, replay_url, segment)
         if "twitch" in extractor or "twitch.tv" in url:
-            return _download_twitch(project, url, float(meta.get("duration") or 0))
+            return _download_twitch(project, url, float(meta.get("duration") or 0), segment)
         if "kick" in extractor or "kick.com" in url:
-            return _download_kick(project, url, float(meta.get("duration") or 0))
+            return _download_kick(project, url, float(meta.get("duration") or 0), segment)
         return _save_none(project, extractor or "url", "chat replay isn't supported for this site")
     except Exception as exc:  # noqa: BLE001 - chat is optional
         console.print(f"[yellow]Chat replay unavailable:[/] {str(exc)[:200]}")

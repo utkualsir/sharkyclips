@@ -109,6 +109,8 @@ type Snapshot = {
 
 function CandidateRow({
   c,
+  sourceOffset,
+  edit,
   selected,
   accepted,
   rejected,
@@ -121,6 +123,8 @@ function CandidateRow({
   onPick,
 }: {
   c: Candidate;
+  sourceOffset?: number;
+  edit?: ClipEdit;
   selected: boolean;
   accepted: boolean;
   rejected: boolean;
@@ -208,6 +212,14 @@ function CandidateRow({
         <div className="cand-line">
           <div className="cand-meta">
             <span className="tc">{fmtTime(c.start)}</span>
+            {sourceOffset != null && (
+              <>
+                <Sep />
+                <span className="tc">{t("new.range_source_time", {
+                  time: `${fmtTime(sourceOffset + (edit?.start ?? c.start))} – ${fmtTime(sourceOffset + (edit?.end ?? c.end))}`,
+                })}</span>
+              </>
+            )}
             <Sep />
             <span className="tc">{num(Math.round(c.duration))} s</span>
             {edited && (
@@ -1357,7 +1369,7 @@ export default function ProjectPage({ id }: { id: string }) {
                 onClose={() => setLongOpen(false)}
               />
             )}
-            <FullUploadButton projectId={id} canPrepare={!!project.analysis} />
+            {!project.source.range && <FullUploadButton projectId={id} canPrepare={!!project.analysis} />}
             <Advanced label={t("adv.more")} className="proj-more inline">
               <select
                 className="select select-sm"
@@ -1925,6 +1937,8 @@ export default function ProjectPage({ id }: { id: string }) {
                     <CandidateRow
                       key={c.id}
                       c={c}
+                      sourceOffset={project.source.range?.source_start ?? project.source.range?.start}
+                      edit={review?.edits?.[c.id]}
                       selected={c.id === selectedId}
                       accepted={accepted.has(c.id)}
                       rejected={rejected.has(c.id)}
