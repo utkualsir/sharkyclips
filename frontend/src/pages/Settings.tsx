@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { YoutubeLinksCard } from "../components/ImportFix";
 import { CaptionWordsCard } from "../components/CaptionWords";
-import { MiniGameSetting } from "../components/MiniGameSetting";
 import { MyTemplateCard } from "../components/MyTemplate";
 import { useAppState } from "../appstate";
 import {
@@ -41,7 +40,6 @@ import { DeviceSettings } from "../components/SpeedSettings";
 import { TrashCard } from "../components/Trash";
 import { StorageCard } from "../components/Storage";
 import { Personalization } from "../components/Personalization";
-import { QuotaOwnerSettings } from "../components/YouTubeQuota";
 
 function SpeedCompare({ info, fast }: { info: LlmInfo; fast: boolean }) {
   const { t, num } = useI18n();
@@ -752,7 +750,6 @@ export default function Settings() {
             className="settings-advanced"
             id="settings-advanced"
           >
-            <QuotaOwnerSettings />
             <section className="card setting" id="ai">
               <div>
                 <h2>{t("settings.ai")}</h2>
@@ -876,14 +873,6 @@ export default function Settings() {
                   </div>
                 </div>
               </div>
-            </section>
-
-            <section className="card setting" id="minigame-card">
-              <div>
-                <h2>{t("mg.title")}</h2>
-                <p>{t("mg.tagline")}</p>
-              </div>
-              <MiniGameSetting />
             </section>
 
             <TrashCard />

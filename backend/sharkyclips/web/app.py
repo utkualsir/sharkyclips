@@ -508,14 +508,9 @@ def is_short_source(project: Project, source: str) -> bool:
 
 
 def _upload_source(project: Project, cid: str, source: str) -> Path:
-    """'clip' = the rendered 9:16 clip, 'ab:A' / 'ab:B' = a hook variant, else the name of an
-    export file of this clip."""
+    """'clip' = the rendered 9:16 clip, else the name of an export file of this clip."""
     from .. import export
-    from .retention import upload_source
 
-    ab = upload_source(project, cid, source)
-    if ab is not None:
-        return ab[0]
     if source == "clip":
         clip = state.load_clips(project).get(cid)
         if not clip:
@@ -531,8 +526,7 @@ def submit_upload(project_id: str, cid: str, body: dict, job_id: str | None = No
     """YouTube upload (network lane: runs while the GPU renders)."""
     from .. import youtube
 
-    from .. import abtest
-    from .retention import upload_source
+    from .. import hookscore
 
     project = get_project(project_id)
     cand = _cand(project, cid)
@@ -540,20 +534,12 @@ def submit_upload(project_id: str, cid: str, body: dict, job_id: str | None = No
     path = _upload_source(project, cid, source)
     _never_twice(project, cid, job_id)
     mode = project.load_meta().get("mode") or "gaming"
-    # The hook style this upload tests (A/B variant, or the plain clip's own style).
-    ab = upload_source(project, cid, source)
-    if ab is not None:
-        hook = {**ab[1], "hook_chosen_by": str(body.get("ab_how") or "manual")[:12]}
-    elif isinstance(body.get("hook_override"), dict):  # a variant with the cover burned in (Library)
-        o = body["hook_override"]
-        hook = {"hook_style": o.get("hook_style"), "hook_variant": o.get("hook_variant"),
-                "hook_chosen_by": str(o.get("hook_chosen_by") or "manual")[:12]}
-    else:
-        review = state.load_review(project)
-        clip = state.load_clips(project).get(cid) or {}
-        o = clip.get("options") or review["options"]
-        text = (o.get("hook_text") if clip else None) or review["hooks"].get(cid) or (cand.get("publish") or {}).get("hook_text") or ""
-        hook = {"hook_style": abtest.style_of(o, text), "hook_variant": None, "hook_chosen_by": "clip"}
+    # The clip's hook style (kept on the upload record; polish-1: no A/B variants any more)
+    review = state.load_review(project)
+    clip = state.load_clips(project).get(cid) or {}
+    o = clip.get("options") or review["options"]
+    text = (o.get("hook_text") if clip else None) or review["hooks"].get(cid) or (cand.get("publish") or {}).get("hook_text") or ""
+    hook = {"hook_style": hookscore.style_of(o, text), "hook_variant": None, "hook_chosen_by": "clip"}
     ai_voice = ai_voice_disclosure(project, cid, source, body)
     from ..edit import brand
 
@@ -939,16 +925,12 @@ def rebuild_job(saved: dict, attempt: int | None = None) -> Job | None:
         from .studio import submit_music_analysis
 
         return submit_music_analysis()
-    if kind in ("ab", "story_render", "story", "hook_fetch"):
+    if kind in ("story_render", "story"):  # ("ab" / "hook_fetch" jobs of an older version: gone with the A/B test)
         from . import retention
 
-        if kind == "ab":
-            return retention.submit_ab(pid, p["clip_id"], job_id=keep_id, attempt=attempt)
         if kind == "story_render":
             return retention.submit_story_render(pid, p["story_id"], job_id=keep_id, attempt=attempt)
-        if kind == "story":
-            return retention.submit_story(pid, p.get("lang"))
-        return retention.submit_hook_fetch()
+        return retention.submit_story(pid, p.get("lang"))
     if kind == "import":
         from ..ingest import is_url
 
@@ -2767,7 +2749,7 @@ def api_update_restart(request: Request) -> dict:
 
 from .studio import router as _studio_router  # noqa: E402 - editing tools API (1.2.4)
 from .voices_api import router as _voices_router  # noqa: E402 - voices, bleeps, facecam picker (1.2.15)
-from .retention import router as _retention_router  # noqa: E402 - stories, A/B hooks, loops (1.2.5)
+from .retention import router as _retention_router  # noqa: E402 - stories, loops (1.2.5)
 from .publishing import router as _publishing_router  # noqa: E402 - Library + scheduled publishing (1.2.7)
 from .easy import router as _easy_router  # noqa: E402 - Easy mode (1.2.16)
 from .live import router as _live_router  # noqa: E402 - auto clips, live markers (1.2.17)
@@ -2777,7 +2759,6 @@ from .covers_api import router as _covers_router  # noqa: E402 - cover studio (1
 from .platforms_api import router as _platforms_router  # noqa: E402 - TikTok / Reels (1.2.18)
 from .dub_api import router as _dub_router  # noqa: E402 - my-voice dubbing (1.2.18)
 from .multipost import router as _multipost_router  # noqa: E402 - one Publish button, 3 platforms (1.2.36)
-from .pubqueue_api import router as _pubqueue_router  # noqa: E402 - publish queue for Claude in Chrome (1.2.40)
 from .assist_api import router as _assist_router  # noqa: E402 - assisted upload in your browser (1.2.70)
 from .trash_api import router as _trash_router  # noqa: E402 - delete + trash + disk usage (1.2.41)
 from .storage_api import router as _storage_router  # noqa: E402 - where your videos are saved (1.2.79)
@@ -2807,7 +2788,6 @@ app.include_router(_covers_router)
 app.include_router(_multipost_router)
 app.include_router(_trash_router)
 app.include_router(_storage_router)
-app.include_router(_pubqueue_router)
 app.include_router(_assist_router)
 app.include_router(_platforms_router)
 app.include_router(_dub_router)
@@ -2903,7 +2883,7 @@ def _restore_queue() -> None:
 
 def _start_publishing() -> None:
     """The publish loop (web/publishing.py): uploads scheduled clips in advance, fetches views
-    every 6 hours (calibration, the hook bandit, the private lock) and the hook test results."""
+    every 6 hours (calibration, the private lock)."""
     from .easy import install as install_easy
     from .publishing import install
 

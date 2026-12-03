@@ -141,7 +141,8 @@ DEFAULT_EDITS = {"enabled": True, "notes": "", "extra_rules": [], "avoid": [], "
 
 
 def _brand_hashtag() -> str:
-    """The channel hashtag the creator set (Publish queue / Brand kit), e.g. #democreator."""
+    """The channel hashtag the creator set (Brand kit, or the old publish queue setting kept in
+    config.json since 1.2.81), e.g. #democreator."""
     pq = config.get("pubqueue") or {}
     tag = str(pq.get("brand_hashtag") or "").strip()
     if not tag:

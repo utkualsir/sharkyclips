@@ -9,8 +9,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from sharkyclips import config, platforms as PF, pubqueue as PQ
-from sharkyclips.errors import SharkyClipsError
+from sharkyclips import config, platforms as PF
 from sharkyclips.web import igpace, multipost as M
 from test_meta_off import manual  # noqa: F401 - fixture (Manual mode, nothing reaches Meta)
 from test_multipost import _client, _rec, _rendered
@@ -19,7 +18,7 @@ from test_publishing import _clean_projects, _idle, _project, _wait, cfg  # noqa
 
 @pytest.fixture
 def fresh_choices():
-    keys = ("publish_targets", "pubqueue", "ig_paused_at")
+    keys = ("publish_targets", "ig_paused_at")
     old = {k: config.get(k) for k in keys}
     yield
     config.update(**old)
@@ -30,31 +29,17 @@ def fresh_choices():
 
 
 def test_instagram_is_off_by_default_and_paused_once_but_can_be_switched_back_on(fresh_choices):
-    config.update(publish_targets=None, ig_paused_at=None, pubqueue=None)
+    config.update(publish_targets=None, ig_paused_at=None)
     assert M.targets() == ["youtube", "tiktok"]  # a new user: Instagram off
     # an existing user who had Instagram on: off once, the rest kept
-    config.update(publish_targets=["youtube", "tiktok", "reels"], ig_paused_at=None,
-                  pubqueue={"platforms": {"instagram": {"on": True, "per_day": 2, "times": ["12:00", "18:00"]}}})
+    config.update(publish_targets=["youtube", "tiktok", "reels"], ig_paused_at=None)
     assert M.targets() == ["youtube", "tiktok"]
-    assert config.get("ig_paused_at") and PQ.settings()["platforms"]["instagram"]["on"] is False
-    assert PQ.settings()["platforms"]["instagram"]["times"] == ["12:00", "18:00"]  # the setup stays
+    assert config.get("ig_paused_at")
     # switching it back on is the user's choice, and it stays on
     assert M.set_targets(["youtube", "reels"]) == ["youtube", "reels"]
     assert M.targets() == ["youtube", "reels"]
-    PQ.save_settings({"platforms": {"instagram": {"on": True}}})
-    assert PQ.settings()["platforms"]["instagram"]["on"] is True
 
 
-def test_queue_instagram_times_must_be_hours_apart(fresh_choices):
-    config.update(pubqueue=None, ig_paused_at=1.0)
-    assert PQ.settings()["platforms"]["instagram"]["on"] is False
-    assert PQ.cap("instagram", PQ.settings()) <= 4
-    for bad in (["12:00", "14:00"], ["12:00", "18:00", "21:00"], ["01:00", "23:00"]):
-        with pytest.raises(SharkyClipsError, match="4 hours"):
-            PQ.save_settings({"platforms": {"instagram": {"times": bad}}})
-    s = PQ.save_settings({"platforms": {"instagram": {"times": ["10:00", "15:00", "20:00"]}}})
-    assert s["platforms"]["instagram"]["times"] == ["10:00", "15:00", "20:00"]
-    PQ.save_settings({"platforms": {"tiktok": {"times": ["12:00", "13:00"]}}})  # other platforms: as before
 
 
 # ===================================================================== account / permission refusals

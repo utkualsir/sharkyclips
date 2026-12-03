@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from sharkyclips import config, easy as E, platforms as PF, publishing as P, pubqueue as PQ, tiktok_browser as TB
+from sharkyclips import config, easy as E, platforms as PF, publishing as P, tiktok_browser as TB
 from sharkyclips.errors import SharkyClipsError
 from sharkyclips.web import multipost as M
 from test_multipost import _client, _rec, _rendered
@@ -135,23 +135,12 @@ def test_publish_now_on_instagram_is_manual_and_needs_no_reminder(manual):
     assert rec["mode"] == "semi" and rec["status"] == "ready" and rec.get("notified_at")  # the guide is open now
 
 
-def test_the_chrome_briefs_never_send_anyone_to_meta(tmp_path, monkeypatch):
-    monkeypatch.setenv("SHARKYCLIPS_QUEUE_HOME", str(tmp_path / "q"))
-    text = PQ.chrome_brief(tmp_path, {"batch": "b1", "clips": []})
-    assert "Never open Instagram, Facebook or Meta Business Suite" in text
-    assert "youtube|tiktok|instagram" not in text and "Instagram, signed in" not in text
-    assert "Business Suite ->" not in PQ.VERIFY
 
 
-def test_daily_cap_and_one_automatic_retry():
-    # 1.2.68: automatic TikTok has its own safe number (3 by default, at most 6), not YouTube's quota
-    assert PF.DAILY_POST_MAX == 6 and PF.AUTO_RETRY_MAX == 1
+def test_no_daily_cap_and_one_automatic_retry():
+    # polish-1 (1.2.81): no daily cap of our own for automatic TikTok any more
+    assert not hasattr(PF, "DAILY_POST_MAX") and not hasattr(TB, "daily_cap") and PF.AUTO_RETRY_MAX == 1
     assert M.MAX_TRIES == 2 and len(P.BACKOFF_S) == 1
-    config.update(tiktok_auto_daily=None)
-    try:
-        assert TB.daily_cap() == 3 and TB.set_daily_cap(15) == 6 and TB.set_daily_cap(2) == 2
-    finally:
-        config.update(tiktok_auto_daily=3, tiktok_auto_daily_v=None)
     # one automatic retry, then it waits for you
     item = {"attempts": 0}
     item = P.after_failure(item, RuntimeError("boom"))

@@ -26,7 +26,6 @@ ALLOWED = {
     "components/Flags.tsx": "national flags of the language switcher",
     "components/PlatformIcons.tsx": "YouTube / TikTok / Instagram / Google logos (their brand rules)",
     "exportLook.ts": "the colours burnt into the video, which the 9:16 preview must match",
-    "minigame/art.ts": "the mini game's fish, sharks and power-ups (sprites, not UI)",
     "themeMath.ts": "colour maths: builds rgba() strings from colours read from the theme",
 }
 

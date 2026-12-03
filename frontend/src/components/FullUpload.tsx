@@ -322,8 +322,7 @@ export function FullUploadDialog({ projectId, onClose }: { projectId: string; on
                 </div>
               )}
               <p className="field-hint" style={{ margin: 0 }}>
-                {t("full.limits", { n: v.daily_limit })}
-                {v.today > 0 && ` ${t("full.today_used")}`}
+                {t("full.limits")}
               </p>
               {status === "review" && (
                 <button className="btn btn-ghost btn-sm" style={{ justifySelf: "start" }} onClick={() => prepare(true)} disabled={!!prepJob}>

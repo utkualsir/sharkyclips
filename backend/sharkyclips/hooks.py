@@ -1,6 +1,6 @@
 """Easy mode 2.0: the first 3 seconds of every Easy clip, checked before it is rendered.
 
-Hook score (0-100) = the A/B hook model (abtest.score) on the source moments the opening would
+Hook score (0-100) = the hook model (hookscore.score) on the source moments the opening would
 show: motion, loudness punch, the face + smile on the facecam, the on-screen text, trigger words,
 reactions, and what this channel's real results say about the style.
 
@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import abtest
+from . import hookscore
 from .project import Project
 
 WEAK = 52.0  # below this the opening is "weak": alternatives are tried
@@ -36,7 +36,7 @@ def _clip_motion(project: Project, start: float, end: float) -> tuple[np.ndarray
     src = project.source_path
     if src is None:
         return None
-    g = abtest._gray(src, max(0.0, start), end, fps=6)
+    g = hookscore._gray(src, max(0.0, start), end, fps=6)
     if g is None or len(g) < 4:
         return None
     steps = np.mean(np.abs(np.diff(g, axis=0)), axis=(1, 2))
@@ -57,7 +57,7 @@ def _power_db(project: Project, a: float, b: float) -> float | None:
 def features(project: Project, cand: dict, ranges: list[tuple[float, float]], clip: tuple[float, float],
              motion: tuple[np.ndarray, float] | None, facecam: dict | None, lang: str | None, mode: str,
              text: str) -> dict:
-    """What abtest.score looks at, measured on the source moments of an opening."""
+    """What hookscore.score looks at, measured on the source moments of an opening."""
     from .edit.plan import transcript_words
     from .highlights.modes import get_mode
     from .highlights.signals.keywords import normalize, trigger_phrases
@@ -79,9 +79,9 @@ def features(project: Project, cand: dict, ranges: list[tuple[float, float]], cl
     if facecam and project.source_path is not None:
         box = (float(facecam["x"]), float(facecam["y"]), float(facecam["w"]), float(facecam["h"]))
         times = [a + (b - a) * q for a, b in ranges for q in (0.2, 0.75)]
-        frames = [fr for t in times if (fr := abtest._frame(project.source_path, t, box)) is not None]
+        frames = [fr for t in times if (fr := hookscore._frame(project.source_path, t, box)) is not None]
         try:
-            fe = abtest.face_emotion(frames)
+            fe = hookscore.face_emotion(frames)
         except Exception:  # noqa: BLE001 - OpenCV missing / broken
             fe = None
         if fe is not None:
@@ -108,7 +108,7 @@ def features(project: Project, cand: dict, ranges: list[tuple[float, float]], cl
 
 
 def _score(feats: dict, style: str, obs: list[dict]) -> dict:
-    res = abtest.score(feats, style, obs)
+    res = hookscore.score(feats, style, obs)
     return {"score": res["score"], "reasons": [{"code": r["code"], "points": r["points"]} for r in res["reasons"][:4]]}
 
 
@@ -146,10 +146,10 @@ def check(project: Project, cand: dict, start: float, end: float, review: dict, 
     lang = ((project.load_transcript() if project.transcript_path.is_file() else {}) or {}).get("language")
     banner = banner_text(cand, (cand.get("publish") or {}).get("language") or lang)
     facecam = review.get("facecam") if isinstance(review.get("facecam"), dict) else None
-    obs = abtest.load_store()["observations"]
+    obs = []
     motion = _clip_motion(project, start, end)
     text = banner or (cand.get("publish") or {}).get("hook_text") or ""
-    first = abtest.FIRST
+    first = hookscore.FIRST
 
     def opening(s: float) -> dict:
         return _score(features(project, cand, [(s, s + first)], (start, end), motion, facecam, lang, mode, text),

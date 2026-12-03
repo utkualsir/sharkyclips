@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import functools
 import threading
 from datetime import datetime, timezone
 from typing import Any
@@ -49,7 +50,46 @@ def load_highlights(project: Project) -> dict | None:
         have = {c["id"] for c in hl.get("candidates", [])}
         if any(m["id"] not in have for m in manual.load(project)):
             manual.merge_into(project, hl)
+    clean_publish_texts(hl)
     return hl
+
+
+def clean_publish_texts(hl: dict) -> dict:
+    """polish-1: titles, descriptions and hashtags never carry a swear or a word split by a wrong
+    apostrophe, also the ones written by an older version (fixed when they are read)."""
+    from ..titles import style
+
+    lang_all = hl.get("language")
+    for c in hl.get("candidates") or []:
+        pub = c.get("publish")
+        if not isinstance(pub, dict):
+            continue
+        lang = pub.get("language") or lang_all or "tr"
+        try:
+            if isinstance(pub.get("titles"), list):
+                pub["titles"] = [_clean(t, lang) if isinstance(t, str) else t for t in pub["titles"]]
+                if all(isinstance(t, str) for t in pub["titles"]):  # a title without a (masked) swear goes first
+                    pub["titles"] = style.order_titles(pub["titles"])
+            for k in ("description",):  # never the hook / cover text: it is in the rendered video
+                if isinstance(pub.get(k), str):
+                    pub[k] = _clean(pub[k], lang)
+            if isinstance(pub.get("hashtags"), list):
+                pub["hashtags"] = [h for h in pub["hashtags"] if not isinstance(h, str) or _clean(h, lang) == h]
+            for plat in (pub.get("platforms") or {}).values() if isinstance(pub.get("platforms"), dict) else ():
+                if isinstance(plat, dict):
+                    for k in ("title", "description", "caption"):
+                        if isinstance(plat.get(k), str):
+                            plat[k] = _clean(plat[k], lang)
+        except Exception:  # noqa: BLE001 - a text that can't be checked stays as it is
+            continue
+    return hl
+
+
+@functools.lru_cache(maxsize=8192)
+def _clean(text: str, lang: str) -> str:
+    from .. import youtube
+
+    return youtube.censor_text(text, lang)
 
 
 # ------------------------------------------------------------------ review
@@ -273,16 +313,12 @@ def mark_bleeps_checked(project: Project, cid: str, ok: bool = True) -> dict | N
 
 
 def file_dub(project: Project, cid: str, source: str) -> str:
-    """The dub language of a video file of this clip ("" = the original voice). source = "clip",
-    "ab:A" / "ab:B" or an export file name ("" = a file still to be made). Files made since 1.2.19 record it ("dub"); for older
+    """The dub language of a video file of this clip ("" = the original voice). source = "clip"
+    or an export file name ("" = a file still to be made). Files made since 1.2.19 record it ("dub"); for older
     ones the clip's current dub choice counts (better one disclosure too many than one missing)."""
     rec: dict | None = None
     if source == "clip":
         rec = load_clips(project).get(cid)
-    elif source.startswith("ab:"):
-        from .. import abtest
-
-        rec = ((abtest.load_ab(project).get(cid) or {}).get("variants") or {}).get(source[3:].upper())
     elif source:
         from .. import export
 

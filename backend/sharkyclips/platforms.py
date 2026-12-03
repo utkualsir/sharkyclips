@@ -53,7 +53,6 @@ ProgressFn = Callable[[float], None]
 META_AUTOMATION = False
 # 1.2.50: the same care everywhere else: at most this many automatic posts a day per platform,
 # and a failed automatic post is tried again by itself at most this many times.
-DAILY_POST_MAX = 6  # 1.2.66: the top of the daily upload limit (publishing.DAILY_MAX; 1.2.50 had 3)
 AUTO_RETRY_MAX = 1
 
 
@@ -259,6 +258,9 @@ def set_audited(name: str, audited: bool) -> dict:
 # ===================================================================== captions
 
 
+SHORTS_TAG = re.compile(r"\s*#(?:youtube)?shorts?(?![\w])", re.I)
+
+
 def caption(platform: str, title: str, description: str, hashtags: list[str], note: str | None = None,
             socials: str = "") -> str:
     """Title + the first line of the description (+ `note`, e.g. the AI-voice line) + hashtags
@@ -268,6 +270,10 @@ def caption(platform: str, title: str, description: str, hashtags: list[str], no
 
     title, description = censor_text(title, None), censor_text(description, None)
     hashtags = [h for h in hashtags if not _has_swear(str(h), None)]
+    if platform != "youtube":  # polish-1: "#Shorts" is a YouTube tag; never on TikTok / Instagram
+        title = SHORTS_TAG.sub("", title).strip()
+        description = SHORTS_TAG.sub("", description).strip()
+        hashtags = [h for h in hashtags if not SHORTS_TAG.fullmatch("#" + str(h).lstrip("#").strip())]
     tags = []
     for h in hashtags:
         h = "#" + str(h).lstrip("#").strip()

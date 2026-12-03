@@ -62,7 +62,6 @@ def submit_upload(project_id: str, job_id: str | None = None, attempt: int = 1) 
         raise SharkyClipsError("This full video is already on YouTube.", (d.get("upload") or {}).get("url"))
     if not youtube.connected():
         raise SharkyClipsError("Connect YouTube first (Settings > YouTube).")
-    fullvideo.check_daily_limit(project_id)
     path = fullvideo.source_file(project)
     body = fullvideo.body_for_upload(draft)  # checks the time is ahead again
 
@@ -71,7 +70,6 @@ def submit_upload(project_id: str, job_id: str | None = None, attempt: int = 1) 
         cur = fullvideo.load(project) or {}
         if (cur.get("upload") or {}).get("video_id"):
             return {"video_id": cur["upload"]["video_id"], "already": True}
-        fullvideo.check_daily_limit(project_id)
         fullvideo.patch(project, status="uploading", error=None)
         A.jobs.update(job, stage="uploading", progress=0.0)
         key = f"full:{project_id}:{path.name}:{path.stat().st_size}"

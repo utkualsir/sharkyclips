@@ -11,8 +11,7 @@ from datetime import timedelta
 
 import pytest
 
-from sharkyclips import config, platforms as PF, publishing as P, pubqueue as PQ
-from sharkyclips.errors import SharkyClipsError
+from sharkyclips import config, platforms as PF, publishing as P
 from test_multipost import _client, _rec, _rendered
 from test_publishing import _clean_projects, _idle, _project, _wait, cfg  # noqa: F401 - fixtures
 
@@ -169,30 +168,6 @@ def test_a_by_hand_post_whose_job_is_gone_stops_preparing(env):
     assert r["status"] == "failed" and "stopped" in r["error"]["message"] and "Retry" in r["error"]["hint"]
 
 
-def test_the_publish_queue_can_cancel_everything_pending(env):
-    from datetime import datetime
-
-    PQ.save_calendar({"entries": [
-        {"id": "a", "platform": "tiktok", "status": "pending", "scheduled_at": PQ.iso(PQ.now_local() + timedelta(hours=2)),
-         "created_at": "1", "title": "A"},
-        {"id": "b", "platform": "youtube", "status": "failed", "scheduled_at": PQ.iso(PQ.now_local() - timedelta(hours=2)),
-         "created_at": "1", "title": "B"},
-        {"id": "c", "platform": "youtube", "status": "published", "scheduled_at": None, "created_at": "1", "title": "C"},
-        {"id": "d", "platform": "tiktok", "status": "scheduled", "scheduled_at": None, "created_at": "1", "title": "D"},
-    ]})
-    r = _client().post("/api/pubqueue/cancel", json={})
-    assert r.status_code == 200, r.text
-    assert r.json()["cancelled"] == 2
-    st = {e["id"]: e["status"] for e in PQ.load_calendar()["entries"]}
-    assert st == {"a": "cancelled", "b": "cancelled", "c": "published", "d": "scheduled"}
-    assert "cancelled" in PQ.STATUSES and "cancelled" in PQ.calendar_md(PQ.load_calendar()) or True
-    # a cancelled post no longer takes a time slot, and it can be marked again by hand
-    assert not [t for t in PQ._taken(PQ.load_calendar(), "tiktok") if t]
-    e = PQ.mark("a", "tiktok", "pending")
-    assert e["status"] == "pending"
-    with pytest.raises(SharkyClipsError):
-        PQ.mark("a", "tiktok", "nonsense")
-    assert isinstance(datetime.now(), datetime)
 
 
 def test_googles_user_cap_points_to_the_own_project_guide(monkeypatch):

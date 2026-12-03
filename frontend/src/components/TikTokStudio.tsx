@@ -21,7 +21,7 @@ function BrowserPill({ b }: { b: TikTokBrowser }) {
 
 /** The TikTok Studio login: "Log in to TikTok" opens a visible window, the rest happens there. */
 export function TikTokStudioBox({ a, onChange }: { a: Account; onChange: () => void }) {
-  const { t, num } = useI18n();
+  const { t } = useI18n();
   const toast = useToast();
   const [b, setB] = useState<TikTokBrowser | null>(a.browser ?? null);
   const [busy, setBusy] = useState(false);
@@ -132,24 +132,6 @@ export function TikTokStudioBox({ a, onChange }: { a: Account; onChange: () => v
           </button>
         )}
       </div>
-      {logged && (
-        <label className="field tts-cap">
-          <span className="field-label">{t("tts.daily")}</span>
-          <input
-            className="input"
-            type="number"
-            min={1}
-            max={3}
-            value={b.daily_cap}
-            onChange={(e) => {
-              const n = Math.max(1, Math.min(3, Number(e.target.value) || 1));
-              setB({ ...b, daily_cap: n });
-              accountsApi.tbSettings({ daily_cap: n }).catch(() => {});
-            }}
-          />
-          <span className="muted tts-cap-note">{t("tts.daily_note", { n: num(b.daily_cap) })}</span>
-        </label>
-      )}
     </div>
   );
 }
@@ -201,32 +183,5 @@ export function AutoSwitch({ a, onChange }: { a: Account; onChange: () => void }
       </p>
       {assist && <AssistSettings platform={p} />}
     </div>
-  );
-}
-
-/** Publish queue: look up the overdue posts on TikTok (TikTok Studio) and Instagram (API). */
-export function ReconcileButton({ onDone }: { onDone?: () => void }) {
-  const { t } = useI18n();
-  const toast = useToast();
-  const [busy, setBusy] = useState(false);
-  return (
-    <button
-      className="btn btn-sm"
-      disabled={busy}
-      onClick={async () => {
-        setBusy(true);
-        try {
-          await accountsApi.reconcile();
-          toast({ kind: "info", text: t("tts.reconcile_started") });
-          window.setTimeout(() => onDone?.(), 8000);
-        } catch (e: any) {
-          toast({ kind: "err", text: e.message, hint: e.hint });
-        } finally {
-          setBusy(false);
-        }
-      }}
-    >
-      <Icon name="refresh" /> {t("tts.reconcile")}
-    </button>
   );
 }

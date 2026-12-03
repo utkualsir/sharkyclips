@@ -14,8 +14,6 @@ profile, the way you would post by hand:
   window    always a real (headed) window, moved off the screen while it posts; one browser at a
             time on the profile (a lock), so two TikTok posts never run at once
   pacing    a pause of 1-3 s between steps, typing with real key presses
-  limit     at most N automatic posts a day (setting "tiktok_auto_daily", default 3); the daily
-            count is kept by multipost, which moves a full day's post to the next day
   stop      a CAPTCHA, a verification, a login wall or a screen it doesn't know: it stops at once
             (never tries to solve anything), takes a screenshot, tells you (tray + Telegram) and
             the clip falls back to the semi-automatic flow (file + caption ready, you post it)
@@ -47,7 +45,6 @@ from .project import write_json_atomic
 
 MIN_AHEAD = timedelta(minutes=20)  # TikTok plans posts >= 15 min ahead: keep a margin
 MAX_AHEAD = timedelta(days=9, hours=20)  # ... and up to ~10 days ahead
-DEFAULT_DAILY = 3
 BLOCK_COOLDOWN_S = 6 * 3600  # after a CAPTCHA / verification: no automatic posts for a while
 UPLOAD_TIMEOUT_S = 15 * 60
 LOGIN_TIMEOUT_S = 30 * 60  # waiting for you to close the login window
@@ -162,27 +159,6 @@ def _save(**changes) -> dict:
         return d
 
 
-def daily_cap() -> int:
-    """Automatic TikTok posts a day (TikTok Studio driven by SharkyClips). 1.2.68: its own safe
-    number again (default DEFAULT_DAILY, at most platforms.DAILY_POST_MAX), no longer tied to
-    YouTube's upload quota. Over it, a clip goes by hand (never to another day)."""
-    from .platforms import DAILY_POST_MAX
-
-    raw = config.get("tiktok_auto_daily")
-    try:
-        n = int(raw) if raw else DEFAULT_DAILY
-    except (TypeError, ValueError):
-        n = DEFAULT_DAILY
-    return max(1, min(DAILY_POST_MAX, n))
-
-
-def set_daily_cap(n: int) -> int:
-    from .platforms import DAILY_POST_MAX
-
-    config.update(tiktok_auto_daily=max(1, min(DAILY_POST_MAX, int(n))), tiktok_auto_daily_v=2)
-    return daily_cap()
-
-
 def available() -> tuple[bool, str | None]:
     try:
         import playwright.sync_api  # noqa: F401
@@ -224,7 +200,7 @@ def status() -> dict:
             "login_at": d.get("login_at"), "checked_at": d.get("checked_at"), "pill": pill, "blocked": b,
             "login": {"state": _login["state"], "error": _login["error"], "started_at": _login["started_at"],
                       "reset": _login["reset"]},
-            "daily_cap": daily_cap(), "channel": d.get("channel"), "busy": _is_busy(),
+            "channel": d.get("channel"), "busy": _is_busy(),
             "profile": profile_dir().is_dir(), "last_error": d.get("last_error")}
 
 

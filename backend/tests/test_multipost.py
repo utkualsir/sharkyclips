@@ -491,7 +491,7 @@ def test_accounts_cards_health_and_disconnect_keeps_the_app(social):
     assert a["tiktok"]["connected"] and a["tiktok"]["handle"] == "democreator" and a["tiktok"]["health"]["pill"] == "ok"
     assert a["reels"]["handle"] == "demo.clips" and a["reels"]["encrypted"]
     assert a["youtube"]["health"]["pill"] == "signed_out"
-    assert a["quota"]["reels"] == {"used": 0, "total": 50} and a["quota"]["tiktok"]["total"] == PF.TIKTOK_DAILY_CAP
+    assert a["quota"]["reels"] == {"used": 0, "total": 50} and a["quota"]["tiktok"] is None
     assert "TT-ACCESS" not in (PF.folder("tiktok") / "token.enc").read_text(encoding="utf-8")
     # an Instagram token near its end: amber; a revoked TikTok refresh: red
     tok = PF.load_token("reels")

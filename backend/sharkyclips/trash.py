@@ -306,19 +306,6 @@ def _take_plans(project: Project, cids: list[str]) -> dict:
             if (r or {}).get("status") in ("scheduled", "preparing", "ready", "paused") and not _on_platform(r):
                 out["social"].setdefault(cid, {})[p] = dict(r)
                 PF.record(project, cid, p, status="idle", publish_at=None)
-    try:
-        from . import pubqueue as PQ
-
-        srcs = {f"{project.id}:{cid}" for cid in cids}
-        with PQ._lock:
-            cal = PQ.load_calendar()
-            keep = [e for e in cal["entries"] if not (e.get("source") in srcs and e.get("status") == "pending")]
-            if len(keep) != len(cal["entries"]):
-                out["calendar"] = [e for e in cal["entries"] if e not in keep]
-                cal["entries"] = keep
-                PQ.save_calendar(cal)
-    except Exception:  # noqa: BLE001
-        pass
     return out
 
 
@@ -336,16 +323,6 @@ def _put_plans_back(project: Project, plans: dict) -> None:
             if r.get("status") == "scheduled" and (at is None or at <= now):
                 continue  # its time has passed while it was in the trash: plan it again yourself
             PF.record(project, cid, p, **{k: v for k, v in r.items() if k != "at"})
-    if plans.get("calendar"):
-        try:
-            from . import pubqueue as PQ
-
-            with PQ._lock:
-                cal = PQ.load_calendar()
-                cal["entries"].extend(plans["calendar"])
-                PQ.save_calendar(cal)
-        except Exception:  # noqa: BLE001
-            pass
 
 
 # ===================================================================== posts on the platforms

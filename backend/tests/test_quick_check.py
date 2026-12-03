@@ -25,7 +25,7 @@ def test_serial_lists_match_and_exist():
 
 def test_changed_module_picks_its_tests():
     qc = _qc()
-    picked = qc.tests_for(["backend/sharkyclips/poolcounter.py", "frontend/src/previewMath.ts", "VERSION"])
+    picked = qc.tests_for(["backend/sharkyclips/uploadstats.py", "frontend/src/previewMath.ts", "VERSION"])
     assert "backend/tests/test_upload_stats.py" in picked
     assert "backend/tests/test_preview_math.py" in picked and "backend/tests/test_updates_page.py" in picked
     assert qc.tests_for(["docs/phase-d5.md"]) == []

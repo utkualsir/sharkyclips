@@ -34,7 +34,7 @@ export interface Meta {
 
 export interface Job {
   id: string;
-  kind: "import" | "transcribe" | "highlights" | "render" | "facecam" | "proxy" | "analyze" | "titles" | "description" | "chat" | "montage" | "benchmark" | "update" | "export" | "upload" | "yt_stats" | "music" | "story" | "story_render" | "ab" | "hook_fetch" | "cover_burn" | "voices" | "proofread" | "ai_cover" | "dub" | "platform_export" | "platform_upload" | "swearscan" | "long_metadata" | "pubqueue" | "reconcile" | "post" | "full_prepare" | "full_upload" | "channel_style" | "style_preview" | "setup" | "slideshow_preview" | "slideshow_export";
+  kind: "import" | "transcribe" | "highlights" | "render" | "facecam" | "proxy" | "analyze" | "titles" | "description" | "chat" | "montage" | "benchmark" | "update" | "export" | "upload" | "yt_stats" | "music" | "story" | "story_render" | "hook_fetch" | "cover_burn" | "voices" | "proofread" | "ai_cover" | "dub" | "platform_export" | "platform_upload" | "swearscan" | "long_metadata" | "post" | "full_prepare" | "full_upload" | "channel_style" | "style_preview" | "setup" | "slideshow_preview" | "slideshow_export";
   lane: string;
   project_id: string | null;
   params: Record<string, any>;
@@ -1096,7 +1096,6 @@ export interface YoutubeQuota {
   exhausted?: boolean;
   uploads_limit?: number;
   cost_per_upload?: number;
-  pool?: { used: number; limit: number; left: number; resets_at: string; fetched_at: string } | null;
 }
 
 export interface YoutubeStatus {
@@ -1108,7 +1107,6 @@ export interface YoutubeStatus {
   connected_at: string | null;
   quota: YoutubeQuota;
   last_synced: number | null;
-  analytics?: boolean;
   uploads_locked?: null | { at: string; video_id: string };
   /** the token may manage videos (scheduling, cancel, playlists): connected with 1.2.7+ */
   manage?: boolean;
@@ -1244,44 +1242,6 @@ export interface HookVariant {
   duration: number;
 }
 
-export type RealTestReason = null | "not_connected" | "locked_private" | "no_analytics";
-
-export interface HookTest {
-  variants: Record<"A" | "B", HookVariant>;
-  winner: "A" | "B";
-  margin: number;
-  created_at: string;
-  stale: boolean;
-  files_ok: boolean;
-  upload_pick: { label: "A" | "B" | null; how: "bandit" | "pretest" | null };
-  uploaded: null | { video_id: string; variant: "A" | "B" | null; style: HookStyle | null; url: string };
-}
-
-export interface HookTests {
-  clips: Record<string, HookTest>;
-  real_test: { active: boolean; reason: RealTestReason };
-}
-
-export interface HookStyleStats {
-  style: HookStyle;
-  n: number;
-  mean_reward: number;
-  ci90: [number, number];
-  mean_retention: number | null;
-  median_views: number | null;
-  p_best: number;
-}
-
-export interface HookStats {
-  styles: HookStyleStats[];
-  observations: number;
-  verdict: null | { style: HookStyle; confidence: number };
-  min_samples: number;
-  reward_cap: number;
-  real_test: { active: boolean; reason: RealTestReason };
-  youtube: { connected: boolean; analytics: boolean; locked: null | { at: string; video_id: string } };
-  min_age_hours: number;
-}
 
 // ------------------------------------------------------------------ publishing (1.2.7)
 
@@ -1928,8 +1888,6 @@ export const api = {
     req<Story>("PUT", `${P(id)}/stories/${sid}`, body),
   deleteStory: (id: string, sid: string) => req<{ removed: boolean }>("DELETE", `${P(id)}/stories/${sid}`),
   renderStory: (id: string, sid: string) => req<Job>("POST", `${P(id)}/stories/${sid}/render`),
-  hookTests: (id: string) => req<HookTests>("GET", `${P(id)}/ab`),
-  makeHookTest: (id: string, cid: string) => req<Job>("POST", `${P(id)}/clips/${cid}/ab`),
   // publishing (1.2.7)
   library: () => req<LibraryView>("GET", "/api/library"),
   libraryTick: () => req<{ actions: string[] }>("POST", "/api/library/tick"),
@@ -1951,9 +1909,6 @@ export const api = {
   playlists: (refresh = false) => req<{ items: Playlist[]; connected: boolean }>("GET", `/api/youtube/playlists${refresh ? "?refresh=true" : ""}`),
   createPlaylist: (title: string) => req<Playlist>("POST", "/api/youtube/playlists", { title }),
   verificationGuide: () => req<{ markdown: string; url: string }>("GET", "/api/youtube/verification"),
-  deleteHookTest: (id: string, cid: string) => req<{ removed: boolean }>("DELETE", `${P(id)}/clips/${cid}/ab`),
-  hookStats: () => req<HookStats>("GET", "/api/hooks"),
-  fetchHookStats: () => req<Job>("POST", "/api/hooks/fetch"),
   updateStatus: () => req<UpdateStatus>("GET", "/api/update"),
   updateApply: () => req<Job>("POST", "/api/update"),
   updateRestart: () => req<{ restarting: boolean }>("POST", "/api/update/restart"),
@@ -1992,8 +1947,6 @@ export const urls = {
   thumbnail: (id: string, cid: string, kind: "auto" | "custom", v = 0) => `${P(id)}/clips/${cid}/thumbnail.jpg?kind=${kind}&v=${v}`,
   story: (id: string, sid: string, stamp: string, download = false) =>
     `${P(id)}/stories/${sid}/video?v=${encodeURIComponent(stamp)}${download ? "&download=true" : ""}`,
-  hookVariant: (id: string, cid: string, label: string, stamp: string, download = false) =>
-    `${P(id)}/clips/${cid}/ab/${label}/video?v=${encodeURIComponent(stamp)}${download ? "&download=true" : ""}`,
   musicAudio: (name: string) => `/api/music/${encodeURIComponent(name)}/audio`,
   bleepPreview: (sound: BleepSound, v = 0) => `/api/bleep/preview?sound=${sound}&v=${v}`,
   facecamFrame: (id: string, v = "") => `${P(id)}/facecam/frame.jpg?v=${encodeURIComponent(v)}`,
@@ -2090,7 +2043,6 @@ export interface FullUploadView {
   next_free: string;
   release_time: string;
   today: number;
-  daily_limit: number;
   needs_studio: boolean;
   thumbnail_error?: string | null;
 }
@@ -2162,7 +2114,6 @@ export interface EasySettings {
   /** 1.2.58: animated graphics on new clips */
   graphics: boolean;
   /** 1.2.59: the mini game button while a project is processing */
-  minigame?: boolean;
   auto_clip: boolean;
   /** 1.2.18: the upload button's platform, remembered */
   platform: "youtube" | "tiktok" | "reels";
@@ -2636,33 +2587,6 @@ export const bleepApi = {
 const EZ = (pid: string, cid: string) => `/api/easy/clips/${encodeURIComponent(pid)}/${encodeURIComponent(cid)}`;
 const EP = (pid: string) => `/api/easy/projects/${encodeURIComponent(pid)}`;
 
-/** 1.2.59: the waiting mini game's numbers (kept in the settings file, see backend minigame.py). */
-export interface MiniGameSkin {
-  id: string;
-  rule: "free" | "rounds" | "best" | "fish" | "combo";
-  need: number;
-  have: number;
-  unlocked: boolean;
-}
-export interface MiniGameStats {
-  enabled: boolean;
-  best: number;
-  today_best: number;
-  rounds: number;
-  fish: number;
-  best_combo: number;
-  skin: string;
-  muted: boolean;
-  howto_seen: boolean;
-  skins: MiniGameSkin[];
-  round?: { score: number; new_best: boolean; new_today: boolean; new_skins: string[] };
-}
-
-export const miniGameApi = {
-  get: (today: string) => req<MiniGameStats>("GET", `/api/minigame?today=${encodeURIComponent(today)}`),
-  prefs: (p: { skin?: string; muted?: boolean; howto_seen?: boolean; today: string }) => req<MiniGameStats>("PUT", "/api/minigame", p),
-  round: (r: { score: number; fish: number; combo: number; date: string }) => req<MiniGameStats>("POST", "/api/minigame/round", r),
-};
 
 export const easyApi = {
   settings: () => req<EasySettings>("GET", "/api/easy/settings"),

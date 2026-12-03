@@ -93,6 +93,11 @@ def cfg():
             "youtube_daily_quota", "performance_mode")
     old = {k: config.load().get(k) for k in keys}
     config.update(performance_mode="turbo")  # this PC's games / videos must not pause the test's jobs
+    from sharkyclips import history
+
+    # every test project is the same synthetic video: since 1.2.81 a post of another project of the same
+    # video at the same moment counts as shared ("never twice"), so each test starts with an empty history
+    history._save({**history.load(), "posts": []})
     yield
     c = config.load()
     for k, v in old.items():
@@ -568,14 +573,11 @@ def test_locked_project_is_detected_and_unlock_hides_the_banner(yt):
     from sharkyclips import calibration
 
     assert calibration.entries_for(project.id)["c01"]["views"] == 1234
-    # and the upload carries its hook style, so the A/B bandit learns from it too
-    from sharkyclips import abtest
+    # and the upload carries its hook style
     from sharkyclips.web import state
 
     up = state.live_upload(project, "c01")
     assert up["hook_style"] and up["views"] == 1234
-    state.patch_upload(project, "c01", vid, {"published_at": (datetime.now(timezone.utc) - timedelta(days=3)).isoformat()})
-    assert any(cid == "c01" for _p, cid, _u in abtest.due_uploads([project]))
     calibration.delete_entry(calibration.entry_key(project.id, "c01"))
 
 

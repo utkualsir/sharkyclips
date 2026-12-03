@@ -89,7 +89,7 @@ for (const theme of THEMES) {
     await shot(page, "empty-library", theme);
     await ctx.close();
   }
-  // mini game, toast, what's new on the fixture server
+  // toast, what's new on the fixture server
   {
     const ctx = await ctxFor(theme);
     const page = await ctx.newPage();
@@ -97,10 +97,6 @@ for (const theme of THEMES) {
     await page.goto(`${base}/#/p/${pid}`);
     await page.waitForSelector(".side-tabs", { timeout: 30000 });
     await page.waitForTimeout(600);
-    await page.evaluate(() => window.dispatchEvent(new Event("sc-minigame-open")));
-    await page.waitForTimeout(1500);
-    await shot(page, "minigame", theme);
-    await page.keyboard.press("Escape");
     await page.goto(`${base}/#/updates`);
     await page.waitForTimeout(800);
     const wn = page.locator("text=What's new").first();

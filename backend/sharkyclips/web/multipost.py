@@ -24,7 +24,7 @@ Planned posts: YouTube gets publishAt; TikTok / Instagram are posted by this app
 1.2.42: TikTok "automatic" = TikTok Studio in SharkyClips' own browser (tiktok_browser.py, mode
 "browser"): a planned time inside TikTok's window (20 min .. ~10 days) goes into TikTok's own
 planner, so the PC needn't be on then; other times are posted by the publish loop at that time.
-At most `tiktok_auto_daily` posts a day (a full day moves to the next one). A stop (CAPTCHA,
+No daily cap of its own (removed in 1.2.81). A stop (CAPTCHA,
 verification, login wall, unknown screen) falls back to "by hand" for that clip.
 
 1.2.50: Meta restricted the account for automation, so Instagram is Manual mode only
@@ -32,8 +32,8 @@ verification, login wall, unknown screen) falls back to "by hand" for that clip.
 planned time SharkyClips reminds you (Windows notice + the in-app bar) with the title, the
 description and the hashtags ready to copy and the folder one click away; you post from the
 Instagram app. Earlier automatic Instagram posts are "paused" (never sent by themselves; "Prepare
-by hand" turns one into a Manual-mode reminder). TikTok / YouTube: at most PF.DAILY_POST_MAX
-automatic posts a day and PF.AUTO_RETRY_MAX automatic retry after a failure.
+by hand" turns one into a Manual-mode reminder). TikTok / YouTube: at most PF.AUTO_RETRY_MAX
+automatic retry after a failure.
 """
 
 from __future__ import annotations
@@ -397,6 +397,26 @@ def _youtube_state(project: Project, cid: str) -> dict:
             "locked": st["status"] == "locked", "make_public_url": None, "job": up.id if up else None}
 
 
+def _history_overlay(project: Project, cid: str, states: dict) -> dict:
+    """polish-1: a clip shared before counts as shared, also when it was shared from an older
+    project of the same video or before the clip was re-made (history.shared_clips): the board shows
+    "Shared" and "Share all" never uploads it twice."""
+    from .. import history
+
+    try:
+        got = history.shared_clips(project).get(cid) or {}
+    except Exception:  # noqa: BLE001 - the history is extra, never breaks the board
+        return states
+    for p, post in got.items():
+        cur = states.get(p)
+        if not isinstance(cur, dict) or cur.get("status") not in ("idle", "failed", "cancelled", "paused"):
+            continue
+        states[p] = {**cur, "status": "published", "url": post.get("url") or cur.get("url"),
+                     "posted_at": cur.get("posted_at") or post.get("at"), "error": None, "wait": None,
+                     "from_history": True, "manual": bool(post.get("manual"))}
+    return states
+
+
 def clip_states(project: Project, cid: str) -> dict:
     """{"youtube": {...}, "tiktok": {...}, "reels": {...}, "total_views", "everywhere"}"""
     out = {"youtube": _youtube_state(project, cid)}
@@ -405,6 +425,7 @@ def clip_states(project: Project, cid: str) -> dict:
     from . import manual  # 1.2.68: prepared / posted by hand ("Upload manually")
 
     out = manual.overlay(project, cid, out)
+    out = _history_overlay(project, cid, out)
     views = [s.get("views") for s in (out[p] for p in PLATFORMS) if isinstance(s.get("views"), int)]
     want = targets()
     return {**out, "total_views": sum(views) if views else None,
@@ -430,7 +451,7 @@ def accounts() -> dict:
           "avatar": bool(ch.get("thumbnail") or next((c.get("thumbnail") for c in tok_channels if c.get("thumbnail")), None)),
           "health": {"pill": yt_pill, "reason": reason, "message": (so or {}).get("reason") if so else None},
           "audited": True, "has_app": bool(st.get("ready")), "connected_at": st.get("connected_at"),
-          "encrypted": True, "stats": bool(st.get("analytics")) or st["connected"], "mode": "api"}
+          "encrypted": True, "stats": st["connected"], "mode": "api"}
     return {"youtube": yt, "tiktok": PF.account("tiktok"), "reels": PF.account("reels")}
 
 
@@ -449,16 +470,11 @@ def quotas(fetch: bool = True) -> dict:
     from .. import youtube
 
     q = youtube.quota_view()
-    tt = _posts_last_day("tiktok")
     ig = PF.ig_quota() if fetch and PF.connected("reels") else None
-    from .. import tiktok_browser as TB
-
-    browser = PF.mode("tiktok") == "browser"
     return {"youtube": {"used": q["used"], "total": q["limit"], "uploads_left": q["uploads_left"],
                         "resets_at": q["resets_at"], "mode": q["mode"], "exact": q["exact"],
                         "mine_today": q["mine_today"], "exhausted": q["exhausted"]},
-            "tiktok": {"used": _tiktok_day_count(_now()), "total": TB.daily_cap(), "approx": False, "auto": True}
-            if browser else {"used": tt, "total": PF.DAILY_POST_MAX, "approx": True},
+            "tiktok": None,  # polish-1: no daily cap of our own for TikTok
             "reels": ig and {"used": ig["used"], "total": ig["total"]} or {"used": _posts_last_day("reels"),
                                                                            "total": 50, "approx": True}}
 
@@ -833,13 +849,13 @@ def _social_start(project: Project, cand: dict, platform: str, when: datetime | 
         return {"status": "scheduled", "skipped": True}  # planned on the platform already
     if rec.get("submitted_at") and rec.get("status") not in ("cancelled",) and not rec.get("cleared"):
         return {"status": rec.get("status") or "processing", "skipped": True}  # pressed "Post" once: look it up
-    try:
-        from . import pubqueue_api
+    try:  # polish-1: shared before (another project of this video, the old publish queue): not again
+        from .. import history
 
-        live = pubqueue_api.live_elsewhere(project.id, cid, platform)
+        live = "published" if (history.shared_clips(project).get(cid) or {}).get(platform) else None
     except Exception:  # noqa: BLE001
         live = None
-    if live:  # posted / planned through the publish queue (Claude in Chrome): not again
+    if live:
         return {"status": live, "skipped": True}
     if active_job(project.id, cid, platform) is not None:
         return {"status": "uploading", "skipped": True}
@@ -873,8 +889,6 @@ def _social_start(project: Project, cand: dict, platform: str, when: datetime | 
         return _browser_start(project, cand, when, v, caption)
     if platform == "reels" and not PF.META_AUTOMATION:  # 1.2.50: never through Meta's API
         raise SharkyClipsError("Automatic Instagram posting is switched off.", "Instagram is in Manual mode.")
-    if platform == "tiktok":  # 1.2.50: at most PF.DAILY_POST_MAX TikTok posts a day (a full day moves on)
-        when = browser_slot(when, (project.id, cid))
     settings = dict(v["tiktok"]["settings"]) if platform == "tiktok" and v.get("tiktok") else None
     if platform == "tiktok" and settings is not None and not v["tiktok"]["audited"]:
         settings["privacy"] = "SELF_ONLY"
@@ -1181,7 +1195,6 @@ def _tiktok_done(project: Project, cid: str, rec: dict, st: dict) -> dict:
         f"https://www.tiktok.com/@{handle}" if handle else "https://www.tiktok.com/")
     out = PF.record(project, cid, "tiktok", status="published", url=url, post_id=ids[0] if ids else None,
                     posted_at=rec.get("posted_at") or _iso(_now()), error=None, next_try_at=None)
-    _calendar(project, cid, "tiktok", "published", out.get("url"))
     return {"status": "published", "url": out.get("url"), "privacy": out.get("privacy")}
 
 
@@ -1275,49 +1288,11 @@ def _reels_done(project: Project, cid: str, rec: dict, media: str, url: str | No
     url = url or PF.ig_permalink(media)
     PF.record(project, cid, "reels", status="published", media_id=media, url=url, privacy="public",
               posted_at=rec.get("posted_at") or _iso(_now()), error=None, next_try_at=None)
-    _calendar(project, cid, "reels", "published", url)
     return {"status": "published", "url": url, "media_id": media}
 
 
 
 # ===================================================================== 1.2.42: TikTok Studio (browser)
-
-
-def _post_day(r: dict):
-    at = P.parse(r.get("publish_at")) or P.parse(r.get("posted_at"))
-    return at.astimezone().date() if at is not None else None
-
-
-def _tiktok_day_count(day_of: datetime, skip: tuple[str, str] | None = None) -> int:
-    """TikTok posts that go live on this (local) day: planned, being posted or out, any way."""
-    day = day_of.astimezone().date()
-    n = 0
-    for project in _app().list_projects():
-        for cid, plats in PF.records(project).items():
-            if skip and (project.id, cid) == skip:
-                continue
-            r = (plats or {}).get("tiktok") or {}
-            if r.get("status") not in ("scheduled", "preparing", "uploading", "processing", "published"):
-                continue
-            if r.get("mode") == "semi" and r.get("status") != "published" and r.get("via") != "chrome":
-                continue
-            if _post_day(r) == day or (_post_day(r) is None and r.get("status") != "scheduled"
-                                       and float(r.get("init_at") or r.get("auto_started_at") or 0) > time.time() - 86400
-                                       and day == _now().astimezone().date()):
-                n += 1
-    return n
-
-
-def browser_slot(when: datetime | None, skip: tuple[str, str] | None = None) -> datetime | None:
-    """1.2.68: the post goes at the time asked for (None = now), never moved to another day. A day
-    that already has TikTok's safe number of automatic posts says so: upload that one by hand."""
-    from .. import tiktok_browser as TB
-
-    cap = TB.daily_cap()
-    if _tiktok_day_count(when or _now(), skip) >= cap:
-        raise SharkyClipsError(f"Already {cap} automatic TikTok posts that day (the safe limit).",
-                               "Use \"Upload manually\" for this clip: it takes a minute in TikTok.")
-    return when
 
 
 def _clip_title(project: Project, cid: str, rec: dict | None = None) -> str:
@@ -1335,19 +1310,10 @@ def _log(project: Project, cid: str, step: str, message: str, shot: str | None =
     PF.record(project, cid, "tiktok", auto_log=log)
 
 
-def _calendar(project: Project, cid: str, platform: str, status: str, url: str | None, when: str | None = None) -> None:
-    try:
-        from . import pubqueue_api
-
-        pubqueue_api.note_auto(project.id, cid, platform, status, url, when)
-    except Exception:  # noqa: BLE001 - the calendar is a mirror: never fails a post
-        pass
-
-
 def _browser_start(project: Project, cand: dict, when: datetime | None, v: dict, caption: str) -> dict:
     cid = cand["id"]
     ai = v["ai_voice"]
-    at = browser_slot(when, (project.id, cid))
+    at = when  # polish-1: no own daily cap, never moved to another day
     PF.record(project, cid, "tiktok", mode="browser", caption=caption, ai_label=bool(ai["dub"]) and bool(ai["label"]),
               error=None, attempts=0, next_try_at=None, late=False, status="scheduled" if at else "preparing",
               publish_at=_iso(at) if at else None, remote=False, native=None, submitted_at=None, cleared=None,
@@ -1382,18 +1348,6 @@ def _run_browser(project: Project, cid: str, file: Path, rec: dict, job: Job | N
 
     PF.record(project, cid, "tiktok", status="uploading", file=str(file), auto_started_at=time.time(), error=None)
     try:
-        from . import pubqueue_api
-
-        if pubqueue_api.unsure(project.id, cid, "tiktok"):  # maybe posted by hand already: look first
-            row = TB.find_posts([title])[0]
-            if row.get("found"):
-                PF.record(project, cid, "tiktok", submitted_at=time.time(), remote=bool(row.get("scheduled")))
-                return _browser_verify(project, cid, _rec(project, cid, "tiktok"))
-    except TB.Blocked as exc:
-        return _browser_blocked(project, cid, file, exc, title)
-    except Exception:  # noqa: BLE001 - the look-up is extra care: the post itself decides
-        pass
-    try:
         res = TB.post(file, rec.get("caption") or "", when=at if native else None, ai_label=bool(rec.get("ai_label")),
                       title=title, shots_dir=project.dir / "logs" / "tiktok", tag=cid, on_step=step,
                       on_submit=lambda: PF.record(project, cid, "tiktok", submitted_at=time.time()))
@@ -1418,14 +1372,12 @@ def _run_browser(project: Project, cid: str, file: Path, rec: dict, job: Job | N
                   confirmed=res.get("confirmed"), handle=handle, privacy="public", error=None, checked_at=time.time(),
                   init_at=time.time())
         _log(project, cid, "scheduled", res.get("row") or "planned in TikTok Studio")
-        _calendar(project, cid, "tiktok", "scheduled", None, rec.get("publish_at"))
         return {"status": "scheduled", "publish_at": rec.get("publish_at"), "row": res.get("row")}
     url = res.get("url") or (f"https://www.tiktok.com/@{handle}" if handle else None)
     PF.record(project, cid, "tiktok", status="published", url=url, posted_at=_iso(_now()), handle=handle,
               privacy="public", error=None, next_try_at=None, init_at=time.time(),
               verify_tries=0 if res.get("url") else 1)
     _log(project, cid, "published", res.get("row") or "posted")
-    _calendar(project, cid, "tiktok", "published", url)
     return {"status": "published", "url": url}
 
 
@@ -1469,7 +1421,6 @@ def _browser_verify(project: Project, cid: str, rec: dict) -> dict:
         url = row.get("href") or rec.get("url") or (f"https://www.tiktok.com/@{handle}" if handle else None)
         PF.record(project, cid, "tiktok", status="published", url=url, verify_tries=tries, checked_at=time.time(),
                   posted_at=rec.get("posted_at") or _iso(at or _now()), remote=False, error=None)
-        _calendar(project, cid, "tiktok", "published", url)
         return {"status": "published", "url": url}
     if tries < 3:
         PF.record(project, cid, "tiktok", verify_tries=tries, checked_at=time.time(),
@@ -1479,7 +1430,6 @@ def _browser_verify(project: Project, cid: str, rec: dict) -> dict:
         url = rec.get("url") or (f"https://www.tiktok.com/@{handle}" if handle else None)
         PF.record(project, cid, "tiktok", status="published", url=url, unverified=True, verify_tries=tries,
                   posted_at=rec.get("posted_at") or _iso(at or _now()), remote=False)
-        _calendar(project, cid, "tiktok", "published", url)
         return {"status": "published", "url": url}
     PF.record(project, cid, "tiktok", status="failed", verify_tries=tries, error={
         "message": "TikTok Studio didn't show this post after \"Post\" was pressed.",
@@ -1787,11 +1737,7 @@ def tick(now: datetime | None = None) -> list[str]:
                         acts.append(f"{go}:{p}:{project.id}:{cid}")
                     except Exception:  # noqa: BLE001 - a gone project / clip
                         continue
-    try:  # 1.2.41: posts planned in the browser (Claude in Chrome) turn "published" when due
-        from . import pubqueue_api
-
-        if pubqueue_api.link_soon():
-            acts.append("chrome:linked")
+    try:
         from .. import trash
 
         if trash.purge_soon():  # 1.2.41: trash items older than the keep days
@@ -2112,18 +2058,11 @@ def _tb():
 
 
 def _after_login(d: dict) -> None:
-    """The first TikTok Studio login turns automatic TikTok on (unless you chose by hand before)
-    and checks the publish calendar's overdue TikTok posts."""
+    """The first TikTok Studio login turns automatic TikTok on (unless you chose by hand before)."""
     modes = dict(config.get("platform_modes") or {})
     if "tiktok" not in modes:
         modes["tiktok"] = "browser"
         config.update(platform_modes=modes)
-    try:
-        from . import pubqueue_api
-
-        pubqueue_api.submit_reconcile()
-    except Exception:  # noqa: BLE001
-        pass
 
 
 def _local_only(request: Request) -> None:
@@ -2171,8 +2110,6 @@ def api_tb_logout() -> dict:
 @router.put("/api/accounts/tiktok/browser/settings")
 def api_tb_settings(body: dict) -> dict:
     TB = _tb()
-    if body.get("daily_cap") is not None:
-        TB.set_daily_cap(int(body["daily_cap"]))
     if body.get("auto") is not None:
         PF.set_mode("tiktok", "browser" if body["auto"] else "semi")
     return TB.status()

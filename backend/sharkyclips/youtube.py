@@ -69,10 +69,10 @@ REVOKE_URL = "https://oauth2.googleapis.com/revoke"
 API = "https://www.googleapis.com/youtube/v3"
 UPLOAD_API = "https://www.googleapis.com/upload/youtube/v3"
 # "youtube" = upload + manage the user's own videos: scheduled publishing, changing a scheduled
-# video, deleting a cancelled one, playlists. yt-analytics.readonly: retention for the hook test.
+# video, deleting a cancelled one, playlists. polish-1 (1.2.81): the only scope; YouTube Analytics
+# (yt-analytics.readonly, for the removed hook test) isn't asked for any more.
 SCOPE_MANAGE = "https://www.googleapis.com/auth/youtube"
-SCOPES = (SCOPE_MANAGE, "https://www.googleapis.com/auth/yt-analytics.readonly")
-ANALYTICS_API = "https://youtubeanalytics.googleapis.com/v2/reports"
+SCOPES = (SCOPE_MANAGE,)
 # "upload" is counted in the separate Video Uploads bucket (1 per upload), the rest in the units bucket
 COST = {"upload": 1, "thumbnail": 50, "list": 1, "update": 50, "delete": 50, "playlist": 50}
 DEFAULT_DAILY_QUOTA = 10_000
@@ -264,8 +264,8 @@ def quota_view(now: datetime | None = None) -> dict:
                    "uploads_left of uploads_limit" is exact (1 upload = 1 of 100 a day).
     mode "shared"  the built-in SharkyClips client: one daily pool for EVERY user of it. This PC
                    only knows its own uploads ("mine_today"); "exact" is False and the UI says
-                   "Shared daily pool" instead of a count, unless the pool counter (poolcounter.py,
-                   off by default) gives the real project-wide number ("pool")."""
+                   "Shared daily pool" instead of a count ("pool" is always None since polish-1:
+                   the prepared pool counter was removed)."""
     used = quota_used(now)
     limit = daily_quota()
     left = uploads_left(now)
@@ -277,15 +277,6 @@ def quota_view(now: datetime | None = None) -> dict:
             "deferred": len(deferred_list()),
             "mode": mode, "mine_today": my_uploads_today(now), "exhausted": uploads_exhausted(now),
             "cost_per_upload": COST["upload"], "exact": mode == "own", "pool": None}
-    if mode == "shared":
-        from . import poolcounter
-
-        pool = poolcounter.read(now)
-        if pool is not None:
-            view["pool"] = pool
-            if not view["exhausted"]:  # the real pool number decides what is left today
-                view["uploads_left"] = min(left, pool["left"])
-            view["exact"] = True
     return view
 
 
@@ -592,7 +583,7 @@ def status() -> dict:
             "no_channel": conn and not tok.get("channel") and bool(tok.get("channel_checked")),
             "create_channel_url": CREATE_CHANNEL_URL, "signed_out": signed_out(),
             "connected_at": tok.get("connected_at"),
-            "quota": quota_view(), "scopes": list(SCOPES), "analytics": has_analytics(),
+            "quota": quota_view(), "scopes": list(SCOPES),
             "manage": can_manage(), "uploads_locked": uploads_locked(), "lock": lock_state(),
             "token_protection": token_protection() if conn else None}
 
@@ -606,12 +597,6 @@ def signed_out() -> dict | None:
 
 def dismiss_signed_out() -> None:
     (folder() / "signed_out.json").unlink(missing_ok=True)
-
-
-def has_analytics() -> bool:
-    """The token includes YouTube Analytics (connected with 1.2.5 or later)."""
-    tok = _token() or {}
-    return connected() and "yt-analytics.readonly" in str(tok.get("scope") or "")
 
 
 def can_manage() -> bool:
@@ -944,7 +929,7 @@ def censor_text(text: str, lang: str | None) -> str:
     lang = lang or languages.content_language()
     out = []
     for part in re.split(r"(https?://\S+)", text or ""):
-        out.append(part if part.startswith(("http://", "https://")) else style.censor(part, lang)[0])
+        out.append(part if part.startswith(("http://", "https://")) else style.clean_public_text(part, lang))
     return "".join(out)
 
 
@@ -1117,33 +1102,6 @@ def video_stats(ids: list[str]) -> dict[str, dict]:
                              "likes": int(stat["likeCount"]) if "likeCount" in stat else None,
                              "privacy": st.get("privacyStatus"), "published_at": sn.get("publishedAt"),
                              "upload_status": st.get("uploadStatus")}
-    return out
-
-
-def retention(ids: list[str], start_date: str, end_date: str | None = None) -> dict[str, dict]:
-    """Views and average view percentage of our own videos (YouTube Analytics API, its own
-    free quota). start_date / end_date: YYYY-MM-DD."""
-    out: dict[str, dict] = {}
-    end_date = end_date or datetime.now(timezone.utc).date().isoformat()
-    for i in range(0, len(ids), 40):
-        chunk = ids[i:i + 40]
-        res = _http().get(url(ANALYTICS_API), params={
-            "ids": "channel==MINE", "startDate": start_date, "endDate": end_date, "dimensions": "video",
-            "metrics": "views,averageViewDuration,averageViewPercentage", "filters": "video==" + ",".join(chunk),
-            "maxResults": 200}, headers={"Authorization": f"Bearer {access_token()}"}, timeout=30)
-        if res.status_code != 200:
-            err = _api_error(res, "analytics request")
-            if res.status_code == 403:
-                raise SharkyClipsError(err.message, "Reconnect YouTube in Settings so SharkyClips may read "
-                                                    "your channel's retention (YouTube Analytics).")
-            raise err
-        data = _json(res)
-        cols = [c.get("name") for c in data.get("columnHeaders") or []]
-        for row in data.get("rows") or []:
-            r = dict(zip(cols, row))
-            out[str(r.get("video"))] = {"views": int(r.get("views") or 0),
-                                        "avg_view_duration": float(r.get("averageViewDuration") or 0),
-                                        "avg_view_percentage": float(r.get("averageViewPercentage") or 0)}
     return out
 
 

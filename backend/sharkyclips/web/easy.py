@@ -114,9 +114,9 @@ def wanted(project: Project, cand: dict, data: dict, review: dict, style: str, m
             sh["banner"] = hooks.banner_text(cand, (cand.get("publish") or {}).get("language") or lang)
         opts.update(E.v2_options(mode, sh, prefs, facecam=bool(review.get("facecam"))))
     if hk == "question":
-        from .. import abtest
+        from .. import hookscore
 
-        return opts, abtest.question_text(cand, lang)
+        return opts, hookscore.question_text(cand, lang)
     return opts, review["hooks"].get(cand["id"], "")
 
 
@@ -202,18 +202,38 @@ def submit_shape(project_id: str, clip_ids: list[str]) -> Job:
 
 
 def ensure_renders(project: Project, auto: bool = True, only: str | None = None,
-                   explicit: bool = False) -> list[str]:
+                   explicit: bool = False, keep_existing: bool = False) -> list[str]:
     """Queue a 9:16 render for every clip on the grid that isn't rendered with the Easy settings.
     auto=True (after a job ended) leaves clips whose last render failed alone (no retry loop).
     A clip whose render the user cancelled stays as it is (1.2.24) unless explicit=True (the
-    user pressed Try again / edited that clip)."""
+    user pressed Try again / edited that clip).
+    keep_existing (polish-1): a clip that already has a video is never made again just because it is
+    "outdated" (an update changed a default, the swear list changed...): opening an old project
+    showed "Preparing clips" and re-made every clip. Sharing makes it fresh when needed (clip_step)."""
     if not explicit:
         with automatic():
-            return _ensure_renders(project, auto, only, False)
-    return _ensure_renders(project, auto, only, True)
+            return _ensure_renders(project, auto, only, False, keep_existing)
+    return _ensure_renders(project, auto, only, True, False)
 
 
-def _ensure_renders(project: Project, auto: bool, only: str | None, explicit: bool) -> list[str]:
+def has_video(project: Project, clip: dict | None) -> bool:
+    return bool(clip and clip.get("file") and (project.dir / "clips" / clip["file"]).is_file())
+
+
+def _same_cut(project: Project, clip: dict | None, cand: dict, review: dict) -> bool:
+    """The clip's video exists and shows the same moment (start / end): only its look or the swear
+    inputs may be older. A new analysis or a trim always makes it again."""
+    if not has_video(project, clip):
+        return False
+    eff = state.effective_cand(cand, review)
+    try:
+        return abs(float(clip["start"]) - float(eff["start"])) < 0.05 and abs(float(clip["end"]) - float(eff["end"])) < 0.05
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+def _ensure_renders(project: Project, auto: bool, only: str | None, explicit: bool,
+                    keep_existing: bool = False) -> list[str]:
     A = _app()
     hl = _hl(project)
     if not hl.get("candidates"):
@@ -236,6 +256,8 @@ def _ensure_renders(project: Project, auto: bool, only: str | None, explicit: bo
     out = []
     for c in top:
         if only and c["id"] != only:
+            continue
+        if keep_existing and _same_cut(project, clips.get(c["id"]), c, review):
             continue
         opts, hook = wanted(project, c, data, review, style, music_ok, lang)
         if A._render_is_current(clips.get(c["id"]), c, opts, hook, review, project):
@@ -260,8 +282,11 @@ def render_state(project: Project, cand: dict, data: dict, review: dict, clips: 
     clip = clips.get(cand["id"])
     opts, hook = wanted(project, cand, data, review, style, music_ok, lang)
     current = A._render_is_current(clip, cand, opts, hook, review, project)
-    st = {"status": "ready" if current else "waiting", "progress": None, "stamp": (clip or {}).get("rendered_at"),
-          "has_video": bool(clip and (project.dir / "clips" / clip["file"]).is_file()), "error": None}
+    video = has_video(project, clip)
+    # polish-1: a clip with a video is ready to watch and share, also when an update made it "outdated"
+    # (sharing makes it fresh when needed); it is never shown as "Preparing" again
+    st = {"status": "ready" if current or video else "waiting", "progress": None,
+          "stamp": (clip or {}).get("rendered_at"), "has_video": video, "outdated": video and not current, "error": None}
     if j is not None and j.status in ACTIVE:
         st.update(status="rendering" if j.status == "running" else "queued", progress=j.progress)
     elif not current and j is not None and j.status == "error":
@@ -492,7 +517,9 @@ def on_job_finished(job: Job) -> None:
             submit_swearscan(pid, clip_ids=[c["id"] for c in top])
     if job.kind not in PIPE | {"render"} or pipeline_busy(pid):
         return
-    ensure_renders(project)
+    # polish-1: a finished render / import / other job never re-makes clips that already have a video;
+    # a new swear check (voices / swearscan) does, its bleeps may differ
+    ensure_renders(project, keep_existing=job.kind not in ("voices", "swearscan"))
     hl = _hl(project)
     if not hl.get("candidates"):
         return
@@ -715,29 +742,6 @@ def _project(pid: str) -> Project:
 # ===================================================================== API
 
 
-@router.get("/api/minigame")
-def api_minigame(today: str | None = None) -> dict:
-    """1.2.59: the waiting game's numbers (best, today's best, skins). today = the player's date."""
-    from .. import minigame
-
-    return minigame.view(today)
-
-
-@router.put("/api/minigame")
-def api_minigame_put(body: dict) -> dict:
-    from .. import minigame
-
-    body = body or {}
-    return minigame.save_prefs(body, body.get("today"))
-
-
-@router.post("/api/minigame/round")
-def api_minigame_round(body: dict) -> dict:
-    from .. import minigame
-
-    return minigame.record_round(body or {})
-
-
 @router.get("/api/easy/settings")
 def api_settings() -> dict:
     return E.settings()
@@ -860,7 +864,7 @@ def api_prepare(project_id: str) -> dict:
     project = _project(project_id)
     if not E.load(project)["easy"]:
         E.save(project, easy=True, notified_for=_hl(project).get("created_at"))
-    queued = [] if pipeline_busy(project.id) else ensure_renders(project, auto=False)
+    queued = [] if pipeline_busy(project.id) else ensure_renders(project, auto=False, keep_existing=True)
     return {"queued": queued, **view(project)}
 
 
@@ -870,7 +874,7 @@ def api_more(project_id: str) -> dict:
     data = E.load(project)
     E.save(project, shown=data["shown"] + E.SHOWN)
     if not pipeline_busy(project.id):
-        ensure_renders(project, auto=False)
+        ensure_renders(project, auto=False, keep_existing=True)
     return view(project)
 
 
@@ -1081,7 +1085,7 @@ def api_discard(project_id: str, cid: str) -> dict:
     state.save_review(project, {"rejected": list(dict.fromkeys([*review["rejected"], cid])),
                                 "accepted": [c for c in review["accepted"] if c != cid]})
     if not pipeline_busy(project.id):
-        ensure_renders(project, auto=False)  # the next best clip moves up into the grid
+        ensure_renders(project, auto=False, keep_existing=True)  # the next best clip moves up into the grid
     return view(project)
 
 

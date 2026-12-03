@@ -18,7 +18,6 @@ end), duration, viral score, title and one status per clip:
       overflow "tomorrow"  uploaded by itself after Google's reset (public at once)
       overflow "date"      + overflow_date YYYY-MM-DD: uploaded that day (only when you pick it)
   * Instagram's 4-hour pace is a warning in the plan (ig_warning), never a delay
-  * TikTok's safe number of automatic posts a day: the clips over it are prepared by hand
   * a platform a clip is already shared / planned on is skipped (never twice) and reported
 
 Plan (POST .../plan) and Publish (POST .../publish) take the same body:
@@ -253,7 +252,6 @@ def when_at(body: dict, now: datetime | None = None) -> datetime | None:
 
 def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
     """What goes where (nothing is changed): now, as far as today's YouTube uploads go."""
-    from .. import tiktok_browser as TB
 
     A = _app()
     now = now or _now()
@@ -270,9 +268,6 @@ def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
     ig = igpace.events(A, fresh=True)
     ig_batch: list[datetime] = []
     modes = M.modes_now()
-    tt_left = None
-    if modes["tiktok"] in ("api", "browser"):
-        tt_left = max(0, TB.daily_cap() - M._tiktok_day_count(now))
     review = state.load_review(project)
     acc = M.accounts()
     quota = M.quotas(fetch=False)
@@ -340,11 +335,6 @@ def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
                     row["warnings"].append({"code": "ig_pace", "hours": igpace.MIN_GAP_HOURS,
                                             "last_at": P.iso(last_t) if last_t else None})
                 ig_batch.append(now)
-            elif p == "tiktok" and tt_left is not None:
-                if tt_left > 0:
-                    tt_left -= 1
-                else:  # over TikTok's safe number of automatic posts today: by hand instead
-                    entry.update(by_hand=True, manual=True, mode="semi", moved="tiktok_cap", force_manual=True)
             row["platforms"].append(entry)
         row["when"] = P.iso(at) if at is not None else "now"
         row["day"] = P.local_day(at or now).isoformat()

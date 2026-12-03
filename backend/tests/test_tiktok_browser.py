@@ -314,13 +314,13 @@ def lane(fresh, monkeypatch, tmp_path, cfg):  # noqa: F811
 
     monkeypatch.setenv("SHARKYCLIPS_DOWNLOADS", str(tmp_path / "dl"))
     PF.forget("tiktok")
-    config.update(platform_modes={"tiktok": "browser"}, publish_targets=["tiktok"], tiktok_auto_daily=3)
+    config.update(platform_modes={"tiktok": "browser"}, publish_targets=["tiktok"])
     _clean_projects()
     yield fresh
     from test_publishing import _idle, _wait
 
     _wait(_idle, 60)
-    config.update(publish_targets=None, platform_modes={}, tiktok_auto_daily=3)
+    config.update(publish_targets=None, platform_modes={})
     _clean_projects()
 
 
@@ -356,12 +356,11 @@ def test_publish_posts_tiktok_through_the_studio(lane):
     assert len(lane.posts) == 1
 
 
-def test_publish_plans_in_tiktok_and_counts_the_daily_limit(lane):
+def test_publish_plans_in_tiktok_with_no_daily_cap(lane):
     from test_multipost import _client, _rec
     from test_publishing import _idle, _wait
     from sharkyclips.web import multipost as MP
 
-    config.update(tiktok_auto_daily=1)
     project = _setup("pub-tt-plan")
     from test_multipost import _rendered
 
@@ -374,14 +373,11 @@ def test_publish_plans_in_tiktok_and_counts_the_daily_limit(lane):
     rec = _rec(project, "c01", "tiktok")
     assert rec["status"] == "scheduled" and rec["remote"] and "(GMT" in (rec.get("scheduled_text") or ""), rec
     assert lane.posts[-1]["date"] == when.strftime("%Y-%m-%d")
-    # the day is full (limit 1): 1.2.68 never moves it to another day; it says "upload it by hand"
-    n = len(lane.posts)
+    # polish-1: no daily cap of our own: a second post the same day is planned too, at its own time
     r2 = c.post(f"/api/publish/{project.id}/c02", json={"platforms": ["tiktok"], "when": when.isoformat()}).json()
-    res = r2["results"]["tiktok"]
-    assert res["status"] == "failed" and "safe limit" in res["error"]["message"]
-    assert "Upload manually" in res["error"]["hint"]
+    assert r2["results"]["tiktok"]["status"] == "scheduled"
     _wait(_idle, 120)
-    assert len(lane.posts) == n
+    assert lane.posts[-1]["date"] == when.strftime("%Y-%m-%d") and _rec(project, "c02", "tiktok")["remote"]
     # TikTok holds it: taking it off the plan is done in TikTok Studio
     from sharkyclips.errors import SharkyClipsError
 
@@ -411,45 +407,6 @@ def test_captcha_falls_back_to_by_hand_and_tells_you(lane, monkeypatch):
     assert PF.mode("tiktok") == "browser"
 
 
-def test_reconcile_fixes_overdue_queue_entries(lane, monkeypatch, meta_on):
-    from sharkyclips import pubqueue as PQ
-    from sharkyclips.web import pubqueue_api as QA
-
-    now = PQ.now_local()
-    past = PQ.iso(now - timedelta(days=1))
-    cal = {"version": 1, "entries": [
-        {"id": "p_c04", "platform": "tiktok", "status": "pending", "scheduled_at": past, "source": "p:c04",
-         "title": "Akali'yle kaçırılan combo suçlu kanka mıydı?", "batch": None},
-        {"id": "p_c06", "platform": "tiktok", "status": "pending", "scheduled_at": past, "source": "p:c06",
-         "title": "50 PİNG'li saldırı, Miss Fortune'un sonu! 💀", "batch": None},
-        {"id": "p_c01", "platform": "tiktok", "status": "pending", "scheduled_at": past, "source": "p:c01",
-         "title": "Komut verdim ama Renekton'a ölüm düştü! 💀", "batch": None},
-        {"id": "p_c04", "platform": "instagram", "status": "pending", "scheduled_at": past, "source": "p:c04",
-         "title": "Akali'yle kaçırılan combo suçlu kanka mıydı?", "batch": None, "account": "me48"},
-        {"id": "p_c05", "platform": "instagram", "status": "pending", "scheduled_at": past, "source": "p:c05",
-         "title": "Kanka sıkıntım var derken beni yakaladılar amman!", "batch": None, "account": "me48"},
-    ]}
-    PQ.save_calendar(cal)
-    lane.seed[:] = [{"caption": "Akali'yle kaçırılan combo suçlu kanka mıydı? 😅 #lol", "scheduled": None, "id": "7401"},
-                    {"caption": "50 PİNG'li saldırı, Miss Fortune'un sonu! 💀", "scheduled": "16 Kas, 18:00 (GMT+1) Budapest",
-                     "id": "7402"}]
-    monkeypatch.setattr(PF, "account", lambda name: {"connected": True, "handle": "me48"} if name == "reels"
-                        else {"connected": False})
-    monkeypatch.setattr(PF, "ig_recent", lambda limit=12: [
-        {"id": "1", "caption": "Kanka sıkıntım var derken beni yakaladılar amman!  Arkadaşım...",
-         "permalink": "https://www.instagram.com/reel/abc/", "timestamp": "2026-11-12T17:01:24+0000"}])
-    out = QA.reconcile()
-    by = {(e["id"], e["platform"]): e for e in PQ.load_calendar()["entries"]}
-    assert by[("p_c04", "tiktok")]["status"] == "published" and by[("p_c04", "tiktok")]["url"].endswith("/video/7401")
-    assert by[("p_c06", "tiktok")]["status"] == "scheduled"
-    assert by[("p_c01", "tiktok")]["status"] == "failed"  # not there: never posted (can be planned again)
-    assert by[("p_c05", "instagram")]["status"] == "published" and by[("p_c05", "instagram")]["url"].endswith("/abc/")
-    assert by[("p_c04", "instagram")]["status"] == "failed"
-    assert not PQ.overdue() and out["checked"] == 5
-    # the one Publish button skips clips the queue already has out there
-    assert QA.live_elsewhere("p", "c04", "tiktok") == "published"
-    assert QA.live_elsewhere("p", "c05", "reels") == "published"
-    assert QA.live_elsewhere("p", "c01", "tiktok") is None
 
 
 def test_planned_beyond_tiktoks_window_is_posted_by_the_loop_at_its_time(lane, monkeypatch):
@@ -494,22 +451,3 @@ def test_a_post_planned_in_tiktok_turns_published_with_its_link(lane, monkeypatc
     assert rec["status"] == "published" and "/video/" in (rec.get("url") or ""), rec
     assert len(lane.posts) == 1  # looked up, never posted again
 
-
-def test_an_unreported_queue_post_is_looked_up_before_posting(lane):
-    from test_multipost import _client, _rec
-    from test_publishing import _idle, _wait
-    from sharkyclips import pubqueue as PQ
-    from sharkyclips.web import multipost as MP
-
-    project = _setup("pub-tt-unsure")
-    title = "Bu kadar şansa mı güvendi? 😱"
-    MP.save_clip_store(project, "c01", drafts={"tiktok": {"caption": f"{title}\n\n#lol #shorts"}})
-    PQ.save_calendar({"version": 1, "entries": [
-        {"id": "u_c01", "platform": "tiktok", "status": "pending", "source": f"{project.id}:c01", "title": title,
-         "scheduled_at": PQ.iso(PQ.now_local() - timedelta(hours=3)), "batch": None}]})
-    lane.seed[:] = [{"caption": title, "scheduled": None, "id": "7501"}]  # you posted it by hand
-    _client().post(f"/api/publish/{project.id}/c01", json={"platforms": ["tiktok"], "when": "now"})
-    _wait(_idle, 120)
-    rec = _rec(project, "c01", "tiktok")
-    assert rec["status"] == "published" and rec["url"].endswith("/video/7501") and lane.posts == [], rec
-    assert PQ.load_calendar()["entries"][0]["status"] == "published"

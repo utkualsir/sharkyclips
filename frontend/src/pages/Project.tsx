@@ -12,7 +12,6 @@ import {
   type Facecam,
   type GameChoice,
   type GameId,
-  type HookTests,
   type HypeCurve,
   type Layout,
   type Mode,
@@ -79,7 +78,6 @@ import {
   PlatformTabs,
   type PlatformView,
 } from "../components/PreviewExtras";
-import HookTestDialog from "../components/HookTest";
 import { gameReasonLabel, whyText } from "./GameDebug";
 import { DubSwitch } from "../components/MyVoice";
 import { DeleteDialog, useUndoToast } from "../components/Trash";
@@ -501,8 +499,6 @@ export default function ProjectPage({ id }: { id: string }) {
   const [tracks, setTracks] = useState<MusicTrack[]>([]);
   const [brand, setBrand] = useState<BrandState | null>(null);
   const [loopPlay, setLoopPlay] = useState(false);
-  const [hookTests, setHookTests] = useState<HookTests | null>(null);
-  const [hookFor, setHookFor] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [deleteIds, setDeleteIds] = useState<string[] | null>(null);
@@ -526,10 +522,6 @@ export default function ProjectPage({ id }: { id: string }) {
     api
       .uploads(id)
       .then(setUploads)
-      .catch(() => {});
-    api
-      .hookTests(id)
-      .then(setHookTests)
       .catch(() => {});
   }, [id]);
 
@@ -563,20 +555,8 @@ export default function ProjectPage({ id }: { id: string }) {
   useEffect(() => {
     if (!lastFinished || lastFinished.project_id !== id) return;
     load();
-    if (["export", "upload", "render", "ab"].includes(lastFinished.kind))
+    if (["export", "upload", "render"].includes(lastFinished.kind))
       loadExports();
-    if (
-      lastFinished.kind === "ab" &&
-      lastFinished.status === "done" &&
-      lastFinished.result?.clip_id
-    ) {
-      const cid = lastFinished.result.clip_id as string;
-      toast({
-        kind: "ok",
-        text: t("ab.done", { label: lastFinished.result.winner }),
-        action: { label: t("ab.open"), run: () => setHookFor(cid) },
-      });
-    }
     const stillExporting = jobs.some(
       (j) => j.kind === "export" && j.project_id === id && isActive(j),
     );
@@ -2408,55 +2388,6 @@ export default function ProjectPage({ id }: { id: string }) {
                             <Icon name="upload" />
                             {t("share.share")}
                           </button>
-                          {hookTests?.clips[c.id] ? (
-                            <button
-                              className="btn btn-sm btn-ghost"
-                              onClick={() => setHookFor(c.id)}
-                              title={t("ab.open")}
-                            >
-                              <Icon name="split" />
-                              {t("ab.short_result", {
-                                label: hookTests.clips[c.id].winner,
-                              })}
-                            </button>
-                          ) : (
-                            <button
-                              className="btn btn-sm btn-ghost"
-                              disabled={jobs.some(
-                                (j) =>
-                                  j.kind === "ab" &&
-                                  j.project_id === id &&
-                                  j.params?.clip_id === c.id &&
-                                  isActive(j),
-                              )}
-                              onClick={() =>
-                                api
-                                  .makeHookTest(id, c.id)
-                                  .then(() =>
-                                    toast({ kind: "ok", text: t("ab.queued") }),
-                                  )
-                                  .catch((e) =>
-                                    toast({
-                                      kind: "err",
-                                      text: e.message,
-                                      hint: e.hint,
-                                    }),
-                                  )
-                              }
-                              title={t("ab.make_hint")}
-                            >
-                              <Icon name="split" />
-                              {jobs.some(
-                                (j) =>
-                                  j.kind === "ab" &&
-                                  j.project_id === id &&
-                                  j.params?.clip_id === c.id &&
-                                  isActive(j),
-                              )
-                                ? t("ab.making")
-                                : t("ab.make")}
-                            </button>
-                          )}
                           <PerformanceForm
                             projectId={id}
                             clip={c}
@@ -2510,35 +2441,10 @@ export default function ProjectPage({ id }: { id: string }) {
           clip={project.clips[uploadFor.cid] ?? null}
           exports={clipExports}
           initialSource={uploadFor.source}
-          hookTest={hookTests?.clips[uploadFor.cid] ?? null}
-          realTest={hookTests?.real_test ?? null}
           uploads={uploads[uploadFor.cid] ?? []}
           onClose={() => setUploadFor(null)}
         />
       )}
-      {hookFor &&
-        hookTests?.clips[hookFor] &&
-        cands.find((c) => c.id === hookFor) && (
-          <HookTestDialog
-            projectId={id}
-            cand={cands.find((c) => c.id === hookFor)!}
-            test={hookTests.clips[hookFor]}
-            realTest={hookTests.real_test}
-            busy={jobs.some(
-              (j) =>
-                j.kind === "ab" &&
-                j.project_id === id &&
-                j.params?.clip_id === hookFor &&
-                isActive(j),
-            )}
-            onUpload={(source) => {
-              setHookFor(null);
-              setUploadFor({ cid: hookFor, source });
-            }}
-            onChanged={loadExports}
-            onClose={() => setHookFor(null)}
-          />
-        )}
       {deleteIds && (
         <DeleteDialog
           projectId={id}

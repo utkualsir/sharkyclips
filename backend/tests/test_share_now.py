@@ -306,18 +306,10 @@ def test_tiktok_is_by_hand_by_default_once(now_env):
     config.update(tiktok_manual_default_v1=None, tiktok_was_auto=None)
 
 
-def test_tiktok_daily_cap_never_moves_a_post_to_another_day(now_env, monkeypatch):
-    from sharkyclips import tiktok_browser as TB
-    from sharkyclips.errors import SharkyClipsError
+def test_tiktok_has_no_daily_cap_of_its_own():
     from sharkyclips.web import multipost as M
 
-    monkeypatch.setattr(TB, "daily_cap", lambda: 1)
-    monkeypatch.setattr(M, "_tiktok_day_count", lambda day_of, skip=None: 0)
-    assert M.browser_slot(None) is None
-    monkeypatch.setattr(M, "_tiktok_day_count", lambda day_of, skip=None: 1)
-    with pytest.raises(SharkyClipsError, match="safe limit") as e:
-        M.browser_slot(None)
-    assert "Upload manually" in e.value.hint
+    assert not hasattr(M, "browser_slot") and M.quotas(fetch=False)["tiktok"] is None
 
 
 def test_generated_titles_are_made_for_views_typed_ones_stay(now_env):

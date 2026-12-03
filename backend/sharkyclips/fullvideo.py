@@ -37,7 +37,6 @@ from .project import Project, read_json, write_json_atomic
 
 FILE = "full_upload.json"
 REGISTRY = "full_uploads.json"   # <settings>/youtube/: every full upload (daily limit, free evenings)
-DAILY_LIMIT = 1
 DEFAULT_TIME = "20:00"
 MIN_LEAD = timedelta(hours=1)    # a release time is at least an hour ahead (upload + processing)
 MAX_CHAPTERS = 12
@@ -154,13 +153,6 @@ def uploaded_today(now: datetime | None = None) -> list[dict]:
         if t and t.astimezone(tz()).date() == now.date():  # type: ignore[arg-type]
             out.append(x)
     return out
-
-
-def check_daily_limit(project_id: str, now: datetime | None = None) -> None:
-    others = [x for x in uploaded_today(now) if x.get("project_id") != project_id]
-    if len(others) >= DAILY_LIMIT:
-        raise SharkyClipsError("Only one full video a day goes to YouTube: today's is already up.",
-                               "Upload this one tomorrow (it stays ready here).")
 
 
 def next_free_evening(now: datetime | None = None, at: str | None = None, skip_project: str | None = None) -> datetime:
@@ -472,5 +464,5 @@ def view(project: Project) -> dict:
     return {**d, "connected": youtube.connected(), "lock": lock,
             "next_free": _iso(next_free_evening(skip_project=project.id)), "release_time": release_time(),
             "today": len([x for x in uploaded_today() if x.get("project_id") != project.id]),
-            "daily_limit": DAILY_LIMIT, "studio_url": up.get("studio_url"),
+            "studio_url": up.get("studio_url"),
             "needs_studio": bool(up.get("locked"))}

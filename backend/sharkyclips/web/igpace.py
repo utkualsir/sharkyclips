@@ -143,17 +143,13 @@ def pick_hashtags(tags: list[str], channel: int, last: set[str]) -> list[str]:
 
 
 def pause_once() -> None:
-    """1.2.62 (once): Instagram off in the remembered targets and the publish queue."""
+    """1.2.62 (once): Instagram off in the remembered targets."""
     if config.get("ig_paused_at"):
         return
     changes: dict = {"ig_paused_at": time.time()}
     t = config.get("publish_targets")
     if isinstance(t, list) and "reels" in t:
         changes["publish_targets"] = [p for p in t if p != "reels"]
-    q = config.get("pubqueue")
-    if isinstance(q, dict) and isinstance((q.get("platforms") or {}).get("instagram"), dict):
-        q = {**q, "platforms": {**q["platforms"], "instagram": {**q["platforms"]["instagram"], "on": False}}}
-        changes["pubqueue"] = q
     config.update(**changes)
 
 

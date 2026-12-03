@@ -39,15 +39,11 @@ export interface QuotaView {
   connected: boolean;
   resets_at: string;
   own_console_url: string | null;
-  owner: { enabled: boolean; console_url: string | null };
-  pool_counter: { enabled: boolean; on: boolean; url: string };
 }
 
 export const uploadsApi = {
   stats: () => req<UploadStats>("GET", "/api/uploads/stats"),
   quota: () => req<QuotaView>("GET", "/api/youtube/quota"),
-  saveQuotaSettings: (body: { owner_view?: boolean; pool_counter?: boolean; pool_url?: string }) =>
-    req<QuotaView>("PUT", "/api/youtube/quota/settings", body),
 };
 
 /** "09:00": the local time of a UTC instant (the reset at midnight Pacific Time). */

@@ -170,7 +170,7 @@ export interface ShareBoard {
 export interface PlanPlatform {
   platform: Target;
   when: string; // "now" | ISO
-  moved: "ig_pace" | "tiktok_cap" | null;
+  moved: "ig_pace" | null;
   mode: PostMode;
   by_hand: boolean;
   manual: boolean;

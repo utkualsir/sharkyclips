@@ -68,6 +68,3 @@
 .yq-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .yq-link { font-size: var(--fs-xs); justify-self: start; }
 .yq-exceeded > div { display: grid; gap: 2px; min-width: 0; }
-.yq-owner { display: grid; gap: 10px; align-content: start; min-width: 0; }
-.yq-row { display: flex; align-items: center; gap: 10px; }
-.yq-url { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; min-width: 0; }

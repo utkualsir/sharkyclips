@@ -151,7 +151,6 @@ def old_limits(monkeypatch):
     from sharkyclips.web import multipost as M
 
     monkeypatch.setattr(M, "MAX_TRIES", 6)
-    monkeypatch.setattr(PF, "DAILY_POST_MAX", 15)
     monkeypatch.setattr(PF, "AUTO_RETRY_MAX", 2)
     monkeypatch.setattr(P, "BACKOFF_S", [60, 300, 900, 3600, 3 * 3600])
     monkeypatch.setattr(P, "DAILY_MAX", 50)

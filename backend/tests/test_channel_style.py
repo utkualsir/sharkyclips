@@ -304,11 +304,11 @@ def test_upload_is_scheduled_once_a_day_and_links_the_shorts(yt):
     st = yt.videos[vid]["status"]
     assert st["privacyStatus"] == "private" and st.get("publishAt")  # scheduled, never public at once
     assert yt.videos[vid]["snippet"]["categoryId"] == "20" and st["selfDeclaredMadeForKids"] is False
-    # a second full video the same day: refused
+    # a second full video the same day: fine (polish-1: no daily rule of our own)
     p2 = make_project("full-up2")
     _draft(p2)
-    r = c.post(f"/api/projects/{p2.id}/full-upload", json={})
-    assert r.status_code >= 400 and "one full video a day" in r.json()["error"].lower()
+    assert c.post(f"/api/projects/{p2.id}/full-upload", json={}).json()["kind"] == "full_upload"
+    _wait_idle()
     # a Short of this project already on YouTube gets "Tam video: <link>" once the video is out
     yt.videos["SHORT1"] = {"snippet": {"title": "Kanka kill", "categoryId": "20", "description": "Kısa açıklama"},
                            "status": {"privacyStatus": "public"}, "statistics": {"viewCount": "1"}}

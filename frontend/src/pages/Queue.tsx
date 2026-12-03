@@ -40,7 +40,6 @@ function jobTitle(job: Job, t: T, projects: Map<string, string>): { title: strin
     return { title: `#${String(p.rank ?? "?").padStart(2, "0")} ${p.title || t("kind.render")}`, sub: projectTitle };
   }
   if (job.kind === "montage") return { title: t("queue.montage_title", { n: p.count ?? 0 }), sub: projectTitle };
-  if (job.kind === "ab") return { title: `#${String(p.rank ?? "?").padStart(2, "0")} ${p.title || t("kind.ab")}`, sub: `${t("kind.ab")}, ${projectTitle ?? ""}` };
   if (job.kind === "story_render") return { title: p.title || t("kind.story_render"), sub: `${t("kind.story_render")}, ${projectTitle ?? ""}` };
   if (job.kind === "import") return { title: t("kind.import"), sub: p.title ?? null };
   return { title: t(`kind.${job.kind}`), sub: projectTitle };

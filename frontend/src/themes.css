@@ -156,11 +156,6 @@
   --l-fin-a: #ffffff;
   --l-fin-b: #9ec2ff;
   --l-cut: #d9b56a;
-  --mg-water-a: #1b5b8f;
-  --mg-water-b: #0f3a66;
-  --mg-water-c: #08203f;
-  --mg-floor: #0a2340;
-  --mg-dark: #0b1426;
 }
 
 /* ================================================================ Classic, light */
@@ -294,11 +289,6 @@
   --l-fin-a: #c4f4f1;
   --l-fin-b: #3fd0c9;
   --l-cut: #3fd0c9;
-  --mg-water-a: #12507e;
-  --mg-water-b: #0a3157;
-  --mg-water-c: #04182f;
-  --mg-floor: #062035;
-  --mg-dark: #04101d;
 }
 
 /* ================================================================ Ocean, light: a sunny shallow */
@@ -426,11 +416,6 @@
   --l-fin-a: #ffe27a;
   --l-fin-b: #ffd23f;
   --l-cut: #ffd23f;
-  --mg-water-a: #1f5a63;
-  --mg-water-b: #0f3a42;
-  --mg-water-c: #071c21;
-  --mg-floor: #0a2a30;
-  --mg-dark: #0b1426;
 }
 
 /* ================================================================ Shark Sign, light */
@@ -558,11 +543,6 @@
   --l-fin-a: #ffffff;
   --l-fin-b: #ffffff;
   --l-cut: #ffd400;
-  --mg-water-a: #0b3a5e;
-  --mg-water-b: #05223a;
-  --mg-water-c: #000000;
-  --mg-floor: #021220;
-  --mg-dark: #000000;
 }
 
 /* ================================================================ High contrast, light */

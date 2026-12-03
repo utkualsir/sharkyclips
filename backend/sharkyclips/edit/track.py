@@ -59,7 +59,7 @@ def compute(project: Project, start: float, end: float, src_w: int, src_h: int) 
             return [tuple(k) for k in read_json(path)["keys"]]  # type: ignore[misc]
         except (OSError, ValueError, KeyError):
             pass
-    from ..abtest import _gray
+    from ..hookscore import _gray
 
     src = project.source_path
     frames = _gray(src, start, end, fps=FPS, w=GW, h=GH) if src is not None else None

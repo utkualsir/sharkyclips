@@ -92,7 +92,7 @@ def test_cross_origin_post_is_refused_even_with_token():
     ("PUT", "/api/settings"), ("POST", "/api/projects"), ("DELETE", "/api/projects/x"),
     ("POST", "/api/youtube/disconnect"), ("PUT", "/api/youtube/client"), ("POST", "/api/youtube/connect"),
     ("POST", "/api/youtube/shared-client/reload"), ("PUT", "/api/uploads?filename=a.mp4"),
-    ("POST", "/api/music/open"), ("POST", "/api/platforms/reveal"), ("POST", "/api/pubqueue/open"),
+    ("POST", "/api/music/open"), ("POST", "/api/platforms/reveal"),
     ("PUT", "/api/auth/secret"), ("DELETE", "/api/auth/secret"), ("POST", "/api/library/tick"),
 ])
 def test_state_changing_requests_need_the_token(method, path):

@@ -1,17 +1,16 @@
-"""API of the retention features (1.2.5): story clips, A/B hook variants + the hook test, and
-the AI's polish of a seamless loop. Included by app.py (before its /api 404)."""
+"""API of the retention features (1.2.5): story clips and the AI's polish of a seamless loop.
+Included by app.py (before its /api 404). polish-1: the A/B hook variants + hook test are gone."""
 
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from pathlib import Path
 
 from fastapi import APIRouter
 from fastapi.responses import FileResponse
 
-from .. import abtest, config, governor
+from .. import config
 from .. import story as story_mod
-from ..clips import ClipOptions, Facecam, first_sentence, flash_from, render_clip
+from ..clips import ClipOptions, Facecam, first_sentence
 from ..errors import SharkyClipsError
 from . import state
 from .jobs import Job
@@ -146,182 +145,6 @@ def api_story_video(project_id: str, sid: str, download: bool = False):
 
 
 # ===================================================================== A/B hooks
-
-
-def _clip_words(project, start: float, end: float) -> list[dict]:
-    from ..edit.plan import transcript_words
-
-    return transcript_words(project, start, end)[0]
-
-
-def submit_ab(project_id: str, cid: str, job_id: str | None = None, attempt: int = 1) -> Job:
-    """Render the clip's two hook variants and run the pre-test (hook model)."""
-    A = _app()
-    jobs = A.jobs
-    project = A.get_project(project_id)
-    cand0 = A._cand(project, cid)
-
-    def run(job: Job):
-
-        project = A.get_project(project_id)
-        review = state.load_review(project)
-        cand = state.effective_cand(A._cand(project, cid), review)
-        opts = ClipOptions.from_dict(review["options"])
-        facecam = review.get("facecam")
-        meta = project.load_meta()
-        spoken = project.load_transcript().get("language") if project.transcript_path.is_file() else None
-        pub = cand.get("publish") or {}
-        statement = review["hooks"].get(cid) or pub.get("hook_text") or first_sentence(cand.get("text") or "")
-        words = _clip_words(project, cand["start"], cand["end"])
-        obs = abtest.load_store()["observations"]
-        pair = abtest.pick_pair({**cand, "id": cid}, obs)
-        if opts.loop and "flash" in pair:  # no flash in a seamless loop: another style instead
-            rest = [s for s in abtest.applicable(cand) if s not in pair]
-            pair = [s for s in pair if s != "flash"] + rest[:1]
-        flash_start = flash_from(float(cand.get("peak") or cand["start"]), float(meta.get("duration") or cand["end"]),
-                                 float(meta.get("fps") or 30))
-        variants: dict[str, dict] = {}
-        for i, (label, style) in enumerate(zip("AB", pair)):
-            spec = abtest.variant_spec(style, cand, statement, pub.get("language") or spoken, words)
-            c2 = {**cand, "start": spec["start"], "duration": round(cand["end"] - spec["start"], 2)}
-            o2 = ClipOptions.from_dict({**opts.to_dict(), "hook": True, "hook_text": spec["hook_text"],
-                                        "hook_flash": spec["hook_flash"]})
-            dest = project.dir / "clips" / "ab" / f"{cid}_{label}.mp4"
-            jobs.update(job, stage="rendering_variant", progress=i / 2, detail={"variant": label})
-            res = render_clip(project, c2, o2, Facecam.from_dict(facecam), dest,
-                              on_progress=lambda s, i=i: jobs.update(job, progress=(i + min(1.0, s / max(c2["duration"], 0.1))) / 2))
-            governor.checkpoint()
-            jobs.update(job, stage="pretest", progress=None)
-            feats = abtest.features(project, dest, spec, cand, facecam, spoken, meta.get("mode"), flash_start)
-            variants[label] = {**spec, "file": dest.name, "features": feats, "rendered_at": _now(),
-                               "dub": o2.dub or c2.get("dub") or "",
-                               "size_bytes": res.size_bytes, "duration": res.info.get("duration") or c2["duration"]}
-        judges: dict[str, dict | None] = {k: None for k in variants}
-        if A.llm_available():
-            from .. import llm
-
-            try:
-                with llm.lazy_session() as model:
-                    for k, v in variants.items():
-                        judges[k] = abtest.llm_judge(model, project, cand, v, v["features"], pub.get("language") or spoken)
-            except SharkyClipsError:
-                pass
-        for k, v in variants.items():
-            sc = abtest.score(v["features"], v["style"], obs, judges[k])
-            v.update(score=sc["score"], reasons=sc["reasons"], judge=judges[k])
-        winner = max(variants, key=lambda k: variants[k]["score"])
-        other = "B" if winner == "A" else "A"
-        entry = {"variants": variants, "winner": winner,
-                 "margin": round(variants[winner]["score"] - variants[other]["score"], 1),
-                 "created_at": _now(), "edit_fp": state.edit_fingerprint(A._cand(project, cid), review, opts.to_dict()),
-                 "start": cand["start"], "end": cand["end"]}
-        abtest.save_ab(project, cid, entry)
-        return {"clip_id": cid, "winner": winner, "scores": {k: v["score"] for k, v in variants.items()},
-                "styles": {k: v["style"] for k, v in variants.items()}}
-
-    pubd = cand0.get("publish") or {}
-    params = {"clip_id": cid, "rank": cand0["rank"], "duration": cand0["duration"] * 2,
-              "title": (pubd.get("titles") or [None])[0] or cand0.get("text", "")[:90],
-              "project_title": project.load_meta().get("title") or project_id}
-    return jobs.submit("ab", "gpu", project_id, params, run, key=f"ab:{project_id}:{cid}", persist=True,
-                       job_id=job_id, attempt=attempt)
-
-
-def submit_hook_fetch() -> Job:
-    A = _app()
-
-    def run(job: Job):
-        A.jobs.update(job, stage="fetching_stats", progress=None)
-        return abtest.fetch_and_learn(A.list_projects())
-
-    return A.jobs.submit("hook_fetch", "net", None, {}, run, key="hook_fetch")
-
-
-def ab_view(project, cid: str, entry: dict, active: bool, obs: list[dict]) -> dict:
-    review = state.load_review(project)
-    try:
-        cand = _app()._cand(project, cid)
-        stale = entry.get("edit_fp") != state.edit_fingerprint(cand, review, review["options"])
-    except SharkyClipsError:
-        stale = True
-    files_ok = all((project.dir / "clips" / "ab" / v["file"]).is_file() for v in entry["variants"].values())
-    pick = abtest.choose_for_upload(entry, obs, active=active)
-    upload = state.live_upload(project, cid)
-    return {**entry, "stale": stale, "files_ok": files_ok, "upload_pick": pick,
-            "uploaded": {"video_id": upload["video_id"], "variant": upload.get("hook_variant"),
-                         "style": upload.get("hook_style"), "url": upload.get("url")} if upload else None}
-
-
-@router.get("/api/projects/{project_id}/ab")
-def api_ab(project_id: str) -> dict:
-    project = _app()._project(project_id)
-    rt = abtest.real_test_status()
-    obs = abtest.load_store()["observations"]
-    return {"clips": {cid: ab_view(project, cid, e, rt["active"], obs) for cid, e in abtest.load_ab(project).items()},
-            "real_test": rt}
-
-
-@router.post("/api/projects/{project_id}/clips/{cid}/ab")
-def api_ab_create(project_id: str, cid: str) -> dict:
-    A = _app()
-    A._cand(A._project(project_id), cid)
-    return submit_ab(project_id, cid).to_dict()
-
-
-@router.delete("/api/projects/{project_id}/clips/{cid}/ab")
-def api_ab_delete(project_id: str, cid: str) -> dict:
-    project = _app()._project(project_id)
-    entry = abtest.load_ab(project).get(cid)
-    if entry:
-        for v in entry["variants"].values():
-            (project.dir / "clips" / "ab" / v["file"]).unlink(missing_ok=True)
-    abtest.save_ab(project, cid, None)
-    return {"removed": bool(entry)}
-
-
-@router.get("/api/projects/{project_id}/clips/{cid}/ab/{label}/video")
-def api_ab_video(project_id: str, cid: str, label: str, download: bool = False):
-    project = _app()._project(project_id)
-    entry = abtest.load_ab(project).get(cid) or {}
-    v = (entry.get("variants") or {}).get(label.upper())
-    path = project.dir / "clips" / "ab" / v["file"] if v else None
-    if path is None or not path.is_file():
-        raise SharkyClipsError("This hook variant isn't rendered (any more).")
-    name = f"{project.id}_{cid}_{label.upper()}.mp4" if download else None
-    return FileResponse(path, media_type="video/mp4", filename=name)
-
-
-@router.get("/api/hooks")
-def api_hooks() -> dict:
-    from .. import youtube
-
-    obs = abtest.load_store()["observations"]
-    real = [o for o in obs if not o.get("simulated")]
-    return {**abtest.stats(real), "real_test": abtest.real_test_status(), "youtube": {
-        "connected": youtube.connected(), "analytics": youtube.has_analytics(), "locked": youtube.uploads_locked()},
-        "min_age_hours": abtest.MIN_AGE_H, "styles_all": list(abtest.STYLES)}
-
-
-@router.post("/api/hooks/fetch")
-def api_hooks_fetch() -> dict:
-    from .. import youtube
-
-    if not youtube.connected():
-        raise SharkyClipsError("Connect YouTube first (Settings > YouTube).")
-    return submit_hook_fetch().to_dict()
-
-
-def upload_source(project, cid: str, source: str) -> tuple[Path, dict] | None:
-    """'ab:A' / 'ab:B' -> the rendered variant and its info, else None (not a variant)."""
-    if not source.startswith("ab:"):
-        return None
-    label = source[3:].upper()
-    entry = abtest.load_ab(project).get(cid) or {}
-    v = (entry.get("variants") or {}).get(label)
-    path = project.dir / "clips" / "ab" / v["file"] if v else None
-    if path is None or not path.is_file():
-        raise SharkyClipsError("This hook variant isn't rendered (any more).", "Make the A/B variants again.")
-    return path, {"hook_variant": label, "hook_style": v["style"]}
 
 
 # ===================================================================== seamless loop: the AI's polish

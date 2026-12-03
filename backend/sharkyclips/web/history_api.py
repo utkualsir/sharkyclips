@@ -129,5 +129,9 @@ def startup() -> None:
             history.backfill(_app().list_projects())
         except Exception:  # noqa: BLE001 - the history fills on the next start then
             pass
+        try:  # polish-1: the posts of the removed publish queue count as shared
+            history.import_publish_queue()
+        except Exception:  # noqa: BLE001
+            pass
 
     threading.Thread(target=run, name="sharkyclips-history", daemon=True).start()

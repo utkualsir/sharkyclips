@@ -393,7 +393,6 @@ function EditRow({
 
 function moveNote(m: string | null, t: ReturnType<typeof useI18n>["t"], h: number, num: (n: number) => string): string | null {
   if (m === "ig_pace") return t("share.moved_ig", { h: num(h) });
-  if (m === "tiktok_cap") return t("share.moved_tiktok");
   return null;
 }
 

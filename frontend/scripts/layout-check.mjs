@@ -84,8 +84,6 @@ const SCREENS = [
   { name: "studio-games", mode: "pro", hash: "#/studio/games", ready: ".games-json" },
   { name: "settings", mode: "pro", hash: "#/settings", ready: "main" },
   { name: "stats", mode: "pro", hash: "#/stats", ready: "main" },
-  { name: "pubqueue", mode: "pro", hash: "#/publish-queue", ready: ".pq-actions" },
-  { name: "easy-pubqueue", mode: "easy", hash: "#/publish-queue", ready: ".pq-actions" },
   { name: "trash", mode: "pro", hash: "#/trash", ready: ".trash-usage" },
   { name: "easy-trash", mode: "easy", hash: "#/trash", ready: ".trash-usage" },
   { name: "updates", mode: "pro", hash: "#/updates", ready: ".updates-item" },

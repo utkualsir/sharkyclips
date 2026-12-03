@@ -15,7 +15,6 @@ export type Route =
   | { name: "stats" }
   | { name: "publish"; view: "list" | "calendar" }
   | { name: "approve" }
-  | { name: "pubqueue" }
   | { name: "trash" }
   | { name: "updates" }
   | { name: "history" }
@@ -35,7 +34,6 @@ function parse(): Route {
   if (a === "studio") return { name: "studio", tab: b === "brand" || b === "words" || b === "games" ? b : "music" };
   if (a === "queue") return { name: "queue" };
   if (a === "stats") return { name: "stats" };
-  if (a === "publish-queue") return { name: "pubqueue" };
   if (a === "trash") return { name: "trash" };
   if (a === "updates") return { name: "updates" };
   if (a === "history") return { name: "history" };
@@ -65,7 +63,6 @@ export const href = {
   queue: "#/queue",
   stats: "#/stats",
   approve: "#/approve",
-  pubqueue: "#/publish-queue",
   trash: "#/trash",
   updates: "#/updates",
   history: "#/history",

@@ -48,6 +48,24 @@ TR_SUFFIXES = sorted({
 _EDGE = re.compile(r"^[\W_]+|[\W_]+$")
 
 
+def _upper(text: str, lang: str | None) -> str:
+    if lang == "tr" and not text.isascii():
+        return text.replace("i", "İ").replace("ı", "I").upper()
+    if lang == "tr":
+        return "".join("İ" if ch == "i" else ch.upper() for ch in text)
+    return text.upper()
+
+
+@functools.lru_cache(maxsize=1)
+def _english_game_words() -> frozenset[str]:
+    try:
+        from .titles.style import ascii_words
+
+        return frozenset(ascii_words()) | {"kill", "ace", "clutch", "headshot", "revive", "spawn", "carry"}
+    except Exception:  # noqa: BLE001
+        return frozenset({"kill", "ace", "clutch", "headshot", "revive", "spawn", "carry"})
+
+
 def _fold(text: str, lang: str | None) -> str:
     from .edit.words import fold
 
@@ -253,8 +271,12 @@ class Vocab:
         if "'" in core or "’" in core:
             stem, apos, suf = re.split(r"(['’])", core, maxsplit=1)
         end = apos + suf
+        letters = [ch for ch in stem if ch.isalpha()]
+        caps = len(letters) >= 2 and all(ch.isupper() for ch in letters)
 
         def done(base: str) -> str:
+            if caps:  # polish-1: a word in CAPITALS keeps its capitals ("VİKTOR" stays, not "Viktor")
+                base = _upper(base, self.lang)
             return lead + base + end + tail
 
         fixed = self.fixes.get(_fold(stem, self.lang))
@@ -263,15 +285,19 @@ class Vocab:
         exact = self._single.get(_fold(stem, self.lang))
         if exact:
             return word if exact == stem else done(exact)
-        if self.lang == "tr" and not apos and not _common(core, "tr"):
+        if self.lang == "tr" and not apos and not caps and not _common(core, "tr"):
             # "vandalla" / "reynayı": a name + a Turkish ending -> "Vandal'la", "Reyna'yı"
             for s in TR_SUFFIXES:
                 if len(core) - len(s) < 3 or not _fold(core, "tr").endswith(_fold(s, "tr")):
                     continue
                 base = core[: len(core) - len(s)]
                 name = self.fixes.get(_fold(base, "tr")) or self._near(base)
+                if name and name.lower() in _english_game_words():
+                    continue  # polish-1: an English game word never gets a Turkish ending split off ("KİL'L")
                 if name and (name[:1].isupper() or name != base):
                     return lead + name + "'" + core[len(base):] + tail
+        if caps:
+            return word  # polish-1: no guessing on a word in CAPITALS (it may carry an ending: "VİKTORU")
         got = self._near(stem)
         if got is not None and got != stem:
             return done(got)

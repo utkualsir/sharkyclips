@@ -25,7 +25,6 @@ import EasyHome from "./pages/EasyHome";
 import { EasyTour, ProSwitch } from "./components/Easy";
 import { useUiMode } from "./uimode";
 import { HandoffHost } from "./components/Handoff";
-import { GameDock } from "./components/GameDock";
 import { CoreFlowGuard } from "./components/CoreFlowGuard";
 const EasyProject = lazy(() => import("./pages/EasyProject"));
 const EasyLibrary = lazy(() => import("./pages/EasyLibrary"));
@@ -38,7 +37,6 @@ const Queue = lazy(() => import("./pages/Queue"));
 const Stats = lazy(() => import("./pages/Stats"));
 const ClipLibrary = lazy(() => import("./pages/ClipLibrary"));
 const Stories = lazy(() => import("./pages/Stories"));
-const PublishQueue = lazy(() => import("./pages/PublishQueue"));
 const Trash = lazy(() => import("./pages/Trash"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Approve = lazy(() => import("./pages/Approve"));
@@ -107,12 +105,6 @@ function EasyTopBar() {
         </a>
         <a href={href.history} aria-current={route.name === "history" ? "page" : undefined}>
           {t("nav.history")}
-        </a>
-        <a
-          href={href.pubqueue}
-          aria-current={route.name === "pubqueue" ? "page" : undefined}
-        >
-          {t("nav.pubqueue")}
         </a>
         <a
           href={href.settings}
@@ -187,12 +179,6 @@ function TopBar() {
         </a>
         <a href={href.history} aria-current={route.name === "history" ? "page" : undefined}>
           {t("nav.history")}
-        </a>
-        <a
-          href={href.pubqueue}
-          aria-current={route.name === "pubqueue" ? "page" : undefined}
-        >
-          {t("nav.pubqueue")}
         </a>
         <a
           href={href.queue}
@@ -388,7 +374,6 @@ export default function App() {
           {route.name === "stats" && <Stats />}
           {route.name === "publish" &&
             (easy ? <EasyLibrary /> : <ClipLibrary view={route.view} />)}
-          {route.name === "pubqueue" && <PublishQueue />}
           {route.name === "trash" && <Trash />}
           {route.name === "updates" && <Updates />}
           {route.name === "history" && <UploadHistory />}
@@ -399,7 +384,6 @@ export default function App() {
       <Footer onWhatsNew={() => setManualWhatsNew(true)} />
       <HandoffHost />
       <ShareNotices />
-      <GameDock />
       {(autoWhatsNew || manualWhatsNew) && state && (
         <WhatsNew
           version={state.whats_new ?? state.version}

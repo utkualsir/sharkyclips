@@ -12,7 +12,7 @@ The loop (Scheduler, one background thread, every minute and right after a publi
      Silent mode) and Google's daily API quota has room; failures retry with backoff, then the
      clip "needs attention" with the reason and a fix button
   4. every 6 hours (and after a release time passed) it fetches views / likes: they calibrate the
-     viral score, teach the A/B hook bandit and tell whether uploads are still locked to private
+     viral score and tell whether uploads are still locked to private
 Included by app.py (before its /api 404).
 """
 
@@ -436,23 +436,6 @@ def _prep_sig(project: Project, cand: dict, meta: dict, source: str) -> str:
                        (meta.get("cover") or {}) if (meta.get("cover") or {}).get("burn") and not _wide(meta) else None)
 
 
-def _ab_choice(project: Project, cid: str, meta: dict) -> dict | None:
-    """The A/B hook variant to upload (Thompson sampling when the real test runs)."""
-    from .. import abtest
-
-    if meta.get("source") == "export":
-        return None
-    entry = abtest.load_ab(project).get(cid)
-    if not entry or not entry.get("variants"):
-        return None
-    if not all((project.dir / "clips" / "ab" / v["file"]).is_file() for v in entry["variants"].values()):
-        return None
-    if _wide(meta):  # variants are 9:16 clips
-        return None
-    pick = abtest.choose_for_upload(entry)
-    return pick if pick.get("label") else None
-
-
 def _burns(meta: dict) -> bool:
     cv = meta.get("cover") or {}
     return bool(cv.get("burn")) and not _wide(meta) and cv.get("kind") not in (None, "none")
@@ -473,14 +456,7 @@ def next_step(project: Project, cand: dict, item: dict) -> tuple[str, dict]:
         return clip_step(project, cand)
     prep = dict(item.get("prep") or {})
     base = _prep_sig(project, cand, meta, "base")
-    if prep.get("ab_for") == base:  # the A/B variant is chosen once (Thompson sampling is random)
-        ab = prep.get("ab")
-    else:
-        ab = _ab_choice(project, cand["id"], meta)
-        prep.update(ab=ab, ab_for=base)
-        P.patch(key, prep=prep)
-    source = f"ab:{ab['label']}" if ab else "export"
-    sig = P.signature(base, source)
+    sig = P.signature(base, "export")
     burn = _burns(meta)
     pend = prep.get("pending") or {}
     if pend.get("sig") == sig and prep.get("sig") != sig:  # an export finished (maybe before a restart)
@@ -491,9 +467,9 @@ def next_step(project: Project, cand: dict, item: dict) -> tuple[str, dict]:
             P.patch(key, prep=prep)
 
     def ok(f: str | None) -> bool:
-        return bool(f) and (f.startswith("ab:") or export.file_path(project, f) is not None)
+        return bool(f) and export.file_path(project, f) is not None
 
-    info = {"ab": ab, "sig": sig}
+    info = {"ab": None, "sig": sig}  # "ab": always None since polish-1 (no A/B hook variants)
     if prep.get("sig") == sig:
         if burn and ok(prep.get("cover_file")):
             return "upload", {**info, "source": prep["cover_file"]}
@@ -501,8 +477,6 @@ def next_step(project: Project, cand: dict, item: dict) -> tuple[str, dict]:
             return "upload", {**info, "source": prep["file"]}
         if burn and ok(prep.get("file")):
             return "burn", {**info, "input": prep["file"]}
-    if ab:
-        return ("burn", {**info, "input": source}) if burn else ("upload", {**info, "source": source})
     return "export", info
 
 
@@ -542,8 +516,6 @@ def submit_cover_burn(key: str, info: dict, job_id: str | None = None, attempt: 
     cand = A._cand(project, cid)
 
     def run(job: Job):
-        from .retention import upload_source
-
         it = P.get(key)
         if it is None:
             raise SharkyClipsError("This clip isn't scheduled any more.")
@@ -552,8 +524,7 @@ def submit_cover_burn(key: str, info: dict, job_id: str | None = None, attempt: 
         review = state.load_review(project)
         cnd = state.effective_cand(A._cand(project, cid), review)
         src_name = info["input"]
-        ab = upload_source(project, cid, src_name)
-        src = ab[0] if ab else export.file_path(project, src_name)
+        src = export.file_path(project, src_name)
         if src is None or not src.is_file():
             raise _file_error("The exported clip is missing.")
         A.jobs.update(job, stage="cover", progress=None)
@@ -634,15 +605,6 @@ def upload_body(project: Project, cand: dict, item: dict, source: str, ab: dict 
         body.update(privacy=meta.get("privacy") or "public", publish_at=None)
     else:
         body.update(privacy="private", publish_at=item["publish_at"])
-    if ab and not source.startswith("ab:"):  # the variant with the cover burned in: still teaches the bandit
-        from .. import abtest
-
-        entry = abtest.load_ab(project).get(cand["id"]) or {}
-        v = (entry.get("variants") or {}).get(ab["label"]) or {}
-        body["hook_override"] = {"hook_variant": ab["label"], "hook_style": v.get("style"),
-                                 "hook_chosen_by": ab.get("how") or "manual"}
-    elif ab:
-        body["ab_how"] = ab.get("how") or "manual"
     cv = meta.get("cover") or {}
     if _wide(meta) and cv.get("kind") not in (None, "none"):
         review = state.load_review(project)
@@ -740,7 +702,6 @@ class Scheduler:
         self.last_tick: float = 0.0
         self.last_actions: list[str] = []
         self._stats_try = 0.0
-        self._hooks_try = 0.0
 
     def start(self) -> None:
         if self._thread is None:
@@ -916,12 +877,12 @@ class Scheduler:
             except SharkyClipsError as exc:
                 on_failed(key, exc)
                 acts.append(f"failed:{key}")
-        # 4. views / likes (calibration, the hook bandit, the private lock)
+        # 4. views / likes (calibration, the private lock)
         acts += self._sync(now)
         return acts
 
     def _sync(self, now: datetime) -> list[str]:
-        from .. import abtest, youtube
+        from .. import youtube
 
         A = _app()
         acts = []
@@ -934,16 +895,6 @@ class Scheduler:
                 self._stats_try = time.time()
                 A.submit_youtube_stats()
                 acts.append("stats")
-        if time.time() - self._hooks_try > 3600:
-            self._hooks_try = time.time()
-            try:
-                if abtest.due_uploads(A.list_projects()):
-                    from .retention import submit_hook_fetch
-
-                    submit_hook_fetch()
-                    acts.append("hooks")
-            except Exception:  # noqa: BLE001
-                pass
         return acts
 
 
@@ -1019,7 +970,7 @@ def api_library_settings_put(body: dict) -> dict:
 
 @router.get("/api/library/{project_id}/{cid}/setup")
 def api_setup(project_id: str, cid: str) -> dict:
-    from .. import abtest, export, youtube
+    from .. import export, youtube
 
     project, cand, key = _key_parts(project_id, cid)
     item = P.get(key)
@@ -1028,11 +979,7 @@ def api_setup(project_id: str, cid: str) -> dict:
     review = state.load_review(project)
     eff = state.effective_cand(cand, review)
     text, desc_tags = P.split_hashtags(pub.get("description") or "")
-    entry = abtest.load_ab(project).get(cid)
-    ab = None
-    if entry and entry.get("variants"):
-        ab = {"labels": sorted(entry["variants"]), "styles": {k: v.get("style") for k, v in entry["variants"].items()},
-              "pick": abtest.choose_for_upload(entry)}
+    ab = None  # polish-1: no A/B hook variants any more
     live = state.live_upload(project, cid)
     st = youtube.status()
     return {
@@ -1147,7 +1094,7 @@ def api_publish_now(project_id: str, cid: str) -> dict:
         today = P.day_counts(rel, {key}).get(P.local_day(P.now_utc()), 0)
         if today >= P.effective_limit():
             raise SharkyClipsError(f"Today is full ({today}/{P.effective_limit()} releases).",
-                                   "Schedule it for another day, or raise the daily limit in Settings.")
+                                   "That is YouTube's upload limit for one day: schedule it for another day.")
     live = state.live_upload(project, cid)
     if live:
         pa = P.parse(live.get("publish_at"))

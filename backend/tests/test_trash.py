@@ -96,7 +96,7 @@ def test_several_clips_at_once_and_a_manual_clip(tr):
 
 
 def test_plans_stop_and_come_back(tr):
-    from sharkyclips import platforms as PF, pubqueue as PQ
+    from sharkyclips import platforms as PF
 
     project = _project("pub-trash-plans", n=2)
     later = (datetime.now(timezone.utc) + timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -104,16 +104,12 @@ def test_plans_stop_and_come_back(tr):
     item["publish_at"] = later
     P.put(item)
     PF.record(project, "c01", "tiktok", status="scheduled", publish_at=later, mode="api")
-    PQ.plan_batch([{"id": "x", "source": f"{project.id}:c01", "sha256": "s", "file": "/x.mp4", "title": "T",
-                    "platforms": ["instagram"], "mode": "gaming"}], PQ.settings(), batch="b")
     rec = T.delete_clips(project.id, ["c01"])
     assert P.get(P.key_of(project.id, "c01")) is None
     assert _rec(project, "c01", "tiktok")["status"] == "idle"
-    assert not [e for e in PQ.load_calendar()["entries"] if e.get("source") == f"{project.id}:c01"]
     T.restore(rec["id"])
     assert P.get(P.key_of(project.id, "c01"))["publish_at"] == later
     assert _rec(project, "c01", "tiktok")["status"] == "scheduled"
-    assert [e for e in PQ.load_calendar()["entries"] if e.get("source") == f"{project.id}:c01"]
 
 
 def test_jobs_of_deleted_things_are_cancelled(tr):

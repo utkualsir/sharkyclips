@@ -271,7 +271,7 @@ class Monitor:
             elif not (project.dir / "highlights.json").is_file():
                 A.submit_highlights(pid)
             else:
-                ezw.ensure_renders(project)
+                ezw.ensure_renders(project, keep_existing=True)
 
     # ---- downloads
     def process(self, now: float | None = None) -> str | None:

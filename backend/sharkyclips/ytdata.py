@@ -6,7 +6,8 @@ What counts: views / likes / privacy / retention SharkyClips read from YouTube f
 uploads, kept in
   * <project>/uploads.json   ("views", "likes", "retention", "stats_at" on each upload)
   * calibration.json         (entries with "source": "youtube")
-  * hook_tests.json          (hook test results: retention and views per video)
+  * hook_tests.json          (results of the hook test removed in 1.2.81: its YouTube numbers still
+                              age out here, nothing writes new ones)
 Numbers the user typed in by hand ("source": "manual") are the user's own and stay.
 
   purge(all_=True)  Disconnect, or 7 days after Google ended the sign-in without a reconnect:
@@ -86,11 +87,15 @@ def _calibration(now: datetime, all_: bool) -> int:
 
 
 def _hook_tests(now: datetime, all_: bool) -> int:
-    from . import abtest
-
-    data = abtest.load_store()
+    path = config.config_dir() / "hook_tests.json"
+    if not path.is_file():
+        return 0
+    try:
+        data = read_json(path)
+    except Exception:  # noqa: BLE001 - unreadable: nothing to age out
+        return 0
     keep, n = [], 0
-    for o in data["observations"]:
+    for o in data.get("observations") or []:
         if o.get("simulated"):
             keep.append(o)
         elif all_:
@@ -103,7 +108,7 @@ def _hook_tests(now: datetime, all_: bool) -> int:
             keep.append(o)
     if n:
         data["observations"] = keep
-        abtest._save_store(data)
+        write_json_atomic(path, data)
     return n
 
 

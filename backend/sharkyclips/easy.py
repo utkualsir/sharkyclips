@@ -29,7 +29,7 @@ MODES_UI = ("easy", "pro")
 WHEN = ("now", "auto")
 
 # The smart defaults: auto layout (remembered facecam), the bold captions, bleeps on, no loop,
-# a text hook (or the style the A/B bandit predicts), every speaker in the captions.
+# a text hook, every speaker in the captions.
 DEFAULT_OPTIONS = {
     "layout": "auto", "subtitles": "bold", "hook": True, "hook_flash": False, "subtitle_lang": "",
     "profanity": "bleep", "profanity_captions": True, "bleep_sound": "classic", "speaker_colors": True,
@@ -81,7 +81,6 @@ def settings() -> dict:
             "downloads": str(downloads_root()), **fx_settings(),
             "auto_clip": bool(config.get("auto_clip_enabled")),
             "platform": config.get("easy_platform") if config.get("easy_platform") in ("youtube", "tiktok", "reels") else "youtube",
-            "minigame": config.get("minigame_enabled") is not False,  # 1.2.59: the game while you wait
             **extras_settings(), **v2_settings(), **look_settings()}
 
 
@@ -105,8 +104,6 @@ def save_settings(body: dict) -> dict:
         changes["easy_graphics"] = bool(body["graphics"])
     if body.get("platform") in ("youtube", "tiktok", "reels"):
         changes["easy_platform"] = body["platform"]
-    if "minigame" in body:
-        changes["minigame_enabled"] = bool(body["minigame"])
     if body.get("study_cards") in ("off", "auto"):
         changes["easy_study_cards"] = body["study_cards"]
     if body.get("visualizer") in ("off", "auto"):
@@ -222,18 +219,8 @@ def detect_mode(*texts: str | None) -> str:
 
 
 def hook_style() -> str:
-    """The hook style the A/B bandit expects to keep viewers longest (statement until it knows)."""
-    try:
-        from . import abtest
-
-        st = abtest.stats(draws=4000)
-        if st.get("verdict"):
-            return str(st["verdict"]["style"])
-        lead = (st.get("styles") or [{}])[0]
-        if lead.get("n", 0) >= 3 and lead.get("p_best", 0) >= 0.6:
-            return str(lead["style"])
-    except Exception:  # noqa: BLE001 - no data yet / SciPy missing
-        pass
+    """The hook style of Easy clips: the AI's hook text as a statement (polish-1: the A/B hook test
+    that could pick another style is gone)."""
     return "statement"
 
 

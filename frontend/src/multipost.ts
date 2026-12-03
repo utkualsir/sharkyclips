@@ -36,7 +36,6 @@ export interface TikTokBrowser {
     started_at: number | null;
     reset?: string | null;
   };
-  daily_cap: number;
   channel: string | null;
   busy: boolean;
   profile?: boolean;
@@ -270,9 +269,8 @@ export const accountsApi = {
   tbCancel: () => req<TikTokBrowser>("POST", "/api/accounts/tiktok/browser/login/cancel"),
   tbCheck: () => req<TikTokBrowser>("POST", "/api/accounts/tiktok/browser/check"),
   tbLogout: () => req<TikTokBrowser>("POST", "/api/accounts/tiktok/browser/logout"),
-  tbSettings: (body: { daily_cap?: number; auto?: boolean }) => req<TikTokBrowser>("PUT", "/api/accounts/tiktok/browser/settings", body),
+  tbSettings: (body: { auto?: boolean }) => req<TikTokBrowser>("PUT", "/api/accounts/tiktok/browser/settings", body),
   setMode: (p: "tiktok" | "reels", mode: PostMode) => req<unknown>("PUT", `/api/platforms/${p}/mode`, { mode }),
-  reconcile: () => req<{ job: { id: string } }>("POST", "/api/pubqueue/reconcile", {}),
 };
 
 /** Automatic = posted by SharkyClips itself (the API, or TikTok Studio in its own browser). */
