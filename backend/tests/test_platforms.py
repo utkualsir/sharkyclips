@@ -157,7 +157,7 @@ def _project(pid: str) -> Project:
     return Project(pid, d)
 
 
-def _wait_job(jobs, jid: str, timeout: float = 180):
+def _wait_job(jobs, jid: str, timeout: float = 480):  # macOS runners render slowly under -n auto (PR #13 flake)
     end = time.time() + timeout
     while jobs.get(jid).status in ("queued", "running"):
         assert time.time() < end, "job timed out"

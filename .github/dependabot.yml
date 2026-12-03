@@ -19,7 +19,7 @@ updates:
       npm:
         patterns: ["*"]
   - package-ecosystem: github-actions
-    directory: /
+    directories: ["/", "/.github/actions/*"]  # also the composite actions (golden-path, fixture-server)
     schedule:
       interval: weekly
     groups:
