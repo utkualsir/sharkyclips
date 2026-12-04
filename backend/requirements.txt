@@ -16,7 +16,7 @@ mlx-whisper>=0.4.3; platform_system == "Darwin" and platform_machine == "arm64"
 fastapi>=0.165.0
 opentelemetry-api>=1.45.2  # 1.2.52: CVE-2026-126360 (pulled in by fastapi)
 uvicorn>=0.55.0
-opencv-python-headless>=4.9,<5   # facecam detection: 5.x dropped CascadeClassifier + the bundled face model (1.2.83, PR #33)
+opencv-python-headless>=4.14.0.94,<5   # facecam detection: 5.x dropped CascadeClassifier + the bundled face model (1.2.83, PR #33)
 requests>=2.34.2            # Ollama API, Twitch chat
 # Phase 3B - title quality: offline dictionary for the spelling check (all 7 languages)
 wordfreq>=3.1.1
