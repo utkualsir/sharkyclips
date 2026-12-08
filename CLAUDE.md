@@ -117,7 +117,7 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   smoke set, `--full` the whole suite (`-n 6 --dist loadfile`: more workers run the dev PC out of
   memory). The full layout matrix runs only in CI, in 4 shards (`LAYOUT_SHARD=i/n`).
 - Frontend: `cd frontend && npm run build` (also typechecks), `node scripts/check-i18n.mjs` (every
-  key in all 7 locales: en, tr, de, hu, ru, ar, zh). Commit the rebuilt `frontend/dist`.
+  key in all 12 locales of `UI_LANGUAGES`: en, tr, es, pt, de, fr, hu, ru, ar, zh, ja, pl; 1.2.98: also flags a sentence left in English and `{placeholders}` English lacks). Commit the rebuilt `frontend/dist`.
 - Layout check (CI job "Layout"): `python frontend/scripts/layout-fixture.py <dir>`, serve with
   `SHARKYCLIPS_HOME=<dir>/home ... --port 8799`, then `LAYOUT_CHANNEL=msedge node
   frontend/scripts/layout-check.mjs http://127.0.0.1:8799 <project-id> [shots]` (`LAYOUT_QUICK=1`
@@ -213,6 +213,14 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   LLM "why"), points rounded to add up to the card's score (`card_score`: the sum for the clip as cut now). The
   suggestion = a `shaping.nudge` button tried without saving, shown only when it gains >= 1 point. E2E:
   `backend/tests/e2e/score_check.py` (+ `--gif docs/score-panel.gif`); CI runs it in the golden-path action.
+- Speed + tray (1.2.98): the import announces its project early (`ingest(on_project=)`, preliminary meta
+  `importing: True`), `prefetch.py` starts the game HUD scan next to Whisper (GPU only, never a guess over LoL match
+  data; `game.scan` in-flight registry, `exclusive=False`), `compute_hype(on_partial=)` writes a "first look"
+  highlights.json (`preliminary: True`, p-ids) before the slow game signal: `state.refuse_first_look` blocks share /
+  deck / edit / render on it. The bottleneck left is the per-clip LLM analysis (render waits for all clips). Measure
+  with `scripts/pipeline_bench.py` (`--weak --cut`, `--lol-history`). Tray: `close_to_tray` (default on),
+  `start_with_windows` (Startup shortcut `launch --tray --hidden`, `SHARKYCLIPS_STARTUP_DIR` in tests); E2E
+  `backend/tests/e2e/tray_check.py` (fake LoL exe via `SHARKYCLIPS_LOL_GAME_EXE`; moves real windows, run by hand).
 - Browser checks on a shared fixture server set up their own state and put it back (`frontend/scripts/fixture-state.mjs`:
   mode checked after setting, settings / review / clips made by hand restored, also on a crash); prove order
   independence with `node frontend/scripts/run-shuffled.mjs <url> <pid> [rounds] [seed]`.

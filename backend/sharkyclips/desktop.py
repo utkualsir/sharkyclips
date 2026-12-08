@@ -39,19 +39,32 @@ DEFAULT_SIZE = (1440, 900)
 MIN_SIZE = (960, 640)
 BACKGROUND_POLL_S = 5.0
 
+# 1.2.98: every UI language (test_tray.py checks the keys)
 TEXT = {
-    "en": {"busy_title": "SharkyClips is still working",
-           "busy": "{n} job(s) are still running (a render, an upload or a download).\n\n"
-                   "Yes: keep SharkyClips running in the background until they are finished. "
-                   "It waits in the notification area and closes by itself.\n"
-                   "No: close now. The running jobs stop.\n"
-                   "Cancel: go back to SharkyClips."},
-    "tr": {"busy_title": "SharkyClips hâlâ çalışıyor",
-           "busy": "{n} iş hâlâ sürüyor (render, yükleme veya indirme).\n\n"
-                   "Evet: İşler bitene kadar SharkyClips arka planda çalışsın. Bildirim alanında "
-                   "bekler ve iş bitince kendiliğinden kapanır.\n"
-                   "Hayır: Şimdi kapat. Süren işler durur.\n"
-                   "İptal: SharkyClips'e geri dön."},
+    "en": {"busy_title": 'SharkyClips is still working',
+           "busy": '{n} job(s) are still running (a render, an upload or a download).\n\nYes: keep SharkyClips running in the background until they are finished. It waits in the notification area and closes by itself.\nNo: close now. The running jobs stop.\nCancel: go back to SharkyClips.'},
+    "tr": {"busy_title": 'SharkyClips hâlâ çalışıyor',
+           "busy": "{n} iş hâlâ sürüyor (render, yükleme veya indirme).\n\nEvet: İşler bitene kadar SharkyClips arka planda çalışsın. Bildirim alanında bekler ve iş bitince kendiliğinden kapanır.\nHayır: Şimdi kapat. Süren işler durur.\nİptal: SharkyClips'e geri dön."},
+    "es": {"busy_title": 'SharkyClips sigue trabajando',
+           "busy": 'Todavía hay {n} tarea(s) en curso (un render, una subida o una descarga).\n\nSí: dejar SharkyClips en segundo plano hasta que terminen. Espera en el área de notificación y se cierra solo.\nNo: cerrar ahora. Las tareas en curso se detienen.\nCancelar: volver a SharkyClips.'},
+    "pt": {"busy_title": 'O SharkyClips ainda está trabalhando',
+           "busy": 'Ainda há {n} tarefa(s) em andamento (uma renderização, um envio ou um download).\n\nSim: manter o SharkyClips em segundo plano até terminarem. Ele espera na área de notificação e fecha sozinho.\nNão: fechar agora. As tarefas em andamento param.\nCancelar: voltar ao SharkyClips.'},
+    "de": {"busy_title": 'SharkyClips arbeitet noch',
+           "busy": 'Es laufen noch {n} Aufgabe(n) (ein Rendern, ein Upload oder ein Download).\n\nJa: SharkyClips im Hintergrund weiterlaufen lassen, bis sie fertig sind. Es wartet im Infobereich und schließt sich dann selbst.\nNein: Jetzt schließen. Die laufenden Aufgaben werden abgebrochen.\nAbbrechen: Zurück zu SharkyClips.'},
+    "fr": {"busy_title": 'SharkyClips travaille encore',
+           "busy": "{n} tâche(s) sont encore en cours (un rendu, un envoi ou un téléchargement).\n\nOui : laisser SharkyClips tourner en arrière-plan jusqu'à la fin. Il attend dans la zone de notification et se ferme tout seul.\nNon : fermer maintenant. Les tâches en cours s'arrêtent.\nAnnuler : revenir à SharkyClips."},
+    "hu": {"busy_title": 'A SharkyClips még dolgozik',
+           "busy": 'Még {n} feladat fut (renderelés, feltöltés vagy letöltés).\n\nIgen: a SharkyClips fusson tovább a háttérben, amíg el nem készülnek. Az értesítési területen vár, és magától bezárul.\nNem: bezárás most. A futó feladatok leállnak.\nMégse: vissza a SharkyClipshez.'},
+    "ru": {"busy_title": 'SharkyClips ещё работает',
+           "busy": 'Ещё выполняется задач: {n} (рендер, загрузка или скачивание).\n\nДа: оставить SharkyClips работать в фоне, пока они не закончатся. Он ждёт в области уведомлений и закроется сам.\nНет: закрыть сейчас. Выполняемые задачи остановятся.\nОтмена: вернуться в SharkyClips.'},
+    "ar": {"busy_title": 'SharkyClips ما زال يعمل',
+           "busy": 'ما زالت {n} مهمة قيد التشغيل (تصيير أو رفع أو تنزيل).\n\nنعم: اترك SharkyClips يعمل في الخلفية حتى تنتهي. ينتظر في منطقة الإشعارات ويُغلق تلقائيًا.\nلا: أغلق الآن. تتوقف المهام الجارية.\nإلغاء: العودة إلى SharkyClips.'},
+    "zh": {"busy_title": 'SharkyClips 仍在工作',
+           "busy": '还有 {n} 个任务正在运行（渲染、上传或下载）。\n\n是：让 SharkyClips 在后台运行直到完成。它会在通知区域等待，完成后自动关闭。\n否：立即关闭。正在运行的任务会停止。\n取消：返回 SharkyClips。'},
+    "ja": {"busy_title": 'SharkyClips はまだ処理中です',
+           "busy": 'まだ {n} 件の処理が実行中です（レンダリング、アップロード、ダウンロード）。\n\nはい：終わるまで SharkyClips をバックグラウンドで実行します。通知領域で待機し、終わると自動で閉じます。\nいいえ：今すぐ閉じます。実行中の処理は止まります。\nキャンセル：SharkyClips に戻ります。'},
+    "pl": {"busy_title": 'SharkyClips nadal pracuje',
+           "busy": 'Nadal trwa zadań: {n} (renderowanie, wysyłanie lub pobieranie).\n\nTak: zostaw SharkyClips w tle, aż się skończą. Czeka w obszarze powiadomień i sam się zamknie.\nNie: zamknij teraz. Trwające zadania zostaną przerwane.\nAnuluj: wróć do SharkyClips.'},
 }
 
 
@@ -354,6 +367,18 @@ def _screens() -> list[tuple[int, int, int, int]]:
 
 # ------------------------------------------------------------------ the window
 
+def close_action(busy: int, tray_ok: bool) -> str:
+    """What closing the window does (1.2.98): "tray" = hide it, SharkyClips keeps running in the
+    notification area (LoL match data, "Say clip it", jobs); "quit" = nothing to protect, close;
+    "ask" = jobs are running and there is no tray: ask (keep running / close / cancel)."""
+    if tray_ok and config.get("close_to_tray") is not False:
+        return "tray"
+    return "quit" if busy <= 0 else "ask"
+
+
+BLANK = "about:blank"
+
+
 def busy_jobs(port: int) -> int:
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/jobs", timeout=3) as r:
@@ -486,9 +511,14 @@ def _open_outside(uri: str) -> None:
 
 
 def run(url: str, port: int, on_quit: Callable[[], None], stopped: threading.Event,
-        splash: Path | None = None, tray_ok: bool = False, engine: str | None = None) -> bool:
+        splash: Path | None = None, tray_ok: bool = False, engine: str | None = None,
+        hidden: bool = False) -> bool:
     """Show the window until it is closed (main thread). Returns False when it couldn't be
-    opened at all (the caller falls back to the browser)."""
+    opened at all (the caller falls back to the browser).
+
+    1.2.98: with the tray (`tray_ok`) and "close to tray" on, closing only hides the window and
+    unloads the page (about:blank: the UI's memory and timers are freed); the tray's "Open" loads it
+    again. `hidden` (Start with Windows) starts it like that, without showing anything."""
     try:
         import webview
     except Exception as exc:  # noqa: BLE001
@@ -512,7 +542,8 @@ def run(url: str, port: int, on_quit: Callable[[], None], stopped: threading.Eve
         webview.settings["REMOTE_DEBUGGING_PORT"] = int(cdp)
     geo = config.get("window_geometry") or {}
     dark = str(config.get("ui_theme") or "") == "dark"
-    start_url = splash.resolve().as_uri() if splash else url
+    hidden = hidden and tray_ok
+    start_url = BLANK if hidden else (splash.resolve().as_uri() if splash else url)
     common = dict(min_size=MIN_SIZE, text_select=True, zoomable=False,
                   background_color="#0e1116" if dark else "#f6f7f9")
     if os.name == "nt":
@@ -527,7 +558,7 @@ def run(url: str, port: int, on_quit: Callable[[], None], stopped: threading.Eve
         window = webview.create_window("SharkyClips", start_url, width=w, height=h, x=x, y=y,
                                        maximized=bool(geo.get("maximized")) and placed is not None, **common)
     _CURRENT.clear()
-    _CURRENT.update(window=window, background=False, quitting=False)
+    _CURRENT.update(window=window, background=False, quitting=False, tray=hidden)
 
     def remember() -> None:
         try:
@@ -578,13 +609,22 @@ def run(url: str, port: int, on_quit: Callable[[], None], stopped: threading.Eve
         except Exception as exc:  # noqa: BLE001
             _log(f"placing the window: {exc}")
         finally:
-            window.show()
-            if geo.get("maximized"):
-                window.maximize()
+            if _CURRENT.get("tray"):
+                _log("started in the tray (window hidden)")
+            else:
+                window.show()
+                if geo.get("maximized"):
+                    window.maximize()
 
     def bring_front() -> None:
         _CURRENT["background"] = False
         try:
+            if _CURRENT.pop("tray", False):  # the page was unloaded in the tray: load it again
+                window.load_url(url)
+                _log("back from the tray")
+                window.show()
+                if geo.get("maximized") or (config.get("window_geometry") or {}).get("maximized"):
+                    window.maximize()
             window.show()
             if os.name == "nt":
                 import ctypes
@@ -614,9 +654,30 @@ def run(url: str, port: int, on_quit: Callable[[], None], stopped: threading.Eve
                 quit_now()
                 return
 
+    def to_tray() -> None:
+        try:
+            window.hide()
+            window.load_url(BLANK)  # free the page (React, video elements, timers) while hidden
+        except Exception as exc:  # noqa: BLE001
+            _log(f"to the tray: {exc}")
+        try:
+            from . import tray
+
+            tray.hint_once()
+        except Exception:  # noqa: BLE001
+            pass
+
     def on_closing() -> bool:
         if _CURRENT.get("quitting") or stopped.is_set():
             return True
+        action = close_action(0 if tray_ok else busy_jobs(port), tray_ok)
+        if action == "tray":
+            if not _CURRENT.get("tray"):
+                remember()
+                _CURRENT["tray"] = True
+                _log("closed to the tray (SharkyClips keeps running)")
+                threading.Thread(target=to_tray, daemon=True).start()
+            return False
         n = busy_jobs(port)
         if n == 0:
             _CURRENT["quitting"] = True
@@ -679,7 +740,7 @@ def run(url: str, port: int, on_quit: Callable[[], None], stopped: threading.Eve
 
     control = _Control(on_show=bring_front)
     write_state(mode="window", reason=None, engine=engine, control_port=control.port, token=control.token,
-                app_port=port)
+                app_port=port, hidden=hidden)
     _CURRENT["show"] = bring_front
     _CURRENT["quit"] = quit_now
 

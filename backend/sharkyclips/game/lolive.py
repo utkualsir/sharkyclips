@@ -119,8 +119,9 @@ class ProcessWatch:
     """Finds the match process cheaply: only processes started since the last look get their name
     read (the full list of pids costs about a millisecond)."""
 
-    def __init__(self, exe: str = GAME_EXE):
-        self.exe = exe.lower()
+    def __init__(self, exe: str | None = None):
+        # SHARKYCLIPS_LOL_GAME_EXE: end-to-end checks only (1.2.98 tray check: a fake game process)
+        self.exe = (exe or os.environ.get("SHARKYCLIPS_LOL_GAME_EXE") or GAME_EXE).lower()
         self.known: set[int] = set()
         self.pid: int | None = None
 

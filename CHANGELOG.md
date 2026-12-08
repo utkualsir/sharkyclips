@@ -9,6 +9,240 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.98] - 2026-12-08
+Your clips show up much sooner: the project opens the moment you drop a video, and you can watch a first look at the clips while SharkyClips keeps working. Closing the window now keeps SharkyClips running in the tray.
+
+### New
+- **First look at your clips:** while SharkyClips is still reading the game on screen, the first clips already appear and you can watch them. The final clips take their place a moment later. Until then they can't be shared or changed.
+- **Keep running in the tray:** closing the window keeps SharkyClips in the notification area. LoL match recording, "Say clip it" and running jobs go on. The tray menu shows what is happening and has "Quit SharkyClips completely". You can turn this off in Settings.
+- **Start with Windows:** a new option starts SharkyClips quietly in the tray when Windows starts. It is off unless you turn it on.
+
+### Improved
+- The project page opens as soon as you drop a video, and one plain sentence says what is happening now.
+- Grey placeholder cards show where your clips will appear.
+- On PCs with an NVIDIA graphics card, reading the game screen starts while the speech is still being written down, so the clips are found sooner.
+
+### Fixed
+- Some Japanese, Portuguese, French, Spanish and Polish texts were still in English. They are translated now.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Klipler artık çok daha erken geliyor: videoyu bırakır bırakmaz proje açılıyor ve SharkyClips çalışırken kliplere ilk bakışı izleyebiliyorsun. Pencereyi kapatınca SharkyClips artık sistem tepsisinde çalışmaya devam ediyor.
+
+### Yeni
+- **Kliplere ilk bakış:** SharkyClips ekrandaki oyunu okurken ilk klipler şimdiden görünüyor ve izleyebiliyorsun. Son hâlleri birazdan yerlerine geliyor. O zamana kadar paylaşılamaz ve değiştirilemezler.
+- **Tepside çalışmaya devam:** pencereyi kapatınca SharkyClips bildirim alanında kalıyor. LoL maç kaydı, "Klip al" komutu ve çalışan işler devam ediyor. Tepsi menüsü ne olduğunu gösteriyor ve "SharkyClips'i tamamen kapat" seçeneği var. Bunu Ayarlar'dan kapatabilirsin.
+- **Windows ile başlat:** yeni bir seçenek, Windows açılınca SharkyClips'i sessizce tepside başlatıyor. Sen açmadıkça kapalı.
+
+### İyileştirmeler
+- Videoyu bırakır bırakmaz proje sayfası açılıyor ve tek, sade bir cümle şu an ne olduğunu söylüyor.
+- Gri yer tutucu kartlar kliplerin nereye geleceğini gösteriyor.
+- NVIDIA ekran kartlı bilgisayarlarda oyun ekranının okunması konuşmalar yazıya dökülürken başlıyor, böylece klipler daha erken bulunuyor.
+
+### Düzeltmeler
+- Bazı Japonca, Portekizce, Fransızca, İspanyolca ve Lehçe metinler hâlâ İngilizceydi. Artık çevrildiler.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Tus clips aparecen mucho antes: el proyecto se abre en cuanto sueltas un vídeo y puedes ver un primer vistazo de los clips mientras SharkyClips sigue trabajando. Al cerrar la ventana, SharkyClips sigue funcionando en la bandeja.
+
+### Nuevo
+- **Primer vistazo a tus clips:** mientras SharkyClips aún lee el juego en pantalla, los primeros clips ya aparecen y puedes verlos. Los clips finales ocupan su lugar poco después. Hasta entonces no se pueden compartir ni cambiar.
+- **Seguir en la bandeja:** al cerrar la ventana, SharkyClips se queda en el área de notificación. La grabación de partidas de LoL, "Di clip it" y las tareas en curso siguen. El menú de la bandeja muestra lo que pasa y tiene "Cerrar SharkyClips por completo". Puedes desactivarlo en Ajustes.
+- **Iniciar con Windows:** una nueva opción inicia SharkyClips en silencio en la bandeja al arrancar Windows. Está desactivada salvo que la actives.
+
+### Mejoras
+- La página del proyecto se abre en cuanto sueltas un vídeo, y una frase sencilla dice lo que pasa ahora.
+- Tarjetas grises de espera muestran dónde aparecerán tus clips.
+- En PCs con tarjeta gráfica NVIDIA, la lectura de la pantalla del juego empieza mientras aún se escribe lo que se dice, así que los clips se encuentran antes.
+
+### Correcciones
+- Algunos textos en japonés, portugués, francés, español y polaco seguían en inglés. Ahora están traducidos.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Seus clipes aparecem muito antes: o projeto abre assim que você solta um vídeo, e você pode assistir a uma primeira olhada nos clipes enquanto o SharkyClips continua trabalhando. Fechar a janela agora mantém o SharkyClips rodando na bandeja.
+
+### Novo
+- **Primeira olhada nos clipes:** enquanto o SharkyClips ainda lê o jogo na tela, os primeiros clipes já aparecem e você pode assisti-los. Os clipes finais tomam o lugar deles logo depois. Até lá, eles não podem ser compartilhados nem alterados.
+- **Continuar na bandeja:** fechar a janela mantém o SharkyClips na área de notificação. A gravação de partidas de LoL, "Diga clip it" e as tarefas em andamento continuam. O menu da bandeja mostra o que está acontecendo e tem "Fechar o SharkyClips por completo". Você pode desligar isso nas Configurações.
+- **Iniciar com o Windows:** uma nova opção inicia o SharkyClips em silêncio na bandeja quando o Windows inicia. Ela fica desligada até você ligar.
+
+### Melhorias
+- A página do projeto abre assim que você solta um vídeo, e uma frase simples diz o que está acontecendo agora.
+- Cartões cinza de espera mostram onde seus clipes vão aparecer.
+- Em PCs com placa de vídeo NVIDIA, a leitura da tela do jogo começa enquanto a fala ainda está sendo escrita, então os clipes são encontrados antes.
+
+### Correções
+- Alguns textos em japonês, português, francês, espanhol e polonês ainda estavam em inglês. Agora estão traduzidos.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Deine Clips erscheinen viel früher: Das Projekt öffnet sich, sobald du ein Video ablegst, und du kannst dir einen ersten Blick auf die Clips ansehen, während SharkyClips weiterarbeitet. Wenn du das Fenster schließt, läuft SharkyClips jetzt im Infobereich weiter.
+
+### Neu
+- **Erster Blick auf deine Clips:** Während SharkyClips das Spiel auf dem Bildschirm noch liest, erscheinen schon die ersten Clips und du kannst sie ansehen. Die fertigen Clips ersetzen sie kurz danach. Bis dahin kann man sie nicht teilen oder ändern.
+- **Im Infobereich weiterlaufen:** Wenn du das Fenster schließt, bleibt SharkyClips im Infobereich. LoL-Match-Aufzeichnung, „Sag clip it“ und laufende Aufgaben gehen weiter. Das Menü zeigt, was gerade passiert, und hat „SharkyClips ganz beenden“. Du kannst das in den Einstellungen ausschalten.
+- **Mit Windows starten:** Eine neue Option startet SharkyClips leise im Infobereich, wenn Windows startet. Sie ist aus, bis du sie einschaltest.
+
+### Verbessert
+- Die Projektseite öffnet sich, sobald du ein Video ablegst, und ein einfacher Satz sagt, was gerade passiert.
+- Graue Platzhalter-Karten zeigen, wo deine Clips erscheinen werden.
+- Auf PCs mit NVIDIA-Grafikkarte beginnt das Lesen des Spielbildschirms, während das Gesagte noch aufgeschrieben wird, so werden die Clips früher gefunden.
+
+### Behoben
+- Einige japanische, portugiesische, französische, spanische und polnische Texte waren noch auf Englisch. Jetzt sind sie übersetzt.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Vos clips arrivent bien plus tôt : le projet s'ouvre dès que vous déposez une vidéo, et vous pouvez regarder un premier aperçu des clips pendant que SharkyClips continue de travailler. Fermer la fenêtre laisse maintenant SharkyClips tourner dans la zone de notification.
+
+### Nouveau
+- **Premier aperçu de vos clips :** pendant que SharkyClips lit encore le jeu à l'écran, les premiers clips apparaissent déjà et vous pouvez les regarder. Les clips finaux prennent leur place peu après. D'ici là, on ne peut ni les partager ni les modifier.
+- **Continuer dans la zone de notification :** fermer la fenêtre garde SharkyClips dans la zone de notification. L'enregistrement des parties de LoL, « Dis clip it » et les tâches en cours continuent. Le menu montre ce qui se passe et propose « Quitter complètement SharkyClips ». Vous pouvez désactiver cela dans les Paramètres.
+- **Démarrer avec Windows :** une nouvelle option lance SharkyClips discrètement dans la zone de notification au démarrage de Windows. Elle est désactivée tant que vous ne l'activez pas.
+
+### Améliorations
+- La page du projet s'ouvre dès que vous déposez une vidéo, et une phrase simple dit ce qui se passe maintenant.
+- Des cartes grises d'attente montrent où vos clips vont apparaître.
+- Sur les PC avec une carte graphique NVIDIA, la lecture de l'écran du jeu commence pendant que les paroles sont encore transcrites, donc les clips sont trouvés plus tôt.
+
+### Corrections
+- Certains textes japonais, portugais, français, espagnols et polonais étaient encore en anglais. Ils sont maintenant traduits.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A klipjeid sokkal hamarabb megjelennek: a projekt azonnal megnyílik, amint behúzol egy videót, és megnézheted a klipek első változatát, miközben a SharkyClips tovább dolgozik. Az ablak bezárása után a SharkyClips most a tálcán fut tovább.
+
+### Új
+- **Első pillantás a klipekre:** amíg a SharkyClips még olvassa a játékot a képernyőn, az első klipek már megjelennek, és megnézheted őket. A végleges klipek kicsit később a helyükre kerülnek. Addig nem lehet megosztani vagy módosítani őket.
+- **Futás a tálcán:** az ablak bezárása után a SharkyClips az értesítési területen marad. A LoL-meccsek rögzítése, a „Mondd: clip it” és a futó feladatok folytatódnak. A tálca menüje mutatja, mi történik, és benne van a „SharkyClips teljes bezárása”. Ezt a Beállításokban kikapcsolhatod.
+- **Indítás a Windows-zal:** egy új beállítás a Windows indulásakor csendben elindítja a SharkyClipset a tálcán. Ki van kapcsolva, amíg be nem kapcsolod.
+
+### Fejlesztések
+- A projekt oldala megnyílik, amint behúzol egy videót, és egy egyszerű mondat elmondja, mi történik éppen.
+- Szürke helykitöltő kártyák mutatják, hol jelennek majd meg a klipjeid.
+- NVIDIA videokártyás gépeken a játék képernyőjének olvasása már akkor elindul, amikor a beszéd leírása még tart, így a klipek hamarabb megvannak.
+
+### Javítások
+- Néhány japán, portugál, francia, spanyol és lengyel szöveg még angolul volt. Most már le vannak fordítva.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Twoje klipy pojawiają się dużo wcześniej: projekt otwiera się od razu po upuszczeniu filmu, a pierwsze spojrzenie na klipy możesz obejrzeć, zanim SharkyClips skończy pracę. Po zamknięciu okna SharkyClips działa teraz dalej w zasobniku.
+
+### Nowe
+- **Pierwsze spojrzenie na klipy:** gdy SharkyClips wciąż czyta grę na ekranie, pierwsze klipy już się pojawiają i możesz je obejrzeć. Chwilę później zastępują je gotowe klipy. Do tego czasu nie można ich udostępniać ani zmieniać.
+- **Działanie w zasobniku:** po zamknięciu okna SharkyClips zostaje w obszarze powiadomień. Nagrywanie meczów LoL, „Powiedz clip it” i trwające zadania działają dalej. Menu pokazuje, co się dzieje, i ma opcję „Zamknij SharkyClips całkowicie”. Możesz to wyłączyć w Ustawieniach.
+- **Uruchamianie z Windowsem:** nowa opcja uruchamia SharkyClips po cichu w zasobniku przy starcie Windowsa. Jest wyłączona, dopóki jej nie włączysz.
+
+### Ulepszenia
+- Strona projektu otwiera się od razu po upuszczeniu filmu, a jedno proste zdanie mówi, co się teraz dzieje.
+- Szare karty zastępcze pokazują, gdzie pojawią się Twoje klipy.
+- Na komputerach z kartą graficzną NVIDIA czytanie ekranu gry zaczyna się, gdy mowa jest jeszcze zapisywana, więc klipy są znajdowane wcześniej.
+
+### Poprawki
+- Niektóre teksty japońskie, portugalskie, francuskie, hiszpańskie i polskie były jeszcze po angielsku. Teraz są przetłumaczone.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Клипы появляются намного раньше: проект открывается сразу, как только вы перетащите видео, и можно смотреть первый вариант клипов, пока SharkyClips продолжает работу. После закрытия окна SharkyClips теперь продолжает работать в трее.
+
+### Новое
+- **Первый взгляд на клипы:** пока SharkyClips ещё читает игру на экране, первые клипы уже появляются, и их можно смотреть. Чуть позже их заменяют готовые клипы. До этого их нельзя публиковать или менять.
+- **Работа в трее:** после закрытия окна SharkyClips остаётся в области уведомлений. Запись матчей LoL, «Скажи clip it» и текущие задачи продолжаются. Меню в трее показывает, что происходит, и в нём есть «Полностью закрыть SharkyClips». Это можно выключить в Настройках.
+- **Запуск вместе с Windows:** новая настройка тихо запускает SharkyClips в трее при старте Windows. Она выключена, пока вы её не включите.
+
+### Улучшения
+- Страница проекта открывается сразу после того, как вы перетащите видео, и одна простая фраза говорит, что происходит сейчас.
+- Серые карточки-заполнители показывают, где появятся ваши клипы.
+- На компьютерах с видеокартой NVIDIA чтение экрана игры начинается, пока речь ещё записывается, поэтому клипы находятся раньше.
+
+### Исправления
+- Некоторые японские, португальские, французские, испанские и польские тексты оставались на английском. Теперь они переведены.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+تظهر مقاطعك الآن أسرع بكثير: يُفتح المشروع بمجرد أن تُسقط الفيديو، ويمكنك مشاهدة نظرة أولى على المقاطع بينما يواصل SharkyClips العمل. وعند إغلاق النافذة يستمر SharkyClips الآن في العمل في علبة النظام.
+
+### جديد
+- **نظرة أولى على مقاطعك:** بينما ما زال SharkyClips يقرأ اللعبة على الشاشة، تظهر أولى المقاطع ويمكنك مشاهدتها. وتحل المقاطع النهائية محلها بعد قليل. وحتى ذلك الحين لا يمكن مشاركتها أو تغييرها.
+- **الاستمرار في العلبة:** عند إغلاق النافذة يبقى SharkyClips في منطقة الإشعارات. ويستمر تسجيل مباريات LoL وأمر "قل clip it" والمهام الجارية. تعرض قائمة العلبة ما يحدث وفيها "أغلق SharkyClips تمامًا". يمكنك إيقاف ذلك من الإعدادات.
+- **البدء مع Windows:** خيار جديد يشغّل SharkyClips بهدوء في العلبة عند بدء Windows. وهو متوقف ما لم تشغّله.
+
+### تحسينات
+- تُفتح صفحة المشروع بمجرد أن تُسقط الفيديو، وتخبرك جملة بسيطة بما يحدث الآن.
+- بطاقات رمادية مؤقتة تُظهر أين ستظهر مقاطعك.
+- على الأجهزة ذات بطاقة رسومات NVIDIA تبدأ قراءة شاشة اللعبة بينما لا يزال الكلام يُكتب، فتُعثر على المقاطع أسرع.
+
+### إصلاحات
+- كانت بعض النصوص اليابانية والبرتغالية والفرنسية والإسبانية والبولندية لا تزال بالإنجليزية. وهي مترجمة الآن.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+片段出现得更早了：拖入视频后项目立即打开，在 SharkyClips 继续工作时你就能先看到片段的初步结果。现在关闭窗口后，SharkyClips 会继续在系统托盘中运行。
+
+### 新功能
+- **片段初步结果：** SharkyClips 还在读取屏幕上的游戏画面时，第一批片段就已出现，你可以观看。稍后最终片段会替换它们。在此之前它们不能分享或修改。
+- **在托盘中继续运行：** 关闭窗口后，SharkyClips 会留在通知区域。LoL 对局录制、“说 clip it”和正在运行的任务都会继续。托盘菜单显示当前状态，并有“完全退出 SharkyClips”。你可以在设置中关闭此功能。
+- **随 Windows 启动：** 新选项会在 Windows 启动时让 SharkyClips 在托盘中静默启动。除非你打开，否则它是关闭的。
+
+### 改进
+- 拖入视频后项目页面立即打开，并用一句简单的话说明当前正在做什么。
+- 灰色占位卡片显示片段将出现的位置。
+- 在配有 NVIDIA 显卡的电脑上，读取游戏画面会在语音转写的同时开始，因此能更早找到片段。
+
+### 修复
+- 部分日语、葡萄牙语、法语、西班牙语和波兰语文字仍是英文，现已翻译。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+クリップがずっと早く表示されるようになりました。動画をドロップするとすぐにプロジェクトが開き、SharkyClips が作業を続けている間にクリップの第一印象を見られます。ウィンドウを閉じても、SharkyClips はタスクトレイで動き続けます。
+
+### 新機能
+- **クリップの第一印象：** SharkyClips が画面上のゲームをまだ読み取っている間に、最初のクリップが表示され、見ることができます。少しすると完成版のクリップに置き換わります。それまでは共有や変更はできません。
+- **トレイで実行を続ける：** ウィンドウを閉じても SharkyClips は通知領域に残ります。LoL の試合記録、「clip it と言う」、実行中の処理は続きます。トレイのメニューには今の状態と「SharkyClips を完全に終了」があります。設定でオフにできます。
+- **Windows と一緒に起動：** 新しいオプションで、Windows の起動時に SharkyClips をトレイで静かに起動できます。オンにしない限りオフです。
+
+### 改善
+- 動画をドロップするとすぐにプロジェクトページが開き、今何をしているかを一文で伝えます。
+- 灰色のプレースホルダーカードが、クリップが表示される場所を示します。
+- NVIDIA のグラフィックカードを搭載した PC では、話している内容の書き起こし中にゲーム画面の読み取りが始まるので、クリップが早く見つかります。
+
+### 修正
+- 一部の日本語、ポルトガル語、フランス語、スペイン語、ポーランド語のテキストが英語のままでした。翻訳されました。
+
+</details>
+
 ## [1.2.97] - 2026-12-08
 SharkyClips now opens in its own app window instead of your browser. New versions can be installed from inside the app with one click, and your work is never cut short.
 

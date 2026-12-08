@@ -255,7 +255,7 @@ def _ensure_renders(project: Project, auto: bool, only: str | None, explicit: bo
                     keep_existing: bool = False) -> list[str]:
     A = _app()
     hl = _hl(project)
-    if not hl.get("candidates"):
+    if not hl.get("candidates") or hl.get("preliminary"):  # 1.2.98: a first look is never rendered
         return []
     review = state.load_review(project, hl)
     data = E.load(project)
@@ -776,6 +776,10 @@ def view(project: Project) -> dict:
         "mode_auto": data["mode_auto"], "duration": dur, "easy": data["easy"],
         "state": "working" if working else ("error" if err and not top else "ready" if top else "empty"),
         "steps": steps, "eta_seconds": eta, "error": err, "pc": _pc_note(),
+        # 1.2.98: the clips are a first look (quick signals; the game signal still reads the video):
+        # watch them, the final ones replace them (no share / pick / edit until then)
+        "preliminary": bool(hl.get("preliminary")),
+        "titled": sum(1 for c in top if (c.get("publish") or {}).get("titles")),
         "clips": cards, "total": len(allc), "shown": data["shown"], "music_available": music_ok,
         "youtube": {"connected": st["connected"], "lock": st["lock"]["state"], "channel": st["channel"]},
         "settings": E.settings(), "daily_limit": P.effective_limit(), "smart": data["v2"],
@@ -938,6 +942,8 @@ def api_prepare(project_id: str) -> dict:
     data = E.load(project)
     if not data["easy"]:
         E.save(project, easy=True, notified_for=_hl(project).get("created_at"))
+    if _hl(project).get("preliminary") and not pipeline_busy(project.id):
+        _app().submit_highlights(project.id)  # 1.2.98: a first look left by a restart: find them again
     own = bool(data["created_at"])
     queued = [] if pipeline_busy(project.id) or not own else ensure_renders(project, auto=False, keep_existing=True)
     return {"queued": queued, **view(project)}
@@ -991,6 +997,7 @@ def api_edit(project_id: str, cid: str, body: dict) -> dict:
 
     A = _app()
     project = _project(project_id)
+    state.refuse_first_look(project)  # 1.2.98: a first-look clip is only watched
     cand = A._cand(project, cid)
     changes: dict = {}
     if "title" in body:
@@ -1129,6 +1136,7 @@ def api_write_texts(project_id: str, cid: str) -> dict:
 
     A = _app()
     project = _project(project_id)
+    state.refuse_first_look(project)  # 1.2.98: a first-look clip is only watched
     cand = A._cand(project, cid)
     try:
         from .. import sample
@@ -1167,6 +1175,7 @@ def api_title_pick(project_id: str, cid: str, body: dict) -> dict:
 
     A = _app()
     project = _project(project_id)
+    state.refuse_first_look(project)  # 1.2.98: a first-look clip is only watched
     cand = A._cand(project, cid)
     opts = (cand.get("publish") or {}).get("title_options") or []
     try:
@@ -1190,6 +1199,7 @@ def api_titles_again(project_id: str, cid: str) -> dict:
     typed stays; a tapped option is let go, so the new option 1 shows."""
     A = _app()
     project = _project(project_id)
+    state.refuse_first_look(project)  # 1.2.98: a first-look clip is only watched
     cand = A._cand(project, cid)
     pub = cand.get("publish") or {}
     if not pub.get("available"):
@@ -1210,6 +1220,7 @@ def api_nudge(project_id: str, cid: str, body: dict) -> dict:
     """One tap: start 3 s earlier / end 3 s later / short / long version / back to the smart cut."""
     A = _app()
     project = _project(project_id)
+    state.refuse_first_look(project)  # 1.2.98: a first-look clip is only watched
     cand = A._cand(project, cid)
     action = str((body or {}).get("action") or "")
     if action not in (*shaping.NUDGES, "auto"):
@@ -1273,6 +1284,7 @@ def api_caption_fix(project_id: str, cid: str, body: dict) -> dict:
 
     A = _app()
     project = _project(project_id)
+    state.refuse_first_look(project)  # 1.2.98: a first-look clip is only watched
     cand = A._cand(project, cid)
     key, new = str((body or {}).get("key") or ""), " ".join(str((body or {}).get("word") or "").split())
     if not new:
@@ -1310,6 +1322,7 @@ def api_vote(project_id: str, cid: str, body: dict) -> dict:
 
     A = _app()
     project = _project(project_id)
+    state.refuse_first_look(project)  # 1.2.98: a first-look clip is only watched
     cand = A._cand(project, cid)
     try:
         value = int((body or {}).get("value") or 0)
@@ -1334,6 +1347,7 @@ def api_smart(project_id: str, body: dict | None = None) -> dict:
 def api_discard(project_id: str, cid: str) -> dict:
     A = _app()
     project = _project(project_id)
+    state.refuse_first_look(project)  # 1.2.98: a first-look clip is only watched
     A._cand(project, cid)
     review = state.load_review(project)
     state.save_review(project, {"rejected": list(dict.fromkeys([*review["rejected"], cid])),

@@ -1016,6 +1016,10 @@ export interface Settings {
   perf_games_default: string[];
   /** Windows: Ollama starts with Windows (null: not Windows / Ollama not installed) */
   ollama_autostart: boolean | null;
+  /** 1.2.98: closing the window keeps SharkyClips running in the tray */
+  close_to_tray: boolean;
+  /** 1.2.98: Windows: start quietly in the tray with Windows (null: not Windows) */
+  start_with_windows: boolean | null;
   ui_motion: "full" | "reduced" | "off";
   ui_theme?: "dark" | "light";
   /** 1.2.69 Settings > Personalization (personalize.ts) */
@@ -2553,6 +2557,10 @@ export interface EasyView {
   state: "working" | "ready" | "error" | "empty";
   steps: EasyStep[];
   eta_seconds: number | null;
+  /** 1.2.98: the clips are a first look (watch only); the final analysis replaces them */
+  preliminary?: boolean;
+  /** 1.2.98: shown clips that already have their AI titles */
+  titled?: number;
   /** 1.2.53: a slow PC ("clips will take longer") and whether the Light preset is on */
   pc?: { slow: boolean; light: boolean; reasons: string[] } | null;
   error: { kind: string; message: string; hint: string | null } | null;

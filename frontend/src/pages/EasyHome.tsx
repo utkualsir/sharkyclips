@@ -80,7 +80,9 @@ export default function EasyHome() {
 
   const job = pending ? jobs.find((j) => j.id === pending) : undefined;
   const finish = useCallback((j: { id: string; status: string; project_id: string | null; error?: { message: string; hint: string | null; code?: string | null } | null }) => {
-    if (j.status === "done" && j.project_id) {
+    // 1.2.98: the import tells its project as soon as the video is linked / probed: open the
+    // project page at once (it shows the import's progress and its error, if any)
+    if ((j.status === "done" || j.status === "running") && j.project_id) {
       clientLog("import.open_project", { job: j.id, project: j.project_id });
       writePending(null);
       go(href.project(j.project_id));

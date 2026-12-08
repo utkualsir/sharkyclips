@@ -1,6 +1,7 @@
 """Notification-area (tray) icon for SharkyClips started without a console window.
 
-Menu: Open SharkyClips (also a left click), the performance mode, Quit SharkyClips.
+Menu: Open SharkyClips (also a left click), a status line (1.2.98), the performance mode,
+Quit SharkyClips completely.
 Needs `pystray` (Windows; optional elsewhere). Everything else talks to the running server
 over its HTTP API, so the icon costs nothing while it sits there.
 """
@@ -17,11 +18,80 @@ from typing import Callable
 
 from . import config
 
+# 1.2.98: every UI language (languages.UI_LANGUAGES; test_tray.py checks the keys)
 TEXT = {
-    "tr": {"open": "SharkyClips'i aç", "quit": "SharkyClips'i kapat", "mode": "Performans",
-           "silent": "Sessiz", "balanced": "Dengeli", "turbo": "Turbo", "tip": "SharkyClips çalışıyor"},
-    "en": {"open": "Open SharkyClips", "quit": "Quit SharkyClips", "mode": "Performance",
-           "silent": "Silent", "balanced": "Balanced", "turbo": "Turbo", "tip": "SharkyClips is running"},
+    "en": {"open": "Open SharkyClips", "quit": "Quit SharkyClips completely", "mode": "Performance",
+           "silent": "Silent", "balanced": "Balanced", "turbo": "Turbo", "tip": "SharkyClips is running",
+           "idle": "Ready, nothing running", "jobs": "Jobs running: {n}", "lol": "Recording a LoL match",
+           "voice": "Listening for \"clip it\"",
+           "hint_title": "SharkyClips is still running",
+           "hint": "It keeps recording LoL matches and finishing your clips here. Right-click the icon to quit."},
+    "tr": {"open": "SharkyClips'i aç", "quit": "SharkyClips'i tamamen kapat", "mode": "Performans",
+           "silent": "Sessiz", "balanced": "Dengeli", "turbo": "Turbo", "tip": "SharkyClips çalışıyor",
+           "idle": "Hazır, çalışan iş yok", "jobs": "Çalışan iş: {n}", "lol": "LoL maçı kaydediliyor",
+           "voice": "\"Klip al\" dinleniyor",
+           "hint_title": "SharkyClips çalışmaya devam ediyor",
+           "hint": "LoL maçlarını kaydetmeye ve kliplerini bitirmeye burada devam ediyor. Kapatmak için simgeye sağ tıkla."},
+    "es": {"open": "Abrir SharkyClips", "quit": "Cerrar SharkyClips por completo", "mode": "Rendimiento",
+           "silent": "Silencioso", "balanced": "Equilibrado", "turbo": "Turbo", "tip": "SharkyClips está en marcha",
+           "idle": "Listo, nada en curso", "jobs": "Tareas en curso: {n}", "lol": "Grabando una partida de LoL",
+           "voice": "Escuchando \"clip it\"",
+           "hint_title": "SharkyClips sigue en marcha",
+           "hint": "Sigue grabando partidas de LoL y terminando tus clips aquí. Haz clic derecho en el icono para cerrarlo."},
+    "pt": {"open": "Abrir o SharkyClips", "quit": "Fechar o SharkyClips por completo", "mode": "Desempenho",
+           "silent": "Silencioso", "balanced": "Equilibrado", "turbo": "Turbo", "tip": "O SharkyClips está em execução",
+           "idle": "Pronto, nada em andamento", "jobs": "Tarefas em andamento: {n}", "lol": "Gravando uma partida de LoL",
+           "voice": "Ouvindo \"clip it\"",
+           "hint_title": "O SharkyClips continua em execução",
+           "hint": "Ele continua gravando partidas de LoL e terminando seus clipes aqui. Clique com o botão direito no ícone para fechar."},
+    "de": {"open": "SharkyClips öffnen", "quit": "SharkyClips ganz beenden", "mode": "Leistung",
+           "silent": "Leise", "balanced": "Ausgewogen", "turbo": "Turbo", "tip": "SharkyClips läuft",
+           "idle": "Bereit, nichts läuft", "jobs": "Laufende Aufgaben: {n}", "lol": "LoL-Match wird aufgezeichnet",
+           "voice": "Hört auf \"clip it\"",
+           "hint_title": "SharkyClips läuft weiter",
+           "hint": "Es zeichnet hier weiter LoL-Matches auf und stellt deine Clips fertig. Rechtsklick auf das Symbol zum Beenden."},
+    "fr": {"open": "Ouvrir SharkyClips", "quit": "Quitter complètement SharkyClips", "mode": "Performances",
+           "silent": "Silencieux", "balanced": "Équilibré", "turbo": "Turbo", "tip": "SharkyClips est lancé",
+           "idle": "Prêt, rien en cours", "jobs": "Tâches en cours : {n}", "lol": "Enregistrement d'une partie de LoL",
+           "voice": "À l'écoute de « clip it »",
+           "hint_title": "SharkyClips fonctionne toujours",
+           "hint": "Il continue ici d'enregistrer les parties de LoL et de terminer vos clips. Clic droit sur l'icône pour quitter."},
+    "hu": {"open": "SharkyClips megnyitása", "quit": "SharkyClips teljes bezárása", "mode": "Teljesítmény",
+           "silent": "Csendes", "balanced": "Kiegyensúlyozott", "turbo": "Turbó", "tip": "A SharkyClips fut",
+           "idle": "Kész, semmi sem fut", "jobs": "Futó feladatok: {n}", "lol": "LoL-meccs rögzítése",
+           "voice": "Figyeli: „clip it”",
+           "hint_title": "A SharkyClips tovább fut",
+           "hint": "Itt tovább rögzíti a LoL-meccseket és befejezi a klipjeidet. A bezáráshoz kattints jobb gombbal az ikonra."},
+    "ru": {"open": "Открыть SharkyClips", "quit": "Полностью закрыть SharkyClips", "mode": "Производительность",
+           "silent": "Тихий", "balanced": "Сбалансированный", "turbo": "Турбо", "tip": "SharkyClips работает",
+           "idle": "Готово, ничего не выполняется", "jobs": "Выполняется задач: {n}", "lol": "Идёт запись матча LoL",
+           "voice": "Слушает «clip it»",
+           "hint_title": "SharkyClips продолжает работать",
+           "hint": "Он продолжает записывать матчи LoL и доделывать ваши клипы. Чтобы закрыть, нажмите на значок правой кнопкой."},
+    "ar": {"open": "افتح SharkyClips", "quit": "أغلق SharkyClips تمامًا", "mode": "الأداء",
+           "silent": "هادئ", "balanced": "متوازن", "turbo": "توربو", "tip": "SharkyClips يعمل",
+           "idle": "جاهز، لا يعمل شيء", "jobs": "مهام قيد التشغيل: {n}", "lol": "يتم تسجيل مباراة LoL",
+           "voice": "يستمع إلى \"clip it\"",
+           "hint_title": "SharkyClips ما زال يعمل",
+           "hint": "يواصل هنا تسجيل مباريات LoL وإنهاء مقاطعك. انقر بزر الماوس الأيمن على الأيقونة للإغلاق."},
+    "zh": {"open": "打开 SharkyClips", "quit": "完全退出 SharkyClips", "mode": "性能",
+           "silent": "安静", "balanced": "平衡", "turbo": "极速", "tip": "SharkyClips 正在运行",
+           "idle": "就绪，没有任务", "jobs": "正在运行的任务：{n}", "lol": "正在录制 LoL 对局",
+           "voice": "正在聆听“clip it”",
+           "hint_title": "SharkyClips 仍在运行",
+           "hint": "它会在这里继续录制 LoL 对局并完成你的片段。右键点击图标即可退出。"},
+    "ja": {"open": "SharkyClips を開く", "quit": "SharkyClips を完全に終了", "mode": "パフォーマンス",
+           "silent": "静音", "balanced": "バランス", "turbo": "ターボ", "tip": "SharkyClips は実行中です",
+           "idle": "準備完了、実行中の処理なし", "jobs": "実行中の処理: {n}", "lol": "LoL の試合を記録中",
+           "voice": "「clip it」を待機中",
+           "hint_title": "SharkyClips は実行を続けています",
+           "hint": "ここで LoL の試合の記録とクリップの仕上げを続けます。終了するにはアイコンを右クリックしてください。"},
+    "pl": {"open": "Otwórz SharkyClips", "quit": "Zamknij SharkyClips całkowicie", "mode": "Wydajność",
+           "silent": "Cichy", "balanced": "Zrównoważony", "turbo": "Turbo", "tip": "SharkyClips działa",
+           "idle": "Gotowe, nic nie działa", "jobs": "Uruchomione zadania: {n}", "lol": "Nagrywanie meczu LoL",
+           "voice": "Nasłuchuje „clip it”",
+           "hint_title": "SharkyClips nadal działa",
+           "hint": "Nadal nagrywa tu mecze LoL i kończy Twoje klipy. Kliknij ikonę prawym przyciskiem, aby zamknąć."},
 }
 
 
@@ -34,9 +104,9 @@ def available() -> bool:
     return True
 
 
-def _t(key: str) -> str:
+def _t(key: str, **kw) -> str:
     lang = str(config.get("ui_language") or "en")
-    return TEXT.get(lang, TEXT["en"])[key]
+    return TEXT.get(lang, TEXT["en"]).get(key, TEXT["en"][key]).format(**kw)
 
 
 def _icon_image():
@@ -79,14 +149,72 @@ class _Mode:
             config.update(performance_mode=mode)  # the server reads it on its next tick
 
 
+def status_text(st: dict | None) -> str:
+    """The menu's status line from /api/tray/status: a LoL match first, then jobs, then the voice."""
+    st = st or {}
+    if st.get("lol"):
+        return _t("lol")
+    if int(st.get("jobs") or 0) > 0:
+        return _t("jobs", n=int(st["jobs"]))
+    if st.get("voice"):
+        return _t("voice")
+    return _t("idle")
+
+
+class _Status:
+    """The server's tray status, read at most every 3 s (the menu redraws call it often)."""
+
+    def __init__(self, url: str):
+        self.url = url
+        self.value: dict = {}
+        self.at = 0.0
+
+    def get(self) -> dict:
+        if time.monotonic() - self.at > 3:
+            self.at = time.monotonic()
+            try:
+                with urllib.request.urlopen(f"{self.url}/api/tray/status", timeout=0.5) as r:
+                    self.value = json.load(r) or {}
+            except Exception:  # noqa: BLE001 - server starting / restarting
+                pass
+        return self.value
+
+
+_ICON: dict = {}
+
+
+def notify(title: str, body: str) -> bool:
+    """A system notification from the running tray icon (False: no icon / unsupported)."""
+    icon = _ICON.get("icon")
+    if icon is None:
+        return False
+    try:
+        icon.notify(body, title)
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def hint_once() -> bool:
+    """1.2.98: the first time the window goes to the tray, say once that SharkyClips still runs."""
+    if config.get("tray_hint_shown"):
+        return False
+    if notify(_t("hint_title"), _t("hint")):
+        config.update(tray_hint_shown=True)
+        return True
+    return False
+
+
 def run(url: str, on_quit: Callable[[], None], stopped: threading.Event,
         on_open: Callable[[], bool] | None = None) -> None:
     """Show the icon until Quit is chosen or `stopped` is set (server gone). Blocks; call it
     from the main thread (required on macOS). 1.2.97: next to the app window (Windows) it runs
-    in a thread, and "Open" brings that window back (`on_open`) instead of a browser tab."""
+    in a thread, and "Open" brings that window back (`on_open`) instead of a browser tab.
+    1.2.98: a status line (LoL match / jobs / "clip it") and "Quit SharkyClips completely"."""
     import pystray
 
     mode = _Mode(url)
+    status = _Status(url)
 
     def open_ui(_icon=None, _item=None) -> None:
         if on_open is not None and on_open():
@@ -104,12 +232,14 @@ def run(url: str, on_quit: Callable[[], None], stopped: threading.Event,
 
     menu = pystray.Menu(
         pystray.MenuItem(_t("open"), open_ui, default=True),
+        pystray.MenuItem(lambda _it: status_text(status.get()), None, enabled=False),
         pystray.Menu.SEPARATOR,
         pystray.MenuItem(_t("mode"), pystray.Menu(*(mode_item(m) for m in ("silent", "balanced", "turbo")))),
         pystray.Menu.SEPARATOR,
         pystray.MenuItem(_t("quit"), quit_app),
     )
     icon = pystray.Icon("SharkyClips", _icon_image(), f"{_t('tip')}: {url}", menu)
+    _ICON["icon"] = icon
 
     def watch() -> None:  # the server ended on its own (crash, update failure): remove the icon
         stopped.wait()
@@ -117,16 +247,21 @@ def run(url: str, on_quit: Callable[[], None], stopped: threading.Event,
 
     threading.Thread(target=watch, daemon=True).start()
     threading.Thread(target=notify_loop, args=(url, icon, stopped), daemon=True).start()
-    threading.Thread(target=mode_sync_loop, args=(mode, icon, stopped), daemon=True).start()
-    icon.run()
+    threading.Thread(target=mode_sync_loop, args=(mode, icon, stopped, 3.0, status), daemon=True).start()
+    try:
+        icon.run()
+    finally:
+        _ICON.pop("icon", None)
 
 
-def mode_sync_loop(mode: _Mode, icon, stopped: threading.Event, every: float = 3.0) -> None:
+def mode_sync_loop(mode: _Mode, icon, stopped: threading.Event, every: float = 3.0,
+                   status: _Status | None = None) -> None:
     """Issue #30: Windows builds the tray menu once, so a mode changed in the web UI (Silent ->
-    Turbo) kept the old check mark. Redraw the menu whenever the server's mode changes."""
-    last = mode.value
+    Turbo) kept the old check mark. Redraw the menu whenever the server's mode (1.2.98: or the
+    status line) changes."""
+    last = (mode.value, status_text(status.value) if status else "")
     while not stopped.wait(every):
-        current = mode.get()
+        current = (mode.get(), status_text(status.get()) if status else "")
         if current != last:
             last = current
             try:

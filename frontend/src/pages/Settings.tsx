@@ -506,6 +506,36 @@ function PerformanceCard({
             </select>
           </label>
         </div>
+        {settings.start_with_windows != null && (
+          <div style={{ display: "grid", gap: 10 }} data-testid="tray-settings">
+            <div>
+              <div className="toggle-line">
+                <Toggle
+                  checked={settings.close_to_tray}
+                  onChange={(v) => save({ close_to_tray: v })}
+                  label={t("perf.close_to_tray")}
+                />
+                <span>{t("perf.close_to_tray")}</span>
+              </div>
+              <div className="field-hint" style={{ marginTop: 4 }}>
+                {t("perf.close_to_tray_desc")}
+              </div>
+            </div>
+            <div>
+              <div className="toggle-line">
+                <Toggle
+                  checked={settings.start_with_windows}
+                  onChange={(v) => save({ start_with_windows: v })}
+                  label={t("perf.start_with_windows")}
+                />
+                <span>{t("perf.start_with_windows")}</span>
+              </div>
+              <div className="field-hint" style={{ marginTop: 4 }}>
+                {t("perf.start_with_windows_desc")}
+              </div>
+            </div>
+          </div>
+        )}
         {settings.ollama_autostart != null && (
           <div>
             <div className="toggle-line">

@@ -38,6 +38,18 @@ def viral_label(score: float | None) -> str | None:
     return label(int(score))
 
 
+def refuse_first_look(project: Project, hl: dict | None = None) -> None:
+    """1.2.98: while the clips are only a first look (highlights.json "preliminary"), they can be
+    watched, not rendered, shared, picked or edited: the final analysis may cut them differently."""
+    hl = hl if hl is not None else (load_highlights(project) or {})
+    if hl.get("preliminary"):
+        from ..errors import SharkyClipsError
+
+        raise SharkyClipsError("SharkyClips is still finding the best moments.",
+                               "These clips are a first look. Wait a moment: the final clips replace them.",
+                               code="first_look")
+
+
 def load_highlights(project: Project) -> dict | None:
     path = project.dir / "highlights.json"
     if not path.is_file():

@@ -26,6 +26,11 @@ DEFAULTS: dict[str, Any] = {
     "window_mode": "window",  # "window" (own app window when possible) | "browser"
     "window_geometry": None,  # {"x", "y", "w", "h", "maximized"} of the last session
     "update_auto_check": True,  # look for a new version at start and once a day
+    # 1.2.98: closing the window keeps SharkyClips running in the tray (LoL match data, "Say clip it",
+    # running jobs go on); "start_with_windows" = a Startup shortcut that starts it quietly in the tray
+    "close_to_tray": True,
+    "start_with_windows": False,
+    "tray_hint_shown": False,  # the one-time "SharkyClips is still running here" notice
     "output_language": languages.DEFAULT_OUTPUT_LANGUAGE,
     # 1.2.53: the "content language" (= output_language, kept under both names) drives AI titles,
     # descriptions, hashtags, captions and YouTube metadata; UI language stays separate.

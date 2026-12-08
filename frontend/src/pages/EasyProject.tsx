@@ -97,6 +97,15 @@ export default function EasyProject({ id, fromLibrary = false }: { id: string; f
         </div>
       )}
       {working && <EasyProgress steps={view.steps} eta={view.eta_seconds} compact={hasClips} />}
+      {working && <EasyNow view={view} />}
+      {/* 1.2.98: placeholder cards while the first clips are found (the real ones take their place) */}
+      {working && !hasClips && view.state !== "error" && (
+        <div className="ez-grid" aria-hidden="true" data-testid="ez-skeleton">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="skeleton ez-card-skel" />
+          ))}
+        </div>
+      )}
       {working && view.pc?.slow && <SlowPcNote light={view.pc.light} />}
       {view.state === "error" && view.error && (
         <div className="notice notice-danger ez-error" role="alert">
@@ -211,5 +220,27 @@ function SlowPcNote({ light }: { light: boolean }) {
         </button>
       )}
     </div>
+  );
+}
+
+/** 1.2.98: one plain sentence about what happens now ("Writing down what is said... 40%",
+ * "3 clips ready, the analysis goes on"); a first look says it can only be watched for now. */
+function EasyNow({ view }: { view: EasyView }) {
+  const { t, num } = useI18n();
+  const active = view.steps.find((s) => s.status === "active");
+  const n = view.clips.length;
+  let text: string | null = null;
+  if (view.preliminary) text = t("easy.now_first_look", { n: num(n) });
+  else if (n > 0 && active && (active.key === "titles" || active.key === "render"))
+    text = t("easy.now_clips_ready", { n: num(n), titled: num(view.titled ?? 0) });
+  else if (active) {
+    const pct = active.progress != null ? ` ${num(Math.round(active.progress * 100))}%` : "";
+    text = `${t(`easy.now.${active.key}`)}${pct}`;
+  }
+  if (!text) return null;
+  return (
+    <p className={`ez-now${view.preliminary ? " ez-now-first" : ""}`} role="status" aria-live="polite" data-testid="ez-now">
+      <Icon name={view.preliminary ? "eye" : "sparkles"} size={15} /> <span>{text}</span>
+    </p>
   );
 }

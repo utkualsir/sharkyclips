@@ -9,13 +9,15 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Callable
 from urllib.parse import urlparse
 
 from . import __version__, audio, config, kick
 from .errors import SharkyClipsError, pip_hint, require_module, require_tool
-from .project import MODES, Project, make_project_id, project_for_id
+from .project import MODES, Project, make_project_id, project_for_id, write_json_atomic
 from .ui import console, download_progress, fmt_time, time_progress
 
 
@@ -182,6 +184,7 @@ def _ingest_vod(url: str, vod, max_height: int) -> tuple[Project, dict]:
     title = info.get("title") or info.get("id") or "video"
     project = project_for_id(make_project_id(title, f"url:{info.get('extractor_key')}:{info.get('id')}"))
     project.dir.mkdir(parents=True, exist_ok=True)
+    _announce(project, title, info.get("duration"))
     way: dict = {}
     if project.source_path is None:
         console.print(f"Downloading [bold]{title}[/] (up to {max_height}p, {fmt_time(vod.expected)}) ...")
@@ -255,6 +258,7 @@ def _ingest_url(url: str) -> tuple[Project, dict]:
             netguard.check_public_url(str(found))  # a redirect to a local address
     project = project_for_id(make_project_id(title, f"url:{info.get('extractor_key')}:{info.get('id') or canonical}"))
     project.dir.mkdir(parents=True, exist_ok=True)
+    _announce(project, title, info.get("duration"))
 
     if project.source_path is None:
         console.print(f"Downloading [bold]{title}[/] (up to {max_height}p) ...")
@@ -323,14 +327,47 @@ def _set_aside(project: Project, src: Path) -> None:
 # ----------------------------------------------------------------------- main
 
 
-def ingest(source: str, mode: str = "gaming") -> Project:
+_early = threading.local()
+
+
+def _announce(project: Project, title: str, duration: float | None = None, media: dict | None = None) -> None:
+    """1.2.98: tell the import job its project as soon as it exists (a dropped file: right after
+    it is linked and probed; a link: before the download), so the project page opens at once. A
+    first import gets a small preliminary meta.json ("importing"); the full one replaces it."""
+    fn = getattr(_early, "fn", None)
+    if fn is None:
+        return
+    _early.fn = None  # once per import
+    try:
+        if not project.load_meta():
+            m = media or {}
+            write_json_atomic(project.meta_path, {
+                "id": project.id, "title": title, "mode": getattr(_early, "mode", "gaming"),
+                "duration": duration or m.get("duration"), "width": m.get("width"), "height": m.get("height"),
+                "importing": True, "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
+        fn(project)
+    except Exception as exc:  # noqa: BLE001 - never stops the import
+        console.print(f"[dim]early project notice failed: {exc}[/]")
+
+
+def ingest(source: str, mode: str = "gaming", on_project: Callable[[Project], None] | None = None) -> Project:
+    """on_project (1.2.98): called once, early, with the project (see _announce)."""
     if mode not in MODES:
         raise SharkyClipsError(f"Unknown mode '{mode}'.", f"Use one of: {', '.join(MODES)}")
+    _early.fn, _early.mode = on_project, mode
+    try:
+        return _ingest(source, mode)
+    finally:
+        _early.fn = None
+
+
+def _ingest(source: str, mode: str) -> Project:
     project, src_info = _ingest_url(source) if is_url(source) else _ingest_file(source)
     src_path = project.source_path
     assert src_path is not None
 
     media = audio.probe(src_path)
+    _announce(project, str(src_info.get("title") or project.id), media=media)
     if not media["has_audio"]:
         raise SharkyClipsError("This video has no audio track, so it can't be transcribed.")
     expected = src_info.pop("expected_duration", None)

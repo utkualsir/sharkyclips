@@ -9,6 +9,7 @@ objectives and result screens. Used by the "game" highlight signal.
 
 from __future__ import annotations
 
+import contextlib
 import os
 import threading
 import time
@@ -163,17 +164,63 @@ def load_scan(project: Project) -> dict | None:
         return None
 
 
-def scan(project: Project, game: str, on_progress: Callable[[float, float], None] | None = None,
-         force: bool = False) -> dict:
-    """Read the HUD of the whole video (cached). on_progress(done_seconds, duration)."""
-    from .. import memory
-    from . import champions, frames, ocr
-    from .hud import Scanner
+# 1.2.98: a scan that is running now, by cache file: the analysis waits for a scan the import started
+# early (prefetch.py) instead of reading the video a second time.
+_inflight: dict[str, dict] = {}
+_inflight_lock = threading.Lock()
 
+
+def scan_running(project: Project) -> bool:
+    with _inflight_lock:
+        return str(_cache_path(project)) in _inflight
+
+
+def scan(project: Project, game: str, on_progress: Callable[[float, float], None] | None = None,
+         force: bool = False, exclusive: bool = True) -> dict:
+    """Read the HUD of the whole video (cached). on_progress(done_seconds, duration).
+    exclusive=False (1.2.98 prefetch, next to Whisper): the OCR workers are not registered as THE
+    heavy model (that would unload Whisper); they are plain CPU processes, closed at the end."""
     key = scan_key(project, game)
     cached = load_scan(project)
     if cached and cached.get("key") == key and not force:
         return cached
+    path_key = str(_cache_path(project))
+    with _inflight_lock:
+        other = _inflight.get(path_key)
+        mine = None
+        if other is None or other["key"] != key or force:
+            mine = {"key": key, "done": threading.Event(), "at": 0.0}
+            _inflight[path_key] = mine
+    if mine is None:  # the same scan runs already (started by the import): wait for it
+        duration = float(project.load_meta().get("duration") or 0)
+        while True:
+            if on_progress:
+                on_progress(other["at"], duration)
+            if other["done"].wait(0.5):
+                break
+        cached = load_scan(project)
+        if cached and cached.get("key") == key:
+            return cached
+        return scan(project, game, on_progress, force, exclusive)  # it failed: scan here
+    try:
+        def progress(d: float, total: float) -> None:
+            mine["at"] = d
+            if on_progress:
+                on_progress(d, total)
+
+        return _scan(project, game, key, progress, exclusive)
+    finally:
+        with _inflight_lock:
+            if _inflight.get(path_key) is mine:
+                del _inflight[path_key]
+        mine["done"].set()
+
+
+def _scan(project: Project, game: str, key: str, on_progress: Callable[[float, float], None],
+          exclusive: bool) -> dict:
+    from .. import memory
+    from . import champions, frames, ocr
+    from .hud import Scanner
     if not ocr.installed():
         raise RuntimeError("OCR is not installed (python -m pip install rapidocr)")
     meta = project.load_meta()
@@ -186,12 +233,13 @@ def scan(project: Project, game: str, on_progress: Callable[[float, float], None
     boxes = presets.scaled_boxes(game, w, h)
     templates = presets.load_templates(game, h)
 
-    try:  # free the GPU for the decoder (the LLM may still sit there from an earlier step)
-        from .. import llm
+    if exclusive:
+        try:  # free the GPU for the decoder (the LLM may still sit there from an earlier step)
+            from .. import llm
 
-        llm.unload_all()
-    except Exception:
-        pass
+            llm.unload_all()
+        except Exception:
+            pass
 
     t0 = time.perf_counter()
     scanners: list[Scanner] = []
@@ -205,7 +253,9 @@ def scan(project: Project, game: str, on_progress: Callable[[float, float], None
     def load_reader():
         return ocr.PoolReader(processes=processes, threads=2 if cores >= 8 else 1)
 
-    with memory.exclusive_model("game-ocr", load_reader, lambda r: r.close()) as reader:
+    holder = (memory.exclusive_model("game-ocr", load_reader, lambda r: r.close()) if exclusive
+              else contextlib.closing(load_reader()))
+    with holder as reader:
         def make_worker(i: int, start: float, end: float):
             sc = Scanner(game, boxes, reader, start, end, templates)
             with lock:
@@ -213,8 +263,7 @@ def scan(project: Project, game: str, on_progress: Callable[[float, float], None
             return sc.handle
 
         info = frames.scan_parallel(str(project.source_path), duration, width, height, make_worker,
-                                    on_progress=(lambda d: on_progress(d, duration)) if on_progress else None,
-                                    workers=workers)
+                                    on_progress=lambda d: on_progress(d, duration), workers=workers)
         ocr_calls, ocr_seconds = reader.calls, reader.seconds
 
     obs = sorted((o for sc in scanners for o in sc.obs), key=lambda o: o["t"])

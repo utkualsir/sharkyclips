@@ -204,6 +204,10 @@
 .ez-paused { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 0; color: var(--text); font-weight: 600; }
 .ez-paused > svg { color: var(--warn); }
 .ez-paused .btn { margin-inline-start: auto; }
+/* 1.2.98: what happens now, in one line; a first look (watch only) is marked */
+.ez-now { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; color: var(--strong); font-weight: 600; }
+.ez-now > svg { color: var(--gold); flex: none; }
+.ez-now-first { color: var(--muted); }
 .ez-progress.compact { padding: 18px 22px; }
 .ez-progress.compact .ez-steps { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
 .ez-progress.compact .ez-step { flex-direction: column; text-align: center; gap: 6px; font-size: var(--fs-sm); padding: 0; }

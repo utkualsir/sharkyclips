@@ -153,7 +153,15 @@ def submit_highlights(project_id: str, mode: str | None = None, force: bool = Fa
             meta = project.load_meta()
             meta["mode"] = mode
             project.save_meta(meta)
-        res = run_highlights(project, mode=mode, force=force, fetch_chat=False)
+        try:  # 1.2.98: the quick signals' clips show while the game signal still reads the video
+            res = run_highlights(project, mode=mode, force=force, fetch_chat=False, first_look=not force)
+        except BaseException:
+            from ..project import read_json_shared
+
+            hl_path = project.dir / "highlights.json"
+            if (read_json_shared(hl_path, {}) or {}).get("preliminary"):
+                hl_path.unlink(missing_ok=True)  # a first look is never left as the result
+            raise
         return {"candidates": len(res["candidates"]), "mode": res["mode"]}
 
     def then(_job: Job):
@@ -283,8 +291,13 @@ def submit_import(source: str, mode: str, language: str, title: str,
 
         jobs.update(job, stage="starting", progress=None)
         import_log(f"job {job.id} started: {title}")
+        def early(p) -> None:  # 1.2.98: the project page can open now (the import goes on)
+            job.project_id = p.id
+            import_log(f"job {job.id}: project {p.id} announced")
+            jobs.bump()
+
         try:
-            project = ingest(source, mode=mode)
+            project = ingest(source, mode=mode, on_project=early)
         finally:
             if cleanup is not None:
                 cleanup.unlink(missing_ok=True)  # the project keeps its own (hard-linked) copy
@@ -318,6 +331,12 @@ def submit_import(source: str, mode: str, language: str, title: str,
             submit_chat(pid)  # runs alongside transcription
         if not project.transcript_path.is_file():
             submit_transcribe(pid, language)
+            try:  # 1.2.98: the game HUD scan runs next to Whisper (GPU PCs only, see prefetch.py)
+                from .. import prefetch
+
+                prefetch.start(project)
+            except Exception:  # noqa: BLE001 - never stops the import
+                pass
         elif not (project.dir / "highlights.json").is_file():
             submit_highlights(pid)
 
@@ -333,6 +352,7 @@ def submit_render_clip(project_id: str, cid: str, options: dict, hook: str = "",
     """One 9:16 clip = one queue entry (so the queue can be reordered / retried per clip)."""
     project = get_project(project_id)
     hl = state.load_highlights(project) or {}
+    state.refuse_first_look(project, hl)  # 1.2.98
     cand = next((c for c in hl.get("candidates", []) if c["id"] == cid), None)
     if cand is None:
         raise SharkyClipsError(f"Clip {cid} doesn't exist any more.", "Re-run the highlight analysis.")
@@ -1135,6 +1155,9 @@ def _perf_view(cfg: dict) -> dict:
     mode = str(cfg.get("performance_mode") or "silent")
     out = {"performance_mode": mode if mode in governor.MODES else "silent",
            "ollama_autostart": startup.ollama_autostart_enabled(),
+           # 1.2.98: closing the window keeps it in the tray; Start with Windows (None: not Windows)
+           "close_to_tray": cfg.get("close_to_tray", True) is not False,
+           "start_with_windows": startup.app_autostart_enabled(),
            "perf_idle_minutes": float(cfg.get("perf_idle_minutes") or 3),
            "perf_gpu_temp_limit": float(cfg.get("perf_gpu_temp_limit") or 85),
            "perf_vram_headroom_mb": int(cfg.get("perf_vram_headroom_mb") or 0),
@@ -1172,6 +1195,9 @@ def _perf_changes(body: dict) -> dict:
             changes[k] = bool(body[k])
     if "ollama_autostart" in body:
         changes["ollama_autostart"] = bool(body["ollama_autostart"])
+    for k in ("close_to_tray", "start_with_windows"):
+        if k in body:
+            changes[k] = bool(body[k])
     from .. import perf
 
     if "processing_device" in body:
@@ -1294,6 +1320,8 @@ def api_settings_put(body: dict) -> dict:
             g.tick()  # apply a new mode right away
         if "ollama_autostart" in changes:
             startup.apply_ollama_autostart(changes["ollama_autostart"])
+        if "start_with_windows" in changes:
+            startup.apply_app_autostart(changes["start_with_windows"])
     return _settings_view()
 
 
@@ -2069,6 +2097,22 @@ def api_lol_status() -> dict:
     from ..game import lolive
 
     return lolive.status()
+
+
+@app.get("/api/tray/status")
+def api_tray_status() -> dict:
+    """1.2.98: the tray menu's status line ("Recording a LoL match" / "Jobs running: 2"). Cheap: the
+    tray asks every few seconds while it runs."""
+    from ..game import lolive
+    from .live import voice_listening
+
+    r = lolive._recorder
+    try:
+        lol = bool(r is not None and r.status().get("recording"))
+    except Exception:  # noqa: BLE001
+        lol = False
+    busy = sum(1 for j in jobs.list() if j.get("status") in ("queued", "running"))
+    return {"jobs": busy, "lol": lol, "voice": voice_listening()}
 
 
 @app.get("/api/projects/{project_id}/match-data")
@@ -3044,6 +3088,8 @@ def _restore_queue() -> None:
     speeds.load(config.workspace_dir() / "_speeds.json")
     if os.environ.get("SHARKYCLIPS_NO_GOVERNOR") != "1":
         startup.apply_ollama_autostart()  # Ollama's updater puts its Startup shortcut back
+        if config.get("start_with_windows") and startup.app_autostart_enabled():
+            startup.apply_app_autostart(True)  # 1.2.98: the shortcut follows a moved / updated copy
         g = governor.install(busy=jobs.busy)
         last_state = {"paused": None}
 

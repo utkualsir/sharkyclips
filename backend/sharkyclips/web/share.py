@@ -417,6 +417,7 @@ def publish(project: Project, body: dict) -> dict:
         from .. import sample
 
         sample.refuse_publish(project)  # the sample project is never shared (also checked per clip)
+        state.refuse_first_look(project)  # 1.2.98: never a first-look clip (not checked, not final)
         try:
             undo_s = max(0.0, min(float(UNDO_MAX_S), float(body.get("undo_s") or 0)))
         except (TypeError, ValueError):

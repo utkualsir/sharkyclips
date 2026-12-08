@@ -7,6 +7,7 @@ the scorer never needs to know which signals exist.
 from __future__ import annotations
 
 import time
+from typing import Callable
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -37,33 +38,57 @@ class HypeCurve:
     status: dict[str, dict] = field(default_factory=dict)
 
 
-def compute_hype(ctx: AnalysisContext) -> HypeCurve:
+def _run_signal(ctx: AnalysisContext, name: str, w: float, results: dict, status: dict) -> None:
+    cls = REGISTRY.get(name)
+    if cls is None:
+        status[name] = {"status": "skipped", "weight": w, "reason": "not available yet"}
+        return
+    t0 = time.perf_counter()
+    try:
+        res = cls().run(ctx)
+    except SignalUnavailable as exc:
+        status[name] = {"status": "skipped", "weight": w, "reason": str(exc)}
+        console.print(f"[yellow]Signal '{name}' skipped:[/] {exc}")
+        return
+    except Exception as exc:  # noqa: BLE001  - one broken signal must not kill the run
+        status[name] = {"status": "error", "weight": w, "reason": f"{type(exc).__name__}: {exc}"}
+        console.print(f"[red]Signal '{name}' failed:[/] {exc}")
+        return
+    res.scores = np.clip(np.asarray(res.scores, dtype=np.float64)[: ctx.n], 0, 1)
+    if len(res.scores) < ctx.n:
+        res.scores = np.pad(res.scores, (0, ctx.n - len(res.scores)))
+    results[name] = res
+    status[name] = {"status": "ok", "weight": w, "seconds": round(time.perf_counter() - t0, 2),
+                    "events": len(res.events), **({"meta": res.meta} if res.meta else {})}
+
+
+# 1.2.98: signals that read the whole video (seconds to minutes) run last, so the quick ones can
+# already give a first look at the clips (compute_hype's on_partial)
+SLOW_SIGNALS = ("game",)
+
+
+def compute_hype(ctx: AnalysisContext, on_partial: Callable[[HypeCurve], None] | None = None) -> HypeCurve:
+    """The hype curve of every signal of the mode. on_partial (1.2.98): called once with the curve
+    of the quick signals only (as if the slow ones were unavailable) before the slow ones run; the
+    returned curve is the same as without it."""
     weights = {k: float(v) for k, v in ctx.mode.weights.items() if v and v > 0}
     results: dict[str, SignalResult] = {}
     status: dict[str, dict] = {}
-    for name, w in weights.items():
-        cls = REGISTRY.get(name)
-        if cls is None:
-            status[name] = {"status": "skipped", "weight": w, "reason": "not available yet"}
-            continue
-        t0 = time.perf_counter()
+    slow = [n for n in weights if n in SLOW_SIGNALS]
+    for name in [n for n in weights if n not in SLOW_SIGNALS]:
+        _run_signal(ctx, name, weights[name], results, status)
+    if slow and on_partial is not None and results:
         try:
-            res = cls().run(ctx)
-        except SignalUnavailable as exc:
-            status[name] = {"status": "skipped", "weight": w, "reason": str(exc)}
-            console.print(f"[yellow]Signal '{name}' skipped:[/] {exc}")
-            continue
-        except Exception as exc:  # noqa: BLE001  - one broken signal must not kill the run
-            status[name] = {"status": "error", "weight": w, "reason": f"{type(exc).__name__}: {exc}"}
-            console.print(f"[red]Signal '{name}' failed:[/] {exc}")
-            continue
-        res.scores = np.clip(np.asarray(res.scores, dtype=np.float64)[: ctx.n], 0, 1)
-        if len(res.scores) < ctx.n:
-            res.scores = np.pad(res.scores, (0, ctx.n - len(res.scores)))
-        results[name] = res
-        status[name] = {"status": "ok", "weight": w, "seconds": round(time.perf_counter() - t0, 2),
-                        "events": len(res.events), **({"meta": res.meta} if res.meta else {})}
+            on_partial(_combine(ctx, weights, dict(results), {k: dict(v) for k, v in status.items()}, quiet=True))
+        except Exception as exc:  # noqa: BLE001 - the first look is optional
+            console.print(f"[dim]First look at the clips skipped: {exc}[/]")
+    for name in slow:
+        _run_signal(ctx, name, weights[name], results, status)
+    status = {n: status[n] for n in weights if n in status}  # the mode's order, as before
+    return _combine(ctx, weights, results, status)
 
+
+def _combine(ctx: AnalysisContext, weights: dict, results: dict, status: dict, quiet: bool = False) -> HypeCurve:
     total = sum(weights[n] for n in results)
     if total <= 0:
         reasons = "; ".join(f"{k}: {v.get('reason')}" for k, v in status.items())
@@ -92,7 +117,8 @@ def compute_hype(ctx: AnalysisContext) -> HypeCurve:
         if game is not None:  # a game event on screen is never "idle" (a quiet clutch)
             idle &= game.scores < 0.3
         combined = np.where(idle, combined * IDLE_PENALTY, combined)
-        console.print(f"[dim]Context: {int(idle.sum())} s of menus / loading / AFK pushed down.[/]")
+        if not quiet:
+            console.print(f"[dim]Context: {int(idle.sum())} s of menus / loading / AFK pushed down.[/]")
     combined = np.clip(combined, 0, 1)
     smoothed = gaussian_filter1d(combined, ctx.mode.smooth_sigma) if ctx.n > 3 else combined
     return HypeCurve(smoothed, combined, results, shares, status)

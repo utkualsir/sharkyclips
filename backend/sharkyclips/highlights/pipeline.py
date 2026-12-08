@@ -11,7 +11,8 @@ import numpy as np
 
 from .. import __version__
 from ..errors import SharkyClipsError
-from ..project import Project, write_json_atomic
+from ..project import Project, read_json_shared, write_json_atomic
+from ..ui import console
 from .candidates import pick_candidates
 from .context import AnalysisContext
 from .modes import detect_profile, get_mode, with_profile
@@ -50,9 +51,14 @@ def hype_curve_json(project: Project, ctx: AnalysisContext, hype, result: dict) 
 
 
 def run_highlights(project: Project, mode: str | None = None, top: int | None = None,
-                   force: bool = False, fetch_chat: bool = True) -> dict:
+                   force: bool = False, fetch_chat: bool = True, first_look: bool = False) -> dict:
     """fetch_chat=False: don't download the chat replay here (the web UI does it in its
-    downloads lane, so the GPU lane isn't blocked); an existing chat.json is still used."""
+    downloads lane, so the GPU lane isn't blocked); an existing chat.json is still used.
+
+    first_look (1.2.98, the app's first analysis of a video): while the slow game signal still reads
+    the video, highlights.json already holds the clips of the quick signals, marked "preliminary"
+    with ids p01, p02, ... (they can be watched, not shared or edited). The final result replaces
+    it and is the same as without first_look."""
     meta = project.load_meta()
     mode_name = mode or meta.get("mode") or "gaming"
     preset = get_mode(mode_name)
@@ -72,12 +78,47 @@ def run_highlights(project: Project, mode: str | None = None, top: int | None = 
 
     t0 = time.perf_counter()
     ctx = AnalysisContext(project, preset)
-    hype = compute_hype(ctx)
+    path = project.dir / "highlights.json"
+    on_partial = None
+    if first_look and not path.is_file():
+        def on_partial(partial) -> None:
+            pre = pick_candidates(ctx, partial, top)
+            first = _result(project, preset, profile, profile_why, ctx, partial, pre,
+                            time.perf_counter() - t0, preliminary=True)
+            if not path.is_file():  # never over a real result
+                write_json_atomic(path, first)
+                console.print(f"[dim]First look: {len(pre)} clips from the quick signals (the game signal still runs).[/]")
+    hype = compute_hype(ctx, on_partial)
     cands = pick_candidates(ctx, hype, top)
     elapsed = time.perf_counter() - t0
+    result = _result(project, preset, profile, profile_why, ctx, hype, cands, elapsed)
+    if path.is_file() and (read_json_shared(path, {}) or {}).get("preliminary"):
+        prev = read_json_shared(path, {}) or {}
+        manual = [c for c in prev.get("candidates", []) if c.get("manual")]
+        path.unlink(missing_ok=True)  # the first look never counts as an earlier run (AI carry-over)
+        if manual:  # clips made by hand during the first look stay
+            write_json_atomic(path, {**prev, "candidates": manual})
+    carried = carry_over_ai(path, result)
+    _keep_manual_clips(project, path, result)
+    write_json_atomic(path, result)
+    write_json_atomic(project.dir / "hype_curve.json", hype_curve_json(project, ctx, hype, result),
+                      compact=True)
+    meta["highlights"] = {"file": path.name, "mode": preset.name, "count": len(cands)}
+    if carried:
+        meta["analysis"] = {**(meta.get("analysis") or {}), "count": carried}
+    else:
+        meta.pop("analysis", None)  # the clips changed: the old AI results don't apply any more
+    project.save_meta(meta)
+    return result
 
-    result = {
+
+def _result(project: Project, preset, profile: str, profile_why: str, ctx, hype, cands, elapsed: float,
+            preliminary: bool = False) -> dict:
+    pfx = "p" if preliminary else "c"
+
+    return {
         "version": HIGHLIGHTS_VERSION,
+        **({"preliminary": True} if preliminary else {}),
         "project_id": project.id,
         "mode": preset.name,
         **({"profile": {"name": profile, "why": profile_why}} if preset.name == "gaming" else {}),
@@ -93,7 +134,7 @@ def run_highlights(project: Project, mode: str | None = None, top: int | None = 
         "candidates": [
             {
                 "rank": i + 1,
-                "id": f"c{i + 1:02d}",
+                "id": f"{pfx}{i + 1:02d}",
                 "start": c.start,
                 "end": c.end,
                 "duration": round(c.duration, 2),
@@ -114,19 +155,6 @@ def run_highlights(project: Project, mode: str | None = None, top: int | None = 
         # Whole-video hype curve (1 value per second) for the UI timeline / later calibration.
         "curve": {"resolution_s": 1.0, "values": [round(float(v), 3) for v in hype.smoothed]},
     }
-    path = project.dir / "highlights.json"
-    carried = carry_over_ai(path, result)
-    _keep_manual_clips(project, path, result)
-    write_json_atomic(path, result)
-    write_json_atomic(project.dir / "hype_curve.json", hype_curve_json(project, ctx, hype, result),
-                      compact=True)
-    meta["highlights"] = {"file": path.name, "mode": preset.name, "count": len(cands)}
-    if carried:
-        meta["analysis"] = {**(meta.get("analysis") or {}), "count": carried}
-    else:
-        meta.pop("analysis", None)  # the clips changed: the old AI results don't apply any more
-    project.save_meta(meta)
-    return result
 
 
 def _profile(project: Project, meta: dict, preset) -> tuple[str, str]:

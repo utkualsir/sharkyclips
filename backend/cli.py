@@ -13,7 +13,7 @@
     python cli.py languages
     python cli.py serve [--lan] [--port 8000]
     python cli.py lan-pin [--clear]      (access PIN / password other devices need in --lan mode)
-    python cli.py launch [--tray]        (desktop shortcut: the app window; reuses a running SharkyClips)
+    python cli.py launch [--tray] [--hidden]  (desktop shortcut: the app window; reuses a running SharkyClips)
 
 Started with pythonw.exe (the Windows shortcut), there is no console: output goes to
 ~/.sharkyclips/logs/sharkyclips.log and a tray icon opens or quits SharkyClips.
@@ -800,7 +800,7 @@ def _run_window(local_url: str, args, quit_all, stopped, result: dict, use_tray:
                          name="sharkyclips-tray", daemon=True).start()
     splash = welcome.write_splash(local_url)
     opened = desktop.run(local_url, args.port, quit_all, stopped, splash=splash, tray_ok=use_tray,
-                         engine=plan.get("engine"))
+                         engine=plan.get("engine"), hidden=bool(getattr(args, "hidden", False)))
     if not opened:  # WebView2 / GTK failed after all: the browser, as before
         console.print("[yellow]The app window couldn't open: using your browser.[/]")
         _open_splash_or_wait(local_url, args.port)
@@ -929,6 +929,7 @@ def cmd_launch(args) -> int:
 
     from sharkyclips import instance
 
+    hidden = bool(getattr(args, "hidden", False))  # 1.2.98: "Start with Windows" (quietly, in the tray)
     info = instance.running()
     if info is not None:  # it holds the lock: open it, even while it restarts after an update
         port, version = _wait_for_running(info)
@@ -936,7 +937,8 @@ def cmd_launch(args) -> int:
             _restart_if_outdated(port, version)
             url = f"http://localhost:{port}"
             console.print(_launch_text("already", url=url))
-            _show_running(url)
+            if not hidden:
+                _show_running(url)
             return 0
         # nothing answers: start normally below (serve takes over the lock once it's free)
     for port in range(8000, 8011):  # a running SharkyClips older than 1.2.11 holds no lock
@@ -945,7 +947,8 @@ def cmd_launch(args) -> int:
             _restart_if_outdated(port, running)  # an update happened while it ran
             url = f"http://localhost:{port}"
             console.print(_launch_text("already", url=url))
-            _show_running(url)
+            if not hidden:
+                _show_running(url)
             return 0
     port = next((p for p in range(8000, 8100) if _port_free(p)), None)
     if port is None:
@@ -954,6 +957,8 @@ def cmd_launch(args) -> int:
     args.port, args.lan, args.no_browser = port, False, False
     args.tray = getattr(args, "tray", False) or sys.stdin is None or not sys.stdout.isatty()
     args.window = not getattr(args, "browser", False)
+    if hidden and not args.window:  # the browser mode has no hidden window: just the tray, no tab
+        args.no_browser = True
     return cmd_serve(args)
 
 
@@ -1110,6 +1115,8 @@ def build_parser() -> argparse.ArgumentParser:
                                        "server or starts one on a free port")
     la.add_argument("--tray", action="store_true", help="show a tray icon (automatic without a console)")
     la.add_argument("--browser", action="store_true", help="open the browser instead of the app window")
+    la.add_argument("--hidden", action="store_true",
+                    help="start quietly in the tray (Start with Windows); the tray's Open shows the window")
     la.set_defaults(func=cmd_launch)
 
     dg = sub.add_parser("diag", help="print the diagnostic report (no secrets) to paste into a bug report")

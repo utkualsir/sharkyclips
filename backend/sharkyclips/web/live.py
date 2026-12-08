@@ -342,6 +342,15 @@ def _live_view(request: Request | None = None) -> dict:
             "service": _service.view()}
 
 
+def voice_listening() -> bool:
+    """1.2.98 tray status line: is "Say clip it" listening right now?"""
+    try:
+        v = _service.voice
+        return bool(v is not None and v.alive())
+    except Exception:  # noqa: BLE001
+        return False
+
+
 @router.get("/api/live")
 def api_live(request: Request) -> dict:
     return _live_view(request)

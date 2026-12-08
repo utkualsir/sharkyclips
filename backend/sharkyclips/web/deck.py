@@ -128,6 +128,7 @@ def _known(project: Project, cid: str) -> None:
     from . import state
 
     hl = state.load_highlights(project) or {}
+    state.refuse_first_look(project, hl)
     if not any(c.get("id") == cid for c in hl.get("candidates") or []):
         raise SharkyClipsError("This clip isn't there any more.", "Close the cards and open them again.")
 
