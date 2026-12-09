@@ -46,6 +46,9 @@ def _model(monkeypatch, answers):
     monkeypatch.setattr(llm, "_http", lambda: http)
     m = llm.LLM("test-model", 2048)
     monkeypatch.setattr(m, "_safe_point", lambda: None)
+    from sharkyclips import perf
+
+    monkeypatch.setattr(perf, "light", lambda: False)  # light mode (CI runners) caps the retries at 1
     return m, http
 
 
