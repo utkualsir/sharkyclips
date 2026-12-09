@@ -214,3 +214,25 @@ def test_active_for_prefers_the_running_job(jm):
     assert len(jm.for_project("p1")) == 2
     gate.go.set()
     wait_for(lambda: not jm.busy())
+
+
+def test_a_done_job_is_not_settled_until_its_follow_ups_ran(jm):
+    """1.2.100: a finished step queues the next one only after it freed the GPU; while that runs the Easy page
+    must still say "working", never "no clips found" (the golden path caught it on the 1.2.100 tag)."""
+    seen, go = [], threading.Event()
+
+    def then(job):
+        seen.append((job.status, job.settled))
+        assert go.wait(5)
+
+    j = jm.submit("transcribe", "io", "p1", {}, lambda job: 1, then=then)
+    wait_for(lambda: seen)
+    assert seen == [("done", False)] and j.status == "done" and not j.settled
+    go.set()
+    wait_for(lambda: j.settled)
+    gate = Gate()
+    jm.submit("x", "io", None, {}, gate, dedupe=False)
+    assert gate.started.wait(5)
+    waiting = jm.submit("y", "io", None, {}, lambda job: 1, dedupe=False)
+    assert waiting.status == "queued" and waiting.settled  # not run yet (or loaded from disk): leads nowhere
+    gate.go.set()

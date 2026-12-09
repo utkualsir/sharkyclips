@@ -900,7 +900,10 @@ def view(project: Project) -> dict:
     err = None
     if not active and last and last[-1].status == "error" and last[-1].kind in PIPE:
         err = {"kind": last[-1].kind, **(last[-1].error or {})}
-    working = any(s["status"] == "active" for s in steps)
+    # 1.2.100: a step that just finished frees the GPU and only then queues the next one; meanwhile nothing is
+    # active, and the page said "no clips found" for a moment (the golden path caught it on the 1.2.100 tag)
+    settling = any(j.status == "done" and not j.settled and j.kind in PIPE for j in last)
+    working = settling or any(s["status"] == "active" for s in steps)
     st = youtube.status()
     return {
         "id": project.id, "title": meta.get("title") or project.id, "mode": meta.get("mode") or "gaming",

@@ -177,6 +177,7 @@ class Job:
     blocked: bool = False  # not started: the user cancelled this job before (see JobManager.submit)
     explicit: bool = False  # asked for by the user: its own follow-ups (then) may restart cancelled work
     stages: list = field(default_factory=list)  # [[stage, time]] of every stage change (profiling, 1.2.100)
+    settled: bool = True  # False from its start until its follow-ups (then, listeners) ran: a "done" job still leads on
 
     def paused_seconds(self) -> float:
         g = governor.get()
@@ -588,6 +589,7 @@ class JobManager:
                 if not ungoverned:
                     governor.checkpoint()  # don't even start while the governor pauses
                 with (explicit() if job.explicit else automatic()),                         (governor.deferred() if ungoverned else contextlib.nullcontext()):
+                    job.settled = False
                     job.result = job.fn(job)
                 if job.cancel_requested:  # cancelled after its last safe point: still cancelled
                     job.status = "cancelled"
@@ -633,6 +635,7 @@ class JobManager:
                         cb(job)
                 except Exception:  # noqa: BLE001
                     console.print(f"[red]Job listener failed:[/]\n{traceback.format_exc()}")
+            job.settled = True  # its next steps are queued now (every follow-up / listener error is caught above)
 
 
 def _learn_speed(job: Job) -> None:
