@@ -227,8 +227,22 @@ def default_engines(mode: str, need_sep: bool) -> Engines:
     return eng
 
 
+def keep_of(project: Project) -> dict | None:
+    """The saved pass a pass over more clips may add to (same transcript, clip ranges, not the whole video)."""
+    old = load(project)
+    if not old or old.get("whole") or old.get("transcript_created_at") != _transcript_stamp(project):
+        return None
+    return old
+
+
 def run_voice_pass(project: Project, *, whole: bool = False, engines: Engines | None = None,
-                   on_progress: ProgressFn | None = None, separate: bool = True) -> dict:
+                   on_progress: ProgressFn | None = None, separate: bool = True,
+                   ranges: list[tuple[float, float]] | None = None, merge: bool = False) -> dict:
+    """ranges: only these (1.2.100: the best clip first); merge: the parts the saved pass already covers are
+    not listened to again, its words / hints stay as they are and a voice keeps its speaker id (the saved
+    voice fingerprints are matched)."""
+    from .swearscan import subtract
+
     t_start = time.time()
     meta = project.load_meta()
     src = project.source_path
@@ -238,18 +252,41 @@ def run_voice_pass(project: Project, *, whole: bool = False, engines: Engines | 
     base, lang = base_words(project)
     if not base and not project.transcript_path.is_file():
         raise SharkyClipsError("Transcribe the video first.")
-    ranges = whole_ranges(duration) if whole else clip_ranges(project, duration)
+    if ranges is None:
+        ranges = whole_ranges(duration) if whole else clip_ranges(project, duration)
     if not ranges:
         raise SharkyClipsError("No clips yet: find highlights first, or run it on the whole video.")
     progress = on_progress or (lambda stage, f: None)
+    old = keep_of(project) if merge and not whole else None
+    if old is not None:
+        ranges = subtract(ranges, [(float(a), float(b)) for a, b in old.get("ranges") or []])
+        if not ranges:  # every part heard before: the saved pass stays as it is
+            progress("done", 1.0)
+            return old
 
     streams = tracks.audio_streams(src)
     labels, label_src = tracks.labels_for(meta, streams)
     voice_tracks = [(s["pos"], lab) for s, lab in zip(streams, labels) if lab in ("me", "friends")]
     mode = "tracks" if voice_tracks else "separate"
     mix_pos = next((s["pos"] for s, lab in zip(streams, labels) if lab == "mixed"), 0)
-    eng = engines if engines is not None else default_engines(mode, separate)
+    # 1.2.100: Whisper loads on the GPU while the CPU part (separation, diarization) runs
+    early = E.EarlyWhisper() if engines is None or engines.asr is None else None
+    try:
+        eng = engines if engines is not None else default_engines(mode, separate)
+        pieces, audio_by_range, timing = _listen(project, src, ranges, mode, voice_tracks, mix_pos, eng, engines,
+                                                 progress)
+    except BaseException:
+        if early is not None:
+            early.abandon()
+        raise
+    return _finish(project, t_start, meta, duration, base, lang, ranges, streams, labels, label_src, mode, eng,
+                   engines, early, old, pieces, audio_by_range, timing, progress, whole)
 
+
+def _listen(project: Project, src, ranges, mode: str, voice_tracks, mix_pos: int, eng: Engines,
+            engines: Engines | None, progress: ProgressFn):
+    """The CPU part: audio, separation, who speaks when (+ a voice fingerprint per turn)."""
+    timing = {"separate": 0.0, "diarize": 0.0}  # seconds per phase (profiling, 1.2.100)
     # ---- 1. CPU: audio, separation, who speaks when (+ a voice fingerprint per turn)
     pieces: list[dict] = []  # one per turn: {"s", "e", "src": {name: (array, offset)}, "emb", "spk"...}
     audio_by_range: list[dict] = []
@@ -284,6 +321,7 @@ def run_voice_pass(project: Project, *, whole: bool = False, engines: Engines | 
                     voc16 = np.load(cache).astype(np.float32)  # separated before (the slow part)
                 except Exception:  # noqa: BLE001
                     voc16 = None
+            t_sep = time.time()
             if voc16 is None and eng.separator is not None:
                 try:
                     voc16 = eng.separator(x44)
@@ -293,6 +331,8 @@ def run_voice_pass(project: Project, *, whole: bool = False, engines: Engines | 
                 except Exception:  # noqa: BLE001 - keep going with the mix only
                     voc16 = None
             del x44
+            timing["separate"] += time.time() - t_sep
+            t_dia = time.time()
             progress("diarizing", (ri + 0.5) / len(ranges))
             turns = _normalize_turns(eng.diarizer.turns(mix16) if eng.diarizer is not None
                                      else E.energy_turns(voc16 if voc16 is not None else mix16))
@@ -305,9 +345,18 @@ def run_voice_pass(project: Project, *, whole: bool = False, engines: Engines | 
                 pieces.append({"s": a + s, "e": a + e, "range": ri, "local": str(local), "emb": emb,
                                "track": "mixed", "src": srcs, "fp": "voc" if voc16 is not None else "mix"})
             audio_by_range.append({"a": a, "b": b, "kws": voc16 if voc16 is not None else mix16})
+            timing["diarize"] += time.time() - t_dia
+    return pieces, audio_by_range, timing
+
+
+def _finish(project: Project, t_start: float, meta: dict, duration: float, base: list[dict], lang, ranges, streams,
+            labels, label_src, mode: str, eng: Engines, engines: Engines | None, early, old: dict | None,
+            pieces: list[dict], audio_by_range: list[dict], timing: dict, progress: ProgressFn, whole: bool) -> dict:
+    from .swearscan import union
 
     # ---- 2. one speaker id per voice over the whole video
-    _assign_speakers(pieces, mode)
+    prior = (old or {}).get("units") if old is not None and old.get("mode") == mode else None
+    units_out = _assign_speakers(pieces, mode, prior)
     seconds: dict[str, float] = {}
     for p in pieces:
         seconds[p["spk"]] = seconds.get(p["spk"], 0.0) + (p["e"] - p["s"])
@@ -319,11 +368,16 @@ def run_voice_pass(project: Project, *, whole: bool = False, engines: Engines | 
         from .. import transcribe
 
         progress("loading_whisper", 0.0)
-        engine = transcribe.load_whisper()
+        t_load = time.time()
+        engine = early.get() if early is not None else transcribe.load_whisper()
+        timing["whisper_load"] = time.time() - t_load  # what was left to wait for
+        if early is not None:
+            timing["whisper_load_total"] = early.seconds
         eng.asr = lambda x, lang_, hot=None: transcribe.transcribe_short(engine, x, lang_, hot)
     final: list[dict] = []
     alts: list[dict] = []
     hints: list[dict] = []
+    t_asr = time.time()
     try:
         for pi, p in enumerate(pieces):
             if pi % 8 == 0:
@@ -364,8 +418,11 @@ def run_voice_pass(project: Project, *, whole: bool = False, engines: Engines | 
 
         # ---- 4. swear hints: other passes + an acoustic re-listen of unsure words
         hints += _pass2_hints(final, alts, lang)
+        timing["asr"] = time.time() - t_asr
+        t_ac = time.time()
         progress("checking_swears", 0.0)
         hints += _acoustic_hints(final, audio_by_range, lang, eng.asr)
+        timing["acoustic"] = time.time() - t_ac
     finally:
         if own_asr:
             from .. import memory
@@ -376,8 +433,15 @@ def run_voice_pass(project: Project, *, whole: bool = False, engines: Engines | 
         if eng.release:
             eng.release()
 
-    old = load(project) or {}
-    names = {k: v for k, v in (old.get("names") or {}).items() if k in seconds}
+    if old is not None:  # 1.2.100: add to the saved pass (its parts stay exactly as they were)
+        for k, v in (old.get("speakers") or {}).items():
+            seconds[k] = seconds.get(k, 0.0) + float((v or {}).get("seconds") or 0.0)
+        final = sorted([*({**w} for w in old.get("words") or []), *final], key=lambda w: w["start"])
+        hints = sorted([*(old.get("hints") or []), *hints], key=lambda h: h["start"])
+        units_out = [*(old.get("units") or []), *units_out]
+        ranges = union([*((float(a), float(b)) for a, b in old.get("ranges") or []), *ranges])
+    saved = old if old is not None else (load(project) or {})
+    names = {k: v for k, v in (saved.get("names") or {}).items() if k in seconds}
     data = {
         "version": VERSION, "mode": mode, "whole": whole, "language": lang,
         "ranges": [[a, b] for a, b in ranges],
@@ -389,6 +453,7 @@ def run_voice_pass(project: Project, *, whole: bool = False, engines: Engines | 
         "words": [{k: w[k] for k in ("start", "end", "word", "p", "spk", "src")} for w in final],
         "hints": hints,
         "seconds": round(time.time() - t_start, 1),
+        "timing": {k: round(v, 1) for k, v in timing.items()}, "turns": len(pieces), "units": units_out,
         "transcript_created_at": _transcript_stamp(project),
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
     }
@@ -408,11 +473,13 @@ def _transcript_stamp(project: Project) -> str | None:
         return None
 
 
-def _assign_speakers(pieces: list[dict], mode: str) -> None:
+def _assign_speakers(pieces: list[dict], mode: str, prior: list[dict] | None = None) -> list[dict]:
     """p["spk"]: "me", "f1", "f2"... The mic track is "me"; otherwise the voice that talks most.
 
     The diarization separates the speakers of each range; their mean voice fingerprints are
-    then matched across ranges (engines.cluster_speakers), so a friend keeps one id."""
+    then matched across ranges (engines.cluster_speakers), so a friend keeps one id.
+    prior (1.2.100): the saved pass's voice fingerprints ("units"): a voice heard there keeps its id.
+    Returns this pass's units (range, fingerprint, seconds, id) for the next pass to match."""
     pool = [p for p in pieces if not (mode == "tracks" and p["track"] == "me")]
     locals_: dict[tuple, list[dict]] = {}
     for p in pool:
@@ -438,12 +505,78 @@ def _assign_speakers(pieces: list[dict], mode: str) -> None:
     order = sorted((g for g in talk if g != -1), key=lambda g: -talk[g])
     if mode == "tracks":
         names = {g: f"f{i + 1}" for i, g in enumerate(order)}
-        for p in pieces:
-            p["spk"] = "me" if p["track"] == "me" else names.get(p.get("gid"), "f1")
     else:
         names = {g: ("me" if i == 0 else f"f{i}") for i, g in enumerate(order)}
-        for p in pieces:
-            p["spk"] = names.get(p.get("gid"), "me")
+    if prior:
+        names = _match_prior(units, keys, gid_of, order, prior, mode,
+                             E.SAME_VOICE_MIX if noisy else E.SAME_VOICE)
+    for p in pieces:
+        if mode == "tracks":
+            p["spk"] = "me" if p["track"] == "me" else names.get(p.get("gid"), "f1")
+        else:
+            p["spk"] = names.get(p.get("gid"), "me" if not prior else _top_prior(prior))
+    out = []
+    for (rng, local), (_r, v, secs) in zip(keys, units):
+        gid = gid_of.get((rng, local), -1)
+        spk = names.get(gid)
+        if spk is None:
+            continue
+        p0 = next(p for p in pool if (p["range"], p["local"]) == (rng, local))
+        out.append({"r": round(p0["s"], 2), "v": [round(float(x), 4) for x in v], "s": round(float(secs), 2),
+                    "spk": spk})
+    return out
+
+
+def _top_prior(prior: list[dict]) -> str:
+    talk: dict[str, float] = {}
+    for u in prior:
+        talk[u["spk"]] = talk.get(u["spk"], 0.0) + float(u.get("s") or 0.0)
+    return max(talk, key=talk.get) if talk else "me"
+
+
+def _match_prior(units: list, keys: list, gid_of: dict, order: list[int], prior: list[dict], mode: str,
+                 threshold: float) -> dict[int, str]:
+    """This pass's voices -> the saved ids: each voice (group) takes the saved voice it sounds most like (mean
+    fingerprints, cosine >= threshold), one saved voice per group; a new voice gets the next free id."""
+    known: dict[str, np.ndarray] = {}
+    for u in prior:
+        v = np.asarray(u.get("v") or [], np.float32)
+        if v.size:
+            known[u["spk"]] = known.get(u["spk"], np.zeros_like(v)) + v * max(0.1, float(u.get("s") or 0.0))
+    groups: dict[int, np.ndarray] = {}
+    for k, (_r, v, secs) in zip(keys, units):
+        g = gid_of.get(k, -1)
+        if g != -1:
+            groups[g] = groups.get(g, np.zeros_like(v)) + v * max(0.1, float(secs))
+    pairs = []
+    for g, gv in groups.items():
+        for spk, kv in known.items():
+            if kv.shape != gv.shape:
+                continue
+            na, nb = float(np.linalg.norm(gv)), float(np.linalg.norm(kv))
+            if na and nb:
+                pairs.append((float(gv @ kv / (na * nb)), g, spk))
+    names: dict[int, str] = {}
+    used: set[str] = set()
+    for sim, g, spk in sorted(pairs, key=lambda t: (-t[0], t[1], t[2])):
+        if sim < threshold or g in names or spk in used:
+            continue
+        names[g] = spk
+        used.add(spk)
+    taken = set(known) | {u["spk"] for u in prior}
+    n = 1
+    for g in order:
+        if g in names:
+            continue
+        if mode != "tracks" and "me" not in taken:
+            names[g] = "me"
+            taken.add("me")
+            continue
+        while f"f{n}" in taken:
+            n += 1
+        names[g] = f"f{n}"
+        taken.add(names[g])
+    return names
 
 
 def _pass2_hints(final: list[dict], alts: list[dict], lang: str | None) -> list[dict]:

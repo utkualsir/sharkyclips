@@ -489,48 +489,12 @@ def _default_engines(need_sep: bool) -> ScanEngines:
     return eng
 
 
-def run_scan(project: Project, *, engines: ScanEngines | None = None, on_progress: ProgressFn | None = None,
-             find_all: bool = False, ranges: list[tuple[float, float]] | None = None,
-             verify: bool = True, judge: bool = True, merge: bool = False) -> dict:
-    """The deep check over the clip ranges. find_all: keep every weak candidate (evaluation).
-    merge (1.2.87, the check of one new clip): the parts of `ranges` the saved check already covers
-    are not listened to again, and everything the saved check found stays exactly as it was (it
-    used to be replaced by the new clip's results only, so the other clips lost their deep check)."""
-    from ..edit import swearlearn
-    from . import pipeline
-
-    t_start = time.time()
-    meta = project.load_meta()
-    src = project.source_path
-    if src is None:
-        raise SharkyClipsError("The source video is missing.")
-    if not project.transcript_path.is_file():
-        raise SharkyClipsError("Transcribe the video first.")
-    duration = float(meta.get("duration") or 0)
-    ranges = ranges if ranges is not None else pipeline.clip_ranges(project, duration)
-    if not ranges:
-        raise SharkyClipsError("No clips yet: find highlights first.")
-    progress = on_progress or (lambda stage, f: None)
-    old = keep_of(project) if merge and not find_all else None
-    if old is not None:
-        ranges = subtract(ranges, [(float(a), float(b)) for a, b in old.get("ranges") or []])
-        if not ranges:  # all checked before: nothing to listen to, the file stays as it is
-            progress("done", 1.0)
-            return old
-    base, lang = _base_words(project, ranges)
-    learned = {"add": swearlearn.entries(lang), "ignore": swearlearn.ignored(lang)}
-    prompt = prompt_for(lang, swearlearn.hotwords(lang))
-    hot = ", ".join(swearlearn.hotwords(lang, 10)) or None
-    streams = tracks.audio_streams(src)
-    mix_pos = 0
-    if streams:
-        labels, _src = tracks.labels_for(meta, streams)
-        mix_pos = next((s["pos"] for s, lab in zip(streams, labels) if lab == "mixed"), streams[0]["pos"])
-    vdata = pipeline.load(project)
-    cached_sep = all((project.cache_dir / "voices" / f"voc_{a:.2f}_{b:.2f}.npy").is_file() for a, b in ranges)
-    eng = engines if engines is not None else _default_engines(need_sep=not cached_sep)
-
-    # ---- 1. CPU: audio, voices, speech regions, boost, windows
+def _prepare(project: Project, src, mix_pos: int, ranges: list[tuple[float, float]], base: list[dict],
+             lang: str | None, vdata: dict | None, eng: ScanEngines, engines: ScanEngines | None,
+             progress: ProgressFn) -> tuple[list[dict], dict[str, float]]:
+    """The CPU part of the check: audio, voices, speech regions, boost, windows (per range)."""
+    timing: dict[str, float] = {}  # seconds per phase (profiling, 1.2.100)
+    t_prep = time.time()
     audio: list[dict] = []
     for ri, (a, b) in enumerate(ranges):
         governor.checkpoint()
@@ -574,6 +538,59 @@ def run_scan(project: Project, *, engines: ScanEngines | None = None, on_progres
         for r in audio:
             r["windows"] = r["windows"][::max(1, int(round(step)))]
 
+    timing["prepare"] = time.time() - t_prep
+    return audio, timing
+
+
+def run_scan(project: Project, *, engines: ScanEngines | None = None, on_progress: ProgressFn | None = None,
+             find_all: bool = False, ranges: list[tuple[float, float]] | None = None,
+             verify: bool = True, judge: bool = True, merge: bool = False) -> dict:
+    """The deep check over the clip ranges. find_all: keep every weak candidate (evaluation).
+    merge (1.2.87, the check of one new clip): the parts of `ranges` the saved check already covers
+    are not listened to again, and everything the saved check found stays exactly as it was (it
+    used to be replaced by the new clip's results only, so the other clips lost their deep check)."""
+    from ..edit import swearlearn
+    from . import pipeline
+
+    t_start = time.time()
+    meta = project.load_meta()
+    src = project.source_path
+    if src is None:
+        raise SharkyClipsError("The source video is missing.")
+    if not project.transcript_path.is_file():
+        raise SharkyClipsError("Transcribe the video first.")
+    duration = float(meta.get("duration") or 0)
+    ranges = ranges if ranges is not None else pipeline.clip_ranges(project, duration)
+    if not ranges:
+        raise SharkyClipsError("No clips yet: find highlights first.")
+    progress = on_progress or (lambda stage, f: None)
+    old = keep_of(project) if merge and not find_all else None
+    if old is not None:
+        ranges = subtract(ranges, [(float(a), float(b)) for a, b in old.get("ranges") or []])
+        if not ranges:  # all checked before: nothing to listen to, the file stays as it is
+            progress("done", 1.0)
+            return old
+    base, lang = _base_words(project, ranges)
+    learned = {"add": swearlearn.entries(lang), "ignore": swearlearn.ignored(lang)}
+    prompt = prompt_for(lang, swearlearn.hotwords(lang))
+    hot = ", ".join(swearlearn.hotwords(lang, 10)) or None
+    streams = tracks.audio_streams(src)
+    mix_pos = 0
+    if streams:
+        labels, _src = tracks.labels_for(meta, streams)
+        mix_pos = next((s["pos"] for s, lab in zip(streams, labels) if lab == "mixed"), streams[0]["pos"])
+    vdata = pipeline.load(project)
+    cached_sep = all((project.cache_dir / "voices" / f"voc_{a:.2f}_{b:.2f}.npy").is_file() for a, b in ranges)
+    # 1.2.100: large-v3 loads on the GPU while the CPU part below runs
+    early = E.EarlyWhisper("check") if engines is None or engines.asr is None else None
+    try:
+        eng = engines if engines is not None else _default_engines(need_sep=not cached_sep)
+        audio, timing = _prepare(project, src, mix_pos, ranges, base, lang, vdata, eng, engines, progress)
+    except BaseException:
+        if early is not None:
+            early.abandon()
+        raise
+
     # ---- 2. GPU: the passes
     own_asr = eng.asr is None
     engine = None
@@ -582,7 +599,10 @@ def run_scan(project: Project, *, engines: ScanEngines | None = None, on_progres
         from .. import transcribe
 
         progress("loading_whisper", 0.0)
-        engine = transcribe.load_whisper("check")
+        t_load = time.time()
+        engine = early.get()
+        timing["whisper_load"] = time.time() - t_load  # what was left to wait for
+        timing["whisper_load_total"] = early.seconds
         model_used = getattr(getattr(engine, "plan", None), "model", "?")
 
         def _asr(x, lang_, prompt_=None, temperature=0.0, hotwords=None):
@@ -591,6 +611,7 @@ def run_scan(project: Project, *, engines: ScanEngines | None = None, on_progres
         eng.asr = _asr
     readings: list[dict] = []
     items: list[dict] = []
+    t_pass = time.time()
     try:
         total = max(1, sum(len(r["windows"]) for r in audio))
         done = 0
@@ -613,6 +634,8 @@ def run_scan(project: Project, *, engines: ScanEngines | None = None, on_progres
                     readings.append({"pass": "mix", "w": [round(r["a"] + s, 3), round(r["a"] + e, 3)],
                                      "words": words_of(segs, r["a"] + s, r["a"] + s, r["a"] + e)})
         items = combine(base, readings, lang, learned, find_all=find_all)
+        timing["passes"] = time.time() - t_pass
+        t_al = time.time()
 
         # ---- 3. exact times (CPU aligner) + the bleep check (Whisper again)
         progress("aligning", 0.0)
@@ -620,6 +643,8 @@ def run_scan(project: Project, *, engines: ScanEngines | None = None, on_progres
             if k % 10 == 0:
                 governor.checkpoint()
             _align_item(it, readings, base, audio, lang, eng.aligner)
+        timing["align"] = time.time() - t_al
+        t_ver = time.time()
         if verify:
             for k, it in enumerate(items):
                 if k % 4 == 0:
@@ -627,6 +652,7 @@ def run_scan(project: Project, *, engines: ScanEngines | None = None, on_progres
                     progress("checking_bleeps", k / max(1, len(items)))
                 if it["status"] == "sure" or it["score"] >= swears.STRICTNESS["strict"] or find_all:
                     _verify_item(it, audio, lang, eng.asr, prompt)
+        timing["verify"] = time.time() - t_ver
     finally:
         if own_asr:
             from .. import memory
@@ -638,8 +664,10 @@ def run_scan(project: Project, *, engines: ScanEngines | None = None, on_progres
             eng.release()
 
     # ---- 4. the local AI on borderline words (after Whisper is gone: never both on the GPU)
+    t_judge = time.time()
     if judge:
         _judge(items, base, readings, lang, eng.judge)
+    timing["judge"] = time.time() - t_judge
 
     data = {
         "version": VERSION, "language": lang, "ranges": [[a, b] for a, b in ranges],
@@ -648,6 +676,7 @@ def run_scan(project: Project, *, engines: ScanEngines | None = None, on_progres
         "windows": sum(len(r["windows"]) for r in audio),
         "items": items, "rules": RULES,
         "seconds": round(time.time() - t_start, 1),
+        "timing": {k: round(v, 1) for k, v in timing.items()},
         "transcript_created_at": pipeline._transcript_stamp(project),
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
     }
@@ -843,7 +872,7 @@ def _llm_judge(batch: list[dict], lang: str | None) -> dict[int, str]:
         "type": "string", "enum": ["yes", "no", "unsure"]}, "minItems": len(batch[:40]), "maxItems": len(batch[:40])}},
         "required": ["answers"]}
     with llm_mod.lazy_session() as llm:
-        data = llm.json(system, f"Language: {lang_label}.\n{listing}", schema, temperature=0.1,
+        data = llm.json(system, f"Language: {lang_label}.\n{listing}", schema, temperature=0.0,
                         num_predict=40 + 8 * len(batch))
     return {i: str(a) for i, a in enumerate(data.get("answers") or [])}
 

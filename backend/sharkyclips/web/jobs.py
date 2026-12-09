@@ -176,6 +176,7 @@ class Job:
     pause_base: float = 0.0  # governor.paused_total() when the job started
     blocked: bool = False  # not started: the user cancelled this job before (see JobManager.submit)
     explicit: bool = False  # asked for by the user: its own follow-ups (then) may restart cancelled work
+    stages: list = field(default_factory=list)  # [[stage, time]] of every stage change (profiling, 1.2.100)
 
     def paused_seconds(self) -> float:
         g = governor.get()
@@ -190,7 +191,7 @@ class Job:
                 "detail": self.detail, "error": self.error, "result": self.result,
                 "created": self.created, "started": self.started, "finished": self.finished,
                 "persist": self.persist, "attempt": self.attempt, "key": self.key,
-                "cancel_requested": self.cancel_requested,
+                "cancel_requested": self.cancel_requested, "stages": list(self.stages),
                 "stopping": self.cancel_requested and self.finished is None and self.started is not None,
                 **self._pause_view()}
 
@@ -397,6 +398,8 @@ class JobManager:
             raise JobCancelled()
         with self._lock:
             if stage is not None:
+                if stage != job.stage and len(job.stages) < 80:
+                    job.stages.append([stage, round(time.time(), 2)])
                 job.stage = stage
             if progress is not ...:
                 job.progress = None if progress is None else min(1.0, max(0.0, progress))

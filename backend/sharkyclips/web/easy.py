@@ -336,6 +336,21 @@ def shape_first(project: Project, data: dict) -> str | None:
     return cid
 
 
+def _no_voices(project: Project, cand: dict) -> bool:
+    """The voice pass never heard any part of this clip (it ran on other clips only)."""
+    from ..voices import pipeline
+
+    data = pipeline.load(project)
+    return data is not None and not data.get("whole") and not pipeline.covered(data, float(cand["start"]),
+                                                                              float(cand["end"]))
+
+
+def _skips(job, cid: str) -> bool:
+    """A voice pass of some clips that leaves clip cid out."""
+    ids = job.params.get("clip_ids") or []
+    return bool(ids) and cid not in ids
+
+
 def _covers(job, cid: str, done_alone: bool) -> bool:
     """Does this proofread / swear check job still have to look at clip cid? (a job for every clip covers it
     unless that clip was already done alone)."""
@@ -355,10 +370,17 @@ def render_first(project: Project, data: dict) -> str | None:
     if not hl.get("candidates") or hl.get("preliminary"):
         return None
     active = [j for j in _app().jobs.for_project(project.id) if j.status in ACTIVE]
-    if any(j.kind in FIRST_WAITS for j in active):
-        return None
     best = next((c for c in _top(project, data, hl) if (c.get("publish") or {}).get("available")), None)
+    # 1.2.100: the other clips' voice pass doesn't hold the best clip back (only a pass that covers it)
+    if any(j.kind in FIRST_WAITS and not (j.kind == "voices" and best is not None and _skips(j, best["id"]))
+           for j in active):
+        return None
     if best is None:
+        return None
+    if _voices_ok() and not sample.is_sample(project) and _no_voices(project, best):
+        from .voices_api import submit_voices  # 1.2.100: the analysis picked another best clip: its voices first
+
+        submit_voices(project.id, clip_ids=[best["id"]], first=True)
         return None
     from ..edit import proof
 
@@ -584,6 +606,11 @@ def _voices_ok() -> bool:
         return False
 
 
+def _voices_pending(pid: str) -> bool:
+    """A voice pass of this project is queued or running (the other clips' pass, 1.2.100)."""
+    return any(j.kind == "voices" and j.status in ACTIVE for j in _app().jobs.for_project(pid))
+
+
 def on_job_finished(job: Job) -> None:
     """Keeps an Easy project moving: the voice pass after the highlights, then the renders of
     the best clips, then a "your clips are ready" notice (the tray shows it)."""
@@ -611,20 +638,35 @@ def on_job_finished(job: Job) -> None:
     if job.kind == "highlights" and job.status == "done" and _voices_ok() and not quick:
         from .voices_api import submit_voices
 
-        submit_voices(pid)  # every speaker in the captions (only the clip ranges)
+        best = best_clip(project)
+        if best:  # 1.2.100: the best clip's voices alone first (its swear check and video wait for them)
+            submit_voices(pid, clip_ids=[best], first=True)
+        else:
+            submit_voices(pid)  # every speaker in the captions (only the clip ranges)
+    first_voices = job.kind == "voices" and bool(job.params.get("first"))
+    if first_voices and job.status in ("done", "failed") and not quick:
+        from .voices_api import submit_voices
+
+        others = [c["id"] for c in _hl(project).get("candidates") or [] if c["id"] not in job.params["clip_ids"]]
+        if others:  # 1.2.100: the other clips' voices, added to the best clip's (after its chain is queued)
+            submit_voices(pid, clip_ids=others)
     # 1.2.21 "Check swears strictly": the deep check on the clips Easy renders, before the renders
     deep = (job.kind == "voices" or (job.kind == "highlights" and not _voices_ok())) and job.status in ("done", "failed")
     if deep and E.extras_settings()["swear_strict"] == "auto" and not quick:
-        from .voices_api import submit_swearscan
+        from .voices_api import submit_swearscan, unchecked
 
         top = _top(project, data, _hl(project))
         best = best_clip(project)
-        if best:  # 1.2.99: the best clip alone, ahead of the other clips' AI analysis (its video waits for it);
+        if job.kind == "voices" and job.params.get("clip_ids") and not first_voices:
+            rest = [c["id"] for c in top if unchecked(project, c["id"])]  # 1.2.100: the other clips' voices are
+            if rest:  # known now: their checks (after the best clip's)
+                submit_swearscan(pid, clip_ids=rest)
+        elif best:  # 1.2.99: the best clip alone, ahead of the other clips' AI analysis (its video waits for it);
             submit_swearscan(pid, clip_ids=[best], front=True)  # the other top clips follow when it is done
         elif top:
             submit_swearscan(pid, clip_ids=[c["id"] for c in top])
     if (job.kind == "swearscan" and job.status == "done" and E.extras_settings()["swear_strict"] == "auto"
-            and not quick):
+            and not quick and not _voices_pending(pid)):  # 1.2.100: else the voice pass's end starts them
         from .voices_api import submit_swearscan, unchecked
 
         done_ids = set(job.params.get("clip_ids") or [])  # never the same clips again (no loop)

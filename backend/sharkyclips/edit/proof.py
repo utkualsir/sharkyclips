@@ -216,7 +216,7 @@ def proofread_words(llm, words: list[dict], lang: str | None, terms: list[str]) 
         def check(data: dict, n=len(chunk)) -> list[str]:
             return [] if len(data.get("words") or []) == n else [f"return exactly {n} words"]
 
-        data = llm.json(SYSTEM, prompt, _schema(len(chunk)), temperature=0.2, check=check,
+        data = llm.json(SYSTEM, prompt, _schema(len(chunk)), temperature=0.0, check=check,
                         num_predict=60 + 12 * len(chunk))
         for w, new in zip(chunk, data.get("words") or []):
             new = str(new).strip()

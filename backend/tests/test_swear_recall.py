@@ -354,3 +354,52 @@ def test_recall_on_labelled_streams_does_not_drop(path):
     assert n["recall"] >= floors["recall_normal"], n
     p = swear_eval.fixture_metrics(fx, "paranoid")
     assert p["recall"] >= m["recall"] >= n["recall"]
+
+
+@pytest.mark.requires_ffmpeg
+def test_whisper_loads_while_the_cpu_part_runs_with_the_same_result(monkeypatch):
+    """1.2.100: large-v3 loads in the background during the CPU part (separation, speech regions): same items."""
+    import threading
+    import time as _time
+
+    from sharkyclips import memory, transcribe
+
+    proj = _scan_project("scan-early")
+    want = swearscan.run_scan(proj, engines=swearscan.ScanEngines(asr=FakeASR(), aligner=None), judge=False)
+    proj = _scan_project("scan-early2")
+    fake = FakeASR()
+    events = []
+
+    def load(model="auto"):
+        events.append(("load_start", model, threading.current_thread().name))
+        _time.sleep(0.3)
+        events.append(("load_end",))
+        return object()
+
+    real_prepare = swearscan._prepare
+
+    def prepare(*a, **k):
+        events.append(("prep_start",))
+        out = real_prepare(*a, **k)
+        events.append(("prep_end",))
+        return out
+
+    monkeypatch.setattr(transcribe, "load_whisper", load)
+    monkeypatch.setattr(transcribe, "transcribe_check", lambda eng, x, lang, p=None, t=0.0, h=None: fake(x, lang, p, t, h))
+    monkeypatch.setattr(swearscan, "_prepare", prepare)
+    monkeypatch.setattr(memory, "release_current", lambda: events.append(("released",)))
+    got = swearscan.run_scan(proj, engines=swearscan.ScanEngines(asr=None, aligner=None), judge=False)
+    assert [(i["word"], i["bleep"]) for i in got["items"]] == [(i["word"], i["bleep"]) for i in want["items"]]
+    assert events[0][:2] == ("load_start", "check") and events[0][2] == "whisper-early-load"
+    assert events.index(("prep_start",)) < events.index(("load_end",))  # both at the same time
+    assert "whisper_load_total" in got["timing"]
+
+    def boom(*a, **k):
+        raise RuntimeError("cpu part failed")
+
+    events.clear()
+    monkeypatch.setattr(swearscan, "_prepare", boom)
+    proj = _scan_project("scan-early3")
+    with pytest.raises(RuntimeError):
+        swearscan.run_scan(proj, engines=swearscan.ScanEngines(asr=None, aligner=None), judge=False)
+    assert ("released",) in events  # the model loaded for nothing is let go

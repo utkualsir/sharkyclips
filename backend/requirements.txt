@@ -8,7 +8,7 @@ rich>=15.0.0
 # Phase 2 - highlight engine
 scipy>=1.18.1
 librosa>=1.0.1            # music mode: chorus / drop detection
-sherpa-onnx>=2.0.3,!=2.0.4  # laughter / shouting detection (small ONNX audio-event model); 2.0.4 (out 2026-12-09) is untested and not yet in OSV's dependency data: drop the exclusion next release
+sherpa-onnx>=2.0.3,!=2.0.4  # laughter / shouting detection (small ONNX audio-event model); 2.0.4 (out 2026-12-09): OSV-Scanner still fails to resolve it ("not found", re-checked for 1.2.100); drop the exclusion once it does
 
 # Apple Silicon (M1/M2/M3/M4...) only:
 mlx-whisper>=0.4.3; platform_system == "Darwin" and platform_machine == "arm64"

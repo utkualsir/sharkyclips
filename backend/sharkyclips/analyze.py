@@ -297,6 +297,9 @@ def calibrate_quality(x: int) -> int:
 
 # 1.2.94: the viral score's parts, in the order they are added up. The "Why this score?" panel
 # (scorewhy.py) shows exactly these, so the formula lives here once (no second copy to drift).
+# 1.2.100: the judge (the scores of "Why this score?") decodes greedily with a fixed seed: the same video
+# with the same settings gets the same scores every time. The titles keep their creative temperature.
+JUDGE_TEMPERATURE = 0.0
 SCORE_WEIGHTS = {"moment": 0.22, "hook": 0.22, "retention": 0.22, "trend": 0.10, "length": 0.06, "quality": 0.18}
 NOT_SELF_CONTAINED = 0.85  # the whole score x this when the clip needs context to be understood
 
@@ -826,7 +829,7 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
                     try:
                         j = model.json(SYSTEM, _prompt(meta, mode, w, transcript, out_lang, game, facts),
                                        _schema(lang_name(out_lang)), check=_hard_checker(out_lang),
-                                       soft=_checker(out_lang))
+                                       soft=_checker(out_lang), temperature=JUDGE_TEMPERATURE)
                         j = _repair(j)
                         write_json_atomic(cache_file, j)  # a fallback (below) is never cached: tried again later
                     except SharkyClipsError as exc:

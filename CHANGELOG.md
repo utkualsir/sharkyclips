@@ -9,6 +9,180 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.100] - 2026-12-09
+Your first clip is ready sooner, with every safety check still done. The same video with the same settings now always gets the same scores.
+
+### Improved
+- **Faster first clip:** SharkyClips now separates the voices of your best clip first, and only of that clip. The other clips follow after it. On our test PC, the first clip of a 42-minute video was ready about a third sooner (from about 14 minutes to about 9).
+- The swear check and the last check after a clip is made now get ready while other work runs, so they wait less.
+
+### Fixed
+- The same video with the same settings could get different scores each time. Now the scores are always the same. Titles can still be different each time.
+- Match timeline: if the video does not load the first time, it is tried again before the section hides.
+
+<!-- lang:tr -->
+**Türkçe**
+
+İlk klibin artık daha erken hazır ve tüm güvenlik kontrolleri yine yapılıyor. Aynı video, aynı ayarlarla artık hep aynı puanları alıyor.
+
+### İyileştirmeler
+- **Daha hızlı ilk klip:** SharkyClips artık önce en iyi klibinin seslerini ayırıyor, sadece o klibin. Diğer klipler ondan sonra geliyor. Test bilgisayarımızda 42 dakikalık bir videonun ilk klibi yaklaşık üçte bir daha erken hazır oldu (yaklaşık 14 dakikadan 9 dakikaya).
+- Küfür kontrolü ve klip yapıldıktan sonraki son kontrol artık diğer işler sürerken hazırlanıyor, bu yüzden daha az bekliyor.
+
+### Düzeltmeler
+- Aynı video, aynı ayarlarla her seferinde farklı puanlar alabiliyordu. Artık puanlar hep aynı. Başlıklar her seferinde farklı olabilir.
+- Maç zaman çizelgesi: video ilk seferde yüklenmezse bölüm gizlenmeden önce tekrar deneniyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Tu primer clip está listo antes, y todas las revisiones de seguridad se siguen haciendo. El mismo vídeo con los mismos ajustes ahora recibe siempre las mismas puntuaciones.
+
+### Mejoras
+- **Primer clip más rápido:** SharkyClips ahora separa primero las voces de tu mejor clip, y solo de ese clip. Los otros clips vienen después. En nuestro PC de pruebas, el primer clip de un vídeo de 42 minutos estuvo listo un tercio antes (de unos 14 minutos a unos 9).
+- La revisión de palabrotas y la última revisión después de crear un clip ahora se preparan mientras se hace otro trabajo, así que esperan menos.
+
+### Correcciones
+- El mismo vídeo con los mismos ajustes podía recibir puntuaciones distintas cada vez. Ahora las puntuaciones son siempre las mismas. Los títulos pueden seguir siendo distintos cada vez.
+- Línea de tiempo de la partida: si el vídeo no carga la primera vez, se intenta de nuevo antes de ocultar la sección.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Seu primeiro clipe fica pronto mais cedo, e todas as verificações de segurança continuam sendo feitas. O mesmo vídeo com as mesmas configurações agora sempre recebe as mesmas pontuações.
+
+### Melhorias
+- **Primeiro clipe mais rápido:** o SharkyClips agora separa primeiro as vozes do seu melhor clipe, e só desse clipe. Os outros clipes vêm depois. No nosso PC de teste, o primeiro clipe de um vídeo de 42 minutos ficou pronto cerca de um terço mais cedo (de uns 14 minutos para uns 9).
+- A verificação de palavrões e a última verificação depois de fazer um clipe agora se preparam enquanto outro trabalho roda, então esperam menos.
+
+### Correções
+- O mesmo vídeo com as mesmas configurações podia receber pontuações diferentes a cada vez. Agora as pontuações são sempre as mesmas. Os títulos ainda podem ser diferentes a cada vez.
+- Linha do tempo da partida: se o vídeo não carregar na primeira vez, ele é tentado de novo antes de a seção sumir.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Dein erster Clip ist früher fertig, und alle Sicherheitsprüfungen laufen weiterhin. Dasselbe Video mit denselben Einstellungen bekommt jetzt immer dieselben Punkte.
+
+### Verbessert
+- **Schnellerer erster Clip:** SharkyClips trennt jetzt zuerst die Stimmen deines besten Clips, und nur von diesem Clip. Die anderen Clips folgen danach. Auf unserem Test-PC war der erste Clip eines 42-minütigen Videos etwa ein Drittel früher fertig (von etwa 14 auf etwa 9 Minuten).
+- Die Schimpfwort-Prüfung und die letzte Prüfung nach dem Erstellen eines Clips bereiten sich jetzt vor, während andere Arbeit läuft. So warten sie weniger.
+
+### Behoben
+- Dasselbe Video mit denselben Einstellungen konnte jedes Mal andere Punkte bekommen. Jetzt sind die Punkte immer gleich. Titel können weiterhin jedes Mal anders sein.
+- Match-Zeitleiste: Wenn das Video beim ersten Mal nicht lädt, wird es noch einmal versucht, bevor der Bereich verschwindet.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Ton premier clip est prêt plus tôt, et toutes les vérifications de sécurité sont toujours faites. La même vidéo avec les mêmes réglages reçoit maintenant toujours les mêmes scores.
+
+### Améliorations
+- **Premier clip plus rapide :** SharkyClips sépare maintenant d'abord les voix de ton meilleur clip, et seulement de ce clip. Les autres clips suivent après. Sur notre PC de test, le premier clip d'une vidéo de 42 minutes était prêt environ un tiers plus tôt (d'environ 14 minutes à environ 9).
+- La vérification des gros mots et la dernière vérification après la création d'un clip se préparent maintenant pendant que d'autres tâches tournent, donc elles attendent moins.
+
+### Corrections
+- La même vidéo avec les mêmes réglages pouvait recevoir des scores différents à chaque fois. Maintenant, les scores sont toujours les mêmes. Les titres peuvent encore changer à chaque fois.
+- Chronologie du match : si la vidéo ne se charge pas la première fois, elle est réessayée avant que la section disparaisse.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Az első klipped hamarabb elkészül, és minden biztonsági ellenőrzés továbbra is lefut. Ugyanaz a videó ugyanazokkal a beállításokkal mostantól mindig ugyanazokat a pontokat kapja.
+
+### Fejlesztések
+- **Gyorsabb első klip:** a SharkyClips most először a legjobb klipped hangjait választja szét, és csak azét. A többi klip utána jön. A teszt-PC-nken egy 42 perces videó első klipje körülbelül egyharmaddal hamarabb készült el (kb. 14 percről kb. 9 percre).
+- A káromkodás-ellenőrzés és a klip elkészülte utáni utolsó ellenőrzés most akkor készül fel, amikor más munka fut, így kevesebbet várnak.
+
+### Javítások
+- Ugyanaz a videó ugyanazokkal a beállításokkal minden alkalommal más pontokat kaphatott. Most a pontok mindig ugyanazok. A címek továbbra is lehetnek mások minden alkalommal.
+- Meccs idővonal: ha a videó elsőre nem töltődik be, újra megpróbálja, mielőtt a rész eltűnik.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Twój pierwszy klip jest gotowy szybciej, a wszystkie kontrole bezpieczeństwa nadal są wykonywane. Ten sam film z tymi samymi ustawieniami dostaje teraz zawsze te same oceny.
+
+### Ulepszenia
+- **Szybszy pierwszy klip:** SharkyClips najpierw rozdziela teraz głosy Twojego najlepszego klipu, i tylko tego klipu. Pozostałe klipy przychodzą potem. Na naszym testowym PC pierwszy klip z 42-minutowego filmu był gotowy mniej więcej o jedną trzecią szybciej (z około 14 do około 9 minut).
+- Sprawdzanie przekleństw i ostatnie sprawdzenie po zrobieniu klipu przygotowują się teraz, gdy trwa inna praca, więc mniej czekają.
+
+### Poprawki
+- Ten sam film z tymi samymi ustawieniami mógł za każdym razem dostać inne oceny. Teraz oceny są zawsze te same. Tytuły nadal mogą być za każdym razem inne.
+- Oś czasu meczu: jeśli film nie wczyta się za pierwszym razem, jest próbowany ponownie, zanim sekcja zniknie.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Твой первый клип готов раньше, и все проверки безопасности по-прежнему выполняются. Одно и то же видео с теми же настройками теперь всегда получает одинаковые оценки.
+
+### Улучшения
+- **Первый клип быстрее:** SharkyClips теперь сначала разделяет голоса в твоём лучшем клипе, и только в нём. Остальные клипы идут после него. На нашем тестовом ПК первый клип из 42-минутного видео был готов примерно на треть раньше (примерно с 14 до 9 минут).
+- Проверка мата и последняя проверка после создания клипа теперь готовятся, пока идёт другая работа, поэтому ждут меньше.
+
+### Исправления
+- Одно и то же видео с теми же настройками могло каждый раз получать разные оценки. Теперь оценки всегда одинаковые. Названия по-прежнему могут каждый раз быть разными.
+- Таймлайн матча: если видео не загрузилось с первого раза, попытка повторяется, прежде чем раздел скроется.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+أصبح مقطعك الأول جاهزًا أسرع، وما زالت كل فحوص الأمان تتم. الفيديو نفسه بالإعدادات نفسها يحصل الآن دائمًا على الدرجات نفسها.
+
+### تحسينات
+- **مقطع أول أسرع:** يفصل SharkyClips الآن أصوات أفضل مقطع لديك أولًا، وهذا المقطع فقط. وتأتي المقاطع الأخرى بعده. على جهاز الاختبار لدينا، أصبح المقطع الأول من فيديو مدته 42 دقيقة جاهزًا أسرع بنحو الثلث (من نحو 14 دقيقة إلى نحو 9).
+- فحص الشتائم والفحص الأخير بعد صنع المقطع يستعدان الآن أثناء تشغيل أعمال أخرى، لذلك ينتظران أقل.
+
+### إصلاحات
+- كان الفيديو نفسه بالإعدادات نفسها قد يحصل على درجات مختلفة كل مرة. الآن الدرجات دائمًا نفسها. ويمكن أن تختلف العناوين كل مرة.
+- الخط الزمني للمباراة: إذا لم يتم تحميل الفيديو في المرة الأولى، تتم إعادة المحاولة قبل أن يختفي القسم.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+你的第一个片段现在更快就绪，所有安全检查照样完成。同一个视频用同样的设置，现在总是得到同样的分数。
+
+### 改进
+- **第一个片段更快：** SharkyClips 现在先分离你最佳片段的人声，而且只处理这一个片段。其他片段在它之后处理。在我们的测试电脑上，一个 42 分钟视频的第一个片段大约快了三分之一（从约 14 分钟到约 9 分钟）。
+- 脏话检查和片段做好后的最后检查，现在会在其他工作进行时提前准备，所以等待更少。
+
+### 修复
+- 同一个视频用同样的设置，每次可能得到不同的分数。现在分数总是一样。标题每次仍然可以不同。
+- 比赛时间线：如果视频第一次没加载出来，会在该部分隐藏前再试一次。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+最初のクリップがより早く完成し、安全チェックはこれまでどおりすべて行われます。同じ動画を同じ設定で使うと、いつも同じスコアになりました。
+
+### 改善
+- **最初のクリップがより速く:** SharkyClips は、いちばん良いクリップの声を先に、そのクリップだけ分けるようになりました。ほかのクリップはその後に続きます。テスト用PCでは、42分の動画の最初のクリップが約3分の1早く完成しました（約14分から約9分へ）。
+- 暴言チェックとクリップ作成後の最終チェックは、ほかの作業の間に準備するようになり、待ち時間が減りました。
+
+### 修正
+- 同じ動画を同じ設定で使っても、毎回ちがうスコアになることがありました。今はスコアがいつも同じです。タイトルは毎回ちがうこともあります。
+- 試合タイムライン: 動画が1回目で読み込めないとき、その部分を隠す前にもう一度試します。
+
+</details>
+
 ## [1.2.99] - 2026-12-09
 Titles, descriptions and hashtags now come out in the language you pick, and the AI writes them much faster. Your best clip is ready first, while SharkyClips keeps working on the others.
 

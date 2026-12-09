@@ -110,7 +110,7 @@ class LLMStudySignal(Signal):
                             if not (1 <= p["first_line"] <= p["last_line"] <= k)]
 
                 try:
-                    data = model.json(SYSTEM, prompt, SCHEMA, temperature=0.3, soft=check, num_predict=700)
+                    data = model.json(SYSTEM, prompt, SCHEMA, temperature=0.0, soft=check, num_predict=700)
                 except SharkyClipsError as exc:  # one bad window must not cost the whole signal
                     console.print(f"[yellow]LLM skipped {mmss(w0)}-{mmss(w1)}: {exc.message[:120]}[/]")
                     prog.update(task, completed=w1)

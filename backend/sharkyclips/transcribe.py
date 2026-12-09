@@ -60,6 +60,19 @@ def _pick_cuda_compute(wanted: str, device_index: int) -> str:
     return wanted
 
 
+WHISPER_SEED = 0  # 1.2.100: sampling (temperature fallback, the check's 0.4 pass) repeats run after run
+
+
+def steady_seed() -> None:
+    """Seed CTranslate2's sampler before a decode: the same audio gives the same words every run."""
+    try:
+        import ctranslate2
+
+        ctranslate2.set_random_seed(WHISPER_SEED)
+    except Exception:  # noqa: BLE001 - an old ctranslate2 / mlx: decoding still works
+        pass
+
+
 class FasterWhisperEngine:
     def __init__(self, plan: BackendPlan):
         if plan.device == "cuda":
@@ -84,6 +97,7 @@ class FasterWhisperEngine:
                       language_detection_segments=3)
         if hints:  # 1.2.78 caption vocabulary: game names / slang the decoder should prefer
             common["hotwords"] = hints
+        steady_seed()
         if self.pipeline is not None:
             segments, info = self.pipeline.transcribe(samples, batch_size=self.plan.batch_size,
                                                       **common)
@@ -459,6 +473,7 @@ def transcribe_short(engine, samples: np.ndarray, language: str | None, hotwords
                             "probability": w.get("probability", 0.0)} for w in s.get("words", [])]}
                 for s in segs]
     model = engine.model
+    steady_seed()
     segments, _info = model.transcribe(samples, language=language, task="transcribe", word_timestamps=True,
                                        vad_filter=vad, beam_size=5, condition_on_previous_text=False,
                                        hotwords=hotwords or None, no_speech_threshold=0.75)
@@ -500,6 +515,7 @@ def transcribe_check(engine, samples: np.ndarray, language: str | None, prompt: 
                  "words": [{"start": w["start"], "end": w["end"], "word": w["word"],
                             "probability": w.get("probability", 0.0)} for w in s.get("words", [])]}
                 for s in segs]
+    steady_seed()
     segments, _info = engine.model.transcribe(
         samples, language=language, task="transcribe", word_timestamps=True, vad_filter=False,
         beam_size=5, best_of=5, temperature=[float(temperature)], condition_on_previous_text=False,

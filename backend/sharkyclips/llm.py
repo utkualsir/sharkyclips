@@ -419,6 +419,17 @@ def validate(value: Any, schema: dict, path: str = "$") -> list[str]:
 # ------------------------------------------------------------------ session
 
 
+
+STEADY_SEED = 42  # 1.2.100: the seed of every temperature-0 call (same prompt -> same answer)
+
+
+def steady_temperature(temperature: float, attempt: int) -> float:
+    """The temperature of one attempt: 0 stays 0 (deterministic calls: scores, checks); a creative
+    call cools down a little on every retry, never below 0.1."""
+    if temperature <= 0:
+        return 0.0
+    return max(0.1, temperature - 0.15 * attempt)
+
 class LLM:
     """One loaded Ollama model. Use through `session()`."""
 
@@ -446,8 +457,12 @@ class LLM:
 
     def json(self, system: str, prompt: str, schema: dict, *, temperature: float = 0.6,
              retries: int = 3, check: Callable[[dict], list[str]] | None = None,
-             soft: Callable[[dict], list[str]] | None = None, num_predict: int = 1800) -> dict:
+             soft: Callable[[dict], list[str]] | None = None, num_predict: int = 1800,
+             seed: int | None = None) -> dict:
         """Ask for JSON that matches `schema` (+ optional extra `check`). Retries on bad output.
+
+        temperature 0 (1.2.100): greedy decoding with a fixed seed on every attempt, so the same
+        prompt gives the same answer run after run (scores, checks); creative calls keep theirs.
 
         `soft` problems are asked to be fixed too, but when the retries run out an answer
         with only soft problems is still returned (listed in data["_soft_errors"])."""
@@ -461,10 +476,12 @@ class LLM:
         for attempt in range(retries + 1):
             self._safe_point()
             t0 = time.perf_counter()
+            options = {"temperature": steady_temperature(temperature, attempt),
+                       "num_ctx": self.num_ctx, "num_predict": num_predict, **self.placement}
+            if seed is not None or temperature <= 0:
+                options["seed"] = STEADY_SEED if seed is None else int(seed)
             body = {"model": self.model, "messages": messages, "format": schema, "stream": False,
-                    "think": False, "keep_alive": BATCH_KEEP_ALIVE,
-                    "options": {"temperature": max(0.1, temperature - 0.15 * attempt),
-                                "num_ctx": self.num_ctx, "num_predict": num_predict, **self.placement}}
+                    "think": False, "keep_alive": BATCH_KEEP_ALIVE, "options": options}
             try:
                 r = _http().post(f"{base_url()}/api/chat", json=body, timeout=request_timeout())
             except _http().exceptions.Timeout as exc:  # one slow answer skips this clip, not the run

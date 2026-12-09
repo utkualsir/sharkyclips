@@ -410,10 +410,52 @@ def applies(opts, spec) -> bool:
     return getattr(opts, "profanity", "auto") != "off" and getattr(spec, "audio", "aac") != "none"
 
 
-def guarantee(project, cand: dict, opts, spec, dest: Path, res, again, plan_for, on_stage=None):
+class EarlyListener:
+    """1.2.100: the re-listen's Whisper loads while the clip is encoded (it used to load after), and stays for
+    a second check after a re-render. asr(...) waits for the model; release() lets it go."""
+
+    def __init__(self):
+        from .. import transcribe
+        from ..voices import engines as E
+
+        self._early = E.EarlyWhisper("check" if transcribe.check_model_ready() else "auto")
+
+    def asr(self, x, lang_, prompt_=None, temperature=0.0, hotwords=None):
+        from .. import transcribe
+
+        return transcribe.transcribe_check(self._early.get(), x, lang_, prompt_, temperature, hotwords)
+
+    def release(self) -> None:
+        self._early.abandon()
+
+
+def early_listener(opts, spec, plan_for) -> EarlyListener | None:
+    """Start loading the re-listen's Whisper now when the render will listen to at least one bleep."""
+    try:
+        if not applies(opts, spec) or not listening_on(opts) or not _gpu_whisper():
+            return None
+        plan, flash, flash_start = plan_for()
+        if not any(r["where"] != "replay" for r in targets(plan, flash, flash_start)):
+            return None
+        return EarlyListener()
+    except Exception:  # noqa: BLE001 - the check loads its model itself then
+        return None
+
+
+def _gpu_whisper() -> bool:
+    """Whisper runs on an NVIDIA GPU here (on the CPU, loading it during the encode would only compete)."""
+    from .. import hardware
+
+    if config.get("force_cpu") or os.environ.get("SHARKYCLIPS_NO_EARLY_WHISPER"):
+        return False
+    return bool(hardware.detect_hardware().best_nvidia) and hardware.cuda_device_count() > 0
+
+
+def guarantee(project, cand: dict, opts, spec, dest: Path, res, again, plan_for, on_stage=None, asr=None):
     """Check the rendered file; widen + render `again()` while a swear is still heard (at most
     MAX_RERENDERS times); put the report and warnings into res.info. plan_for() -> (plan, flash,
-    flash_start) as rendered. Never fails the render: a broken check is a visible warning."""
+    flash_start) as rendered. Never fails the render: a broken check is a visible warning.
+    asr: the re-listen's Whisper (EarlyListener.asr), else loaded by listen() for each check."""
     if not applies(opts, spec):
         return res
     listened = listening_on(opts)
@@ -428,7 +470,7 @@ def guarantee(project, cand: dict, opts, spec, dest: Path, res, again, plan_for,
                     on_stage("checking_bleeps")
                 check_tones(dest, plan, rows, project.source_path)
                 if listened:
-                    listen(dest, plan, rows)
+                    listen(dest, plan, rows, asr)
             rep = report(rows, plan, attempt + 1, listened)
             if rep["ok"] or attempt >= MAX_RERENDERS:
                 break

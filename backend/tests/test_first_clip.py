@@ -168,3 +168,40 @@ def test_best_clip_is_shaped_before_its_swear_check(first, monkeypatch):
     monkeypatch.setattr(first.WE.shaping, "needs_shape", lambda *a: False)
     first.WE.on_job_finished(SimpleNamespace(project_id=pid, kind="analyze", status="done", params={"first": True}))
     assert shaped == []
+
+
+def test_best_clip_voices_first_then_the_others_then_their_checks(first, monkeypatch):
+    """1.2.100: the voice pass of the best clip alone (113 s for every clip held its swear check back); the other
+    clips' pass follows it and their swear checks wait for their voices, as before."""
+    from sharkyclips.web import voices_api
+
+    voices, scans = [], []
+    monkeypatch.setattr(voices_api, "submit_voices", lambda pid, whole=False, clip_ids=None, first=False:
+                        voices.append((clip_ids, first)))
+    monkeypatch.setattr(voices_api, "submit_swearscan", lambda pid, clip_ids=None, front=False, **k:
+                        scans.append((clip_ids, front)))
+    monkeypatch.setattr(first.WE, "_voices_ok", lambda: True)
+    monkeypatch.setattr(first.WE, "pipeline_busy", lambda pid: True)
+    pid = first.project.id
+    first.WE.on_job_finished(SimpleNamespace(project_id=pid, kind="highlights", status="done", params={}))
+    assert voices == [(["c01"], True)]
+    first.WE.on_job_finished(SimpleNamespace(project_id=pid, kind="voices", status="done",
+                                             params={"clip_ids": ["c01"], "first": True}))
+    assert voices[-1] == (["c02", "c03"], False) and scans == [(["c01"], True)]
+    first.checked.update(c02=False, c03=False)
+    first.jobs["list"].append(_job("voices", status="queued", clip_ids=["c02", "c03"]))
+    first.WE.on_job_finished(SimpleNamespace(project_id=pid, kind="swearscan", status="done",
+                                             params={"clip_ids": ["c01"]}))
+    assert scans == [(["c01"], True)]  # the others' checks wait for their voices
+    first.jobs["list"].pop()
+    first.WE.on_job_finished(SimpleNamespace(project_id=pid, kind="voices", status="done",
+                                             params={"clip_ids": ["c02", "c03"], "first": False}))
+    assert scans[-1] == (["c02", "c03"], False)
+
+
+def test_the_other_clips_voice_pass_does_not_hold_the_best_clip_back(first):
+    first.jobs["list"].append(_job("voices", status="queued", clip_ids=["c02", "c03"]))
+    assert first.WE.render_first(first.project, E.load(first.project)) == "c01"
+    first.asked.clear()
+    first.jobs["list"][-1] = _job("voices", status="running", clip_ids=["c01"])
+    assert first.WE.render_first(first.project, E.load(first.project)) is None and first.asked == []

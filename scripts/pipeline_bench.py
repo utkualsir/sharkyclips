@@ -92,6 +92,8 @@ def main() -> int:
     ap.add_argument("--lol-history", action="store_true",
                     help="the throwaway workspace gets 3 earlier LoL projects (meta only), like a LoL player's PC")
     ap.add_argument("--home", help="reuse this throwaway root (second drop of the same video: cache check)")
+    ap.add_argument("--seed-models", help="1.2.100: a settings folder whose models/ are hard-linked into the throwaway "
+                    "home (a PC that already downloaded them; without it every run downloads ~400 MB first)")
     args = ap.parse_args()
 
     import game_guard
@@ -104,6 +106,16 @@ def main() -> int:
     home, ws, inp = root / "home", root / "workspace", root / "in"
     for d in (home, ws, inp):
         d.mkdir(parents=True, exist_ok=True)
+    if args.seed_models:  # only read by the app: hard links (a re-download would replace the link, not the file)
+        seed = Path(args.seed_models) / "models"
+        for f in seed.rglob("*"):
+            dest = home / "models" / f.relative_to(seed)
+            if f.is_file() and not dest.exists():
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                try:
+                    os.link(f, dest)
+                except OSError:
+                    shutil.copyfile(f, dest)
     version = (REPO / "VERSION").read_text(encoding="utf-8").strip()
     owner = {}
     try:
@@ -261,7 +273,10 @@ def main() -> int:
                 res["jobs"].append({"kind": j["kind"], "status": j["status"], "params": {k: j["params"].get(k) for k in ("clip_id", "rank", "ranks") if k in j["params"]},
                                     "queued_at": round(j["created"] - t0, 2),
                                     "started": round(j["started"] - t0, 2) if j.get("started") else None,
-                                    "finished": round(j["finished"] - t0, 2) if j.get("finished") else None})
+                                    "finished": round(j["finished"] - t0, 2) if j.get("finished") else None,
+                                    "stages": [[st, round(ts - t0, 2)] for st, ts in j.get("stages") or []],
+                                    "result_timing": (j.get("result") or {}).get("timing")
+                                    if isinstance(j.get("result"), dict) else None})
         stop_gpu.set()
         if gpu:
             ai = [g for g in gpu if g["model"].startswith("qwen")]

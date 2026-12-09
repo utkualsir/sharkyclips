@@ -430,3 +430,48 @@ def test_api_voices_facecam_and_bleep():
     assert snd.status_code == 200 and snd.content[:4] == b"RIFF"
     assert client.get("/api/bleep").json()["custom"] is False
     shutil.rmtree(proj.dir, ignore_errors=True)
+
+
+class _FlippedDiarizer(FakeDiarizer):
+    """The friend talks more here: a pass of this range alone would call the friend "me"."""
+
+    def turns(self, x):
+        n = len(x) / 16000
+        return [(0.1, min(n, 1.0), 0), (min(n, 1.2), min(n, 3.6), 1)]
+
+    def embed(self, x):
+        v = np.zeros(4, np.float32)
+        v[1 if len(x) > 16000 * 1.65 else 0] = 1.0  # the long turn is the friend's voice (v1) this time
+        return v
+
+
+@pytest.mark.requires_ffmpeg
+def test_voice_pass_of_one_clip_then_the_others_keeps_words_and_speaker_ids():
+    """1.2.100: the best clip's voices first, the other clips' later: the saved part is not listened to
+    again, its words stay, and a voice keeps its id (fingerprints matched, not "who talks most")."""
+    proj = _project("voices-partial")
+    _av(proj.dir / "source.mp4", 12, [("", 300)])
+    sep = lambda x44: np.asarray(x44, np.float32).mean(axis=0)[::3][: x44.shape[1] * 16 // 44]  # noqa: E731
+    calls: list = []
+    first = pipeline.run_voice_pass(proj, engines=pipeline.Engines(separator=sep, diarizer=FakeDiarizer(),
+                                                                   asr=_fake_asr(calls)), ranges=[(0.5, 4.5)])
+    assert first["ranges"] == [[0.5, 4.5]] and set(first["speakers"]) == {"me", "f1"}
+    assert first["units"] and {u["spk"] for u in first["units"]} == {"me", "f1"}
+    assert set(first["timing"]) >= {"separate", "diarize", "asr", "acoustic"}
+    words1 = [dict(w) for w in first["words"]]
+    n_first = len(calls)
+    calls.clear()
+    both = pipeline.run_voice_pass(proj, engines=pipeline.Engines(separator=sep, diarizer=_FlippedDiarizer(),
+                                                                  asr=_fake_asr(calls)),
+                                   ranges=[(0.5, 4.5), (6.0, 10.0)], merge=True)
+    assert both["ranges"] == [[0.5, 4.5], [6.0, 10.0]]
+    assert 0 < len(calls) <= n_first  # only the new range was listened to (one range, not two)
+    assert [w for w in both["words"] if w["start"] < 5] == words1  # the saved words stay as they were
+    new = {w["word"]: w["spk"] for w in both["words"] if w["start"] >= 6}
+    assert new.get("geliyor") == "f1" and new.get("sıkeyim") == "me"  # the voices kept their ids
+    calls.clear()
+    again = pipeline.run_voice_pass(proj, engines=pipeline.Engines(separator=sep, diarizer=FakeDiarizer(),
+                                                                   asr=_fake_asr(calls)),
+                                    ranges=[(0.5, 4.5)], merge=True)
+    assert calls == [] and again["ranges"] == both["ranges"]  # heard before: nothing to do
+    shutil.rmtree(proj.dir, ignore_errors=True)

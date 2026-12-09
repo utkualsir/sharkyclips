@@ -191,3 +191,43 @@ def cluster_speakers(units: list[tuple[object, np.ndarray, float]], threshold: f
         for i in g:
             out[i] = gid
     return out
+
+
+class EarlyWhisper:
+    """1.2.100: load Whisper in a background thread while the CPU part of a pass runs (separation, speech
+    regions, ...): the model is ready when the GPU part starts. Same model, same results; only the waiting
+    overlaps. get() -> the engine (or the load's error); abandon() releases it when the pass stops early."""
+
+    def __init__(self, model: str = "auto"):
+        import threading
+
+        self._box: dict = {}
+        self.seconds = 0.0
+        self._thread = threading.Thread(target=self._load, args=(model,), name="whisper-early-load", daemon=True)
+        self._thread.start()
+
+    def _load(self, model: str) -> None:
+        import time
+
+        t0 = time.time()
+        try:
+            from .. import transcribe
+
+            self._box["engine"] = transcribe.load_whisper(model)
+        except BaseException as exc:  # noqa: BLE001 - handed to get()
+            self._box["error"] = exc
+        self.seconds = time.time() - t0
+
+    def get(self):
+        self._thread.join()
+        if "error" in self._box:
+            raise self._box["error"]
+        return self._box["engine"]
+
+    def abandon(self) -> None:
+        self._thread.join()
+        if self._box.get("engine") is not None:
+            from .. import memory
+
+            self._box.pop("engine", None)
+            memory.release_current()

@@ -1038,11 +1038,17 @@ def render_clip(project: Project, cand: dict, opts: ClipOptions, facecam: Faceca
         if on_stage:
             on_stage("translating")
         cand, note = prepare_translation(project, cand, opts)
-    res = _render_once(project, cand, opts, facecam, dest, on_progress, spec)
-    res = bleepcheck.guarantee(
-        project, cand, opts, spec or OutputSpec(), dest, res,
-        lambda: _render_once(project, cand, opts, facecam, dest, on_progress, spec),
-        lambda: bleep_plan(project, cand, opts, spec), on_stage)
+    # 1.2.100: the bleep re-listen's Whisper loads during the encode
+    early = bleepcheck.early_listener(opts, spec or OutputSpec(), lambda: bleep_plan(project, cand, opts, spec))
+    try:
+        res = _render_once(project, cand, opts, facecam, dest, on_progress, spec)
+        res = bleepcheck.guarantee(
+            project, cand, opts, spec or OutputSpec(), dest, res,
+            lambda: _render_once(project, cand, opts, facecam, dest, on_progress, spec),
+            lambda: bleep_plan(project, cand, opts, spec), on_stage, asr=early.asr if early else None)
+    finally:
+        if early is not None:
+            early.release()
     if note:  # shown with the clip: the captions stayed in the spoken language
         res.info["captions_note"] = note
     return res

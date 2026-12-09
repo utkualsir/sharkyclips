@@ -27,8 +27,41 @@ def _app():
 # ------------------------------------------------------------------ voices
 
 
-def submit_voices(project_id: str, whole: bool = False):
+def clip_ranges_of(project, ids: list[str]) -> list[tuple[float, float]]:
+    """The clips' ranges as they are now (trims included), padded like the voice pass / swear check pad them
+    (the same ranges: the separated voices cached by one are found by the other)."""
+    from ..voices import pipeline
+
+    hl = state.load_highlights(project) or {}
+    review = state.load_review(project, hl)
+    dur = float(project.load_meta().get("duration") or 0)
+    effs = [state.effective_cand(c, review) for c in hl.get("candidates", []) if c["id"] in ids]
+    rs = [(max(0.0, float(c["start"]) - pipeline.PAD), min(dur or 1e9, float(c["end"]) + pipeline.PAD)) for c in effs]
+    return pipeline.merge_ranges(rs)
+
+
+SHAPE_WAIT = 90.0  # s: the best clip's voice pass waits this long at most for its shaping (it moves the range)
+
+
+def _wait_for_shape(project_id: str, job) -> None:
+    import time
+
     A = _app()
+    t0 = time.time()
+    while time.time() - t0 < SHAPE_WAIT:
+        if not any(j.kind == "shape" and j.status in ACTIVE for j in A.jobs.for_project(project_id)):
+            return
+        A.jobs.update(job, stage="voices_waiting", progress=None)
+        time.sleep(0.5)
+
+
+def submit_voices(project_id: str, whole: bool = False, clip_ids: list[str] | None = None, first: bool = False):
+    """The voice pass over every clip (or the whole video). 1.2.100: clip_ids = only these clips, added to the
+    saved pass (parts heard before are not listened to again, a voice keeps its speaker id); first = the best
+    clip alone, right after its analysis: its swear check, captions and video wait for it, the other clips'
+    pass follows later (web/easy.py)."""
+    A = _app()
+    ids = sorted(set(clip_ids or []))
 
     def run(job):
         project = A.get_project(project_id)
@@ -36,20 +69,30 @@ def submit_voices(project_id: str, whole: bool = False):
         def progress(stage: str, f: float) -> None:
             A.jobs.update(job, stage=f"voices_{stage}", progress=f)
 
-        data = voices.run_voice_pass(project, whole=whole, on_progress=progress)
+        ranges = None
+        if ids:
+            if first:
+                _wait_for_shape(project_id, job)
+            ranges = clip_ranges_of(project, ids)
+            if not ranges:
+                return {"speakers": {}, "words": 0, "hints": 0, "mode": None, "seconds": 0.0}
+        data = voices.run_voice_pass(project, whole=whole, on_progress=progress, ranges=ranges, merge=bool(ids))
         return {"speakers": data["speakers"], "words": len(data["words"]), "hints": len(data["hints"]),
-                "mode": data["mode"], "seconds": data["seconds"]}
+                "mode": data["mode"], "seconds": data["seconds"], "timing": data.get("timing")}
 
     def then(_job):
         if A.llm_available():
             from . import easy as E
 
             best = E.best_clip(A.get_project(project_id))
-            if best:  # 1.2.99: the best clip's captions first (its video waits for them), ahead of the analysis
+            if best and (first or not ids):  # 1.2.99: the best clip's captions first (its video waits for them)
                 submit_proofread(project_id, clip_ids=[best], front=True)
-            submit_proofread(project_id)
+            if not first:
+                submit_proofread(project_id)
 
-    return A.jobs.submit("voices", "gpu", project_id, {"whole": whole}, run, then)
+    key = f"voices:{project_id}" + (f":{','.join(ids)}" if ids else "")
+    return A.jobs.submit("voices", "gpu", project_id, {"whole": whole, "clip_ids": ids, "first": first}, run, then,
+                         key=key)
 
 
 def submit_proofread(project_id: str, force: bool = False, clip_ids: list[str] | None = None, front: bool = False):
@@ -362,28 +405,20 @@ def submit_swearscan(project_id: str, find_all: bool = False, clip_ids: list[str
             key = f"swearscan:{project_id}:{','.join(ids)}"
 
     def run(job):
-        from ..voices import pipeline, swearscan
+        from ..voices import swearscan
 
         def progress(stage: str, f: float) -> None:
             A.jobs.update(job, stage=f"swears_{stage}", progress=f)
 
         project = A.get_project(project_id)
         want = job.params.get("clip_ids") or []
-        ranges = None
-        if want:
-            hl = state.load_highlights(project) or {}
-            review = state.load_review(project, hl)
-            dur = float(project.load_meta().get("duration") or 0)
-            effs = [state.effective_cand(c, review) for c in hl.get("candidates", []) if c["id"] in want]
-            rs = [(max(0.0, float(c["start"]) - pipeline.PAD), min(dur or 1e9, float(c["end"]) + pipeline.PAD))
-                  for c in effs]
-            ranges = pipeline.merge_ranges(rs) or None
+        ranges = (clip_ranges_of(project, want) or None) if want else None
         # 1.2.87: the check of some clips adds to the saved one (the other clips' results stay as they are)
         data = swearscan.run_scan(project, on_progress=progress, find_all=find_all, ranges=ranges,
                                   merge=bool(want) and not find_all)
         items = data["items"]
         return {"items": len(items), "sure": sum(1 for i in items if i["status"] == "sure"),
-                "model": data["model"], "seconds": data["seconds"]}
+                "model": data["model"], "seconds": data["seconds"], "timing": data.get("timing")}
 
     return A.jobs.submit("swearscan", "gpu", project_id, {"find_all": find_all, "clip_ids": ids}, run, key=key,
                          front=front)
