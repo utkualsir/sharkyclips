@@ -162,9 +162,21 @@ function EasyMatch({ pid, rev, onClip }: { pid: string; rev: number; onClip: (r:
   const { t } = useI18n();
   const video = useRef<HTMLVideoElement>(null);
   const [bad, setBad] = useState(false);
+  const tries = useRef(0);
+  const [err, setErr] = useState("");
   if (bad) return null;
+  // 1.2.99: one failed load (a busy PC, a dropped connection) used to hide the whole match section for good: try
+  // again twice first; only a video that keeps failing hides it
+  const onError = () => {
+    const v = video.current;
+    setErr(String(v?.error?.code ?? "?"));
+    (window as unknown as { __matchVideoError?: string }).__matchVideoError = `${v?.error?.code ?? "?"} ${v?.error?.message ?? ""}`.trim();
+    if (!v || tries.current >= 2) return setBad(true);
+    tries.current += 1;
+    window.setTimeout(() => v.load(), 1500 * tries.current);
+  };
   return (
-    <div className="ez-match" data-testid="ez-match">
+    <div className="ez-match" data-testid="ez-match" data-video-error={err || undefined}>
       <MatchTimeline
         media={
           <video
@@ -175,7 +187,7 @@ function EasyMatch({ pid, rev, onClip }: { pid: string; rev: number; onClip: (r:
             controls
             playsInline
             aria-label={t("tl.video")}
-            onError={() => setBad(true)}
+            onError={onError}
           />
         }
         pid={pid}

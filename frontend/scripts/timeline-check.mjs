@@ -53,6 +53,8 @@ async function open(project, { w = 1280, h = 800, lang = "en", theme = "light", 
   await page.goto(`${base}/#/p/${encodeURIComponent(project)}`, { waitUntil: "load" });
   await page.waitForSelector('[data-testid="match-timeline"] [data-testid="tl-strip"]', { timeout: 30000 });
   await page.waitForTimeout(500);
+  if (!(await page.locator('[data-testid="match-timeline"]').count())) // say why it went (1.2.99: a failed video load hid it)
+    console.log(`  the timeline left the page: ${await page.evaluate(() => JSON.stringify({ ez: !!document.querySelector("[data-testid='ez-match']"), err: window.__matchVideoError, hash: location.hash }))}`);
   await page.locator('[data-testid="match-timeline"]').scrollIntoViewIfNeeded();
   return { ctx, page, errors };
 }
