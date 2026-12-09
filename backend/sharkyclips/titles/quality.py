@@ -254,7 +254,7 @@ def problems(text: str, *, lang: str, allowed: set[str], reliable: list[str] | N
         # model's titles (vowel harmony, wrong case) and the editor could not tell; the safe titles say "AHRI İLE".
         # Quotes keep their words (only clearly heard lines are quoted); numbers ("4'TE 4") are fine.
         unquoted = QUOTE_ANY.sub(" ", body.replace("“", '"').replace("”", '"'))
-        apos = re.findall(r"(?<![\w'’])[^\W\d_]+['’][^\W\d_]+", unquoted)
+        apos = re.findall(r"(?<![\w'’])[^\W\d_]+['’][^\W\d_]+", unquoted) if lang == "tr" else []
         if apos:
             errs.append(f"no name with an apostrophe suffix ({apos[0]}): write the name alone, e.g. "
                         "\"AHRI İLE ...\", \"VIKTOR BENİ ...\"")
@@ -272,6 +272,14 @@ def problems(text: str, *, lang: str, allowed: set[str], reliable: list[str] | N
             errs.append(f'the quote "{bad[0]}" was not clearly heard: write it without a quote, tell what happened'
                         if reliable else
                         f'no quotes for this clip ("{bad[0]}"): no line was clearly heard; tell what happened')
+    from . import locales
+
+    if locales.wrong_language(text, lang, allowed):  # 1.2.99: never English (or another script) by mistake
+        from ..languages import get as _lang
+
+        name = (_lang(lang).english_name if _lang(lang) else lang)
+        errs.append(f"not written in {name}: write it in {name} only")
+        return errs  # the dictionary would only repeat it word by word
     unk = unknown_words(re.sub(r"#\w+", " ", text), lang, allowed)
     if doubtful and not unk:
         from . import lexicon
@@ -462,9 +470,16 @@ def safe_titles(facts: dict, moment: str | None, lang: str, n: int = 3, what: st
     template), which add tails in the channel's own words ("MAÇI DOMİNE ETTİK!")."""
     name = main_name(facts) or champion
     cname = (name.upper() if name.isascii() else _upper(name, lang)) if name else ""  # VIKTOR, not VİKTOR
-    ev_map, mo_map = (EVENT_TITLES_TR, MOMENT_TITLES_TR) if lang == "tr" else (EVENT_TITLES_EN, MOMENT_TITLES_EN)
+    from . import locales
+
+    if lang == "tr":
+        ev_map, mo_map = EVENT_TITLES_TR, MOMENT_TITLES_TR
+    elif locales.events(lang):  # 1.2.99: every content language has its own (never English for es / ja / ...)
+        ev_map, mo_map = locales.events(lang), locales.moments(lang)
+    else:
+        ev_map, mo_map = EVENT_TITLES_EN, MOMENT_TITLES_EN
     pool: list[str] = []
-    order = list(ev_map)  # the dict order is the strength order (penta before baron before victory)
+    order = list(EVENT_TITLES_TR)  # the dict order is the strength order (penta before baron before victory)
     for k in sorted(event_keys(facts), key=lambda k: order.index(k) if k in order else 99):
         pool += ev_map.get(k, [])
     if lang == "tr" and what:

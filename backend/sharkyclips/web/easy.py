@@ -205,7 +205,7 @@ def submit_shape(project_id: str, clip_ids: list[str]) -> Job:
 
 
 def ensure_renders(project: Project, auto: bool = True, only: str | None = None,
-                   explicit: bool = False, keep_existing: bool = False) -> list[str]:
+                   explicit: bool = False, keep_existing: bool = False, front: bool = False) -> list[str]:
     """Queue a 9:16 render for every clip on the grid that isn't rendered with the Easy settings.
     auto=True (after a job ended) leaves clips whose last render failed alone (no retry loop).
     A clip whose render the user cancelled stays as it is (1.2.24) unless explicit=True (the
@@ -215,8 +215,8 @@ def ensure_renders(project: Project, auto: bool = True, only: str | None = None,
     showed "Preparing clips" and re-made every clip. Sharing makes it fresh when needed (clip_step)."""
     if not explicit:
         with automatic():
-            return _ensure_renders(project, auto, only, False, keep_existing)
-    return _ensure_renders(project, auto, only, True, False)
+            return _ensure_renders(project, auto, only, False, keep_existing, front)
+    return _ensure_renders(project, auto, only, True, False, front)
 
 
 def is_shared(project: Project, cid: str) -> bool:
@@ -252,7 +252,7 @@ def _same_cut(project: Project, clip: dict | None, cand: dict, review: dict) -> 
 
 
 def _ensure_renders(project: Project, auto: bool, only: str | None, explicit: bool,
-                    keep_existing: bool = False) -> list[str]:
+                    keep_existing: bool = False, front: bool = False) -> list[str]:
     A = _app()
     hl = _hl(project)
     if not hl.get("candidates") or hl.get("preliminary"):  # 1.2.98: a first look is never rendered
@@ -297,10 +297,81 @@ def _ensure_renders(project: Project, auto: bool, only: str | None, explicit: bo
             continue
         if not explicit and A.jobs.is_cancelled("render", project.id, f"render:{project.id}:{c['id']}"):
             continue  # the user cancelled it: only they start it again
-        job = A.submit_render_clip(project.id, c["id"], opts, hook, {"easy": True})
+        job = A.submit_render_clip(project.id, c["id"], opts, hook, {"easy": True}, front=front)
         if not job.blocked:
             out.append(c["id"])
     return out
+
+
+# 1.2.99: what must be over before the best clip may get its video ahead of the others: the clips are final,
+# its speakers are known, its captions proofread and its deep swear check ran (the AI analysis, the proofreading
+# and the swear check of the OTHER clips may still run)
+FIRST_WAITS = {"import", "transcribe", "highlights", "voices", "shape"}
+
+
+def best_clip(project: Project) -> str | None:
+    """The clip that gets its video first: the best analysed one (else the highlight rank 1)."""
+    hl = _hl(project)
+    if not hl.get("candidates") or hl.get("preliminary"):
+        return None
+    top = _top(project, E.load(project), hl)
+    best = next((c for c in top if (c.get("publish") or {}).get("available")), None)
+    return (best or (top[0] if top else {})).get("id")
+
+
+def shape_first(project: Project, data: dict) -> str | None:
+    """1.2.99 Easy 2.0: shape the best clip (context guard + length) right after its analysis, BEFORE its swear
+    check: shaping can move its start / end, and a check of the old range would have to run again."""
+    if not data["v2"]:
+        return None
+    cid = best_clip(project)
+    hl = _hl(project)
+    c = next((x for x in hl.get("candidates") or [] if x["id"] == cid), None)
+    if c is None or c.get("manual") or not (c.get("publish") or {}).get("available"):
+        return None
+    mode = hl.get("mode") or project.load_meta().get("mode") or "gaming"
+    if not shaping.needs_shape(shape_of(data, cid), c, shaping.target(mode, c)):
+        return None
+    submit_shape(project.id, [cid])
+    return cid
+
+
+def _covers(job, cid: str, done_alone: bool) -> bool:
+    """Does this proofread / swear check job still have to look at clip cid? (a job for every clip covers it
+    unless that clip was already done alone)."""
+    ids = job.params.get("clip_ids") or []
+    return cid in ids if ids else not done_alone
+
+
+def render_first(project: Project, data: dict) -> str | None:
+    """The best clip's video while the other clips are still analysed (1.2.98 waited for every clip: the
+    first video came after all of them). The share-safety chain stays the same for it: analysed (titles),
+    the voice pass over, the strict swear check covering it (when on), its shape done. Returns its id when a
+    render (or its shaping) was queued."""
+    from .. import sample
+    from .voices_api import unchecked
+
+    hl = _hl(project)
+    if not hl.get("candidates") or hl.get("preliminary"):
+        return None
+    active = [j for j in _app().jobs.for_project(project.id) if j.status in ACTIVE]
+    if any(j.kind in FIRST_WAITS for j in active):
+        return None
+    best = next((c for c in _top(project, data, hl) if (c.get("publish") or {}).get("available")), None)
+    if best is None:
+        return None
+    from ..edit import proof
+
+    proofed = proof.cache_path(project, best["id"]).is_file()
+    strict = E.extras_settings()["swear_strict"] == "auto" and not sample.is_sample(project)
+    checked = not unchecked(project, best["id"])
+    if any(j.kind == "proofread" and _covers(j, best["id"], proofed) for j in active):
+        return None  # its captions are being proofread
+    if any(j.kind == "swearscan" and _covers(j, best["id"], checked) for j in active):
+        return None
+    if strict and not checked:
+        return None  # its deep swear check first (queued after the voice pass)
+    return best["id"] if ensure_renders(project, only=best["id"], keep_existing=True, front=True) else None
 
 
 def render_state(project: Project, cand: dict, data: dict, review: dict, clips: dict, rj: dict, style: str,
@@ -547,8 +618,26 @@ def on_job_finished(job: Job) -> None:
         from .voices_api import submit_swearscan
 
         top = _top(project, data, _hl(project))
-        if top:
+        best = best_clip(project)
+        if best:  # 1.2.99: the best clip alone, ahead of the other clips' AI analysis (its video waits for it);
+            submit_swearscan(pid, clip_ids=[best], front=True)  # the other top clips follow when it is done
+        elif top:
             submit_swearscan(pid, clip_ids=[c["id"] for c in top])
+    if (job.kind == "swearscan" and job.status == "done" and E.extras_settings()["swear_strict"] == "auto"
+            and not quick):
+        from .voices_api import submit_swearscan, unchecked
+
+        done_ids = set(job.params.get("clip_ids") or [])  # never the same clips again (no loop)
+        rest = [c["id"] for c in _top(project, data, _hl(project))
+                if c["id"] not in done_ids and unchecked(project, c["id"])]
+        if not done_ids:
+            rest = []  # a check of every clip just ran
+        if rest:  # 1.2.99: the other clips Easy renders, after the best one (before any of their videos)
+            submit_swearscan(pid, clip_ids=rest)
+    if job.kind == "analyze" and job.status == "done" and job.params.get("first"):
+        shape_first(project, data)  # 1.2.99: before its swear check (shaping may move its range)
+    if job.kind in PIPE and job.status == "done" and pipeline_busy(pid):
+        render_first(project, data)  # 1.2.99: the best clip's video while the others are analysed
     if job.kind not in PIPE | {"render"} or pipeline_busy(pid):
         return
     # polish-1: a finished job never re-makes clips that already have a video.
@@ -604,7 +693,7 @@ def _own_ai_now(project: Project) -> None:
     hl = state.load_highlights(project) or {}
     ranks = [c["rank"] for c in hl.get("candidates", []) if c["id"] in todo]
     if ranks:
-        _app().submit_analyze(project.id, lang=(hl.get("analysis") or {}).get("language"), ranks=ranks)
+        _app().submit_analyze(project.id, lang=None, ranks=ranks)
 
 
 def _render_own_clips(project: Project) -> None:
@@ -878,7 +967,12 @@ def api_create(body: dict, request: Request) -> dict:
             raise SharkyClipsError(f"File not found: {source}")
     real = mode if mode != "auto" else (config.get("default_mode") or "gaming")
     title = source if is_url(source) else Path(source).name
-    job = A.submit_import(source, real, language, title, extra={"easy": True, "mode_auto": mode == "auto"})
+    extra = {"easy": True, "mode_auto": mode == "auto"}
+    from .. import languages
+
+    if languages.get(body.get("content_language")):  # 1.2.99: the language picked at the top
+        extra["content_language"] = languages.get(body["content_language"]).code
+    job = A.submit_import(source, real, language, title, extra=extra)
     return job.to_dict()
 
 
@@ -1102,8 +1196,7 @@ def api_new_clip(project_id: str, body: dict) -> dict:
             _own_ai_later.setdefault(project.id, set()).add(cid)
         ai = {"state": "later"}  # written right after the clips are found (_own_ai_now)
     else:
-        hl = state.load_highlights(project) or {}
-        lang = (hl.get("analysis") or {}).get("language")
+        lang = None  # 1.2.99: the project's language now, never the old analysis' one
         job = A.submit_analyze(project.id, lang=lang, ranks=[cand["rank"]]).to_dict()  # the render follows it
         ai = {"state": "writing", "job": job["id"]}
     if found and not quick and E.extras_settings()["swear_strict"] == "auto":
@@ -1158,8 +1251,7 @@ def api_write_texts(project_id: str, cid: str) -> dict:
     prefs = E.clip_prefs(E.load(project), cid)
     if prefs.get("title") and " ".join(prefs["title"].split()) in opts:  # 1.2.89: a tapped option, not typed
         E.set_clip_prefs(project, cid, title=None)
-    hl = state.load_highlights(project) or {}
-    lang = (hl.get("analysis") or {}).get("language")
+    lang = None  # 1.2.99: the project's language now, never the old analysis' one
     job = A.submit_analyze(project.id, lang=lang, ranks=[cand["rank"]], force=True, meta_only=True).to_dict()
     return {"ai": {"state": "writing", "job": job["id"]}, "job": job}
 

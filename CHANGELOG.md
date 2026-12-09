@@ -9,6 +9,240 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.99] - 2026-12-09
+Titles, descriptions and hashtags now come out in the language you pick, and the AI writes them much faster. Your best clip is ready first, while SharkyClips keeps working on the others.
+
+### New
+- **Your best clip first:** the clip with the highest score is written, checked for swear words and made first. You can watch and share it while the other clips are still being prepared. The safety checks before sharing are the same as before.
+
+### Improved
+- The AI that writes titles now runs fully on your graphics card when there is enough memory. On our test PC it was about twice as fast for each clip.
+- Every language now has its own natural backup titles and match event texts, and its own tags for YouTube.
+- If the AI writes a title, description or hashtag in the wrong language, SharkyClips asks again. If that fails too, it uses a backup title in your language.
+
+### Fixed
+- Titles, hooks, descriptions and tags sometimes came out in English, even when you had picked another language. Now the language picked for a video comes first, then the content language in Settings. There is no silent switch to English any more.
+- "Write again", a clip you cut yourself, Swipe to pick and the full video upload now also use the video's language. If you change the language later, "Write again" uses the new one. Clips you already shared are not changed. Your caption language stays as it was.
+- Swipe to pick: on a busy PC a clip sometimes went silent and showed "Tap for sound" for no reason. Now it only shows when the browser really blocks sound. A swipe that starts on that button now moves the card, and the card flies away more smoothly.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Başlıklar, açıklamalar ve etiketler artık seçtiğin dilde geliyor ve yapay zekâ bunları çok daha hızlı yazıyor. En iyi klibin ilk hazır oluyor, SharkyClips diğerleri üzerinde çalışmaya devam ederken.
+
+### Yeni
+- **Önce en iyi klibin:** en yüksek puanlı klip önce yazılıyor, küfür kontrolünden geçiyor ve hazırlanıyor. Diğer klipler hazırlanırken onu izleyip paylaşabilirsin. Paylaşmadan önceki güvenlik kontrolleri eskisiyle aynı.
+
+### İyileştirmeler
+- Başlıkları yazan yapay zekâ, yeterli bellek varsa artık tamamen ekran kartında çalışıyor. Test bilgisayarımızda klip başına yaklaşık iki kat hızlıydı.
+- Her dilin artık kendi doğal yedek başlıkları, maç olayı metinleri ve YouTube etiketleri var.
+- Yapay zekâ bir başlığı, açıklamayı veya etiketi yanlış dilde yazarsa SharkyClips tekrar istiyor. O da olmazsa senin dilinde bir yedek başlık kullanıyor.
+
+### Düzeltmeler
+- Başka bir dil seçmiş olsan bile başlıklar, kancalar, açıklamalar ve etiketler bazen İngilizce çıkıyordu. Artık önce videoya seçilen dil, sonra Ayarlar'daki içerik dili geçerli. Sessizce İngilizceye geçiş artık yok.
+- "Yeniden yaz", kendi kestiğin klip, Hızlı seç ve tam video yükleme de artık videonun dilini kullanıyor. Dili sonradan değiştirirsen "Yeniden yaz" yeni dili kullanıyor. Paylaştığın kliplere dokunulmuyor. Altyazı dilin olduğu gibi kalıyor.
+- Hızlı seç: yoğun bir bilgisayarda bir klip bazen sebepsiz yere sessizleşip "Ses için dokun" gösteriyordu. Artık sadece tarayıcı sesi gerçekten engellediğinde çıkıyor. O düğmenin üstünden başlayan kaydırma artık kartı hareket ettiriyor ve kart daha akıcı uçuyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Los títulos, descripciones y hashtags ahora salen en el idioma que eliges, y la IA los escribe mucho más rápido. Tu mejor clip está listo primero, mientras SharkyClips sigue trabajando en los demás.
+
+### Nuevo
+- **Tu mejor clip primero:** el clip con la puntuación más alta se escribe, se revisa en busca de palabrotas y se crea primero. Puedes verlo y compartirlo mientras los otros clips aún se preparan. Las revisiones de seguridad antes de compartir son las mismas de antes.
+
+### Mejoras
+- La IA que escribe los títulos ahora funciona por completo en tu tarjeta gráfica cuando hay memoria suficiente. En nuestro PC de pruebas fue unas dos veces más rápida por clip.
+- Cada idioma tiene ahora sus propios títulos de reserva naturales, sus textos de eventos de partida y sus etiquetas para YouTube.
+- Si la IA escribe un título, una descripción o un hashtag en el idioma equivocado, SharkyClips vuelve a pedirlo. Si eso también falla, usa un título de reserva en tu idioma.
+
+### Correcciones
+- Los títulos, ganchos, descripciones y etiquetas a veces salían en inglés, aunque hubieras elegido otro idioma. Ahora manda el idioma elegido para el vídeo y después el idioma del contenido en Ajustes. Ya no hay cambio silencioso al inglés.
+- "Escribir de nuevo", un clip que cortas tú, Desliza para elegir y la subida del vídeo completo ahora también usan el idioma del vídeo. Si cambias el idioma después, "Escribir de nuevo" usa el nuevo. Los clips que ya compartiste no cambian. El idioma de tus subtítulos sigue igual.
+- Desliza para elegir: en un PC ocupado, un clip a veces se quedaba sin sonido y mostraba "Toca para oír" sin motivo. Ahora solo aparece cuando el navegador bloquea el sonido de verdad. Un deslizamiento que empieza sobre ese botón ahora mueve la tarjeta, y la tarjeta sale volando con más suavidad.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Títulos, descrições e hashtags agora saem no idioma que você escolhe, e a IA os escreve muito mais rápido. Seu melhor clipe fica pronto primeiro, enquanto o SharkyClips continua trabalhando nos outros.
+
+### Novo
+- **Seu melhor clipe primeiro:** o clipe com a maior pontuação é escrito, verificado para palavrões e feito primeiro. Você pode assistir e compartilhar enquanto os outros clipes ainda estão sendo preparados. As verificações de segurança antes de compartilhar são as mesmas de antes.
+
+### Melhorias
+- A IA que escreve os títulos agora roda totalmente na sua placa de vídeo quando há memória suficiente. No nosso PC de teste ela ficou cerca de duas vezes mais rápida por clipe.
+- Cada idioma agora tem seus próprios títulos reserva naturais, textos de eventos da partida e tags para o YouTube.
+- Se a IA escrever um título, uma descrição ou uma hashtag no idioma errado, o SharkyClips pede de novo. Se isso também falhar, ele usa um título reserva no seu idioma.
+
+### Correções
+- Títulos, ganchos, descrições e tags às vezes saíam em inglês, mesmo quando você tinha escolhido outro idioma. Agora vale primeiro o idioma escolhido para o vídeo, depois o idioma do conteúdo nas Configurações. Não existe mais troca silenciosa para o inglês.
+- "Escrever de novo", um clipe que você corta, Deslize para escolher e o envio do vídeo completo agora também usam o idioma do vídeo. Se você mudar o idioma depois, "Escrever de novo" usa o novo. Os clipes que você já compartilhou não mudam. O idioma das suas legendas continua o mesmo.
+- Deslize para escolher: em um PC ocupado, um clipe às vezes ficava sem som e mostrava "Toque para ouvir" sem motivo. Agora isso só aparece quando o navegador realmente bloqueia o som. Um deslize que começa nesse botão agora move o cartão, e o cartão sai voando com mais suavidade.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Titel, Beschreibungen und Hashtags kommen jetzt in der Sprache, die du wählst, und die KI schreibt sie viel schneller. Dein bester Clip ist zuerst fertig, während SharkyClips an den anderen weiterarbeitet.
+
+### Neu
+- **Dein bester Clip zuerst:** Der Clip mit der höchsten Punktzahl wird zuerst geschrieben, auf Schimpfwörter geprüft und erstellt. Du kannst ihn ansehen und teilen, während die anderen Clips noch vorbereitet werden. Die Sicherheitsprüfungen vor dem Teilen sind dieselben wie vorher.
+
+### Verbessert
+- Die KI, die Titel schreibt, läuft jetzt ganz auf deiner Grafikkarte, wenn genug Speicher frei ist. Auf unserem Test-PC war sie pro Clip etwa doppelt so schnell.
+- Jede Sprache hat jetzt eigene natürliche Ersatztitel, Texte für Match-Ereignisse und eigene Tags für YouTube.
+- Schreibt die KI einen Titel, eine Beschreibung oder einen Hashtag in der falschen Sprache, fragt SharkyClips noch einmal. Klappt das auch nicht, nimmt es einen Ersatztitel in deiner Sprache.
+
+### Behoben
+- Titel, Hooks, Beschreibungen und Tags kamen manchmal auf Englisch, obwohl du eine andere Sprache gewählt hattest. Jetzt gilt zuerst die für das Video gewählte Sprache, dann die Inhaltssprache in den Einstellungen. Einen stillen Wechsel zu Englisch gibt es nicht mehr.
+- „Neu schreiben“, ein selbst geschnittener Clip, Wischen zum Auswählen und das Hochladen des ganzen Videos nutzen jetzt auch die Sprache des Videos. Änderst du die Sprache später, nutzt „Neu schreiben“ die neue. Schon geteilte Clips bleiben unverändert. Deine Untertitelsprache bleibt, wie sie war.
+- Wischen zum Auswählen: Auf einem ausgelasteten PC wurde ein Clip manchmal ohne Grund stumm und zeigte „Für Ton tippen“. Jetzt erscheint das nur, wenn der Browser den Ton wirklich blockiert. Ein Wischen, das auf diesem Knopf beginnt, bewegt jetzt die Karte, und die Karte fliegt flüssiger weg.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Les titres, descriptions et hashtags sortent maintenant dans la langue que vous choisissez, et l'IA les écrit beaucoup plus vite. Votre meilleur clip est prêt en premier, pendant que SharkyClips continue sur les autres.
+
+### Nouveau
+- **Votre meilleur clip d'abord :** le clip avec le meilleur score est écrit, vérifié pour les gros mots et créé en premier. Vous pouvez le regarder et le partager pendant que les autres clips sont encore en préparation. Les vérifications de sécurité avant le partage restent les mêmes.
+
+### Améliorations
+- L'IA qui écrit les titres tourne maintenant entièrement sur votre carte graphique quand il y a assez de mémoire. Sur notre PC de test, elle était environ deux fois plus rapide par clip.
+- Chaque langue a maintenant ses propres titres de secours naturels, ses textes d'événements de partie et ses tags pour YouTube.
+- Si l'IA écrit un titre, une description ou un hashtag dans la mauvaise langue, SharkyClips redemande. Si cela échoue encore, il utilise un titre de secours dans votre langue.
+
+### Corrections
+- Les titres, accroches, descriptions et tags sortaient parfois en anglais, même si vous aviez choisi une autre langue. Maintenant, la langue choisie pour la vidéo passe d'abord, puis la langue du contenu dans les Paramètres. Il n'y a plus de passage discret à l'anglais.
+- « Réécrire », un clip que vous coupez vous-même, Glisser pour choisir et l'envoi de la vidéo complète utilisent maintenant aussi la langue de la vidéo. Si vous changez la langue plus tard, « Réécrire » utilise la nouvelle. Les clips déjà partagés ne changent pas. La langue de vos sous-titres reste la même.
+- Glisser pour choisir : sur un PC chargé, un clip devenait parfois muet et affichait « Touche pour le son » sans raison. Maintenant, cela n'apparaît que si le navigateur bloque vraiment le son. Un glissement qui commence sur ce bouton déplace maintenant la carte, et la carte s'envole plus en douceur.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A címek, leírások és hashtagek most a választott nyelven készülnek, és az MI sokkal gyorsabban írja meg őket. A legjobb klipped készül el elsőként, miközben a SharkyClips a többin dolgozik tovább.
+
+### Új
+- **Először a legjobb klip:** a legmagasabb pontszámú klip készül el elsőként: megkapja a szövegeit, átesik a káromkodás-ellenőrzésen, és elkészül a videója. Megnézheted és megoszthatod, amíg a többi klip még készül. A megosztás előtti biztonsági ellenőrzések ugyanazok, mint eddig.
+
+### Fejlesztések
+- A címeket író MI most teljesen a videokártyán fut, ha van elég memória. A teszt gépünkön klipenként nagyjából kétszer olyan gyors volt.
+- Minden nyelvnek saját, természetes tartalék címei, meccsesemény-szövegei és YouTube-címkéi vannak.
+- Ha az MI rossz nyelven ír egy címet, leírást vagy hashtaget, a SharkyClips újra kéri. Ha ez sem sikerül, egy tartalék címet használ a te nyelveden.
+
+### Javítások
+- A címek, horgok, leírások és címkék néha angolul jelentek meg, pedig más nyelvet választottál. Most először a videóhoz választott nyelv számít, utána a Beállításokban megadott tartalomnyelv. Nincs többé csendes váltás angolra.
+- Az „Újraírás”, a saját vágott klip, a Húzd a választáshoz és a teljes videó feltöltése is a videó nyelvét használja. Ha később megváltoztatod a nyelvet, az „Újraírás” már az újat használja. A már megosztott klipek nem változnak. A felirat nyelve marad, ami volt.
+- Húzd a választáshoz: terhelt gépen egy klip néha ok nélkül elnémult, és a „Koppints a hangért” gomb jelent meg. Most csak akkor jelenik meg, ha a böngésző tényleg letiltja a hangot. Az ezen a gombon kezdett húzás most mozgatja a kártyát, és a kártya simábban repül el.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Tytuły, opisy i hashtagi są teraz w wybranym przez Ciebie języku, a AI pisze je dużo szybciej. Twój najlepszy klip jest gotowy pierwszy, a SharkyClips dalej pracuje nad pozostałymi.
+
+### Nowe
+- **Najpierw najlepszy klip:** klip z najwyższym wynikiem dostaje teksty, przechodzi kontrolę przekleństw i jest robiony jako pierwszy. Możesz go obejrzeć i udostępnić, gdy inne klipy wciąż się przygotowują. Kontrole bezpieczeństwa przed udostępnieniem są takie same jak wcześniej.
+
+### Ulepszenia
+- AI, która pisze tytuły, działa teraz w całości na karcie graficznej, gdy jest dość pamięci. Na naszym testowym komputerze była około dwa razy szybsza na klip.
+- Każdy język ma teraz własne naturalne tytuły zapasowe, teksty wydarzeń meczu i tagi dla YouTube.
+- Jeśli AI napisze tytuł, opis lub hashtag w złym języku, SharkyClips prosi jeszcze raz. Jeśli to też się nie uda, używa tytułu zapasowego w Twoim języku.
+
+### Poprawki
+- Tytuły, haki, opisy i tagi czasem wychodziły po angielsku, nawet gdy wybrano inny język. Teraz najpierw liczy się język wybrany dla filmu, potem język treści w Ustawieniach. Nie ma już cichego przejścia na angielski.
+- „Napisz ponownie”, klip wycięty samodzielnie, Przesuń, aby wybrać i wysyłanie całego filmu też używają teraz języka filmu. Jeśli później zmienisz język, „Napisz ponownie” użyje nowego. Udostępnione już klipy się nie zmieniają. Język napisów zostaje bez zmian.
+- Przesuń, aby wybrać: na obciążonym komputerze klip czasem bez powodu tracił dźwięk i pokazywał „Dotknij, żeby włączyć dźwięk”. Teraz pojawia się to tylko wtedy, gdy przeglądarka naprawdę blokuje dźwięk. Przesunięcie zaczęte na tym przycisku teraz porusza kartą, a karta odlatuje płynniej.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Названия, описания и хэштеги теперь выходят на выбранном вами языке, а ИИ пишет их гораздо быстрее. Ваш лучший клип готов первым, пока SharkyClips продолжает работать над остальными.
+
+### Новое
+- **Сначала лучший клип:** клип с самой высокой оценкой первым получает тексты, проходит проверку на мат и создаётся. Его можно смотреть и публиковать, пока остальные клипы ещё готовятся. Проверки безопасности перед публикацией остались прежними.
+
+### Улучшения
+- ИИ, который пишет названия, теперь работает полностью на видеокарте, если хватает памяти. На нашем тестовом ПК он был примерно в два раза быстрее на каждый клип.
+- У каждого языка теперь свои естественные запасные названия, тексты событий матча и теги для YouTube.
+- Если ИИ пишет название, описание или хэштег не на том языке, SharkyClips просит ещё раз. Если и это не удаётся, используется запасное название на вашем языке.
+
+### Исправления
+- Названия, зацепки, описания и теги иногда выходили на английском, даже если вы выбрали другой язык. Теперь сначала действует язык, выбранный для видео, затем язык контента в Настройках. Тихого перехода на английский больше нет.
+- «Написать заново», клип, вырезанный вами, «Выбор свайпом» и загрузка полного видео теперь тоже используют язык видео. Если позже сменить язык, «Написать заново» возьмёт новый. Уже опубликованные клипы не меняются. Язык субтитров остаётся прежним.
+- «Выбор свайпом»: на загруженном ПК клип иногда без причины терял звук и показывал «Нажмите для звука». Теперь это появляется, только если браузер действительно блокирует звук. Свайп, начатый на этой кнопке, теперь двигает карточку, и карточка улетает плавнее.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+أصبحت العناوين والأوصاف والوسوم تظهر الآن باللغة التي تختارها، والذكاء الاصطناعي يكتبها أسرع بكثير. أفضل مقطع لديك يصبح جاهزًا أولًا، بينما يواصل SharkyClips العمل على المقاطع الأخرى.
+
+### جديد
+- **أفضل مقطع أولًا:** المقطع صاحب أعلى نتيجة تُكتب نصوصه أولًا، ويُفحص بحثًا عن الشتائم، ثم يُصنع. يمكنك مشاهدته ومشاركته بينما ما زالت المقاطع الأخرى قيد التحضير. فحوص الأمان قبل المشاركة كما كانت تمامًا.
+
+### تحسينات
+- الذكاء الاصطناعي الذي يكتب العناوين يعمل الآن بالكامل على بطاقة الرسومات عندما تكفي الذاكرة. على جهاز الاختبار لدينا كان أسرع بنحو الضعف لكل مقطع.
+- لكل لغة الآن عناوين احتياطية طبيعية خاصة بها، ونصوص لأحداث المباراة، ووسوم خاصة بـ YouTube.
+- إذا كتب الذكاء الاصطناعي عنوانًا أو وصفًا أو وسمًا بلغة خاطئة، يطلب SharkyClips مرة أخرى. وإذا فشل ذلك أيضًا، يستخدم عنوانًا احتياطيًا بلغتك.
+
+### إصلاحات
+- كانت العناوين والجمل الافتتاحية والأوصاف والوسوم تظهر أحيانًا بالإنجليزية حتى لو اخترت لغة أخرى. الآن تأتي أولًا اللغة المختارة للفيديو، ثم لغة المحتوى في الإعدادات. لم يعد هناك تحويل صامت إلى الإنجليزية.
+- "اكتب من جديد" والمقطع الذي تقصه بنفسك و"اسحب للاختيار" ورفع الفيديو الكامل تستخدم الآن أيضًا لغة الفيديو. إذا غيّرت اللغة لاحقًا، يستخدم "اكتب من جديد" اللغة الجديدة. المقاطع التي شاركتها لا تتغير. لغة الترجمة المكتوبة تبقى كما هي.
+- "اسحب للاختيار": على جهاز مشغول كان المقطع أحيانًا يفقد الصوت ويظهر زر "اضغط لسماع الصوت" دون سبب. الآن يظهر فقط عندما يمنع المتصفح الصوت فعلًا. السحب الذي يبدأ فوق هذا الزر يحرّك البطاقة الآن، والبطاقة تطير بسلاسة أكبر.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+标题、描述和话题标签现在会使用你选择的语言，而且 AI 写得快多了。你最好的片段会最先准备好，SharkyClips 同时继续处理其他片段。
+
+### 新功能
+- **最好的片段优先：**得分最高的片段最先写好文字、通过脏话检查并生成。其他片段还在准备时，你就可以观看和分享它。分享前的安全检查和以前完全一样。
+
+### 改进
+- 写标题的 AI 在显存足够时现在完全在显卡上运行。在我们的测试电脑上，每个片段大约快了一倍。
+- 每种语言现在都有自己自然的备用标题、比赛事件文字和 YouTube 标签。
+- 如果 AI 用错了语言写标题、描述或话题标签，SharkyClips 会重新生成。如果还是不行，就使用你的语言的备用标题。
+
+### 修复
+- 即使你选择了其他语言，标题、开头语、描述和标签有时仍是英文。现在先使用为这个视频选择的语言，其次是设置中的内容语言。不会再悄悄换成英文。
+- “重新写”、你自己剪的片段、滑动挑选和完整视频上传现在也使用视频的语言。如果之后更改语言，“重新写”会使用新语言。已分享的片段不会改变。字幕语言保持不变。
+- 滑动挑选：在繁忙的电脑上，片段有时会无故静音并显示“点击开启声音”。现在只有在浏览器真的阻止声音时才会出现。从这个按钮上开始的滑动现在也能移动卡片，卡片飞走也更流畅。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+タイトル、説明文、ハッシュタグが選んだ言語で作られるようになり、AI の作成もずっと速くなりました。一番いいクリップが最初に完成し、その間も SharkyClips は他のクリップの作業を続けます。
+
+### 新機能
+- **一番いいクリップを最初に：** スコアが最も高いクリップから先に文章が作られ、汚い言葉のチェックを通り、動画になります。他のクリップを準備している間に見たり共有したりできます。共有前の安全チェックは今までと同じです。
+
+### 改善
+- タイトルを書く AI は、メモリが足りればグラフィックカードだけで動くようになりました。テスト用 PC では、クリップ 1 本あたり約 2 倍速くなりました。
+- どの言語にも、自然な予備タイトル、試合イベントの文、YouTube 用のタグが用意されました。
+- AI がタイトル、説明文、ハッシュタグを違う言語で書いたときは、SharkyClips がもう一度作らせます。それでもだめなら、あなたの言語の予備タイトルを使います。
+
+### 修正
+- 別の言語を選んでいても、タイトル、つかみの一文、説明文、タグが英語になることがありました。今は動画ごとに選んだ言語が最優先で、次に設定のコンテンツ言語が使われます。黙って英語に切り替わることはもうありません。
+- 「書き直す」、自分で切り出したクリップ、スワイプで選ぶ、動画全体のアップロードでも動画の言語が使われるようになりました。あとで言語を変えると、「書き直す」は新しい言語を使います。共有済みのクリップは変わりません。字幕の言語はそのままです。
+- スワイプで選ぶ：負荷の高い PC で、クリップが理由もなく無音になり「タップで音を出す」が出ることがありました。今はブラウザーが本当に音を止めたときだけ出ます。このボタンの上から始めたスワイプでもカードが動くようになり、カードが飛んでいく動きもなめらかになりました。
+
+</details>
+
 ## [1.2.98] - 2026-12-08
 Your clips show up much sooner: the project opens the moment you drop a video, and you can watch a first look at the clips while SharkyClips keeps working. Closing the window now keeps SharkyClips running in the tray.
 

@@ -2688,7 +2688,7 @@ const EP = (pid: string) => `/api/easy/projects/${encodeURIComponent(pid)}`;
 export const easyApi = {
   settings: () => req<EasySettings>("GET", "/api/easy/settings"),
   saveSettings: (s: Partial<Omit<EasySettings, "downloads">>) => req<EasySettings>("PUT", "/api/easy/settings", s),
-  create: (body: { url?: string; path?: string; mode: Mode | "auto"; language: string }) =>
+  create: (body: { url?: string; path?: string; mode: Mode | "auto"; language: string; content_language?: string }) =>
     req<Job>("POST", "/api/easy/projects", body),
   projects: () => req<EasyProjectRow[]>("GET", "/api/easy/projects"),
   /** 1.2.78: the built-in sample project (opens it, or starts it once) */
@@ -2727,6 +2727,12 @@ export const easyApi = {
   library: () => req<{ tabs: { ready: EasyLibRow[]; planned: EasyLibRow[]; live: EasyLibRow[] }; youtube: { connected: boolean } }>("GET", "/api/easy/library"),
 };
 
+/** 1.2.99: the language picked at the top of the screen = the new video's content language (titles,
+ * descriptions, hashtags...); the server stores it on the project, where it wins over the setting. */
+export function pickedLanguage(): string {
+  return (typeof document !== "undefined" && document.documentElement.lang) || "en";
+}
+
 /** An upload with progress for Easy mode (mode "auto" = detect the content type). */
 export function uploadEasyFile(
   file: File,
@@ -2741,7 +2747,7 @@ export function uploadEasyFile(
       if (stop) throw new ApiError("aborted", null, 0);
       if (!path) return null;
       onProgress(1);
-      return req<Job>("POST", "/api/easy/projects", { path, mode, language: "auto" });
+      return req<Job>("POST", "/api/easy/projects", { path, mode, language: "auto", content_language: pickedLanguage() });
     });
     let inner: { promise: Promise<Job>; abort: () => void } | null = null;
     const promise = viaPath.then((j) => {
@@ -2788,7 +2794,7 @@ function uploadOverHttp(
   onProgress: (fraction: number) => void,
 ): { promise: Promise<Job>; abort: () => void } {
   const xhr = new XMLHttpRequest();
-  const q = new URLSearchParams({ filename: file.name, mode, language: "auto", easy: "true" });
+  const q = new URLSearchParams({ filename: file.name, mode, language: "auto", easy: "true", content_language: pickedLanguage() });
   const promise = guardHeavy("PUT", "/api/uploads").then(() => new Promise<Job>((resolve, reject) => {
     xhr.open("PUT", `/api/uploads?${q}`);
     xhr.setRequestHeader("Content-Type", "application/octet-stream");

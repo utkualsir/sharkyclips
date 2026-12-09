@@ -245,14 +245,15 @@ def cached_fixes(project: Project, cid: str | None) -> dict[str, str]:
         return {}
 
 
-def proofread_project(project: Project, on_progress=None, force: bool = False) -> dict:
-    """LLM proofreading of every clip's words (cached; unchanged clips are skipped)."""
+def proofread_project(project: Project, on_progress=None, force: bool = False, clip_ids=None) -> dict:
+    """LLM proofreading of every clip's words (cached; unchanged clips are skipped). clip_ids (1.2.99): only
+    these (the best clip first, so its video does not wait for every clip's proofreading)."""
     from .. import llm as llm_mod
     from ..web import state
     from .plan import transcript_words
 
     hl = state.load_highlights(project) or {}
-    cands = hl.get("candidates", [])
+    cands = [c for c in hl.get("candidates", []) if not clip_ids or c["id"] in clip_ids]
     done, changed, t0 = 0, 0, time.time()
     with llm_mod.lazy_session() as llm:
         for i, c in enumerate(cands):

@@ -42,12 +42,17 @@ def submit_voices(project_id: str, whole: bool = False):
 
     def then(_job):
         if A.llm_available():
+            from . import easy as E
+
+            best = E.best_clip(A.get_project(project_id))
+            if best:  # 1.2.99: the best clip's captions first (its video waits for them), ahead of the analysis
+                submit_proofread(project_id, clip_ids=[best], front=True)
             submit_proofread(project_id)
 
     return A.jobs.submit("voices", "gpu", project_id, {"whole": whole}, run, then)
 
 
-def submit_proofread(project_id: str, force: bool = False):
+def submit_proofread(project_id: str, force: bool = False, clip_ids: list[str] | None = None, front: bool = False):
     A = _app()
 
     def run(job):
@@ -56,9 +61,13 @@ def submit_proofread(project_id: str, force: bool = False):
         def progress(i: int, n: int) -> None:
             A.jobs.update(job, stage="proofreading", progress=i / max(1, n))
 
-        return proof.proofread_project(A.get_project(project_id), progress, force=force)
+        return proof.proofread_project(A.get_project(project_id), progress, force=force,
+                                       clip_ids=job.params.get("clip_ids") or None)
 
-    return A.jobs.submit("proofread", "gpu", project_id, {"force": force}, run)
+    # the best clip alone has its own key: the job for every clip must not be folded into it (dedupe)
+    key = f"proofread:{project_id}:{','.join(sorted(clip_ids))}" if clip_ids else None
+    return A.jobs.submit("proofread", "gpu", project_id, {"force": force, "clip_ids": clip_ids or []}, run,
+                         key=key, front=front)
 
 
 def _voices_view(project) -> dict:
@@ -330,7 +339,8 @@ def api_facecam_forget_all() -> dict:
 # ------------------------------------------------------------------ deep swear check (1.2.21)
 
 
-def submit_swearscan(project_id: str, find_all: bool = False, clip_ids: list[str] | None = None):
+def submit_swearscan(project_id: str, find_all: bool = False, clip_ids: list[str] | None = None,
+                     front: bool = False):
     """The deep swear check (voices/swearscan.py) over every clip, or only clip_ids (Easy: the
     clips it renders; a clip made by hand or trimmed: that clip). 1.2.87: the check of some clips
     adds to the saved one, listens only to the parts not checked yet (the clip's range as it is now,
@@ -375,7 +385,8 @@ def submit_swearscan(project_id: str, find_all: bool = False, clip_ids: list[str
         return {"items": len(items), "sure": sum(1 for i in items if i["status"] == "sure"),
                 "model": data["model"], "seconds": data["seconds"]}
 
-    return A.jobs.submit("swearscan", "gpu", project_id, {"find_all": find_all, "clip_ids": ids}, run, key=key)
+    return A.jobs.submit("swearscan", "gpu", project_id, {"find_all": find_all, "clip_ids": ids}, run, key=key,
+                         front=front)
 
 
 def unchecked(project, cid: str) -> bool:

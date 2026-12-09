@@ -572,8 +572,13 @@ def _release(llm: LLM) -> None:
     unload(llm.model)
 
 
+VISION_SHARE = 0.86  # 1.2.99: of a vision model's file, what loads for text (the image encoder stays off)
+
+
 def _model_layout(name: str) -> tuple[float | None, int | None]:
-    """(size in MB, number of layers) of an installed model."""
+    """(MB that load on the GPU for text, number of layers) of an installed model. 1.2.99: a vision model's
+    file (qwen3.5) carries an image encoder that text requests never load (measured on qwen3.5:9b: 6247 MB
+    file, 5347 MB loaded with a 4k context)."""
     size = layers = None
     try:
         for m in _http().get(f"{base_url()}/api/tags", timeout=5).json().get("models", []):
@@ -583,9 +588,18 @@ def _model_layout(name: str) -> tuple[float | None, int | None]:
         for k, v in (info.get("model_info") or {}).items():
             if k.endswith(".block_count"):
                 layers = int(v)
+        if size and "vision" in (info.get("capabilities") or []):
+            size *= VISION_SHARE
     except Exception:  # noqa: BLE001
         pass
     return size, layers
+
+
+def gpu_need_mb(size_mb: float, num_ctx: int) -> float:
+    """VRAM a model needs fully on the GPU: its weights + the GPU runtime / work buffers (~1 GB, measured
+    on an RTX 5070 Laptop: 6507 MB for qwen3.5:9b at 8k context) + the context cache (small on qwen3.5:
+    +130 MB from 4k to 8k)."""
+    return size_mb * 1.02 + 1000 + num_ctx / 8192 * 250
 
 
 def placement(name: str, num_ctx: int) -> dict:
@@ -612,20 +626,49 @@ def placement(name: str, num_ctx: int) -> dict:
         governor.cpu_threads(), base.get("num_thread") or 999))}
     if k["device"] == "cpu":
         return opts
-    budget = governor.vram_budget_mb()
-    if budget is None or not hardware.detect_hardware().best_nvidia:
+    if governor.llm_vram_budget_mb() is None or not hardware.detect_hardware().best_nvidia:
         return opts
     size, layers = _model_layout(name)
     if not size or not layers:
         return opts
-    cache = 600 + num_ctx / 8192 * 500  # KV cache + work buffers (measured roughly)
-    need = size * 1.05 + cache
+    need = gpu_need_mb(size, num_ctx)
+    budget = _settled_budget(need)
+    if budget is None:
+        return opts
     if need > budget:
-        share = max(0.0, (budget - cache) / (size * 1.05))
+        share = max(0.0, (budget - (need - size * 1.02)) / (size * 1.02))
         opts["num_gpu"] = int(layers * share)
         console.print(f"[dim]GPU memory budget {budget:.0f} MB: {opts['num_gpu']}/{layers} layers of "
                       f"{name} on the GPU, the rest on the CPU.[/]")
+    else:
+        # 1.2.99: it fits: ALL layers on the GPU. Left alone, Ollama's own estimate kept ~15 % on the CPU
+        # (measured 39 tokens/s instead of 52-55)
+        opts["num_gpu"] = layers + 1
     return opts
+
+
+def _loaded_models() -> list[str]:
+    try:
+        return [m.get("name") or "" for m in _http().get(f"{base_url()}/api/ps", timeout=3).json().get("models") or []]
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def _settled_budget(need: float, wait_s: float = 12.0) -> float | None:
+    """1.2.99: the VRAM budget once the GPU has settled. Ollama unloads a model in the background (keep_alive 0
+    returns at once) and Whisper's memory is freed a moment after its pass: a budget read right then was far
+    too small (947 MB, 0 of 32 layers). Waits (at most wait_s) until no model is loaded and the fresh reading
+    leaves room for `need`, else returns the best reading seen."""
+    from . import governor
+
+    best = governor.llm_vram_budget_mb(fresh=True)
+    t_end = time.monotonic() + wait_s
+    while (best is not None and best < need) and time.monotonic() < t_end:
+        time.sleep(1.0 if _loaded_models() else 0.5)
+        b = governor.llm_vram_budget_mb(fresh=True)
+        if b is not None:
+            best = max(best, b)
+    return best
 
 
 @contextmanager

@@ -67,6 +67,6 @@ def api_score_it(project_id: str, cid: str) -> dict:
         E.set_clip_prefs(project, cid, scored=False)
         raise SharkyClipsError("The AI isn't available right now, so this clip can't be scored.",
                                "Start the AI in Settings, then tap \"Score it\" again.")
-    lang = (hl.get("analysis") or {}).get("language")
+    lang = None  # 1.2.99: the project's language now, never the old analysis' one
     job = A.submit_analyze(project.id, lang=lang, ranks=[cand["rank"]]).to_dict()
     return {**view(project, cid), "job": job}

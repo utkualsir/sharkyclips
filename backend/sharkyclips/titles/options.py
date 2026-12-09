@@ -77,7 +77,10 @@ def build(titles: list[dict], *, facts: dict | None = None, moment: str | None =
                     if t.get("score") is not None:
                         item["score"] = round(float(t["score"]), 3)
                     out.append(item)
-    for g in GENERIC.get(lang, GENERIC["en"]) + GENERIC["en"]:  # last resort: still three choices
+    from . import locales
+
+    # last resort: still three choices, in the clip's language (1.2.99: English only for English clips)
+    for g in GENERIC.get(lang) or locales.generic(lang) or GENERIC["en"]:
         if len(out) >= N_OPTIONS:
             break
         if ok(g, False):

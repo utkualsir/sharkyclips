@@ -119,6 +119,9 @@ def _debounce(mem: dict, key: str, cond: bool, on: int = 2, off: int = 3) -> boo
     return st["on"]
 
 
+LLM_MARGIN_MB = 400.0  # 1.2.99: what the AI leaves free on the GPU when no game runs (desktop / video spikes)
+
+
 def headroom_mb(total_mb: float, cfg: dict) -> float:
     """VRAM always left free for games / browser / video (auto: 2 GB on an 8 GB card)."""
     want = float(cfg.get("perf_vram_headroom_mb") or 0)
@@ -334,6 +337,34 @@ class Governor:
             return None
         others = max(0.0, s.vram_used_mb - (s.vram_ours_mb or 0.0))
         return max(0.0, s.vram_total_mb - headroom_mb(s.vram_total_mb, self._cfg.get()) - others)
+
+    def fresh_llm_vram_budget_mb(self) -> float | None:
+        """1.2.99: llm_vram_budget_mb() on a reading taken NOW, with every Ollama process counted as ours. The
+        last tick's reading can be seconds old: right after a Whisper pass or an AI copy that is still being
+        unloaded, it showed 947 MB free and the AI ran with 0 of 32 layers on the GPU."""
+        try:
+            with self._lock:
+                self._scan_processes(self._cfg.get())
+                ours = set(self._ours) | {p.pid for p in self._ollama}
+                s = self.monitor.sample(ours)
+                if s.vram_total_mb is not None:
+                    self.sample = s
+        except Exception:  # noqa: BLE001 - the last reading is still there
+            pass
+        return self.llm_vram_budget_mb()
+
+    def llm_vram_budget_mb(self) -> float | None:
+        """1.2.99: VRAM the local AI may take when it loads. The 2 GB headroom of vram_budget_mb() is for a
+        game, a browser or a video started NEXT to our jobs; with no game running, the AI keeps only a small
+        margin (what other apps use now is already left out). The headroom was why qwen3.5:9b ran with 12 of
+        32 layers on an empty 8 GB card (4x slower), although the whole model needs only about 6.5 GB."""
+        s = self.sample
+        if s is None or s.vram_total_mb is None or s.vram_used_mb is None:
+            return None
+        if self._games:  # a listed game runs (even in a lobby): it keeps the full headroom
+            return self.vram_budget_mb()
+        others = max(0.0, s.vram_used_mb - (s.vram_ours_mb or 0.0))
+        return max(0.0, s.vram_total_mb - LLM_MARGIN_MB - others)
 
     def prefer_small_llm(self) -> bool:
         return self.mode == "silent" and not self.decision.away
@@ -618,6 +649,12 @@ def full_speed() -> bool:
 
 def vram_budget_mb() -> float | None:
     return None if _gov is None else _gov.vram_budget_mb()
+
+
+def llm_vram_budget_mb(fresh: bool = False) -> float | None:
+    if _gov is None:
+        return None
+    return _gov.fresh_llm_vram_budget_mb() if fresh else _gov.llm_vram_budget_mb()
 
 
 def limit_thread_pools() -> None:

@@ -140,7 +140,10 @@ export default function LiveClip({
     }
     if (v.currentTime < range.start - 0.05 || v.currentTime > range.end) v.currentTime = range.start;
     v.muted = muted;
-    v.play().catch(() => {
+    v.play().catch((e: DOMException) => {
+      // 1.2.99: only NotAllowedError means "no sound before a click"; a play() cut short by the next seek or a
+      // pause (AbortError, often on a busy PC) is not a block: it used to mute the clip and show "Tap for sound"
+      if (e?.name !== "NotAllowedError") return;
       // the browser allows sound only after a click: play muted
       v.muted = true;
       onBlocked?.();

@@ -226,6 +226,11 @@ def clean_hashtags(tags: list[str], topic: str, exclude: list[str] | None = None
     return out[:10]
 
 
+def _split_camel(tag: str) -> str:
+    """#FunnyMoments -> "Funny Moments" (a hashtag read as words for the language check)."""
+    return re.sub(r"(?<=[a-zà-ÿ])(?=[A-ZÀ-Þ])", " ", tag.lstrip("#"))
+
+
 def clip_tags(mode: str, game: dict, facts: dict, moment: str | None, lang: str, llm_hashtags: list[str],
               topic: str, exclude: list[str]) -> tuple[list[str], list[str]]:
     """(hashtags, YouTube tags) of one clip. Gaming: built from the game's bank, the clip's facts
@@ -249,7 +254,10 @@ def clip_tags(mode: str, game: dict, facts: dict, moment: str | None, lang: str,
             gtag = "LeagueOfLegends"
         return (channelstyle.ensure_hashtags(quality.clip_hashtags(game_tag=gtag, facts=facts, channel_tags=channel), 5),
                 banks.build_tags(bank, facts, moment, lang, channel=names))
-    keep = [h for h in clean_hashtags(llm_hashtags, topic, exclude=exclude)]
+    from .titles import locales
+
+    keep = [h for h in clean_hashtags(llm_hashtags, topic, exclude=exclude)
+            if not locales.foreign_hashtag(_split_camel(h), lang)]  # 1.2.99: #FunnyMoments in a Spanish clip
     out = list(channel) + [h for h in keep if h.casefold() not in {c.casefold() for c in channel}]
     hashtags = out[:max(8, len(channel) + 3)]
     tags = [h.lstrip("#") for h in keep if h.lower() != "#shorts"] + [topic] + names + [mode, "shorts"]
@@ -556,7 +564,9 @@ def _description_checker(out_lang: str, game_id: str | None = None) -> Callable[
         n = _sentence_count(text)
         if out_lang not in NO_SPACE_LANGS and not 2 <= n <= 4:
             errs.append(f"write 2-3 sentences (you wrote {n})")
-        if script and not script.search(text):
+        from .titles import locales
+
+        if (script and not script.search(text)) or (not script and locales.wrong_language(text, out_lang)):
             errs.append(f"the description must be written in {lang_name(out_lang)}")
         return errs
 
@@ -617,10 +627,13 @@ def _hard_checker(out_lang: str) -> Callable[[dict], list[str]]:
         errs = []
         if len(d.get("hook_text", "").split()) > 8:
             errs.append("hook_text must be at most 6 words")
-        if script:
-            for field in ("hook_text", "cover_text"):
-                if not script.search(d.get(field, "")):
-                    errs.append(f"{field} must be written in {lang_name(out_lang)}")
+        from .titles import locales
+
+        for field in ("hook_text", "cover_text"):
+            text = d.get(field, "")
+            # 1.2.99: Latin languages too (an English hook in a Turkish clip was let through)
+            if (script and not script.search(text)) or (not script and locales.wrong_language(text, out_lang)):
+                errs.append(f"{field} must be written in {lang_name(out_lang)}")
         return errs
 
     return check
@@ -628,9 +641,14 @@ def _hard_checker(out_lang: str) -> Callable[[dict], list[str]]:
 
 def _titles_script_checker(out_lang: str) -> Callable[[dict], list[str]]:
     def check(d: dict) -> list[str]:
+        from .titles import locales
+
         texts = [t["text"] for t in d.get("titles", [])]
         if not _script_ok(out_lang, texts, max(1, len(texts) - 1)):
             return [f"titles must be written in {lang_name(out_lang)}"]
+        wrong = [t for t in texts if locales.wrong_language(t, out_lang)]  # 1.2.99: English by mistake
+        if wrong and len(wrong) * 2 >= len(texts):
+            return [f"titles must be written in {lang_name(out_lang)}, not English: {wrong[0]!r}"]
         return []
 
     return check

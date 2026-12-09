@@ -37,7 +37,7 @@ function writePending(id: string | null) {
 
 /** Easy mode home: one big drop zone, one button. */
 export default function EasyHome() {
-  const { t, num } = useI18n();
+  const { t, num, lang } = useI18n();
   const meta = useMeta();
   const { jobs, finishedTick } = useJobs();
   const [link, setLink] = useState("");
@@ -159,7 +159,7 @@ export default function EasyHome() {
       } else {
         const v = (retryLink ?? link).trim();
         lastLink.current = v;
-        j = await easyApi.create(/^https?:\/\//i.test(v) ? { url: v, mode, language: "auto" } : { path: v, mode, language: "auto" });
+        j = await easyApi.create(/^https?:\/\//i.test(v) ? { url: v, mode, language: "auto", content_language: lang } : { path: v, mode, language: "auto", content_language: lang });
       }
       writePending(j.id);
       setPending(j.id);

@@ -283,8 +283,7 @@ def api_manual_add(project_id: str, body: dict) -> dict:
     cand = manual.add(project, start, end)
     job = None
     if A.llm_available() and config.get("auto_analyze") is not False:
-        hl = state.load_highlights(project) or {}
-        lang = (hl.get("analysis") or {}).get("language")
+        lang = None  # 1.2.99: the project's language now, never the old analysis' one
         job = A.submit_analyze(project.id, lang=lang, ranks=[cand["rank"]]).to_dict()
     return {"candidate": state.candidate_view(cand), "job": job}
 

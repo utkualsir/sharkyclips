@@ -53,6 +53,23 @@ const api = await browser.newContext();
 const get = async (path) => (await api.request.get(`${base}${path}`, { headers: H })).json();
 const post = async (path, data) => (await api.request.post(`${base}${path}`, { headers: H, data: data ?? {} })).json();
 await api.request.put(`${base}/api/easy/settings`, { headers: H, data: { ui_mode: "easy", mode: "easy" } }).catch(() => {});
+// 1.2.99 (the flake): the page applies the server's ui_motion when /api/settings answers, at a random moment. The
+// fixture says "off", the browser says "full": the deck switched to "off" before, during or after a drag (no hint,
+// a fade instead of the fly-out, other frame times). Each context now sets the server to its own level; the
+// first value is put back at the end, also on a crash.
+const motion0 = (await get("/api/settings")).ui_motion;
+const setMotion = (m) => api.request.put(`${base}/api/settings`, { headers: H, data: { ui_motion: m } });
+let restored = false;
+const restoreMotion = async () => {
+  if (restored || !motion0) return;
+  restored = true;
+  await setMotion(motion0).catch(() => {});
+};
+process.on("uncaughtException", async (e) => {
+  console.error(e);
+  await restoreMotion();
+  process.exit(1);
+});
 const renderJobs = async () => (await get("/api/jobs")).filter((j) => RENDER_KINDS.has(j.kind)).length;
 const deck = () => get(`/api/deck/${P}`);
 
@@ -72,7 +89,9 @@ async function open(ctx, opts = {}) {
   return page;
 }
 
-function init(ctx, { lang = "tr", theme = "light", preset = "classic", motion = "full" } = {}) {
+async function init(ctx, { lang = "tr", theme = "light", preset = "classic", motion = "full" } = {}) {
+  const r = await setMotion(motion); // the server's level = this browser's (see motion0)
+  if (!r.ok()) throw new Error(`could not set ui_motion=${motion}: ${r.status()}`);
   return ctx.addInitScript(
     ([l, t, pr, m]) => {
       if (sessionStorage.getItem("swp-init")) return;
@@ -164,8 +183,10 @@ if (PARTS.includes("flow")) {
     window.__ft = [];
     window.__on = true;
     let last = performance.now();
+    window.__at = [];
     const loop = (t) => {
       window.__ft.push(t - last);
+      window.__at.push(t);
       last = t;
       if (window.__on) requestAnimationFrame(loop);
     };
@@ -173,6 +194,12 @@ if (PARTS.includes("flow")) {
     window.__waiting = 0;
     document.querySelectorAll(".swp-card.depth-1 video").forEach((v) => v.addEventListener("waiting", () => window.__waiting++));
   });
+  // what the mouse will press: a dialog or a card still moving in would swallow the drag (a flake used to read as "no hint")
+  const under = await page.evaluate(([x, y]) => {
+    const el = document.elementFromPoint(x, y);
+    return el?.closest(".swp-card.depth-0") ? "" : (el ? `${el.tagName.toLowerCase()}.${el.className}` : "nothing");
+  }, [cx, cy]);
+  check(!under, `the drag starts on the top card${under ? ` (under the mouse: ${under})` : ""}`);
   await page.mouse.move(cx, cy);
   await page.mouse.down();
   let tint = 0;
@@ -184,14 +211,27 @@ if (PARTS.includes("flow")) {
     }
     await page.waitForTimeout(16);
   }
-  check(tint > 0.4, `dragging right shows the green hint (opacity ${tint.toFixed(2)})`);
+  let why = "";
+  if (!(tint > 0.4))  // what the card looked like (only on a failure: reading it earlier changes the timing)
+    why = await page.evaluate(([x, y]) => {
+      const c = document.querySelector(".swp-card.depth-0");
+      const e = document.elementFromPoint(x, y);
+      const path = [];
+      for (let n = e; n && path.length < 5; n = n.parentElement) path.push(`${n.tagName.toLowerCase()}.${String(n.className).split(" ").join(".")}`);
+      return JSON.stringify({ motion: document.documentElement.dataset.motion, cid: c?.dataset.cid, tf: c?.style.transform, p: c?.style.getPropertyValue("--swp-p"),
+        cards: [...document.querySelectorAll(".swp-card")].map((n) => `${n.dataset.cid}@${n.dataset.depth}`), under: path.join(" < "), dialogs: document.querySelectorAll(".modal-backdrop").length });
+    }, [cx + 12 * 25, cy + 24]);
+  check(tint > 0.4, `dragging right shows the green hint (opacity ${tint.toFixed(2)})${why ? ` ${why}` : ""}`);
+  await page.evaluate(() => { window.__up = performance.now(); });
   await page.mouse.up();
   if (gif) await frame(page, 4, 40);
   await waitTop(page, first);
   await settle(page, 450);
+  // the drag and the fly-out only (FLY_MS 320 + the 20 ms clean-up, + 60 ms): after it nothing moves, and the card
+  // that then joins the back of the stack mounts there on purpose (1.2.99)
   const ft = await page.evaluate(() => {
     window.__on = false;
-    return window.__ft.slice(2);
+    return window.__ft.slice(2).filter((_, i) => window.__at[i + 2] <= window.__up + 400);
   });
   const sorted = [...ft].sort((a, b) => a - b);
   const p95 = sorted[Math.floor(sorted.length * 0.95)] ?? 0;
@@ -297,6 +337,44 @@ if (PARTS.includes("flow")) {
   await page.locator('[data-testid="swipe-open"]').click();
   await page.waitForSelector(".swp-card.depth-0");
   check((await count(page)).replace(/\s/g, "") === `3/${N}` && (await topId(page)) === start.cards[2].id, "after leaving and a reload it opens where I stopped (3 / N)");
+
+  // ---- 1.2.99: a browser that refuses sound shows "Tap for sound" in the middle of the card: a drag that starts
+  // on it still moves the card, a tap on it turns the sound on (no decision, no pause)
+  {
+    const c2 = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await init(c2, { lang: "tr", theme: "light" });
+    await c2.addInitScript(() => {
+      const real = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () {
+        return this.muted ? real.call(this) : Promise.reject(new DOMException("no sound before a click", "NotAllowedError"));
+      };
+    });
+    const p2 = await open(c2);
+    const btn = p2.locator(".swp-card.depth-0 .swp-unmute");
+    const shown = await btn.waitFor({ timeout: 10000 }).then(() => true, () => false);
+    check(shown, "a refused sound shows 'Tap for sound' on the card");
+    if (shown) {
+      const b = await btn.boundingBox();
+      const bx = b.x + b.width / 2;
+      const by = b.y + b.height / 2;
+      await p2.mouse.move(bx, by);
+      await p2.mouse.down();
+      let moved = "";
+      for (let i = 1; i <= 6; i++) {
+        await p2.mouse.move(bx + i * 10, by);
+        await p2.waitForTimeout(60); // slow: below the flick speed, so it springs back
+        if (i === 6) moved = await p2.evaluate(() => document.querySelector(".swp-card.depth-0").style.transform);
+      }
+      await p2.mouse.up();
+      check(/translate/.test(moved), `a drag that starts on 'Tap for sound' moves the card (${moved || "no move"})`);
+      await settle(p2, 600);
+      await btn.click();
+      const gone = await btn.waitFor({ state: "detached", timeout: 3000 }).then(() => true, () => false);
+      check(gone && !(await p2.locator(".swp-card.depth-0 .swp-paused").count()), "a tap on 'Tap for sound' turns the sound on (no pause)");
+      check((await count(p2)).replace(/\s/g, "") === `3/${N}`, "neither of them decided the card");
+    }
+    await c2.close();
+  }
 
   // ---- the rest with keys, fast (80 ms apart, while earlier cards still fly): no key press is lost
   for (let i = 2; i < N; i++) {
@@ -475,6 +553,7 @@ if (PARTS.includes("layout")) {
   await post(`/api/deck/${P}/again`);
 }
 
+await restoreMotion();
 await browser.close();
 if (failures.length) {
   console.error(`\nswipe-check: ${failures.length} problem(s):\n - ${failures.join("\n - ")}`);

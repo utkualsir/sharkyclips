@@ -173,7 +173,9 @@ def submit_highlights(project_id: str, mode: str | None = None, force: bool = Fa
         if sample.is_sample(get_project(project_id)):
             return  # 1.2.78 the sample: a result in under a minute (template titles, no AI pass)
         if llm_available() and config.get("auto_analyze") is not False:
-            submit_analyze(project_id)  # titles, viral score, ... (cached per clip)
+            # titles, viral score, ... (cached per clip). 1.2.99: the best clip alone first, so it can pass its
+            # swear check and get its video while the other clips are still being analysed
+            submit_analyze(project_id, first=True)
 
     return jobs.submit("highlights", "gpu", project_id, {"mode": mode, "force": force}, run, then)
 
@@ -197,8 +199,19 @@ def llm_available() -> bool:
 
 def submit_analyze(project_id: str, lang: str | None = None, force: bool = False,
                    job_id: str | None = None, attempt: int = 1, ranks: list[int] | None = None,
-                   meta_only: bool = False) -> Job:
-    """meta_only: titles / description / hashtags / tags again (cuts, scores and rendered clips stay)."""
+                   meta_only: bool = False, first: bool = False) -> Job:
+    """meta_only: titles / description / hashtags / tags again (cuts, scores and rendered clips stay).
+    first (1.2.99): only the best clip now; when it is done, the other clips follow in a second job (the
+    best clip's cached work is reused there), so the voice pass, the swear check and the render of the
+    best clip can run in between (web/easy.py render_first)."""
+    if first and not ranks:
+        cands = (state.load_highlights(get_project(project_id)) or {}).get("candidates") or []
+        best = min((int(c["rank"]) for c in cands if not c.get("manual")), default=None)
+        if best is None or len(cands) < 2:
+            first = False
+        else:
+            ranks = [best]
+
     def run(job: Job):
         from ..analyze import analyze_project
 
@@ -213,6 +226,9 @@ def submit_analyze(project_id: str, lang: str | None = None, force: bool = False
                 "count": len(res["candidates"]), "failed": res["failed"], "meta_only": meta_only}
 
     def then(_job: Job):  # 1.2.51: a wanted full video gets its draft once the clips are analysed
+        if first:  # 1.2.99: the best clip is done: now the others
+            submit_analyze(project_id, lang, force)
+            return
         from .fullvideo_api import after_analysis
 
         after_analysis(project_id)
@@ -220,8 +236,8 @@ def submit_analyze(project_id: str, lang: str | None = None, force: bool = False
     # persistent: a pause, restart or crash must not silently lose the publish packages
     key = f"analyze:{project_id}" + (f":{','.join(map(str, ranks))}" if ranks else "") + (":meta" if meta_only else "")
     return jobs.submit("analyze", "gpu", project_id,
-                       {"lang": lang, "force": force, "ranks": ranks, "meta_only": meta_only}, run, then,
-                       key=key, persist=True, job_id=job_id, attempt=attempt)
+                       {"lang": lang, "force": force, "ranks": ranks, "meta_only": meta_only, "first": first}, run,
+                       then, key=key, persist=True, job_id=job_id, attempt=attempt)
 
 
 def submit_titles(project_id: str, cid: str) -> Job:
@@ -284,6 +300,20 @@ def import_log(text: str) -> None:
     console.print(f"[cyan]Import:[/] {escape(text)}", soft_wrap=True)
 
 
+def set_project_language(project, code: str | None) -> None:
+    """1.2.99: the language picked at the top of the create screen is THIS video's content language
+    (titles, descriptions, hashtags, ...): stored in the project's meta, it wins over the setting.
+    A project that already has one keeps it (a re-import never changes a choice made later)."""
+    lang = languages.get(code)
+    if lang is None:
+        return
+    meta = project.load_meta() or {}
+    if meta.get("content_language"):
+        return
+    meta["content_language"] = lang.code
+    project.save_meta(meta)
+
+
 def submit_import(source: str, mode: str, language: str, title: str,
                   cleanup: Path | None = None, extra: dict | None = None) -> Job:
     def run(job: Job):
@@ -319,6 +349,7 @@ def submit_import(source: str, mode: str, language: str, title: str,
     def then(job: Job):
         pid = job.result["project_id"]
         project = get_project(pid)
+        set_project_language(project, (extra or {}).get("content_language"))
         try:  # 1.2.51: "Upload the full video to YouTube" (the import's switch, on by default)
             from .. import fullvideo
 
@@ -348,7 +379,8 @@ def submit_import(source: str, mode: str, language: str, title: str,
 
 
 def submit_render_clip(project_id: str, cid: str, options: dict, hook: str = "",
-                       batch: dict | None = None, job_id: str | None = None, attempt: int = 1) -> Job:
+                       batch: dict | None = None, job_id: str | None = None, attempt: int = 1,
+                       front: bool = False) -> Job:
     """One 9:16 clip = one queue entry (so the queue can be reordered / retried per clip)."""
     project = get_project(project_id)
     hl = state.load_highlights(project) or {}
@@ -409,7 +441,7 @@ def submit_render_clip(project_id: str, cid: str, options: dict, hook: str = "",
               "duration": cand["duration"], "title": (pub.get("titles") or [None])[0] or cand.get("text", "")[:90],
               "project_title": project.load_meta().get("title") or project_id, **(batch or {})}
     return jobs.submit("render", "gpu", project_id, params, run, key=f"render:{project_id}:{cid}",
-                       persist=True, job_id=job_id, attempt=attempt)
+                       persist=True, job_id=job_id, attempt=attempt, front=front)
 
 
 def submit_render(project_id: str, clip_ids: list[str], options: ClipOptions,
@@ -898,7 +930,8 @@ def rebuild_job(saved: dict, attempt: int | None = None) -> Job | None:
         return submit_highlights(pid, p.get("mode"), bool(p.get("force")))
     if kind == "analyze":
         return submit_analyze(pid, p.get("lang"), bool(p.get("force")), job_id=keep_id, attempt=attempt,
-                              ranks=p.get("ranks") or None, meta_only=bool(p.get("meta_only")))
+                              ranks=p.get("ranks") or None, meta_only=bool(p.get("meta_only")),
+                              first=bool(p.get("first")))
     if kind == "titles":
         return submit_titles(pid, p["clip_id"])
     if kind == "post":
@@ -1777,7 +1810,7 @@ def api_create(body: dict, request: Request) -> dict:
 @app.put("/api/uploads")
 async def api_upload(request: Request, filename: str = Query(...), mode: str = Query("gaming"),
                      language: str = Query("auto"), easy: bool = Query(False),
-                     full_upload: bool | None = Query(None)) -> dict:
+                     full_upload: bool | None = Query(None), content_language: str | None = Query(None)) -> dict:
     """Raw file upload (streamed straight to disk - works for multi-GB stream files).
     easy=true: an Easy mode project (mode "auto" = detect the content type)."""
     mode_auto = mode == "auto"
@@ -1830,6 +1863,8 @@ async def api_upload(request: Request, filename: str = Query(...), mode: str = Q
     extra = {"easy": True, "mode_auto": mode_auto} if easy else {}
     if full_upload is not None:
         extra["full_upload"] = bool(full_upload)
+    if languages.get(content_language):  # 1.2.99: the language picked at the top = this video's language
+        extra["content_language"] = languages.get(content_language).code
     return submit_import(str(dest), mode, language, name, cleanup=dest, extra=extra or None).to_dict()
 
 

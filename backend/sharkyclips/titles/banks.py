@@ -581,15 +581,20 @@ def build_tags(bank: dict, facts: dict, moment: str | None, lang: str, *, channe
     """YouTube tags (no #): what people type to find this clip, in Turkish and English."""
     from .. import youtube
 
+    from . import locales
+
     gid = bank.get("id") or GENERIC
     short = bank.get("short") or ""
-    langs = [lang] + [x for x in ("tr", "en") if x != lang and (lang == "tr" or x == "en")]
+    # 1.2.99: the content language only (before: Turkish clips got English tags too, every other language
+    # English ones); a bank without phrases in that language gets the language's own search phrases
+    langs = [lang]
     out: list[str] = []
 
-    def add(t: str) -> None:
+    def add(t: str, name: bool = False) -> None:
         t = " ".join(str(t).replace("#", " ").split()).strip()
         if (t and "{" not in t and t.casefold() not in {x.casefold() for x in out}
-                and not other_game(t, gid) and not _profane(t)):
+                and not other_game(t, gid) and not _profane(t)
+                and (name or (not locales.foreign_tag(t, lang) and not locales.wrong_language(t, lang)))):
             out.append(t)
 
     events = facts.get("events", [])
@@ -617,7 +622,7 @@ def build_tags(bank: dict, facts: dict, moment: str | None, lang: str, *, channe
             if tmpl:
                 add(tmpl.replace("{term}", terms[0]["term"].lower()).replace("{event}", e.get("search") or e["label"].lower()))
     for c in channel or []:
-        add(c.lstrip("#"))
+        add(c.lstrip("#"), name=True)  # the channel's own name: in every language
     for t in bank.get("tags") or []:
         add(t)
     mom = (bank.get("moments") or {}).get(moment or "") or {}
@@ -628,6 +633,13 @@ def build_tags(bank: dict, facts: dict, moment: str | None, lang: str, *, channe
         for s in search.get(lg) or []:
             if "{" not in s:
                 add(s)
+    if not search.get(lang):  # no phrases for this language in the bank: the language's own
+        name = (bank.get("name") or "").lower()
+        for ph in locales.TAG_PHRASES.get(lang) or []:
+            if name:
+                add(ph.replace("{game}", name))
+            if short and short != name:
+                add(ph.replace("{game}", short))
     if len(out) < 10 or gid == GENERIC:
         g = get(GENERIC)
         for t in g.get("tags") or []:

@@ -16,6 +16,7 @@ from fastapi import APIRouter, Body, Request
 
 from .. import config, history, languages
 from ..errors import SharkyClipsError
+from ..project import read_json
 
 router = APIRouter()
 
@@ -76,7 +77,14 @@ def api_content_language(project_id: str, body: dict | None = Body(default=None)
     project.save_meta(meta)
     job = None
     if (project.dir / "highlights.json").is_file():  # write titles / descriptions again in that language
-        job = A.submit_analyze(project.id, lang, meta_only=True)
+        # 1.2.99: only clips that are not out yet; a shared clip keeps the texts it was shared with
+        from . import easy as E
+
+        hl = read_json(project.dir / "highlights.json")
+        ranks = [c["rank"] for c in hl.get("candidates") or []
+                 if (c.get("publish") or {}).get("available") and not E.is_shared(project, c["id"])]
+        if ranks:
+            job = A.submit_analyze(project.id, lang, meta_only=True, ranks=ranks)
     return {"language": lang, "job": job.to_dict() if job is not None else None}
 
 

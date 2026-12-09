@@ -92,9 +92,15 @@ def content_language(explicit: str | None = None, project=None) -> str:
     """THE language of everything SharkyClips writes for a clip (issue #5c / #1c): AI titles,
     descriptions, hashtags, hook / cover text, IG / TikTok captions and the YouTube metadata.
 
-    Order: an explicit choice for this run > the project's own choice (meta `content_language`)
-    > the "Content language" setting > the UI language > English. Never the language an older
-    analysis happened to use: changing the setting must change the next titles.
+    Order: an explicit choice for this run > the project's own choice (meta `content_language`: the
+    language picked at the top of the create screen, or set on the project later) > the "Content
+    language" setting > the UI language > English. Never the language an older analysis happened
+    to use: changing the setting must change the next titles.
+
+    1.2.99: config.json always carries the DEFAULT output_language "en" (every save writes the
+    defaults too), which hid the UI language: a Turkish UI got English titles. The setting counts
+    only when it was chosen: `content_language` (written by Settings since 1.2.53) or an
+    output_language other than the default (older versions).
     """
     from . import config
 
@@ -105,7 +111,9 @@ def content_language(explicit: str | None = None, project=None) -> str:
         except Exception:  # noqa: BLE001 - an unreadable meta must not stop titles
             pass
     cfg = config.load()
-    cands += [cfg.get("content_language"), cfg.get("output_language"), cfg.get("ui_language")]
+    legacy = cfg.get("output_language")
+    cands += [cfg.get("content_language"), legacy if legacy != DEFAULT_OUTPUT_LANGUAGE else None,
+              cfg.get("ui_language")]
     for c in cands:
         lang = get(c)
         if lang:

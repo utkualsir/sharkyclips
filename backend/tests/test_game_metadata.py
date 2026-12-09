@@ -105,7 +105,8 @@ def test_lol_clip_never_gets_another_games_hashtags_or_tags():
     assert 10 <= len(tags) <= 20 and sum(len(t) for t in tags) + len(tags) <= 500
     assert not any("#" in t for t in tags)
     assert "yasuo" in tags and "demo creator" in tags and "lol pentakill" in tags
-    assert any("türkçe" in t for t in tags) and any(re.search(r"montage|gameplay|funny", t) for t in tags)
+    # 1.2.99: the clip's language only (a Turkish clip got English search tags before)
+    assert any("türkçe" in t for t in tags) and not any(re.search(r"montage|gameplay|funny", t) for t in tags)
 
 
 def test_delta_force_clip_tags():

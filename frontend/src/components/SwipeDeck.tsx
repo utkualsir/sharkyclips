@@ -65,7 +65,7 @@ export default function SwipeDeck({
   const box = useRef<HTMLDivElement>(null);
   const els = useRef<Record<string, HTMLDivElement | null>>({});
   const queue = useRef<Promise<unknown>>(Promise.resolve());
-  const drag = useRef<{ id: number; x: number; y: number; t: number; dx: number; dy: number; raf: number } | null>(null);
+  const drag = useRef<{ id: number; x: number; y: number; t: number; dx: number; dy: number; raf: number; onBtn?: boolean; captured?: boolean } | null>(null);
 
   const load = useCallback(() => {
     deckApi
@@ -207,16 +207,26 @@ export default function SwipeDeck({
 
   // ---------------------------------------------------------------- drag (mouse + touch + pen)
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button > 0 || (e.target as HTMLElement).closest("button")) return;
+    // 1.2.99: "Tap for sound" sits in the middle of the card, where a drag starts: a drag may start on it (a tap
+    // still turns the sound on); every other button keeps its own press
+    const btn = (e.target as HTMLElement).closest("button");
+    if (e.button > 0 || (btn && !btn.classList.contains("swp-unmute"))) return;
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, dy: 0, raf: 0, onBtn: !!btn };
+    if (btn) return; // captured only once it moves: a tap must reach the button's click
     e.currentTarget.setPointerCapture?.(e.pointerId);
     e.currentTarget.style.transition = "none";
-    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, dy: 0, raf: 0 };
   };
   const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     d.dx = e.clientX - d.x;
     d.dy = e.clientY - d.y;
+    if (d.onBtn && !d.captured) {
+      if (Math.hypot(d.dx, d.dy) < 6) return;
+      d.captured = true; // a real drag that began on "Tap for sound": the card takes it over
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+      e.currentTarget.style.transition = "none";
+    }
     if (d.raf) return;
     const el = e.currentTarget;
     d.raf = requestAnimationFrame(() => {
@@ -247,7 +257,7 @@ export default function SwipeDeck({
     el.style.transition = fast ? "transform 120ms ease-out" : "transform 420ms cubic-bezier(0.34, 1.4, 0.64, 1)";
     el.style.transform = "";
     if (-d.dy > UP_AT && Math.abs(d.dy) > Math.abs(d.dx) && current && hasTitles(current)) setTitles(true);
-    else if (moved < 6) setPaused((p) => !p); // a tap: pause / play
+    else if (moved < 6 && !d.onBtn) setPaused((p) => !p); // a tap: pause / play (a tap on "Tap for sound" only unmutes)
   };
 
   // ---------------------------------------------------------------- render
@@ -256,7 +266,11 @@ export default function SwipeDeck({
     const fc = cards.find((c) => c.id === f.cid);
     if (fc && dec[fc.id]) shown.push({ c: fc, depth: -1 });
   }
-  if (idx >= 0) cards.slice(idx, idx + 1 + PRELOAD).forEach((c, i) => shown.push({ c, depth: i }));
+  // 1.2.99: the card that newly joins the back of the stack mounts once the fly-out is over: its live preview
+  // (fetch + loading and seeking the source video) cost 40-60 ms frames in the middle of the fly-out. The next card
+  // is already mounted and buffered, so it still plays at once.
+  const preload = fly.length && !fast ? PRELOAD - 1 : PRELOAD;
+  if (idx >= 0) cards.slice(idx, idx + 1 + preload).forEach((c, i) => shown.push({ c, depth: i }));
   // same DOM order every time (the flying card on top), so a video element is never re-created
   const order = [...shown].sort((a, b) => b.depth - a.depth);
   const pos = Math.min(cards.length, (idx >= 0 ? idx : cards.length) + 1);
@@ -464,7 +478,8 @@ function DeckCard({
       return;
     }
     el.muted = muted;
-    el.play().catch(() => {
+    el.play().catch((e: DOMException) => {
+      if (e?.name !== "NotAllowedError") return; // 1.2.99: an interrupted play() (AbortError) is not a sound block
       // the browser allows sound only after a click: play muted and show "Tap for sound"
       el.muted = true;
       setBlocked(true);

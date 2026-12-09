@@ -16,6 +16,11 @@ does, and records, from the moment of the drop:
 --weak     a weak PC: no NVIDIA GPU (CUDA hidden), the Light preset.
 --cut S    only the first S seconds of the video (a weak-PC run that would not finish in 30 min;
            the full-length time is then ESTIMATED and marked so).
+--lang-test XX   1.2.99: a fresh install's settings (default content language, UI language XX) and the video
+           dropped with XX picked at the top: every title / hook / description / tag must come out in XX.
+--until analyzed   stop once every clip is analysed (titles written), before the renders;
+           first_clip: once the first clip has a video; analyzed+first_clip: once both happened.
+GPU: the local AI's share on the GPU (Ollama /api/ps size_vram / size) is sampled every 3 s.
 Hard time limit: --timeout (default 30 min, CLAUDE.md rule 5); checks the game guard first and
 stops the server it started (by its PID) when a game starts.
 """
@@ -81,6 +86,8 @@ def main() -> int:
     ap.add_argument("--cut", type=float, default=0)
     ap.add_argument("--timeout", type=float, default=1800)
     ap.add_argument("--label", default="")
+    ap.add_argument("--lang-test", default="")
+    ap.add_argument("--until", default="done", choices=["done", "analyzed", "first_clip", "analyzed+first_clip"])
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--lol-history", action="store_true",
                     help="the throwaway workspace gets 3 earlier LoL projects (meta only), like a LoL player's PC")
@@ -112,6 +119,9 @@ def main() -> int:
                     "perf_pause_games": False, "full_upload_default": False})
         if args.weak:
             cfg.update({"performance_preset": "light", "processing_device": "cpu"})
+        if args.lang_test:  # what a fresh install writes: the default content language, never chosen
+            cfg.pop("content_language", None)
+            cfg.update({"output_language": "en", "ui_language": args.lang_test})
         cfg_path.write_text(json.dumps(cfg), encoding="utf-8")
     if args.lol_history:
         for i in range(3):
@@ -158,8 +168,28 @@ def main() -> int:
         html = urllib.request.urlopen(app + "/", timeout=10).read().decode("utf-8")
         token = html.split('name="sharkyclips-token" content="', 1)[1].split('"', 1)[0]
         res["server_ready_s"] = None
+        import threading
+
+        gpu: list = []
+        stop_gpu = threading.Event()
+
+        def sample_gpu() -> None:
+            while not stop_gpu.wait(3):
+                try:
+                    with urllib.request.urlopen("http://127.0.0.1:11434/api/ps", timeout=3) as r:
+                        for m in json.loads(r.read().decode("utf-8")).get("models") or []:
+                            gpu.append({"t": round(time.time() - t0, 1), "model": m["name"],
+                                        "share": round(m["size_vram"] / max(1, m["size"]), 3),
+                                        "vram_mb": round(m["size_vram"] / 2**20)})
+                except Exception:  # noqa: BLE001
+                    pass
+
         t0 = time.time()
-        job = get(app, "/api/easy/projects", token, {"path": str(video), "mode": "gaming", "language": "auto"})
+        threading.Thread(target=sample_gpu, daemon=True).start()
+        body = {"path": str(video), "mode": "gaming", "language": "auto"}
+        if args.lang_test:
+            body["content_language"] = args.lang_test
+        job = get(app, "/api/easy/projects", token, body)
         marks = res["marks"]
         marks["drop_answer"] = round(time.time() - t0, 2)
         pid = None
@@ -199,6 +229,14 @@ def main() -> int:
                     log(f"first playable clip after {marks['first_clip']} s")
                 mine = [j for j in jobs if j.get("project_id") == pid or j["id"] == job["id"]]
                 active = [j for j in mine if j["status"] in ("queued", "running")]
+                ana = [j for j in mine if j["kind"] == "analyze"]
+                if (ana and all(j["status"] not in ("queued", "running") for j in ana) and "analyzed" not in marks
+                        and all((c.get("publish") or {}).get("viral_score") is not None for c in clips)):
+                    marks["analyzed"] = round(now - t0, 2)
+                    log(f"every clip analysed after {marks['analyzed']} s")
+                if args.until != "done" and all(m in marks for m in args.until.split("+")):
+                    res["ok"] = True
+                    break
                 if "first_clip" in marks and not active and now - t0 > 5:
                     time.sleep(3)  # a chained job may be submitted right after the last one ends
                     jobs = get(app, "/api/jobs", token)
@@ -224,6 +262,43 @@ def main() -> int:
                                     "queued_at": round(j["created"] - t0, 2),
                                     "started": round(j["started"] - t0, 2) if j.get("started") else None,
                                     "finished": round(j["finished"] - t0, 2) if j.get("finished") else None})
+        stop_gpu.set()
+        if gpu:
+            ai = [g for g in gpu if g["model"].startswith("qwen")]
+            res["gpu"] = {"samples": len(ai), "min_share": min((g["share"] for g in ai), default=None),
+                          "max_share": max((g["share"] for g in ai), default=None),
+                          "models": sorted({g["model"] for g in ai}), "max_vram_mb": max((g["vram_mb"] for g in ai), default=None)}
+        if pid and (ws / pid / "highlights.json").is_file():
+            sys.path.insert(0, str(BACKEND))
+            try:
+                from sharkyclips.titles import locales
+                wrong = locales.wrong_language
+            except ImportError:  # an older version (a "before" run): BENCH_LANG_CHECK=<repo>/backend
+                sys.path.insert(0, os.environ.get("BENCH_LANG_CHECK") or str(BACKEND))
+                for m in [m for m in sys.modules if m.startswith("sharkyclips")]:
+                    del sys.modules[m]
+                from sharkyclips.titles import locales
+                wrong = locales.wrong_language
+
+            hl = json.loads((ws / pid / "highlights.json").read_text(encoding="utf-8"))
+            want = args.lang_test or (hl.get("analysis") or {}).get("language")
+            per = []
+            for c in hl.get("candidates") or []:
+                pub = c.get("publish") or {}
+                texts = {"title": (pub.get("titles") or [""])[0], "hook": pub.get("hook_text") or "",
+                         "cover": pub.get("cover_text") or "", "description": pub.get("description") or "",
+                         "options": " | ".join(o.get("text", "") for o in pub.get("title_options") or [])}
+                bad = [k for k, v in texts.items() if v and wrong(v, want)]
+                bad_tags = [t for t in pub.get("tags") or [] if wrong(t, want)]
+                per.append({"id": c["id"], "rank": c.get("rank"), "score": pub.get("viral_score"),
+                            "language": pub.get("language"), "start": c.get("start"), "end": c.get("end"),
+                            "title": texts["title"], "hook": texts["hook"], "wrong": bad, "wrong_tags": bad_tags,
+                            "styles": pub.get("title_styles"), "rejected": len(((pub.get("title_checks") or {})
+                                                                                .get("quality_rejected") or []))})
+            res["analysis"] = {"language": (hl.get("analysis") or {}).get("language"), "want": want,
+                               "model": (hl.get("analysis") or {}).get("model"), "clips": per}
+            meta = json.loads((ws / pid / "meta.json").read_text(encoding="utf-8"))
+            res["project_content_language"] = meta.get("content_language")
         if pid:
             tr = ws / pid / "transcript.json"
             if tr.is_file():
