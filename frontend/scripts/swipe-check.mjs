@@ -179,6 +179,19 @@ if (PARTS.includes("flow")) {
   const cy = box.y + box.height / 2;
   const first = await topId(page);
   const second = start.cards[1].id;
+  // the browser's own frame interval at rest (median of ~0.6 s): 16.7 ms on a 60 Hz screen, 6.9 on 144 Hz, 33.3 on
+  // a CI runner without a GPU (software drawing caps it at 30 fps). The drag must not do worse than that.
+  const idle = await page.evaluate(() => new Promise((done) => {
+    const d = [];
+    let last = 0;
+    const tick = (t) => {
+      if (last) d.push(t - last);
+      last = t;
+      if (d.length < 40) requestAnimationFrame(tick);
+      else done(d.sort((a, b) => a - b)[20]);
+    };
+    requestAnimationFrame(tick);
+  }));
   await page.evaluate(() => {
     window.__ft = [];
     window.__on = true;
@@ -191,6 +204,10 @@ if (PARTS.includes("flow")) {
       if (window.__on) requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
+    window.__pev = []; // pointer events on the way (printed only when the drag fails)
+    for (const k of ["pointerdown", "pointermove", "pointerup", "pointercancel", "lostpointercapture", "gotpointercapture"])
+      window.addEventListener(k, (e) => window.__pev.length < 40 && window.__pev.push(`${k.replace("pointer", "")}:${e.target?.className?.toString?.().split(" ")[0] || e.target?.tagName}${e.defaultPrevented ? "!" : ""}`), true);
+    window.__card0 = document.querySelector(".swp-card.depth-0");
     window.__waiting = 0;
     document.querySelectorAll(".swp-card.depth-1 video").forEach((v) => v.addEventListener("waiting", () => window.__waiting++));
   });
@@ -219,7 +236,8 @@ if (PARTS.includes("flow")) {
       const path = [];
       for (let n = e; n && path.length < 5; n = n.parentElement) path.push(`${n.tagName.toLowerCase()}.${String(n.className).split(" ").join(".")}`);
       return JSON.stringify({ motion: document.documentElement.dataset.motion, cid: c?.dataset.cid, tf: c?.style.transform, p: c?.style.getPropertyValue("--swp-p"),
-        cards: [...document.querySelectorAll(".swp-card")].map((n) => `${n.dataset.cid}@${n.dataset.depth}`), under: path.join(" < "), dialogs: document.querySelectorAll(".modal-backdrop").length });
+        cards: [...document.querySelectorAll(".swp-card")].map((n) => `${n.dataset.cid}@${n.dataset.depth}`), under: path.join(" < "), dialogs: document.querySelectorAll(".modal-backdrop").length,
+        sameCard: window.__card0 === c, events: (window.__pev || []).slice(0, 14).join(" ") });
     }, [cx + 12 * 25, cy + 24]);
   check(tint > 0.4, `dragging right shows the green hint (opacity ${tint.toFixed(2)})${why ? ` ${why}` : ""}`);
   await page.evaluate(() => { window.__up = performance.now(); });
@@ -236,9 +254,14 @@ if (PARTS.includes("flow")) {
   const sorted = [...ft].sort((a, b) => a - b);
   const p95 = sorted[Math.floor(sorted.length * 0.95)] ?? 0;
   const worst = sorted[sorted.length - 1] ?? 0;
-  const dropped = ft.filter((d) => d > 34).length;
-  say(`frame times during drag + fly: ${ft.length} frames, p95 ${p95.toFixed(1)} ms, worst ${worst.toFixed(1)} ms, >34 ms: ${dropped}`);
-  check(ft.length >= 25 && p95 <= 20 && dropped <= 2, "the drag and the fly-out run at 60 fps (p95 <= 20 ms, at most 2 slow frames)");
+  // 60 Hz or faster at rest: the old 60 fps rule (p95 <= 20 ms, a slow frame > 34 ms). A browser that is slower at rest
+  // (CI, software drawing) is held to its own pace: p95 <= 1.25 x, a slow frame > 2 x its interval.
+  const okP95 = Math.max(20, idle * 1.25);
+  const slowAt = Math.max(34, idle * 2.05);
+  const dropped = ft.filter((d) => d > slowAt).length;
+  say(`frame times during drag + fly: ${ft.length} frames, p95 ${p95.toFixed(1)} ms, worst ${worst.toFixed(1)} ms, >${slowAt.toFixed(0)} ms: ${dropped} (at rest ${idle.toFixed(1)} ms)`);
+  check(ft.length >= 25 && p95 <= okP95 && dropped <= 2,
+    `the drag and the fly-out keep the browser's frame rate (p95 <= ${okP95.toFixed(0)} ms, at most 2 slow frames; 60 fps on a 60 Hz screen)`);
   check((await topId(page)) === second && (await count(page)).replace(/\s/g, "") === `2/${N}`, "drag right picked it: the next card, 2 / N");
   const smooth = await page.waitForFunction(() => {
     const v = document.querySelector(".swp-card.depth-0 video");
