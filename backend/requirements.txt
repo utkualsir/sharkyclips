@@ -13,8 +13,8 @@ sherpa-onnx>=2.0.3,!=2.0.4  # laughter / shouting detection (small ONNX audio-ev
 # Apple Silicon (M1/M2/M3/M4...) only:
 mlx-whisper>=0.4.3; platform_system == "Darwin" and platform_machine == "arm64"
 # Phase 5 - web UI + 9:16 rendering
-fastapi>=0.165.0
-opentelemetry-api>=1.45.2  # 1.2.52: CVE-2026-126360 (pulled in by fastapi)
+fastapi>=0.165.2
+opentelemetry-api>=1.46.1  # 1.2.52: CVE-2026-126360 (pulled in by fastapi)
 uvicorn>=0.55.0
 opencv-python-headless>=4.14.0.94,<5   # facecam detection: 5.x dropped CascadeClassifier + the bundled face model (1.2.83, PR #33)
 requests>=2.34.2            # Ollama API, Twitch chat
@@ -29,19 +29,19 @@ pywebview>=6.2.1
 # 1.2.18 - study cards: formulas rendered with matplotlib's mathtext (no LaTeX install needed)
 matplotlib>=3.11.2
 # 1.2.42 - automatic TikTok posts through TikTok Studio (uses the installed Chrome / Edge)
-playwright>=1.65.2
+playwright>=1.65.3
 
 # Security floors for indirect dependencies (OSV-Scanner, docs/research/osv-report.md). pip would
 # normally pick newer versions anyway; these make sure an old, vulnerable one is never kept.
 pillow>=13.0.0              # via matplotlib, pystray, rapidocr
 pycryptodomex>=3.24.2       # via yt-dlp[default]
-curl-cffi>=0.15.0           # via yt-dlp[curl-cffi] (PYSEC-2026-2431)
-httpx2>=2.17.0              # via huggingface_hub (faster-whisper)
-httpcore2>=2.17.0           # via httpx2
+curl-cffi>=0.17.0           # via yt-dlp[curl-cffi] (PYSEC-2026-2431)
+httpx2>=2.18.0              # via huggingface_hub (faster-whisper)
+httpcore2>=2.18.0           # via httpx2
 bottle>=0.13.5              # via pywebview (PYSEC-2022-227, PYSEC-2021-129)
 anyio>=4.16.0               # via fastapi / starlette
 certifi>=2026.11.20         # via requests
-idna>=3.20                  # via requests, anyio
+idna>=3.21                  # via requests, anyio
 # 1.2.72 - Photo slideshow: photos (JPG / PNG / WebP) and iPhone HEIC photos
 pillow>=13.0.0
 pi-heif>=1.4.0           # HEIC decoding only (pillow-heif without the GPL x265 encoder)
