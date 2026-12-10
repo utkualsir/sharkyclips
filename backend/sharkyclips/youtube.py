@@ -773,6 +773,27 @@ def access_token() -> str:
         return tok["access_token"]
 
 
+FRESH_EVERY_S = 6 * 3600
+_fresh = {"at": 0.0}
+
+
+def keep_fresh(now: float | None = None) -> str | None:
+    """1.2.103 background: renew the access token every few hours (silently). If Google ended the
+    sign-in (removed access, or 7 days passed while the Google app is in "Testing"), this notices it
+    BEFORE a share: the app asks for the one-click reconnect, and shares wait in the queue meanwhile.
+    Returns "refreshed" | "signed_out" | "failed" | None (nothing to do)."""
+    now = time.time() if now is None else now
+    if not connected() or now - _fresh["at"] < FRESH_EVERY_S:
+        return None
+    _fresh["at"] = now
+    _expire_access()
+    try:
+        access_token()
+        return "refreshed"
+    except SharkyClipsError as exc:
+        return "signed_out" if getattr(exc, "reason", None) == "signed_out" else "failed"
+
+
 def _signed_out(tok: dict, reason: str) -> None:
     """Forget a dead token but remember whose it was, for the one-click reconnect banner."""
     try:

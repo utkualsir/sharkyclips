@@ -231,6 +231,14 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   `shortsfmt.clip_max_s()`; the live preview plays it (`studio.live_replays`, `usePreviewPlayback`). Stuck game note =
   `game/stuckgame.py` (VRAM per process, no window / match over, never closes; env `SHARKYCLIPS_STUCK_GAMES=0` / `_FAKE`).
   E2E: `frontend/scripts/simple-flow-check.mjs` (fixture c11 has a big moment) + golden path's tick -> Share step.
+- One-click share everywhere (1.2.103) = `official.py` (SharkyClips' own TikTok / Instagram apps: `SWITCH` per platform,
+  OFF until the platform approves; keys only from the CI secret `SHARKYCLIPS_OFFICIAL_APPS_JSON` -> installer, never the
+  repo; tests: env `SHARKYCLIPS_OFFICIAL_API=tiktok,reels` + `SHARKYCLIPS_OFFICIAL_APPS`) + `platforms.official_start` /
+  `official_connected` / `simple` / `meta_on()` (every old `META_AUTOMATION` read) / `purge_stats` (30 days, all on
+  Disconnect: the privacy policy promises it). Instagram's redirect = the website relay `docs/sitegen/connect/` (port in
+  the OAuth state). Instagram defaults to "assist" like TikTok. YouTube signed out = queued (`waiting.reason
+  "reconnect"`, `publishing.resume_after_reconnect`), never failed; `youtube.keep_fresh` renews every 6 h. Settings shows
+  `components/SimpleAccounts.tsx` only. Approval texts: `docs/platform-approval/`. Tests: `test_one_click_publish.py`.
 - Browser checks on a shared fixture server set up their own state and put it back (`frontend/scripts/fixture-state.mjs`:
   mode checked after setting, settings / review / clips made by hand restored, also on a crash); prove order
   independence with `node frontend/scripts/run-shuffled.mjs <url> <pid> [rounds] [seed]`.

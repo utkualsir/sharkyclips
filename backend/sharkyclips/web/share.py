@@ -159,14 +159,17 @@ def _platforms_view() -> dict:
         a = acc[p]
         by_hand = modes[p] == "semi"
         assisted = modes[p] == "assist"  # 1.2.70: filled in in your browser, you click Post (no account)
-        usable = by_hand or assisted or (a["connected"] and a["health"]["pill"] != "signed_out")
+        # 1.2.103: YouTube signed out by Google still counts: the clip waits in the queue and goes
+        # by itself after the one-click reconnect (a share never fails because of the sign-in)
+        waits = p == "youtube" and not a["connected"] and a["health"].get("reason") == "signed_out"
+        usable = by_hand or assisted or waits or (a["connected"] and a["health"]["pill"] != "signed_out")
         out[p] = {"platform": p, "name": M.NAMES[p], "usable": bool(usable), "connected": bool(a["connected"]),
                   "mode": modes[p], "by_hand": by_hand, "manual": by_hand, "assist": assisted,
-                  "handle": a.get("handle"), "pill": a["health"]["pill"],
+                  "handle": a.get("handle"), "pill": a["health"]["pill"], "waits_reconnect": waits,
                   # 1.2.68, said honestly: automatic TikTok drives TikTok Studio and can stop at a
                   # TikTok check (CAPTCHA, login); Instagram has no automatic posting at all
                   "auto_note": "assist" if assisted else "tiktok_beta" if p == "tiktok" and modes[p] == "browser" else
-                  "tiktok_manual" if p == "tiktok" else "ig_manual" if p == "reels" and not PF.META_AUTOMATION else None}
+                  "tiktok_manual" if p == "tiktok" else "ig_manual" if p == "reels" and not PF.meta_on() else None}
     return out
 
 

@@ -429,7 +429,7 @@ function SocialCard({ a, quota, onChange }: { a: Account; quota: Quota | null | 
         (p === "tiktok" ? (
           !viaBrowser && <TikTokSetup a={a} onDone={() => (accountsChanged(), onChange())} />
         ) : (
-          <InstagramSetup a={a} onDone={() => (accountsChanged(), onChange())} />
+          a.meta_off === false && <InstagramSetup a={a} onDone={() => (accountsChanged(), onChange())} />
         ))}
     </article>
   );

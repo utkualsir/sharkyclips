@@ -259,8 +259,21 @@ export const publishApi = {
   setTargets: (targets: Target[]) => req<{ targets: Target[] }>("PUT", "/api/publish/targets", { targets }),
 };
 
+/** 1.2.103 Settings: per platform only "Connected" / "Not connected". */
+export type SimpleAccount = {
+  platform: Target;
+  connected: boolean;
+  reconnect: boolean;
+  can_connect: boolean;
+  filled_page?: boolean;
+};
+export type SimpleAccounts = Record<Target, SimpleAccount>;
+
 export const accountsApi = {
   list: () => req<Accounts>("GET", "/api/accounts"),
+  simple: () => req<SimpleAccounts>("GET", "/api/accounts/simple"),
+  officialConnect: (p: "tiktok" | "reels") =>
+    req<{ url: string; opened: boolean }>("POST", `/api/platforms/${p}/official/connect`, { open: true }),
   check: (p: Target) => req<Accounts>("POST", `/api/accounts/${p}/check`),
   disconnect: (p: "tiktok" | "reels") => req<Accounts>("DELETE", `/api/accounts/${p}`),
   avatar: (p: Target, stamp: string | number = "") => `/api/accounts/${p}/avatar?v=${encodeURIComponent(String(stamp))}`,

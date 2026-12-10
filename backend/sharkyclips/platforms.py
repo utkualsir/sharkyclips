@@ -56,6 +56,14 @@ META_AUTOMATION = False
 AUTO_RETRY_MAX = 1
 
 
+def meta_on() -> bool:
+    """Phase 3 (1.2.103): Meta's API may be used: the old switch (tests) or SharkyClips' own approved
+    Instagram app (official.py). Off in the product until Meta approves the app."""
+    from . import official
+
+    return META_AUTOMATION or official.enabled("reels")
+
+
 def _endpoint(env: str, default: str) -> str:
     url = os.environ.get(env)
     if url:
@@ -132,6 +140,10 @@ def forget(name: str, everything: bool = True) -> None:
     if name == "tiktok":
         _tiktok_revoke()
     _token_path(name).unlink(missing_ok=True)
+    try:  # 1.2.103: the numbers read from the platform go too (privacy policy)
+        purge_stats(name, everything=True)
+    except OSError:
+        pass
     for f in ("avatar.jpg", "problem.json", "quota.json"):
         (folder(name) / f).unlink(missing_ok=True)
     _creator_cache.clear()
@@ -153,7 +165,14 @@ def _tiktok_revoke() -> None:
 
 
 def load_app(name: str) -> dict | None:
-    return secretstore.load(folder(name) / "app.enc")
+    app = secretstore.load(folder(name) / "app.enc")
+    if app and app.get("official"):  # SharkyClips' own app: always this build's keys (they may rotate)
+        from . import official
+
+        keys = official.app(name)
+        if keys:
+            app = {**app, **keys}
+    return app
 
 
 def save_app(name: str, data: dict) -> None:
@@ -196,12 +215,14 @@ def mode(name: str) -> str:
     upload page in your browser and you click Post; else 'semi' (by hand)."""
     if name == "youtube":
         return "api"
+    if official_connected(name):  # 1.2.103: connected through SharkyClips' own approved app: automatic
+        return "api"
     want = (config.get("platform_modes") or {}).get(name)
-    if want is None and name == "tiktok":  # 1.2.70: nothing picked yet: the assisted upload
+    if want is None:  # 1.2.70 TikTok, 1.2.103 Instagram too: nothing picked yet: the page opens filled in
         want = "assist"
     if want == "assist":
         return "assist" if assist_available() else "semi"
-    if name == "reels" and not META_AUTOMATION:
+    if name == "reels" and not meta_on():
         return "semi"  # 1.2.50: Manual mode, always
     if name == "tiktok" and want == "browser":  # 1.2.42: TikTok Studio in SharkyClips' own browser
         from . import tiktok_browser
@@ -210,6 +231,60 @@ def mode(name: str) -> str:
     if want != "api" or not connected(name):
         return "semi"
     return "semi" if (problem(name) or {}).get("kind") == "signed_out" else "api"
+
+
+def official_connected(name: str) -> bool:
+    """1.2.103: connected through SharkyClips' own app, its switch is on and the sign-in still works."""
+    from . import official
+
+    if name not in official.PLATFORMS or not official.enabled(name):
+        return False
+    tok = load_token(name) or {}
+    if not tok.get("access_token") or not tok.get("official"):
+        return False
+    return (problem(name) or {}).get("kind") != "signed_out"
+
+
+def official_start(name: str, port: int) -> str:
+    """1.2.103 one-click "Connect": the platform's own sign-in page with SharkyClips' app (PKCE for
+    TikTok). The browser comes back to the callback route, which finishes the sign-in."""
+    from . import official
+
+    if not official.enabled(name):
+        raise SharkyClipsError("This platform can't be connected yet.",
+                               "When you share, its upload page opens ready for you.")
+    keys = official.app(name) or {}
+    app = load_app(name) or {}
+    if not app.get("official"):  # replaces an own developer app (it can be set up again in Advanced)
+        app = {}
+    save_app(name, {**app, **keys, "official": True, "audited": True})
+    if name == "tiktok":
+        return tiktok_start("", "", port, official=True)
+    state = f"{int(port)}.{secrets.token_urlsafe(16)}"  # the relay page reads the port from the state
+    redirect = official.relay()
+    save_app("reels", {**(load_app("reels") or {}), "redirect": redirect})
+    with _plock:
+        _pending["ig"] = {"state": state, "redirect": redirect, "at": time.time(), "official": True}
+    q = {"client_id": keys["app_id"], "redirect_uri": redirect, "response_type": "code", "scope": IG_SCOPES,
+         "state": state, "enable_fb_login": "0", "force_reauth": "true"}
+    return f"{ig_auth_host()}/oauth/authorize?{urlencode(q)}"
+
+
+def simple(name: str) -> dict:
+    """1.2.103 Settings: just "Connected" / "Not connected" and whether a Connect button makes sense."""
+    from . import official
+
+    if name == "youtube":
+        from . import youtube
+
+        st = youtube.status()
+        return {"platform": "youtube", "connected": bool(st["connected"]),
+                "reconnect": bool(not st["connected"] and st.get("signed_out")), "can_connect": True}
+    on = official.enabled(name)
+    conn = official_connected(name)
+    lost = on and bool((load_token(name) or {}).get("official")) and not conn
+    return {"platform": name, "connected": conn, "reconnect": lost, "can_connect": on,
+            "filled_page": not conn}
 
 
 def status(name: str) -> dict:
@@ -224,7 +299,7 @@ def status(name: str) -> dict:
     if name == "reels":
         out["privacy_note"] = "app_review" if not app.get("audited") else None
         out["expires_at"] = tok.get("expires_at")
-        out["meta_off"] = not META_AUTOMATION
+        out["meta_off"] = not meta_on()
     return out
 
 
@@ -239,7 +314,7 @@ def set_mode(name: str, value: str) -> dict:
 
         if not tiktok_browser.logged_in():
             raise SharkyClipsError("Log in to TikTok first.", "Settings > Accounts > TikTok > Log in to TikTok.")
-    if name == "reels" and value == "api" and not META_AUTOMATION:
+    if name == "reels" and value == "api" and not meta_on():
         raise SharkyClipsError("Automatic Instagram posting is switched off.",
                                "Meta restricted the account for automation: Instagram stays in Manual mode "
                                "(SharkyClips reminds you, you post from the Instagram app).")
@@ -313,8 +388,9 @@ def tiktok_redirect(port: int) -> str:
     return f"http://127.0.0.1:{port}/api/platforms/tiktok/callback"
 
 
-def tiktok_start(client_key: str, client_secret: str, port: int) -> str:
-    """Save the user's app and return the TikTok sign-in URL (PKCE)."""
+def tiktok_start(client_key: str, client_secret: str, port: int, official: bool = False) -> str:
+    """Save the user's app and return the TikTok sign-in URL (PKCE). official: SharkyClips' own app
+    (already saved by official_start)."""
     client_key, client_secret = client_key.strip(), client_secret.strip()
     saved = load_app("tiktok") or {}
     if not client_key and not client_secret and saved.get("client_key"):  # Reconnect: the saved app
@@ -323,13 +399,16 @@ def tiktok_start(client_key: str, client_secret: str, port: int) -> str:
         raise SharkyClipsError("Enter the Client key and Client secret of your TikTok app.",
                                "developers.tiktok.com -> Manage apps -> your app -> Credentials.")
     app = load_app("tiktok") or {}
+    if not official:
+        app.pop("official", None)
     save_app("tiktok", {**app, "client_key": client_key, "client_secret": client_secret})
     verifier = secrets.token_urlsafe(48)
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
     state = secrets.token_urlsafe(16)
     with _plock:
         _pending.clear()
-        _pending[state] = {"verifier": verifier, "redirect": tiktok_redirect(port), "at": time.time()}
+        _pending[state] = {"verifier": verifier, "redirect": tiktok_redirect(port), "at": time.time(),
+                           "official": official}
     q = {"client_key": client_key, "scope": TIKTOK_SCOPES, "response_type": "code",
          "redirect_uri": tiktok_redirect(port), "state": state, "code_challenge": challenge,
          "code_challenge_method": "S256"}
@@ -357,6 +436,7 @@ def tiktok_finish(code: str, state: str) -> dict:
     t = load_token("tiktok") or {}
     t["account"] = name
     t["connected_at"] = time.time()
+    t["official"] = bool(p.get("official"))
     save_token("tiktok", t)
     note_problem("tiktok", None)
     _creator_cache.clear()
@@ -806,7 +886,7 @@ def _ig_json(r, what: str) -> dict:
 
 def meta_guard() -> None:
     """Refuses every call to Meta while META_AUTOMATION is off (1.2.50)."""
-    if not META_AUTOMATION:
+    if not meta_on():
         raise PlatformError("Instagram automation is off: SharkyClips no longer talks to Meta by itself.",
                             "Post it yourself from the Instagram app (Manual mode).", "reels", "meta_off", "fatal")
 
@@ -914,6 +994,42 @@ def record(project, cid: str, platform: str, **data) -> dict:
         except Exception:  # noqa: BLE001
             pass
     return cur
+
+
+STATS_KEEP_S = 30 * 86400
+STAT_FIELDS = ("views", "likes", "comments", "shares", "stats_at")
+
+
+def purge_stats(name: str, everything: bool = False, now: float | None = None) -> int:
+    """1.2.103 (privacy policy, TikTok / Instagram data): numbers read from the platform are deleted
+    after 30 days without a refresh, and all of them at once on Disconnect. Post ids and links stay
+    (the app must know which posts are its own). Returns how many records were cleaned."""
+    from .project import Project, write_json_atomic
+
+    now = time.time() if now is None else now
+    n = 0
+    root = config.workspace_dir()
+    if not root.is_dir():
+        return 0
+    for d in root.iterdir():
+        path = d / "platform_uploads.json"
+        if not path.is_file():
+            continue
+        with _rlock:
+            data = records(Project(d.name, d))
+            changed = False
+            for plats in data.values():
+                r = (plats or {}).get(name)
+                if not isinstance(r, dict) or not any(k in r for k in STAT_FIELDS):
+                    continue
+                if everything or now - float(r.get("stats_at") or 0) > STATS_KEEP_S:
+                    for k in STAT_FIELDS:
+                        r.pop(k, None)
+                    changed = True
+                    n += 1
+            if changed:
+                write_json_atomic(path, data)
+    return n
 
 
 # ===================================================================== 1.2.36: errors, health, avatars
@@ -1039,7 +1155,7 @@ def keep_fresh() -> list[str]:
             acts.append("refresh:tiktok")
         except SharkyClipsError:
             acts.append("refresh_failed:tiktok")
-    tok = (load_token("reels") or {}) if META_AUTOMATION else {}
+    tok = (load_token("reels") or {}) if meta_on() else {}
     if tok.get("access_token") and tok.get("graph") != "facebook" and \
             now - float(tok.get("saved_at") or 0) > IG_REFRESH_AFTER and \
             (problem("reels") or {}).get("kind") != "signed_out":
@@ -1077,8 +1193,8 @@ def account(name: str) -> dict:
                                ("signed_out" if b["pill"] == "signed_out" else None),
                                "message": blk.get("message")})
     if name == "reels":
-        out["stats"] = "insights" in str(tok.get("scope") or "insights") and META_AUTOMATION
-        out["meta_off"] = not META_AUTOMATION
+        out["stats"] = "insights" in str(tok.get("scope") or "insights") and meta_on()
+        out["meta_off"] = not meta_on()
         out["redirect"] = app.get("redirect")
     return out
 
@@ -1230,6 +1346,7 @@ def ig_start(app_id: str, app_secret: str, port: int, redirect: str | None = Non
                                "developers.facebook.com → your app → Instagram → API setup with Instagram login → "
                                "3. Set up Instagram business login → Business login settings.")
     app = load_app("reels") or {}
+    app.pop("official", None)  # your own Meta app replaces SharkyClips' one
     redirect = (redirect or "").strip() or ig_redirect(port)
     save_app("reels", {**app, "app_id": app_id, "app_secret": app_secret, "redirect": redirect})
     state = secrets.token_urlsafe(16)
@@ -1279,6 +1396,7 @@ def ig_finish(code: str, state: str | None = None, require_state: bool = False) 
     perms = d.get("permissions")
     tok = load_token("reels") or {}
     tok["scope"] = ",".join(perms) if isinstance(perms, list) else str(perms or IG_SCOPES)
+    tok["official"] = bool(p.get("official"))
     save_token("reels", tok)
     return st
 
@@ -1395,7 +1513,7 @@ def ig_recent(limit: int = 12) -> list[dict]:
 
 
 def ig_permalink(media: str) -> str | None:
-    if not META_AUTOMATION:
+    if not meta_on():
         return None
     tok = _ig_token()
     try:
@@ -1451,7 +1569,7 @@ def ig_stats(media: str) -> dict:
 
 def ig_delete(media: str) -> bool:
     """Delete a post. Meta only allows this for some apps: False means delete it in the Instagram app."""
-    if not META_AUTOMATION:  # 1.2.50: delete it in the Instagram app
+    if not meta_on():  # 1.2.50: delete it in the Instagram app
         return False
     tok = _ig_token()
     try:

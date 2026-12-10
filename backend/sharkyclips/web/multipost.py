@@ -396,6 +396,9 @@ def _youtube_state(project: Project, cid: str) -> dict:
             wait = {"code": "paused", "message": "Waiting: SharkyClips is paused while you play or the PC is busy."}
         elif why == "render":
             wait = {"code": "render", "message": pub.WAIT_TEXT["render"][0]}
+        elif why == "reconnect":  # 1.2.103: Google signed us out: queued, one-click reconnect
+            m, h = pub.WAIT_TEXT["reconnect"]
+            wait = {"code": "reconnect", "message": m, "hint": h}
         elif item.get("error"):
             wait = {"code": (item["error"] or {}).get("fix") or "retry", "message": item["error"].get("message"),
                     "hint": item["error"].get("hint"), "next_try_at": item.get("next_try_at")}
@@ -481,7 +484,7 @@ def accounts() -> dict:
           "encrypted": True, "stats": st["connected"], "mode": "api"}
     # 1.2.82: the Instagram card hides Meta's development-mode note / App Review box / post counter while
     # Meta automation is off (Instagram is posted by hand or assisted)
-    return {"youtube": yt, "tiktok": PF.account("tiktok"), "reels": {**PF.account("reels"), "meta_off": not PF.META_AUTOMATION}}
+    return {"youtube": yt, "tiktok": PF.account("tiktok"), "reels": {**PF.account("reels"), "meta_off": not PF.meta_on()}}
 
 
 def _posts_last_day(platform: str) -> int:
@@ -543,6 +546,8 @@ def problems(project: Project, cand: dict, want: list[str], d: dict, tt: dict | 
         # no API quota, no API post screen (the browser lane keeps its own daily limit)
         if semi:
             pass
+        elif p == "youtube" and a["health"].get("reason") == "signed_out":
+            pass  # 1.2.103: queued until the one-click reconnect, then it goes by itself
         elif not a["connected"]:  # (the content checks still run: fix everything in one go)
             out.append(_problem(p, "not_connected", "connect"))
         elif a["health"]["pill"] == "signed_out":
@@ -787,6 +792,10 @@ def _youtube_start(project: Project, cand: dict, when: datetime | None, d: dict,
         return {"status": "scheduled", "publish_at": _iso(after), "after": True}
     if when is None:
         P.put({**P.unschedule(item), "meta": meta, "prep": item.get("prep") or {}, "now": True})
+        if not youtube.connected() and youtube.signed_out() is not None:  # 1.2.103: waits for the reconnect
+            P.patch(key, waiting={"reason": "reconnect", "since": _iso(_now())})
+            pub.scheduler.poke()
+            return {"status": "preparing", "waits_reconnect": True}
         it = P.get(key)
         step, info = pub.next_step(project, A._cand(project, cand["id"]), it)
         if step == "upload":
@@ -931,7 +940,7 @@ def _social_start(project: Project, cand: dict, platform: str, when: datetime | 
         return out
     if v["modes"][platform] == "browser":
         return _browser_start(project, cand, when, v, caption)
-    if platform == "reels" and not PF.META_AUTOMATION:  # 1.2.50: never through Meta's API
+    if platform == "reels" and not PF.meta_on():  # 1.2.50: never through Meta's API
         raise SharkyClipsError("Automatic Instagram posting is switched off.", "Instagram is in Manual mode.")
     settings = dict(v["tiktok"]["settings"]) if platform == "tiktok" and v.get("tiktok") else None
     if platform == "tiktok" and settings is not None and not v["tiktok"]["audited"]:
@@ -1026,7 +1035,7 @@ def run_post(project_id: str, cid: str, platform: str, job: Job | None = None) -
     rec = _rec(project, cid, platform)
     if rec.get("status") == "published":
         return {"status": "published", "url": rec.get("url")}
-    if platform == "reels" and rec.get("mode") not in HAND_MODES and not PF.META_AUTOMATION:
+    if platform == "reels" and rec.get("mode") not in HAND_MODES and not PF.meta_on():
         return pause_meta(project, cid, rec)  # 1.2.50: an automatic Instagram post never goes out
     try:
         if rec.get("mode") == "browser" and (rec.get("remote") or rec.get("submitted_at")):
@@ -1145,7 +1154,7 @@ def handoff(project: Project, cid: str, platforms: list[str] | None = None) -> d
                   "ai_label": bool(ai["dub"]) and bool(ai["label"])}
         if p == "reels":  # 1.2.50 Manual mode: title, description and hashtags to copy one by one
             out[p]["parts"] = caption_parts(caption)
-            out[p]["manual_mode"] = not PF.META_AUTOMATION
+            out[p]["manual_mode"] = not PF.meta_on()
     return {"project_id": project.id, "clip_id": cid, "platforms": out}
 
 
@@ -1524,7 +1533,7 @@ def retry(project: Project, cid: str, platform: str) -> dict:
         return {"status": "uploading"}
     if not rec:
         raise SharkyClipsError("Nothing to try again here.", "Press Publish.")
-    if platform == "reels" and rec.get("mode") not in HAND_MODES and not PF.META_AUTOMATION:
+    if platform == "reels" and rec.get("mode") not in HAND_MODES and not PF.meta_on():
         return prepare_manual(project, cid)  # 1.2.50: by hand from the Instagram app
     if rec.get("mode") == "browser":  # your Retry: post again (also after "not found")
         PF.record(project, cid, platform, submitted_at=None, remote=False, verify_tries=0, cleared=True)
@@ -1713,6 +1722,9 @@ def manual_summary() -> dict:
 # ===================================================================== the publish loop's part
 
 
+_purged = {"at": 0.0}
+
+
 def tick(now: datetime | None = None) -> list[str]:
     """Called every minute by the publish loop (inside jobs.automatic()): planned posts whose time
     has come (caught up if the PC was off), posts interrupted by a crash, posts still processing
@@ -1720,6 +1732,21 @@ def tick(now: datetime | None = None) -> list[str]:
     A = _app()
     now = now or _now()
     acts = PF.keep_fresh()
+    try:  # 1.2.103: the YouTube sign-in too (a sign-out is noticed before a share, not during it)
+        from .. import youtube
+
+        yt = youtube.keep_fresh()
+        if yt:
+            acts.append(f"youtube:{yt}")
+    except Exception:  # noqa: BLE001 - never stops the publish loop
+        pass
+    if time.time() - _purged["at"] > 86400:  # 1.2.103: TikTok / Instagram numbers older than 30 days go
+        _purged["at"] = time.time()
+        for p in SOCIAL:
+            try:
+                PF.purge_stats(p)
+            except Exception:  # noqa: BLE001
+                pass
     t = now.timestamp()
     for project in A.list_projects():
         recs = PF.records(project)
@@ -1734,7 +1761,7 @@ def tick(now: datetime | None = None) -> list[str]:
                                                               "Press Retry to make it again."))
                     acts.append(f"watchdog:{p}:{project.id}:{cid}")
                     continue
-                if p == "reels" and st and not PF.META_AUTOMATION and r.get("mode") != "assist":  # 1.2.50
+                if p == "reels" and st and not PF.meta_on() and r.get("mode") != "assist":  # 1.2.50
                     if r.get("mode") == "semi":
                         if manual_tick(project, cid, r, now):
                             acts.append(f"remind:reels:{project.id}:{cid}")
@@ -1792,7 +1819,7 @@ def tick(now: datetime | None = None) -> list[str]:
         pass
     if time.time() - _stats_at["t"] > STATS_EVERY_S:
         _stats_at["t"] = time.time()
-        if PF.connected("tiktok") or (PF.connected("reels") and PF.META_AUTOMATION):
+        if PF.connected("tiktok") or (PF.connected("reels") and PF.meta_on()):
             submit_stats()
             acts.append("stats:social")
     return acts
@@ -1827,7 +1854,7 @@ def sync_stats() -> dict:
                 if r.get("status") != "published":
                     continue
                 try:
-                    if p == "reels" and r.get("media_id") and PF.connected("reels") and PF.META_AUTOMATION:
+                    if p == "reels" and r.get("media_id") and PF.connected("reels") and PF.meta_on():
                         s = PF.ig_stats(r["media_id"])
                         PF.record(project, cid, p, views=s.get("views"), likes=s.get("likes"), stats_at=time.time(),
                                   url=r.get("url") or s.get("url"))
@@ -1975,7 +2002,7 @@ def api_shared(project_id: str, cid: str, platform: str, body: dict | None = Bod
 
 @router.get("/api/instagram/manual")
 def api_ig_manual() -> dict:
-    return {**manual_list(), "meta_off": not PF.META_AUTOMATION}
+    return {**manual_list(), "meta_off": not PF.meta_on()}
 
 
 @router.post("/api/instagram/manual/{project_id}/{cid}/prepare")

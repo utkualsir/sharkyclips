@@ -8,7 +8,7 @@ import { href } from "../router";
 import { useToast } from "../toast";
 import { Toggle } from "../components/ui";
 import { AutopilotCard } from "../components/EasyAuto";
-import { AccountsGrid } from "../components/Accounts";
+import { SimpleAccounts } from "../components/SimpleAccounts";
 import { UI_LANGUAGES, useI18n } from "../i18n";
 import { chooseLanguage, useMeta } from "../meta";
 import { StorageCard } from "../components/Storage";
@@ -80,8 +80,7 @@ export default function EasySettings() {
 
       <section className="card ez-set-card ez-set-accounts" id="accounts" aria-labelledby="ez-set-acc">
         <h2 id="ez-set-acc">{t("acc.title")}</h2>
-        <p className="muted" style={{ marginTop: 0 }}>{t("acc.lede")}</p>
-        <AccountsGrid />
+        <SimpleAccounts />
       </section>
 
       <LanguageSpeedCard part="language" />

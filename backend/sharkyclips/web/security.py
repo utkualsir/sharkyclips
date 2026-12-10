@@ -47,7 +47,7 @@ TOKEN_HEADER = "x-sharkyclips-token"
 TOKEN_FILE = "api_token"
 SAFE_METHODS = ("GET", "HEAD", "OPTIONS")
 # GET paths another site may open as a top-level page (OAuth providers send the browser back here)
-NAVIGABLE_API = ("/api/platforms/reels/callback",)
+NAVIGABLE_API = ("/api/platforms/reels/callback", "/api/platforms/tiktok/callback")
 # Request bodies: at most MAX_BODY bytes, except the routes that stream a file to disk (they keep
 # their own limits). Stops a huge JSON / image body from filling the memory.
 MAX_BODY = 64 * 1024 * 1024

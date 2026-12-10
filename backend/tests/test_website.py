@@ -44,7 +44,8 @@ def test_every_language_has_every_text():
 def test_all_pages_are_written_with_alternates(site):
     mod, out = site
     pages = sorted(p.relative_to(out).as_posix() for p in out.rglob("*.html"))
-    assert len(pages) == 12 * 8 + 1  # 8 pages per language + 404
+    assert len(pages) == 12 * 8 + 2  # 8 pages per language + 404 + the Instagram sign-in relay (1.2.103)
+    assert "connect/instagram.html" in pages
     sitemap = (out / "sitemap.xml").read_text(encoding="utf-8")
     assert sitemap.count("<loc>") == 96 and 'hreflang="x-default"' in sitemap
     assert "Sitemap: https://utkualsir.github.io/sharkyclips-site/sitemap.xml" in (out / "robots.txt").read_text(encoding="utf-8")

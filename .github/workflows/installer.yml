@@ -131,6 +131,9 @@ jobs:
           "ISCC=$iscc" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
           & $iscc /? | Select-Object -First 2
       - name: Build the installer
+        env:
+          # 1.2.103: SharkyClips' own TikTok / Instagram app keys (empty until the platforms approve the app)
+          SHARKYCLIPS_OFFICIAL_APPS_JSON: ${{ secrets.SHARKYCLIPS_OFFICIAL_APPS_JSON }}
         run: python installer/windows/build_installer.py
       - name: Smoke test (silent install, launch, UI, doctor, CPU render, uninstall)
         shell: powershell

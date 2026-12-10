@@ -17,7 +17,7 @@ import { Modal } from "./ui";
 const TIP_KEY = "sc-yt-warning-tip-seen";
 const CONSOLE = "https://console.cloud.google.com";
 
-function tipSeen(): boolean {
+export function tipSeen(): boolean {
   try {
     return localStorage.getItem(TIP_KEY) === "1";
   } catch {
@@ -25,7 +25,7 @@ function tipSeen(): boolean {
   }
 }
 
-function setTipSeen() {
+export function setTipSeen() {
   try {
     localStorage.setItem(TIP_KEY, "1");
   } catch {
@@ -401,7 +401,7 @@ export function openOwnProject() {
 
 // ---------------------------------------------------------------- the warning-screen tip
 
-function WarningTip({
+export function WarningTip({
   onClose,
   onGo,
 }: {
@@ -790,7 +790,8 @@ export function YoutubeSignedOutBanner() {
       <span className="yt-banner-text">
         {name
           ? t("ytc.signed_out_banner", { name })
-          : t("ytc.signed_out_banner_plain")}
+          : t("ytc.signed_out_banner_plain")}{" "}
+        {t("ytc.signed_out_waits")}
       </span>
       {c.phase === "waiting" ? (
         <>

@@ -1,0 +1,73 @@
+{
+  "_note": "Texts for the TikTok and Meta developer forms (filled in by Claude in Chrome). Source of truth: tiktok.md / meta.md; keep both in step. Fields marked FILL_BY_HAND need the owner.",
+  "tiktok": {
+    "portal": "https://developers.tiktok.com/apps/",
+    "app": {
+      "app_name": "SharkyClips",
+      "category": "Video & Photo",
+      "platform": "Desktop",
+      "description": "Free desktop app that turns your own stream recordings into short clips and posts them to your TikTok.",
+      "long_description": "SharkyClips is a free, open-source desktop app for streamers. It finds the best moments in the user's own stream recording on their own computer, cuts them into vertical short clips with captions, and lets the user share a clip to TikTok, YouTube Shorts and Instagram Reels with one button. Everything runs locally; there is no SharkyClips server. TikTok is used only to post the clips the user chooses to share, to show which account a clip goes to, and to show the views of those posts.",
+      "website_url": "https://utkualsir.github.io/sharkyclips-site/",
+      "terms_url": "https://utkualsir.github.io/sharkyclips-site/terms.html",
+      "privacy_url": "https://utkualsir.github.io/sharkyclips-site/privacy.html",
+      "icon": "SharkyClips logo 1024x1024 PNG (installer/make_icons.py)"
+    },
+    "products": [
+      "Login Kit",
+      "Content Posting API (Direct Post, FILE_UPLOAD)"
+    ],
+    "login_kit": {
+      "platform": "Desktop",
+      "redirect_uri": "http://127.0.0.1:*/api/platforms/tiktok/callback"
+    },
+    "scopes": {
+      "user.info.basic": "To show the user which TikTok account a clip will be posted to (display name and avatar on the share screen and in Settings), as TikTok's posting guidelines require.",
+      "video.publish": "To post the short clip the user chose to share, directly to their own TikTok account, with the privacy level and interaction settings the user picks on the share screen. SharkyClips only posts after the user presses Share.",
+      "video.list": "To show the user the views and likes of the clips they posted with SharkyClips, next to each clip, so they can see which moments work. Only the user's own videos posted with SharkyClips are matched."
+    },
+    "audit": {
+      "how_the_api_is_used": "SharkyClips is a free desktop app for streamers (Windows, macOS, Linux). The user imports their own stream recording; the app finds highlights on the user's computer and makes vertical clips. When the user presses Share on a clip, SharkyClips shows TikTok's posting screen inside the app: the creator's nickname and avatar from creator_info, a \"Who can see this video\" choice with no preselected value (only the options creator_info returns), switches for comments, duet and stitch (disabled when the creator turned them off), the commercial content disclosure (\"Your brand\" / \"Branded content\", with the matching labels), a preview of the clip, and TikTok's Music Usage Confirmation. Nothing is posted before the user confirms. The clip is uploaded with Direct Post (FILE_UPLOAD, chunked), and the app checks the status with /v2/post/publish/status/fetch/ and tells the user when the post is live or why it failed. The user can disconnect at any time, which revokes the token.",
+      "expected_volume": "Under 1,000 users, about 1-5 posts per user per day",
+      "content_source": "Only content the user created (their own stream recordings). No scraping, no re-uploading other people's content, nothing is posted without the user pressing Share.",
+      "demo_video": "Record per screencast.md (TikTok part)"
+    }
+  },
+  "meta": {
+    "step_0_appeal_first": {
+      "where": "https://business.facebook.com/accountquality > restricted asset > Request review",
+      "appeal_text": "Hello, our business account was restricted on 16 November 2026 for automation. SharkyClips is a free, open-source desktop app that helps streamers post short clips of their own streams. We have since removed every unofficial or automated way of using Instagram. The app no longer contacts Meta by itself at all; by default it only opens Instagram's normal upload page with the user's video and caption filled in, and the person presses Share themselves. In the future we want to use only the official Instagram API with Instagram Login (content publishing) after a normal App Review, with clear consent, a public privacy policy (https://utkualsir.github.io/sharkyclips-site/privacy.html) and posting only when the user presses Share. We are sorry for the earlier setup and ask you to review and lift the restriction so we can go through App Review the official way. Thank you."
+    },
+    "portal": "https://developers.facebook.com/apps/",
+    "app": {
+      "app_name": "SharkyClips",
+      "contact_email": "FILL_BY_HAND",
+      "use_case": "Manage messaging and content on Instagram (Instagram API with Instagram Login)",
+      "business_portfolio": "FILL_BY_HAND (the restored / verified portfolio)"
+    },
+    "basic_settings": {
+      "display_name": "SharkyClips",
+      "app_domains": "utkualsir.github.io",
+      "privacy_policy_url": "https://utkualsir.github.io/sharkyclips-site/privacy.html",
+      "terms_of_service_url": "https://utkualsir.github.io/sharkyclips-site/terms.html",
+      "data_deletion_instructions_url": "https://utkualsir.github.io/sharkyclips-site/privacy.html#instagram",
+      "category": "Entertainment",
+      "website_platform_url": "https://utkualsir.github.io/sharkyclips-site/"
+    },
+    "instagram_login": {
+      "permissions": [
+        "instagram_business_basic",
+        "instagram_business_content_publish",
+        "instagram_business_manage_insights"
+      ],
+      "oauth_redirect_uri": "https://utkualsir.github.io/sharkyclips-site/connect/instagram.html"
+    },
+    "permission_reasons": {
+      "instagram_business_basic": "SharkyClips is a desktop app that helps streamers share short clips of their own streams. We use instagram_business_basic to show the user which Instagram account they connected (username and profile picture) in Settings and on the share screen, so they always know where a clip will be posted. We read nothing else.",
+      "instagram_business_content_publish": "When the user presses Share on a clip they made from their own stream recording, SharkyClips posts that one clip as a Reel to the user's own Instagram professional account, with the caption the user sees and can edit on the share screen. We create a media container, upload the video, wait until it is processed and publish it, then show the user the link. Nothing is posted without the user pressing Share, and the app never posts on a schedule the user did not set.",
+      "instagram_business_manage_insights": "After a clip is posted, SharkyClips shows the user how many views and likes that Reel got, next to the clip in the app, so they can see which moments their audience likes. We only read insights of Reels the user posted with SharkyClips. Numbers stay on the user's computer and are deleted after 30 days without a refresh and at once when the user disconnects."
+    },
+    "reviewer_instructions": "SharkyClips is a desktop app (Windows installer: https://utkualsir.github.io/sharkyclips-site/download.html). 1) Install and open SharkyClips. 2) Open Settings > Accounts and press Connect next to Instagram; log in with the test Instagram professional account and press Allow. 3) Open the sample project (included in the app) or import any short video, open a clip and press Share; keep Instagram switched on and press Share. 4) The clip appears as a Reel on the test account; the app shows the link and later the views. 5) Settings > Accounts > Disconnect removes the access. The screencast shows the same steps.",
+    "screencast": "Record per screencast.md (Instagram part)"
+  }
+}

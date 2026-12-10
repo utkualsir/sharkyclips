@@ -403,6 +403,8 @@ export function ShareSheet({
                     const dropped = (plan?.rows ?? []).filter((r) => (r.dropped ?? []).some((x) => x.platform === p));
                     const sub = doneAll
                       ? t("ss.already")
+                      : pl.waits_reconnect
+                        ? t("ss.yt_waits")
                       : on && dropped.length === cards.length
                         ? t("ss.cant_here")
                         : pl.assist

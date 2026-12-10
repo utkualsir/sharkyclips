@@ -649,8 +649,11 @@ def on_uploaded(key: str, entry: dict, body: dict) -> dict:
 # 1.2.70 ("stuck Sharing..."): a clip that waits says why, and a wait nothing will end turns into
 # a clear error with Retry after WATCHDOG_S (it used to stay "Sharing..." forever)
 WATCHDOG_S = 60.0
-WAIT_REASONS = ("bleep_check", "render", "render_missing")
+WAIT_REASONS = ("bleep_check", "render", "render_missing", "reconnect")
 WAIT_TEXT = {
+    # 1.2.103: Google ended the sign-in (e.g. after 7 days while the Google app is in "Testing"): the
+    # clip waits in the queue, never fails silently, and goes up by itself once YouTube is reconnected
+    "reconnect": ("Waiting for YouTube: reconnect it with one click.", "It uploads by itself right after."),
     "bleep_check": ("Waiting: a swear in this clip is still heard.",
                     "Listen to the clip (Bleep report), then press \"I checked it\". It uploads right after."),
     "render": ("Waiting: the clip is still being made.", None),
@@ -676,6 +679,36 @@ def note_wait(key: str, item: dict, info: dict, now: datetime) -> str:
     return f"wait_{reason}"
 
 
+def _signed_out_waits() -> bool:
+    """YouTube was connected and Google signed SharkyClips out (or the token just died): shares wait."""
+    from .. import youtube
+
+    return not youtube.connected() and youtube.signed_out() is not None
+
+
+def resume_after_reconnect(now: datetime | None = None) -> list[str]:
+    """1.2.103: YouTube is connected again: every clip that waited for it (or stopped with "reconnect"
+    before it was reconnected) goes on by itself. Returns the keys it let go."""
+    from .. import youtube
+
+    if not youtube.connected():
+        return []
+    now = now or P.now_utc()
+    since = P.parse((youtube.status() or {}).get("connected_at"))
+    out = []
+    for key, it in P.load().items():
+        if it.get("video_id"):
+            continue
+        w = (it.get("waiting") or {}).get("reason") == "reconnect"
+        err = it.get("error") or {}
+        stuck = bool(it.get("attention")) and err.get("fix") == "reconnect" and \
+            (since is None or (P.parse(err.get("at")) or now) <= since)
+        if w or stuck:
+            P.patch(key, waiting=None, attention=False, error=None, attempts=0, next_try_at=None)
+            out.append(key)
+    return out
+
+
 def on_failed(key: str, exc: BaseException) -> None:
     from .jobs import JobCancelled
 
@@ -685,6 +718,10 @@ def on_failed(key: str, exc: BaseException) -> None:
     if item is None:
         return
     nxt = P.after_failure(item, exc)
+    if getattr(exc, "reason", None) in ("signed_out", "not_connected") and _signed_out_waits():
+        # 1.2.103: queued, not failed: it continues by itself after the one-click reconnect
+        nxt.update(attention=False, next_try_at=None, attempts=int(item.get("attempts") or 0),
+                   waiting={"reason": "reconnect", "since": iso(P.now_utc())})
     if (nxt.get("error") or {}).get("fix") == "reschedule" and item.get("publish_at"):
         try:  # the release time passed meanwhile: the next free slot
             rel = releases()
@@ -818,6 +855,19 @@ class Scheduler:
                 P.patch(key, publish_at=iso(nt), moved_from=it.get("moved_from") or it["publish_at"])
                 it["publish_at"] = iso(nt)
                 acts.append(f"moved:{key}")
+        if not youtube.connected() and youtube.signed_out() is not None:
+            # 1.2.103: signed out by Google: the clips wait in the queue (one-click reconnect, then they go)
+            for key, it in items.items():
+                if "_cand" in it and (it.get("now") or it.get("publish_at")) and not it.get("video_id") \
+                        and (it.get("waiting") or {}).get("reason") != "reconnect":
+                    P.patch(key, waiting={"reason": "reconnect", "since": iso(now)}, attention=False)
+                    acts.append(f"wait_reconnect:{key}")
+            return acts
+        for key in resume_after_reconnect(now):
+            acts.append(f"resumed:{key}")
+            if key in items and "_cand" in items[key]:
+                items[key] = {**(P.get(key) or {}), "_cand": items[key]["_cand"],
+                              "_project": items[key]["_project"]}
         if config.get("publish_auto") is False or not youtube.connected():
             # 1.2.68: never silent: a clip that should go now says why it can't
             why = ("YouTube isn't connected.", "Connect YouTube, then press Retry.", "reconnect")                 if not youtube.connected() else                 ("Automatic YouTube uploads are switched off.", "Switch them on in Settings > Publishing.", "retry")

@@ -54,3 +54,5 @@ api_token
 workers/shared-pool/wrangler.toml
 workers/shared-pool/.wrangler/
 workers/**/*key*.json
+backend/sharkyclips/official_apps.json
+official_apps.json

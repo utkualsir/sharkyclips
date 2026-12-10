@@ -9,6 +9,240 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.103] - 2026-12-10
+One Share press now sends your clip everywhere: YouTube uploads it by itself, and TikTok and Instagram open their upload page ready for you. If YouTube signs you out, your clips wait and go up by themselves after one click.
+
+### New
+- **Share everywhere with one press:** YouTube gets the clip with its title, description and hashtags, without any more questions. TikTok and Instagram open their upload page with the video and the caption already filled in, and you just press Post. TikTok and Instagram never make YouTube wait.
+- **Instagram is ready for you too:** like TikTok, Instagram's upload page now opens filled in. You can still choose to post by hand.
+- **Simple accounts:** Settings show each platform as "Connected" or "Not connected", with one button to connect or disconnect. Nothing technical.
+
+### Improved
+- SharkyClips renews your YouTube connection in the background. If YouTube still signs you out (for example after 7 days), you see one "Reconnect" button.
+- When you disconnect TikTok or Instagram, SharkyClips also deletes the views and likes it read from there. Numbers older than 30 days are deleted by themselves.
+- The privacy policy and the terms on the website now explain clearly how TikTok and Instagram are used.
+
+### Fixed
+- When YouTube signed you out, a clip you shared stopped with an error. Now it waits in the queue and uploads by itself, once, right after you reconnect.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Artık tek bir Paylaş dokunuşu klibini her yere gönderiyor: YouTube kendisi yüklüyor, TikTok ve Instagram yükleme sayfasını hazır açıyor. YouTube bağlantını keserse klipler bekliyor ve tek tıkla yeniden bağlanınca kendiliğinden yükleniyor.
+
+### Yeni
+- **Tek dokunuşla her yerde paylaş:** YouTube klibi başlığı, açıklaması ve hashtag'leriyle başka soru sormadan alıyor. TikTok ve Instagram yükleme sayfasını video ve açıklama doldurulmuş olarak açıyor, sen sadece Paylaş'a basıyorsun. TikTok ve Instagram, YouTube'u asla bekletmiyor.
+- **Instagram da hazır:** TikTok gibi Instagram'ın yükleme sayfası da artık doldurulmuş açılıyor. İstersen yine elle paylaşabilirsin.
+- **Sade hesaplar:** Ayarlar her platformu "Bağlı" ya da "Bağlı değil" olarak gösteriyor; bağlamak ya da bağlantıyı kesmek için tek bir düğme var. Teknik ayrıntı yok.
+
+### İyileştirmeler
+- SharkyClips YouTube bağlantını arka planda yeniliyor. YouTube yine de bağlantını keserse (örneğin 7 gün sonra) tek bir "Yeniden bağlan" düğmesi görüyorsun.
+- TikTok ya da Instagram bağlantısını kestiğinde SharkyClips oradan okuduğu izlenme ve beğenileri de siliyor. 30 günden eski sayılar kendiliğinden siliniyor.
+- Web sitesindeki gizlilik politikası ve kullanım koşulları artık TikTok ve Instagram'ın nasıl kullanıldığını açıkça anlatıyor.
+
+### Düzeltmeler
+- YouTube bağlantını kestiğinde paylaştığın klip hatayla duruyordu. Artık kuyrukta bekliyor ve yeniden bağlandığın anda kendiliğinden, bir kez yükleniyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Ahora un solo toque en Compartir envía tu clip a todas partes: YouTube lo sube solo, y TikTok e Instagram abren su página de subida lista para ti. Si YouTube cierra tu sesión, tus clips esperan y se suben solos tras un clic.
+
+### Nuevo
+- **Comparte en todas partes con un toque:** YouTube recibe el clip con su título, descripción y hashtags, sin más preguntas. TikTok e Instagram abren su página de subida con el vídeo y el texto ya puestos, y solo pulsas Publicar. TikTok e Instagram nunca hacen esperar a YouTube.
+- **Instagram también está listo:** como TikTok, la página de subida de Instagram ahora se abre rellenada. Aún puedes publicar a mano si quieres.
+- **Cuentas sencillas:** los ajustes muestran cada plataforma como "Conectada" o "No conectada", con un botón para conectar o desconectar. Nada técnico.
+
+### Mejoras
+- SharkyClips renueva tu conexión con YouTube en segundo plano. Si YouTube aun así cierra tu sesión (por ejemplo tras 7 días), ves un solo botón "Volver a conectar".
+- Al desconectar TikTok o Instagram, SharkyClips también borra las vistas y los me gusta que leyó de allí. Los números de más de 30 días se borran solos.
+- La política de privacidad y las condiciones en la web ahora explican claramente cómo se usan TikTok e Instagram.
+
+### Correcciones
+- Cuando YouTube cerraba tu sesión, un clip que compartías se detenía con un error. Ahora espera en la cola y se sube solo, una vez, justo después de volver a conectar.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Agora um só toque em Compartilhar envia seu clipe para todo lugar: o YouTube envia sozinho, e o TikTok e o Instagram abrem a página de envio pronta para você. Se o YouTube desconectar você, seus clipes esperam e sobem sozinhos depois de um clique.
+
+### Novo
+- **Compartilhe em todo lugar com um toque:** o YouTube recebe o clipe com título, descrição e hashtags, sem mais perguntas. O TikTok e o Instagram abrem a página de envio com o vídeo e a legenda já preenchidos, e você só aperta Publicar. O TikTok e o Instagram nunca fazem o YouTube esperar.
+- **O Instagram também fica pronto:** como o TikTok, a página de envio do Instagram agora abre preenchida. Você ainda pode publicar à mão se quiser.
+- **Contas simples:** as configurações mostram cada plataforma como "Conectado" ou "Não conectado", com um botão para conectar ou desconectar. Nada técnico.
+
+### Melhorias
+- O SharkyClips renova sua conexão com o YouTube em segundo plano. Se o YouTube ainda assim desconectar você (por exemplo depois de 7 dias), você vê um só botão "Reconectar".
+- Ao desconectar o TikTok ou o Instagram, o SharkyClips também apaga as visualizações e curtidas que leu de lá. Números com mais de 30 dias são apagados sozinhos.
+- A política de privacidade e os termos no site agora explicam com clareza como o TikTok e o Instagram são usados.
+
+### Correções
+- Quando o YouTube desconectava você, um clipe compartilhado parava com um erro. Agora ele espera na fila e sobe sozinho, uma vez, logo depois que você reconecta.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Ein Druck auf Teilen schickt deinen Clip jetzt überallhin: YouTube lädt ihn selbst hoch, TikTok und Instagram öffnen ihre Upload-Seite fertig für dich. Meldet YouTube dich ab, warten deine Clips und gehen nach einem Klick von selbst hoch.
+
+### Neu
+- **Mit einem Druck überall teilen:** YouTube bekommt den Clip mit Titel, Beschreibung und Hashtags, ohne weitere Fragen. TikTok und Instagram öffnen ihre Upload-Seite mit Video und Text schon ausgefüllt, und du drückst nur noch Posten. TikTok und Instagram lassen YouTube nie warten.
+- **Auch Instagram ist bereit:** Wie bei TikTok öffnet sich jetzt auch die Upload-Seite von Instagram ausgefüllt. Du kannst weiterhin von Hand posten, wenn du willst.
+- **Einfache Konten:** Die Einstellungen zeigen jede Plattform als "Verbunden" oder "Nicht verbunden", mit einem Knopf zum Verbinden oder Trennen. Nichts Technisches.
+
+### Verbessert
+- SharkyClips erneuert deine YouTube-Verbindung im Hintergrund. Meldet YouTube dich trotzdem ab (zum Beispiel nach 7 Tagen), siehst du einen einzigen Knopf "Neu verbinden".
+- Wenn du TikTok oder Instagram trennst, löscht SharkyClips auch die Aufrufe und Likes, die es von dort gelesen hat. Zahlen, die älter als 30 Tage sind, werden von selbst gelöscht.
+- Die Datenschutzerklärung und die Nutzungsbedingungen auf der Website erklären jetzt klar, wie TikTok und Instagram genutzt werden.
+
+### Behoben
+- Wenn YouTube dich abgemeldet hatte, blieb ein geteilter Clip mit einem Fehler stehen. Jetzt wartet er in der Warteschlange und geht von selbst hoch, einmal, gleich nachdem du neu verbunden hast.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Un seul appui sur Partager envoie maintenant ton clip partout : YouTube le met en ligne tout seul, et TikTok et Instagram ouvrent leur page d'envoi prête pour toi. Si YouTube te déconnecte, tes clips attendent et partent tout seuls après un clic.
+
+### Nouveau
+- **Partager partout en un appui :** YouTube reçoit le clip avec son titre, sa description et ses hashtags, sans autre question. TikTok et Instagram ouvrent leur page d'envoi avec la vidéo et le texte déjà remplis, et tu n'as qu'à appuyer sur Publier. TikTok et Instagram ne font jamais attendre YouTube.
+- **Instagram est prêt aussi :** comme pour TikTok, la page d'envoi d'Instagram s'ouvre maintenant remplie. Tu peux toujours publier à la main si tu veux.
+- **Comptes simples :** les réglages montrent chaque plateforme comme « Connecté » ou « Non connecté », avec un bouton pour connecter ou déconnecter. Rien de technique.
+
+### Améliorations
+- SharkyClips renouvelle ta connexion YouTube en arrière-plan. Si YouTube te déconnecte quand même (par exemple après 7 jours), tu vois un seul bouton « Reconnecter ».
+- Quand tu déconnectes TikTok ou Instagram, SharkyClips supprime aussi les vues et les j'aime qu'il y a lus. Les chiffres de plus de 30 jours sont supprimés tout seuls.
+- La politique de confidentialité et les conditions sur le site expliquent maintenant clairement comment TikTok et Instagram sont utilisés.
+
+### Corrections
+- Quand YouTube te déconnectait, un clip partagé s'arrêtait avec une erreur. Maintenant il attend dans la file et part tout seul, une fois, juste après ta reconnexion.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Mostantól egyetlen Megosztás gombnyomás mindenhova elküldi a klipet: a YouTube magától feltölti, a TikTok és az Instagram pedig készen nyitja meg a feltöltési oldalát. Ha a YouTube kijelentkeztet, a klipjeid várnak, és egy kattintás után maguktól feltöltődnek.
+
+### Új
+- **Megosztás mindenhova egy gombnyomással:** a YouTube megkapja a klipet a címével, a leírásával és a hashtagekkel, további kérdés nélkül. A TikTok és az Instagram a videóval és a szöveggel kitöltve nyitja meg a feltöltési oldalát, neked csak a Közzététel gombot kell megnyomnod. A TikTok és az Instagram soha nem várakoztatja a YouTube-ot.
+- **Az Instagram is készen áll:** a TikTokhoz hasonlóan mostantól az Instagram feltöltési oldala is kitöltve nyílik meg. Ha akarod, továbbra is kézzel is közzéteheted.
+- **Egyszerű fiókok:** a beállítások minden platformot "Csatlakoztatva" vagy "Nincs csatlakoztatva" állapotban mutatnak, egy gombbal a csatlakoztatáshoz vagy a leválasztáshoz. Semmi technikai.
+
+### Fejlesztések
+- A SharkyClips a háttérben megújítja a YouTube-kapcsolatodat. Ha a YouTube mégis kijelentkeztet (például 7 nap után), egyetlen "Újracsatlakoztatás" gombot látsz.
+- Ha leválasztod a TikTokot vagy az Instagramot, a SharkyClips az onnan olvasott megtekintéseket és kedveléseket is törli. A 30 napnál régebbi számok maguktól törlődnek.
+- A weboldalon az adatvédelmi irányelvek és a felhasználási feltételek most világosan elmagyarázzák, hogyan használjuk a TikTokot és az Instagramot.
+
+### Javítások
+- Ha a YouTube kijelentkeztetett, a megosztott klip hibával megállt. Most a sorban vár, és az újracsatlakozás után azonnal magától, egyszer feltöltődik.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Teraz jedno naciśnięcie Udostępnij wysyła twój klip wszędzie: YouTube przesyła go sam, a TikTok i Instagram otwierają gotową stronę przesyłania. Jeśli YouTube cię wyloguje, klipy czekają i same się wyślą po jednym kliknięciu.
+
+### Nowości
+- **Udostępniaj wszędzie jednym naciśnięciem:** YouTube dostaje klip z tytułem, opisem i hashtagami, bez dodatkowych pytań. TikTok i Instagram otwierają stronę przesyłania z gotowym filmem i opisem, a ty tylko klikasz Opublikuj. TikTok i Instagram nigdy nie każą czekać YouTube.
+- **Instagram też jest gotowy:** tak jak TikTok, strona przesyłania Instagrama otwiera się teraz wypełniona. Nadal możesz publikować ręcznie, jeśli chcesz.
+- **Proste konta:** ustawienia pokazują każdą platformę jako "Połączono" albo "Nie połączono", z jednym przyciskiem do połączenia lub odłączenia. Nic technicznego.
+
+### Ulepszenia
+- SharkyClips odnawia połączenie z YouTube w tle. Jeśli YouTube mimo to cię wyloguje (na przykład po 7 dniach), zobaczysz jeden przycisk "Połącz ponownie".
+- Gdy odłączasz TikToka lub Instagrama, SharkyClips usuwa też wyświetlenia i polubienia, które stamtąd odczytał. Liczby starsze niż 30 dni usuwają się same.
+- Polityka prywatności i warunki na stronie jasno wyjaśniają teraz, jak używane są TikTok i Instagram.
+
+### Poprawki
+- Gdy YouTube cię wylogował, udostępniony klip zatrzymywał się z błędem. Teraz czeka w kolejce i sam wysyła się raz, zaraz po ponownym połączeniu.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Теперь одно нажатие «Поделиться» отправляет клип везде: YouTube загружает его сам, а TikTok и Instagram открывают готовую страницу загрузки. Если YouTube отключит вас, клипы подождут и загрузятся сами после одного клика.
+
+### Новое
+- **Делитесь везде одним нажатием:** YouTube получает клип с названием, описанием и хештегами без лишних вопросов. TikTok и Instagram открывают страницу загрузки с уже заполненными видео и подписью, вам остаётся нажать «Опубликовать». TikTok и Instagram никогда не задерживают YouTube.
+- **Instagram тоже готов:** как и в TikTok, страница загрузки Instagram теперь открывается заполненной. По желанию можно по-прежнему публиковать вручную.
+- **Простые аккаунты:** в настройках каждая платформа показана как «Подключено» или «Не подключено», с одной кнопкой, чтобы подключить или отключить. Ничего технического.
+
+### Улучшения
+- SharkyClips обновляет подключение к YouTube в фоне. Если YouTube всё же отключит вас (например, через 7 дней), вы увидите одну кнопку «Подключить снова».
+- Когда вы отключаете TikTok или Instagram, SharkyClips также удаляет просмотры и лайки, которые оттуда получил. Данные старше 30 дней удаляются сами.
+- Политика конфиденциальности и условия на сайте теперь понятно объясняют, как используются TikTok и Instagram.
+
+### Исправления
+- Когда YouTube отключал вас, отправленный клип останавливался с ошибкой. Теперь он ждёт в очереди и сам загружается один раз сразу после повторного подключения.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+الآن ضغطة واحدة على مشاركة ترسل مقطعك إلى كل مكان: يرفعه يوتيوب وحده، ويفتح تيك توك وإنستغرام صفحة الرفع جاهزة لك. إذا قطع يوتيوب اتصالك، تنتظر مقاطعك وتُرفع وحدها بعد نقرة واحدة.
+
+### جديد
+- **شارك في كل مكان بضغطة واحدة:** يحصل يوتيوب على المقطع مع عنوانه ووصفه ووسومه دون أي أسئلة أخرى. يفتح تيك توك وإنستغرام صفحة الرفع مع الفيديو والنص جاهزين، وعليك فقط الضغط على نشر. لا يجعل تيك توك وإنستغرام يوتيوب ينتظر أبدًا.
+- **إنستغرام جاهز أيضًا:** مثل تيك توك، تُفتح صفحة الرفع في إنستغرام الآن مملوءة. ويمكنك النشر يدويًا إن أردت.
+- **حسابات بسيطة:** تعرض الإعدادات كل منصة بأنها "متصل" أو "غير متصل"، مع زر واحد للربط أو قطع الاتصال. لا شيء تقني.
+
+### تحسينات
+- يجدد SharkyClips اتصالك بيوتيوب في الخلفية. وإذا قطع يوتيوب اتصالك رغم ذلك (مثلًا بعد 7 أيام)، يظهر لك زر واحد "إعادة الربط".
+- عند قطع الاتصال بتيك توك أو إنستغرام، يحذف SharkyClips أيضًا المشاهدات والإعجابات التي قرأها من هناك. وتُحذف الأرقام الأقدم من 30 يومًا وحدها.
+- توضح سياسة الخصوصية والشروط على الموقع الآن بوضوح كيف يُستخدم تيك توك وإنستغرام.
+
+### إصلاحات
+- عندما كان يوتيوب يقطع اتصالك، كان المقطع الذي شاركته يتوقف مع خطأ. الآن ينتظر في قائمة الانتظار ويُرفع وحده مرة واحدة فور إعادة الربط.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+现在点一次“分享”就能把剪辑发到所有平台：YouTube 自动上传，TikTok 和 Instagram 打开已准备好的上传页面。如果 YouTube 让你退出登录，剪辑会等待，点一下重新连接后自动上传。
+
+### 新功能
+- **一键分享到所有平台：** YouTube 直接收到带标题、简介和话题标签的剪辑，不再多问。TikTok 和 Instagram 打开已填好视频和文案的上传页面，你只需点“发布”。TikTok 和 Instagram 绝不会让 YouTube 等待。
+- **Instagram 也准备好了：** 和 TikTok 一样，Instagram 的上传页面现在也会自动填好。你仍然可以选择手动发布。
+- **简单的账号：** 设置中每个平台只显示“已连接”或“未连接”，并有一个按钮用于连接或断开。没有技术细节。
+
+### 改进
+- SharkyClips 会在后台更新你的 YouTube 连接。如果 YouTube 仍让你退出登录（例如 7 天后），你只会看到一个“重新连接”按钮。
+- 断开 TikTok 或 Instagram 时，SharkyClips 也会删除从那里读取的播放量和点赞数。超过 30 天的数据会自动删除。
+- 网站上的隐私政策和使用条款现在清楚地说明了如何使用 TikTok 和 Instagram。
+
+### 修复
+- 以前 YouTube 让你退出登录时，分享的剪辑会因错误停止。现在它会在队列中等待，重新连接后立即自动上传一次。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+「共有」を一度押すだけで、クリップがすべての場所へ送られるようになりました。YouTube は自動でアップロードし、TikTok と Instagram は準備済みのアップロードページを開きます。YouTube の接続が切れても、クリップは待機し、ワンクリックで再接続すると自動でアップロードされます。
+
+### 新機能
+- **ワンタッチでどこにでも共有：** YouTube にはタイトル、説明、ハッシュタグ付きでクリップが届き、追加の質問はありません。TikTok と Instagram は動画とキャプションが入力済みのアップロードページを開くので、あなたは「投稿」を押すだけです。TikTok と Instagram が YouTube を待たせることはありません。
+- **Instagram も準備完了：** TikTok と同じく、Instagram のアップロードページも入力済みで開くようになりました。手動で投稿することもできます。
+- **シンプルなアカウント：** 設定では各プラットフォームが「接続済み」か「未接続」で表示され、接続や解除はボタン一つです。技術的な情報はありません。
+
+### 改善
+- SharkyClips は YouTube の接続をバックグラウンドで更新します。それでも接続が切れた場合（たとえば 7 日後）、「再接続」ボタンが一つだけ表示されます。
+- TikTok や Instagram の接続を解除すると、そこから読み込んだ再生数といいね数も削除されます。30 日より古い数値は自動で削除されます。
+- サイトのプライバシーポリシーと利用規約で、TikTok と Instagram の使い方をわかりやすく説明するようになりました。
+
+### 修正
+- YouTube の接続が切れると、共有したクリップがエラーで止まっていました。今はキューで待機し、再接続した直後に自動で一度だけアップロードされます。
+
+</details>
+
 ## [1.2.102] - 2026-12-10
 SharkyClips now has one simple screen: drop your video, the best clips come ticked, untick what you don't want and press Share. The slow-motion replay is now off unless you switch it on for a clip.
 

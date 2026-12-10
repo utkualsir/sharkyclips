@@ -162,6 +162,7 @@ export interface SharePlatform {
   platform: Target;
   name: string;
   usable: boolean;
+  waits_reconnect?: boolean;
   connected: boolean;
   mode: PostMode;
   by_hand: boolean;

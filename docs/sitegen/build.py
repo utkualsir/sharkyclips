@@ -19,6 +19,8 @@ served from the site itself, and the only script is a small inline one (theme + 
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import html
 import json
 import os
@@ -957,6 +959,15 @@ def make_og() -> None:
     print("og image written")
 
 
+def connect_page() -> str:
+    """1.2.103: the Instagram sign-in relay (official.RELAY): forwards the one-time code to the app on
+    127.0.0.1. Its only script is inline and pinned by hash in the page's own CSP."""
+    js = (HERE / "connect" / "instagram.js").read_text(encoding="utf-8").replace("\r\n", "\n").strip()
+    digest = base64.b64encode(hashlib.sha256(js.encode("utf-8")).digest()).decode()
+    page = (HERE / "connect" / "instagram.html").read_text(encoding="utf-8").replace("\r\n", "\n")
+    return page.replace("__HASH__", digest).replace("__SCRIPT__", js)
+
+
 def main(argv: list[str]) -> int:
     texts = load_texts()
     problems = check_texts(texts)
@@ -991,6 +1002,8 @@ def main(argv: list[str]) -> int:
     for code in CODES:
         (OUT / "img" / f"demo-{code}.vtt").write_text(vtt(code, texts), encoding="utf-8", newline="\n")
     (OUT / "404.html").write_text(page_404(texts), encoding="utf-8", newline="\n")
+    (OUT / "connect").mkdir(parents=True, exist_ok=True)
+    (OUT / "connect" / "instagram.html").write_text(connect_page(), encoding="utf-8", newline="\n")
     (OUT / "release.json").write_text(release_json(), encoding="utf-8", newline="\n")
     (OUT / "sitemap.xml").write_text(sitemap(), encoding="utf-8", newline="\n")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n", encoding="utf-8", newline="\n")

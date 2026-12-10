@@ -447,7 +447,8 @@ def test_revoked_access_needs_a_reconnect(yt):
     acts = _drive(1)
     assert f"upload:{key}" in acts
     it = P.get(key)
-    assert it["attention"] and it["error"]["fix"] == "reconnect"
+    # 1.2.103: never a failure: it waits in the queue for the one-click reconnect, then goes by itself
+    assert not it["attention"] and it["error"]["fix"] == "reconnect" and it["waiting"]["reason"] == "reconnect"
     assert not youtube.connected()  # the dead token is gone; Settings asks to connect again
 
 

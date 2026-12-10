@@ -1,0 +1,67 @@
+# Platform approval: TikTok and Instagram (SharkyClips' one-time job)
+
+> **Türkçe özet:** Bu klasör, TikTok denetimi ve Meta incelemesi için formlara girilecek metinleri
+> içerir. Kullanıcılar hiçbir başvuru yapmaz; bu iş SharkyClips'in. Formları Claude in Chrome
+> doldurabilir: her alanın metni `tiktok.md`, `meta.md` ve `form-fields.json` içinde hazır. Onay
+> gelince `backend/sharkyclips/official.py` içindeki `SWITCH` açılır, uygulama anahtarları CI
+> secret'ına (`SHARKYCLIPS_OFFICIAL_APPS_JSON`) girilir ve yeni sürüm çıkar; gerisi hazır.
+
+Users never apply for anything. SharkyClips registers its own TikTok and Meta apps once, passes the
+platform reviews once, and every user then just presses **Connect** (the platform's own page,
+**Allow**) and later **Share**.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `tiktok.md` | TikTok for Developers: app registration, Login Kit (Desktop), Content Posting API (Direct Post), scope reasons, the audit form, and what the audit checks |
+| `meta.md` | Meta for Developers: the decision **appeal first vs. a new app**, app settings, Instagram API with Instagram Login, permission reasons, App Review, Business Verification |
+| `screencast.md` | The screen-recording script both reviews ask for (scene by scene, what to show and say) |
+| `form-fields.json` | The same form texts as plain field -> text pairs, for Claude in Chrome |
+
+## Public pages the forms point to (already live on the website)
+
+| What | URL |
+|---|---|
+| Website / app homepage | https://utkualsir.github.io/sharkyclips-site/ |
+| Privacy policy | https://utkualsir.github.io/sharkyclips-site/privacy.html |
+| TikTok data section | https://utkualsir.github.io/sharkyclips-site/privacy.html#tiktok |
+| Instagram data section (also the data deletion instructions) | https://utkualsir.github.io/sharkyclips-site/privacy.html#instagram |
+| Terms of use | https://utkualsir.github.io/sharkyclips-site/terms.html |
+| Instagram sign-in relay (OAuth redirect URI) | https://utkualsir.github.io/sharkyclips-site/connect/instagram.html |
+| App icon (1024 px source) | `assets/icon/` in the repo (`installer/make_icons.py` makes every size) |
+
+## What is already built (and tested against fake servers)
+
+* `backend/sharkyclips/official.py`: one switch per platform (`SWITCH = {"tiktok": False, "reels": False}`)
+  and the app keys, read from the CI secret `SHARKYCLIPS_OFFICIAL_APPS_JSON` (written into the
+  installer by `installer/windows/build_installer.py`; never in the repo).
+* Connect: TikTok Login Kit for Desktop with PKCE and the loopback redirect
+  `http://127.0.0.1:*/api/platforms/tiktok/callback`; Instagram Login with the website relay above
+  (the app's port travels in the OAuth `state`, the code is useless without the app secret).
+* Posting: TikTok Direct Post (`/v2/post/publish/video/init/`, chunked upload, status fetch),
+  Instagram Reels (resumable container, status, `media_publish`), retries, rate limits, token refresh
+  in the background, one-click "Reconnect" when a sign-in really ends.
+* Settings shows only "Connected" / "Not connected" per platform. Nothing about reviews or apps is
+  shown to users.
+* Until the switch is on: Share uploads to YouTube by itself and opens the TikTok / Instagram upload
+  pages filled in (the person presses Post). TikTok / Instagram never hold YouTube up.
+* Tests: `backend/tests/test_one_click_publish.py`.
+
+## When a platform approves
+
+1. Put the approved app's keys into the repository secret `SHARKYCLIPS_OFFICIAL_APPS_JSON`:
+   `{"tiktok": {"client_key": "...", "client_secret": "..."}, "reels": {"app_id": "...", "app_secret": "..."}}`
+   (only the approved platform's entry is needed).
+2. Set that platform to `True` in `official.SWITCH`.
+3. Release as usual (patch bump, changelog). Nothing else changes: users see a **Connect** button for
+   that platform in Settings > Accounts, and from then on Share posts there by itself.
+
+## One honest limit (TikTok's rule, not ours)
+
+TikTok's Content Sharing Guidelines (checked in the audit) require, for every Direct Post, that the
+person sees the account the post goes to, picks who can see it (no preselected value), can turn
+comments / duet / stitch on or off, discloses paid partnerships, and agrees to TikTok's Music Usage
+Confirmation. So after approval, a TikTok post through the API keeps one short confirmation on the
+share sheet (already built: `TikTokPanel` + the consent line). YouTube and Instagram go without any
+question.

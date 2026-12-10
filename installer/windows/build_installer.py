@@ -236,6 +236,23 @@ def build_launcher(stage: Path, ver: str) -> None:
 # ------------------------------------------------------------------ checks + 5 ISCC
 
 
+def add_official_apps(stage: Path) -> None:
+    """1.2.103: SharkyClips' own TikTok / Instagram app keys (official.py) come only from the CI secret
+    SHARKYCLIPS_OFFICIAL_APPS_JSON, never from the repo. Without it the build simply has none (the
+    platforms then open their filled-in upload pages, as before approval)."""
+    import json as _json
+
+    raw = os.environ.get("SHARKYCLIPS_OFFICIAL_APPS_JSON", "").strip()
+    if not raw:
+        log("official apps: none in this build")
+        return
+    data = _json.loads(raw)
+    if not isinstance(data, dict) or not set(data) <= {"tiktok", "reels"}:
+        raise SystemExit("SHARKYCLIPS_OFFICIAL_APPS_JSON: expected {\"tiktok\": {...}, \"reels\": {...}}")
+    (stage / "backend" / "sharkyclips" / "official_apps.json").write_text(_json.dumps(data), encoding="utf-8")
+    log(f"official apps: {', '.join(sorted(data))}")
+
+
 def check_stage(stage: Path) -> None:
     """No secret may ever ship: no Google client, no token-like text in the app's own files."""
     bad = [p for p in stage.rglob("google_client.json")] + [p for p in stage.rglob("*.env")]
@@ -316,6 +333,7 @@ def main() -> None:
             head, sep, rest = text.partition("\n## [")
             log_md.write_text(f"{head}\n## [{ver}] - {time.strftime('%Y-%m-%d')}\n\nTest update {ver}.\n\n"
                               f"### Improved\n\n- Test update {ver}.\n{sep}{rest}", encoding="utf-8")
+    add_official_apps(stage)
     check_stage(stage)
     log(f"stage: {dir_size(stage) / 1e6:.0f} MB in {time.time() - t0:.0f} s")
     if args.stage_only:

@@ -4973,3 +4973,17 @@ body { background-image: var(--page-glow); background-repeat: no-repeat; }
 .bugrep pre { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 160px; overflow: auto; }
 .bugrep .bugrep-log { max-height: 200px; }
 .bugrep-log-toggle { justify-content: flex-start; gap: 8px; }
+
+/* 1.2.103 Settings > Accounts (simple view): one row per platform, Connected / Not connected */
+.sacc { display: grid; gap: 10px; min-width: 0; }
+.sacc-lede { margin: 0; }
+.sacc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sacc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r-sm); min-width: 0; }
+.sacc-text { display: grid; gap: 2px; flex: 1 1 160px; min-width: 0; }
+.sacc-name { font-weight: 600; }
+.sacc-note { font-size: var(--fs-xs); }
+.sacc-row .acc-pill { margin-inline-start: 0; }
+.sacc-pill-ph { width: 90px; height: 24px; }
+.sacc-wait { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-sm); }
+.sacc-wait .spinner { width: 12px; height: 12px; }
+.sacc-row > .ytc { flex-basis: 100%; }

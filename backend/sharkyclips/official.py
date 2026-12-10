@@ -1,0 +1,93 @@
+"""Phase 3 (1.2.103): SharkyClips' OWN TikTok and Instagram apps, behind one switch per platform.
+
+The goal: the user connects an account once ("Connect" -> the platform's own page -> "Allow") and
+from then on "Share" posts everywhere by itself, through the official APIs only:
+  tiktok  TikTok Content Posting API, Direct Post (Login Kit for Desktop, PKCE, loopback redirect
+          http://127.0.0.1:*/api/platforms/tiktok/callback - TikTok allows a wildcard port there)
+  reels   Instagram API with Instagram Login, content publishing (Meta wants one fixed redirect
+          address, so the sign-in comes back to the website's small relay page RELAY, which sends the
+          browser on to http://127.0.0.1:<port>/api/platforms/reels/callback; the port rides in the
+          OAuth state, the code is useless without our app secret)
+
+Both platforms review an app before it may post for everyone (TikTok's audit, Meta's App Review).
+That is SharkyClips' job, once, never the user's: docs/platform-approval/ has the texts. Until a
+platform approves, its SWITCH stays False and nothing here talks to it: the Share button opens that
+platform's upload page filled in (assisted upload) and the user presses Post. When approval comes,
+flip the switch (and ship the app's keys, below) in a release: everything else is already wired.
+
+The app keys (client key / secret, app id / secret) never live in the repo. Where they come from:
+  1. SHARKYCLIPS_OFFICIAL_APPS = path to a JSON file (tests, a dev build)
+  2. <settings>/official_apps.json
+  3. official_apps.json next to this file (the installer build writes it from a CI secret)
+Form: {"tiktok": {"client_key": "...", "client_secret": "..."},
+       "reels": {"app_id": "...", "app_secret": "..."}}
+
+Tests switch a platform on with SHARKYCLIPS_OFFICIAL_API=tiktok,reels (loopback fake servers only).
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+
+from . import config
+
+# Flip to True when the platform has approved SharkyClips' app (see docs/platform-approval/).
+SWITCH = {"tiktok": False, "reels": False}
+PLATFORMS = ("tiktok", "reels")
+RELAY = "https://utkualsir.github.io/sharkyclips-site/connect/instagram.html"
+FILE = "official_apps.json"
+
+
+def _forced() -> set[str] | None:
+    raw = os.environ.get("SHARKYCLIPS_OFFICIAL_API")
+    if raw is None:
+        return None
+    return {p.strip() for p in raw.split(",") if p.strip()}
+
+
+def switched_on(platform: str) -> bool:
+    forced = _forced()
+    if forced is not None:
+        return platform in forced
+    return bool(SWITCH.get(platform))
+
+
+def _candidates() -> list[Path]:
+    out = []
+    env = os.environ.get("SHARKYCLIPS_OFFICIAL_APPS")
+    if env:
+        out.append(Path(env))
+    out.append(config.config_dir() / FILE)
+    out.append(Path(__file__).with_name(FILE))
+    return out
+
+
+def app(platform: str) -> dict | None:
+    """SharkyClips' own app keys for the platform, or None when this build has none."""
+    need = ("client_key", "client_secret") if platform == "tiktok" else ("app_id", "app_secret")
+    for path in _candidates():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        entry = data.get(platform) if isinstance(data, dict) else None
+        if isinstance(entry, dict) and all(str(entry.get(k) or "").strip() for k in need):
+            return {k: str(entry[k]).strip() for k in need}
+    return None
+
+
+def enabled(platform: str) -> bool:
+    """Automatic posting through SharkyClips' own app: switched on AND the keys are in this build."""
+    return platform in PLATFORMS and switched_on(platform) and app(platform) is not None
+
+
+def relay() -> str:
+    """Instagram's redirect address (the website relay; tests point it at the fake server, loopback only)."""
+    from urllib.parse import urlparse
+
+    url = os.environ.get("SHARKYCLIPS_OFFICIAL_RELAY")
+    if url and (urlparse(url).hostname or "") in ("127.0.0.1", "localhost", "::1"):
+        return url
+    return RELAY

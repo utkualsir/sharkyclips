@@ -100,7 +100,8 @@ def _until(pred, timeout: float = 20.0) -> None:
 
 def test_tiktok_is_assisted_by_default_and_manual_stays_an_option(fake_browser):
     assert PF.mode("tiktok") == "assist"
-    assert PF.mode("reels") == "semi"  # Instagram: by hand unless switched on
+    assert PF.mode("reels") == "assist"  # 1.2.103: Instagram's page opens filled in too
+    assert PF.set_mode("reels", "semi")["mode"] == "semi"  # by hand stays an option
     assert PF.set_mode("reels", "assist")["mode"] == "assist"
     PF.set_mode("tiktok", "semi")
     assert PF.mode("tiktok") == "semi"

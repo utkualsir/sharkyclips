@@ -224,6 +224,32 @@ def api_forget(platform: str) -> dict:
     return PF.status(platform)
 
 
+# ===================================================================== 1.2.103: one-click connect
+
+
+@router.get("/api/accounts/simple")
+def api_simple_accounts() -> dict:
+    """Settings: per platform only "Connected" / "Not connected" (+ whether Connect makes sense)."""
+    return {p: PF.simple(p) for p in ("youtube", "tiktok", "reels")}
+
+
+@router.post("/api/platforms/{platform}/official/connect")
+def api_official_connect(platform: str, request: Request, body: dict | None = Body(default=None)) -> dict:
+    """"Connect" -> the platform's own page -> "Allow": SharkyClips' own app (official.py)."""
+    if not _app()._is_local(request):
+        raise SharkyClipsError("Connect it on the computer running SharkyClips.")
+    url = PF.official_start(_check(platform), request.url.port or 8000)
+    opened = False
+    if (body or {}).get("open", True):
+        import webbrowser
+
+        try:
+            opened = bool(webbrowser.open(url))
+        except Exception:  # noqa: BLE001 - the UI opens the link itself then
+            opened = False
+    return {"url": url, "opened": opened}
+
+
 @router.post("/api/platforms/tiktok/connect")
 def api_tiktok_connect(body: dict, request: Request) -> dict:
     if not _app()._is_local(request):
