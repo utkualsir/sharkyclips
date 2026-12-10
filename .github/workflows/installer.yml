@@ -64,9 +64,10 @@ jobs:
     needs: [macos-script, build-test-release]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     permissions:
       contents: write  # gh release upload
+      issues: write  # 1.2.101: the site watchdog's issue when the website doesn't take the release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -89,6 +90,12 @@ jobs:
           (cd docs/site && python3 -c "import pathlib,sys,zipfile; z=zipfile.ZipFile(sys.argv[1],'w',zipfile.ZIP_DEFLATED); [z.write(p, p.as_posix()) for p in sorted(pathlib.Path('.').rglob('*')) if p.is_file()]; z.close()" "../../website-$v.zip")
           gh release upload "v$v" "website-$v.zip" --clobber
           ls -l "website-$v.zip"
+      - name: The live website takes the release (watchdog; issue when it doesn't)
+        # 1.2.101: the site repo's chain looks for a new release every 2 minutes, so the site should be live
+        # within ~20 min; otherwise one "[site-watchdog]" issue tells the owner (closed again by itself)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 docs/sitegen/site_watchdog.py --wait 1500 --no-grace
 
   build-test-release:
     name: Build, install, smoke test, uninstall

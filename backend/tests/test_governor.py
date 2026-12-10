@@ -385,3 +385,92 @@ def test_tick_asks_the_job_manager_outside_its_lock():
     finally:
         procs.resume_all()  # real sensors: a busy PC may make it pause; never leak that
     assert seen and all(seen)
+
+
+def test_busy_tick_never_asks_the_job_manager_inside_its_lock():
+    """1.2.101: the same deadlock on the BUSY path (a job running): tick() asked busy() inside its lock
+    (the idle path above was fixed in 1.2.6x, this one was missed). Every busy() call during a tick with
+    work queued must find the governor lock free. CI's manual clip check froze exactly like this right
+    after "Job done: render" while a swear check was still running."""
+    seen = []
+
+    def busy():
+        free = []
+        t = threading.Thread(target=lambda: free.append(g._lock.acquire(timeout=1) and (g._lock.release() or True)))
+        t.start()
+        t.join()
+        seen.append(free[0])
+        return True
+
+    g = governor.Governor(busy=busy)
+    try:
+        for _ in range(6):  # the process scan runs every 5th tick: both kinds of tick
+            g.tick()
+    finally:
+        g._go.set()
+        procs.resume_all()
+        g.enforcer.restore_external()
+    assert len(seen) >= 6 and all(seen)
+
+
+def test_paused_total_answers_while_the_governor_lock_is_held():
+    """The job list calls paused_total() while it holds its own lock (to_dict of a running job when the
+    queue is saved): it must never wait for the governor's lock."""
+    g = governor.Governor(busy=lambda: False)
+    g._paused_total, g._paused_since = 5.0, time.monotonic() - 2.0
+    with g._lock:
+        out = []
+        t = threading.Thread(target=lambda: out.append(g.paused_total()), daemon=True)
+        t.start()
+        t.join(2.0)
+        assert out and 6.9 < out[0] < 8.0
+
+
+def test_job_list_and_governor_never_deadlock(tmp_path):
+    """The real pair: a job manager that saves its queue (to_dict of running jobs -> paused_total) and a
+    governor ticking with busy=jobs.busy, both hammered from threads. Before 1.2.101 this froze within
+    seconds; the job list must keep answering."""
+    from sharkyclips.web import jobs as J
+
+    g = governor.Governor()
+    jm = J.JobManager(store=tmp_path / "_queue.json")
+    g.busy = jm.busy
+    governor_get = governor.get
+    try:
+        governor.get = lambda: g  # type: ignore[assignment]
+        job = J.Job(id="j1", kind="render", lane="cpu", project_id="p", params={}, fn=None, persist=True)
+        job.status = "running"
+        jm._jobs[job.id] = job
+        stop = threading.Event()
+
+        def saver():
+            while not stop.is_set():
+                with jm._lock:
+                    jm._changed(job)
+
+        def ticker():
+            while not stop.is_set():
+                g.tick()
+
+        ts = [threading.Thread(target=saver, daemon=True), threading.Thread(target=ticker, daemon=True)]
+        for t in ts:
+            t.start()
+        t0 = time.monotonic()
+        answers = 0
+        while time.monotonic() - t0 < 3.0:
+            got = []
+            q = threading.Thread(target=lambda: got.append(jm.list()), daemon=True)
+            q.start()
+            q.join(2.0)
+            assert got, "the job list stopped answering (governor / job list deadlock)"
+            answers += 1
+        stop.set()
+        for t in ts:
+            t.join(3.0)
+            assert not t.is_alive()
+        assert answers > 3
+    finally:
+        governor.get = governor_get  # type: ignore[assignment]
+        g._go.set()
+        procs.resume_all()
+        g.enforcer.restore_external()

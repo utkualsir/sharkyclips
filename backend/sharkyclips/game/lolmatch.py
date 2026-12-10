@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 from datetime import datetime
 from pathlib import Path
 
@@ -200,11 +201,61 @@ def player_events(match: dict) -> list[dict]:
 # ===================================================================== attach to a project
 
 
-def _match_dirs(meta: dict) -> list[Path]:
+def _video_dirs(meta: dict) -> list[Path]:
+    """The recording's folder: only to move old match files out of it (1.2.101), never read from."""
     src = meta.get("source") or {}
     if src.get("type") == "file" and src.get("value"):
         return [Path(str(src["value"])).parent]
     return []
+
+
+MATCH_DATA = "match_data"  # <project>/match_data: the match files a deleted project took with it
+
+
+def _match_dirs(meta: dict, project: Project | None = None) -> list[Path]:
+    """Extra SharkyClips folders with match files (beside <settings>/lol_matches)."""
+    return [project.dir / MATCH_DATA] if project is not None else []
+
+
+def used_files(project: Project) -> set[str]:
+    p = events_path(project)
+    try:
+        d = read_json(p) if p.is_file() else {}
+    except (OSError, ValueError):
+        return set()
+    return {str(m.get("file")) for m in (d.get("matches") or []) if m.get("file")}
+
+
+def take_match_files(project: Project) -> list[str]:
+    """1.2.101: a project going to the trash takes the match files only it used along
+    (<project>/match_data), so emptying the trash removes them and Restore brings them back."""
+    from . import lolive
+
+    mine = used_files(project)
+    if not mine:
+        return []
+    others: set[str] = set()
+    try:
+        from ..project import list_projects
+
+        for pr in list_projects():
+            if pr.id != project.id:
+                others |= used_files(pr)
+    except Exception:  # noqa: BLE001
+        return []
+    moved = []
+    for name in sorted(mine - others):
+        src = lolive.matches_dir() / name
+        if not src.is_file():
+            continue
+        try:
+            dest = project.dir / MATCH_DATA
+            dest.mkdir(exist_ok=True)
+            shutil.move(str(src), str(dest / name))
+            moved.append(name)
+        except OSError:
+            continue
+    return moved
 
 
 def find(project: Project, matches: list[tuple[Path, dict]] | None = None) -> dict | None:
@@ -218,7 +269,8 @@ def find(project: Project, matches: list[tuple[Path, dict]] | None = None) -> di
     if (meta.get("source") or {}).get("type") != "file":
         return {"used": False, "why": "not_a_recording"}
     if matches is None:
-        matches = lolive.list_matches(_match_dirs(meta))
+        lolive.adopt_from(_video_dirs(meta))  # 1.2.101: old files next to the video -> data folder
+        matches = lolive.list_matches(_match_dirs(meta, project))
     obs = [float(d["obs_record_start"]) for _p, d in matches if d.get("obs_record_start")]
     clues = start_clues(meta, duration)
     start, conf, agreed = video_start(clues)

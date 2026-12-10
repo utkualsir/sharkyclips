@@ -497,6 +497,52 @@ def check_model_ready() -> bool:
         return False
 
 
+class EncoderCache:
+    """1.2.101: the swear check decodes the same 6 s window three times (prompt at 0 and 0.4, no prompt).
+    The encoder's output depends only on the audio, so it is computed once per window and reused by the
+    other passes (same numbers, ~15% of a pass saved). A few entries, keyed by the features' bytes."""
+
+    def __init__(self, engine, size: int = 4):
+        self.model = getattr(engine, "model", None)
+        self.size = size
+        self.cache: dict[tuple, object] = {}
+        self.hits = 0
+        self._orig = None
+
+    def __enter__(self):
+        m = self.model
+        if m is None or not hasattr(m, "encode"):
+            return self
+        import hashlib
+
+        self._orig = m.encode
+
+        def encode(features):
+            arr = np.ascontiguousarray(features)
+            key = (arr.shape, str(arr.dtype), hashlib.blake2b(arr.tobytes(), digest_size=16).hexdigest())
+            hit = self.cache.get(key)
+            if hit is not None:
+                self.hits += 1
+                return hit
+            out = self._orig(features)
+            if len(self.cache) >= self.size:
+                self.cache.pop(next(iter(self.cache)))
+            self.cache[key] = out
+            return out
+
+        m.encode = encode
+        return self
+
+    def __exit__(self, *exc):
+        if self._orig is not None:
+            try:
+                del self.model.encode  # back to the class method
+            except AttributeError:
+                self.model.encode = self._orig
+        self.cache.clear()
+        return False
+
+
 def transcribe_check(engine, samples: np.ndarray, language: str | None, prompt: str | None = None,
                      temperature: float = 0.0, hotwords: str | None = None) -> list[dict]:
     """One decoding pass of a short window for the swear check: no VAD (quiet bursts stay),

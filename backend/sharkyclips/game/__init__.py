@@ -242,6 +242,8 @@ def _scan(project: Project, game: str, key: str, on_progress: Callable[[float, f
             pass
 
     t0 = time.perf_counter()
+    if game == "lol":  # 1.2.101: the one-time champion icon download runs during the scan, not after it
+        champions.prefetch_icons()
     scanners: list[Scanner] = []
     lock = threading.Lock()
     workers = int(os.environ.get("SHARKYCLIPS_GAME_WORKERS") or 0) or (3 if frames.cuda_decode_available() else 2)

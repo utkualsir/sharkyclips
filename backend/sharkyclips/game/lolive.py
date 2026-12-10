@@ -14,8 +14,9 @@ rules: no information that gives an advantage). The port is 2999 by default; whe
 answer, the ports the match process listens on are tried. The certificate is self-signed.
 
 When the match ends (GameEnd event, the game closes or crashes, the API goes silent) the events go
-into one JSON file: <settings>/lol_matches/ (always, the matcher reads it) and next to the
-recordings (the watched / OBS recording folder) when there is one. Spectator / replay games are not
+into one JSON file in <settings>/lol_matches/ (the matcher reads it). 1.2.101: nothing is ever written
+into the recording folder any more; files an older version put next to the recordings are moved into
+<settings>/lol_matches/ (adopt_from). Spectator / replay games are not
 recorded (there is no active player). A partial file is kept every few seconds, so a SharkyClips
 crash keeps what it saw (finished on the next start).
 
@@ -36,6 +37,7 @@ from __future__ import annotations
 import http.client
 import json
 import os
+import shutil
 import ssl
 import threading
 import time
@@ -586,7 +588,7 @@ class Recorder:
             return
         d = m.to_dict()
         d["player_names"] = sorted(m.player_names)
-        self.last_file = write_match(d, self.out_dir(), self.record_dirs())
+        self.last_file = write_match(d, self.out_dir())
         self._partial_path().unlink(missing_ok=True)
         self.last_note = f"saved:{reason}"
         _log(f"saved {len(m.events)} events ({m.champion or '?'}, {m.mode or '?'}, "
@@ -607,7 +609,7 @@ class Recorder:
             d = read_json(p)
             if d.get("events"):
                 d["end_reason"] = "interrupted"
-                self.last_file = write_match(d, self.out_dir(), self.record_dirs())
+                self.last_file = write_match(d, self.out_dir())
                 _log(f"finished an interrupted match file -> {self.last_file}")
             p.unlink(missing_ok=True)
         except (OSError, ValueError):
@@ -657,27 +659,95 @@ def file_name(d: dict) -> str:
     return f"lol-match_{stamp}.events.json"
 
 
-def write_match(d: dict, out: Path, record_dirs: list[str]) -> str:
-    """The match file into <settings>/lol_matches (always) and next to the recordings (when the
-    recording folder exists). Returns the path next to the recordings, else the settings one."""
+def write_match(d: dict, out: Path, record_dirs: list[str] | None = None) -> str:
+    """The match file into <settings>/lol_matches. 1.2.101: never next to the recordings (the owner
+    saw them between the videos); `record_dirs` is ignored, kept for old callers."""
     name = file_name(d)
     out.mkdir(parents=True, exist_ok=True)
     main = out / name
     write_json_atomic(main, d)
-    shown = str(main)
-    for folder in record_dirs[:1]:
+    return str(main)
+
+
+def _is_match_file(p: Path) -> bool:
+    try:
+        if not p.is_file() or p.stat().st_size > 20 * 1024 * 1024:
+            return False
+        return read_json(p).get("kind") == "lol_live_events"
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def adopt_from(folders: list[Path | str], out: Path | None = None) -> list[str]:
+    """1.2.101: match files an older SharkyClips wrote next to the recordings move into
+    <settings>/lol_matches (only our own files: name pattern + kind "lol_live_events"). A file that
+    is already there with the same name is the same match: the newer / longer copy wins. Returns the
+    names moved. Never raises."""
+    out = out or matches_dir()
+    moved: list[str] = []
+    for folder in folders:
         try:
             f = Path(folder)
-            if f.is_dir():
-                write_json_atomic(f / name, d)
-                shown = str(f / name)
+            if not f.is_dir() or f.resolve() == out.resolve():
+                continue
+            files = sorted(f.glob("lol-match_*.events.json"))
         except OSError:
             continue
-    return shown
+        for p in files:
+            if not _is_match_file(p):
+                continue
+            try:
+                out.mkdir(parents=True, exist_ok=True)
+                dest = out / p.name
+                if dest.is_file() and dest.stat().st_size > p.stat().st_size:
+                    spare = out / "older_copies"  # a shorter copy of the same match: kept, never deleted
+                    spare.mkdir(exist_ok=True)
+                    shutil.move(str(p), str(spare / p.name))
+                else:
+                    shutil.move(str(p), str(dest))
+                moved.append(p.name)
+            except OSError:
+                continue
+    if moved:
+        _log(f"moved {len(moved)} match file(s) out of the recording folder into {out}")
+    return moved
+
+
+def _old_folders() -> list[Path]:
+    """Where older versions may have written match files: the recording folders and the folders of
+    the recordings imported as projects."""
+    out: list[Path] = [Path(x) for x in _record_dirs()]
+    try:
+        from ..project import list_projects
+
+        for pr in list_projects():
+            try:
+                src = (pr.load_meta().get("source") or {})
+                if src.get("type") == "file" and src.get("value"):
+                    out.append(Path(str(src["value"])).parent)
+            except Exception:  # noqa: BLE001
+                continue
+    except Exception:  # noqa: BLE001
+        pass
+    seen, uniq = set(), []
+    for f in out:
+        k = str(f).lower()
+        if k not in seen:
+            seen.add(k)
+            uniq.append(f)
+    return uniq
+
+
+def adopt_old_files() -> list[str]:
+    try:
+        return adopt_from(_old_folders())
+    except Exception:  # noqa: BLE001
+        return []
 
 
 def list_matches(extra_dirs: list[Path] | None = None) -> list[tuple[Path, dict]]:
-    """Every match file SharkyClips knows (settings folder + extra folders), newest first, each once."""
+    """Every match file SharkyClips knows (settings folder + extra SharkyClips folders such as a
+    project's own match_data), newest first, each once."""
     seen: dict[str, tuple[Path, dict]] = {}
     for folder in [matches_dir(), *(extra_dirs or [])]:
         try:
@@ -709,6 +779,7 @@ def install() -> Recorder | None:
     if config.get("lol_events_enabled") is False:
         return None
     if _recorder is None:
+        threading.Thread(target=adopt_old_files, name="lol-adopt", daemon=True).start()
         _recorder = Recorder()
         _recorder.start()
         _log("recorder on (waits for a League of Legends match)")

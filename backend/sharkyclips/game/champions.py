@@ -8,6 +8,7 @@ from the game vote. Offline or unsure -> no champion (titles just don't name one
 from __future__ import annotations
 
 import json
+import threading
 import urllib.request
 from pathlib import Path
 
@@ -24,28 +25,55 @@ def icon_dir() -> Path:
     return config.config_dir() / "game" / "lol_champions"
 
 
+_dl_lock = threading.Lock()
+_prefetch: threading.Thread | None = None
+
+
 def ensure_icons(timeout: float = 20) -> Path | None:
+    """The icons once per install. 1.2.101: ~170 files fetched 8 at a time (one after the other took ~80 s
+    on the first LoL video, and the HUD scan waited for it at its end), and only once even when asked from
+    two threads (prefetch_icons + identify)."""
     d = icon_dir()
     if (d / "champions.json").is_file():
         return d
-    try:
-        with urllib.request.urlopen(f"{DDRAGON}/api/versions.json", timeout=timeout) as r:
-            version = json.load(r)[0]
-        with urllib.request.urlopen(f"{DDRAGON}/cdn/{version}/data/en_US/champion.json", timeout=timeout) as r:
-            data = json.load(r)["data"]
-        d.mkdir(parents=True, exist_ok=True)
-        names = {}
-        for key, c in data.items():
-            path = d / f"{key}.png"
-            if not path.is_file():
-                with urllib.request.urlopen(f"{DDRAGON}/cdn/{version}/img/champion/{c['image']['full']}",
-                                            timeout=timeout) as r:
-                    path.write_bytes(r.read())
-            names[key] = c["name"]
-        (d / "champions.json").write_text(json.dumps({"version": version, "names": names}), encoding="utf-8")
-        return d
-    except Exception:
-        return None
+    with _dl_lock:
+        if (d / "champions.json").is_file():
+            return d
+        try:
+            with urllib.request.urlopen(f"{DDRAGON}/api/versions.json", timeout=timeout) as r:
+                version = json.load(r)[0]
+            with urllib.request.urlopen(f"{DDRAGON}/cdn/{version}/data/en_US/champion.json", timeout=timeout) as r:
+                data = json.load(r)["data"]
+            d.mkdir(parents=True, exist_ok=True)
+
+            def fetch(c: dict, path: Path) -> None:
+                if not path.is_file():
+                    with urllib.request.urlopen(f"{DDRAGON}/cdn/{version}/img/champion/{c['image']['full']}",
+                                                timeout=timeout) as r:
+                        body = r.read()
+                    tmp = path.with_suffix(".part")
+                    tmp.write_bytes(body)
+                    tmp.replace(path)
+
+            from concurrent.futures import ThreadPoolExecutor
+
+            with ThreadPoolExecutor(8) as ex:
+                for f in [ex.submit(fetch, c, d / f"{key}.png") for key, c in data.items()]:
+                    f.result()
+            names = {key: c["name"] for key, c in data.items()}
+            (d / "champions.json").write_text(json.dumps({"version": version, "names": names}), encoding="utf-8")
+            return d
+        except Exception:
+            return None
+
+
+def prefetch_icons() -> None:
+    """Start the one-time download in the background (the HUD scan runs meanwhile): never blocks."""
+    global _prefetch
+    if (icon_dir() / "champions.json").is_file() or (_prefetch is not None and _prefetch.is_alive()):
+        return
+    _prefetch = threading.Thread(target=ensure_icons, name="lol-icons", daemon=True)
+    _prefetch.start()
 
 
 def _prep(img: np.ndarray) -> np.ndarray:

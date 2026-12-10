@@ -1164,10 +1164,26 @@ def api_edit(project_id: str, cid: str, body: dict) -> dict:
         cur["start"] = None if abs(start - cand["start"]) < 0.05 else round(start, 2)
         cur["end"] = None if abs(end - cand["end"]) < 0.05 else round(end, 2)
         state.save_review(project, {"edits": {**review["edits"], cid: cur}})
+        _voices_for_new_part(project, cid)  # 1.2.101: before the swear check (same GPU lane, in order)
         if _strict_check_for(project, cid):  # 1.2.87: the new part of THIS clip only, then its render
             return view(project)
     ensure_renders(project, auto=False, only=cid, explicit=True)  # the user changed this clip
     return view(project)
+
+
+def _voices_for_new_part(project: Project, cid: str) -> bool:
+    """1.2.101: a clip made longer past the saved voice pass: the voices of the new part only (separation +
+    who speaks), so its captions split speakers like the rest. Never blocks the edit."""
+    try:
+        from .. import sample
+        from .voices_api import submit_voices, voices_missing
+
+        if sample.is_sample(project) or not voices_missing(project, cid):
+            return False
+        submit_voices(project.id, clip_ids=[cid], only=True)
+        return True
+    except Exception:  # noqa: BLE001 - the clip still renders with the main transcript's words
+        return False
 
 
 def _strict_check_for(project: Project, cid: str) -> bool:

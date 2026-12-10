@@ -23,6 +23,7 @@ Engines are injectable (tests mock Whisper, the aligner and the LLM).
 
 from __future__ import annotations
 
+import contextlib
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -251,6 +252,69 @@ def windows(regions: list[tuple[float, float]], centers: list[float], dur: float
         out.append((max(0.0, c - WIN / 2), min(dur, c + WIN / 2)))
     out = sorted({(round(a, 2), round(b, 2)) for a, b in out if b - a >= 0.3})
     return out
+
+
+SKIP_SAFE = True  # 1.2.101: leave out windows of safe spans (safe_spans); off = hear every window
+P_SAFE = 0.85  # 1.2.101: every word of a skipped span was this sure in the first transcript
+SPAN_GAP, SPAN_PAD = 1.0, 0.5  # how windows() groups speech into spans (kept in step with it)
+
+
+def spans_of(regions: list[tuple[float, float]], dur: float) -> list[tuple[float, float]]:
+    """The speech spans windows() puts its windows over (regions closer than SPAN_GAP joined, padded)."""
+    spans: list[list[float]] = []
+    for a, b in regions:
+        if spans and a - spans[-1][1] < SPAN_GAP:
+            spans[-1][1] = b
+        else:
+            spans.append([a, b])
+    return [(max(0.0, a - SPAN_PAD), min(dur, b + SPAN_PAD)) for a, b in spans]
+
+
+def safe_spans(regions: list[tuple[float, float]], dur: float, words: list[dict], lang: str | None,
+               learned: dict | None = None) -> list[tuple[float, float]]:
+    """1.2.101: speech spans the deep check doesn't need to hear again (times relative to the range).
+    A span is safe only when ALL of this holds, so a swear can't hide in it:
+      - the language has a swear prompt (the check knows its swears);
+      - the first transcript has words there, every one at least P_SAFE sure, none a swear or a
+        swear sound-alike (lexicon at a low confidence too, the user's learned words included);
+      - every speech region / loudness burst of the span is covered by a transcript word (a burst
+        Whisper didn't write down - "aq!" - makes the span suspicious);
+      - nothing unsure or swear-like within 1 s around the span.
+    Whole spans only: a hit near a window edge is always voted by the same windows as before."""
+    if lang not in PROMPTS:
+        return []
+    out = []
+    for a, b in spans_of(regions, dur):
+        near = [w for w in words if w["end"] > a - 1.0 and w["start"] < b + 1.0]
+        inside = [w for w in near if w["end"] > a and w["start"] < b]
+        if not inside:
+            continue
+        if any(float(w.get("p", 0.0)) < P_SAFE for w in near):
+            continue
+        if any(swearlex.classify(w["word"], lang, 0.3) or swearlex.classify(w["word"], lang, float(w.get("p", 0.0)))
+               for w in near):
+            continue
+        if _detect([dict(w) for w in near], lang, learned):
+            continue
+        regs = [(x, y) for x, y in regions if y > a and x < b]
+        if not all(any(w["end"] > x - 0.2 and w["start"] < y + 0.2 for w in inside) for x, y in regs):
+            continue
+        out.append((a, b))
+    return out
+
+
+def skip_safe(wins: list[tuple[float, float]], safe: list[tuple[float, float]],
+              spans: list[tuple[float, float]]) -> tuple[list[tuple[float, float]], int]:
+    """The windows to hear: a window is left out when its middle lies in a safe span and it touches no
+    other (not safe) span - every word of a suspicious span is heard by exactly the windows as before."""
+    unsafe = [sp for sp in spans if sp not in safe]
+    keep = []
+    for s_, e_ in wins:
+        mid = (s_ + e_) / 2
+        if any(a <= mid <= b for a, b in safe) and not any(e_ > a and s_ < b for a, b in unsafe):
+            continue
+        keep.append((s_, e_))
+    return keep, len(wins) - len(keep)
 
 
 def bleep_into(x: np.ndarray, a: float, b: float, offset: float = 0.0) -> np.ndarray:
@@ -491,7 +555,8 @@ def _default_engines(need_sep: bool) -> ScanEngines:
 
 def _prepare(project: Project, src, mix_pos: int, ranges: list[tuple[float, float]], base: list[dict],
              lang: str | None, vdata: dict | None, eng: ScanEngines, engines: ScanEngines | None,
-             progress: ProgressFn) -> tuple[list[dict], dict[str, float]]:
+             progress: ProgressFn, learned: dict | None = None,
+             skip: bool = True) -> tuple[list[dict], dict[str, float]]:
     """The CPU part of the check: audio, voices, speech regions, boost, windows (per range)."""
     timing: dict[str, float] = {}  # seconds per phase (profiling, 1.2.100)
     t_prep = time.time()
@@ -530,8 +595,13 @@ def _prepare(project: Project, src, mix_pos: int, ranges: list[tuple[float, floa
         centers = [((w["start"] + w["end"]) / 2) - a for w in base
                    if a <= w["start"] <= b and (w["p"] < 0.6 or swearlex.classify(w["word"], lang, w["p"]))]
         wins = windows(regions, centers, n / E.SR)
+        skipped = 0
+        if skip:  # 1.2.101: spans the first transcript heard clearly and cleanly are not heard 3x again
+            rel = [{**w, "start": w["start"] - a, "end": w["end"] - a} for w in base if a - 2 <= w["start"] <= b + 2]
+            safe = safe_spans(regions, n / E.SR, rel, lang, learned)
+            wins, skipped = skip_safe(wins, safe, spans_of(regions, n / E.SR))
         audio.append({"a": a, "b": b, "mix": mix16, "voc": voc, "boosted": boosted, "regions": regions,
-                      "windows": wins})
+                      "windows": wins, "skipped": skipped})
     n_windows = sum(len(r["windows"]) for r in audio)
     if n_windows > MAX_WINDOWS:  # keep the most interesting ones (centred ones come last: keep all)
         step = n_windows / MAX_WINDOWS
@@ -585,7 +655,8 @@ def run_scan(project: Project, *, engines: ScanEngines | None = None, on_progres
     early = E.EarlyWhisper("check") if engines is None or engines.asr is None else None
     try:
         eng = engines if engines is not None else _default_engines(need_sep=not cached_sep)
-        audio, timing = _prepare(project, src, mix_pos, ranges, base, lang, vdata, eng, engines, progress)
+        audio, timing = _prepare(project, src, mix_pos, ranges, base, lang, vdata, eng, engines, progress,
+                                 learned=learned, skip=SKIP_SAFE and not find_all)
     except BaseException:
         if early is not None:
             early.abandon()
@@ -612,7 +683,13 @@ def run_scan(project: Project, *, engines: ScanEngines | None = None, on_progres
     readings: list[dict] = []
     items: list[dict] = []
     t_pass = time.time()
+    enc_cache = contextlib.nullcontext()
+    if own_asr and engine is not None:
+        from .. import transcribe
+
+        enc_cache = transcribe.EncoderCache(engine)
     try:
+        enc_cache.__enter__()
         total = max(1, sum(len(r["windows"]) for r in audio))
         done = 0
         for r in audio:
@@ -654,6 +731,7 @@ def run_scan(project: Project, *, engines: ScanEngines | None = None, on_progres
                     _verify_item(it, audio, lang, eng.asr, prompt)
         timing["verify"] = time.time() - t_ver
     finally:
+        enc_cache.__exit__(None, None, None)
         if own_asr:
             from .. import memory
 
@@ -674,6 +752,7 @@ def run_scan(project: Project, *, engines: ScanEngines | None = None, on_progres
         "find_all": find_all, "model": model_used, "aligned": eng.aligner is not None,
         "passes": list(PASSES) + (["mix"] if find_all else []),
         "windows": sum(len(r["windows"]) for r in audio),
+        "skipped_windows": sum(int(r.get("skipped") or 0) for r in audio),
         "items": items, "rules": RULES,
         "seconds": round(time.time() - t_start, 1),
         "timing": {k: round(v, 1) for k, v in timing.items()},

@@ -522,6 +522,12 @@ def delete_project(project_id: str, with_original: bool = False, with_posts: boo
         posts = _delete_posts(project, None) if with_posts else None
         plans = _take_plans(project, [c["id"] for c in (_candidates(project))])
         meta = project.load_meta()
+        try:  # 1.2.101: the LoL match data only this project used goes along (Restore brings it back)
+            from .game.lolmatch import take_match_files
+
+            take_match_files(project)
+        except Exception:  # noqa: BLE001 - match data never blocks a delete
+            pass
         tid = _new_id()
         home = root() / tid
         home.mkdir(parents=True)

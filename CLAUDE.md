@@ -187,7 +187,8 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
 - LoL match data (1.2.89) = `game/lolive.py` (recorder thread started with the server: while "League of
   Legends.exe" runs it polls the game's Live Client Data API on 127.0.0.1, 2999 first, else the match
   process' listening ports; self-signed cert; match file `lol-match_<time>.events.json` into
-  `<settings>/lol_matches/` + the recording folder; spectator / replay not recorded; diagnostics
+  `<settings>/lol_matches/` only (1.2.101: never the recording folder; old files there are moved in by
+  `lolive.adopt_from`, a deleted project takes the match files only it used into `<project>/match_data`); spectator / replay not recorded; diagnostics
   `/api/lol/status`, `<settings>/lol_matches/recorder.json`, log lines "LoL match data: ...") +
   `game/lolmatch.py` (video start from file name / mtime-length / creation time / OBS record start; only
   "high" / "medium" confidence is used, kept in `<project>/game_events.json`; the "game" signal then skips

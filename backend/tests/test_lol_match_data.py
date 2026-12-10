@@ -79,7 +79,7 @@ def test_port_is_found_on_the_match_process_when_2999_does_not_answer(game):
     assert lolive.find_port(None) is None and not lolive.probe(1)
 
 
-def test_a_whole_match_is_recorded_and_written_next_to_the_recordings(game, tmp_path):
+def test_a_whole_match_is_recorded_into_the_data_folder_only(game, tmp_path):
     clock = Clock(T0)
     rec, out, recs = _rec(tmp_path, clock)
     assert rec.tick() > 0 and rec.state == "recording" and rec.last_port == game.port
@@ -87,8 +87,8 @@ def test_a_whole_match_is_recorded_and_written_next_to_the_recordings(game, tmp_
     assert rec.state == "recording" and (out / "in_progress.json").is_file()  # a crash keeps what it saw
     _play(rec, game, clock, 1520)
     assert rec.state == "ended" and not (out / "in_progress.json").exists()
-    files = list(recs.glob("lol-match_*.events.json"))
-    assert len(files) == 1 and (out / files[0].name).is_file()
+    files = list(out.glob("lol-match_*.events.json"))
+    assert len(files) == 1 and not list(recs.iterdir())  # 1.2.101: nothing in the recording folder
     d = json.loads(files[0].read_text(encoding="utf-8"))
     assert d["player"] == ME and d["champion"] == CHAMPION and d["team"] == "ORDER"
     assert d["mode"] == "CLASSIC" and d["result"] == "Win" and d["end_reason"] == "game_end"
@@ -106,7 +106,7 @@ def test_a_whole_match_is_recorded_and_written_next_to_the_recordings(game, tmp_
     assert st["last_file"] == str(files[0]) and st["note"] == "saved:game_end"
     # the same match process after the end: nothing new is started
     rec.tick()
-    assert rec.state == "ended" and len(list(recs.glob("*.json"))) == 1
+    assert rec.state == "ended" and len(list(out.glob("lol-match_*.json"))) == 1
     # diagnostics: the app's status lists the file (the next real match can be checked afterwards)
     assert json.loads((out / "recorder.json").read_text(encoding="utf-8"))["last_file"] == str(files[0])
 
@@ -115,22 +115,22 @@ def test_obs_recording_start_is_kept_when_obs_records(game, tmp_path):
     clock = Clock(T0 + 30)
     game.time = 30
     rec_start = T0 - 65.0  # OBS started recording 65 s before the match
-    rec, _out, recs = _rec(tmp_path, clock, obs=lambda: {"active": True, "paused": False,
+    rec, out, recs = _rec(tmp_path, clock, obs=lambda: {"active": True, "paused": False,
                                                          "ms": int((clock.t - rec_start) * 1000)})
     _play(rec, game, clock, 1520, step=50)
-    d = json.loads(next(recs.glob("*.json")).read_text(encoding="utf-8"))
+    d = json.loads(next(out.glob("lol-match_*.json")).read_text(encoding="utf-8"))
     assert abs(d["obs_record_start"] - rec_start) < 0.01
 
 
 def test_server_gone_mid_match_keeps_the_events(game, tmp_path):
     clock = Clock(T0)
-    rec, _out, recs = _rec(tmp_path, clock)
+    rec, out, recs = _rec(tmp_path, clock)
     _play(rec, game, clock, 700)
     game.stop()  # the game crashed: its API is gone, the process still shows for a moment
     for _ in range(4):
         clock.t += 10
         rec.tick()  # never raises
-    d = json.loads(next(recs.glob("*.json")).read_text(encoding="utf-8"))
+    d = json.loads(next(out.glob("lol-match_*.json")).read_text(encoding="utf-8"))
     assert d["end_reason"] == "api_silent" and d["result"] is None
     assert [e["EventName"] for e in d["events"]].count("ChampionKill") == 4
 
@@ -138,11 +138,11 @@ def test_server_gone_mid_match_keeps_the_events(game, tmp_path):
 def test_game_closed_mid_match_writes_what_it_saw(game, tmp_path):
     clock = Clock(T0)
     alive = {"on": True}
-    rec, _out, recs = _rec(tmp_path, clock, pid=lambda: os.getpid() if alive["on"] else None)
+    rec, out, recs = _rec(tmp_path, clock, pid=lambda: os.getpid() if alive["on"] else None)
     _play(rec, game, clock, 300)
     alive["on"] = False
     rec.tick()
-    d = json.loads(next(recs.glob("*.json")).read_text(encoding="utf-8"))
+    d = json.loads(next(out.glob("lol-match_*.json")).read_text(encoding="utf-8"))
     assert d["end_reason"] == "game_closed" and rec.state == "idle"
 
 
@@ -182,9 +182,9 @@ def test_aram_is_recorded_with_its_mode(cert, tmp_path):
     g.start(cert)
     try:
         clock = Clock(T0)
-        rec, _out, recs = _rec(tmp_path, clock)
+        rec, out, recs = _rec(tmp_path, clock)
         _play(rec, g, clock, 1520, step=60)
-        d = json.loads(next(recs.glob("*.json")).read_text(encoding="utf-8"))
+        d = json.loads(next(out.glob("lol-match_*.json")).read_text(encoding="utf-8"))
         assert d["mode"] == "ARAM" and d["result"] == "Lose"
     finally:
         g.stop()
@@ -197,7 +197,7 @@ def test_interrupted_match_file_is_finished_on_the_next_start(game, tmp_path):
     assert (out / "in_progress.json").is_file()
     rec2, _o, _r = _rec(tmp_path, clock)  # SharkyClips restarted (the old recorder never finished)
     rec2.recover()
-    d = json.loads(next(recs.glob("*.json")).read_text(encoding="utf-8"))
+    d = json.loads(next(out.glob("lol-match_*.json")).read_text(encoding="utf-8"))
     assert d["end_reason"] == "interrupted" and not (out / "in_progress.json").exists()
 
 
@@ -252,7 +252,7 @@ def _match(start_wall: float, obs_start: float | None = None, events=None) -> di
 
 
 def _video(pid: str, name: str, start: float | None, duration: float = 2400.0, mtime: float | None = None,
-           created: float | None = None) -> Project:
+           created: float | None = None, rec_dir: Path | None = None) -> Project:
     d = config.workspace_dir() / pid
     d.mkdir(parents=True, exist_ok=True)
     times = {}
@@ -262,7 +262,7 @@ def _video(pid: str, name: str, start: float | None, duration: float = 2400.0, m
         times["created"] = created
     write_json_atomic(d / "meta.json", {"id": pid, "title": Path(name).stem, "mode": "gaming", "duration": duration,
                                         "game": "auto",
-                                        "source": {"type": "file", "value": str(Path("C:/rec") / name),
+                                        "source": {"type": "file", "value": str((rec_dir or Path("C:/rec")) / name),
                                                    "title": Path(name).stem, "file_times": times}})
     return Project(pid, d)
 
@@ -333,15 +333,83 @@ def test_attach_keeps_the_result_and_load_refuses_low_confidence():
     assert lolmatch.events_path(q).is_file() and lolmatch.load(q) is None
 
 
-def test_attach_reads_the_match_files_from_the_settings_and_the_recording_folder(tmp_path):
+def test_attach_reads_the_match_files_from_the_settings_folder(tmp_path):
     start = 1_765_500_000.0
     d = _match(start + 120)
-    lolive.write_match(d, lolive.matches_dir(), [])
+    lolive.write_match(d, lolive.matches_dir())
     p = _video("lm-files", _obs_name(start), start)
     try:
         assert lolmatch.ensure(p)["matches"][0]["file"] == lolive.file_name(d)
     finally:
         (lolive.matches_dir() / lolive.file_name(d)).unlink(missing_ok=True)
+
+
+def test_old_match_files_next_to_the_video_move_into_the_data_folder(tmp_path):
+    """1.2.101: older versions wrote the match file between the videos too. The import moves it into
+    <settings>/lol_matches (only our own files), and matching then works from there."""
+    start = 1_765_600_000.0
+    recs = tmp_path / "recordings"
+    recs.mkdir()
+    d = _match(start + 120)
+    name = lolive.file_name(d)
+    (recs / name).write_text(json.dumps(d), encoding="utf-8")
+    other = recs / "lol-match_not-ours.events.json"  # same name pattern, not our file: left alone
+    other.write_text('{"kind": "something else"}', encoding="utf-8")
+    (recs / "video notes.json").write_text("{}", encoding="utf-8")
+    p = _video("lm-adopt", _obs_name(start), start, rec_dir=recs)
+    try:
+        res = lolmatch.ensure(p)
+        assert res and res["matches"][0]["file"] == name
+        assert not (recs / name).exists() and (lolive.matches_dir() / name).is_file()
+        assert other.is_file() and (recs / "video notes.json").is_file()
+        # a shorter copy of a match already in the data folder is kept aside, never deleted
+        (recs / name).write_text(json.dumps({**d, "events": d["events"][:1]}), encoding="utf-8")
+        assert lolive.adopt_from([recs]) == [name]
+        assert not (recs / name).exists()
+        assert (lolive.matches_dir() / "older_copies" / name).is_file()
+        assert len(json.loads((lolive.matches_dir() / name).read_text(encoding="utf-8"))["events"]) == len(d["events"])
+    finally:
+        (lolive.matches_dir() / name).unlink(missing_ok=True)
+        (lolive.matches_dir() / "older_copies" / name).unlink(missing_ok=True)
+
+
+def test_deleted_project_takes_its_match_data_along_and_restore_brings_it_back(tmp_path):
+    from sharkyclips import trash
+
+    start = 1_765_700_000.0
+    d = _match(start + 120)
+    name = lolive.file_name(d)
+    lolive.write_match(d, lolive.matches_dir())
+    p = _video("lm-del", _obs_name(start), start)
+    assert lolmatch.ensure(p)["matches"][0]["file"] == name
+    rec = trash.delete_project(p.id)
+    assert not (lolive.matches_dir() / name).exists()  # gone from the data folder with the project
+    assert (trash.root() / rec["id"] / p.id / "match_data" / name).is_file()
+    trash.restore(rec["id"])
+    assert (p.dir / "match_data" / name).is_file()
+    lolmatch.attach(p)  # matching still works after Restore (the project's own copy)
+    assert lolmatch.load(p)["matches"][0]["file"] == name
+    # emptying the trash after another delete removes the match data for good
+    rec2 = trash.delete_project(p.id)
+    trash.purge(rec2["id"])
+    assert not (trash.root() / rec2["id"]).exists() and not (lolive.matches_dir() / name).exists()
+
+
+def test_match_data_shared_with_another_project_stays(tmp_path):
+    from sharkyclips import trash
+
+    start = 1_765_800_000.0
+    d = _match(start + 120)
+    name = lolive.file_name(d)
+    lolive.write_match(d, lolive.matches_dir())
+    a = _video("lm-share-a", _obs_name(start), start)
+    b = _video("lm-share-b", _obs_name(start), start)
+    try:
+        assert lolmatch.ensure(a) and lolmatch.ensure(b)
+        trash.delete_project(a.id)
+        assert (lolive.matches_dir() / name).is_file()  # b still uses it
+    finally:
+        (lolive.matches_dir() / name).unlink(missing_ok=True)
 
 
 def test_ingest_records_file_times_and_attaches(tmp_path, monkeypatch):
@@ -436,7 +504,7 @@ def test_game_end_marks_the_lingering_process_and_checks_rarely(game, tmp_path):
     from sharkyclips.game import matchend
 
     clock = Clock(T0)
-    rec, _out, recs = _rec(tmp_path, clock)
+    rec, out, recs = _rec(tmp_path, clock)
     rec.tick()
     assert lolive.match_state(os.getpid()) == "live"
     assert not matchend.over(os.getpid(), "League of Legends.exe")  # a running match is a game
@@ -454,7 +522,7 @@ def test_game_end_marks_the_lingering_process_and_checks_rarely(game, tmp_path):
         clock.t += lolive.ENDED_S
         assert rec.tick() == lolive.ENDED_S
     assert len(game.requests) - n <= 3  # one small request per rare look, nothing else
-    assert len(list(recs.glob("lol-match_*.events.json"))) == 1
+    assert len(list(out.glob("lol-match_*.events.json"))) == 1
     # a NEW match in the same process (its game clock starts again): recorded like any other
     game.time = 30.0
     clock.t += lolive.ENDED_S
@@ -467,7 +535,7 @@ def test_game_end_marks_the_lingering_process_and_checks_rarely(game, tmp_path):
         game.time = min(1520, game.time + 50)
         clock.t = t1 + game.time
         rec.tick()
-    assert rec.state == "ended" and len(list(recs.glob("lol-match_*.events.json"))) == 2
+    assert rec.state == "ended" and len(list(out.glob("lol-match_*.events.json"))) == 2
     # the process closes: nothing is remembered about it
     rec.find_pid = lambda: None
     rec.tick()

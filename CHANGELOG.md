@@ -9,6 +9,216 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.101] - 2026-12-10
+Your first clip is ready a bit sooner again, and every swear is still found. League of Legends match data now stays only in SharkyClips' own folder, and the app no longer freezes while a clip is made.
+
+### Improved
+- **Faster first clip:** finding the best moments and the swear check now take less time. On our test PC, the first clip of a 42-minute video was ready in about 6 minutes instead of about 7. The swear check still listens to everything and finds exactly the same words as before.
+- League of Legends match data is now saved only in SharkyClips' own folder, never next to your recordings. Old match files next to your videos are moved there for you. When you delete a project, its match data goes to the trash with it.
+- When you make a clip longer, the voices of the new part are separated too, so captions and bleeps work there as well.
+- The first League of Legends video gets its champion pictures faster.
+- The website now shows a new version within minutes after it comes out. If the website stops updating, you get a warning.
+
+### Fixed
+- The app could stop responding while a clip was being made and another check ran at the same time.
+- The Easy page could show "no clips found" for a moment right after a step had finished.
+
+<!-- lang:tr -->
+**Türkçe**
+
+İlk klibin yine biraz daha erken hazır ve her küfür hâlâ bulunuyor. League of Legends maç verileri artık sadece SharkyClips'in kendi klasöründe duruyor ve uygulama klip yapılırken artık donmuyor.
+
+### İyileştirmeler
+- **Daha hızlı ilk klip:** en iyi anları bulmak ve küfür kontrolü artık daha kısa sürüyor. Test bilgisayarımızda 42 dakikalık bir videonun ilk klibi yaklaşık 7 dakika yerine yaklaşık 6 dakikada hazır oldu. Küfür kontrolü yine her şeyi dinliyor ve öncekiyle tamamen aynı kelimeleri buluyor.
+- League of Legends maç verileri artık sadece SharkyClips'in kendi klasörüne kaydediliyor, kayıtlarının yanına asla. Videolarının yanındaki eski maç dosyaları senin için oraya taşınıyor. Bir projeyi sildiğinde maç verisi de onunla birlikte çöpe gidiyor.
+- Bir klibi uzattığında yeni kısmın sesleri de ayrılıyor, böylece altyazı ve bip orada da çalışıyor.
+- İlk League of Legends videosu şampiyon resimlerini daha hızlı alıyor.
+- Web sitesi yeni bir sürümü artık çıktıktan birkaç dakika sonra gösteriyor. Site güncellenmeyi bırakırsa sana uyarı geliyor.
+
+### Düzeltmeler
+- Bir klip yapılırken aynı anda başka bir kontrol çalışırsa uygulama yanıt vermeyi bırakabiliyordu.
+- Kolay sayfası bir adım bittikten hemen sonra bir an "klip bulunamadı" gösterebiliyordu.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Tu primer clip vuelve a estar listo un poco antes, y se siguen encontrando todas las palabrotas. Los datos de partidas de League of Legends ahora se quedan solo en la carpeta propia de SharkyClips, y la app ya no se congela mientras se crea un clip.
+
+### Mejoras
+- **Primer clip más rápido:** encontrar los mejores momentos y la revisión de palabrotas ahora tardan menos. En nuestro PC de pruebas, el primer clip de un vídeo de 42 minutos estuvo listo en unos 6 minutos en lugar de unos 7. La revisión de palabrotas sigue escuchando todo y encuentra exactamente las mismas palabras que antes.
+- Los datos de partidas de League of Legends ahora se guardan solo en la carpeta propia de SharkyClips, nunca junto a tus grabaciones. Los archivos de partidas antiguos junto a tus vídeos se mueven allí por ti. Cuando borras un proyecto, sus datos de partida van a la papelera con él.
+- Cuando alargas un clip, también se separan las voces de la parte nueva, así que los subtítulos y los pitidos funcionan ahí también.
+- El primer vídeo de League of Legends recibe más rápido las imágenes de los campeones.
+- El sitio web ahora muestra una versión nueva pocos minutos después de que sale. Si el sitio deja de actualizarse, recibes un aviso.
+
+### Correcciones
+- La app podía dejar de responder mientras se creaba un clip y otra revisión corría al mismo tiempo.
+- La página Fácil podía mostrar "no se encontraron clips" un momento justo después de terminar un paso.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Seu primeiro clipe volta a ficar pronto um pouco mais cedo, e todos os palavrões continuam sendo encontrados. Os dados de partidas de League of Legends agora ficam só na pasta do próprio SharkyClips, e o app não trava mais enquanto um clipe é feito.
+
+### Melhorias
+- **Primeiro clipe mais rápido:** encontrar os melhores momentos e a verificação de palavrões agora levam menos tempo. No nosso PC de teste, o primeiro clipe de um vídeo de 42 minutos ficou pronto em cerca de 6 minutos em vez de cerca de 7. A verificação de palavrões continua ouvindo tudo e encontra exatamente as mesmas palavras de antes.
+- Os dados de partidas de League of Legends agora são salvos só na pasta do próprio SharkyClips, nunca ao lado das suas gravações. Arquivos de partidas antigos ao lado dos seus vídeos são movidos para lá por você. Quando você apaga um projeto, os dados da partida vão para a lixeira junto com ele.
+- Quando você deixa um clipe mais longo, as vozes da parte nova também são separadas, então legendas e bipes funcionam ali também.
+- O primeiro vídeo de League of Legends recebe as imagens dos campeões mais rápido.
+- O site agora mostra uma versão nova poucos minutos depois que ela sai. Se o site parar de atualizar, você recebe um aviso.
+
+### Correções
+- O app podia parar de responder enquanto um clipe era feito e outra verificação rodava ao mesmo tempo.
+- A página Fácil podia mostrar "nenhum clipe encontrado" por um momento logo depois de uma etapa terminar.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Dein erster Clip ist wieder etwas früher fertig, und jedes Schimpfwort wird weiterhin gefunden. League-of-Legends-Matchdaten bleiben jetzt nur im eigenen Ordner von SharkyClips, und die App friert nicht mehr ein, während ein Clip erstellt wird.
+
+### Verbessert
+- **Schnellerer erster Clip:** Das Finden der besten Momente und die Schimpfwort-Prüfung dauern jetzt kürzer. Auf unserem Test-PC war der erste Clip eines 42-minütigen Videos in etwa 6 statt etwa 7 Minuten fertig. Die Schimpfwort-Prüfung hört weiterhin alles an und findet genau dieselben Wörter wie vorher.
+- League-of-Legends-Matchdaten werden jetzt nur im eigenen Ordner von SharkyClips gespeichert, nie neben deinen Aufnahmen. Alte Matchdateien neben deinen Videos werden für dich dorthin verschoben. Wenn du ein Projekt löschst, kommen seine Matchdaten mit in den Papierkorb.
+- Wenn du einen Clip verlängerst, werden auch die Stimmen im neuen Teil getrennt, damit Untertitel und Pieptöne dort ebenfalls funktionieren.
+- Das erste League-of-Legends-Video bekommt die Champion-Bilder schneller.
+- Die Website zeigt eine neue Version jetzt wenige Minuten nach dem Erscheinen. Wenn die Website nicht mehr aktualisiert wird, bekommst du eine Warnung.
+
+### Behoben
+- Die App konnte nicht mehr reagieren, wenn ein Clip erstellt wurde und gleichzeitig eine andere Prüfung lief.
+- Die Seite Einfach konnte direkt nach einem fertigen Schritt kurz "keine Clips gefunden" anzeigen.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Ton premier clip est de nouveau prêt un peu plus tôt, et tous les gros mots sont toujours trouvés. Les données de match de League of Legends restent maintenant uniquement dans le dossier de SharkyClips, et l'application ne se fige plus pendant la création d'un clip.
+
+### Améliorations
+- **Premier clip plus rapide :** trouver les meilleurs moments et la vérification des gros mots prennent maintenant moins de temps. Sur notre PC de test, le premier clip d'une vidéo de 42 minutes était prêt en environ 6 minutes au lieu d'environ 7. La vérification des gros mots écoute toujours tout et trouve exactement les mêmes mots qu'avant.
+- Les données de match de League of Legends sont maintenant enregistrées uniquement dans le dossier de SharkyClips, jamais à côté de tes enregistrements. Les anciens fichiers de match à côté de tes vidéos y sont déplacés pour toi. Quand tu supprimes un projet, ses données de match vont à la corbeille avec lui.
+- Quand tu allonges un clip, les voix de la nouvelle partie sont aussi séparées, donc les sous-titres et les bips y fonctionnent aussi.
+- La première vidéo League of Legends reçoit plus vite les images des champions.
+- Le site web affiche maintenant une nouvelle version quelques minutes après sa sortie. Si le site arrête de se mettre à jour, tu reçois un avertissement.
+
+### Corrections
+- L'application pouvait ne plus répondre pendant la création d'un clip quand une autre vérification tournait en même temps.
+- La page Facile pouvait afficher « aucun clip trouvé » un instant juste après la fin d'une étape.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Az első klipped megint egy kicsit hamarabb elkészül, és továbbra is minden káromkodást megtalál. A League of Legends meccsadatok mostantól csak a SharkyClips saját mappájában maradnak, és az alkalmazás már nem fagy le klipkészítés közben.
+
+### Fejlesztések
+- **Gyorsabb első klip:** a legjobb pillanatok keresése és a káromkodás-ellenőrzés most kevesebb ideig tart. A teszt-PC-nken egy 42 perces videó első klipje kb. 7 perc helyett kb. 6 perc alatt elkészült. A káromkodás-ellenőrzés továbbra is mindent meghallgat, és pontosan ugyanazokat a szavakat találja meg, mint korábban.
+- A League of Legends meccsadatok mostantól csak a SharkyClips saját mappájába kerülnek, soha nem a felvételeid mellé. A videóid melletti régi meccsfájlokat áthelyezi oda helyetted. Ha törölsz egy projektet, a meccsadatai is vele együtt a kukába kerülnek.
+- Ha meghosszabbítasz egy klipet, az új rész hangjait is szétválasztja, így a feliratok és a sípolások ott is működnek.
+- Az első League of Legends videó gyorsabban megkapja a hősök képeit.
+- A weboldal most néhány perccel a megjelenés után mutatja az új verziót. Ha a weboldal nem frissül tovább, figyelmeztetést kapsz.
+
+### Javítások
+- Az alkalmazás nem válaszolhatott, ha klip készült, és közben egy másik ellenőrzés is futott.
+- A Könnyű oldal egy lépés befejezése után egy pillanatra "nincs klip" üzenetet mutathatott.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Twój pierwszy klip znów jest gotowy trochę szybciej, a każde przekleństwo nadal jest znajdowane. Dane meczów League of Legends zostają teraz tylko we własnym folderze SharkyClips, a aplikacja nie zawiesza się już podczas robienia klipu.
+
+### Ulepszenia
+- **Szybszy pierwszy klip:** szukanie najlepszych momentów i sprawdzanie przekleństw trwają teraz krócej. Na naszym testowym PC pierwszy klip z 42-minutowego filmu był gotowy w około 6 minut zamiast około 7. Sprawdzanie przekleństw nadal słucha wszystkiego i znajduje dokładnie te same słowa co wcześniej.
+- Dane meczów League of Legends są teraz zapisywane tylko we własnym folderze SharkyClips, nigdy obok Twoich nagrań. Stare pliki meczów obok Twoich filmów są tam przenoszone za Ciebie. Gdy usuwasz projekt, jego dane meczu trafiają razem z nim do kosza.
+- Gdy wydłużasz klip, głosy z nowej części też są rozdzielane, więc napisy i piknięcia działają także tam.
+- Pierwszy film z League of Legends szybciej dostaje obrazki bohaterów.
+- Strona internetowa pokazuje teraz nową wersję kilka minut po jej wydaniu. Jeśli strona przestanie się aktualizować, dostaniesz ostrzeżenie.
+
+### Poprawki
+- Aplikacja mogła przestać odpowiadać, gdy robiono klip, a w tym samym czasie działało inne sprawdzanie.
+- Strona Łatwy mogła przez chwilę pokazać „nie znaleziono klipów” zaraz po zakończeniu kroku.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Твой первый клип снова готов немного раньше, и весь мат по-прежнему находится. Данные матчей League of Legends теперь хранятся только в собственной папке SharkyClips, а приложение больше не зависает, пока создаётся клип.
+
+### Улучшения
+- **Первый клип быстрее:** поиск лучших моментов и проверка мата теперь занимают меньше времени. На нашем тестовом ПК первый клип из 42-минутного видео был готов примерно за 6 минут вместо примерно 7. Проверка мата по-прежнему слушает всё и находит точно те же слова, что и раньше.
+- Данные матчей League of Legends теперь сохраняются только в собственной папке SharkyClips, никогда рядом с твоими записями. Старые файлы матчей рядом с твоими видео переносятся туда за тебя. Когда ты удаляешь проект, его данные матча отправляются в корзину вместе с ним.
+- Когда ты удлиняешь клип, голоса в новой части тоже разделяются, поэтому субтитры и запикивание работают и там.
+- Первое видео League of Legends быстрее получает картинки чемпионов.
+- Сайт теперь показывает новую версию через несколько минут после выхода. Если сайт перестанет обновляться, ты получишь предупреждение.
+
+### Исправления
+- Приложение могло перестать отвечать, если клип создавался, а в это же время шла другая проверка.
+- Страница «Просто» могла на мгновение показать «клипы не найдены» сразу после окончания шага.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+أصبح مقطعك الأول جاهزًا أسرع قليلًا مرة أخرى، وما زالت كل الشتائم تُكتشف. بيانات مباريات League of Legends تبقى الآن فقط في مجلد SharkyClips الخاص، ولم يعد التطبيق يتجمد أثناء صنع مقطع.
+
+### تحسينات
+- **مقطع أول أسرع:** أصبح العثور على أفضل اللحظات وفحص الشتائم يستغرقان وقتًا أقل. على جهاز الاختبار لدينا، أصبح المقطع الأول من فيديو مدته 42 دقيقة جاهزًا في نحو 6 دقائق بدلًا من نحو 7. ما زال فحص الشتائم يستمع إلى كل شيء ويجد الكلمات نفسها تمامًا كما في السابق.
+- تُحفظ بيانات مباريات League of Legends الآن فقط في مجلد SharkyClips الخاص، وليس أبدًا بجانب تسجيلاتك. تُنقل ملفات المباريات القديمة الموجودة بجانب فيديوهاتك إلى هناك نيابةً عنك. عندما تحذف مشروعًا، تذهب بيانات مباراته معه إلى سلة المحذوفات.
+- عندما تجعل مقطعًا أطول، تُفصل أصوات الجزء الجديد أيضًا، فتعمل الترجمة والتصفير هناك أيضًا.
+- يحصل أول فيديو من League of Legends على صور الأبطال بشكل أسرع.
+- يعرض الموقع الآن الإصدار الجديد بعد دقائق قليلة من صدوره. إذا توقف الموقع عن التحديث، يصلك تنبيه.
+
+### إصلاحات
+- كان التطبيق قد يتوقف عن الاستجابة أثناء صنع مقطع إذا كان فحص آخر يعمل في الوقت نفسه.
+- كانت صفحة الوضع السهل قد تعرض "لم يتم العثور على مقاطع" للحظة بعد انتهاء خطوة مباشرةً.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+你的第一个片段又快了一点，而且仍然能找到每一句脏话。英雄联盟比赛数据现在只保存在 SharkyClips 自己的文件夹里，制作片段时应用也不会再卡住。
+
+### 改进
+- **第一个片段更快：** 寻找最佳时刻和脏话检查现在用时更短。在我们的测试电脑上，一个 42 分钟视频的第一个片段约 6 分钟就绪，之前约 7 分钟。脏话检查仍然会听完全部内容，找到的词和以前完全一样。
+- 英雄联盟比赛数据现在只保存在 SharkyClips 自己的文件夹里，绝不会放在你的录像旁边。你视频旁边的旧比赛文件会自动移到那里。删除项目时，它的比赛数据会一起进入回收站。
+- 把片段加长时，新部分的人声也会被分离，所以字幕和消音在那里同样有效。
+- 第一个英雄联盟视频获取英雄图片更快。
+- 网站现在会在新版本发布几分钟后显示它。如果网站停止更新，你会收到提醒。
+
+### 修复
+- 制作片段时如果同时在进行另一项检查，应用可能会停止响应。
+- 简易页面在某一步刚完成后，可能会短暂显示"没有找到片段"。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+最初のクリップがまた少し早く完成し、暴言もこれまでどおりすべて見つかります。League of Legends の試合データは SharkyClips 自身のフォルダーだけに保存されるようになり、クリップ作成中にアプリが固まることもなくなりました。
+
+### 改善
+- **最初のクリップがより速く:** 良い場面さがしと暴言チェックの時間が短くなりました。テスト用PCでは、42分の動画の最初のクリップが約7分ではなく約6分で完成しました。暴言チェックはこれまでどおりすべてを聞き、以前とまったく同じ言葉を見つけます。
+- League of Legends の試合データは SharkyClips 自身のフォルダーだけに保存され、録画の横には保存されません。動画の横にある古い試合ファイルは自動でそこへ移動します。プロジェクトを削除すると、その試合データも一緒にゴミ箱へ移ります。
+- クリップを長くすると、新しい部分の声も分けられるので、字幕やピー音がそこでも使えます。
+- 最初の League of Legends 動画でチャンピオンの画像がより早く届きます。
+- ウェブサイトは新しいバージョンを公開から数分で表示するようになりました。サイトの更新が止まったときは警告が届きます。
+
+### 修正
+- クリップ作成中に別のチェックが同時に動くと、アプリが応答しなくなることがありました。
+- かんたんページで、ステップが終わった直後に一瞬「クリップが見つかりません」と表示されることがありました。
+
+</details>
+
 ## [1.2.100] - 2026-12-09
 Your first clip is ready sooner, with every safety check still done. The same video with the same settings now always gets the same scores.
 

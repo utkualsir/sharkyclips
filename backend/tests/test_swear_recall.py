@@ -403,3 +403,76 @@ def test_whisper_loads_while_the_cpu_part_runs_with_the_same_result(monkeypatch)
     with pytest.raises(RuntimeError):
         swearscan.run_scan(proj, engines=swearscan.ScanEngines(asr=None, aligner=None), judge=False)
     assert ("released",) in events  # the model loaded for nothing is let go
+
+
+# ------------------------------------------------------------------ 1.2.101: only suspicious spans heard again
+
+def _w(start, end, word, p):
+    return {"start": start, "end": end, "word": word, "p": p}
+
+
+def test_safe_spans_need_sure_clean_words_covering_every_burst():
+    regions = [(1.0, 3.0), (10.0, 12.0), (20.0, 21.0), (21.5, 22.0), (30.0, 31.0), (40.0, 42.0)]
+    words = [_w(1.1, 1.6, "bugün", 0.97), _w(1.7, 2.8, "güzel", 0.95),          # clean + sure: safe
+             _w(10.1, 10.6, "bence", 0.97), _w(10.7, 11.5, "iyi", 0.62),        # one unsure word
+             _w(20.1, 20.8, "tamam", 0.99),                                       # burst 21.5-22 has no word
+             _w(30.1, 30.8, "siktir", 0.99),                                      # a swear
+             _w(40.1, 40.8, "sıktım", 0.95), _w(41.0, 41.8, "artık", 0.96)]       # a sound-alike? lexicon decides
+    safe = swearscan.safe_spans(regions, 60.0, words, "tr")
+    assert (0.5, 3.5) in safe
+    assert not any(a <= 11 <= b for a, b in safe)  # unsure word
+    assert not any(a <= 21.7 <= b for a, b in safe)  # an unwritten burst ("aq!")
+    assert not any(a <= 30.5 <= b for a, b in safe)  # a swear
+    assert swearscan.safe_spans(regions, 60.0, words, "xx") == []  # no swear prompt for the language: hear all
+    assert swearscan.safe_spans([(1.0, 3.0)], 60.0, [], "tr") == []  # speech with no words at all
+
+
+def test_skip_never_drops_a_window_that_touches_a_suspicious_span():
+    regions = [(1.0, 3.0), (4.4, 6.0)]  # 1.4 s apart: two spans, padded windows overlap
+    words = [_w(1.1, 2.9, "merhaba", 0.98), _w(4.5, 5.9, "amk", 0.99)]
+    spans = swearscan.spans_of(regions, 30.0)
+    safe = swearscan.safe_spans(regions, 30.0, words, "tr")
+    wins = swearscan.windows(regions, [], 30.0)
+    keep, n = swearscan.skip_safe(wins, safe, spans)
+    unsafe = [sp for sp in spans if sp not in safe]
+    for s, e in wins:
+        if any(e > a and s < b for a, b in unsafe):
+            assert (s, e) in keep  # every window over the swear is heard as before
+    assert n == len(wins) - len(keep)
+
+
+def test_deep_check_skips_safe_spans_and_still_finds_every_swear(monkeypatch):
+    """The e2e fixture with the skip on: the same swears, bleeps and votes as with every window heard."""
+    proj = _scan_project("scan-skip")
+    monkeypatch.setattr(swearscan, "SKIP_SAFE", False)
+    full = swearscan.run_scan(proj, engines=swearscan.ScanEngines(asr=FakeASR(), aligner=FakeAligner()), judge=False)
+    monkeypatch.setattr(swearscan, "SKIP_SAFE", True)
+    asr = FakeASR()
+    part = swearscan.run_scan(proj, engines=swearscan.ScanEngines(asr=asr, aligner=FakeAligner()), judge=False)
+    key = lambda it: (it["start"], it["end"], it["word"], it["status"], it["score"], tuple(it.get("bleep") or ()))
+    assert [key(i) for i in part["items"]] == [key(i) for i in full["items"]]
+    assert part["windows"] + part["skipped_windows"] == full["windows"]
+    shutil.rmtree(proj.dir, ignore_errors=True)
+
+
+def test_encoder_cache_reuses_the_same_audio_only():
+    from sharkyclips import transcribe
+
+    class M:
+        calls = 0
+
+        def encode(self, features):
+            M.calls += 1
+            return ("enc", float(np.asarray(features).sum()))
+
+    class Eng:
+        model = M()
+
+    a, b = np.ones((80, 300), np.float32), np.zeros((80, 300), np.float32)
+    with transcribe.EncoderCache(Eng()) as c:
+        r1 = Eng.model.encode(a)
+        r2 = Eng.model.encode(a.copy())
+        r3 = Eng.model.encode(b)
+    assert r1 == r2 and r3 != r1 and M.calls == 2 and c.hits == 1
+    Eng.model.encode(a)
+    assert M.calls == 3  # back to the plain method after the block

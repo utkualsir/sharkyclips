@@ -55,7 +55,8 @@ def _wait_for_shape(project_id: str, job) -> None:
         time.sleep(0.5)
 
 
-def submit_voices(project_id: str, whole: bool = False, clip_ids: list[str] | None = None, first: bool = False):
+def submit_voices(project_id: str, whole: bool = False, clip_ids: list[str] | None = None, first: bool = False,
+                  only: bool = False):
     """The voice pass over every clip (or the whole video). 1.2.100: clip_ids = only these clips, added to the
     saved pass (parts heard before are not listened to again, a voice keeps its speaker id); first = the best
     clip alone, right after its analysis: its swear check, captions and video wait for it, the other clips'
@@ -87,8 +88,8 @@ def submit_voices(project_id: str, whole: bool = False, clip_ids: list[str] | No
             best = E.best_clip(A.get_project(project_id))
             if best and (first or not ids):  # 1.2.99: the best clip's captions first (its video waits for them)
                 submit_proofread(project_id, clip_ids=[best], front=True)
-            if not first:
-                submit_proofread(project_id)
+            if not first:  # only (1.2.101, a clip made longer): proofread just that clip, the others stay
+                submit_proofread(project_id, clip_ids=ids if only else None)
 
     key = f"voices:{project_id}" + (f":{','.join(ids)}" if ids else "")
     return A.jobs.submit("voices", "gpu", project_id, {"whole": whole, "clip_ids": ids, "first": first}, run, then,
@@ -436,6 +437,18 @@ def unchecked(project, cid: str) -> bool:
     old = swearscan.keep_of(project)
     rng = [(max(0.0, float(eff["start"]) - pipeline.PAD), float(eff["end"]) + pipeline.PAD)]
     return bool(swearscan.subtract(rng, [(float(a), float(b)) for a, b in (old or {}).get("ranges") or []]))
+
+
+def voices_missing(project, cid: str) -> bool:
+    """1.2.101: does this clip (as it is now) reach past what the saved voice pass covered? A clip made longer
+    then gets a voice pass over the NEW part only (run_voice_pass merge: covered parts are not separated again)."""
+    from ..voices import pipeline, swearscan
+
+    old = pipeline.keep_of(project)
+    if old is None:
+        return False  # no voice pass yet (or an old one): the trim doesn't start one
+    rng = clip_ranges_of(project, [cid])
+    return bool(rng) and bool(swearscan.subtract(rng, [(float(a), float(b)) for a, b in old.get("ranges") or []]))
 
 
 def _scan_view(project) -> dict:

@@ -219,6 +219,9 @@ jobs:
         run: |
           tail -n 300 "$RUNNER_TEMP/server.log" || true
           ps -eo pid,pcpu,pmem,rss,etime,cmd --sort=-pcpu | head -15 || true
+          # 1.2.101: every thread of the server (a hang shows where: 1.2.100's was a governor / job list deadlock)
+          python -m pip install -q py-spy || true
+          for p in $(pgrep -f "cli.py serve --port 8799"); do sudo "$(command -v py-spy)" dump --pid "$p" || true; done
       - name: Screenshots of failing views
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

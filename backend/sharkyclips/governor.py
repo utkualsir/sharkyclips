@@ -311,10 +311,14 @@ class Governor:
         self.tick()
 
     def paused_total(self) -> float:
-        """Seconds work was paused since start (for ETAs)."""
-        with self._lock:
-            extra = time.monotonic() - self._paused_since if self._paused_since else 0.0
-            return self._paused_total + extra
+        """Seconds work was paused since start (for ETAs). 1.2.101: no lock. The job list calls this while
+        it holds its own lock (a job's to_dict while the queue is saved); tick() held ours and asked the
+        job list (busy) -> the two threads waited for each other and the whole server stopped answering
+        (CI's "manual clip check" hang, right after "Job done: render"). Two plain reads: a pause that
+        starts or ends in between is off by one tick at most, only for an ETA."""
+        since = self._paused_since
+        extra = time.monotonic() - since if since else 0.0
+        return self._paused_total + extra
 
     @property
     def paused(self) -> bool:
@@ -423,9 +427,11 @@ class Governor:
 
     def tick(self) -> None:
         t0 = time.perf_counter()
-        # Ask the job manager BEFORE taking our lock: the job list takes its lock and then ours
-        # (paused_total for the ETAs), so the other order would deadlock the whole server.
-        idle = self.idle()
+        # Ask the job manager BEFORE taking our lock: never call it (busy / idle) while we hold it
+        # (1.2.101: busy() used to be asked inside the lock below; with the job list taking its lock and
+        # then ours, that deadlocked the whole server).
+        busy = self.busy()
+        idle = not busy and time.monotonic() - self._viewer_at > VIEWER_TIMEOUT
         with self._lock:
             cfg = self._cfg.get()
             if idle:
@@ -443,7 +449,6 @@ class Governor:
             if self._tick_n % 5 == 0:
                 self._scan_processes(cfg)
             self._tick_n += 1
-            busy = self.busy()
             ollama_ours = busy or any(p.pid in self._ours for p in self._ollama)
             ours = set(self._ours) | ({p.pid for p in self._ollama} if ollama_ours else set())
             s = self.monitor.sample(ours)
@@ -463,7 +468,7 @@ class Governor:
             row = s.to_dict()
             row["state"] = d.state
             self.history.append(row)
-            self._set_paused(d.paused and not self._stop.is_set())
+            self._set_paused(d.paused and not self._stop.is_set(), busy)
             self.rev += 1
             self.tick_seconds = time.perf_counter() - t0
         self.notify()
@@ -475,12 +480,13 @@ class Governor:
             except Exception:  # noqa: BLE001
                 pass
 
-    def _set_paused(self, paused: bool) -> None:
+    def _set_paused(self, paused: bool, busy: bool | None = None) -> None:
+        """Called with our lock held: `busy` is the job list's answer asked before the lock."""
         if paused and self._go.is_set():
             self._go.clear()
             self._paused_since = time.monotonic()
             procs.suspend_all()
-            if self.busy():  # give the game the VRAM now, not at the job's next safe point
+            if busy if busy is not None else self.busy():  # give the game the VRAM now, not at the job's next safe point
                 threading.Thread(target=_unload_llm, name="sharkyclips-llm-unload", daemon=True).start()
         elif not paused and not self._go.is_set():
             if self._paused_since:

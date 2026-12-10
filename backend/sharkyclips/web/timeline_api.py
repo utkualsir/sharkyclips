@@ -93,7 +93,7 @@ def _from_match_files(project: Project, d: dict, duration: float) -> list[dict]:
     names = {m.get("file") for m in d.get("matches") or []}
     out: list[dict] = []
     try:
-        for p, md in lolive.list_matches(lolmatch._match_dirs(project.load_meta())):
+        for p, md in lolive.list_matches(lolmatch._match_dirs(project.load_meta(), project)):
             if p.name in names:
                 out += match_events(md, float(d["video_start_wall"]), duration)
     except Exception:  # noqa: BLE001 - the layer is a bonus
