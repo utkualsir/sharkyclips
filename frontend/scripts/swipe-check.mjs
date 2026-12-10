@@ -35,6 +35,11 @@ const PARTS = (process.env.SWIPE_PARTS || "flow,layout").split(",");
 const H = await apiHeaders(base);
 const P = encodeURIComponent(pid);
 const say = (m) => console.log(`[swipe] ${m}`);
+/** 1.2.102: Quick pick is in the board's "More" menu */
+async function openQuickPick(pg) {
+  if (!(await pg.locator('[data-testid="swipe-open"]').first().isVisible().catch(() => false))) await pg.locator('[data-testid="share-more"]').first().click();
+  await pg.locator('[data-testid="swipe-open"]').first().click();
+}
 const failures = [];
 const check = (ok, what) => {
   if (!ok) failures.push(what);
@@ -82,7 +87,7 @@ async function open(ctx, opts = {}) {
   await page.goto(`${base}/#/p/${P}`, { waitUntil: "load" });
   await page.waitForSelector(".share-grid", { timeout: 30000 });
   if (opts.openDeck !== false) {
-    await page.locator('[data-testid="swipe-open"]').click();
+    await openQuickPick(page);
     await page.waitForSelector('[data-testid="swipe-deck"]');
     await page.waitForSelector(".swp-card.depth-0, [data-testid='swipe-summary']", { timeout: 15000 });
   }
@@ -142,9 +147,11 @@ if (PARTS.includes("flow")) {
   let page = await open(ctx, { openDeck: false });
   await settle(page, 1500); // the Easy page's own first look (it may queue what clips still need)
   const renders0 = await renderJobs();
-  check(await page.locator('[data-testid="swipe-offer"]').isVisible(), "the 'clips are ready' offer is shown");
+  // 1.2.102: no offer banner any more: Quick pick is in the board's "More" menu
+  await page.locator('[data-testid="share-more"]').click();
+  check(await page.locator('[data-testid="swipe-open"]').isVisible(), "Quick pick is in the board's More menu");
   if (gif) await frame(page, 6, 120);
-  await page.locator('[data-testid="swipe-offer-go"]').click();
+  await page.locator('[data-testid="swipe-open"]').click();
   await page.waitForSelector(".swp-card.depth-0");
   if (shots) await page.screenshot({ path: `${shots}/swipe-flow-open.png` });
   check((await count(page)).replace(/\s/g, "") === `1/${N}`, `progress says 1 / ${N}`);
@@ -363,10 +370,9 @@ if (PARTS.includes("flow")) {
   // ---- leave half-way, reload, reopen: same place
   await page.keyboard.press("Escape");
   await page.waitForSelector('[data-testid="swipe-deck"]', { state: "detached" });
-  check(!(await page.locator('[data-testid="swipe-offer"]').count()), "the offer doesn't come back once used");
   await page.reload({ waitUntil: "load" });
   await page.waitForSelector(".share-grid");
-  await page.locator('[data-testid="swipe-open"]').click();
+  await openQuickPick(page);
   await page.waitForSelector(".swp-card.depth-0");
   check((await count(page)).replace(/\s/g, "") === `3/${N}` && (await topId(page)) === start.cards[2].id, "after leaving and a reload it opens where I stopped (3 / N)");
 

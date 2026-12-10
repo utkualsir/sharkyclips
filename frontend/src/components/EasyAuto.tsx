@@ -68,7 +68,7 @@ export function ConnectionPill() {
 export function AutopilotCard() {
   const { t, num } = useI18n();
   const toast = useToast();
-  const { update, setMode } = useUiMode();
+  const { update } = useUiMode();
   const [v, setV] = useState<AutopilotView | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -85,7 +85,7 @@ export function AutopilotCard() {
       if (on && nv.enabled) toast({ kind: "ok", text: t("easy2.ap_on_toast"), hint: t("easy2.ap_on_hint", { h: num(nv.summary_hour) }) });
     } catch (e) {
       if (e instanceof ApiError)
-        toast({ kind: "err", text: e.message, hint: e.hint, action: { label: t("easy.switch_to_pro"), run: () => setMode("pro") } });
+        toast({ kind: "err", text: e.message, hint: e.hint, action: { label: t("pick.open_advanced"), run: () => (window.location.hash = "#/settings?advanced=1") } });
       easyApi.autopilot().then(setV).catch(() => {});
     } finally {
       setBusy(false);

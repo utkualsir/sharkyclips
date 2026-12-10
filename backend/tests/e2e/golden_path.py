@@ -12,7 +12,9 @@ already holds a finished job (as every real install's does: that is what broke t
   -> transcription (real Whisper) -> highlights -> titles -> rendered 9:16 clips with bleep checks
   -> the clips are on the page
   -> one clip is lengthened on its timeline (1.2.82) and made again
-  -> one clip is shared to (fake) YouTube through the share sheet's API and arrives there
+  -> (1.2.102) the best clips come ticked, one is unticked, Share -> confirm line -> the ticked ones go to
+     (fake) YouTube in one go, each once; the unticked one stays back
+  -> that clip is shared to (fake) YouTube through the share sheet's API and arrives there
   -> (1.2.85) a manual clip: "Manual clip" -> keys pick the range -> Preview -> AI (off here: empty
      fields) -> texts typed -> share sheet -> (fake) YouTube once -> Upload history.
 
@@ -207,6 +209,14 @@ def main() -> int:
         def idle():
             return not [j for j in get(app, "/api/jobs") if j["status"] in ("queued", "running")]
 
+        # 4c (1.2.102): the ticked clips went up from the page in one go, each once; the unticked one did not
+        page_shared = result.get("page_shared") or []
+        assert page_shared and result.get("unticked") == ed["id"], result
+        titles0 = [(v.get("snippet") or {}).get("title") for v in fake.videos.values()]
+        assert len(fake.videos) == len(page_shared), f"{len(fake.videos)} uploads for {len(page_shared)} ticked clips: {titles0}"
+        log(f"shared from the page in one go: {page_shared} ({len(fake.videos)} uploads); {ed['id']} stayed back")
+        n_before = len(fake.videos)
+
         wait_for("all jobs done before sharing", idle, min(600, budget()), 2)
         cid = ed["id"]
         SEEN["publish"] = get(app, f"/api/share/{pid}/publish", token, {"clips": [cid], "platforms": ["youtube"], "undo_s": 0})
@@ -219,10 +229,10 @@ def main() -> int:
             kind = (card.get("status") or {}).get("kind")
             if kind == "failed":
                 raise AssertionError(f"upload failed: {json.dumps(card)[:600]}")
-            return card if kind == "shared" and fake.videos else None
+            return card if kind == "shared" and len(fake.videos) > n_before else None
 
         wait_for("clip on YouTube", shared, min(300, budget()), 2)
-        v = next(iter(fake.videos.values()))
+        v = list(fake.videos.values())[-1]
         log(f"uploaded to fake YouTube: {(v.get('snippet') or {}).get('title')!r} ({(v.get('status') or {}).get('privacyStatus')})")
 
         # 6 (1.2.85): the manual clip cut in the browser goes to (fake) YouTube with its typed title, once,

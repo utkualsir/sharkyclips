@@ -31,19 +31,19 @@ export function loadLive(pid: string, cid: string, fresh = false): Promise<LiveV
   return view;
 }
 
-export function useLiveView(pid: string, cid: string, on = true): { view: LiveView | null; failed: boolean } {
+export function useLiveView(pid: string, cid: string, on = true, rev = 0): { view: LiveView | null; failed: boolean } {
   const [view, setView] = useState<LiveView | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (!on) return;
     let alive = true;
-    loadLive(pid, cid)
+    loadLive(pid, cid, rev > 0) // 1.2.102: rev > 0 = the clip just changed (the Edit sheet): fetch it fresh
       .then((v) => alive && (setView(v), setFailed(false)))
       .catch(() => alive && setFailed(true));
     return () => {
       alive = false;
     };
-  }, [pid, cid, on]);
+  }, [pid, cid, on, rev]);
   return { view: view && view.clip_id === cid ? view : null, failed };
 }
 
@@ -74,6 +74,8 @@ export default function LiveClip({
   testid,
   showGaps = true,
   noteClass = "lc-note",
+  rev = 0,
+  seek = null,
 }: {
   pid: string;
   cid: string;
@@ -90,9 +92,14 @@ export default function LiveClip({
   showGaps?: boolean;
   /** the gap note's class (Quick pick puts it under its top bar) */
   noteClass?: string;
+  /** 1.2.102: bump to fetch the plan again (a switch in the Edit sheet changed the clip) */
+  rev?: number;
+  /** 1.2.102: jump to this source time (a new n = a new jump) */
+  seek?: { t: number; n: number } | null;
 }) {
   const video = useRef<HTMLVideoElement>(null);
-  const { view } = useLiveView(pid, cid);
+  const { t } = useI18n();
+  const { view } = useLiveView(pid, cid, true, rev);
   const opts = view?.live.options ?? null;
   const range = useMemo(() => {
     const r = { start: view?.start ?? start, end: view?.end ?? end };
@@ -124,7 +131,8 @@ export default function LiveClip({
 
   // the render's bleeps on the audio clock, cut parts skipped, speed-ups, the clip looped
   useLiveBleeps(video, view);
-  usePreviewPlayback(video, playing, view, range.end, () => {}, range.start);
+  const [replaying, setReplaying] = useState(false);
+  usePreviewPlayback(video, playing, view, range.end, () => {}, range.start, undefined, setReplaying);
 
   useEffect(() => {
     const v = video.current;
@@ -165,13 +173,26 @@ export default function LiveClip({
 
   useEffect(() => {
     const v = video.current;
+    if (v && seek) v.currentTime = seek.t;
+  }, [seek?.n]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const v = video.current;
     return () => {
       if (v) releaseAudio(v);
     };
   }, []);
 
   return (
-    <div className="lc" data-testid={testid} data-live={view ? "ready" : "loading"} role={title ? "img" : undefined} aria-label={title || undefined}>
+    <div
+      className="lc"
+      data-testid={testid}
+      data-live={view ? "ready" : "loading"}
+      data-replays={view?.replays?.length ?? 0}
+      data-replaying={replaying ? "1" : undefined}
+      role={title ? "img" : undefined}
+      aria-label={title || undefined}
+    >
       <video
         ref={video}
         className="lc-src"
@@ -200,6 +221,11 @@ export default function LiveClip({
         />
       ) : (
         <img className="lc-poster" src={urls.clipPoster(pid, cid, `${start}-${end}`)} alt="" />
+      )}
+      {replaying && (
+        <span className="lc-replay" aria-hidden="true">
+          {t("fx.replay_badge")}
+        </span>
       )}
       {showGaps && gapNote && (
         <span className={noteClass} data-testid="live-gaps">

@@ -42,7 +42,10 @@ DEFAULT_OPTIONS = {
 
 # Fun effects in Easy mode (1.2.17). Unset = the default below for projects made from 1.2.17 on;
 # older projects keep their look until the user flips a switch (no surprise re-renders).
-FX_DEFAULTS = {"replay": True, "bubbles": True, "memes": "off", "graphics": True}
+# 1.2.102: the slow-motion replay is OFF by default (it went on every clip) and is switched on per clip
+# ("Slow-motion replay" in Edit, clip pref "replay"); a stored easy_replay True (you switched it on
+# yourself in Settings) still turns it on for every clip, as before.
+FX_DEFAULTS = {"replay": False, "bubbles": True, "memes": "off", "graphics": True}
 MEMES = ("off", "light", "strong")
 
 
@@ -69,6 +72,8 @@ def fx_options(data: dict) -> dict:
 
 
 def ui_mode() -> str:
+    if config.get("ui_simple_flow") is None:  # 1.2.102: one simple flow for everyone (once; Pro settings kept)
+        config.update(ui_simple_flow=True, **({"ui_mode": "easy"} if config.get("ui_mode") == "pro" else {}))
     m = config.get("ui_mode")
     return m if m in MODES_UI else "easy"  # Easy is the default for new and existing users
 
@@ -163,14 +168,16 @@ def clip_prefs(data: dict, cid: str) -> dict:
     return {"title": c.get("title") or None, "subtitles": c.get("subtitles") is not False,
             "music": bool(c.get("music")),
             # 1.2.34 headline banner: None = the AI's (when the switch is on), "" = none, else own text
-            "banner": c.get("banner") if isinstance(c.get("banner"), str) else None}
+            "banner": c.get("banner") if isinstance(c.get("banner"), str) else None,
+            # 1.2.102 slow-motion replay of this clip only: None = the project's default (off), True / False
+            "replay": c.get("replay") if isinstance(c.get("replay"), bool) else None}
 
 
 def set_clip_prefs(project: Project, cid: str, **changes) -> dict:
     with _lock:
         data = load(project)
         cur = {**(data["clips"].get(cid) or {})}
-        cur.update({k: v for k, v in changes.items() if v is not None or k in ("title", "banner")})
+        cur.update({k: v for k, v in changes.items() if v is not None or k in ("title", "banner", "replay")})
         data["clips"][cid] = cur
         write_json_atomic(_path(project), data)
         return clip_prefs(data, cid)
@@ -278,6 +285,8 @@ def render_options(prefs: dict, style: str, music_ok: bool, fx: dict | None = No
     if look["vary_style"]:
         opts["vary"] = True
     opts["music"] = bool(prefs.get("music")) and music_ok
+    if prefs.get("replay") is not None:  # 1.2.102: this clip's own switch wins
+        opts["replay"] = "auto" if prefs["replay"] else "off"
     hook = None
     if style == "flash":
         opts["hook_flash"] = True

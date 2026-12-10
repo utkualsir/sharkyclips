@@ -22,7 +22,7 @@ import { isActive, useJobs } from "./jobs";
 import Library from "./pages/Library";
 import ProjectPage from "./pages/Project";
 import EasyHome from "./pages/EasyHome";
-import { EasyTour, ProSwitch } from "./components/Easy";
+import { EasyTour, SimpleViewButton } from "./components/Easy";
 import { useUiMode } from "./uimode";
 import { HandoffHost } from "./components/Handoff";
 import { CoreFlowGuard } from "./components/CoreFlowGuard";
@@ -52,7 +52,7 @@ import { BugReportHost } from "./components/BugReport";
 import { href, useRoute } from "./router";
 import { useTheme } from "./theme";
 
-/** Easy mode: three places, the Pro switch, the theme and the small "..." menu. Nothing else. */
+/** The simple screen: three places, the theme and the small "..." menu. Nothing else (1.2.102: no Pro switch). */
 function EasyTopBar() {
   const route = useRoute();
   const { t } = useI18n();
@@ -107,7 +107,6 @@ function EasyTopBar() {
             offline
           </span>
         )}
-        <ProSwitch />
         <button
           className="btn btn-ghost icon-btn"
           onClick={toggle}
@@ -175,7 +174,7 @@ function TopBar() {
             offline
           </span>
         )}
-        <ProSwitch />
+        <SimpleViewButton />
         <GovernorWidget />
         {running && (
           <a

@@ -18,7 +18,7 @@ import { createRequire } from "node:module";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { apiHeaders } from "./api-token.mjs";
-import { isolate } from "./fixture-state.mjs";
+import { boardAction, isolate } from "./fixture-state.mjs";
 
 const req = createRequire(join(process.cwd(), "index.js"));
 const { chromium } = req("playwright");
@@ -256,7 +256,7 @@ if (PARTS.includes("board")) {
 if (PARTS.includes("quick")) {
   await api(`/api/deck/${P}/again`, "POST");
   const { ctx, page, errors, scoreReqs } = await open({ lang: "en", theme: "dark" });
-  await page.locator('[data-testid="swipe-open"]').click();
+  await boardAction(page, "swipe-open");
   await page.waitForSelector(".swp-card.depth-0");
   await page.waitForTimeout(1200);
   const A = await frames(page, () => page.waitForTimeout(3000));
@@ -293,7 +293,9 @@ if (PARTS.includes("quick")) {
 // ================================================================ 3. the share sheet's badge
 if (PARTS.includes("sheet")) {
   const { ctx, page } = await open({ lang: "en" });
-  await card(page, "c02").locator(".btn-primary").first().click();
+  // 1.2.102: the card has no Share button any more; one clip's share sheet opens from Edit -> Share
+  await card(page, "c02").locator('[data-testid="sh-edit-open"]').click();
+  await page.locator('[data-testid="ces-share"]').click();
   await page.waitForSelector(".modal-share", { timeout: 15000 });
   await page.waitForSelector('[data-testid="shs-score"]', { timeout: 15000 }).catch(() => {});
   if (await page.locator('[data-testid="shs-score"]').count()) {

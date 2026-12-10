@@ -6,7 +6,7 @@
 // scroll the edit window (it must not jump back to the top), switch the UI language (incl. RTL),
 // change the content language, start a render, and the publish dialog's title field.
 import { apiHeaders } from "./api-token.mjs";
-import { isolate, setMode as putState } from "./fixture-state.mjs";
+import { isolate, setMode as putState, tickAll } from "./fixture-state.mjs";
 import { createRequire } from "node:module";
 
 const req = createRequire(import.meta.url);
@@ -79,7 +79,7 @@ for (const name of wanted) {
   // (1.2.79: the title field at the top of the share sheet; the board polls under it)
   await go(`${base}/#/p/${P}/share`);
   await page.waitForSelector(".share-grid", { timeout: 30000 });
-  await page.locator('[data-testid="share-select-all"]').click();
+  await tickAll(page);
   await page.locator(".share-go").click();
   await page.waitForSelector(".shs-tiles");
   const input = page.locator('[data-testid="share-title-input"]').first();

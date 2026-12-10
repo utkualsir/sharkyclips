@@ -918,7 +918,15 @@ def view(project: Project) -> dict:
         "youtube": {"connected": st["connected"], "lock": st["lock"]["state"], "channel": st["channel"]},
         "settings": E.settings(), "daily_limit": P.effective_limit(), "smart": data["v2"],
         "taste": taste_mod.status(),
+        # 1.2.102: a game left open in the background that holds video memory (only said, never closed)
+        "stuck_games": _stuck_games() if working else [],
     }
+
+
+def _stuck_games() -> list[dict]:
+    from ..game import stuckgame
+
+    return [{"name": g["name"], "vram_mb": g["vram_mb"]} for g in stuckgame.current()]
 
 
 def shape_card(data: dict, cand: dict, eff: dict, review: dict, mode: str) -> dict:
@@ -1152,6 +1160,8 @@ def api_edit(project_id: str, cid: str, body: dict) -> dict:
     if "banner" in body:  # 1.2.34: None = the AI's headline, "" = no banner, else own text
         b = body.get("banner")
         changes["banner"] = None if b is None else " ".join(str(b).split())[:80]
+    if "replay" in body:  # 1.2.102: slow-motion replay of this clip only (None = back to the default)
+        changes["replay"] = None if body["replay"] is None else bool(body["replay"])
     if changes:
         E.set_clip_prefs(project, cid, **changes)
     if "start" in body or "end" in body:

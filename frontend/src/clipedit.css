@@ -488,3 +488,110 @@
   color: var(--muted);
   font-style: italic;
 }
+
+/* 1.2.102 the Edit sheet (components/ClipEditSheet.tsx): the live preview left, the clip's own choices right */
+.ces {
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  min-width: 0;
+}
+.ces-media {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.ces-media > .lc,
+.ces-nofile {
+  aspect-ratio: 9 / 16;
+  height: auto;
+  max-height: min(58vh, 460px);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  margin-inline: auto;
+}
+.ces-nofile {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.ces-play {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.ces-dur {
+  margin-inline-start: auto;
+}
+.ces-side {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.ces-sec {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.ces-h {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  font-weight: 600;
+}
+.ces-name {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.ces-score-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.ces-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: var(--r-xs);
+  background: var(--gold);
+  color: var(--on-sign);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  border: 0;
+}
+.ces-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 640px) {
+  .ces {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ces-media > .lc,
+  .ces-nofile {
+    max-height: 46vh;
+  }
+}
+.ces .toggle-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ces .toggle-line > span:first-child {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}

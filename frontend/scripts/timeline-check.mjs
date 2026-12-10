@@ -51,6 +51,9 @@ async function open(project, { w = 1280, h = 800, lang = "en", theme = "light", 
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => m.type() === "error" && !/Failed to load resource|net::ERR|404/.test(m.text()) && errors.push(m.text()));
   await page.goto(`${base}/#/p/${encodeURIComponent(project)}`, { waitUntil: "load" });
+  // 1.2.102: the full video + match timeline is folded under the clips: open it like a user does
+  await page.waitForSelector('[data-testid="ez-match-fold"]', { state: "attached", timeout: 30000 });
+  await page.evaluate(() => (document.querySelector('[data-testid="ez-match-fold"]').open = true));
   await page.waitForSelector('[data-testid="match-timeline"] [data-testid="tl-strip"]', { timeout: 30000 });
   await page.waitForTimeout(500);
   if (!(await page.locator('[data-testid="match-timeline"]').count())) // say why it went (1.2.99: a failed video load hid it)
@@ -378,6 +381,7 @@ if (PARTS.includes("gif")) {
   if (await page.locator('[data-testid="ce-leave"]').count()) await page.locator('[data-testid="ce-leave"]').click();
   await page.waitForTimeout(300);
   await page.evaluate(() => window.scrollTo(0, 0));
+  await page.locator('[data-testid="share-more"]').click(); // 1.2.102: Quick pick is in the "More" menu
   await page.locator('[data-testid="swipe-open"]').click();
   await page.waitForSelector('[data-testid="swipe-stack"]');
   for (let i = 0; i < 14 && !(await page.locator('.swp-card.depth-0 [data-testid="swipe-live"][data-live="ready"]').count()); i++) {

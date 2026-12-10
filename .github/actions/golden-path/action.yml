@@ -62,6 +62,13 @@ runs:
         GOLDEN_ARTIFACTS: ${{ runner.temp }}/golden
         LAYOUT_CHANNEL: msedge
       run: python backend/tests/e2e/timeline_check.py
+    - name: Simple flow (one screen at 1280x800, ticks, Share off with none ticked, slow-motion switch, stuck game note, Settings)
+      # 1.2.102: frontend/scripts/simple-flow-check.mjs via timeline_check.py on a fresh layout fixture, Microsoft Edge
+      shell: bash
+      env:
+        GOLDEN_ARTIFACTS: ${{ runner.temp }}/golden
+        LAYOUT_CHANNEL: msedge
+      run: python backend/tests/e2e/timeline_check.py --parts simple --port 8199
     - name: Why this score? (parts = the score, summary, suggestion raises it, Score it, frames, axe, themes, 11 languages)
       # 1.2.94: backend/tests/e2e/score_check.py (its own project on the layout fixture), Microsoft Edge
       shell: bash

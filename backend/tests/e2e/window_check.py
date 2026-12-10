@@ -526,6 +526,7 @@ def main() -> int:
         # ---------------------------------------------------------------- real keys in the app
         log("shortcuts with real keys")
         to_front(hwnd)
+        page.locator('[data-testid="share-more"]').click()  # 1.2.102: Quick pick is in the "More" menu
         page.locator('[data-testid="swipe-open"]').click()
         page.wait_for_selector(".swp-card.depth-0", timeout=15000)
         count = lambda: page.locator('[data-testid="swipe-count"]').inner_text()  # noqa: E731
@@ -535,6 +536,7 @@ def main() -> int:
         check(count() != c0, f"Quick pick: real <- skips a clip ({c0.strip()} -> {count().strip()})")
         key("esc")
         time.sleep(0.5)
+        page.evaluate("document.querySelector('[data-testid=\"ez-match-fold\"]').open = true")  # 1.2.102: folded
         page.wait_for_selector('[data-testid="match-timeline"] [data-testid="tl-strip"]', timeout=30000)
         page.locator('[data-testid="match-timeline"]').scroll_into_view_if_needed()
         page.locator(".lane-game .mtl-mark").first.focus()
@@ -542,6 +544,7 @@ def main() -> int:
         key("n")
         time.sleep(0.5)
         check(page.locator('[data-testid="tl-live"]').text_content() != live0, "match timeline: real N jumps to the next event")
+        page.locator('[data-testid="share-more"]').click()
         page.locator('[data-testid="ce-new"]').first.click()
         page.wait_for_selector('[data-testid="ce-handle-end"]', timeout=20000)
         page.wait_for_function("(document.querySelector('.ce-src')?.readyState ?? 0) >= 1", timeout=30000)

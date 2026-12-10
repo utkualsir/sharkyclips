@@ -66,6 +66,10 @@ const SCREENS = [
   { name: "easy-history", mode: "easy", hash: "#/history", ready: ".history-page .history-tools", tabs: [null, "#history-tab-stats"] },
   { name: "easy-library", mode: "easy", hash: "#/library", ready: ".ez-tabs", tabs: [null, ".ez-tabs button:nth-child(2)"] },
   { name: "easy-settings", mode: "easy", hash: "#/settings", ready: ".ez-settings" },
+  // 1.2.102: Settings' Advanced section open, the clip's Edit sheet and the board's "More" menu
+  { name: "easy-settings-advanced", mode: "easy", hash: "#/settings?advanced=1", ready: ".ez-advanced-body" },
+  { name: "easy-clip-edit", mode: "easy", hash: `#/p/${P}`, ready: ".share-grid", tabs: ['[data-testid="sh-edit-open"]'] },
+  { name: "easy-board-more", mode: "easy", hash: `#/p/${P}`, ready: ".share-grid", tabs: ['[data-testid="share-more"]'] },
   { name: "approve", mode: "easy", hash: "#/approve", ready: ".approve-card, .approve-empty" },
   { name: "project", mode: "pro", hash: `#/p/${P}`, ready: ".side-tabs", tabs: [null, ".side-tablist button:nth-child(2)"] },
   { name: "projects", mode: "pro", hash: "#/", ready: "main" },

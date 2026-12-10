@@ -33,7 +33,7 @@ await page.goto(`${base}/#/p/${P}/share`, { waitUntil: "load" });
 await page.waitForSelector(".share-grid", { timeout: 20000 });
 await page.waitForTimeout(1200);
 await shot("1-board");
-await page.locator('[data-testid="share-select-all"]').click(); // Select all
+if ((await page.locator('[data-testid="share-select-all"]').getAttribute("data-all")) !== "1") await page.locator('[data-testid="share-select-all"]').click(); // Select all
 await page.waitForSelector(".sh-card.is-selected");
 await page.waitForTimeout(300);
 await shot("2-selected");

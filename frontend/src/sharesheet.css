@@ -767,3 +767,15 @@
   .dk-bars li { grid-template-columns: minmax(0, 1fr) auto; }
   .dk-bars .dk-bar { grid-column: 1 / -1; grid-row: 2; }
 }
+/* 1.2.102: "3 clips go to YouTube and TikTok" right above the button */
+.shs-confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 600;
+}

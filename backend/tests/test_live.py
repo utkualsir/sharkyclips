@@ -478,10 +478,10 @@ def test_live_settings_api(tmp_path):
 def test_easy_fx_defaults_only_for_new_projects():
     from sharkyclips import easy as E
 
-    # 1.2.58: + "graphics" (on for projects made from 1.2.58 on: "gfx")
-    assert E.fx_options({"fx": True, "gfx": True}) == {"replay": "auto", "chat_bubbles": True, "memes": "off",
+    # 1.2.58: + "graphics" (on for projects made from 1.2.58 on: "gfx"); 1.2.102: slow-motion replay off by default
+    assert E.fx_options({"fx": True, "gfx": True}) == {"replay": "off", "chat_bubbles": True, "memes": "off",
                                                        "graphics": "minimal"}
-    assert E.fx_options({"fx": True}) == {"replay": "auto", "chat_bubbles": True, "memes": "off", "graphics": "off"}
+    assert E.fx_options({"fx": True}) == {"replay": "off", "chat_bubbles": True, "memes": "off", "graphics": "off"}
     assert E.fx_options({"fx": False}) == {"replay": "off", "chat_bubbles": False, "memes": "off", "graphics": "off"}
     config.update(easy_memes="light", easy_replay=True)  # a switch the user flipped applies everywhere
     assert E.fx_options({"fx": False}) == {"replay": "auto", "chat_bubbles": False, "memes": "light", "graphics": "off"}

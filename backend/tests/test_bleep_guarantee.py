@@ -34,7 +34,7 @@ SWEARS = [
 FILLER = [(0.70, 1.10, "kanka"), (1.90, 2.20, "bak"), (4.30, 4.70, "geldi"), (5.50, 5.90, "oğlum"),
           (7.20, 7.60, "abi"), (8.70, 9.00, "tamam"), (10.0, 10.4, "yaa")]
 CAND = {"id": "c01", "rank": 1, "start": 0.5, "end": 11.0, "duration": 10.5, "peak": 6.5, "text": "x",
-        "reasons": [{"t": 4.0, "code": "df_kill", "strength": 1.0}]}
+        "reasons": [{"t": 4.0, "code": "df_multikill", "value": "3", "strength": 1.0}]}  # 1.2.102: replay = big moments only
 
 
 def _speech(n: int, rng) -> np.ndarray:

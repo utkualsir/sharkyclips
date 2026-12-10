@@ -42,6 +42,8 @@ export interface ShareCard {
   title_choice?: TitleChoice;
   /** 1.2.90: the Swipe-to-pick decision ("skip" = the board's "Skipped" filter; nothing is deleted) */
   deck?: DeckDecision | null;
+  /** 1.2.102: ticked to share (high score / your tick / Quick pick's pick); only clips not shared yet */
+  checked?: boolean;
 }
 
 export type DeckDecision = "pick" | "skip";
@@ -72,6 +74,8 @@ export const deckApi = {
   undo: (pid: string) => req<DeckCounts & { undone: string | null }>("POST", `${D(pid)}/undo`),
   restore: (pid: string, clips: string[]) => req<DeckCounts>("POST", `${D(pid)}/restore`, { clips }),
   again: (pid: string) => req<DeckCounts>("POST", `${D(pid)}/again`),
+  /** 1.2.102: the Share board's tick boxes (tick = pick, untick = skip) */
+  check: (pid: string, clips: string[], on: boolean) => req<DeckCounts>("POST", `${D(pid)}/check`, { clips, on }),
 };
 
 /** What YouTube really allows today (its upload bucket; 100 a day by default). */

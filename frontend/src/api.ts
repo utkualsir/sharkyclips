@@ -632,7 +632,32 @@ export interface LiveView extends EditPlanView {
     /** render parts the live preview leaves out: music | replay | bubbles | dub | track | flash | intro | translate */
     gaps: string[];
     language: string | null;
+    /** 1.2.102 the Edit sheet's slow-motion replay switch (studio.replay_info) */
+    replay?: ReplayInfo;
   };
+  /** 1.2.102: the replays as the preview plays them (source times: at `at` jump to `src`, play to `src_end` at `rate`) */
+  replays?: PreviewReplay[];
+}
+
+export interface ReplayInfo {
+  on: boolean;
+  /** the clip has a big moment (pentakill, ace, a steal, a 3+ multikill, a clutch) */
+  possible: boolean;
+  code: string | null;
+  /** this clip's own switch: null = the default (off) */
+  pref: boolean | null;
+  /** the render really adds one */
+  in_clip: boolean;
+  /** on, but no room left under the platform's length limit */
+  no_room: boolean;
+}
+
+export interface PreviewReplay {
+  at: number;
+  src: number;
+  src_end: number;
+  rate: number;
+  dur: number;
 }
 
 /** 1.2.45: the small render of the file that goes to the platforms */
@@ -2563,6 +2588,8 @@ export interface EasyView {
   titled?: number;
   /** 1.2.53: a slow PC ("clips will take longer") and whether the Light preset is on */
   pc?: { slow: boolean; light: boolean; reasons: string[] } | null;
+  /** 1.2.102: games left open in the background that hold video memory (only while working) */
+  stuck_games?: { name: string; vram_mb: number }[];
   error: { kind: string; message: string; hint: string | null } | null;
   clips: EasyClip[];
   total: number;
@@ -2698,7 +2725,7 @@ export const easyApi = {
   more: (pid: string) => req<EasyView>("POST", `${EP(pid)}/more`),
   setMode: (pid: string, mode: Mode) => req<EasyView>("POST", `${EP(pid)}/mode`, { mode }),
   retry: (pid: string) => req<EasyView>("POST", `${EP(pid)}/retry`),
-  edit: (pid: string, cid: string, body: { title?: string; subtitles?: boolean; music?: boolean; start?: number; end?: number; banner?: string | null }) =>
+  edit: (pid: string, cid: string, body: { title?: string; subtitles?: boolean; music?: boolean; start?: number; end?: number; banner?: string | null; replay?: boolean | null }) =>
     req<EasyView>("POST", `${EZ(pid, cid)}/edit`, body),
   discard: (pid: string, cid: string) => req<EasyView>("POST", `${EZ(pid, cid)}/discard`),
   /** 1.2.82: a clip made by hand from the full video (same titles / captions / bleeps / layout as the others) */

@@ -9,6 +9,264 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.102] - 2026-12-10
+SharkyClips now has one simple screen: drop your video, the best clips come ticked, untick what you don't want and press Share. The slow-motion replay is now off unless you switch it on for a clip.
+
+### New
+- **One simple screen:** the Pro mode switch is gone. Every clip card shows only the preview, the score, the title, a tick box and an "Edit" button. Quick pick and "Make a clip yourself" are in the small "More" menu.
+- **The best clips come ticked:** clips with a high score are ticked for you. Untick the ones you don't want. Your ticks are saved, and Quick pick uses the same ticks.
+- **Share asks once:** when you press Share, one line tells you how many clips go to which platforms, and you confirm with one button. With no clip ticked, Share is off. SharkyClips no longer sends "all new clips" when nothing is ticked.
+- **Edit:** everything about one clip is in one place: the live preview, the three title ideas, the slow-motion replay switch, "Why this score?", lengthen or shorten, share only this clip, and upload by hand.
+- **Slow-motion replay per clip:** switch it on in "Edit" for one clip. You see it in the preview at once. It only plays on a big moment (like a pentakill, an ace or a clutch), it is short (about 4 seconds), and a clip never gets longer than the platform allows.
+- **A game left open:** when a game like League of Legends is still open in the background after a match and uses your graphics card, the page tells you calmly while your video is being made. Closing the game makes your clips faster. SharkyClips never closes it for you, and says nothing while you are really playing.
+
+### Improved
+- Settings show only accounts, content language, app language, theme and the save folder on top. Everything else is in one closed "Advanced" section. Nothing was removed: all your old settings are kept, and the detailed screens with every tool open from "Advanced".
+- The full video and the match timeline are now folded under your clips. One click opens them.
+
+### Fixed
+- The slow-motion replay was added to almost every clip, even to small moments. It is now off by default for everyone who did not switch it on themselves.
+
+<!-- lang:tr -->
+**Türkçe**
+
+SharkyClips artık tek sade bir ekran: videonu bırak, en iyi klipler işaretli gelsin, istemediğini çıkar ve Paylaş'a bas. Ağır çekim tekrarı artık sen bir klip için açmadıkça kapalı.
+
+### Yeni
+- **Tek sade ekran:** Pro mod anahtarı kalktı. Her klip kartında sadece önizleme, puan, başlık, işaret kutusu ve "Düzenle" düğmesi var. Hızlı seç ve "Kendin klip yap" küçük "Daha fazla" menüsünde.
+- **En iyi klipler işaretli gelir:** puanı yüksek klipler senin için işaretleniyor. İstemediklerinin işaretini kaldır. İşaretlerin kaydediliyor ve Hızlı seç de aynı işaretleri kullanıyor.
+- **Paylaş bir kez sorar:** Paylaş'a bastığında tek bir satır kaç klibin hangi platformlara gideceğini söylüyor, tek düğmeyle onaylıyorsun. Hiç klip işaretli değilse Paylaş pasif. SharkyClips hiçbir şey işaretli değilken artık "tüm yeni klipleri" göndermiyor.
+- **Düzenle:** bir klibe dair her şey tek yerde: canlı önizleme, üç başlık önerisi, ağır çekim tekrarı anahtarı, "Bu puan neden?", uzat ya da kısalt, sadece bu klibi paylaş ve elle yükle.
+- **Klip başına ağır çekim tekrarı:** "Düzenle" içinde tek bir klip için aç. Önizlemede hemen görürsün. Sadece büyük bir anda (penta, ace ya da clutch gibi) oynuyor, kısa (yaklaşık 4 saniye) ve bir klip asla platformun izin verdiğinden uzun olmuyor.
+- **Açık kalan oyun:** League of Legends gibi bir oyun maçtan sonra arka planda açık kalıp ekran kartını kullanıyorsa, videon hazırlanırken sayfa bunu sakin bir dille söylüyor. Oyunu kapatırsan klipler daha hızlı hazırlanır. SharkyClips oyunu asla kendisi kapatmıyor ve gerçekten oynarken hiçbir şey söylemiyor.
+
+### İyileştirmeler
+- Ayarlar üstte sadece hesapları, içerik dilini, uygulama dilini, temayı ve kayıt klasörünü gösteriyor. Geri kalan her şey tek, kapalı bir "Gelişmiş" bölümünde. Hiçbir şey silinmedi: eski ayarlarının hepsi duruyor ve her aracın olduğu ayrıntılı ekranlar "Gelişmiş"ten açılıyor.
+- Videonun tamamı ve maç zaman çizelgesi artık kliplerinin altında katlı duruyor. Tek tıkla açılıyor.
+
+### Düzeltmeler
+- Ağır çekim tekrarı neredeyse her klibe, küçük anlara bile ekleniyordu. Artık kendisi açmamış herkes için varsayılan olarak kapalı.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+SharkyClips ahora tiene una sola pantalla sencilla: suelta tu vídeo, los mejores clips llegan marcados, desmarca los que no quieras y pulsa Compartir. La repetición a cámara lenta ahora está apagada salvo que la actives para un clip.
+
+### Nuevo
+- **Una sola pantalla sencilla:** el interruptor del modo Pro ya no está. Cada tarjeta de clip muestra solo la vista previa, la puntuación, el título, una casilla y un botón "Editar". Selección rápida y "Haz tu propio clip" están en el pequeño menú "Más".
+- **Los mejores clips llegan marcados:** los clips con puntuación alta se marcan por ti. Desmarca los que no quieras. Tus marcas se guardan, y Selección rápida usa las mismas marcas.
+- **Compartir pregunta una vez:** al pulsar Compartir, una línea te dice cuántos clips van a qué plataformas, y confirmas con un botón. Sin ningún clip marcado, Compartir está desactivado. SharkyClips ya no envía "todos los clips nuevos" cuando no hay nada marcado.
+- **Editar:** todo lo de un clip en un solo lugar: la vista previa en vivo, las tres ideas de título, el interruptor de repetición a cámara lenta, "¿Por qué esta puntuación?", alargar o acortar, compartir solo este clip y subir a mano.
+- **Repetición a cámara lenta por clip:** actívala en "Editar" para un clip. La ves en la vista previa al momento. Solo aparece en un gran momento (como un pentakill, un ace o un clutch), es corta (unos 4 segundos) y un clip nunca dura más de lo que permite la plataforma.
+- **Un juego que sigue abierto:** cuando un juego como League of Legends sigue abierto en segundo plano después de una partida y usa tu tarjeta gráfica, la página te lo dice con calma mientras se prepara tu vídeo. Si cierras el juego, tus clips estarán listos antes. SharkyClips nunca lo cierra por ti y no dice nada mientras juegas de verdad.
+
+### Mejoras
+- Los ajustes muestran arriba solo las cuentas, el idioma del contenido, el idioma de la app, el tema y la carpeta de guardado. Todo lo demás está en una sección "Avanzado" cerrada. No se quitó nada: todos tus ajustes anteriores se mantienen, y las pantallas detalladas con cada herramienta se abren desde "Avanzado".
+- El vídeo completo y la línea de tiempo de la partida ahora están plegados debajo de tus clips. Se abren con un clic.
+
+### Correcciones
+- La repetición a cámara lenta se añadía a casi todos los clips, incluso a momentos pequeños. Ahora está apagada por defecto para todos los que no la activaron ellos mismos.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+O SharkyClips agora tem uma única tela simples: solte seu vídeo, os melhores clipes já vêm marcados, desmarque o que não quiser e toque em Compartilhar. O replay em câmera lenta agora fica desligado, a menos que você o ligue para um clipe.
+
+### Novo
+- **Uma única tela simples:** o botão do modo Pro saiu. Cada cartão de clipe mostra só a prévia, a pontuação, o título, uma caixa de marcar e um botão "Editar". Escolha rápida e "Faça seu próprio clipe" ficam no pequeno menu "Mais".
+- **Os melhores clipes já vêm marcados:** clipes com pontuação alta são marcados para você. Desmarque os que não quiser. Suas marcações ficam salvas, e a Escolha rápida usa as mesmas marcações.
+- **Compartilhar pergunta uma vez:** quando você toca em Compartilhar, uma linha diz quantos clipes vão para quais plataformas, e você confirma com um botão. Sem nenhum clipe marcado, Compartilhar fica desativado. O SharkyClips não envia mais "todos os clipes novos" quando nada está marcado.
+- **Editar:** tudo sobre um clipe em um só lugar: a prévia ao vivo, as três ideias de título, o botão de replay em câmera lenta, "Por que essa pontuação?", aumentar ou encurtar, compartilhar só este clipe e enviar à mão.
+- **Replay em câmera lenta por clipe:** ligue em "Editar" para um clipe. Você vê na prévia na hora. Ele só aparece num grande momento (como um pentakill, um ace ou um clutch), é curto (uns 4 segundos) e um clipe nunca fica mais longo do que a plataforma permite.
+- **Um jogo que ficou aberto:** quando um jogo como League of Legends continua aberto em segundo plano depois de uma partida e usa sua placa de vídeo, a página avisa com calma enquanto seu vídeo é preparado. Se você fechar o jogo, seus clipes ficam prontos mais rápido. O SharkyClips nunca fecha o jogo por você e não diz nada enquanto você está jogando de verdade.
+
+### Melhorias
+- As configurações mostram em cima só as contas, o idioma do conteúdo, o idioma do app, o tema e a pasta onde salvar. Todo o resto fica numa seção "Avançado" fechada. Nada foi removido: todas as suas configurações antigas continuam, e as telas detalhadas com cada ferramenta abrem a partir de "Avançado".
+- O vídeo completo e a linha do tempo da partida agora ficam dobrados abaixo dos seus clipes. Um clique abre.
+
+### Correções
+- O replay em câmera lenta era colocado em quase todo clipe, até em momentos pequenos. Agora ele fica desligado por padrão para todos que não o ligaram por conta própria.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+SharkyClips hat jetzt eine einzige, einfache Ansicht: Video ablegen, die besten Clips sind schon angehakt, entferne die Haken bei allem, was du nicht willst, und drücke Teilen. Die Zeitlupen-Wiederholung ist jetzt aus, außer du schaltest sie für einen Clip ein.
+
+### Neu
+- **Eine einfache Ansicht:** Der Schalter für den Pro-Modus ist weg. Jede Clip-Karte zeigt nur die Vorschau, die Punktzahl, den Titel, ein Häkchen-Feld und einen Knopf "Bearbeiten". Schnellauswahl und "Eigenen Clip machen" sind im kleinen Menü "Mehr".
+- **Die besten Clips sind schon angehakt:** Clips mit hoher Punktzahl werden für dich angehakt. Entferne die Haken bei denen, die du nicht willst. Deine Haken werden gespeichert, und die Schnellauswahl nutzt dieselben Haken.
+- **Teilen fragt einmal:** Wenn du Teilen drückst, sagt dir eine Zeile, wie viele Clips auf welche Plattformen gehen, und du bestätigst mit einem Knopf. Ist kein Clip angehakt, ist Teilen aus. SharkyClips schickt nicht mehr "alle neuen Clips", wenn nichts angehakt ist.
+- **Bearbeiten:** alles zu einem Clip an einem Ort: die Live-Vorschau, die drei Titel-Ideen, der Schalter für die Zeitlupen-Wiederholung, "Warum diese Punktzahl?", verlängern oder kürzen, nur diesen Clip teilen und von Hand hochladen.
+- **Zeitlupen-Wiederholung pro Clip:** Schalte sie in "Bearbeiten" für einen Clip ein. Du siehst sie sofort in der Vorschau. Sie kommt nur bei einem großen Moment (etwa einem Pentakill, einem Ace oder einem Clutch), ist kurz (etwa 4 Sekunden), und ein Clip wird nie länger, als die Plattform erlaubt.
+- **Ein offen gebliebenes Spiel:** Wenn ein Spiel wie League of Legends nach einem Match noch im Hintergrund offen ist und deine Grafikkarte nutzt, sagt dir die Seite das ruhig, während dein Video bearbeitet wird. Wenn du das Spiel schließt, sind deine Clips schneller fertig. SharkyClips schließt es nie für dich und sagt nichts, während du wirklich spielst.
+
+### Verbessert
+- Die Einstellungen zeigen oben nur Konten, Inhaltssprache, App-Sprache, Design und den Speicherordner. Alles andere ist in einem geschlossenen Bereich "Erweitert". Nichts wurde entfernt: Alle deine alten Einstellungen bleiben, und die ausführlichen Ansichten mit jedem Werkzeug öffnen sich über "Erweitert".
+- Das ganze Video und die Match-Zeitleiste sind jetzt unter deinen Clips eingeklappt. Ein Klick öffnet sie.
+
+### Behoben
+- Die Zeitlupen-Wiederholung kam in fast jeden Clip, sogar bei kleinen Momenten. Jetzt ist sie standardmäßig aus für alle, die sie nicht selbst eingeschaltet haben.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+SharkyClips n'a plus qu'un seul écran simple : dépose ta vidéo, les meilleurs clips arrivent cochés, décoche ce que tu ne veux pas et appuie sur Partager. Le ralenti du moment fort est maintenant désactivé, sauf si tu l'actives pour un clip.
+
+### Nouveau
+- **Un seul écran simple :** l'interrupteur du mode Pro a disparu. Chaque carte de clip montre seulement l'aperçu, le score, le titre, une case à cocher et un bouton « Modifier ». Le choix rapide et « Faire ton propre clip » sont dans le petit menu « Plus ».
+- **Les meilleurs clips arrivent cochés :** les clips avec un score élevé sont cochés pour toi. Décoche ceux que tu ne veux pas. Tes coches sont enregistrées, et le choix rapide utilise les mêmes coches.
+- **Partager demande une fois :** quand tu appuies sur Partager, une ligne te dit combien de clips partent sur quelles plateformes, et tu confirmes avec un bouton. Sans aucun clip coché, Partager est désactivé. SharkyClips n'envoie plus « tous les nouveaux clips » quand rien n'est coché.
+- **Modifier :** tout ce qui concerne un clip au même endroit : l'aperçu en direct, les trois idées de titre, l'interrupteur du ralenti, « Pourquoi ce score ? », allonger ou raccourcir, partager seulement ce clip et publier à la main.
+- **Ralenti par clip :** active-le dans « Modifier » pour un clip. Tu le vois tout de suite dans l'aperçu. Il ne passe que sur un grand moment (comme un pentakill, un ace ou un clutch), il est court (environ 4 secondes), et un clip ne dépasse jamais la durée permise par la plateforme.
+- **Un jeu resté ouvert :** quand un jeu comme League of Legends reste ouvert en arrière-plan après un match et utilise ta carte graphique, la page te le dit calmement pendant que ta vidéo est préparée. Si tu fermes le jeu, tes clips seront prêts plus vite. SharkyClips ne le ferme jamais à ta place et ne dit rien quand tu joues vraiment.
+
+### Améliorations
+- Les réglages montrent en haut seulement les comptes, la langue du contenu, la langue de l'app, le thème et le dossier d'enregistrement. Tout le reste est dans une seule section « Avancé » fermée. Rien n'a été supprimé : tous tes anciens réglages sont gardés, et les écrans détaillés avec chaque outil s'ouvrent depuis « Avancé ».
+- La vidéo entière et la chronologie du match sont maintenant repliées sous tes clips. Un clic les ouvre.
+
+### Corrections
+- Le ralenti était ajouté à presque chaque clip, même pour de petits moments. Il est maintenant désactivé par défaut pour tous ceux qui ne l'ont pas activé eux-mêmes.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A SharkyClips mostantól egyetlen egyszerű képernyő: dobd be a videót, a legjobb klipek már bejelölve érkeznek, vedd ki, amit nem akarsz, és nyomd meg a Megosztást. A lassított ismétlés mostantól ki van kapcsolva, hacsak nem kapcsolod be egy klipnél.
+
+### Új
+- **Egyetlen egyszerű képernyő:** eltűnt a Pro mód kapcsolója. Minden klipkártyán csak az előnézet, a pontszám, a cím, egy jelölőnégyzet és egy "Szerkesztés" gomb van. A gyors választás és a "Saját klip készítése" a kis "Továbbiak" menüben van.
+- **A legjobb klipek bejelölve érkeznek:** a magas pontszámú klipeket bejelöljük neked. Vedd ki a jelölést azokból, amelyeket nem akarsz. A jelöléseid el vannak mentve, és a gyors választás is ugyanezeket használja.
+- **A Megosztás egyszer kérdez:** amikor megnyomod a Megosztást, egy sor megmondja, hány klip melyik platformra megy, és egy gombbal jóváhagyod. Ha egy klip sincs bejelölve, a Megosztás nem nyomható. A SharkyClips már nem küldi el "az összes új klipet", ha semmi sincs bejelölve.
+- **Szerkesztés:** egy klip minden dolga egy helyen: az élő előnézet, a három címötlet, a lassított ismétlés kapcsolója, a "Miért ennyi a pontszám?", hosszabbítás vagy rövidítés, csak ennek a klipnek a megosztása és a kézi feltöltés.
+- **Lassított ismétlés klipenként:** kapcsold be a "Szerkesztés" alatt egy klipnél. Azonnal látod az előnézetben. Csak egy nagy pillanatnál jön (például pentakill, ace vagy clutch), rövid (kb. 4 másodperc), és egy klip soha nem lesz hosszabb, mint amit a platform enged.
+- **Nyitva maradt játék:** ha egy játék, például a League of Legends, egy meccs után nyitva marad a háttérben és használja a videokártyát, az oldal nyugodtan szól erről, amíg a videód készül. Ha bezárod a játékot, a klipek gyorsabban elkészülnek. A SharkyClips soha nem zárja be helyetted, és nem szól semmit, amíg tényleg játszol.
+
+### Fejlesztések
+- A beállítások felül csak a fiókokat, a tartalom nyelvét, az alkalmazás nyelvét, a témát és a mentési mappát mutatják. Minden más egyetlen, zárt "Haladó" részben van. Semmit sem töröltünk: minden régi beállításod megmaradt, és a részletes képernyők minden eszközzel a "Haladó" részből nyílnak.
+- A teljes videó és a meccs idővonala mostantól össze van csukva a klipjeid alatt. Egy kattintással kinyílik.
+
+### Javítások
+- A lassított ismétlés szinte minden klipbe bekerült, még kis pillanatoknál is. Mostantól alapból ki van kapcsolva mindenkinél, aki nem maga kapcsolta be.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+SharkyClips ma teraz jeden prosty ekran: upuść wideo, najlepsze klipy przychodzą zaznaczone, odznacz to, czego nie chcesz, i naciśnij Udostępnij. Powtórka w zwolnionym tempie jest teraz wyłączona, chyba że włączysz ją dla klipu.
+
+### Nowości
+- **Jeden prosty ekran:** przełącznik trybu Pro zniknął. Każda karta klipu pokazuje tylko podgląd, wynik, tytuł, pole wyboru i przycisk "Edytuj". Szybki wybór i "Zrób własny klip" są w małym menu "Więcej".
+- **Najlepsze klipy przychodzą zaznaczone:** klipy z wysokim wynikiem są zaznaczane za ciebie. Odznacz te, których nie chcesz. Twoje zaznaczenia są zapisywane, a Szybki wybór używa tych samych zaznaczeń.
+- **Udostępnij pyta raz:** gdy naciśniesz Udostępnij, jedna linia mówi, ile klipów trafi na które platformy, a ty potwierdzasz jednym przyciskiem. Gdy żaden klip nie jest zaznaczony, Udostępnij jest wyłączone. SharkyClips nie wysyła już "wszystkich nowych klipów", gdy nic nie jest zaznaczone.
+- **Edytuj:** wszystko o jednym klipie w jednym miejscu: podgląd na żywo, trzy pomysły na tytuł, przełącznik powtórki w zwolnionym tempie, "Skąd ten wynik?", wydłużanie lub skracanie, udostępnienie tylko tego klipu i ręczne wysyłanie.
+- **Powtórka w zwolnionym tempie dla klipu:** włącz ją w "Edytuj" dla jednego klipu. Od razu widzisz ją w podglądzie. Pojawia się tylko przy wielkim momencie (jak pentakill, ace albo clutch), jest krótka (około 4 sekund), a klip nigdy nie jest dłuższy, niż pozwala platforma.
+- **Gra, która została otwarta:** gdy gra taka jak League of Legends nadal działa w tle po meczu i używa karty graficznej, strona spokojnie o tym mówi, gdy twoje wideo jest przygotowywane. Jeśli zamkniesz grę, klipy będą gotowe szybciej. SharkyClips nigdy nie zamyka jej za ciebie i nic nie mówi, gdy naprawdę grasz.
+
+### Ulepszenia
+- Ustawienia pokazują na górze tylko konta, język treści, język aplikacji, motyw i folder zapisu. Wszystko inne jest w jednej zamkniętej sekcji "Zaawansowane". Nic nie zostało usunięte: wszystkie twoje dawne ustawienia zostają, a szczegółowe ekrany z każdym narzędziem otwierają się z "Zaawansowane".
+- Całe wideo i oś czasu meczu są teraz zwinięte pod twoimi klipami. Jedno kliknięcie je otwiera.
+
+### Poprawki
+- Powtórka w zwolnionym tempie trafiała prawie do każdego klipu, nawet przy małych momentach. Teraz jest domyślnie wyłączona dla wszystkich, którzy sami jej nie włączyli.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Теперь в SharkyClips один простой экран: перетащите видео, лучшие клипы уже отмечены, снимите отметки с ненужных и нажмите «Поделиться». Повтор в замедлении теперь выключен, пока вы сами не включите его для клипа.
+
+### Новое
+- **Один простой экран:** переключателя режима Pro больше нет. На каждой карточке клипа только превью, оценка, название, флажок и кнопка «Изменить». Быстрый выбор и «Сделать свой клип» находятся в маленьком меню «Ещё».
+- **Лучшие клипы уже отмечены:** клипы с высокой оценкой отмечаются за вас. Снимите отметки с тех, что не нужны. Ваши отметки сохраняются, и быстрый выбор использует те же отметки.
+- **«Поделиться» спрашивает один раз:** когда вы нажимаете «Поделиться», одна строка говорит, сколько клипов уйдёт на какие платформы, и вы подтверждаете одной кнопкой. Если ни один клип не отмечен, «Поделиться» неактивна. SharkyClips больше не отправляет «все новые клипы», когда ничего не отмечено.
+- **Изменить:** всё об одном клипе в одном месте: живое превью, три идеи названия, переключатель повтора в замедлении, «Почему такая оценка?», удлинить или укоротить, опубликовать только этот клип и загрузить вручную.
+- **Повтор в замедлении для клипа:** включите его в «Изменить» для одного клипа. Вы сразу видите его в превью. Он бывает только в большом моменте (например, пентакилл, эйс или клатч), он короткий (около 4 секунд), и клип никогда не становится длиннее, чем позволяет платформа.
+- **Игра, оставшаяся открытой:** если игра вроде League of Legends после матча осталась открытой в фоне и использует видеокарту, страница спокойно сообщает об этом, пока готовится ваше видео. Если закрыть игру, клипы будут готовы быстрее. SharkyClips никогда не закрывает её сам и ничего не говорит, пока вы действительно играете.
+
+### Улучшения
+- В настройках сверху теперь только аккаунты, язык контента, язык приложения, тема и папка для сохранения. Всё остальное в одном закрытом разделе «Дополнительно». Ничего не удалено: все ваши прежние настройки сохранены, а подробные экраны со всеми инструментами открываются из «Дополнительно».
+- Всё видео и шкала матча теперь свёрнуты под вашими клипами. Открываются одним нажатием.
+
+### Исправления
+- Повтор в замедлении добавлялся почти в каждый клип, даже в маленькие моменты. Теперь он по умолчанию выключен у всех, кто не включал его сам.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+أصبح لدى SharkyClips الآن شاشة واحدة بسيطة: أفلت الفيديو، فتأتي أفضل المقاطع محددة، ألغِ تحديد ما لا تريده واضغط مشاركة. الإعادة بالتصوير البطيء صارت متوقفة إلا إذا شغّلتها لمقطع.
+
+### جديد
+- **شاشة واحدة بسيطة:** اختفى مفتاح وضع Pro. تعرض كل بطاقة مقطع المعاينة والنتيجة والعنوان ومربع التحديد وزر "تعديل" فقط. الاختيار السريع و"اصنع مقطعك بنفسك" موجودان في القائمة الصغيرة "المزيد".
+- **أفضل المقاطع تأتي محددة:** المقاطع ذات النتيجة العالية تُحدَّد لك. ألغِ تحديد ما لا تريده. تُحفظ اختياراتك، ويستخدم الاختيار السريع الاختيارات نفسها.
+- **المشاركة تسأل مرة واحدة:** عندما تضغط مشاركة، يخبرك سطر واحد بعدد المقاطع والمنصات التي ستذهب إليها، وتؤكد بزر واحد. إذا لم يكن أي مقطع محددًا فزر المشاركة معطّل. لم يعد SharkyClips يرسل "كل المقاطع الجديدة" عندما لا يكون هناك شيء محدد.
+- **تعديل:** كل ما يخص مقطعًا واحدًا في مكان واحد: المعاينة المباشرة، وأفكار العنوان الثلاث، ومفتاح الإعادة بالتصوير البطيء، و"لماذا هذه النتيجة؟"، والإطالة أو التقصير، ومشاركة هذا المقطع فقط، والرفع يدويًا.
+- **إعادة بالتصوير البطيء لكل مقطع:** شغّلها من "تعديل" لمقطع واحد. تراها في المعاينة فورًا. لا تظهر إلا في لحظة كبيرة (مثل بنتاكيل أو إيس أو كلاتش)، وهي قصيرة (نحو 4 ثوانٍ)، ولا يصبح المقطع أبدًا أطول مما تسمح به المنصة.
+- **لعبة بقيت مفتوحة:** عندما تبقى لعبة مثل League of Legends مفتوحة في الخلفية بعد المباراة وتستخدم بطاقة الرسوميات، تخبرك الصفحة بهدوء أثناء تجهيز الفيديو. إذا أغلقت اللعبة فستجهز مقاطعك أسرع. لا يغلقها SharkyClips بدلًا منك أبدًا، ولا يقول شيئًا وأنت تلعب فعلًا.
+
+### تحسينات
+- تعرض الإعدادات في الأعلى الحسابات ولغة المحتوى ولغة التطبيق والمظهر ومجلد الحفظ فقط. كل ما عدا ذلك في قسم واحد مغلق باسم "متقدم". لم يُحذف شيء: كل إعداداتك القديمة باقية، والشاشات المفصلة بكل أداة تُفتح من "متقدم".
+- الفيديو كاملًا والخط الزمني للمباراة صارا مطويين تحت مقاطعك. نقرة واحدة تفتحهما.
+
+### إصلاحات
+- كانت الإعادة بالتصوير البطيء تُضاف إلى كل مقطع تقريبًا، حتى في اللحظات الصغيرة. صارت الآن متوقفة افتراضيًا لكل من لم يشغّلها بنفسه.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+SharkyClips 现在只有一个简单的界面：拖入视频，最好的片段已经勾选好，取消你不要的，然后点分享。慢动作回放现在默认关闭，除非你为某个片段打开它。
+
+### 新功能
+- **一个简单的界面：**专业模式开关没有了。每张片段卡片只显示预览、分数、标题、勾选框和"编辑"按钮。快速挑选和"自己做片段"在小小的"更多"菜单里。
+- **最好的片段已经勾选：**分数高的片段会替你勾选。取消你不要的。你的勾选会被保存，快速挑选也用同样的勾选。
+- **分享只问一次：**点分享时，一行字告诉你多少个片段会发到哪些平台，你用一个按钮确认。没有勾选任何片段时，分享按钮不可用。什么都没勾选时，SharkyClips 不再发送"所有新片段"。
+- **编辑：**一个片段的所有内容都在一处：实时预览、三个标题建议、慢动作回放开关、"为什么是这个分数？"、加长或缩短、只分享这个片段，以及手动上传。
+- **按片段的慢动作回放：**在"编辑"里为一个片段打开它。预览里马上就能看到。它只在高光时刻出现（比如五杀、团灭或残局翻盘），很短（约 4 秒），片段也绝不会超过平台允许的时长。
+- **没关的游戏：**如果像 League of Legends 这样的游戏在对局后仍在后台运行并占用显卡，页面会在制作视频时平静地提醒你。关掉游戏，片段会更快做好。SharkyClips 绝不会替你关掉它，你真正在玩时也不会提示。
+
+### 改进
+- 设置顶部只显示账号、内容语言、应用语言、主题和保存文件夹。其余的都在一个收起的"高级"部分里。没有删除任何东西：你以前的设置都保留着，包含每个工具的详细界面可以从"高级"打开。
+- 完整视频和对局时间线现在折叠在你的片段下面。点一下就能打开。
+
+### 修复
+- 慢动作回放以前几乎加到每个片段上，连小时刻也加。现在对没有自己打开它的所有人默认关闭。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+SharkyClips はひとつのシンプルな画面になりました。動画をドロップすると、良いクリップには最初からチェックが入っています。いらないものを外して共有を押すだけです。スローモーションのリプレイは、クリップごとにオンにしない限りオフになりました。
+
+### 新機能
+- **ひとつのシンプルな画面：**プロモードの切り替えはなくなりました。各クリップのカードには、プレビュー、スコア、タイトル、チェックボックス、「編集」ボタンだけが表示されます。クイック選択と「自分でクリップを作る」は小さな「その他」メニューにあります。
+- **良いクリップには最初からチェック：**スコアの高いクリップには自動でチェックが入ります。いらないものは外してください。チェックは保存され、クイック選択も同じチェックを使います。
+- **共有の確認は一度だけ：**共有を押すと、何本のクリップがどのプラットフォームに送られるかが一行で表示され、ボタンひとつで確定します。チェックがひとつもないと共有は押せません。何もチェックしていないときに「新しいクリップすべて」を送ることはなくなりました。
+- **編集：**ひとつのクリップのことがすべて一か所に：ライブプレビュー、3つのタイトル案、スローモーションのリプレイのスイッチ、「このスコアの理由は？」、長くする・短くする、このクリップだけ共有、手動でアップロード。
+- **クリップごとのスローモーションのリプレイ：**「編集」でひとつのクリップだけオンにできます。プレビューですぐに見られます。大きな見せ場（ペンタキル、エース、クラッチなど）だけで流れ、短く（約4秒）、クリップがプラットフォームの上限より長くなることはありません。
+- **開いたままのゲーム：**League of Legends などのゲームが試合後もバックグラウンドで開いていてグラフィックカードを使っていると、動画の作成中に画面がおだやかに知らせます。ゲームを閉じるとクリップが早くできます。SharkyClips が勝手に閉じることはなく、本当にプレイ中のときは何も表示しません。
+
+### 改善
+- 設定の上部には、アカウント、コンテンツの言語、アプリの言語、テーマ、保存フォルダーだけが表示されます。ほかはすべて閉じた「詳細設定」にまとめました。何も削除していません。以前の設定はすべてそのままで、すべてのツールがある詳しい画面は「詳細設定」から開けます。
+- 動画全体と試合のタイムラインは、クリップの下に折りたたまれました。クリックひとつで開きます。
+
+### 修正
+- スローモーションのリプレイが、小さな見せ場も含めてほぼすべてのクリップに入っていました。自分でオンにしていない人は、すべて初期設定でオフになりました。
+
+</details>
+
 ## [1.2.101] - 2026-12-10
 Your first clip is ready a bit sooner again, and every swear is still found. League of Legends match data now stays only in SharkyClips' own folder, and the app no longer freezes while a clip is made.
 

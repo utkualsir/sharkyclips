@@ -64,8 +64,9 @@ export function DeviceSettings({ settings, save }: { settings: SettingsT; save: 
 }
 
 
-/** 1.2.53 Easy mode settings: content language (+ Spanish style) and the speed controls. */
-export function LanguageSpeedCard() {
+/** 1.2.53 Easy mode settings: content language (+ Spanish style) and the speed controls.
+ * 1.2.102: part "language" (Settings' top) or "speed" (inside Advanced); default both. */
+export function LanguageSpeedCard({ part = "both" }: { part?: "language" | "speed" | "both" }) {
   const { t } = useI18n();
   const toast = useToast();
   const [settings, setSettings] = useState<SettingsT | null>(null);
@@ -80,6 +81,13 @@ export function LanguageSpeedCard() {
     }
   };
   if (!settings) return null;
+  if (part === "speed")
+    return (
+      <section className="card ez-set-card" id="speed" aria-labelledby="ez-set-speed">
+        <h2 id="ez-set-speed">{t("perf.title")}</h2>
+        <DeviceSettings settings={settings} save={save} />
+      </section>
+    );
   return (
     <section className="card ez-set-card" id="content-language" aria-labelledby="ez-set-lang">
       <h2 id="ez-set-lang">{t("settings.content_language")}</h2>
@@ -112,8 +120,12 @@ export function LanguageSpeedCard() {
             onChange={(v) => save({ spanish_variant: v })}
           />
         )}
-        <h3 style={{ margin: "8px 0 0" }}>{t("perf.title")}</h3>
-        <DeviceSettings settings={settings} save={save} />
+        {part === "both" && (
+          <>
+            <h3 style={{ margin: "8px 0 0" }}>{t("perf.title")}</h3>
+            <DeviceSettings settings={settings} save={save} />
+          </>
+        )}
       </div>
     </section>
   );

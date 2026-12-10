@@ -218,6 +218,7 @@ def board(project: Project) -> dict:
             "title_choice": title_choice(project, c, data, items),  # 1.2.89: 3 options, one tap
             "deck": picks.get(c["id"]),  # 1.2.90: "pick" / "skip" from Swipe to pick, None = not swiped
         })
+    mark_checked(cards)
     meta = project.load_meta()
     from .. import history, languages
     from . import space
@@ -234,6 +235,28 @@ def board(project: Project) -> dict:
             "language_set": bool(meta.get("content_language")), "has_source": has_source,
             "source_freed": bool(meta.get("space_freed_at")),
             "kind": meta.get("kind") or "stream"}
+
+
+# 1.2.102 the ticks: a clip not shared anywhere yet comes ticked when its score is high (or you made it
+# yourself); you untick what you don't want. Your own tick / untick and Quick pick's pick / skip are the
+# same thing (deck.json "pick" / "skip"), so both always agree and survive a reload. Nothing ticked:
+# Share is off (the old "nothing picked = every new clip" is gone).
+HIGH_SCORE = 70
+
+
+def mark_checked(cards: list[dict]) -> None:
+    open_cards = [c for c in cards if c["status"]["kind"] == "not_shared"]
+    for c in cards:
+        c["checked"] = False
+    for c in open_cards:
+        if c["deck"] == "pick":
+            c["checked"] = True
+        elif c["deck"] is None:
+            c["checked"] = bool(c["manual"]) or (c["viral_score"] is not None and c["viral_score"] >= HIGH_SCORE)
+    # no high score at all and nothing decided yet: the best clip comes ticked (one clear start)
+    if open_cards and not any(c["checked"] for c in open_cards) and not any(c["deck"] for c in open_cards):
+        best = max(open_cards, key=lambda c: (c["viral_score"] is not None, c["viral_score"] or 0, -(c["rank"] or 0)))
+        best["checked"] = True
 
 
 # ===================================================================== the plan

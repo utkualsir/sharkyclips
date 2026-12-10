@@ -3,7 +3,7 @@
 // Same server as layout-check.mjs (python frontend/scripts/layout-fixture.py <dir>, then serve).
 //   node scripts/axe-check.mjs http://127.0.0.1:8799 <project-id>
 import { apiHeaders } from "./api-token.mjs";
-import { isolate, setMode as putState } from "./fixture-state.mjs";
+import { boardAction, isolate, setMode as putState, tickAll } from "./fixture-state.mjs";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 
@@ -63,11 +63,11 @@ const SCREENS = [
   // 1.2.90 Swipe to pick: the deck, its title options and the summary (nothing is decided by these views)
   ["easy-swipe-deck", "easy", `#/p/${P}`, ".share-grid", async (page) => {
     await page.request.post(`${base}/api/deck/${P}/again`, { headers: H });
-    await page.locator('[data-testid="swipe-open"]').click();
+    await boardAction(page, "swipe-open");
     await page.waitForSelector('.swp-card.depth-0');
   }],
   ["easy-swipe-titles", "easy", `#/p/${P}`, ".share-grid", async (page) => {
-    await page.locator('[data-testid="swipe-open"]').click();
+    await boardAction(page, "swipe-open");
     await page.waitForSelector('.swp-card.depth-0');
     if (await page.locator('[data-testid="swipe-titles-btn"]:not([disabled])').count()) {
       await page.locator('[data-testid="swipe-titles-btn"]').click();
@@ -76,20 +76,25 @@ const SCREENS = [
   }],
   // 1.2.68: Upload manually, Free up space, Upload history
   ["manual-upload", "easy", `#/p/${P}`, ".share-grid", async (page) => {
-    // 1.2.82: Upload manually is in the card's "..." menu
-    await page.locator(".sh-card .sh-more-btn").first().click();
-    await page.waitForSelector(".sh-more-pop");
+    // 1.2.102: Upload manually is in the card's Edit sheet
+    await page.locator('[data-testid="sh-edit-open"]').first().click();
+    await page.waitForSelector('[data-testid="clip-edit"]');
     await page.locator('[data-testid="sh-manual"]').first().click();
     await page.waitForSelector(".mu-tabs");
   }],
-  // 1.2.82: the card's "..." menu, the clip timeline (a handle moved) and "Make your own clip"
+  // 1.2.102: the card's Edit sheet (title options, slow-motion replay, score, tools) and the board's "More" menu
   ["card-menu", "easy", `#/p/${P}`, ".share-grid", async (page) => {
-    await page.locator(".sh-card .sh-more-btn").first().click();
-    await page.waitForSelector(".sh-more-pop");
+    await page.locator('[data-testid="sh-edit-open"]').first().click();
+    await page.waitForSelector('[data-testid="clip-edit"] [data-live="ready"], [data-testid="clip-edit"] .ces-nofile', { timeout: 20000 });
+  }],
+  ["board-more", "easy", `#/p/${P}`, ".share-grid", async (page) => {
+    if (await page.locator('[data-testid="clip-edit"]').count()) await page.keyboard.press("Escape"); // same URL: no reload
+    await page.locator('[data-testid="share-more"]').click();
+    await page.waitForSelector(".share-more .sh-more-pop");
   }],
   ["clip-timeline", "easy", `#/p/${P}`, ".share-grid", async (page) => {
     if (await page.locator(".sh-more-pop").count()) await page.keyboard.press("Escape"); // same URL: no reload
-    await page.locator(".sh-card .sh-more-btn").first().click();
+    await page.locator('[data-testid="sh-edit-open"]').first().click();
     await page.locator('[data-testid="sh-edit"]').first().click();
     const h = page.locator('[data-testid="ce-handle-end"]');
     await h.waitFor();
@@ -97,12 +102,12 @@ const SCREENS = [
     await page.keyboard.press("Shift+ArrowRight"); // a moved handle (Save enabled)
   }],
   ["clip-new", "easy", `#/p/${P}`, ".share-grid", async (page) => {
-    await page.locator('[data-testid="ce-new"]').click();
+    await boardAction(page, "ce-new");
     await page.waitForSelector('[data-testid="ce-handle-end"]');
   }],
   // 1.2.85: the manual clip's "leave without saving?" question
   ["clip-leave", "easy", `#/p/${P}`, ".share-grid", async (page) => {
-    await page.locator('[data-testid="ce-new"]').click();
+    await boardAction(page, "ce-new");
     const h = page.locator('[data-testid="ce-handle-end"]');
     await h.waitFor();
     await h.focus();
@@ -133,19 +138,21 @@ const SCREENS = [
   // 1.2.66 Share clips: the board, a selection, the platform step and the summary
   ["share", "pro", `#/p/${P}/share`, ".share-grid"],
   ["share-selected", "easy", `#/p/${P}/share`, ".share-grid", async (page) => {
-    await page.locator('[data-testid="share-select-all"]').click(); // Select all
+    await tickAll(page); // Select all
     await page.waitForSelector(".sh-card.is-selected");
   }],
   // 1.2.79 the calm share sheet: compose (with More options open) and the 10-second undo countdown
   ["share-sheet", "pro", `#/p/${P}/share`, ".share-grid", async (page) => {
-    await page.locator('[data-testid="share-select-all"]').click();
+    await tickAll(page);
     await page.locator(".share-go").click();
     await page.waitForSelector(".shs-tiles");
     await page.locator(".shs-more-btn").click();
     await page.waitForSelector(".shs-more");
   }],
   ["easy-share-sheet", "easy", `#/p/${P}/share`, ".share-grid", async (page) => {
-    await page.locator(".sh-card .btn-primary").first().click();
+    // 1.2.102: one clip's share sheet opens from its Edit sheet ("Share only this clip")
+    await page.locator('.sh-card:has([data-testid="sh-tick"]) [data-testid="sh-edit-open"]').first().click();
+    await page.locator('[data-testid="ces-share"]').click();
     await page.waitForSelector(".shs-tiles");
   }],
   // 1.2.58 Updates page: the list, a search with no match, an older version opened

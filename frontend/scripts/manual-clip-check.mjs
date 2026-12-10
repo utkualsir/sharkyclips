@@ -10,7 +10,7 @@
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
 import { apiHeaders } from "./api-token.mjs";
-import { isolate } from "./fixture-state.mjs";
+import { boardAction, isolate } from "./fixture-state.mjs";
 
 const req = createRequire(import.meta.url);
 const { chromium } = req("playwright");
@@ -67,11 +67,12 @@ for (const theme of ["light", "dark"]) {
 
   await page.goto(`${base}/#/p/${P}`, { waitUntil: "load" });
   await page.waitForSelector(".share-grid", { timeout: 30000 });
-  const btn = page.locator('[data-testid="ce-new"]').first();
+  // 1.2.102: "Make a clip yourself" is in the board's "More" menu, above the clip cards
+  const more = page.locator('[data-testid="share-more"]').first();
   const gridTop = (await page.locator(".share-grid").boundingBox())?.y ?? 0;
-  const btnBox = await btn.boundingBox();
-  check(!!btnBox && btnBox.y < gridTop, '"Manual clip" sits above the clip cards');
-  await btn.click();
+  const btnBox = await more.boundingBox();
+  check(!!btnBox && btnBox.y < gridTop, '"More" (with "Manual clip") sits above the clip cards');
+  await boardAction(page, "ce-new");
   await page.waitForSelector('[data-testid="ce-handle-end"]', { timeout: 20000 });
   await page.waitForFunction(() => (document.querySelector(".ce-src")?.readyState ?? 0) >= 1, null, { timeout: 30000 });
   const duration = await page.evaluate(async (id) => (await (await fetch(`/api/projects/${id}`)).json()).duration, P);

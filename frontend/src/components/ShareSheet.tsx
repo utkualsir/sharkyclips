@@ -481,6 +481,13 @@ export function ShareSheet({
                   </label>
                 )}
 
+                {/* 1.2.102: one line says what happens before you confirm: how many clips, which platforms */}
+                {plan && plan.count > 0 && goingPlats.length > 0 && (
+                  <p className="shs-confirm" data-testid="shs-confirm" role="status">
+                    <Icon name="check" size={14} />{" "}
+                    {t(later ? "ss.confirm_line_later" : "ss.confirm_line", { n: num(plan.count), where, when: later ? whenText(when, lang) : "" })}
+                  </p>
+                )}
                 <button type="button" className="btn btn-primary btn-lg shs-go" data-testid="shs-go" onClick={go} disabled={disabled}>
                   {busy ? <span className="spinner" /> : <Icon name={later ? "calendar" : "upload"} />} <span>{label}</span>
                 </button>

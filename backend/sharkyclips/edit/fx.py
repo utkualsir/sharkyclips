@@ -2,8 +2,9 @@
 
 They add pieces to the clip's timeline ("inserts") and layers on top of it:
 
-- instant replay (options.replay "auto"): the clip's key event (pentakill, multikill,
-  extraction, kill, a loud peak, your marker) again in slow motion (0.5x) with frame
+- instant replay (options.replay "auto"; 1.2.102: off by default, a switch per clip): the clip's
+  BIG moment (pentakill, quadrakill, ace, a steal, a 3+ multikill, extraction, a clutch) again,
+  short, in slow motion (0.5x) with frame
   interpolation, a gentle push-in on the action and a small REPLAY badge. It plays at the end
   of the clip, or right after the event when the clip goes on for a while after it. Captions
   and chat bubbles pause during the replay.
@@ -29,7 +30,8 @@ import numpy as np
 from ..errors import SharkyClipsError
 
 REPLAY_SPEED = 0.5
-REPLAY_BEFORE, REPLAY_AFTER = 2.0, 0.8  # source seconds around the event
+# 1.2.102: short (about 4 s on screen): 1.6 s before the event, 0.6 s after it, at half speed
+REPLAY_BEFORE, REPLAY_AFTER = 1.6, 0.6  # source seconds around the event
 REPLAY_MIN_LEFT = 6.0  # the clip goes on this long after the event: replay right after it
 FREEZE_S = {"light": 1.0, "strong": 1.2}
 SHAKE_S = 0.55
@@ -44,6 +46,10 @@ REPLAY_CODES = {
     "marker": 58, "df_revenge": 52, "lol_first_blood": 50, "df_kill": 44, "lol_kill": 42,
     "loudness_spike": 30, "shouting": 26, "scream": 26, "cheering": 24,
 }
+# 1.2.102: a replay only for a BIG moment (pentakill, quadrakill, ace, a steal, a 3+ multikill, an
+# extraction, a clutch): a plain kill or a loud moment never gets one, even with the switch on
+REPLAY_MIN_PRIORITY = 70
+CLUTCH_WORDS = ("clutch", "klač", "клатч")
 FUNNY_CODES = {"laughter": 1.0, "keyword": 0.6}
 FAIL_CODES = {"df_death": 1.0, "lol_death": 1.0, "df_extract_failed": 0.9, "lol_defeat": 0.7}
 
@@ -133,16 +139,25 @@ class FxPlan:
 def replay_event(cand: dict, plan) -> dict | None:
     """The clip's key event that survives the cuts: {"t", "code", "priority"} or None."""
     best = None
-    for r in cand.get("reasons") or []:
+    reasons = cand.get("reasons") or []
+    # a clutch (said by you or chat, "1v3 clutch") makes the clip's best game moment big enough
+    clutch = any(r.get("code") in ("keyword", "chat_reactions")
+                 and any(w in str(r.get("value") or "").casefold() for w in CLUTCH_WORDS) for r in reasons)
+    for r in reasons:
         code, t = str(r.get("code", "")), float(r.get("t", -1))
         pri = REPLAY_CODES.get(code)
         if pri is None or not (plan.start + 0.8 <= t <= plan.end) or plan.to_out(t) is None:
             continue
         if code == "df_multikill":
             try:
-                pri += min(20, 5 * int(str(r.get("value") or "2").split()[0]))
+                n = int(str(r.get("value") or "2").split()[0])
             except ValueError:
-                pass
+                n = 2
+            pri = pri + min(20, 5 * n) if n >= 3 else 0  # a double kill is not big
+        if clutch and code in ("lol_kill", "lol_doublekill", "df_kill", "lol_shutdown"):
+            pri = max(pri, REPLAY_MIN_PRIORITY)
+        if pri < REPLAY_MIN_PRIORITY:
+            continue
         score = pri + 10 * float(r.get("strength") or 0.5)
         if best is None or score > best["score"]:
             best = {"t": t, "code": code, "score": score}
@@ -195,7 +210,10 @@ def build(project, cand: dict, opts, plan, max_len: float | None = None) -> FxPl
     dur = plan.out_duration
     words = plan.out_words()
     taken: list[float] = []
-    limit = float(max_len) if max_len else None
+    # 1.2.102: never over the platforms' limit, also when the caller passed none (the plain render)
+    from .. import shortsfmt
+
+    limit = float(max_len) if max_len else shortsfmt.clip_max_s()
 
     def room(extra: float) -> bool:
         return limit is None or dur + fx.extra + extra + plan.intro_s + plan.outro_s <= limit - 0.1

@@ -222,6 +222,15 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   with `scripts/pipeline_bench.py` (`--weak --cut`, `--lol-history`). Tray: `close_to_tray` (default on),
   `start_with_windows` (Startup shortcut `launch --tray --hidden`, `SHARKYCLIPS_STARTUP_DIR` in tests); E2E
   `backend/tests/e2e/tray_check.py` (fake LoL exe via `SHARKYCLIPS_LOL_GAME_EXE`; moves real windows, run by hand).
+- Simple flow (1.2.102): no Pro switch (`components/Easy.tsx` SimpleViewButton; the full-tools view = ui_mode "pro",
+  opened from Settings > Advanced; `easy.ui_mode` moves everyone to easy once, config `ui_simple_flow`). Board ticks =
+  deck.json pick / skip (`share.mark_checked`: score >= 70 / manual / else the best one; POST `/api/deck/{p}/check`),
+  nothing ticked = Share off (never "all new"). Card = preview, score, title, tick, Edit (`components/ClipEditSheet.tsx`);
+  Quick pick / manual clip in the board's "More" menu (`fixture-state.mjs` boardAction / tickAll / restoreDeck). Replay:
+  `easy.FX_DEFAULTS` off, clip pref `replay` (Edit), `fx.REPLAY_MIN_PRIORITY` big moments only, limit fallback
+  `shortsfmt.clip_max_s()`; the live preview plays it (`studio.live_replays`, `usePreviewPlayback`). Stuck game note =
+  `game/stuckgame.py` (VRAM per process, no window / match over, never closes; env `SHARKYCLIPS_STUCK_GAMES=0` / `_FAKE`).
+  E2E: `frontend/scripts/simple-flow-check.mjs` (fixture c11 has a big moment) + golden path's tick -> Share step.
 - Browser checks on a shared fixture server set up their own state and put it back (`frontend/scripts/fixture-state.mjs`:
   mode checked after setting, settings / review / clips made by hand restored, also on a crash); prove order
   independence with `node frontend/scripts/run-shuffled.mjs <url> <pid> [rounds] [seed]`.

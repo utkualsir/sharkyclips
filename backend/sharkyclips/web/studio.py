@@ -80,8 +80,9 @@ def live_gaps(opts: ClipOptions, plan, layout: str) -> list[str]:
     gaps = []
     if getattr(plan, "music", None) is not None:
         gaps.append("music")
-    if fx is not None and getattr(fx, "inserts", None):
-        gaps.append("replay")
+    # 1.2.102: the slow-motion replay plays in the live preview too (live_view "replays"); a meme freeze doesn't
+    if fx is not None and any(i.kind == "freeze" for i in getattr(fx, "inserts", None) or []):
+        gaps.append("freeze")
     if fx is not None and getattr(fx, "bubbles", None):
         gaps.append("bubbles")
     if getattr(plan, "dub", None) is not None:
@@ -132,8 +133,42 @@ def live_view(project, cid: str) -> dict:
     hook_shown = opts.hook_text or (cand.get("publish") or {}).get("hook_text") or clips_mod.first_sentence(cand.get("text") or "")
     out["live"] = {"options": opts.to_dict(), "hook": hook_shown if opts.hook and not opts.banner else "",
                    "banner": opts.banner, "facecam": fc_d, "gaps": live_gaps(opts, plan, layout) + out_gap,
-                   "language": lang}
+                   "language": lang, "replay": replay_info(project, cand, opts, plan)}
+    out["replays"] = live_replays(plan)
     return out
+
+
+def replay_info(project, cand: dict, opts: ClipOptions, plan) -> dict:
+    """1.2.102 the Edit sheet's "Slow-motion replay" switch: on (this clip gets one), possible (the clip has
+    a big moment: pentakill, ace, a steal, a 3+ multikill, a clutch...), what moment, and the clip's own pref."""
+    from .. import easy as E
+    from ..edit import fx as fx_mod
+
+    ev = fx_mod.replay_event(cand, plan)
+    pref = E.clip_prefs(E.load(project), cand["id"]).get("replay")
+    on = getattr(opts, "replay", "off") == "auto"
+    made = any(i.kind == "replay" for i in (plan.fx.inserts if plan.fx is not None else []))
+    return {"on": on, "possible": ev is not None, "code": ev["code"] if ev else None, "pref": pref,
+            "in_clip": made, "no_room": on and ev is not None and not made}
+
+
+def _src_at(plan, out_t: float) -> float:
+    """Output time (after cuts) -> source time (the inverse of EditPlan.to_out)."""
+    for (a, b), off in zip(plan.keep, plan._offsets, strict=False):
+        if out_t <= off + (b - a) + 1e-6:
+            return a + max(0.0, out_t - off)
+    return plan.end
+
+
+def live_replays(plan) -> list[dict]:
+    """The replays as the live preview plays them: at source time `at` it jumps back to `src` and plays to
+    `src_end` at `rate`, then goes on from `at` (the render splices the same part in, edit/fx.py)."""
+    from ..edit import fx as fx_mod
+
+    if plan.fx is None:
+        return []
+    return [{"at": round(_src_at(plan, i.at), 3), "src": i.src, "src_end": i.src_end, "rate": fx_mod.REPLAY_SPEED,
+             "dur": i.dur} for i in plan.fx.inserts if i.kind == "replay"]
 
 
 def text_geometry(opts: ClipOptions, fc) -> dict:

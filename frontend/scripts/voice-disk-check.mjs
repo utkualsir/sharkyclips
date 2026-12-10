@@ -45,7 +45,7 @@ try {
         const page = await ctx.newPage();
         const errors = [];
         page.on("pageerror", (e) => errors.push(String(e)));
-        await page.goto(`${base}/#/settings`, { waitUntil: "load" });
+        await page.goto(`${base}/#/settings?advanced=1`, { waitUntil: "load" });
         await page.waitForSelector("#voice-clip .toggle", { timeout: 20000 });
         await page.waitForSelector("#disk-space .dk-bars", { timeout: 20000 });
         await page.waitForSelector(".dk-banner", { timeout: 20000 });

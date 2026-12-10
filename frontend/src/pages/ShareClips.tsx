@@ -22,21 +22,20 @@ import "../clipedit.css";
 import { ManualUpload } from "../components/ManualUpload";
 import { assistApi, assistKey, type AssistAction } from "../assist";
 import { AlreadyShared } from "../components/SharedBefore";
-import { TitleOptions } from "../components/TitleOptions";
+import { ClipEditSheet } from "../components/ClipEditSheet";
 import SwipeDeck from "../components/SwipeDeck";
 import LiveClip from "../components/LiveClip";
 import { ScoreBadge } from "../components/ScoreWhy";
 import { deckApi } from "../share";
 
-type Filter = "all" | "not_shared" | "shared" | "skipped";
+type Filter = "all" | "not_shared" | "shared";
 const ORDER: Target[] = ["youtube", "reels", "tiktok"];
 const UNDO_MS = 8000;
 
 /** Cards that count as "shared" for the filter and the dimming: out on at least one platform. */
 const isShared = (c: ShareCard) => c.status.shared.length > 0;
-/** 1.2.90: skipped in Swipe to pick (only a mark: the "Skipped" filter lists them, Bring back undoes it) */
-const isSkipped = (c: ShareCard) => c.deck === "skip" && !isShared(c);
-const OFFER_KEY = (pid: string) => `sc-swipe-offer-${pid}`;
+/** 1.2.102: a clip that can be ticked (not out anywhere, nothing planned or on its way) */
+const tickable = (c: ShareCard) => c.status.kind === "not_shared";
 
 export default function ShareClips({ id }: { id: string }) {
   const { t } = useI18n();
@@ -51,17 +50,20 @@ export default function ShareClips({ id }: { id: string }) {
   );
 }
 
-/** The board itself: the Share page (Pro) and the Easy project page both show this. */
+/** The board itself: the Share page (Pro) and the Easy project page both show this.
+ * 1.2.102: the best clips come ticked (server: share.mark_checked), you untick what you don't want, Share
+ * sends the ticked ones (nothing ticked: Share is off). A tick is stored at once (deck.json, the same
+ * place as Quick pick's picks), so it survives a reload. The card shows only preview, score, title,
+ * tick box and Edit; everything else about a clip is in the Edit sheet. */
 export function ShareBoardView({
   id,
   easy = false,
   onMissing,
-  offer = true,
 }: {
   id: string;
   easy?: boolean;
   onMissing?: () => void;
-  /** 1.2.90: offer Swipe to pick (Easy: once the video is done) */
+  /** 1.2.90 (gone in 1.2.102: Quick pick is in the board's "More" menu) */
   offer?: boolean;
 }) {
   const { t, num } = useI18n();
@@ -69,21 +71,16 @@ export function ShareBoardView({
   const [board, setBoard] = useState<ShareBoard | null>(null);
   const [missing, setMissing] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
-  const [sel, setSel] = useState<string[]>([]);
+  // 1.2.102: a tick waiting for the server (shown at once; dropped once the board says the same)
+  const [over, setOver] = useState<Record<string, boolean>>({});
   const [sheet, setSheet] = useState<string[] | null>(null);
+  const [card, setCard] = useState<string | null>(null); // the Edit sheet
   const [manual, setManual] = useState<{ cid: string; title: string; platform: Target } | null>(null);
   const [freeOpen, setFreeOpen] = useState(false);
   // 1.2.82: the trim timeline: a clip id, or "" = make a new clip from the full video
   const [editing, setEditing] = useState<string | null>(null);
   const [playing, setPlaying] = useState<string | null>(null);
   const [swiping, setSwiping] = useState(false);
-  const [offerHidden, setOfferHidden] = useState(() => {
-    try {
-      return localStorage.getItem(OFFER_KEY(id)) === "1";
-    } catch {
-      return false;
-    }
-  });
   const [pending, setPending] = useState<Record<string, number>>({}); // cid -> undo timer
   const pendingRef = useRef(pending);
   pendingRef.current = pending;
@@ -91,7 +88,13 @@ export function ShareBoardView({
   const load = useCallback(() => {
     shareApi
       .board(id)
-      .then(setBoard)
+      .then((b) => {
+        setBoard(b);
+        setOver((o) => {
+          const left = Object.fromEntries(Object.entries(o).filter(([cid, v]) => b.clips.find((c) => c.id === cid)?.checked !== v));
+          return Object.keys(left).length === Object.keys(o).length ? o : left;
+        });
+      })
       .catch((e) => {
         if (e instanceof ApiError && e.status === 404) {
           setMissing(true);
@@ -179,60 +182,55 @@ export function ShareBoardView({
   const counts = useMemo(
     () => ({
       all: clips.length,
-      not_shared: clips.filter((c) => !isShared(c) && !isSkipped(c)).length,
+      not_shared: clips.filter((c) => !isShared(c)).length,
       shared: clips.filter(isShared).length,
-      skipped: clips.filter(isSkipped).length,
     }),
     [clips],
   );
-  const shown = clips.filter((c) =>
-    filter === "all" ? true : filter === "shared" ? isShared(c) : filter === "skipped" ? isSkipped(c) : !isShared(c) && !isSkipped(c),
-  );
+  // 1.2.102: on the simple screen the clips you can still pick come first, the ones already out after them
+  const shown = clips
+    .filter((c) => (filter === "all" ? true : filter === "shared" ? isShared(c) : !isShared(c)))
+    .map((c, i) => ({ c, i }))
+    .sort((a, b) => (easy ? Number(!tickable(a.c)) - Number(!tickable(b.c)) : 0) || a.i - b.i)
+    .map((x) => x.c);
   useEffect(() => {
-    if (filter === "skipped" && counts.skipped === 0) setFilter("all");
-  }, [filter, counts.skipped]);
-  // 1.2.90 Swipe to pick: the clips not shared anywhere yet; "to go" = not swiped yet
-  const deckCount = clips.filter((c) => c.status.kind === "not_shared").length;
-  const toSwipe = clips.filter((c) => c.status.kind === "not_shared" && !c.deck).length;
-  const showOffer = offer && !offerHidden && !swiping && toSwipe >= 2 && toSwipe === deckCount;
-  const hideOffer = () => {
-    setOfferHidden(true);
-    try {
-      localStorage.setItem(OFFER_KEY(id), "1");
-    } catch {
-      /* private mode */
-    }
-  };
+    if (filter !== "all" && counts.shared === 0) setFilter("all"); // the filter shows only once something is out
+  }, [filter, counts.shared]);
+  // the ticks: the server's (high score / your tick / Quick pick), a click shows at once
+  const isOn = (c: ShareCard) => tickable(c) && (over[c.id] ?? !!c.checked);
+  const sel = clips.filter(isOn).map((c) => c.id);
+  const open = clips.filter(tickable);
+  // 1.2.90 Quick pick: the clips not shared anywhere yet
+  const deckCount = open.length;
   const openDeck = () => {
-    hideOffer();
     setPlaying(null);
     setSwiping(true);
   };
-  const restore = (cids: string[]) =>
+  const setTicks = (cids: string[], on: boolean) => {
+    if (!cids.length) return;
+    setOver((o) => ({ ...o, ...Object.fromEntries(cids.map((c) => [c, on])) }));
     deckApi
-      .restore(id, cids)
-      .then(() => {
-        toast({ kind: "ok", text: t("swipe.restored", { n: cids.length }) });
-        load();
-      })
-      .catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
-  const toggle = (cid: string) => setSel((s) => (s.includes(cid) ? s.filter((x) => x !== cid) : [...s, cid]));
-  const notShared = clips.filter((c) => c.status.kind === "not_shared").map((c) => c.id);
+      .check(id, cids, on)
+      .then(() => load())
+      .catch((e) => {
+        setOver((o) => Object.fromEntries(Object.entries(o).filter(([c]) => !cids.includes(c))));
+        toast({ kind: "err", text: e.message, hint: e.hint });
+      });
+  };
+  const toggle = (c: ShareCard) => setTicks([c.id], !isOn(c));
+  const allOn = open.length > 0 && open.every(isOn);
 
   // keyboard: Esc clears the selection, Ctrl+A picks every clip shown
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      if (sheet || manual || swiping || editing !== null || document.querySelector('[aria-modal="true"]')) return;
+      if (sheet || manual || swiping || card || editing !== null || document.querySelector('[aria-modal="true"]')) return;
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable || el.tagName === "SELECT")) {
         if (!(el.tagName === "INPUT" && (el as HTMLInputElement).type === "checkbox")) return;
       }
-      if (e.key === "Escape" && sel.length) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a") {
         e.preventDefault();
-        setSel([]);
-      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a") {
-        e.preventDefault();
-        setSel(shown.map((c) => c.id));
+        setTicks(shown.filter((c) => tickable(c) && !isOn(c)).map((c) => c.id), true);
       }
     };
     window.addEventListener("keydown", on);
@@ -258,8 +256,9 @@ export function ShareBoardView({
   }
 
   const batch = board.batch && !board.batch.dismissed ? board.batch : null;
-  const goIds = sel.length ? sel : notShared;
   const firstUsable = ORDER.find((p) => board.platforms[p].usable) ?? "youtube";
+  const editCard = card ? clips.find((c) => c.id === card) ?? null : null;
+  const canCut = board.kind !== "slideshow";
 
   return (
     <div className={`share-board${easy ? " is-easy" : ""}`}>
@@ -268,68 +267,55 @@ export function ShareBoardView({
           <h1 className="display" dir="auto">
             {easy ? board.title : t("share.title")}
           </h1>
-          <p className="muted share-lede">{t("ss.board_lede")}</p>
+          <p className="muted share-lede" data-testid="share-picked" aria-live="polite">
+            {open.length === 0
+              ? t("ss.board_lede")
+              : sel.length
+                ? t("pick.n_of_m", { n: num(sel.length), m: num(open.length) })
+                : t("pick.none")}
+          </p>
         </div>
-        {deckCount > 0 && (
-          <button type="button" className="btn btn-lg share-pick" onClick={openDeck} data-testid="swipe-open" title={t("swipe.open_title")}>
-            <Icon name="layers" /> {t("swipe.open")}
-            {toSwipe > 0 && <span className="share-pick-n mono">{num(toSwipe)}</span>}
-          </button>
-        )}
         <button
           type="button"
           className="btn btn-primary btn-lg share-go"
-          onClick={() => setSheet(goIds)}
-          disabled={!goIds.length}
+          onClick={() => setSheet(sel)}
+          disabled={!sel.length}
+          data-testid="share-go"
         >
-          <Icon name="upload" /> {sel.length ? t("share.share_selected", { n: num(sel.length) }) : t("share.share_all", { n: num(goIds.length) })}
+          <Icon name="upload" /> {sel.length ? t("share.share_selected", { n: num(sel.length) }) : t("share.share")}
         </button>
       </div>
 
       {board.history?.before && <AlreadyShared h={board.history.before} />}
       {batch && <BatchPanel pid={id} batch={batch} clips={clips} onChanged={load} onUnschedule={unschedule} />}
-      {showOffer && (
-        <section className="swp-offer" aria-label={t("swipe.offer_title")} data-testid="swipe-offer">
-          <span className="swp-offer-icon" aria-hidden="true">
-            <Icon name="layers" size={22} />
-          </span>
-          <div className="swp-offer-text">
-            <b>{t("swipe.offer_title")}</b>
-            <span className="muted">{t("swipe.offer_body", { n: num(toSwipe) })}</span>
-          </div>
-          <button type="button" className="btn btn-primary" onClick={openDeck} data-testid="swipe-offer-go">
-            {t("swipe.open")}
-          </button>
-          <button type="button" className="btn btn-ghost icon-btn" onClick={hideOffer} aria-label={t("swipe.offer_hide")} title={t("swipe.offer_hide")}>
-            <Icon name="x" />
-          </button>
-        </section>
-      )}
 
       <div className="share-toolbar">
-        <div className="share-tabs" role="group" aria-label={t("share.filter")}>
-          {(["all", "not_shared", "shared", "skipped"] as Filter[]).filter((f) => f !== "skipped" || counts.skipped > 0).map((f) => (
-            <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} data-testid={`share-filter-${f}`}>
-              {t(`share.filter_${f}`)} <span className="share-count mono">{num(counts[f])}</span>
-            </button>
-          ))}
-        </div>
-        <div className="share-selbtns">
-          {board.kind !== "slideshow" && (
-            // 1.2.85: always there; without the full video the editor says why instead of opening
-            <button type="button" className="btn ce-new-btn" data-testid="ce-new" onClick={() => setEditing("")}>
-              <Icon name="scissors" /> {t("ce.new_btn")}
-            </button>
-          )}
-          <button type="button" className="btn" data-testid="share-select-all" onClick={() => setSel(shown.map((c) => c.id))} disabled={!shown.length}>
-            <Icon name="check" /> {t("share.select_all")}
+        {open.length > 0 && (
+          <button
+            type="button"
+            className="btn btn-ghost"
+            data-testid="share-select-all"
+            data-all={allOn ? "1" : "0"}
+            onClick={() => setTicks(open.filter((c) => isOn(c) === allOn).map((c) => c.id), !allOn)}
+          >
+            <Icon name={allOn ? "x" : "check"} /> {allOn ? t("pick.none_btn") : t("share.select_all")}
           </button>
-          {sel.length > 0 && (
-            <button type="button" className="btn btn-ghost" onClick={() => setSel([])}>
-              <Icon name="x" /> {t("share.clear")} <span className="mono">({num(sel.length)})</span>
-            </button>
-          )}
-        </div>
+        )}
+        {counts.shared > 0 && (
+          <div className="share-tabs" role="group" aria-label={t("share.filter")}>
+            {(["all", "not_shared", "shared"] as Filter[]).map((f) => (
+              <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} data-testid={`share-filter-${f}`}>
+                {t(`share.filter_${f}`)} <span className="share-count mono">{num(counts[f])}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        <span className="share-toolbar-gap" />
+        <BoardMenu
+          onQuickPick={deckCount > 0 ? openDeck : null}
+          onNewClip={canCut ? () => setEditing("") : null}
+          quickN={deckCount}
+        />
       </div>
 
       {shown.length === 0 ? (
@@ -344,17 +330,17 @@ export function ShareBoardView({
               key={c.id}
               pid={id}
               c={c}
-              selected={sel.includes(c.id)}
-              onSelect={() => toggle(c.id)}
+              selected={isOn(c)}
+              onSelect={tickable(c) ? () => toggle(c) : null}
               playing={playing === c.id}
               onPlay={(on) => setPlaying((p) => (on ? c.id : p === c.id ? null : p))}
               pending={c.id in pending}
-              onShare={() => setSheet([c.id])}
-              onManual={() => setManual({ cid: c.id, title: c.title, platform: firstUsable })}
-              onEdit={board.has_source && board.kind !== "slideshow" ? () => setEditing(c.id) : null}
+              onEdit={() => {
+                setPlaying(null);
+                setCard(c.id);
+              }}
               onRetry={() => retry([c.id])}
               onUnschedule={() => unschedule([c.id])}
-              onRestore={isSkipped(c) ? () => restore([c.id]) : null}
               onScoreChanged={load}
             />
           ))}
@@ -369,7 +355,6 @@ export function ShareBoardView({
           clipIds={sheet}
           onClose={() => {
             setSheet(null);
-            setSel([]);
             load();
           }}
           onChanged={load}
@@ -398,6 +383,17 @@ export function ShareBoardView({
             setSwiping(false);
             setSheet(cids);
           }}
+        />
+      )}
+      {editCard && (
+        <ClipEditSheet
+          pid={id}
+          card={editCard}
+          onClose={() => setCard(null)}
+          onTrim={board.has_source && canCut ? () => (setCard(null), setEditing(editCard.id)) : null}
+          onShare={editCard.video.kind !== "none" && editCard.status.kind !== "working" ? () => (setCard(null), setSheet([editCard.id])) : null}
+          onManual={editCard.video.kind !== "none" ? () => (setCard(null), setManual({ cid: editCard.id, title: editCard.title, platform: firstUsable })) : null}
+          onChanged={load}
         />
       )}
       {freeOpen && <FreeSpaceDialog pid={id} onClose={() => setFreeOpen(false)} onDone={load} />}
@@ -524,27 +520,22 @@ function Tile({
   playing,
   onPlay,
   pending,
-  onShare,
-  onManual,
   onEdit,
   onRetry,
   onUnschedule,
-  onRestore,
   onScoreChanged,
 }: {
   pid: string;
   c: ShareCard;
   selected: boolean;
-  onSelect: () => void;
+  /** null: the clip can't be ticked (out already, planned, on its way) */
+  onSelect: (() => void) | null;
   playing: boolean;
   onPlay: (on: boolean) => void;
   pending: boolean;
-  onShare: () => void;
-  onManual: () => void;
-  onEdit: (() => void) | null;
+  onEdit: () => void;
   onRetry: () => void;
   onUnschedule: () => void;
-  onRestore: (() => void) | null;
   onScoreChanged: () => void;
 }) {
   const { t, lang, num } = useI18n();
@@ -596,7 +587,7 @@ function Tile({
 
   return (
     <li
-      className={`sh-card kind-${kind}${selected ? " is-selected" : ""}${shared ? " is-shared" : ""}${onRestore ? " is-skipped" : ""}`}
+      className={`sh-card kind-${kind}${selected ? " is-selected" : ""}${shared ? " is-shared" : ""}${onSelect && !selected ? " is-unticked" : ""}`}
       aria-labelledby={titleId}
       data-clip={c.id}
     >
@@ -623,10 +614,12 @@ function Tile({
             <span>{t("space.files_freed")}</span>
           </div>
         )}
-        <label className="sh-check">
-          <input type="checkbox" checked={selected} onChange={onSelect} aria-label={t("share.select_clip", { title: c.title })} />
-          <span aria-hidden="true" />
-        </label>
+        {onSelect && (
+          <label className="sh-check">
+            <input type="checkbox" checked={selected} onChange={onSelect} aria-label={t("share.select_clip", { title: c.title })} data-testid="sh-tick" />
+            <span aria-hidden="true" />
+          </label>
+        )}
         {/* 1.2.85: made by hand: "Manual" (no score until "Score it"); 1.2.94: the badge opens "Why this score?" */}
         <ScoreBadge
           pid={pid}
@@ -664,20 +657,14 @@ function Tile({
         <h2 className={`sh-title${c.title ? "" : " is-untitled"}`} id={titleId} dir="auto" title={c.title}>
           {c.title || t("mc.untitled", { from: fmtTime(c.start), to: fmtTime(c.end) })}
         </h2>
-        {kind === "not_shared" && !pending && <TitleOptions pid={pid} cid={c.id} choice={c.title_choice} onChanged={() => {}} compact />}
-        {onRestore && (
-          <div className="sh-skipped" data-testid="sh-skipped">
-            <span className="chip">{t("swipe.skipped_badge")}</span>
-            <button type="button" className="btn btn-sm" onClick={onRestore} data-testid="sh-restore">
-              <Icon name="refresh" className="icon flip-x" size={13} /> {t("swipe.restore")}
-            </button>
+        {/* 1.2.102: "Not shared yet" said nothing new (the tick box says it); only a real state shows */}
+        {kind !== "not_shared" && (
+          <div className={`sh-badge badge-${kind}`}>
+            <Icon name={KIND_ICON[kind]} size={13} />
+            <span>{label}</span>
+            {kind === "working" && s.progress != null && <span className="mono">{num(Math.round(s.progress * 100))}%</span>}
           </div>
         )}
-        <div className={`sh-badge badge-${kind}`}>
-          <Icon name={KIND_ICON[kind]} size={13} />
-          <span>{label}</span>
-          {kind === "working" && s.progress != null && <span className="mono">{num(Math.round(s.progress * 100))}%</span>}
-        </div>
         {(s.shared.length > 0 || s.planned.length > 0 || s.failed.length > 0 || s.busy.length > 0) && !pending && (
           <ul className="sh-plats" aria-label={t("share.where_now")}>
             {ORDER.map((p) => {
@@ -775,28 +762,21 @@ function Tile({
               <Icon name="stop" /> {t("share.stop")}
             </button>
           )}
-          {kind !== "working" && kind !== "failed" && hasVideo && (
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={onShare}
-              aria-describedby={titleId}
-            >
-              <Icon name="upload" /> {shared || kind === "scheduled" ? t("share.share_more") : t("share.share")}
-            </button>
-          )}
-          {/* 1.2.82: ONE clear Share; "Upload manually" and "Lengthen / shorten" live in the "..." menu */}
-          {hasVideo && <CardMenu title={c.title} onManual={onManual} onEdit={onEdit} />}
+          {/* 1.2.102: one Edit (title options, slow-motion replay, score, lengthen / shorten, share this one) */}
+          <button type="button" className="btn sh-edit-btn" onClick={onEdit} aria-describedby={titleId} data-testid="sh-edit-open">
+            <Icon name="wand" /> {t("ces.edit")}
+          </button>
         </div>
       </div>
     </li>
   );
 }
 
-// ---------------------------------------------------------------- the card's "..." menu (1.2.82)
+// ---------------------------------------------------------------- the board's "More" menu (1.2.102)
 
-function CardMenu({ title, onManual, onEdit }: { title: string; onManual: () => void; onEdit: (() => void) | null }) {
-  const { t } = useI18n();
+/** Quick pick and "Make a clip yourself": there when you want them, off the main screen. */
+function BoardMenu({ onQuickPick, onNewClip, quickN }: { onQuickPick: (() => void) | null; onNewClip: (() => void) | null; quickN: number }) {
+  const { t, num } = useI18n();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -815,32 +795,28 @@ function CardMenu({ title, onManual, onEdit }: { title: string; onManual: () => 
       window.removeEventListener("keydown", esc);
     };
   }, [open]);
+  if (!onQuickPick && !onNewClip) return null;
   const pick = (fn: () => void) => () => {
     setOpen(false);
     fn();
   };
   return (
-    <div className="sh-more" ref={box}>
-      <button
-        type="button"
-        className="btn btn-ghost icon-btn sh-more-btn"
-        aria-expanded={open}
-        aria-label={t("ce.more", { title })}
-        title={t("ce.more", { title })}
-        onClick={() => setOpen((v) => !v)}
-      >
-        <Icon name="more" />
+    <div className="sh-more share-more" ref={box}>
+      <button type="button" className="btn sh-more-btn" aria-expanded={open} onClick={() => setOpen((v) => !v)} data-testid="share-more">
+        <Icon name="more" /> {t("pick.more")}
       </button>
       {open && (
         <div className="sh-more-pop">
-          {onEdit && (
-            <button type="button" data-testid="sh-edit" onClick={pick(onEdit)}>
-              <Icon name="scissors" size={15} /> {t("ce.edit_btn")}
+          {onQuickPick && (
+            <button type="button" data-testid="swipe-open" onClick={pick(onQuickPick)} title={t("swipe.open_title")}>
+              <Icon name="layers" size={15} /> {t("swipe.open")} <span className="share-pick-n mono">{num(quickN)}</span>
             </button>
           )}
-          <button type="button" data-testid="sh-manual" onClick={pick(onManual)}>
-            <Icon name="download" size={15} /> {t("share.manual")}
-          </button>
+          {onNewClip && (
+            <button type="button" data-testid="ce-new" onClick={pick(onNewClip)}>
+              <Icon name="scissors" size={15} /> {t("ce.new_btn")}
+            </button>
+          )}
         </div>
       )}
     </div>

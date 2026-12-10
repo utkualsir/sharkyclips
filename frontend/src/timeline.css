@@ -343,3 +343,21 @@
   border-radius: var(--r-lg, 14px);
   background: var(--media-bg);
 }
+/* 1.2.102: the full video + match timeline folded under the clips (one click opens it) */
+.ez-match-fold {
+  margin-top: 24px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.ez-match-fold > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text);
+  padding: 6px 2px;
+}
+.ez-match-fold > .ez-match {
+  margin-top: 12px;
+}

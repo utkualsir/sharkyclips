@@ -107,6 +107,7 @@ export default function EasyProject({ id, fromLibrary = false }: { id: string; f
         </div>
       )}
       {working && view.pc?.slow && <SlowPcNote light={view.pc.light} />}
+      {working && !!view.stuck_games?.length && <StuckGameNote games={view.stuck_games} />}
       {view.state === "error" && view.error && (
         <div className="notice notice-danger ez-error" role="alert">
           <Icon name="alert" />
@@ -134,8 +135,16 @@ export default function EasyProject({ id, fromLibrary = false }: { id: string; f
           <p style={{ maxWidth: "46ch", margin: 0 }}>{t("easy.no_clips_body")}</p>
         </div>
       )}
-      {hasClips && <ShareBoardView id={id} easy offer={!working} />}
-      {view.state !== "error" && <EasyMatch pid={id} rev={nClips} onClip={(r) => (setCutFrom(r), setCutting(true))} />}
+      {hasClips && <ShareBoardView id={id} easy />}
+      {/* 1.2.102: the full video + match timeline is there when you want it, folded away from the main screen */}
+      {view.state !== "error" && (
+        <details className="ez-match-fold" data-testid="ez-match-fold" open={!hasClips && !working ? true : undefined}>
+          <summary>
+            <Icon name="film" size={16} /> {t("pick.full_video")}
+          </summary>
+          <EasyMatch pid={id} rev={nClips} onClip={(r) => (setCutFrom(r), setCutting(true))} />
+        </details>
+      )}
       {cutting && (
         <ClipEditor
           pid={id}
@@ -202,6 +211,17 @@ function EasyMatch({ pid, rev, onClip }: { pid: string; rev: number; onClip: (r:
           onClip(r);
         }}
       />
+    </div>
+  );
+}
+
+/** 1.2.102: a game left open in the background still holds video memory: say it calmly, never close it. */
+function StuckGameNote({ games }: { games: { name: string; vram_mb: number }[] }) {
+  const { t } = useI18n();
+  return (
+    <div className="notice perf-note" role="status" data-testid="stuck-game" style={{ marginTop: 12, justifyContent: "flex-start", gap: 10 }}>
+      <Icon name="gamepad" />
+      <span>{t("stuck.note", { game: games[0].name })}</span>
     </div>
   );
 }

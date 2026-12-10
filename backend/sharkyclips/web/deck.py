@@ -95,6 +95,26 @@ def decide(project: Project, cid: str, what: str) -> dict:
     return _counts(project)
 
 
+def check(project: Project, cids: list[str], on: bool) -> dict:
+    """1.2.102: the Share board's tick boxes (one clip or "Select all / none"): tick = "pick", untick =
+    "skip" (the same decisions Quick pick makes; a clip shows ticked or not, nothing is deleted)."""
+    from . import state
+
+    hl = state.load_highlights(project) or {}
+    state.refuse_first_look(project, hl)
+    known = {c.get("id") for c in hl.get("candidates") or []}
+    cids = [c for c in dict.fromkeys(cids) if c in known]
+    if not cids:
+        raise SharkyClipsError("This clip isn't there any more.", "Reload the page.")
+    with _lock:
+        d = load(project)
+        for cid in cids:
+            d["decisions"][cid] = {"d": "pick" if on else "skip", "at": _now()}
+        d["log"] = [c for c in d["log"] if c not in cids] + cids
+        _save(project, d)
+    return _counts(project)
+
+
 def undo(project: Project) -> dict:
     """Takes the last decision back; returns which clip it was (None: nothing to undo)."""
     with _lock:
@@ -154,6 +174,13 @@ def api_deck(project_id: str) -> dict:
 def api_decide(project_id: str, body: dict | None = Body(default=None)) -> dict:
     b = body or {}
     return decide(_project(project_id), str(b.get("clip_id") or ""), str(b.get("decision") or ""))
+
+
+@router.post("/api/deck/{project_id}/check")
+def api_check(project_id: str, body: dict | None = Body(default=None)) -> dict:
+    b = body or {}
+    cids = [str(c) for c in b.get("clips") or [] if isinstance(c, str | int)][:500]
+    return check(_project(project_id), cids, b.get("on") is not False)
 
 
 @router.post("/api/deck/{project_id}/undo")

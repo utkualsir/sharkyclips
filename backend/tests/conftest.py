@@ -30,6 +30,8 @@ os.environ["SHARKYCLIPS_VOD_COOKIES"] = "none"  # 1.2.95: never read a real brow
 os.environ["SHARKYCLIPS_VOD_CAPTURE"] = "0"  # 1.2.95: no background browser for Kick / Twitch pages
 os.environ["SHARKYCLIPS_YTDLP_AUTOUPDATE"] = "0"  # 1.2.95: no yt-dlp update on server start
 os.environ["SHARKYCLIPS_LOL_DEFAULT_PORT"] = "0"  # never read a real game on 127.0.0.1:2999 from a test
+os.environ["SHARKYCLIPS_STUCK_GAMES"] = "0"  # 1.2.102: never report the real PC's games from a test
+os.environ.pop("SHARKYCLIPS_STUCK_GAMES_FAKE", None)
 os.environ.pop("SHARKYCLIPS_TG_ENDPOINT", None)
 os.environ.pop("SHARKYCLIPS_TWITCH_IRC", None)
 os.environ["OBS_HOME"] = str(_home / "no-obs")  # never read the real OBS settings

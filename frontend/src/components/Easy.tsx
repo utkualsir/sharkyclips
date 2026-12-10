@@ -127,35 +127,31 @@ export function ModeChip({
 }
 
 /** "Pro mode" switch in the top bar (remembered). */
-export function ProSwitch() {
+/** 1.2.102: no Pro switch any more (one simple flow). The full-tools view opens from Settings > Advanced;
+ * while it is open, this button in its top bar goes back to the simple screen. */
+export function SimpleViewButton() {
   const { t } = useI18n();
   const { mode, setMode } = useUiMode();
-  const pro = mode === "pro";
+  if (mode !== "pro") return null;
   return (
     <button
       type="button"
-      role="switch"
-      aria-checked={pro}
-      className={`pro-switch${pro ? " on" : ""}`}
+      className="btn btn-sm simple-back"
+      data-testid="simple-back"
       onClick={() => {
-        setMode(pro ? "easy" : "pro");
+        setMode("easy");
         window.location.hash = "#/";
       }}
-      title={pro ? t("easy.switch_to_easy") : t("easy.switch_to_pro")}
-      data-tour="pro"
     >
-      <span className="pro-switch-track" aria-hidden="true">
-        <span className="pro-switch-knob" />
-      </span>
-      <span className="pro-switch-label">{t("easy.pro_mode")}</span>
+      <Icon name="chevron-left" size={14} className="flip-rtl" /> {t("easy.switch_to_easy")}
     </button>
   );
 }
 
 // ---------------------------------------------------------------- first-run tour (3 tooltips)
 
-// 1.2.78: 4 steps; "sample" points at "Try the sample" (a result without a video of your own)
-const TOUR = ["drop", "find", "sample", "pro"] as const;
+// 1.2.78: "sample" points at "Try the sample" (a result without a video of your own); 1.2.102: no "pro" step
+const TOUR = ["drop", "find", "sample"] as const;
 
 export function EasyTour({ onDone }: { onDone: () => void }) {
   const { t } = useI18n();

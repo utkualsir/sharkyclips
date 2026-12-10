@@ -1,6 +1,6 @@
 """1.2.93 Match timeline + live preview, end to end on the real app with a real browser (Microsoft Edge).
 
-    python backend/tests/e2e/timeline_check.py [--port 8198] [--keep] [--parts live,timeline] [--gif <file>]
+    python backend/tests/e2e/timeline_check.py [--port 8198] [--keep] [--parts live,timeline|simple] [--gif <file>]
 
 Builds the layout fixture (frontend/scripts/layout-fixture.py: a LoL match matched to the video, talk / laugh
 peaks, live markers, 18 clips) in a throwaway folder plus two projects of its own:
@@ -12,6 +12,8 @@ starts the real server (cli.py serve) and runs
                                               no-game project, 3 h / 500 events, axe, themes, sizes, 12 languages
 Then, from here: the manual clip made from the timeline is rendered (its video exists, its range is the one
 filled in) and the rendered clip's sound has the bleep tone exactly where the live preview bleeped.
+`--parts simple` (1.2.102, a separate run) instead runs frontend/scripts/simple-flow-check.mjs: one screen at
+1280x800, ticks, Share off with nothing ticked, the Edit sheet's slow-motion switch, the stuck-game note, Settings.
 CI: the golden-path action runs it after swipe_check (Windows, Microsoft Edge plays the H.264 renders).
 """
 
@@ -222,6 +224,10 @@ def main() -> int:
             assert abs(float(c["start"]) - res["range"]["start"]) < 0.06 and abs(float(c["end"]) - res["range"]["end"]) < 0.06, \
                 f"the rendered clip is {c['start']}-{c['end']}, the timeline filled {res['range']}"
             log(f"manual clip {cid} rendered: {c['file']} ({c['start']}-{c['end']})")
+        if "simple" in args.parts:  # 1.2.102: run on its own (its Edit switch re-renders c11, which "live" needs unrendered)
+            o = node("simple-flow-check.mjs", pid, str(root / "shots"))
+            assert "SIMPLE FLOW OK" in o, "simple-flow-check.mjs didn't finish"
+            summary["simple"] = "ok"
         if args.gif:
             node("timeline-check.mjs", pid, LONG, NOGAME, str(root / "gif"), env_extra={"TL_PARTS": "gif", "TL_EVENTS": json.dumps(events)})
             frames = sorted((root / "gif").glob("gif-*.png"))

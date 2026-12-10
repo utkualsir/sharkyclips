@@ -796,3 +796,13 @@
 /* polish-1: the visible "Content type" label of the home chip and the small start arrow of a link */
 .ez-chip-label { font-size: var(--fs-sm); color: var(--muted); white-space: nowrap; }
 .ez-link-go { flex: none; }
+
+/* 1.2.102: Settings' one closed "Advanced" section (everything that isn't accounts, languages, theme, folder) */
+.ez-advanced { margin: 6px 0 18px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
+.ez-advanced > summary { display: grid; gap: 2px; padding: 16px 20px; cursor: pointer; list-style: none; min-height: 44px; }
+.ez-advanced > summary::-webkit-details-marker { display: none; }
+.ez-advanced-title::before { content: "▸"; display: inline-block; width: 1.1em; color: var(--muted); }
+.ez-advanced[open] .ez-advanced-title::before { content: "▾"; }
+.ez-advanced-title { font-weight: 700; font-size: var(--fs-lg); color: var(--strong); }
+.ez-advanced-body { padding: 0 12px 4px; }
+.simple-back { display: inline-flex; align-items: center; gap: 6px; }

@@ -3,7 +3,9 @@
 // Easy mode: drop the video on the drop zone -> the project page opens at once with progress ->
 // the steps move on -> clip cards with titles are on the page -> one clip is lengthened on its
 // timeline and made again (1.2.82) -> a manual clip is cut with the keys, its texts typed and opened
-// in the share sheet (1.2.85). Fails on any page error, on a
+// in the share sheet (1.2.85). 1.2.102 the simple flow: the best clips come ticked -> one is unticked
+// (nothing ticked = Share is off) -> Share -> the sheet's one confirm line ("2 clips go to YouTube") ->
+// the button -> the ticked clips go to (fake) YouTube in one go. Fails on any page error, on a
 // drop that "disappears", or on a failed step. Last stdout line: {"project_id": ..., "clips": n}.
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
@@ -104,12 +106,67 @@ try {
   say(`${cards} clip cards on the page, e.g. "${titles[0]}"`);
   await shot("clips");
 
-  // 5. (1.2.82) edit: the first card's "..." -> Lengthen / shorten -> the end handle 5 s later on the
+  // 4b. (1.2.102) the simple flow: best clips ticked -> untick one -> Share -> confirm line -> one upload
+  const ticks = () => page.locator('.sh-card [data-testid="sh-tick"]').evaluateAll((els) => els.map((e) => ({ id: e.closest(".sh-card").getAttribute("data-clip"), on: e.checked })));
+  let tk = await ticks();
+  if (!tk.some((x) => x.on)) fail("no clip came ticked (the best clips should)");
+  say(`ticked by default: ${tk.filter((x) => x.on).map((x) => x.id).join(", ")} of ${tk.length}`);
+  const unticked = tk[0].id; // the first card: it is lengthened below and shared through the API afterwards
+  if (!tk[0].on) await page.locator(`.sh-card[data-clip="${unticked}"] [data-testid="sh-tick"]`).check();
+  await page.locator(`.sh-card[data-clip="${unticked}"] [data-testid="sh-tick"]`).uncheck();
+  await page.waitForTimeout(400);
+  tk = await ticks();
+  if (!tk.some((x) => x.on)) {
+    // nothing ticked: Share is off (the old "nothing picked = every new clip" is gone)
+    if (!(await page.locator('[data-testid="share-go"]').isDisabled())) fail("Share is not off with nothing ticked");
+    say("nothing ticked: Share is off");
+    const other = tk.find((x) => x.id !== unticked);
+    if (!other) fail("only one clip: can't share another one");
+    await page.locator(`.sh-card[data-clip="${other.id}"] [data-testid="sh-tick"]`).check();
+    await page.waitForTimeout(400);
+    tk = await ticks();
+  }
+  const going = tk.filter((x) => x.on).map((x) => x.id);
+  // the ticks are kept on the server: a reload shows the same
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForSelector(".sh-card");
+  await page.waitForFunction((want) => {
+    const on = [...document.querySelectorAll('.sh-card [data-testid="sh-tick"]')].filter((e) => e.checked).map((e) => e.closest(".sh-card").getAttribute("data-clip"));
+    return on.length === want.length && want.every((w) => on.includes(w));
+  }, going, { timeout: 15000 }).catch(() => fail("the ticks did not survive a reload"));
+  await page.locator('[data-testid="share-go"]').click();
+  await page.locator('[data-testid="shs-go"]').waitFor({ timeout: 20000 }).catch(() => fail("Share did not open the share sheet"));
+  for (const tile of await page.locator(".shs-tile").all()) {
+    const name = (await tile.textContent()) || "";
+    const on = (await tile.getAttribute("aria-pressed")) === "true";
+    if (name.includes("YouTube") !== on) await tile.click();
+  }
+  const line = page.locator('[data-testid="shs-confirm"]');
+  await line.waitFor({ timeout: 20000 }).catch(() => fail("the share sheet shows no confirm line"));
+  const lineText = (await line.textContent()) || "";
+  if (!lineText.includes(String(going.length)) || !lineText.includes("YouTube")) fail(`the confirm line says "${lineText}" (want ${going.length} clips to YouTube)`);
+  say(`confirm line: "${lineText.trim()}"`);
+  await shot("share-confirm");
+  await page.locator('[data-testid="shs-go"]').click();
+  for (;;) {
+    if (Date.now() - t0 > budget) fail("the ticked clips did not go up in time");
+    const b = await page.evaluate(async (id) => (await fetch(`/api/share/${encodeURIComponent(id)}`)).json(), pid);
+    const st = Object.fromEntries(b.clips.map((c) => [c.id, c.status.kind]));
+    if (going.some((g) => st[g] === "failed")) fail("an upload failed: " + JSON.stringify(st));
+    if (st[unticked] !== "not_shared") fail(`the unticked clip ${unticked} was sent too (${st[unticked]})`);
+    if (going.every((g) => st[g] === "shared")) break;
+    await page.waitForTimeout(2000);
+  }
+  await page.keyboard.press("Escape");
+  say(`shared from the page: ${going.join(", ")}; ${unticked} stayed back`);
+
+  // 5. (1.2.82) edit: the first card's "Edit" -> Lengthen / shorten -> the end handle 5 s later on the
   // timeline (past the found cut) -> Save -> the clip is made again with the new end
-  const card = page.locator(".sh-card").first();
-  const cid = await card.getAttribute("data-clip");
+  const card = page.locator(`.sh-card[data-clip="${unticked}"]`);
+  const cid = unticked;
   const before = (await view()).clips.find((c) => c.id === cid);
-  await card.locator(".sh-more-btn").click();
+  await card.locator('[data-testid="sh-edit-open"]').click();
+  await page.locator('[data-testid="clip-edit"]').waitFor({ timeout: 10000 }).catch(() => fail("Edit did not open the clip's sheet"));
   await page.locator('[data-testid="sh-edit"]').click();
   const handle = page.locator('[data-testid="ce-handle-end"]');
   await handle.waitFor({ timeout: 20000 }).catch(() => fail("the clip timeline did not open"));
@@ -137,6 +194,7 @@ try {
   // stay empty and say why) -> type the texts (Turkish letters) -> Share opens the share sheet
   const manual = await (async () => {
     const ids0 = new Set((await view()).clips.map((c) => c.id));
+    await page.locator('[data-testid="share-more"]').click(); // 1.2.102: in the board's "More" menu
     await page.locator('[data-testid="ce-new"]').first().click();
     await page.locator('[data-testid="ce-handle-end"]').waitFor({ timeout: 20000 }).catch(() => fail("the manual clip editor did not open"));
     await page.waitForFunction(() => {
@@ -203,7 +261,7 @@ try {
   })();
 
   if (pageErrors.length) fail("page errors: " + pageErrors.slice(0, 5).join(" | "));
-  console.log(JSON.stringify({ project_id: pid, clips: cards, edited: { id: cid, start: edited.start, end: edited.end, before: before.end }, manual }));
+  console.log(JSON.stringify({ project_id: pid, clips: cards, page_shared: going, unticked, edited: { id: cid, start: edited.start, end: edited.end, before: before.end }, manual }));
   await browser.close();
 } catch (e) {
   say("FAIL " + e.message);

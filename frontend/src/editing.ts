@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { api, type Candidate, type ClipEdit, type ClipOptions, type EditPlanView } from "./api";
+import { api, type Candidate, type ClipEdit, type ClipOptions, type EditPlanView, type PreviewReplay } from "./api";
 import { attachBleeps } from "./previewAudio";
 
 // Editing tools (1.2.4): helpers shared by the project page, the transcript editor, the live
@@ -115,6 +115,7 @@ export function usePreviewPlayback(
   onEnd: () => void,
   loopStart: number | null = null,
   onLoop?: () => void,
+  onReplay?: (on: boolean) => void,
 ) {
   useEffect(() => {
     const v = video.current;
@@ -122,9 +123,36 @@ export function usePreviewPlayback(
     const removed = plan?.removed ?? [];
     // 1.2.93: the render's speed-ups (slow parts at 1.2x) play at that speed (the bleeps follow: ratechange)
     const speed = plan?.speed ?? [];
+    // 1.2.102: the slow-motion replay (studio.live_replays): at `at` jump back to `src`, play to `src_end`
+    // at half speed, then go on from `at` - the same part the render splices in
+    const replays = (plan as { replays?: PreviewReplay[] } | null)?.replays ?? [];
+    let inReplay: PreviewReplay | null = null;
+    const done = new Set<PreviewReplay>();
     let raf = 0;
     const tick = () => {
       const t = v.currentTime;
+      if (inReplay) {
+        if (Math.abs(v.playbackRate - inReplay.rate) > 0.001) v.playbackRate = inReplay.rate;
+        if (t >= inReplay.src_end - 0.02 || t < inReplay.src - 0.5) {
+          const r = inReplay;
+          inReplay = null;
+          done.add(r);
+          v.playbackRate = 1;
+          v.currentTime = r.at;
+          onReplay?.(false);
+        }
+        if (!v.paused) raf = requestAnimationFrame(tick);
+        return;
+      }
+      const rp = replays.find((r) => !done.has(r) && t >= r.at - 0.03 && t < r.at + 0.4);
+      if (rp) {
+        inReplay = rp;
+        v.currentTime = rp.src;
+        v.playbackRate = rp.rate;
+        onReplay?.(true);
+        if (!v.paused) raf = requestAnimationFrame(tick);
+        return;
+      }
       const cut = removed.find((r) => r.kind !== "speed" && t >= r.a - 0.02 && t < r.b - 0.02); // a speed-up part plays (faster)
       if (cut) v.currentTime = cut.b;
       if (speed.length) {
@@ -135,6 +163,7 @@ export function usePreviewPlayback(
       if (end != null && t >= end - 1 / 60) {
         if (loopStart != null) {
           v.currentTime = loopStart; // the end flows into the start, again and again
+          done.clear();
           onLoop?.();
         } else {
           v.pause();
@@ -154,7 +183,8 @@ export function usePreviewPlayback(
     return () => {
       cancelAnimationFrame(raf);
       v.removeEventListener("play", start);
-      if (speed.length) v.playbackRate = 1;
+      if (speed.length || replays.length) v.playbackRate = 1;
+      if (inReplay) onReplay?.(false);
     };
   }, [video, active, plan, end, loopStart]); // eslint-disable-line react-hooks/exhaustive-deps
 }
