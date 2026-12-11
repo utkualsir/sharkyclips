@@ -3704,8 +3704,11 @@ const es: Record<string, string> = {
   "tts.title_assist": "TikTok Studio (publicación asistida)",
   "tts.title_semi": "TikTok Studio (publicación a mano)",
   "topt.label": "Opciones de título",
-  "topt.again": "Escribir de nuevo",
+  "topt.again": "Cambiar títulos",
   "topt.writing": "Escribiendo…",
+  "topt.with_desc": "También una descripción nueva",
+  "topt.ready": "Los títulos nuevos están listos",
+  "ss.yt_desc_short": "Descripción",
   "topt.again_failed": "No se pudieron escribir títulos nuevos. Se mantienen los anteriores.",
   "topt.own": "Se usa tu propio título. Toca una opción para usarla en su lugar.",
 

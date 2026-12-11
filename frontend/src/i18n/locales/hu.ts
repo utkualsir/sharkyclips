@@ -3598,8 +3598,11 @@ const hu: Record<string, string> = {
   "tts.title_assist": "TikTok Studio (segített posztolás)",
   "tts.title_semi": "TikTok Studio (kézi posztolás)",
   "topt.label": "Címjavaslatok",
-  "topt.again": "Írd újra",
+  "topt.again": "Címek cseréje",
   "topt.writing": "Írás…",
+  "topt.with_desc": "Új leírás is",
+  "topt.ready": "Az új címek elkészültek",
+  "ss.yt_desc_short": "Leírás",
   "topt.again_failed": "Az új címeket nem sikerült megírni. A régiek maradnak.",
   "topt.own": "A saját címed van használatban. Koppints egy javaslatra, ha azt szeretnéd.",
 

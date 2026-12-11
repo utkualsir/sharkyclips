@@ -877,6 +877,14 @@ def check_title(title: str, *, lang: str, fmt: str, clip_text: str, forbidden=No
         errs.append(f"at most {TITLE_LIMIT} characters")
     if HASHTAG_RE.search(title):
         errs.append("no hashtags in the title")
+    from . import natural  # 1.2.104: clickbait phrases / viewer questions / long dashes read AI-written
+
+    if h := natural.hype(title, lang):
+        errs.append(f"no clickbait phrase like {h[0]!r}: say what happened")
+    if natural.asks_viewer(title, lang):
+        errs.append("never ask the viewer a question: tell what happened")
+    if natural.DASH.search(title):
+        errs.append("no long dash (— or –)")
     bad = [w for w in re.findall(r"[^\W\d_]+", body + " " + paren) if is_swear(w, lang)]
     if bad:
         errs.append(f"censor swears like S*KTİR, never write them out: {bad[:2]}")
@@ -907,16 +915,19 @@ def check_title(title: str, *, lang: str, fmt: str, clip_text: str, forbidden=No
 
 
 def check_short_description(text: str, *, lang: str, forbidden=None) -> list[str]:
+    """1.2.104: 1-2 short first-person lines (+ sometimes the comment question); no template sentences,
+    no clickbait, no long dash (titles.natural)."""
+    from . import natural
+
     errs = []
     paras = [p for p in text.split("\n\n") if p.strip()]
-    if not 2 <= len(paras) <= 4:
-        errs.append("2-3 short lines and a comment question")
-    if len(emojis(text)) < 2:
-        errs.append("use a few fitting emojis in the lines")
-    if not text.rstrip().endswith("👇"):
-        errs.append("end with the comment question and 👇")
-    if "?" not in (paras[-1] if paras else ""):
-        errs.append("the last line asks the viewers a question")
+    if not 1 <= len(paras) <= 3:
+        errs.append("1-2 short lines")
+    if len([e for e in emojis(text) if e != "👇"]) > len(paras):
+        errs.append("at most one emoji per line")
+    # the creator's own comment line (their template's "... 👇") is theirs, not a template sentence of the AI
+    own = "\n\n".join(x for x in paras if not x.rstrip().endswith("👇"))
+    errs += [e for e in natural.problems(own, lang, "description") if "emoji" not in e]
     errs += _common_desc_problems(text, lang, forbidden)
     return errs
 
@@ -1228,11 +1239,13 @@ For every title return i, the corrected text and keep:
 # ------------------------------------------------------------------ descriptions
 
 SHORT_DESC_SCHEMA = {"type": "object", "properties": {
-    "lines": {"type": "array", "minItems": 2, "maxItems": 3, "items": {"type": "string", "minLength": 10, "maxLength": 220}},
-    "question": {"type": "string", "minLength": 8, "maxLength": 160},
+    "lines": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"type": "string", "minLength": 10, "maxLength": 200}},
+    "question": {"type": "string", "maxLength": 160},
     "mood_hashtags": {"type": "array", "maxItems": 6, "items": {"type": "string", "maxLength": 30}},
     "search_tags": {"type": "array", "maxItems": 10, "items": {"type": "string", "maxLength": 60}},
-}, "required": ["lines", "question", "mood_hashtags", "search_tags"]}
+}, "required": ["lines", "mood_hashtags", "search_tags"]}
+# 1.2.104: a comment question on every description is a template; real Shorts ask in about a third of them
+ASK_SHARE = 0.33
 LONG_DESC_SCHEMA = {"type": "object", "properties": {
     "opener": {"type": "string", "minLength": 20, "maxLength": 300},
     "story": {"type": "string", "minLength": 120, "maxLength": 1200},
@@ -1274,9 +1287,10 @@ def description_task(p: dict, *, fmt: str, gid: str | None, game_name: str, what
         parts += ["---", ""]
     if fmt == "short":
         parts += ["Return:",
-                  "- lines: 2-3 short punchy lines about the moment, with a few fitting emojis (the first line sets the scene, "
-                  "the next ones tell what happened)",
-                  f"- question: a comment question tied to this moment (the app adds \"{tpl['comment_call']}\")"]
+                  "- lines: 1-2 short lines about the moment in the first person, the way I would type them myself "
+                  "(what I did / what went wrong); at most one emoji; no template sentences like \"in this video\", "
+                  "\"don't forget to subscribe\", no clickbait",
+                  "- question: optional, leave it empty unless a real question about THIS moment comes naturally"]
     else:
         parts += ["Return:",
                   f"- opener: one hook sentence about the match that ends with \"{tpl['opener_end']}\"",
@@ -1315,17 +1329,29 @@ def _polish_text(text: str, lang: str, gl=None) -> str:
     return re.sub(r"[ \t]{2,}", " ", re.sub(r"\s+([?!.,…])", r"\1", out)).strip()
 
 
+def _asks(seed: str) -> bool:
+    """About ASK_SHARE of the descriptions end with the comment question (the same clip always decides the same)."""
+    import hashlib
+
+    return int(hashlib.sha1(seed.encode("utf-8")).hexdigest()[:4], 16) / 0xFFFF < ASK_SHARE
+
+
 def assemble_short(d: dict, p: dict, lang: str, gl=None) -> str:
+    from . import natural
+
     lines = [_polish_text(x, lang, gl) for x in d.get("lines") or [] if x.strip()]
+    lines = [natural.DASH.sub(", ", x) for x in lines if not natural.template_sentences(x, lang)] or lines[:1]
     q = _polish_text(d.get("question") or "", lang, gl).rstrip(" 👇")
-    call = p["templates"]["comment_call"]
-    if call.rstrip(" 👇") not in q:
-        q = f"{q} {call}"
-    if not q.endswith("👇"):
-        q += " 👇"
     if len(lines) >= 3:
         lines = [lines[0], " ".join(lines[1:])]
-    return "\n\n".join([*lines, q]).strip()
+    if q and _asks(" ".join(lines)) and not natural.hype(q, lang):
+        call = p["templates"]["comment_call"]
+        if call.rstrip(" 👇") not in q:
+            q = f"{q} {call}"
+        if not q.endswith("👇"):
+            q += " 👇"
+        lines.append(q)
+    return "\n\n".join(lines).strip()
 
 
 def assemble_long(d: dict, p: dict, lang: str, gl=None) -> str:

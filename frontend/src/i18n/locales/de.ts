@@ -3640,8 +3640,11 @@ const de: Record<string, string> = {
   "tts.title_assist": "TikTok Studio (unterstütztes Posten)",
   "tts.title_semi": "TikTok Studio (Posten von Hand)",
   "topt.label": "Titelvorschläge",
-  "topt.again": "Neu schreiben",
+  "topt.again": "Titel ändern",
   "topt.writing": "Wird geschrieben…",
+  "topt.with_desc": "Auch eine neue Beschreibung",
+  "topt.ready": "Die neuen Titel sind da",
+  "ss.yt_desc_short": "Beschreibung",
   "topt.again_failed": "Die neuen Titel konnten nicht geschrieben werden. Die alten bleiben.",
   "topt.own": "Dein eigener Titel wird verwendet. Tippe auf einen Vorschlag, um ihn stattdessen zu nehmen.",
 

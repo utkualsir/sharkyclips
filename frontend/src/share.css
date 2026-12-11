@@ -1464,3 +1464,17 @@
 .sh-edit-btn {
   margin-inline-start: auto;
 }
+
+/* 1.2.104 "Change titles": the "new description too" choice, and the small button on the board card */
+.topt-desc {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 0.85em;
+  color: var(--muted);
+  cursor: pointer;
+}
+.topt-change {
+  flex: none;
+}

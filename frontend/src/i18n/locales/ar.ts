@@ -3574,8 +3574,11 @@ const ar: Record<string, string> = {
   "tts.title_assist": "TikTok Studio (نشر بالمساعدة)",
   "tts.title_semi": "TikTok Studio (نشر يدوي)",
   "topt.label": "اقتراحات العنوان",
-  "topt.again": "اكتب من جديد",
+  "topt.again": "غيّر العناوين",
   "topt.writing": "جارٍ الكتابة…",
+  "topt.with_desc": "وصف جديد أيضًا",
+  "topt.ready": "العناوين الجديدة جاهزة",
+  "ss.yt_desc_short": "الوصف",
   "topt.again_failed": "تعذّرت كتابة عناوين جديدة. تبقى العناوين القديمة.",
   "topt.own": "يُستخدم عنوانك الخاص. اضغط على اقتراح لاستخدامه بدلًا منه.",
 

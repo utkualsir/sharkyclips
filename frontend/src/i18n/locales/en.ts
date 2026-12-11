@@ -3652,8 +3652,11 @@ const en: Record<string, string> = {
   "tts.title_assist": "TikTok Studio (assisted posting)",
   "tts.title_semi": "TikTok Studio (posting by hand)",
   "topt.label": "Title options",
-  "topt.again": "Write again",
+  "topt.again": "Change titles",
   "topt.writing": "Writing…",
+  "topt.with_desc": "New description too",
+  "topt.ready": "New titles are ready",
+  "ss.yt_desc_short": "Description",
   "topt.again_failed": "The new titles couldn't be written. The old ones stay.",
   "topt.own": "Your own title is used. Tap an option to use it instead.",
 

@@ -30,6 +30,7 @@ from typing import Callable
 from . import config, languages
 from . import titles as titles_mod
 from .titles import style as style_mod
+from .titles import options as titles_options_mod
 from .errors import SharkyClipsError
 from .highlights.modes import get_mode
 from .project import Project, read_json, write_json_atomic
@@ -865,7 +866,8 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
                 # 1.2.89: 3 options to pick from (Write again: new ones first)
                 tw = _title_options(tw, meta, c, out_lang, facts, j, gid, used_titles,
                                     avoid=[o.get("text") for o in (c.get("publish") or {}).get("title_options") or []]
-                                    if meta_only else ())
+                                    if meta_only else (),
+                                    seen=titles_options_mod.seen_of(c.get("publish") or {}) if meta_only else ())
             except SharkyClipsError as exc:  # one bad clip must not stop the batch
                 console.print(f"[yellow]#{c['rank']}: skipped ({exc.message[:160]})[/]")
                 failed.append({"rank": c["rank"], "error": exc.message})
@@ -918,6 +920,7 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
                 # 1.2.84: no top-up with the old titles any more: they were the misheard / censored ones
                 # (the new list is already filled with event titles when the AI wrote too few)
                 old_cover = pub.get("cover_text") or ""
+                titles_options_mod.remember(pub)  # 1.2.104: the old options never come back
                 pub.update({"titles": [t["text"] for t in tw["titles"]], "title_styles": [t["style"] for t in tw["titles"]],
                             "title_options": tw.get("options") or [],
                             "title_checks": tw.get("checks"), "hashtags": hashtags, "tags": tags,
@@ -1291,8 +1294,9 @@ def translate_clip(project: Project, cid: str, lang: str) -> list[dict]:
     return tr_lines
 
 
-def regenerate_titles(project: Project, cid: str) -> dict:
-    """Six fresh titles for one candidate (the UI's "New suggestions")."""
+def regenerate_titles(project: Project, cid: str, description: bool = False) -> dict:
+    """Fresh titles for one candidate (the UI's "Change titles"): 3 new options, none of them shown on this clip
+    before (1.2.104: pub["title_options_seen"]). description=True writes a new description too."""
     from . import llm
 
     hl_path = project.dir / "highlights.json"
@@ -1329,18 +1333,22 @@ def regenerate_titles(project: Project, cid: str) -> dict:
                            avoid=list(pub["titles"]), temperature=0.95, fast=llm.fast_analysis(),
                            game=game, facts=facts, bank=bank, mine=mine)
     tw = _title_options(tw, meta, c, out_lang, facts, j, game["id"] if gaming else None, others,
-                        avoid=[o.get("text") for o in pub.get("title_options") or []] or list(pub["titles"][:3]))
+                        avoid=[o.get("text") for o in pub.get("title_options") or []] or list(pub["titles"][:3]),
+                        seen=titles_options_mod.seen_of(pub))
     if tw["titles"]:
+        titles_options_mod.remember(pub)
         pub["titles"] = [t["text"] for t in tw["titles"]]
         pub["title_styles"] = [t["style"] for t in tw["titles"]]
         pub["title_options"] = tw.get("options") or []
         pub["title_checks"] = tw["checks"]
     write_json_atomic(hl_path, hl)
+    if description:
+        pub = regenerate_description(project, cid)
     return pub
 
 
 def _title_options(tw: dict, meta: dict, c: dict, lang: str, facts: dict | None, j: dict, gid: str | None,
-                   used: list[str], avoid=()) -> dict:
+                   used: list[str], avoid=(), seen=()) -> dict:
     """1.2.89: the title system's list with 3 different options first (safe titles fill up)."""
     from .titles import options, quality, templates
 
@@ -1351,7 +1359,7 @@ def _title_options(tw: dict, meta: dict, c: dict, lang: str, facts: dict | None,
     return options.with_options(tw, facts=facts or {}, moment=j.get("moment_type"), lang=lang,
                                 what=j.get("what_happens") or "",
                                 champion=quality.champion_in(meta.get("title") or "", gid),
-                                used=used, avoid=[a for a in avoid if a], extra=extra)
+                                used=used, avoid=[a for a in avoid if a], extra=extra, seen=list(seen or ()))
 
 
 def _regen_setup(project: Project, cid: str) -> dict:

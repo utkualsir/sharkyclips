@@ -225,9 +225,9 @@ def test_a_long_title_is_rejected():
 
 def test_safe_titles_follow_what_happens_and_the_project_champion():
     t = Q.safe_titles({}, "fail", "tr", n=3, what="The team tries to take baron but the enemy steals it")
-    assert t[0] == "BARONU ALAMADIK!"
+    assert t[0] in ("BARONU ALAMADIK!", "BARON ELİMİZDEN GİTTİ!")  # 1.2.104: drawn per clip
     t = Q.safe_titles({}, None, "tr", n=4, what="He gets killed under the tower", champion="Camille")
-    assert t[0] == "KULE BENİ VURDU!" and any("CAMILLE" in x for x in t)
+    assert t[0] in ("KULE BENİ VURDU!", "KULE ALTINDA KAOS!") and any("CAMILLE" in x for x in t)
     for x in t:
         assert not Q.problems(x, lang="tr", allowed=Q.allowed_words(["Camille"]), reliable=[]), x
 

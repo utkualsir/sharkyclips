@@ -1,4 +1,5 @@
 """1.2.68: titles made for views on every short-video platform (also without My style template).
+1.2.104: in the measured style of the language / the creator's channel (titles.profiles), see views_title.
 
   views_title   ALL CAPS with the language's own letters (Turkish İ Ş Ğ Ü Ö Ç, an English name
                 keeps its I), the words fixed where Whisper / the model dropped Turkish letters,
@@ -22,13 +23,24 @@ _TAG = re.compile(r"(?<![\w#])#[^\s#]+")
 
 
 def views_title(title: str, lang: str | None, platform: str = "youtube", moment: str | None = None) -> str:
+    """1.2.104: the title in the style real creators of this language (or this channel) use. ALL CAPS + 2
+    emojis only when the creator's own channel writes that way (titles.profiles.rules: case "upper");
+    otherwise sentence case with at most 1-2 key words in capitals, 0-1 emoji as measured, no clickbait
+    marks (titles.natural.tidy). "#Shorts" ends a YouTube title only where most real titles of that
+    language / channel carry a hashtag in the title."""
+    from . import natural, profiles
+
     core = _TAG.sub("", title or "").strip()
     core = re.sub(r"\s{2,}", " ", core)
     if not core:
         return (title or "").strip()[:LIMIT]
-    fmt = "short" if platform == "youtube" else "social"
-    try:
-        out = mytemplate.finish_title(core, fmt, {}, lang or "en", moment)
-    except Exception:  # noqa: BLE001 - never lose the title over formatting
-        out = core
+    rules = profiles.rules(lang)
+    if rules["case"] == "upper" and float(rules.get("upper_share", 1.0)) >= 0.95:  # the creator writes every one in CAPS
+        fmt = "short" if platform == "youtube" else "social"
+        try:
+            out = mytemplate.finish_title(core, fmt, {}, lang or "en", moment)
+        except Exception:  # noqa: BLE001 - never lose the title over formatting
+            out = core
+        return out[:LIMIT]
+    out = natural.vary(natural.tidy(core, lang, rules), lang, rules, platform="youtube" if platform == "youtube" else "social")
     return out[:LIMIT]

@@ -2736,7 +2736,8 @@ export const easyApi = {
   writeTexts: (pid: string, cid: string) => req<{ ai: ClipAiState; job: Job | null }>("POST", `${EZ(pid, cid)}/write`),
   /** 1.2.89: one tap on a title option / 3 new title options */
   pickTitle: (pid: string, cid: string, pick: number) => req<{ title: string; title_choice: import("./multipost").TitleChoice }>("POST", `${EZ(pid, cid)}/title-pick`, { pick }),
-  titlesAgain: (pid: string, cid: string) => req<{ ai: ClipAiState; job: Job | null }>("POST", `${EZ(pid, cid)}/titles-again`),
+  titlesAgain: (pid: string, cid: string, description = false) =>
+    req<{ ai: ClipAiState; job: Job | null }>("POST", `${EZ(pid, cid)}/titles-again`, { description }),
   nudge: (pid: string, cid: string, action: NudgeAction) => req<EasyView>("POST", `${EZ(pid, cid)}/nudge`, { action }),
   smart: (pid: string, on: boolean) => req<EasyView>("POST", `${EP(pid)}/smart`, { on }),
   vote: (pid: string, cid: string, value: number) => req<EasyView>("POST", `${EZ(pid, cid)}/vote`, { value }),

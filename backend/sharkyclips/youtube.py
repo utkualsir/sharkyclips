@@ -3,9 +3,9 @@
 Everything stays on this computer. Two ways to sign in:
 
   shared ("easy")  a Google OAuth client of type "Desktop app" in the SETTINGS folder
-                   (~/.sharkyclips/google_client.json). 1.2.52: public builds ship none (the
-                   repo only has google_client.example.json), so every user brings their own
-                   Google project unless they drop such a file in. Settings > YouTube >
+                   (~/.sharkyclips/google_client.json, else 1.2.104: the official installer's
+                   builtin_google_client.json from a CI secret; the repo only has
+                   google_client.example.json, so a source build has none and shows the guide). Settings > YouTube >
                    "Reload Google client" re-reads it (a rotated secret keeps the sign-in).
   own ("advanced") the user makes their own free Google Cloud client and loads its JSON in
                    Settings (own quota, no shared limits). It wins over the shared one.
@@ -403,9 +403,26 @@ def shared_info() -> dict:
             "user_cap": int(data.get("user_cap") or 100), "project_id": (client or {}).get("project_id")}
 
 
+BUILTIN_NAME = "builtin_google_client.json"  # 1.2.104: written by the official installer build (CI secret)
+
+
+def builtin_path() -> Path:
+    """1.2.104: the official installer's own Google client (installer/windows/build_installer.py writes it
+    from the CI secret SHARKYCLIPS_GOOGLE_CLIENT_JSON; the repo never has it). With it a normal user connects
+    YouTube with one click: Connect -> Google sign-in -> Allow, no Google project of their own."""
+    return Path(__file__).with_name(BUILTIN_NAME)
+
+
 def shared_path() -> Path:
+    """The built-in client: SHARKYCLIPS_SHARED_CLIENT (tests, forks), else a google_client.json in the settings
+    folder (a dev PC / a rotated client wins), else the one the official installer ships."""
     env = os.environ.get("SHARKYCLIPS_SHARED_CLIENT")
-    return Path(env) if env else config.config_dir() / SHARED_NAME
+    if env:
+        return Path(env)
+    mine = config.config_dir() / SHARED_NAME
+    if mine.is_file() or not builtin_path().is_file():
+        return mine
+    return builtin_path()
 
 
 def shared_client() -> dict | None:

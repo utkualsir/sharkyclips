@@ -457,6 +457,12 @@ def check_title(title: str, fmt: str, tpl: dict, lang: str, clip_text: str | Non
         errs.append("no swear words: nobody swore in this clip")
     if len(title) > TITLE_LIMIT:
         errs.append(f"at most {TITLE_LIMIT} characters")
+    from . import natural  # 1.2.104: the template keeps its form, but never clickbait / viewer questions
+
+    if h := natural.hype(title, lang):
+        errs.append(f"no clickbait phrase like {h[0]!r}: say what happened")
+    if natural.asks_viewer(title, lang):
+        errs.append("never ask the viewer a question: tell what happened")
     rest = title
     if fmt == "short":
         if not title.endswith(" #Shorts"):

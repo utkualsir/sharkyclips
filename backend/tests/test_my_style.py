@@ -206,7 +206,8 @@ def test_assembled_descriptions_pass_their_checks():
     p = S.load()
     short = S.assemble_short({"lines": ["Delta Force'ta o an... 💀", "Merdivenden indim, tek yedim! 😂"],
                               "question": "Sizce bu şans mıydı?"}, p, "tr")
-    assert short.endswith("Yorumlara yazın! 👇") and not S.check_short_description(short, lang="tr")
+    # 1.2.104: the comment question closes only about a third of the descriptions (never on every one)
+    assert (short.endswith("Yorumlara yazın! 👇") or "Sizce" not in short) and not S.check_short_description(short, lang="tr")
     long = S.assemble_long({"opener": "Delta Force'ta efsane bir maçla karşınızdayım!",
                             "story": "Bu maçta duom Uluru aldı, ben Stinger ile 44 revive attım ve lobiyi temizledik.",
                             "comment": "en sevdiğiniz operatör ikilisini yorumlarda belirtmeyi"}, p, "tr")

@@ -56,3 +56,5 @@ workers/shared-pool/.wrangler/
 workers/**/*key*.json
 backend/sharkyclips/official_apps.json
 official_apps.json
+backend/sharkyclips/builtin_google_client.json
+builtin_google_client.json

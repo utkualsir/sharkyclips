@@ -3804,8 +3804,11 @@ const ja: Record<string, string> = {
   "tts.title_assist": "TikTok Studio（アシスト投稿）",
   "tts.title_semi": "TikTok Studio（手動投稿）",
   "topt.label": "タイトル候補",
-  "topt.again": "書き直す",
+  "topt.again": "タイトルを変える",
   "topt.writing": "作成中…",
+  "topt.with_desc": "説明文も新しく",
+  "topt.ready": "新しいタイトルができました",
+  "ss.yt_desc_short": "説明文",
   "topt.again_failed": "新しいタイトルを作れませんでした。前のタイトルのままです。",
   "topt.own": "自分で書いたタイトルを使っています。候補をタップすると切り替わります。",
 

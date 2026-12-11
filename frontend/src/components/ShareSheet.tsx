@@ -443,8 +443,17 @@ export function ShareSheet({
                       {tg.map((p) => (
                         <li key={p}>
                           <PlatformIcon p={p} size={16} />
-                          <span className="shs-out-text" dir="auto">
-                            {p === "youtube" ? view.drafts.youtube.title : view.drafts[p].caption}
+                          <span className="shs-out-col">
+                            <span className="shs-out-text" dir="auto">
+                              {p === "youtube" ? view.drafts.youtube.title : view.drafts[p].caption}
+                            </span>
+                            {/* 1.2.104: every platform's own text: YouTube's description shows too */}
+                            {p === "youtube" && view.drafts.youtube.full_description && (
+                              <span className="shs-out-desc" dir="auto" data-testid="share-yt-desc">
+                                <span className="sr-only">{t("ss.yt_desc_short")}: </span>
+                                {view.drafts.youtube.full_description.split("\n\n").slice(0, 2).join(" · ")}
+                              </span>
+                            )}
                           </span>
                         </li>
                       ))}

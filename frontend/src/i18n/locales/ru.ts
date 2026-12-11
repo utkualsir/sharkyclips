@@ -3697,8 +3697,11 @@ const ru: Record<string, string> = {
   "tts.title_assist": "TikTok Studio (публикация с помощью)",
   "tts.title_semi": "TikTok Studio (публикация вручную)",
   "topt.label": "Варианты названия",
-  "topt.again": "Написать заново",
+  "topt.again": "Сменить названия",
   "topt.writing": "Пишем…",
+  "topt.with_desc": "Новое описание тоже",
+  "topt.ready": "Новые названия готовы",
+  "ss.yt_desc_short": "Описание",
   "topt.again_failed": "Не удалось написать новые названия. Старые остаются.",
   "topt.own": "Используется ваше название. Нажмите на вариант, чтобы выбрать его.",
 

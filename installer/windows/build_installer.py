@@ -253,6 +253,29 @@ def add_official_apps(stage: Path) -> None:
     log(f"official apps: {', '.join(sorted(data))}")
 
 
+def add_google_client(stage: Path) -> None:
+    """1.2.104: SharkyClips' own Google OAuth client (type "Desktop app") comes only from the CI secret
+    SHARKYCLIPS_GOOGLE_CLIENT_JSON, never from the repo: with it the installed app connects YouTube with one click
+    (youtube.builtin_path). Google treats a Desktop app's secret as not confidential (PKCE + loopback). Without the
+    secret the build has none and the app shows the own-project guide, as before."""
+    import json as _json
+
+    raw = os.environ.get("SHARKYCLIPS_GOOGLE_CLIENT_JSON", "").strip()
+    if not raw:
+        log("google client: none in this build (YouTube shows the own-project guide)")
+        return
+    data = _json.loads(raw)
+    inner = data.get("installed") if isinstance(data, dict) and isinstance(data.get("installed"), dict) else data
+    if not (isinstance(inner, dict) and str(inner.get("client_id", "")).endswith(".apps.googleusercontent.com")
+            and inner.get("client_secret")):
+        raise SystemExit("SHARKYCLIPS_GOOGLE_CLIENT_JSON: expected a Google 'Desktop app' client JSON")
+    (stage / "backend" / "sharkyclips" / GOOGLE_BUILTIN).write_text(_json.dumps(data), encoding="utf-8")
+    log(f"google client: built in ({inner.get('project_id') or 'project ?'})")
+
+
+GOOGLE_BUILTIN = "builtin_google_client.json"
+
+
 def check_stage(stage: Path) -> None:
     """No secret may ever ship: no Google client, no token-like text in the app's own files."""
     bad = [p for p in stage.rglob("google_client.json")] + [p for p in stage.rglob("*.env")]
@@ -260,6 +283,8 @@ def check_stage(stage: Path) -> None:
         raise SystemExit(f"refusing to ship: {bad}")
     token = re.compile(r"ya29\.[0-9A-Za-z_\-]{20,}|GOCSPX-[0-9A-Za-z_\-]{10,}|ghp_[0-9A-Za-z]{30,}|github_pat_[0-9A-Za-z_]{30,}")
     for p in list((stage / "backend").rglob("*.py")) + list((stage / "backend").rglob("*.json")):
+        if p.name == GOOGLE_BUILTIN and p.parent == stage / "backend" / "sharkyclips":
+            continue  # 1.2.104: the one intended client (add_google_client), from the CI secret
         if token.search(p.read_text(encoding="utf-8", errors="replace")):
             raise SystemExit(f"token-like text in {p}")
     for must in ("python/python.exe", "python/pythonw.exe", "ffmpeg/bin/ffmpeg.exe", "ffmpeg/bin/ffprobe.exe",
@@ -334,6 +359,7 @@ def main() -> None:
             log_md.write_text(f"{head}\n## [{ver}] - {time.strftime('%Y-%m-%d')}\n\nTest update {ver}.\n\n"
                               f"### Improved\n\n- Test update {ver}.\n{sep}{rest}", encoding="utf-8")
     add_official_apps(stage)
+    add_google_client(stage)
     check_stage(stage)
     log(f"stage: {dir_size(stage) / 1e6:.0f} MB in {time.time() - t0:.0f} s")
     if args.stage_only:

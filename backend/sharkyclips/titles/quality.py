@@ -22,6 +22,7 @@ The gates (all deterministic, tested in test_title_quality.py):
 
 from __future__ import annotations
 
+import hashlib
 import re
 
 from . import trdict
@@ -333,26 +334,27 @@ MOMENT_TITLES_TR = {
              "TEK HATAYLA ÖLDÜM!", "NEREDEN GELDİ BU?!"],
     "funny": ["BU ANA GÜLMEKTEN ÖLDÜK!", "EKİP BU ANDA KOPTU!", "BUNU GÖRÜNCE GÜLMEDEN DURAMADIK!",
               "{c} İLE KOMİK BİR AN!", "BU NE BÖYLE?!"],
-    "skill": ["{c} İLE EFSANE HAMLE!", "BU HAMLEYİ KİMSE BEKLEMİYORDU!", "TEMİZ BİR HAMLE YAPTIM!",
+    "skill": ["{c} İLE EFSANE HAMLE!", "BU HAMLEYİ BEN DE BEKLEMİYORDUM!", "TEMİZ BİR HAMLE YAPTIM!",
               "{c} İLE ŞOV ZAMANI!", "RAKİBİ ŞAŞIRTTIM!"],
     "exciting": ["SAVAŞ BİR ANDA ALEVLENDİ!", "{c} İLE KAOSUN ORTASINDAYIM!", "BU KAVGA ÇOK SERT GEÇTİ!",
                  "TAKIM SAVAŞI PATLADI!", "ORTALIK KARIŞTI!"],
-    "emotional": ["BU AN ÇOK AĞIR GELDİ!", "EKİPLE BÜYÜK TARTIŞMA!", "SABRIM TAŞTI!", "BUNU BEKLEMİYORDUM!"],
+    "emotional": ["BU AN ÇOK AĞIR GELDİ!", "EKİPLE BÜYÜK TARTIŞMA!", "SABRIM TAŞTI!", "BUNU BEKLEMİYORDUM!",
+                  "BU BENİ BİTİRDİ!", "MORALİM BOZULDU!"],
     "rage": ["SABRIM TAŞTI!", "BU OYUN BENİ ÇILDIRTTI!", "SİNİRDEN ÇILDIRDIM!", "{c} İLE SİNİR KRİZİ!"],
-    "other": ["{c} İLE MAÇTAN BİR AN!", "BU ANI KAÇIRMAYIN!", "MAÇIN EN HAREKETLİ ANI!", "{c} İLE MAÇIN ORTASINDA!"],
+    "other": ["{c} İLE MAÇTAN BİR AN!", "YAYINDAN BİR AN!", "MAÇIN EN HAREKETLİ ANI!", "{c} İLE MAÇIN ORTASINDA!"],
 }
 # tails: the reaction / result after a head ("VIKTOR İLE PENTAKILL ATTIM! EKİP ŞOKTA!"); "good" only after a
 # detected kill / objective / win (a tail never claims what the game detection did not see), "bad" after a death
 # / defeat, "fun" after a funny moment, "neutral" otherwise, "win" when the match is won
 TAILS_TR = {
-    "good": ["EKİP ŞOKTA!", "KİMSE KAÇAMADI!", "RAKİPLER NE OLDUĞUNU ANLAMADI!", "TAKIM ÇILDIRDI!",
-             "EFSANE BİR AN!", "BUNU İZLEMENİZ LAZIM!", "HERKES AĞZI AÇIK İZLEDİ!", "BU NASIL OYUN?!"],
+    "good": ["KİMSE KAÇAMADI!", "RAKİPLER NE OLDUĞUNU ANLAMADI!", "EKİP BAĞIRDI!", "TEMİZ OLDU!",
+             "BU SEFER TUTTU!", "ELİM TİTREDİ!", "SONUNDA OLDU!", "BU NASIL OYUN?!"],
     "bad": ["NE OLDUĞUNU ANLAMADIM!", "BUNU HAK ETMEDİM!", "BU NASIL OLDU?!", "İNANAMIYORUM!",
             "KİMSE YARDIMA GELMEDİ!", "HER ŞEY BİR ANDA OLDU!", "BUNA NE DEMELİ?!", "YİNE Mİ BEN?!"],
-    "neutral": ["BUNU İZLEMENİZ LAZIM!", "BU NASIL OLDU?!", "SONUNU İZLEYİN!", "BUNA NE DEMELİ?!",
-                "HER ŞEY BİR ANDA OLDU!", "BUNU GÖRMENİZ LAZIM!"],
-    "fun": ["EKİP GÜLMEKTEN ÖLDÜ!", "GÜLMEKTEN DURAMADIK!", "BUNU GÖRMENİZ LAZIM!", "KİMSE CİDDİ DEĞİL!",
-            "BUNA NE DEMELİ?!"],
+    "neutral": ["BU NASIL OLDU?!", "HER ŞEY BİR ANDA OLDU!", "PLAN BU DEĞİLDİ!", "ABİ BU NEYDİ?!",
+                "BEN BİLE ŞAŞIRDIM!"],
+    "fun": ["EKİP GÜLMEKTEN ÖLDÜ!", "GÜLMEKTEN DURAMADIK!", "KİMSE CİDDİ DEĞİL!", "YİNE BİZ YANİ!",
+            "KANKA NE YAPIYORSUN?!", "BÖYLE DE OLMAZ Kİ!"],
     "win": ["MAÇI DA KAZANDIK!", "VE MAÇ BİZİM!"],
 }
 # the channel's own title words (My style template "title_words") -> a correct tail that uses them
@@ -371,8 +373,8 @@ WHAT_TITLES_TR = [
     (r"\b(tower|turret)\b", ["KULE BENİ VURDU!", "KULE ALTINDA KAOS!"]),
     (r"\bpenta", ["{c} İLE PENTAKILL ATTIM!"]),
     (r"\b(gank|ambush)", ["GANK YEDİK!", "PUSUYA DÜŞTÜK!"]),
-    (r"\b(teammate|team ?mate|ally|friend)\b.*\b(argu|blam|complain|accus|mock|insult|confront|yell)", ["TAKIM ARKADAŞIMLA TARTIŞTIK!", "EKİPTE ORTALIK KARIŞTI!"]),
-    (r"\b(argu|blam|complain|accus|insult|confront)", ["EKİPTE ORTALIK KARIŞTI!"]),
+    (r"\b(teammate|team ?mate|ally|friend)\b.*\b(argu|blam|complain|accus|mock|insult|confront|yell)", ["TAKIM ARKADAŞIMLA TARTIŞTIK!", "EKİPTE ORTALIK KARIŞTI!", "EKİPLE KAPIŞTIK!"]),
+    (r"\b(argu|blam|complain|accus|insult|confront)", ["EKİPTE ORTALIK KARIŞTI!", "TAKIMDA SES YÜKSELDİ!", "EKİPLE KAPIŞTIK!"]),
     (r"\b(dies|died|death|killed by|gets killed|is killed)\b", ["BİR ANDA ÖLDÜM!", "NASIL ÖLDÜĞÜMÜ ANLAMADIM!"]),
     (r"\b(kill|kills|killed|first blood)\b", ["{c} İLE RAKİBİ İNDİRDİM!", "RAKİBİ İNDİRDİM!"]),
     (r"\b(win|wins|won|victory)\b", ["MAÇI KAZANDIK!"]),
@@ -397,7 +399,7 @@ EVENT_TITLES_EN = {  # 1.2.89: every LoL event (the match data says exactly what
 MOMENT_TITLES_EN = {
     "fail": ["I DIED OUT OF NOWHERE!", "HOW DID I DIE THERE?!"], "funny": ["WE COULD NOT STOP LAUGHING!", "THIS IS TOO FUNNY!"],
     "skill": ["WHAT A PLAY!", "{c} OUTPLAY!", "CLEAN PLAY!"], "exciting": ["THE FIGHT EXPLODED!", "TOTAL CHAOS!"],
-    "other": ["THIS MOMENT!", "YOU HAVE TO SEE THIS!", "WATCH UNTIL THE END!", "WHAT JUST HAPPENED?!"],
+    "other": ["Clip from today's stream", "This round went my way", "Saved this one from the stream", "One of today's better moments"],
 }
 
 
@@ -486,7 +488,8 @@ def safe_titles(facts: dict, moment: str | None, lang: str, n: int = 3, what: st
         low = what.lower()
         for pat, titles in WHAT_TITLES_TR:
             if re.search(pat, low):
-                pool += titles
+                r = int(hashlib.sha1(f"{what}|{len(used or ())}".encode()).hexdigest(), 16) % len(titles)
+                pool += titles[r:] + titles[:r]
                 break
     pool += mo_map.get(moment or "", []) + mo_map.get("other", [])
     heads: list[str] = []
@@ -509,16 +512,21 @@ def safe_titles(facts: dict, moment: str | None, lang: str, n: int = 3, what: st
         kind = tail_kind(facts, moment)
         tails = list(TAILS_TR.get(kind, []))
         if kind == "good":
-            tails = [STYLE_TAILS_TR[w] for w in (str(x).upper() for x in style_words or ()) if w in STYLE_TAILS_TR] + tails
+            tails += [STYLE_TAILS_TR[w] for w in (str(x).upper() for x in style_words or ()) if w in STYLE_TAILS_TR]
             if "lol_victory" in event_keys(facts):
                 tails = TAILS_TR["win"] + tails
         tails = list(dict.fromkeys(tails))
         tails = [t for t in tails if not is_used(t)] + [t for t in tails if is_used(t)]
-        ti = 0
+        # 1.2.104: the first tail is drawn per clip (not always the list's first one): the same tail on every
+        # clip of every stream ("ORTALIĞI PATLATTIK!") was a clear template tell in the blind test
+        sad = set(MOMENT_TITLES_TR["emotional"] + MOMENT_TITLES_TR["rage"] + MOMENT_TITLES_TR["fail"])
+        ti = int(hashlib.sha1(f"{what}|{moment}|{cname}|{len(used_keys)}".encode()).hexdigest(), 16) % max(1, len(tails))
         for h in fresh + [h for h in heads if h not in fresh]:
             for _ in range(len(tails)):
                 tail = tails[ti % len(tails)] if tails else ""
                 ti += 1
+                if kind == "good" and h in sad:
+                    break  # "BU AN ÇOK AĞIR GELDİ! BU SEFER TUTTU!" contradicts itself: a sad head stays alone
                 if not tail or _stems(tail) & _stems(h):
                     continue  # "MAÇI KAZANDIK! MAÇI DA KAZANDIK!"
                 combo = f"{h} {tail}"

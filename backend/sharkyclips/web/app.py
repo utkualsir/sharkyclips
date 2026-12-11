@@ -240,15 +240,16 @@ def submit_analyze(project_id: str, lang: str | None = None, force: bool = False
                        then, key=key, persist=True, job_id=job_id, attempt=attempt)
 
 
-def submit_titles(project_id: str, cid: str) -> Job:
+def submit_titles(project_id: str, cid: str, description: bool = False) -> Job:
     def run(job: Job):
         from ..analyze import regenerate_titles
 
         jobs.update(job, stage="writing_titles", progress=None)
-        return {"titles": regenerate_titles(get_project(project_id), cid)["titles"], "clip_id": cid}
+        pub = regenerate_titles(get_project(project_id), cid, description=description)
+        return {"titles": pub["titles"], "clip_id": cid, "description": bool(description)}
 
     # interactive: goes ahead of a long render batch (it doesn't interrupt the running job)
-    return jobs.submit("titles", "gpu", project_id, {"clip_id": cid}, run, front=True)
+    return jobs.submit("titles", "gpu", project_id, {"clip_id": cid, "description": bool(description)}, run, front=True)
 
 
 def submit_facecam(project_id: str, fresh: bool = False) -> Job:

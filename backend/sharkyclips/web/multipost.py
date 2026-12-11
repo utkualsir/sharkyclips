@@ -231,7 +231,8 @@ def social_caption(project: Project, cand: dict, platform: str, meta: dict | Non
 
     def build(title: str) -> str:
         return PF.caption(platform, title, meta.get("description") or "", tags,
-                          ai["line"] if ai["note"] else None, socials=socials)
+                          ai["line"] if ai["note"] else None, socials=socials, lang=_lang(project, cand, meta),
+                          natural=True)
 
     text = build(meta.get("title") or "")
     if last is not None and igpace.norm(text) == igpace.norm(last["caption"]):
@@ -261,7 +262,13 @@ def drafts(project: Project, cand: dict) -> dict:
         title = shortform.views_title(meta.get("title") or "", lang, "youtube", moment)
         social_title = shortform.views_title(meta.get("title") or "", lang, "social", moment)
     # 1.2.66: the hashtags can be edited per clip too ("Edit per clip" of Share clips)
-    tags = [str(h).lstrip("#") for h in yt["hashtags"] if str(h).strip("# ")] if isinstance(yt.get("hashtags"), list)         else meta.get("hashtags") or []
+    typed_tags = isinstance(yt.get("hashtags"), list)
+    tags = [str(h).lstrip("#") for h in yt["hashtags"] if str(h).strip("# ")] if typed_tags else meta.get("hashtags") or []
+    if not typed_tags:  # 1.2.104: channel tag + 2-4 of the clip + #Shorts, never over 15 (titles.platformtext)
+        from ..edit import brand
+        from ..titles import platformtext
+
+        tags = platformtext.youtube_hashtags(tags, lang, brand.channel_hashtags())
     full = P.compose_description(desc, tags, None, lang=lang, short=True)
     # 1.2.85: the YouTube tags can be edited per clip too (typed ones stay as typed, swears masked)
     ytags = [youtube.censor_text(str(x).strip(), lang) for x in yt["tags"] if str(x).strip()]         if isinstance(yt.get("tags"), list) else list(meta.get("tags") or [])

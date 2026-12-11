@@ -115,10 +115,13 @@ def _caption_checks(MP):
     _rendered(project, "c01")
     v = MP.view(project, "c01", ["youtube", "tiktok", "reels"])
     cap = v["drafts"]["reels"]["caption"]
-    assert cap.startswith("HUGE PLAY 1 ") and "\n\nWhat a moment 1." in cap  # 1.2.68: made for views
+    assert cap.casefold().startswith("huge play 1") and "\n\nWhat a moment 1." in cap  # 1.2.104: the language's style
     tags = [w for w in cap.split() if w.startswith("#")]
     assert tags[0] == "#democreator" and "#deltaforce" in tags
-    assert v["drafts"]["youtube"]["title"].startswith("HUGE PLAY 1") and v["drafts"]["youtube"]["title"].endswith("#Shorts")
+    # 1.2.104: English Shorts titles are sentence case and rarely carry a hashtag: #Shorts goes in the description
+    ytd = v["drafts"]["youtube"]
+    assert ytd["title"].startswith("Huge play 1") and "#Shorts" not in ytd["title"]
+    assert ytd["hashtags"][0] == "democreator" and ytd["hashtags"][-1] == "Shorts" and len(ytd["hashtags"]) <= 15
     assert v["limits"]["reels"]["hashtags"] == 5
     assert {p["code"] for p in v["problems"]} == {"not_connected"}  # YouTube isn't connected here
     # too long / too many hashtags / long title: inline problems with one-tap fixes

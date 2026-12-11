@@ -24,6 +24,7 @@ import { assistApi, assistKey, type AssistAction } from "../assist";
 import { AlreadyShared } from "../components/SharedBefore";
 import { ClipEditSheet } from "../components/ClipEditSheet";
 import SwipeDeck from "../components/SwipeDeck";
+import { ChangeTitlesButton } from "../components/TitleOptions";
 import LiveClip from "../components/LiveClip";
 import { ScoreBadge } from "../components/ScoreWhy";
 import { deckApi } from "../share";
@@ -766,6 +767,10 @@ function Tile({
           <button type="button" className="btn sh-edit-btn" onClick={onEdit} aria-describedby={titleId} data-testid="sh-edit-open">
             <Icon name="wand" /> {t("ces.edit")}
           </button>
+          {/* 1.2.104: "Change titles" right on the card (3 new options, never one shown before) */}
+          {(c.title_choice?.options.length ?? 0) >= 2 && !pending && (kind === "not_shared" || kind === "failed") && (
+            <ChangeTitlesButton pid={pid} cid={c.id} onChanged={onScoreChanged} testid="sh-title-change" />
+          )}
         </div>
       </div>
     </li>

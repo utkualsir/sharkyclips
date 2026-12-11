@@ -45,11 +45,13 @@ def test_best_scored_first_then_safe_titles():
               {"text": "BU PENTAKILL NASIL GELDİ? 👀", "style": "question", "score": 0.7}]
     facts = {"events": [{"key": "lol_pentakill"}], "terms": []}
     opts = options.build(titles, facts=facts, moment="skill", lang="tr")
-    assert [o["text"] for o in opts[:2]] == [t["text"] for t in titles]
+    # 1.2.104: tidied to the language's measured style (no whole-caps title), same order and words
+    assert [options.key(o["text"]).casefold() for o in opts[:2]] == [options.key(t["text"]).casefold() for t in titles]
     from sharkyclips.titles.quality import EVENT_TITLES_TR
 
     assert opts[0]["score"] == 0.9 and opts[2]["style"] == "safe"
-    assert any(opts[2]["text"].startswith(h) for h in EVENT_TITLES_TR["lol_pentakill"] if "{c}" not in h)
+    assert any(options.key(opts[2]["text"]).casefold() == options.key(h).casefold()
+               for h in EVENT_TITLES_TR["lol_pentakill"] if "{c}" not in h)
 
 
 def test_write_again_prefers_new_titles():
@@ -137,7 +139,9 @@ def test_one_tap_picks_the_title_everywhere():
         v = c.get(f"/api/publish/{project.id}/c01").json()
         assert v["drafts"]["youtube"]["title"] == shortform.views_title(OPTS[2]["text"], "tr")
         assert v["title_choice"]["pick"] == 2
-        assert OPTS[2]["text"].split("!")[0].split(",")[0] in v["drafts"]["tiktok"]["caption"]
+        from sharkyclips.titles.natural import _norm
+
+        assert _norm(OPTS[2]["text"].split("!")[0].split(",")[0]) in _norm(v["drafts"]["tiktok"]["caption"])
         # a clip without options shows none (nothing breaks)
         assert _card(c, project, "c02")["title_choice"] == {"options": [], "pick": None}
         for bad in ({"pick": 3}, {"pick": -1}, {"pick": "x"}, {}):
@@ -161,7 +165,7 @@ def test_typed_title_stays_until_you_tap_an_option(monkeypatch):
         # an automatic title rewrite (new options) never replaces the typed title
         monkeypatch.setattr(A, "llm_available", lambda: True)
 
-        def fake_regen(project_, cid):
+        def fake_regen(project_, cid, **_kw):
             hl = read_json(project_.dir / "highlights.json")
             pub = hl["candidates"][0]["publish"]
             new = [{"text": "YENİ BAŞLIK BİR! 🔥", "style": "fact", "score": 0.9},
@@ -191,7 +195,7 @@ def test_write_again_lets_go_of_a_tapped_option(monkeypatch):
     _with_options(project)
     monkeypatch.setattr(A, "llm_available", lambda: True)
 
-    def fake_regen(project_, cid):
+    def fake_regen(project_, cid, **_kw):
         hl = read_json(project_.dir / "highlights.json")
         pub = hl["candidates"][0]["publish"]
         new = [{"text": f"TAZE FİKİR {i}! 🔥", "style": "safe"} for i in ("BİR", "İKİ", "ÜÇ")]

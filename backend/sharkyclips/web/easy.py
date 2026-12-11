@@ -1357,9 +1357,10 @@ def api_title_pick(project_id: str, cid: str, body: dict) -> dict:
 
 
 @router.post("/api/easy/clips/{project_id}/{cid}/titles-again")
-def api_titles_again(project_id: str, cid: str) -> dict:
-    """1.2.89 "Write again" for the title options: 3 new ones (the old ones are avoided). A title you
-    typed stays; a tapped option is let go, so the new option 1 shows."""
+def api_titles_again(project_id: str, cid: str, body: dict | None = None) -> dict:
+    """1.2.89 "Write again" / 1.2.104 "Change titles": 3 new options, none of them shown on this clip before.
+    {"description": true} writes a new description too. A title you typed stays (and keeps being the one
+    shared); a tapped option is let go, so the new option 1 shows."""
     A = _app()
     project = _project(project_id)
     state.refuse_first_look(project)  # 1.2.98: a first-look clip is only watched
@@ -1374,7 +1375,12 @@ def api_titles_again(project_id: str, cid: str) -> dict:
     prefs = E.clip_prefs(E.load(project), cid)
     if prefs.get("title") and " ".join(prefs["title"].split()) in opts:
         E.set_clip_prefs(project, cid, title=None)
-    job = A.submit_titles(project.id, cid).to_dict()
+    want_desc = bool((body or {}).get("description"))
+    if want_desc:  # the typed description goes too, so the new one shows (a typed title stays)
+        from . import multipost as M
+
+        M.save_clip_store(project, cid, drafts={"youtube": {"description": None}})
+    job = A.submit_titles(project.id, cid, description=want_desc).to_dict()
     return {"ai": {"state": "writing", "job": job["id"]}, "job": job}
 
 

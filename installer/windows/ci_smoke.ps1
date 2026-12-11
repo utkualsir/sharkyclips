@@ -4,7 +4,8 @@ Installer smoke test (1.2.56), run by .github/workflows/installer.yml on a clean
   1. silent install of SharkyClips-Setup-<v>.exe (per user, no admin), timed
   2. checks: files, Start menu shortcut, Apps & features entry (name, version, icon)
   3. starts SharkyClips.exe like a double-click, waits for the UI on 127.0.0.1:8000-8010,
-     checks the page, an asset, /api/app (version, install kind) and /api/setup
+     checks the page, an asset, /api/app (version, install kind) and /api/setup,
+     and (1.2.104) that "Connect YouTube" opens Google's sign-in with the built-in client
   4. cli.py doctor --no-fix (bundled Python + FFmpeg, Whisper smoke test on the CPU)
   5. cli.py selftest (a tiny generated clip rendered on the CPU)
   6. silent uninstall: app folder, shortcut and Apps entry gone, settings + projects kept
@@ -83,6 +84,14 @@ Write-Host $planRaw
 $plan = $planRaw | ConvertFrom-Json
 Check (@($plan.items | Where-Object { $_.id -eq 'whisper' }).Count -eq 1) "first-run download plan lists Whisper"
 $result.setup_plan = @($plan.items | ForEach-Object { "$($_.id)=$($_.size_mb)MB" + $(if ($_.present) { '(present)' } else { '' }) })
+Step "one-click YouTube on this clean install (1.2.104)"
+$hasClient = Test-Path (Join-Path $app 'backend\sharkyclips\builtin_google_client.json')
+$result.google_client = $hasClient
+if ($env:SHARKYCLIPS_EXPECT_GOOGLE -eq '1') { Check $hasClient "the official installer has SharkyClips' Google client" }
+$yt = & (Join-Path $app 'python\python.exe') (Join-Path $PSScriptRoot '..\..\scripts\youtube_oneclick_check.py') "http://127.0.0.1:$port" --expect $(if ($hasClient) { 'oneclick' } else { 'none' })
+Write-Host $yt
+$result.youtube_oneclick = ($yt | Select-Object -Last 1 | ConvertFrom-Json)
+Check ($LASTEXITCODE -eq 0) "YouTube: Connect -> Google sign-in page with SharkyClips' client (no own Google project)"
 $ws = Join-Path ([Environment]::GetFolderPath('MyVideos')) 'SharkyClips'
 Check (Test-Path $ws) "projects folder created in Videos ($ws)"
 

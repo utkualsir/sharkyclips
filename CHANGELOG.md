@@ -9,6 +9,252 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.104] - 2026-12-11
+Titles and descriptions now sound like a real streamer wrote them, not an AI. Every language and every platform gets its own style, and one button gives you three fresh titles at any time.
+
+### New
+- **Natural titles:** SharkyClips no longer writes clickbait like "YOU WON'T BELIEVE THIS" or "Watch till the end", in all 12 languages. Titles are short, say what happened, and use only one or two words in capitals and few emojis.
+- **A style for every language:** SharkyClips looked at popular gaming Shorts in each language and learned how people really write them: length, capitals, emojis and hashtags. If your own channel has its own style, your style comes first.
+- **Change titles:** one button on the clip card, in Edit, in the share preview and in Quick pick gives you three new titles that you have not seen before. You can get a new description too. A title you typed yourself is never changed.
+- **One text for each platform:** YouTube, TikTok and Instagram each get their own text. In the share preview you see each one and can change it.
+
+### Improved
+- Descriptions are short and written by "me", without ready-made lines like "Don't forget to subscribe".
+- TikTok and Instagram captions start with the most important line and use 3 to 5 hashtags that fit the clip. Hashtags like #fyp are never added.
+- YouTube descriptions get only a few hashtags about the clip, plus #Shorts and your channel tag.
+
+### Fixed
+- If you installed SharkyClips with the official installer, connecting YouTube asked you to set up your own Google project. Now you just press Connect, sign in to Google and press Allow.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Başlıklar ve açıklamalar artık bir yapay zekâ değil, gerçek bir yayıncı yazmış gibi duruyor. Her dil ve her platform kendi tarzını alıyor, tek bir düğme de istediğin an üç yeni başlık getiriyor.
+
+### Yeni
+- **Doğal başlıklar:** SharkyClips artık 12 dilin hiçbirinde "İNANILMAZ", "BU ANI KAÇIRMAYIN" ya da "Sonuna kadar izleyin" gibi tık tuzağı yazmıyor. Başlıklar kısa, ne olduğunu söylüyor; büyük harf sadece bir iki kelimede, emoji az.
+- **Her dile kendi tarzı:** SharkyClips her dilde çok izlenen oyun Shorts'larına baktı ve insanların onları nasıl yazdığını öğrendi: uzunluk, büyük harf, emoji ve hashtag. Kendi kanalının bir tarzı varsa önce senin tarzın geliyor.
+- **Başlıkları değiştir:** klip kartında, Düzenle'de, paylaşım önizlemesinde ve Hızlı seç'te bir düğme, daha önce görmediğin üç yeni başlık getiriyor. İstersen açıklama da yenileniyor. Kendi yazdığın başlığa hiç dokunulmuyor.
+- **Her platforma ayrı metin:** YouTube, TikTok ve Instagram'ın her biri kendi metnini alıyor. Paylaşım önizlemesinde her birini ayrı görüyor ve değiştirebiliyorsun.
+
+### İyileştirmeler
+- Açıklamalar kısa ve "ben" diliyle yazılıyor; "Abone olmayı unutmayın" gibi hazır cümleler yok.
+- TikTok ve Instagram açıklamaları en önemli satırla başlıyor ve klibe uyan 3-5 hashtag kullanıyor. #fyp gibi hashtag'ler hiç eklenmiyor.
+- YouTube açıklamalarında klip hakkında birkaç hashtag, #Shorts ve kanal etiketin var, o kadar.
+
+### Düzeltmeler
+- SharkyClips'i resmi kurulum dosyasıyla kurduysan YouTube'u bağlarken kendi Google projeni kurman isteniyordu. Artık Bağla'ya basıp Google'a giriyor ve İzin ver diyorsun, bu kadar.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Los títulos y las descripciones ahora suenan como si los escribiera un streamer de verdad, no una IA. Cada idioma y cada plataforma tienen su propio estilo, y un botón te da tres títulos nuevos cuando quieras.
+
+### Nuevo
+- **Títulos naturales:** SharkyClips ya no escribe clickbait como "NO VAS A CREER ESTO" o "Mira hasta el final", en ninguno de los 12 idiomas. Los títulos son cortos, dicen lo que pasó y usan mayúsculas solo en una o dos palabras y pocos emojis.
+- **Un estilo para cada idioma:** SharkyClips miró Shorts de juegos populares en cada idioma y aprendió cómo los escribe la gente de verdad: longitud, mayúsculas, emojis y hashtags. Si tu canal tiene su propio estilo, tu estilo va primero.
+- **Cambiar títulos:** un botón en la tarjeta del clip, en Editar, en la vista previa para compartir y en Elección rápida te da tres títulos nuevos que no has visto antes. También puedes pedir una descripción nueva. Un título que escribiste tú nunca se cambia.
+- **Un texto para cada plataforma:** YouTube, TikTok e Instagram reciben cada uno su propio texto. En la vista previa ves cada uno y puedes cambiarlo.
+
+### Mejoras
+- Las descripciones son cortas y están escritas en primera persona, sin frases hechas como "No olvides suscribirte".
+- Los textos de TikTok e Instagram empiezan con la línea más importante y usan de 3 a 5 hashtags que encajan con el clip. Nunca se añaden hashtags como #fyp.
+- Las descripciones de YouTube llevan solo unos pocos hashtags sobre el clip, más #Shorts y la etiqueta de tu canal.
+
+### Correcciones
+- Si instalaste SharkyClips con el instalador oficial, conectar YouTube te pedía crear tu propio proyecto de Google. Ahora solo pulsas Conectar, entras en Google y pulsas Permitir.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Os títulos e as descrições agora parecem escritos por um streamer de verdade, não por uma IA. Cada idioma e cada plataforma têm seu próprio estilo, e um botão traz três títulos novos quando você quiser.
+
+### Novo
+- **Títulos naturais:** o SharkyClips não escreve mais clickbait como "VOCÊ NÃO VAI ACREDITAR" ou "Assista até o final", em nenhum dos 12 idiomas. Os títulos são curtos, dizem o que aconteceu e usam maiúsculas só em uma ou duas palavras e poucos emojis.
+- **Um estilo para cada idioma:** o SharkyClips olhou Shorts de jogos populares em cada idioma e aprendeu como as pessoas realmente escrevem: tamanho, maiúsculas, emojis e hashtags. Se o seu canal tem um estilo próprio, o seu estilo vem primeiro.
+- **Trocar títulos:** um botão no cartão do clipe, em Editar, na prévia de compartilhamento e na Escolha rápida traz três títulos novos que você ainda não viu. Você também pode pedir uma descrição nova. Um título que você mesmo escreveu nunca é trocado.
+- **Um texto para cada plataforma:** YouTube, TikTok e Instagram recebem cada um o seu próprio texto. Na prévia você vê cada um e pode mudar.
+
+### Melhorias
+- As descrições são curtas e escritas em primeira pessoa, sem frases prontas como "Não esqueça de se inscrever".
+- As legendas do TikTok e do Instagram começam pela linha mais importante e usam de 3 a 5 hashtags que combinam com o clipe. Hashtags como #fyp nunca são adicionadas.
+- As descrições do YouTube têm só algumas hashtags sobre o clipe, mais #Shorts e a tag do seu canal.
+
+### Correções
+- Se você instalou o SharkyClips com o instalador oficial, conectar o YouTube pedia que você criasse seu próprio projeto do Google. Agora é só apertar Conectar, entrar no Google e apertar Permitir.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Titel und Beschreibungen klingen jetzt, als hätte sie ein echter Streamer geschrieben, nicht eine KI. Jede Sprache und jede Plattform hat ihren eigenen Stil, und ein Knopf bringt dir jederzeit drei neue Titel.
+
+### Neu
+- **Natürliche Titel:** SharkyClips schreibt in keiner der 12 Sprachen mehr Clickbait wie "DAS WIRST DU NICHT GLAUBEN" oder "Bis zum Ende schauen". Titel sind kurz, sagen, was passiert ist, und haben nur ein oder zwei Wörter in Großbuchstaben und wenige Emojis.
+- **Ein Stil für jede Sprache:** SharkyClips hat sich beliebte Gaming-Shorts in jeder Sprache angesehen und gelernt, wie Leute sie wirklich schreiben: Länge, Großbuchstaben, Emojis und Hashtags. Wenn dein eigener Kanal einen eigenen Stil hat, kommt dein Stil zuerst.
+- **Titel ändern:** ein Knopf auf der Clip-Karte, in Bearbeiten, in der Teilen-Vorschau und in Schnellauswahl bringt dir drei neue Titel, die du noch nicht gesehen hast. Auf Wunsch gibt es auch eine neue Beschreibung. Ein Titel, den du selbst geschrieben hast, wird nie geändert.
+- **Ein Text für jede Plattform:** YouTube, TikTok und Instagram bekommen jeweils ihren eigenen Text. In der Teilen-Vorschau siehst du jeden einzeln und kannst ihn ändern.
+
+### Verbessert
+- Beschreibungen sind kurz und in der Ich-Form geschrieben, ohne fertige Sätze wie "Vergiss nicht zu abonnieren".
+- Texte für TikTok und Instagram beginnen mit der wichtigsten Zeile und nutzen 3 bis 5 Hashtags, die zum Clip passen. Hashtags wie #fyp kommen nie dazu.
+- YouTube-Beschreibungen bekommen nur wenige Hashtags zum Clip, dazu #Shorts und deinen Kanal-Tag.
+
+### Behoben
+- Wenn du SharkyClips mit dem offiziellen Installer installiert hast, solltest du beim Verbinden mit YouTube ein eigenes Google-Projekt anlegen. Jetzt drückst du einfach Verbinden, meldest dich bei Google an und drückst Zulassen.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Les titres et les descriptions sonnent maintenant comme s'ils étaient écrits par un vrai streamer, pas par une IA. Chaque langue et chaque plateforme a son propre style, et un bouton te donne trois nouveaux titres quand tu veux.
+
+### Nouveau
+- **Des titres naturels :** SharkyClips n'écrit plus de pièges à clics comme "VOUS N'ALLEZ PAS CROIRE ÇA" ou "Regardez jusqu'à la fin", dans aucune des 12 langues. Les titres sont courts, disent ce qui s'est passé, avec seulement un ou deux mots en majuscules et peu d'emojis.
+- **Un style pour chaque langue :** SharkyClips a regardé des Shorts de jeux populaires dans chaque langue et a appris comment les gens les écrivent vraiment : longueur, majuscules, emojis et hashtags. Si ta chaîne a son propre style, ton style passe en premier.
+- **Changer les titres :** un bouton sur la carte du clip, dans Modifier, dans l'aperçu de partage et dans Choix rapide te donne trois nouveaux titres que tu n'as jamais vus. Tu peux aussi demander une nouvelle description. Un titre que tu as écrit toi-même n'est jamais changé.
+- **Un texte pour chaque plateforme :** YouTube, TikTok et Instagram ont chacun leur propre texte. Dans l'aperçu de partage, tu vois chacun et tu peux le modifier.
+
+### Améliorations
+- Les descriptions sont courtes et écrites à la première personne, sans phrases toutes faites comme "N'oubliez pas de vous abonner".
+- Les textes TikTok et Instagram commencent par la ligne la plus importante et utilisent 3 à 5 hashtags adaptés au clip. Des hashtags comme #fyp ne sont jamais ajoutés.
+- Les descriptions YouTube n'ont que quelques hashtags sur le clip, plus #Shorts et le tag de ta chaîne.
+
+### Corrections
+- Si tu avais installé SharkyClips avec l'installateur officiel, connecter YouTube te demandait de créer ton propre projet Google. Maintenant tu appuies simplement sur Connecter, tu te connectes à Google et tu appuies sur Autoriser.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A címek és a leírások most úgy hangzanak, mintha egy igazi streamer írta volna őket, nem egy MI. Minden nyelvnek és platformnak saját stílusa van, és egy gomb bármikor három új címet ad.
+
+### Új
+- **Természetes címek:** a SharkyClips egyik nyelven sem ír többé kattintásvadász címet, mint a "NEM FOGOD ELHINNI" vagy a "Nézd végig". A címek rövidek, elmondják, mi történt, csak egy-két szó nagybetűs, és kevés az emoji.
+- **Minden nyelvnek saját stílus:** a SharkyClips megnézte a népszerű gamer Shortsokat minden nyelven, és megtanulta, hogyan írják őket valójában: hossz, nagybetűk, emojik és hashtagek. Ha a saját csatornádnak saját stílusa van, a te stílusod az első.
+- **Címek cseréje:** egy gomb a klip kártyáján, a Szerkesztésben, a megosztás előnézetében és a Gyors választásban három új címet ad, amit még nem láttál. Kérhetsz új leírást is. Az általad beírt címet sosem változtatja meg.
+- **Minden platformnak saját szöveg:** a YouTube, a TikTok és az Instagram mind saját szöveget kap. A megosztás előnézetében mindegyiket látod, és módosíthatod.
+
+### Fejlesztések
+- A leírások rövidek és első személyben szólnak, nincsenek kész mondatok, mint a "Ne felejts el feliratkozni".
+- A TikTok és Instagram szövegek a legfontosabb sorral kezdődnek, és 3-5, a klipbe illő hashtaget használnak. Az olyan hashtagek, mint a #fyp, sosem kerülnek bele.
+- A YouTube leírásokba csak néhány hashtag kerül a klipről, plusz a #Shorts és a csatornád címkéje.
+
+### Javítások
+- Ha a hivatalos telepítővel telepítetted a SharkyClipset, a YouTube csatlakoztatásakor saját Google projektet kellett létrehoznod. Most csak megnyomod a Csatlakozás gombot, belépsz a Google-be, és megnyomod az Engedélyezést.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Tytuły i opisy brzmią teraz tak, jakby napisał je prawdziwy streamer, a nie AI. Każdy język i każda platforma ma swój styl, a jeden przycisk daje ci trzy nowe tytuły, kiedy chcesz.
+
+### Nowości
+- **Naturalne tytuły:** SharkyClips nie pisze już clickbaitu w stylu "NIE UWIERZYSZ" albo "Oglądaj do końca" w żadnym z 12 języków. Tytuły są krótkie, mówią, co się stało, mają tylko jedno lub dwa słowa wielkimi literami i mało emoji.
+- **Styl dla każdego języka:** SharkyClips przejrzał popularne Shortsy z gier w każdym języku i nauczył się, jak ludzie naprawdę je piszą: długość, wielkie litery, emoji i hashtagi. Jeśli twój kanał ma własny styl, twój styl jest pierwszy.
+- **Zmień tytuły:** przycisk na karcie klipu, w Edycji, w podglądzie udostępniania i w Szybkim wyborze daje trzy nowe tytuły, których jeszcze nie widziałeś. Możesz też dostać nowy opis. Tytuł, który wpisałeś sam, nigdy się nie zmienia.
+- **Osobny tekst dla każdej platformy:** YouTube, TikTok i Instagram dostają każdy własny tekst. W podglądzie udostępniania widzisz każdy z nich i możesz go zmienić.
+
+### Ulepszenia
+- Opisy są krótkie i pisane w pierwszej osobie, bez gotowych zdań typu "Nie zapomnij zasubskrybować".
+- Teksty na TikToka i Instagrama zaczynają się od najważniejszej linii i mają 3-5 hashtagów pasujących do klipu. Hashtagi typu #fyp nigdy nie są dodawane.
+- Opisy na YouTube mają tylko kilka hashtagów o klipie, do tego #Shorts i tag twojego kanału.
+
+### Poprawki
+- Jeśli zainstalowałeś SharkyClips oficjalnym instalatorem, połączenie z YouTube wymagało założenia własnego projektu Google. Teraz po prostu klikasz Połącz, logujesz się do Google i klikasz Zezwól.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Названия и описания теперь звучат так, будто их написал настоящий стример, а не ИИ. У каждого языка и каждой платформы свой стиль, а одна кнопка в любой момент даёт три новых названия.
+
+### Новое
+- **Естественные названия:** SharkyClips больше не пишет кликбейт вроде "ВЫ НЕ ПОВЕРИТЕ" или "Смотрите до конца" ни на одном из 12 языков. Названия короткие, говорят, что случилось, заглавными буквами только одно-два слова и мало эмодзи.
+- **Свой стиль для каждого языка:** SharkyClips посмотрел популярные игровые Shorts на каждом языке и узнал, как их на самом деле пишут: длина, заглавные буквы, эмодзи и хэштеги. Если у твоего канала есть свой стиль, твой стиль идёт первым.
+- **Сменить названия:** кнопка на карточке клипа, в Редактировании, в предпросмотре публикации и в Быстром выборе даёт три новых названия, которых ты ещё не видел. Можно получить и новое описание. Название, которое ты написал сам, никогда не меняется.
+- **Свой текст для каждой платформы:** YouTube, TikTok и Instagram получают каждый свой текст. В предпросмотре публикации ты видишь каждый и можешь его изменить.
+
+### Улучшения
+- Описания короткие и написаны от первого лица, без готовых фраз вроде "Не забудьте подписаться".
+- Тексты для TikTok и Instagram начинаются с самой важной строки и содержат 3–5 подходящих к клипу хэштегов. Хэштеги вроде #fyp никогда не добавляются.
+- В описаниях YouTube только несколько хэштегов о клипе, плюс #Shorts и тег твоего канала.
+
+### Исправления
+- Если ты установил SharkyClips официальным установщиком, при подключении YouTube нужно было создавать свой проект Google. Теперь просто нажми Подключить, войди в Google и нажми Разрешить.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+العناوين والأوصاف تبدو الآن كأن ستريمر حقيقي كتبها، لا ذكاء اصطناعي. لكل لغة ولكل منصة أسلوبها الخاص، وزر واحد يعطيك ثلاثة عناوين جديدة متى شئت.
+
+### جديد
+- **عناوين طبيعية:** لم يعد SharkyClips يكتب عناوين مضللة مثل "لن تصدق هذا" أو "شاهد حتى النهاية" في أي لغة من اللغات الـ 12. العناوين قصيرة، تقول ما حدث، وفيها القليل من الرموز التعبيرية.
+- **أسلوب لكل لغة:** نظر SharkyClips إلى مقاطع Shorts مشهورة عن الألعاب في كل لغة وتعلّم كيف يكتبها الناس فعلًا: الطول والحروف الكبيرة والرموز التعبيرية والهاشتاغات. إذا كان لقناتك أسلوبها الخاص، فأسلوبك يأتي أولًا.
+- **غيّر العناوين:** زر على بطاقة المقطع، وفي التعديل، وفي معاينة المشاركة، وفي الاختيار السريع يعطيك ثلاثة عناوين جديدة لم ترها من قبل. ويمكنك أيضًا الحصول على وصف جديد. العنوان الذي كتبته بنفسك لا يتغير أبدًا.
+- **نص لكل منصة:** يحصل كل من YouTube وTikTok وInstagram على نصه الخاص. في معاينة المشاركة ترى كل نص ويمكنك تغييره.
+
+### تحسينات
+- الأوصاف قصيرة ومكتوبة بصيغة المتكلم، بدون جمل جاهزة مثل "لا تنسى الاشتراك".
+- نصوص TikTok وInstagram تبدأ بأهم سطر وتستخدم من 3 إلى 5 هاشتاغات تناسب المقطع. لا تُضاف أبدًا هاشتاغات مثل #fyp.
+- أوصاف YouTube فيها بعض الهاشتاغات عن المقطع فقط، مع #Shorts وهاشتاغ قناتك.
+
+### إصلاحات
+- إذا ثبّتّ SharkyClips من المثبّت الرسمي، كان ربط YouTube يطلب منك إنشاء مشروع Google خاص بك. الآن تضغط ربط فقط، وتسجّل الدخول إلى Google، ثم تضغط سماح.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+标题和描述现在读起来像真正的主播写的，而不是 AI。每种语言、每个平台都有自己的风格，一个按钮随时给你三个新标题。
+
+### 新功能
+- **自然的标题：** SharkyClips 在 12 种语言里都不再写"你不会相信"或"一定要看到最后"这类标题党。标题简短，说清发生了什么，表情也很少。
+- **每种语言都有自己的风格：** SharkyClips 看了每种语言里热门的游戏 Shorts，学会了大家真正的写法：长度、大写、表情和话题标签。如果你的频道有自己的风格，就先用你的风格。
+- **换标题：** 在剪辑卡片、编辑、分享预览和快速挑选里，一个按钮就能给你三个没见过的新标题。也可以顺便换一个新描述。你自己写的标题永远不会被改。
+- **每个平台一份文字：** YouTube、TikTok 和 Instagram 各有自己的文字。在分享预览里你能分别看到并修改。
+
+### 改进
+- 描述很短，用第一人称写，没有"别忘了订阅"这类套话。
+- TikTok 和 Instagram 的文字从最重要的一句开始，并使用 3 到 5 个贴合剪辑的话题标签。绝不会加 #fyp 这类标签。
+- YouTube 描述只有几个关于这段剪辑的话题标签，再加上 #Shorts 和你的频道标签。
+
+### 修复
+- 如果你用官方安装程序安装了 SharkyClips，连接 YouTube 时会让你自己创建 Google 项目。现在只要点"连接"，登录 Google，再点"允许"就行。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+タイトルと説明文が、AI ではなく本物の配信者が書いたように読めるようになりました。言語ごと、プラットフォームごとに専用のスタイルがあり、ボタン一つでいつでも新しいタイトルを 3 つ出せます。
+
+### 新機能
+- **自然なタイトル：** SharkyClips は 12 言語のどれでも、「信じられない」「最後まで見て」のような釣りタイトルを書かなくなりました。タイトルは短く、何が起きたかを伝え、絵文字も控えめです。
+- **言語ごとのスタイル：** SharkyClips は各言語で人気のゲーム Shorts を調べ、実際の書き方を学びました。長さ、大文字、絵文字、ハッシュタグです。あなたのチャンネルに独自のスタイルがあれば、そちらが優先されます。
+- **タイトルを変える：** クリップカード、編集、共有プレビュー、クイック選択のボタンで、まだ見ていない新しいタイトルが 3 つ出ます。説明文も新しくできます。自分で書いたタイトルは決して変わりません。
+- **プラットフォームごとの文章：** YouTube、TikTok、Instagram がそれぞれ自分の文章を持ちます。共有プレビューでそれぞれを確認して変更できます。
+
+### 改善
+- 説明文は短く一人称で書かれ、「チャンネル登録お願いします」のような決まり文句はありません。
+- TikTok と Instagram の文章は一番大事な一行から始まり、クリップに合ったハッシュタグを 3〜5 個使います。#fyp のようなハッシュタグは付けません。
+- YouTube の説明文には、クリップについてのハッシュタグを少しと、#Shorts とチャンネルのタグだけが付きます。
+
+### 修正
+- 公式インストーラーで SharkyClips を入れた場合、YouTube の接続で自分の Google プロジェクトを作る必要がありました。今は「接続」を押して Google にログインし、「許可」を押すだけです。
+
+</details>
+
 ## [1.2.103] - 2026-12-10
 One Share press now sends your clip everywhere: YouTube uploads it by itself, and TikTok and Instagram open their upload page ready for you. If YouTube signs you out, your clips wait and go up by themselves after one click.
 

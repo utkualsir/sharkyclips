@@ -17,6 +17,7 @@ import { useMotion } from "../motion";
 import { deckApi, type Deck, type DeckDecision } from "../share";
 import { useToast } from "../toast";
 import { Icon } from "./Icons";
+import { ChangeTitlesButton } from "./TitleOptions";
 import LiveClip from "./LiveClip";
 import { ScoreBadge } from "./ScoreWhy";
 import "../swipe.css";
@@ -364,6 +365,21 @@ export default function SwipeDeck({
                 <div className="swp-titles" role="group" aria-label={t("swipe.titles")} data-testid="swipe-titles">
                   <div className="swp-titles-head">
                     <b>{t("swipe.titles")}</b>
+                    <ChangeTitlesButton
+                      pid={pid}
+                      cid={current.id}
+                      onChanged={() => {
+                        const id = current.id;
+                        setTitleOver((m) => {
+                          const n = { ...m };
+                          delete n[id];
+                          return n;
+                        });
+                        load();
+                      }}
+                      label
+                      testid="swipe-title-change"
+                    />
                     <button className="btn btn-ghost icon-btn btn-sm" onClick={() => setTitles(false)} aria-label={t("common.close")}>
                       <Icon name="chevron-down" />
                     </button>

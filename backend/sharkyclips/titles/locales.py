@@ -229,7 +229,7 @@ MOMENT_TITLES: dict[str, dict[str, list[str]]] = {
            "other": ["这一定要看！", "一定要看到最后！", "刚刚发生了什么？！", "就是这一刻！"]},
     "ja": {"fail": ["いきなり死んだ！", "なんでそこで死ぬの？！"], "funny": ["笑いが止まらなかった！", "これは面白すぎる！"],
            "skill": ["なんてプレイだ！", "{c}で神プレイ！"], "exciting": ["戦いが一気に始まった！", "完全にカオス！"],
-           "emotional": ["これは痛かった！", "まさかの展開！"], "rage": ["もう我慢できない！", "このゲームおかしいって！"],
+           "emotional": ["これは痛かった！", "これは予想外だった"], "rage": ["もう我慢できない！", "このゲームおかしいって！"],
            "other": ["これは見てほしい！", "最後まで見て！", "今何が起きた？！", "この瞬間！"]},
 }
 
@@ -341,3 +341,23 @@ def foreign_hashtag(words: str, lang: str) -> bool:
     if wrong_language(words, lang):
         return True
     return lang in LATIN and lang != "en" and bool(english_words(words, lang)[0])
+
+
+# 1.2.104: the last-resort titles were clickbait in every language ("WATCH UNTIL THE END!", "WHAT JUST
+# HAPPENED?!"). Now calm, first-person lines a streamer would really write (titles.natural checks all of them).
+CALM_OTHER: dict[str, list[str]] = {
+    "en": ["Clip from today's stream", "This round went my way", "Saved this one from the stream", "One of today's better moments"],
+    "tr": ["Yayından bir an", "Bu round benimdi", "Bunu yayından kestim", "Bugünün iyi anlarından"],
+    "es": ["Un momento del directo de hoy", "Esta ronda salió bien", "Lo corté del directo", "De lo mejor de hoy"],
+    "pt": ["Um momento da live de hoje", "Essa rodada foi minha", "Cortei isso da live", "Um dos melhores de hoje"],
+    "de": ["Ein Moment aus dem Stream", "Die Runde lief gut", "Aus dem heutigen Stream", "Einer der besseren Momente heute"],
+    "fr": ["Un moment du live d'aujourd'hui", "Cette manche était pour moi", "Coupé du live", "Un des bons moments du jour"],
+    "hu": ["Egy pillanat a mai streamből", "Ez a kör jól ment", "Ezt a streamből vágtam ki", "A mai nap egyik jobb pillanata"],
+    "pl": ["Moment z dzisiejszego streama", "Ta runda poszła dobrze", "Wycięte ze streama", "Jeden z lepszych momentów dnia"],
+    "ru": ["Момент с сегодняшнего стрима", "Этот раунд был мой", "Вырезал со стрима", "Один из лучших моментов дня"],
+    "ar": ["لقطة من بث اليوم", "هذه الجولة كانت لي", "قصصتها من البث", "من أفضل لحظات اليوم"],
+    "zh": ["今天直播的一段", "这一局打得不错", "从直播里剪的", "今天比较好的一波"],
+    "ja": ["今日の配信から", "このラウンドはうまくいった", "配信の切り抜き", "今日のいい場面"],
+}
+for _lg, _lst in CALM_OTHER.items():
+    MOMENT_TITLES.setdefault(_lg, {})["other"] = list(_lst)

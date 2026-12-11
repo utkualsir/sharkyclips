@@ -27,13 +27,15 @@ from . import feedback, lexicon
 from .glossary import Glossary
 
 EXAMPLES_DIR = Path(__file__).resolve().parent / "examples"
-TITLES_VERSION = 3
+TITLES_VERSION = 4  # 1.2.104: natural titles (style profiles, no clichés)
 N_TITLES = 6
 N_DRAFT = 9
 N_DRAFT_FAST = 6  # "Fast analysis": fewer drafts, and a second round only when too few survive
 MAX_BANG = 2
 STYLES = ["question", "story", "calm", "punchy", "funny", "curiosity", "hype"]
-FORMULAS = ["shock", "question", "nobody_expected", "number", "story", "punchy"]
+# 1.2.104: no "shock" / "nobody expected" formulas and no forced viewer questions (they read AI-written)
+FORMULAS = ["what_happened", "reaction", "number", "story", "punchy", "question"]
+OLD_FORMULAS = {"shock": "what_happened", "nobody_expected": "reaction"}
 QUESTION_END = ("?", "؟", "？")
 # Emojis that fit a gaming title (one, at the very end).
 FIT_EMOJI = ["😱", "💀", "🔥", "😂", "🤯", "😳", "👀", "🏆", "⚡", "🎯", "😭", "🤣", "😤", "🫡", "💥", "🧠", "😎", "🙃", "😅", "🥶"]
@@ -52,12 +54,12 @@ GRAMMAR_HINTS = {
     "zh": "Chinese: Simplified Chinese, full-width punctuation (，？！), natural short-video wording.",
 }
 FORMULA_HINTS = {
-    "shock": "the most shocking moment, said hard and short",
-    "question": 'a real question to the viewer, ending with "?"',
-    "nobody_expected": '"nobody expected this" angle, in your own words',
+    "what_happened": "plainly what happened + the champion / weapon / game, like a player telling a friend",
+    "reaction": "my own short reaction in the first person, the way I would say it on stream",
     "number": "a number or challenge that is REALLY in the clip (1v4, 3 kills, 8k, last 10 seconds); never the clip times from the transcript list (+7s)",
-    "story": "a mini story with a twist: what happened first, then what",
-    "punchy": "very short and hard, 3-6 words",
+    "story": "two short parts: what went wrong / what I tried, then what happened",
+    "punchy": "very short, 2-5 words",
+    "question": 'optional, at most one title: a question I ask MYSELF about the moment ("how did I survive that?"), never to the viewer',
 }
 
 
@@ -104,9 +106,14 @@ def _examples_file(lang: str) -> dict:
 def examples(lang: str, mode: str, n: int = 15, game: str | None = None) -> list[dict]:
     """Style references. Game-specific ones ("gaming.lol") come first and never reach other
     games' prompts (no PENTAKILL examples on a Delta Force clip)."""
+    from . import natural
+
     data = _examples_file(lang)
     own = list(data.get(f"{mode}.{game}") or []) if game else []
     out = own + list(data.get(mode) or data.get("gaming") or [])
+    # 1.2.104: an example that reads AI-made would teach exactly that (clichés, viewer questions, "?!")
+    out = [{**e, "style": OLD_FORMULAS.get(e.get("style"), e.get("style"))} for e in out
+           if not natural.hype(e.get("text", ""), lang) and not natural.asks_viewer(e.get("text", ""), lang)]
     return out[:n]
 
 
@@ -205,9 +212,12 @@ def style_title(text: str, lang: str, keywords: list[str] | None = None, keep: s
     """Local fixes for a punchy title: at most 2 CAPS words (acronyms like AWP don't count), one
     "!", one fitting emoji at the very end. A title without a CAPS word gets its key word
     capitalized when it has one (a fact word like "pentakill" or "clutch")."""
-    emoji = _end_emoji(text)
+    from . import natural, profiles
+
+    r = profiles.rules(lang)
+    emoji = _end_emoji(text) if r["emoji_max"] > 0 else ""
     body = lexicon.strip_emoji(text).strip()
-    if lang not in NO_CAPS_LANGS:
+    if lang not in NO_CAPS_LANGS and r["case"] == "emphasis":
         seen = 0
         acronyms = {k for k in keep}
 
@@ -236,7 +246,7 @@ def style_title(text: str, lang: str, keywords: list[str] | None = None, keep: s
         body = re.sub(r"[!！]", "", body[:last]).rstrip() + body[last:]
         body = re.sub(r"\s+([!?,.])", r"\1", body)
     body = body.strip()
-    return f"{body} {emoji}" if emoji else body
+    return natural.tidy(f"{body} {emoji}" if emoji else body, lang, r, {k.lower() for k in keep})
 
 
 def punchy_problems(titles: list[dict], lang: str, keywords: list[str] | None = None) -> list[str]:
@@ -246,12 +256,16 @@ def punchy_problems(titles: list[dict], lang: str, keywords: list[str] | None = 
         errs.append('at most one "!" in a title')
     if sum(has_bang(t) for t in texts) > MAX_BANG:
         errs.append(f'at most {MAX_BANG} titles may contain "!"')
-    if not any(is_question(t) for t in texts):
-        errs.append("at least one title must be a real question ending with '?'")
-    if lang not in NO_CAPS_LANGS:
-        flat = [t for t in texts if not caps_words(t)]
-        if len(flat) > 1:
-            errs.append(f"every title needs 1-2 KEY WORDS IN CAPITALS (CLUTCH, 1v4, ACE...): {flat[:3]}")
+    from . import natural, profiles
+
+    r = profiles.rules(lang)
+    if sum(is_question(t) for t in texts) > 1:
+        errs.append("at most one question; tell what happened instead")
+    for t in texts:
+        for e in natural.problems(t, lang, "title", r):
+            errs.append(f"'{t}': {e}")
+            break
+    if lang not in NO_CAPS_LANGS and r["case"] == "emphasis":
         loud = [t for t in texts if len(caps_words(t)) > 2]
         if loud:
             errs.append(f"at most 2 words in CAPITALS per title: {loud[:2]}")
@@ -259,18 +273,14 @@ def punchy_problems(titles: list[dict], lang: str, keywords: list[str] | None = 
         if late:
             errs.append(f"put the CAPS key word in the first {KEY_WITHIN} characters: {late[:2]}")
     if lang not in ("zh", "ja"):
-        long = [t for t in texts if len(lexicon.strip_emoji(t)) > TITLE_MAX + 5]
-        short = [t for t in titles if len(lexicon.strip_emoji(t["text"])) < 25 and t.get("style") != "punchy"]
+        long = [t for t in texts if len(lexicon.strip_emoji(t)) > r["len_hi"] + 15]
         if long:
-            errs.append(f"titles must be {TITLE_MIN}-{TITLE_MAX} characters, these are too long: {long[:3]}")
-        if len(short) > 1:
-            errs.append(f"titles are too short, write {TITLE_MIN}-{TITLE_MAX} characters: {[t['text'] for t in short[:3]]}")
-    if sum(bool(_end_emoji(t)) for t in texts) > 4:
-        errs.append("not every title needs an emoji: at most half of them")
+            errs.append(f"titles should be {r['len_lo']}-{r['len_hi']} characters, these are too long: {long[:3]}")
+    if sum(bool(lexicon.EMOJI_RE.search(t)) for t in texts) > max(2, round(r["emoji_share"] * len(texts)) + 1):
+        errs.append(f"too many emojis: only about {int(r['emoji_share'] * 100)}% of real titles have one")
     styles = {t.get("style") for t in titles}
-    missing = [f for f in FORMULAS if f not in styles]
-    if len(missing) > 2:
-        errs.append("use all 6 formulas (" + ", ".join(FORMULAS) + "); missing: " + ", ".join(missing))
+    if len(styles & set(FORMULAS)) < 4:
+        errs.append("use at least 4 different formulas (" + ", ".join(FORMULAS) + ")")
     firsts = [_first_word(t) for t in texts]
     for w in set(firsts):
         if w and firsts.count(w) > 2:
@@ -285,8 +295,8 @@ def variety_problems(titles: list[dict], punchy: bool = False, lang: str = "en")
     texts = [t["text"] for t in titles]
     if sum(has_bang(t) for t in texts) > MAX_BANG:
         errs.append(f'at most {MAX_BANG} titles may contain "!"; write the others as calm statements or questions')
-    if not any(is_question(t) for t in texts):
-        errs.append("at least two titles must be real questions ending with '?'")
+    if sum(is_question(t) for t in texts) > 1:
+        errs.append("at most one question; most titles simply tell what happened")
     if not any(is_calm(t) for t in titles):
         errs.append('at least two titles must be calm statements that simply tell what happened (no "!", no "?")')
     long = [t for t in texts if len(t) > 65]
@@ -305,9 +315,12 @@ def _fit_score(t: dict, lang: str) -> int:
     s = 0
     if lang in ("zh", "ja") or TITLE_MIN - 6 <= len(x) <= TITLE_MAX + 2 or (t.get("style") == "punchy" and len(x) >= 18):
         s += 2
-    if lang in NO_CAPS_LANGS or 1 <= len(caps_words(x)) <= 2:
+    from . import natural, profiles
+
+    r = profiles.rules(lang)
+    if lang in NO_CAPS_LANGS or r["case"] != "emphasis" or len(caps_words(x)) <= 2:
         s += 2
-    return s
+    return s - round(natural.penalty(t["text"], lang, r))
 
 
 def pick(titles: list[dict], n: int = N_TITLES, slang: set[str] | None = None, punchy: bool = False,
@@ -427,20 +440,30 @@ def draft_task(*, lang: str, lang_label: str, mode: str, what_happens: str, topi
                   + ", ".join(glossary.streamer_words[:8])]
     others = (avoid or []) + used_titles[-30:]
     if punchy:
-        caps = ("- 1-2 KEY WORDS IN CAPITALS (like CLUTCH, PENTAKILL, 1v4, ACE), the key word within the first "
-                f"{KEY_WITHIN} characters; every other word in normal sentence case (no Title Case)"
-                if lang not in NO_CAPS_LANGS else "- one strong key word near the start")
+        from . import natural, profiles
+
+        r = profiles.rules(lang)
+        caps = {"upper": "- the whole title in CAPITAL letters (that is how this channel writes)",
+                "emphasis": "- normal sentence case; at most 1-2 KEY WORDS in capitals (like CLUTCH, PENTAKILL, 1v4, "
+                            f"ACE) within the first {KEY_WITHIN} characters; never the whole title, no Title Case",
+                "normal": "- normal sentence case, no words in capitals, no Title Case",
+                "none": "- one strong key word near the start"}[r["case"] if lang not in NO_CAPS_LANGS else "none"]
+        emoji = ("- no emojis" if r["emoji_max"] == 0 else
+                 f"- at most {r['emoji_max']} fitting emoji, and only on about {max(1, round(r['emoji_share'] * n_draft))} "
+                 f"of the {n_draft} titles (" + " ".join(FIT_EMOJI[:8]) + ")")
+        never = ", ".join(f'"{x}"' for x in (natural.HYPE.get(lang) or [])[:10] + (natural.HYPE["en"][:4] if lang != "en" else []))
         parts += [
             "",
-            f"Write {n_draft} different titles in {lang_label}, strongest first. Label each with its formula and "
-            "use every formula at least once:",
+            f"Write {n_draft} different titles in {lang_label}, strongest first, the way a real streamer types them "
+            "for their own channel. Label each with its formula and use at least 4 different formulas:",
             _bullets([f"{f}: {h}" for f, h in FORMULA_HINTS.items()]),
             "Rules:",
-            f"- {TITLE_MIN}-{TITLE_MAX} characters (punchy may be shorter), never over 65",
+            f"- {r['len_lo']}-{r['len_hi']} characters (punchy may be shorter), never over 70",
             caps,
-            "- curiosity or emotion: make people NEED to see what happens; true to the CLIP lines and facts",
-            "- optional: ONE fitting emoji at the very end (" + " ".join(FIT_EMOJI[:8]) + "); at most half of the titles",
-            '- at most one "!" in a title and at most 2 titles with "!"; no hashtags',
+            "- say what really happened, in plain words; true to the CLIP lines and facts. Plain beats hype.",
+            emoji,
+            '- at most one "!" in a title and at most 2 titles with "!"; never "!!", "?!" or a long dash (— –); no hashtags',
+            f"- never clickbait phrases like {never}; never ask the viewer anything (\"what would you do?\")",
             f"- only about {topic}: never name another game; never name a map, weapon, character or person that is "
             "not in the clip facts, the transcript or the list above" if topic and topic != "Gaming"
             else "- the game is unknown: never name a game; never name a map, weapon, character or person that is "
@@ -448,6 +471,7 @@ def draft_task(*, lang: str, lang_label: str, mode: str, what_happens: str, topi
             "- no swearing or rude fillers (even if the streamer says them)",
             f"- {GRAMMAR_HINTS.get(lang, 'correct spelling and grammar')}",
             "- every title starts differently and is built differently",
+            profiles.prompt_block(lang),
         ]
     else:
         parts += [
@@ -457,8 +481,8 @@ def draft_task(*, lang: str, lang_label: str, mode: str, what_happens: str, topi
             "- tell viewers who haven't seen the stream what the moment is; don't just quote the streamer's sentences",
             "- about what really happens in the CLIP lines; never name a map, weapon, character or person "
             "that is not in the transcript or the list above",
-            f'- at least 2 questions ending with "?"; at least 2 calm or story titles that simply tell what '
-            f'happened; at most {MAX_BANG} titles with "!" in total; not every title is clickbait',
+            f'- at most one question, and only one I ask myself; most titles simply tell what happened; at most '
+            f'{MAX_BANG} titles with "!" in total; no clickbait, no long dash (— –), never ask the viewer anything',
             "- every title starts differently and is built differently",
             "- no emojis, no hashtags, no ALL CAPS, no Title Case, no swearing or rude fillers (even if the streamer says them)",
             f"- {GRAMMAR_HINTS.get(lang, 'correct spelling and grammar')}",
@@ -540,6 +564,18 @@ def refilter(tw: dict, lang: str, has_profanity, forbidden=None, mild_ok: bool =
 
 def _short_text(text: str, n: int) -> str:
     return " ".join(lexicon.strip_emoji(text).split()[:n])
+
+
+def natural_problems(text: str, lang: str) -> list[str]:
+    """1.2.104: the hard AI tells only (clickbait phrases, viewer questions); the softer ones are fixed by tidy()."""
+    from . import natural
+
+    errs = []
+    if h := natural.hype(text, lang):
+        errs.append(f"clickbait phrase {h[0]!r}: say what happened in plain words")
+    if natural.asks_viewer(text, lang):
+        errs.append("asks the viewer a question: tell what happened instead")
+    return errs
 
 
 def write(model, *, system: str, context: str, lang: str, lang_label: str, mode: str, what_happens: str,
@@ -625,6 +661,8 @@ def write(model, *, system: str, context: str, lang: str, lang_label: str, mode:
                 reason = "swearing or rude word"
             elif g := other(final["text"]):
                 reason = f"not allowed: {g}"
+            elif natural_errs := natural_problems(final["text"], lang):
+                reason = natural_errs[0]
             elif any(too_similar(final["text"], e, phrases=False) for e in example_texts):
                 reason = "copies an example title"
             elif len(plain) > 80 or (punchy and lang not in ("zh", "ja") and len(plain) > 70):

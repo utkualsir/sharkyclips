@@ -3595,8 +3595,11 @@ const tr: Record<string, string> = {
   "tts.title_assist": "TikTok Studio (destekli paylaşım)",
   "tts.title_semi": "TikTok Studio (elle paylaşım)",
   "topt.label": "Başlık seçenekleri",
-  "topt.again": "Yeniden yaz",
+  "topt.again": "Başlıkları değiştir",
   "topt.writing": "Yazılıyor…",
+  "topt.with_desc": "Açıklama da yenilensin",
+  "topt.ready": "Yeni başlıklar hazır",
+  "ss.yt_desc_short": "Açıklama",
   "topt.again_failed": "Yeni başlıklar yazılamadı. Eskiler duruyor.",
   "topt.own": "Kendi yazdığın başlık kullanılıyor. Yerine kullanmak için bir seçeneğe dokun.",
 

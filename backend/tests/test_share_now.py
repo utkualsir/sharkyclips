@@ -126,8 +126,7 @@ def test_upload_manually_saves_the_file_and_texts_then_marks_it_shared(now_env):
     _wait(_idle, 60)
     v = c.get(f"/api/manual/{p.id}/c01/youtube").json()
     assert v["status"] == "ready" and v["file"] and v["file"].endswith("- YouTube.mp4"), v
-    head = v["texts"]["title"].removesuffix("#Shorts")
-    assert v["texts"]["title"].endswith("#Shorts") and head == head.upper() and head.startswith("HUGE PLAY 1")
+    assert v["texts"]["title"].startswith("Huge play 1")  # 1.2.104: the English Shorts style (sentence case)
     assert v["texts"]["hashtags"].startswith("#")
     txt = v["file"][:-4] + ".txt"
     assert open(txt, encoding="utf-8").read().startswith(v["texts"]["title"])
@@ -318,8 +317,8 @@ def test_generated_titles_are_made_for_views_typed_ones_stay(now_env):
     p = _project("pub-titles", 1)
     cand = M._app()._cand(p, "c01")
     d = M.drafts(p, cand)
-    assert d["youtube"]["title"].startswith("HUGE PLAY 1") and d["youtube"]["title"].endswith("#Shorts")
-    assert "#Shorts" not in d["tiktok"]["caption"].split("\n")[0] and d["tiktok"]["caption"].startswith("HUGE PLAY 1")
+    assert d["youtube"]["title"].startswith("Huge play 1") and "#Shorts" in d["youtube"]["full_description"]
+    assert "#Shorts" not in d["tiktok"]["caption"] and d["tiktok"]["caption"].startswith("Huge play 1")
     M.save_clip_store(p, "c01", drafts={"youtube": {"title": "my own Title"}})
     assert M.drafts(p, cand)["youtube"]["title"] == "my own Title"
 
