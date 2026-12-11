@@ -489,6 +489,12 @@ def download_button(code: str, t: dict, big: bool = True) -> str:
 def picture(code: str, name: str, alt: str, w: int, h: int, eager: bool = False, sizes: str = "(min-width: 980px) 560px, 100vw") -> str:
     root = "" if code == "en" else "../"
     load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
+    real = OUT / "img" / "shots" / f"{name}-1280.webp"
+    if real.is_file():  # Phase 5: not every shot is 16:10 (the match timeline is a wide strip)
+        from PIL import Image
+
+        with Image.open(real) as im:
+            w, h = im.size
     return (f'<img src="{root}img/shots/{name}-1280.webp" srcset="{root}img/shots/{name}-640.webp 640w, '
             f'{root}img/shots/{name}-1280.webp 1280w" sizes="{sizes}" width="{w}" height="{h}" alt="{esc(alt)}" {load}>')
 

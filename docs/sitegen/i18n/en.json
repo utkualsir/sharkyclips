@@ -68,7 +68,7 @@
       "Runs on your PC"
     ],
     "see_features": "See what it does",
-    "hero_alt": "SharkyClips in Easy mode: a stream with its ready clips and one Share button for each",
+    "hero_alt": "SharkyClips: a stream with its ready clips, the best ones ticked, and one Share button",
     "how_h": "How it works",
     "how_lead": "Three steps. SharkyClips does the editing work in between.",
     "steps": [
@@ -107,9 +107,9 @@
         "cap": "One Share for every platform."
       },
       {
-        "img": "pro-project",
-        "alt": "Pro mode: the stream with its Hype Map, a 9:16 preview and the clip list",
-        "cap": "Pro mode: every setting, if you want it."
+        "img": "quick-pick",
+        "alt": "Quick pick: one clip full screen, playing as it will be shared",
+        "cap": "Quick pick: swipe through your clips."
       }
     ],
     "feat_h": "Made for streamers",
@@ -131,21 +131,20 @@
       },
       {
         "icon": "puzzle",
-        "h": "TikTok helper",
-        "p": "A small browser extension for Edge, Chrome, Opera and Brave fills in your TikTok upload. You check it and click Post yourself.",
+        "h": "TikTok and Instagram helper",
+        "p": "A small browser extension for Edge, Chrome, Opera and Brave fills in your TikTok and Instagram upload. You check it and click Post yourself.",
         "new": "1"
       },
       {
-        "icon": "photos",
-        "h": "Photo slideshow",
-        "p": "Turn 2 to 20 photos into a vertical before-and-after video with labels and music.",
+        "icon": "game",
+        "h": "League of Legends match data",
+        "p": "Kills, multikills, aces, dragons and barons are noted while you play and become clips that start at the real moment.",
         "new": "1"
       },
       {
         "icon": "palette",
         "h": "Themes and colours",
-        "p": "Four colour themes for the app (Classic, Ocean, Shark Sign, High contrast), dark or light, and your own accent colour.",
-        "new": "1"
+        "p": "Three colour themes for the app (Classic, Ocean, High contrast), dark or light, and your own accent colour."
       }
     ],
     "all_features": "All features",
@@ -271,9 +270,9 @@
   },
   "features": {
     "title": "Features: SharkyClips, the free stream clipper",
-    "desc": "Everything SharkyClips does: finds highlights, game-aware clips, swear bleeps, subtitles, one Share for YouTube, TikTok and Reels, a TikTok helper, photo slideshows and four colour themes.",
+    "desc": "Everything SharkyClips does: finds highlights, League of Legends match data, Quick pick, a match timeline, swear bleeps, subtitles, one Share for YouTube, TikTok and Reels, natural titles and 12 languages.",
     "h1": "Everything SharkyClips does",
-    "lead": "From a long stream to clips people watch to the end. Easy mode does it all by itself; Pro mode gives you every setting.",
+    "lead": "From a long stream to clips people watch to the end, on one simple screen.",
     "sections": [
       {
         "id": "moments",
@@ -286,19 +285,19 @@
           "Clip edges snap to words, never in the middle of a sentence",
           "A local AI gives each clip a score and writes titles"
         ],
-        "img": "pro-project",
-        "alt": "The Hype Map of a stream with its best moments marked"
+        "img": "timeline",
+        "alt": "The match timeline under the video with kills, objectives and talk peaks"
       },
       {
         "id": "games",
         "eyebrow": "Games",
         "h": "Knows your game",
-        "p": "For Delta Force and League of Legends it reads the game screen itself.",
+        "p": "For League of Legends it notes the match while you play. Delta Force and League of Legends are also read from the screen.",
         "items": [
-          "Kills, multikills, objectives and wins",
-          "A multikill always fits in one clip",
-          "Titles from what happened in the game",
-          "More games as profiles you can add"
+          "Kills, multikills, aces, dragons and barons from the game's own data on your PC",
+          "A match timeline under your video: click a moment, get a clip",
+          "Titles that name your champion and what happened",
+          "13 more games in beta, such as Valorant, CS2 and Fortnite"
         ],
         "icon": "game",
         "aside": "Other games work too: the moments then come from your voice, the sound and the chat."
@@ -318,18 +317,18 @@
         "aside": "A clip with a swear word that is still audible is held back from automatic sharing until you listen to it."
       },
       {
-        "id": "easy",
-        "eyebrow": "Easy and Pro",
-        "h": "Easy mode does it all",
-        "p": "Drop a video and come back to finished clips. Switch to Pro mode for every setting.",
+        "id": "simple",
+        "eyebrow": "One screen",
+        "h": "Drop, tick, share",
+        "p": "Drop a video and the best clips come ticked. Untick what you don't want and press Share.",
         "items": [
-          "Best clips picked, shaped and rendered by themselves",
+          "The best clips are ticked for you",
+          "Edit: live preview, three title ideas, slow-motion replay, a shorter or longer cut",
           "Clips by themselves after a stream (OBS folder or your channel)",
-          "Mark moments while you play with a hotkey or !clip in chat",
-          "Approve clips from your phone"
+          "Mark moments while you play: Ctrl+Alt+C or say \"clip it\""
         ],
-        "img": "easy-home",
-        "alt": "The Easy mode home screen"
+        "img": "easy-project",
+        "alt": "The project page with clip cards, the best ones ticked, and the Share button"
       },
       {
         "id": "share",
@@ -339,7 +338,7 @@
         "items": [
           "A caption for each platform, with its limits checked",
           "Share now or pick a time",
-          "Your YouTube uploads with your own free Google project",
+          "YouTube uploads by itself once you connect it",
           "A history of what you shared, so nothing is posted twice"
         ],
         "img": "share",
@@ -350,7 +349,7 @@
         "eyebrow": "TikTok and Instagram",
         "h": "The SharkyClips Helper fills in your upload",
         "new": "1",
-        "p": "A small browser extension. SharkyClips opens TikTok's upload page in your browser, and the Helper puts in the video and the caption.",
+        "p": "A small browser extension. SharkyClips opens the TikTok or Instagram upload page in your browser, and the Helper puts in the video and the caption.",
         "items": [
           "It stops before Post: you check and post yourself",
           "Works in Microsoft Edge, Opera, Opera GX and Brave by itself; Google Chrome needs one setup step",
@@ -364,7 +363,6 @@
         "id": "slideshow",
         "eyebrow": "Photos",
         "h": "Photo slideshow",
-        "new": "1",
         "p": "Turn 2 to 20 photos into a vertical video: perfect for before and after.",
         "items": [
           "Labels such as Before, Progress and Result in your language",
@@ -372,23 +370,23 @@
           "Your music, then the SharkyClips logo at the end",
           "Shared with the same Share button"
         ],
-        "img": "slideshow",
-        "alt": "The photo slideshow screen with photos in a row and a 9:16 preview"
+        "icon": "photos",
+        "aside": "Made for before-and-after videos: a room makeover, a drawing, a workout."
       },
       {
-        "id": "looks",
-        "eyebrow": "Personalization",
-        "h": "Themes and colours",
+        "id": "quickpick",
+        "eyebrow": "Picking",
+        "h": "Quick pick and \"Why this score?\"",
         "new": "1",
-        "p": "Pick a colour theme for the app: Classic, Ocean, Shark Sign or High contrast.",
+        "p": "Go through your clips one by one, full screen, exactly as they will be shared.",
         "items": [
-          "Dark and light for every look",
-          "Your own accent colour, checked for good contrast",
-          "Calm or full animations, or none",
-          "A small shark game while a stream is processing"
+          "Swipe right to pick, left to skip, up for title ideas",
+          "Undo with one key; skipped clips are never deleted",
+          "Tap a score to see what it is made of",
+          "A one-tap fix when a different cut really scores higher"
         ],
-        "img": "looks",
-        "alt": "Settings with the four colour themes of the app"
+        "img": "quick-pick",
+        "alt": "Quick pick: one clip full screen with pick and skip buttons"
       },
       {
         "id": "languages",
@@ -461,7 +459,7 @@
       },
       {
         "h": "First start",
-        "p": "SharkyClips opens in your browser, asks for your language and checks your PC. Then it downloads the AI parts that fit your PC, once."
+        "p": "SharkyClips opens in its own window, asks for your language and checks your PC. Then it downloads the AI parts that fit your PC, once."
       }
     ],
     "req_h": "System requirements",
@@ -553,7 +551,7 @@
   },
   "faq": {
     "title": "FAQ: SharkyClips questions and answers",
-    "desc": "Answers about SharkyClips: privacy, YouTube sign-in with your own Google project and the 100-user limit, the TikTok helper extension, low-end PCs and more.",
+    "desc": "Answers about SharkyClips: privacy, connecting YouTube, the TikTok and Instagram helper, low-end PCs and more.",
     "h1": "Questions and answers",
     "lead": "Can't find your question? <a href='{contact}'>Ask us</a>.",
     "items": [
@@ -569,13 +567,13 @@
       },
       {
         "id": "google",
-        "q": "Why do I need my own Google project for YouTube? What is the 100-user limit?",
-        "a": "<p>To upload to YouTube, an app needs a Google sign-in. Google limits a sign-in that it has not reviewed to <b>100 users in total</b> (Google calls this the user cap). One shared sign-in for every SharkyClips user would be full very fast.</p><p>So the download has no shared Google sign-in. Instead you connect a <b>free Google project of your own</b>. Then the limit and the daily upload quota belong to you alone. It is free, needs no credit card and takes about 5 to 10 minutes, once.</p>"
+        "q": "How do I connect YouTube? What is the 100-user limit?",
+        "a": "<p>In SharkyClips, open Settings and press <b>Connect</b> next to YouTube, sign in to Google and press Allow. After that, Share uploads to YouTube by itself.</p><p>SharkyClips' Google sign-in is still waiting for Google's review. Until then, Google may show a warning screen first, and at most <b>100 people</b> can use the built-in sign-in, sharing YouTube's uploads for the day. If you hit a limit, connect your own free Google project instead (next question).</p>"
       },
       {
         "id": "google-setup",
         "q": "How do I connect my own Google project?",
-        "a": "<p>In SharkyClips: Settings → YouTube → <b>Connect your own Google project</b>. A guide opens the right Google pages for you:</p><ol class='howto'><li>Create a project (any name).</li><li>Turn on the YouTube Data API v3.</li><li>Set up the consent screen (External) and add yourself as a test user.</li><li>Create an OAuth client of the type Desktop app and download its file.</li><li>Drop that file into SharkyClips and click Connect with Google.</li></ol><p>Google may say the app is not verified: that is your own project, so you can continue. While the project is in Testing, Google ends the sign-in after 7 days; set it to In production to stay signed in. <a href='{own_google}'>Full guide</a>.</p>"
+        "a": "<p>In SharkyClips: Settings → YouTube → <b>Advanced: use your own Google project</b>. A guide opens the right Google pages for you:</p><ol class='howto'><li>Create a project (any name).</li><li>Turn on the YouTube Data API v3.</li><li>Set up the consent screen (External) and add yourself as a test user.</li><li>Create an OAuth client of the type Desktop app and download its file.</li><li>Drop that file into SharkyClips and click Connect with Google.</li></ol><p>Google may say the app is not verified: that is your own project, so you can continue. While the project is in Testing, Google ends the sign-in after 7 days; set it to In production to stay signed in. <a href='{own_google}'>Full guide</a>.</p>"
       },
       {
         "id": "helper",
@@ -605,7 +603,7 @@
       {
         "id": "posting",
         "q": "Does it post to TikTok and Instagram for me?",
-        "a": "<p>SharkyClips prepares everything and the Helper fills in the upload page, but <b>you</b> click Post. Instagram is always shared by you. YouTube uploads can be automatic once you connect your own Google project.</p>"
+        "a": "<p>SharkyClips prepares everything and the Helper fills in the TikTok and Instagram upload page, but <b>you</b> click Post. Fully automatic posting to TikTok and Instagram is not available yet. YouTube uploads by itself once you connect it.</p>"
       },
       {
         "id": "mac",

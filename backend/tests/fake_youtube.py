@@ -243,7 +243,7 @@ class FakeYouTube:
         if not self._authed(h):
             return
         if path == "/www/youtube/v3/channels":
-            names = ["Fake Channel", "Second Channel", "Third Channel"]
+            names = getattr(self, "channel_names", None) or ["Fake Channel", "Second Channel", "Third Channel"]
             self._send(h, 200, {"items": [
                 {"id": "UCfake" if i == 0 else f"UCfake{i + 1}", "snippet": {"title": names[i % 3], "thumbnails": {
                     "default": {"url": f"{self.base}/avatar.png"}}},

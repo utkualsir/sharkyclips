@@ -1,624 +1,222 @@
 <p align="center">
+  <b>English</b> ·
+  <a href="README.tr.md">Türkçe</a> ·
+  <a href="README.es.md">Español</a> ·
+  <a href="README.pt.md">Português</a> ·
+  <a href="README.de.md">Deutsch</a> ·
+  <a href="README.fr.md">Français</a> ·
+  <a href="README.hu.md">Magyar</a> ·
+  <a href="README.pl.md">Polski</a> ·
+  <a href="README.ru.md">Русский</a> ·
+  <a href="README.ar.md">العربية</a> ·
+  <a href="README.zh.md">中文</a> ·
+  <a href="README.ja.md">日本語</a>
+</p>
+
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/icon/sharkyclips.png">
-    <img src="assets/icon/sharkyclips-light.png" width="104" height="104" alt="SharkyClips logo: a shark fin that is also a play button">
+    <img src="assets/icon/sharkyclips-light.png" width="96" height="96" alt="SharkyClips logo">
   </picture>
 </p>
 
 <h1 align="center">SharkyClips</h1>
 
-<p align="center"><b>Your stream in, ready-to-post Shorts out. Free, and 100% on your own PC.</b></p>
+<p align="center"><b>Drop a video, get ready-to-post Shorts. Free, local, no subscriptions.</b></p>
 
 <p align="center">
-SharkyClips watches your Twitch, YouTube or Kick VOD (or any video file) the way an editor would:
-it hears the hype, reads the chat replay and the game's HUD, cuts the best moments, bleeps the
-swears, writes the titles and posts 9:16 clips to YouTube Shorts, TikTok and Instagram Reels.
-No account, no cloud, no credits, no watermark.<br>
-<sub>Formerly ClipForge: old links redirect, and your settings move over by themselves.</sub>
-</p>
-
-<p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/actions/workflows/ci.yml"><img src="https://github.com/utkualsir/sharkyclips/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/version-1.2.104-0E1A33" alt="Version 1.2.104"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0E1A33" alt="MIT license"></a>
-  <img src="https://img.shields.io/badge/Windows%20%7C%20macOS-0E1A33?logo=windows&logoColor=white" alt="Windows and macOS">
-  <img src="https://img.shields.io/badge/runs-100%25%20locally-2ea043" alt="Runs 100% locally">
-  <img src="https://img.shields.io/badge/UI-12%20languages-D9B56A" alt="12 languages">
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0E1A33" alt="Windows 10 and 11">
+  <img src="https://img.shields.io/badge/languages-12-D9B56A" alt="12 languages">
 </p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/Download%20for%20Windows-SharkyClips--Setup.exe-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.104/SharkyClips-Setup-1.2.104.exe"><img src="https://img.shields.io/badge/Download%20for%20Windows-free-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows" height="44"></a>
 </p>
-<p align="center"><sub>Windows 10 / 11, 64-bit · 8 GB RAM · no GPU needed · <a href="#windows-10--11-one-click-installer">install steps</a></sub></p>
+<p align="center"><sub>Windows 10 / 11, 64-bit · about 390 MB · <a href="#install">macOS and other ways to install</a> · <a href="https://github.com/utkualsir/sharkyclips/releases/latest">all downloads</a></sub></p>
 
 <p align="center">
-  <a href="#install"><b>Install</b></a> ·
-  <a href="#highlights">Highlights</a> ·
-  <a href="#how-it-works">How it works</a> ·
-  <a href="#all-features">All features</a> ·
-  <a href="#faq">FAQ</a> ·
-  <a href="docs/how-it-works.md">Technical guide</a> ·
-  <a href="#türkçe">Türkçe</a>
+  <img src="docs/readme/demo.gif" width="860" alt="A video is dropped into SharkyClips, the clips appear with the best ones ticked, and Share sends them out">
 </p>
-
-<img src="docs/screenshots/v1274-easy-project.png" alt="SharkyClips in Easy mode: a stream with its ready 9:16 clips and one Share button for YouTube, TikTok and Instagram">
-
-## Highlights
-
-<table>
-  <tr>
-    <td width="33%" valign="top"><b>🔒 Free &amp; local</b><br>Whisper, the language model, highlight detection and rendering run on your GPU or CPU. MIT-licensed, no subscription, no telemetry. Nothing leaves your PC unless you press Publish.</td>
-    <td width="33%" valign="top"><b>🎮 Game-aware clips</b><br>Loudness, laughter, reaction words, chat explosions and, for Delta Force and League of Legends, the HUD itself: kills, multikills, objectives. A pentakill is never cut in half.</td>
-    <td width="33%" valign="top"><b>🤐 Swears bleeped, checked</b><br>Swears in 12 languages are bleeped or muted, and every rendered clip is listened to again. A clip with an audible swear is held back instead of posted.</td>
-  </tr>
-  <tr>
-    <td valign="top"><b>📤 One Publish, three platforms</b><br>YouTube Shorts, TikTok and Instagram Reels from one button: per-platform captions and limits, planned times, retries, views coming back. TikTok's required post screen is built in.</td>
-    <td valign="top"><b>🌍 12 languages</b><br>Interface, speech recognition, titles and subtitles in English, Türkçe, Español, Português (Brasil), Русский, Deutsch, Français, العربية (right-to-left), 中文, 日本語, Magyar and Polski. Titles can be in another language than the one spoken.</td>
-    <td valign="top"><b>🦈 Stays out of your way</b><br>Silent mode pauses while you play or watch fullscreen and gives the game its VRAM back. Easy mode does everything by itself; Pro mode gives you every knob.</td>
-  </tr>
-</table>
-
-## See it in action
-
-Open a stream, watch a clip, share it. Made with a synthetic demo stream (no real person or game).
-
-![Demo: the home screen, a stream with its clips and the Share window](docs/demo-v1274.gif)
-
-<table>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/v1274-easy-home.png" alt="Home screen"><br><sub><b>Create clips</b>: drop a video or paste a link</sub></td>
-    <td width="50%"><img src="docs/screenshots/v1274-share.png" alt="Share window"><br><sub><b>Share</b>: YouTube, TikTok and Instagram in one go</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/v1274-pro-project.png" alt="Pro mode project"><br><sub><b>Pro mode</b>: Hype Map, live 9:16 preview, every setting</sub></td>
-    <td><img src="docs/screenshots/v1274-slideshow.png" alt="Photo slideshow"><br><sub><b>Photo slideshow</b>: 2-20 photos into a vertical video</sub></td>
-  </tr>
-</table>
-
-More screenshots and the guide in 12 languages: **[the SharkyClips website](https://utkualsir.github.io/sharkyclips-site/)**.
 
 ## How it works
 
-```mermaid
-flowchart LR
-    subgraph IN[Input]
-        A1[Twitch / YouTube / Kick link]
-        A2[Video file or OBS folder]
-    end
-    subgraph LOCAL[Your PC: Python backend]
-        B[Ingest<br/>yt-dlp · FFmpeg]
-        C[Transcribe<br/>faster-whisper · mlx-whisper]
-        D[Chat replay<br/>Twitch · YouTube · Kick]
-        E[Signals<br/>loudness · laughter · keywords<br/>speech · game HUD · chat]
-        F[Hype Map<br/>rank · snap to words · shape]
-        G[Local LLM via Ollama<br/>score · titles · descriptions]
-        H[Render 9:16<br/>FFmpeg · captions · bleeps · zoom]
-        I[Bleep check<br/>re-listen every clip]
-    end
-    subgraph OUT[Output]
-        J[MP4 / MOV / GIF<br/>SRT · FCPXML · Premiere XML]
-        K[YouTube · TikTok · Reels<br/>official APIs]
-    end
-    A1 --> B
-    A2 --> B
-    B --> C --> E
-    B --> D --> E
-    E --> F --> G --> H --> I
-    I --> J
-    I --> K
-```
+1. **Drop** a video file, or paste a Kick, Twitch or YouTube link.
+2. **Clips appear.** SharkyClips finds the best moments, cuts them to 9:16 with captions, bleeps
+   swear words and writes the titles. The best clips come ticked.
+3. **Share.** Untick what you don't want and press Share. YouTube uploads by itself; TikTok and
+   Instagram open their upload page filled in for you.
 
-The web UI (React) talks to a local FastAPI server on `127.0.0.1`. A persistent job queue runs
-the heavy steps in lanes (GPU, CPU, I/O, network), and a resource governor decides how fast they
-may run from what you're doing (game in front, fullscreen video, away from the PC). Whisper and
-the language model never share the GPU. Every step caches its result, so a closed app resumes where
-it stopped. Details: **[docs/how-it-works.md](docs/how-it-works.md)**.
+## Features
 
-## Tech stack
+### Free and local
+No account, no subscription, no watermark and no clip limits. Speech recognition, the AI that writes
+the titles and the video editing all run on your own PC. Your videos stay there.
 
-| Layer | Built with |
-|---|---|
-| UI | React 19, TypeScript, Vite; 11 locales with a completeness check in CI; dark and light themes; axe-checked accessibility |
-| Server | Python 3.11-3.13, FastAPI + Uvicorn, a persistent multi-lane job queue, a resource governor (psutil, NVML) |
-| Speech | faster-whisper (CUDA / CPU), mlx-whisper (Apple Silicon), a CTC aligner for word timing, sherpa-onnx (laughter, voices) |
-| Analysis | NumPy / SciPy signal scoring, librosa (music mode), OpenCV (facecam), RapidOCR (game HUD) |
-| Language model | Ollama with Qwen 3.5 (4B / 9B, picked from your VRAM), structured JSON output |
-| Video | FFmpeg filter graphs, NVENC / VideoToolbox / QSV / AMF hardware encoding, yt-dlp |
-| Publishing | YouTube Data API (OAuth + PKCE), TikTok Content Posting API, Instagram Graph API; tokens encrypted with DPAPI / Keychain |
-| Quality | 600+ pytest tests on Windows, Ubuntu and macOS; ruff; a Playwright layout check at 9 screen sizes (phone to 1920 px) in 3 languages and both themes; a pixel check that the live preview matches the render |
-| Install | One-click PowerShell (Windows) and shell (macOS) installers, in-app updates via git |
+### Share: one click for YouTube, filled in for TikTok and Instagram
+Connect YouTube once, and Share uploads your clips with their title, description and hashtags.
+For TikTok and Instagram, SharkyClips opens the upload page in your browser with the video and the
+caption already filled in, and you press Post yourself. Fully automatic posting to TikTok and
+Instagram is not available yet.
 
+### Kick, Twitch and YouTube links
+Paste the link of a past stream. SharkyClips checks the real length, leaves out ads and continues a
+download that stopped. For subscriber-only videos it can use your browser's sign-in. The chat
+replay helps find the moments where chat went wild.
 
-## All features
+### League of Legends match data
+While you play, SharkyClips quietly notes every kill, multikill, ace, dragon and baron from the
+game's own data on your PC (nothing is sent anywhere). When you add the recording, clips start at
+the real events, and titles can name your champion. Delta Force and League of Legends are read from
+the screen too, and 13 more games (Valorant, CS2, Fortnite, Apex Legends and others) are in beta.
+Every other game works through your voice, the sound and the chat.
+
+### Quick pick
+Go through your clips one by one, full screen, playing exactly as they will be shared. Swipe right to
+pick, left to skip, up for title ideas. Undo is always one key away.
+
+<p align="center"><img src="docs/readme/quick-pick.webp" width="760" alt="Quick pick: one clip full screen with pick and skip buttons"></p>
+
+### Match timeline and your own clips
+A bar under the full video shows your kills, deaths, objectives, the moments you laugh or shout and
+your own marks. Point at a moment, click "Clip from here", and SharkyClips picks a good start and end.
+You can also set the start and end yourself.
+
+<p align="center"><img src="docs/readme/timeline.webp" width="760" alt="The match timeline under the video with kills, objectives and talk peaks"></p>
+
+### "Why this score?"
+Tap a clip's score to see what it is made of: the moment, the first 3 seconds, how well people keep
+watching, and more. One line says what is strong and what is weak. When a shorter or longer cut
+really scores higher, you get a one-tap fix.
+
+<p align="center"><img src="docs/readme/score.webp" width="520" alt="The score panel with the parts of the score and a one-line summary"></p>
+
+### Swear bleeps, and the preview is what you share
+Swear words are bleeped in 12 languages, and every finished clip is listened to again. A clip with a
+swear word that can still be heard is held back until you listen to it. The live preview uses the same layout, captions and
+bleeps as the finished video, so what you see is what you share.
+
+### Natural titles in your channel's style
+Short titles that say what happened, without clickbait. Every language and platform gets its own
+style, and your own channel's style comes first. "Change titles" gives you three new ideas, and a
+title you typed yourself is never changed.
+
+### Say "clip it"
+Optional: say "clip it" (or your own phrase) during a match, and the moment is marked for a clip.
+Only the microphone you pick is heard, and no sound is saved. The Ctrl+Alt+C key works too.
+
+### 12 languages
+The app, speech recognition, captions, titles and swear lists in English, Türkçe, Español,
+Português (Brasil), Deutsch, Français, Magyar, Polski, Русский, العربية, 中文 and 日本語.
+
+### Updates inside the app
+When a new version is ready, a small bar offers Update or Later. The update waits until your clips,
+uploads and downloads are done, checks the file, and never goes back to an older version. Your
+projects and settings are kept.
 
 <details>
-<summary><b>Everything SharkyClips does</b> (click to open)</summary>
+<summary><b>And more</b></summary>
 
-- **Easy mode (the default).** Drop a video or paste a link: SharkyClips picks the best clips,
-  shapes them (smart cuts, length and pacing for Shorts, a hook check with a banner), renders them
-  and shows them as a grid with one Publish button each. Autopilot can even post them on a schedule
-  and send you a morning summary. Pro mode keeps every setting below.
-- **Swear check after every render.** Each rendered clip is listened to again; a swear that is still
-  audible is bleeped wider and re-rendered, and if it still can't be fixed the clip is held back from
-  automatic uploads until you listen to it.
-- **One Publish for YouTube, TikTok and Instagram Reels.** Per-platform captions with the limits
-  checked (and one-tap fixes), planned times, retries with backoff, crash-safe resumable posts, and
-  views flowing back from every platform. TikTok's required post screen (privacy, interactions,
-  content disclosure) is built in.
-- **Finds the moments worth posting.** Volume spikes, laughter and shouting, reaction words
-  ("NO WAY", "allah allah", "KEKW"), fast talk, chat explosions from the chat replay and, in study
-  mode, self-contained explanations. All of it goes into one **Hype Map** with ranked clip candidates.
-- **Knows the game.** For **Delta Force** and **League of Legends** it reads the game's HUD: kills,
-  multikills (pentakill >> double kill), first blood, objectives, own deaths, victory/defeat and
-  extraction screens, in English and Turkish clients. Clips always contain the whole multikill, and
-  the AI writes titles from these events ("Quadra kill with Teemo"). The game is recognized from the title or what's said, or
-  picked per project; a **Game detection** page shows what was read, so the HUD boxes can be fixed
-  after a game update. Optional: your own short sound clips (announcer lines) are found in the audio.
-- **Cuts that make sense.** Clip edges snap to word boundaries (never mid-word), and the local AI
-  can move them a few seconds to include the setup or the payoff.
-- **A viral score and titles that sound like you.** A local language model rates every clip
-  (hook, retention, trend fit), writes titles, a **YouTube description** (2-3 sentences + hashtags),
-  hashtags, a hook text and a cover prompt, each with a copy button. Thumbs up/down teach it your
-  style; a glossary keeps names spelled right.
-- **Ready-to-post 9:16 clips.** Facecam on top and gameplay below (detected automatically and
-  adjustable), burned-in word-timed subtitles (also right-to-left Arabic), an optional hook text and
-  a "peak flash" opener. Encodes on NVIDIA, Apple, Intel or AMD hardware when available.
-- **Editing tools.** Swear words bleeped or muted (12 languages, editable lists, "a**" in the
-  captions; on by default for Shorts-style videos), silences and filler words ("um", "ııı", "äh"...)
-  cut with tiny crossfades but never inside a laugh, a subtle smart zoom on the peak moments and on
-  your facecam when you react, and **edit by transcript**: delete words to cut them, drag the first
-  and last word to trim, with undo and a live preview.
-- **Your own music and brand.** Drop your songs (e.g. your AI songs) into the music library and tag
-  their mood; SharkyClips suggests a fitting one per clip, starts it at its strongest part, ducks it
-  under your voice and keeps the mix at -14 LUFS, with an optional credit line for YouTube. A brand
-  kit adds your logo watermark, @handle, intro/outro cards and caption style with one switch.
-- **Fast review.** Keyboard shortcuts for everything (A keep, X skip, J/K/L, I/O to mark your own
-  clip...) and a full-screen, swipe-style review of one clip at a time.
-- **Export for every platform.** MP4 (H.264, HEVC, AV1 on recent GPUs), MOV, WebM, GIF with a size
-  limit, MP3/M4A. One-click presets for **YouTube Shorts, TikTok, Instagram Reels, X and YouTube 16:9**
-  set size, fps, bitrate and length limit and keep subtitles out of each app's buttons. The file size
-  is estimated before anything renders; several clips export in one go.
-- **Subtitle files and editor timelines.** SRT/VTT in all 12 languages (translated locally when
-  needed), FCPXML for DaVinci Resolve / Final Cut Pro and XML for Premiere Pro with the cut, captions
-  and markers for the detected moments.
-- **Direct YouTube upload** (optional) through the free official API, with **your own free Google
-  project** (a guided setup in Settings → YouTube takes about 5 minutes, once; see
-  [docs/youtube-own-project.md](docs/youtube-own-project.md)). SharkyClips ships no Google client:
-  title, description and hashtags from the publish package, privacy, scheduling, thumbnail, a daily
-  quota counter, and views that flow back into the calibration by themselves.
-- **Clips by themselves after a stream.** Switch it on and SharkyClips watches the folder OBS records
-  into: when a recording is finished, the best clips are found, rendered and titled, only while your
-  PC isn't busy. Mark moments while you play with **Ctrl+Alt+C** (works in games, no focus change) or
-  **!clip** in your Twitch / YouTube chat (you and your mods): they become the first clips.
-- **Connect your channel, no recording needed.** Paste your Kick, Twitch or YouTube channel once
-  (Settings → Channels): when a stream ends, its VOD is downloaded and clipped by itself, only new
-  streams, one download at a time, public pages only (no login). "Your stream is over, 6 clips are
-  ready" comes to the tray and Telegram. Details: [docs/channel-monitor.md](docs/channel-monitor.md).
-- **Approve from your phone.** Your own free Telegram bot sends each ready clip with Upload / Plan /
-  Skip buttons, or swipe through them on the approval page on your Wi-Fi (PIN protected).
-- **Instant replay, chat bubbles, meme effects.** The big moment again in smooth slow motion with a
-  REPLAY badge, real (filtered) chat messages as bubbles, and optional meme freezes with a caption the
-  local AI writes in your language. Sound effects are made on your PC.
-- **Best-of videos.** One 16:9 YouTube video from your best clips, with title cards, crossfades,
-  even loudness, and AI-written titles, description and chapters.
-- **A render queue.** Reorder, cancel and retry jobs. The queue survives restarts and can shut the PC
-  down when it's done.
-- **Learns your channel.** Add the real YouTube views of published clips. After 10, SharkyClips
-  calibrates the score to what works on *your* channel.
-- **Works with what you have.** Twitch, YouTube and Kick VODs and clips (with their chat replay), most
-  other sites (via yt-dlp), or any local video file. Streams of 3-6 hours are processed in resumable chunks.
-- **A clean web UI in 12 languages**, dark and light, usable from your phone on the same Wi-Fi.
-- **One-click install, one-click update.** A desktop shortcut opens it, and Settings → Updates
-  installs new versions. A short setup on the first start (language, content types, performance
-  mode + a hardware check), and a "What's new" note after every update.
+- Its own app window, and a tray icon that keeps match recording running when you close the window.
+- Clips by themselves after a stream: from your OBS recording folder, or from your Kick, Twitch or
+  YouTube channel.
+- Approve clips from your phone with your own free Telegram bot.
+- Slow-motion replay of a big moment, switched on per clip.
+- Photo slideshow: 2 to 20 photos turned into a vertical video.
+- A disk space card that shows what takes up room and frees it only with your OK.
+- Dark and light themes, and a pause while you play so your game gets the graphics card.
 
 </details>
 
-## Privacy
-
-**Everything runs on your computer. Nothing leaves it unless you press Upload.** There is no
-account, no cloud service, no paid API and no telemetry. Transcription (Whisper), the language model (Qwen 3.5 via Ollama),
-highlight detection and rendering all run locally. Your videos, transcripts and clips stay in
-the `workspace` folder. SharkyClips only goes online to download what you ask it to (a VOD, its
-chat replay), the AI models (once), and updates (when you click "Check for updates"). The optional
-YouTube upload talks only to Google's official API; your sign-in is stored encrypted on your
-computer and never goes anywhere else. Optional too: your own Telegram bot (phone approval; it gets
-the clip's cover and title, and the video when you tap Watch) and reading your Twitch / YouTube live
-chat (only for "!clip" and the chat bubbles; it never posts). Details: [privacy policy](https://utkualsir.github.io/sharkyclips-site/privacy.html) ·
-[terms](https://utkualsir.github.io/sharkyclips-site/terms.html).
-
-## Supported hardware
-
-SharkyClips checks your hardware every time it starts and picks the fastest setup that works.
-
-| Your computer | Speech-to-text | Local AI (titles, scores) |
-|---|---|---|
-| NVIDIA GPU, 6 GB+ VRAM (any series, incl. RTX 50) | Whisper large-v3-turbo on the GPU | qwen3.5:9b with 8 GB+ VRAM, else qwen3.5:4b |
-| NVIDIA GPU, 2-6 GB VRAM | Whisper large-v3-turbo / medium (int8) | qwen3.5:4b |
-| Apple Silicon Mac (M1-M4) | mlx-whisper on the GPU | qwen3.5:9b with 16 GB+ RAM, else 4b |
-| AMD / Intel GPU, Intel Mac, no GPU | Whisper on the CPU (slower) | qwen3.5:4b |
-
-- **Minimum:** Windows 10/11 (64-bit) or macOS 13+, 8 GB RAM, ~12 GB free disk space.
-  **Recommended:** an NVIDIA RTX GPU with 8 GB VRAM, or an Apple Silicon Mac with 16 GB RAM.
-- No CUDA Toolkit needed: the CUDA libraries come with the Python packages. If a model doesn't fit,
-  SharkyClips steps down by itself (float16 → int8 → smaller model → CPU).
-- Measured on a mid-range laptop GPU (RTX 5070 Laptop, 8 GB): AI analysis ~28 s per clip (15 s with *Fast analysis*),
-  rendering a 30 s 9:16 clip ~6 s with NVENC.
-
-## Languages
-
-| | Interface | Speech recognition | AI titles & subtitles |
-|---|:-:|:-:|:-:|
-| English (default) | ✓ | ✓ | ✓ |
-| Türkçe | ✓ | ✓ | ✓ |
-| Español (Latin America / Spain)* | ✓ | ✓ | ✓ |
-| Português (Brasil)* | ✓ | ✓ | ✓ |
-| Русский | ✓ | ✓ | ✓ |
-| Deutsch | ✓ | ✓ | ✓ |
-| Français* | ✓ | ✓ | ✓ |
-| العربية (right-to-left) | ✓ | ✓ | ✓ |
-| 中文 | ✓ | ✓ | ✓ |
-| 日本語* | ✓ | ✓ | ✓ |
-| Magyar | ✓ | ✓ | ✓ |
-
-\* New in 1.2.53: the interface was machine-translated locally and checked for names and
-placeholders. Fixes from native speakers are welcome.
-
-Titles can be written in another language than the one spoken (Settings > Content language);
-subtitles are then translated with their timing kept.
-
 ## Install
 
-### Windows 10 / 11: one-click installer
+### Windows 10 / 11
 
-1. Download **`SharkyClips-Setup-<version>.exe`** (about 375 MB) from the
-   [latest release](https://github.com/utkualsir/sharkyclips/releases/latest).
-2. Double-click it, press **Next** and **Install**. No administrator rights are needed: SharkyClips
-   installs for your user only (`%LOCALAPPDATA%\Programs\SharkyClips`), with a Start menu entry and,
-   if you tick it, a desktop shortcut. Installing takes about 70 seconds.
-3. SharkyClips opens in your browser. The first start asks for your language and checks your PC,
-   then downloads the AI parts that fit it (speech-to-text model, GPU libraries on an NVIDIA PC,
-   the local AI for titles), with a progress bar and the time left. After that it works offline.
+1. Download **SharkyClips-Setup-1.2.104.exe** with the button above (about 390 MB).
+2. Open it and click **Next**, then **Install**. No administrator rights are needed.
+3. SharkyClips opens in its own window. It asks for your language, checks your PC and downloads the
+   AI parts that fit it, once. After that it works offline.
 
-Everything SharkyClips needs (its own Python, FFmpeg, all libraries) is inside the installer:
-nothing else is installed on your PC, and no console window ever opens. The SharkyClips icon next
-to the clock opens it again, switches the performance mode or quits it.
+**"Windows protected your PC"?** SharkyClips is not signed with a paid code-signing certificate yet,
+so Microsoft SmartScreen can warn about a new download. Click **More info**, then **Run anyway**.
+To check the file, run `Get-FileHash SharkyClips-Setup-1.2.104.exe` in PowerShell and compare it
+with the `.sha256` file on the [release page](https://github.com/utkualsir/sharkyclips/releases/latest).
 
-**"Windows protected your PC"?** The installer is not code-signed yet (see
-[docs/installer-design.md](docs/installer-design.md#8-code-signing)), so Microsoft SmartScreen may
-warn about a new download. Click **More info**, then **Run anyway**:
+<p align="center"><img src="docs/screenshots/smartscreen.png" width="560" alt="SmartScreen: click More info, then Run anyway"></p>
 
-<p align="center"><img src="docs/screenshots/smartscreen.png" width="640" alt="SmartScreen: click More info, then Run anyway"></p>
-
-The SHA-256 of every installer is attached to its release (`.sha256` file) if you want to check it:
-`Get-FileHash SharkyClips-Setup-<version>.exe` in PowerShell.
-
-**System requirements:** Windows 10 (1809+) or 11, 64-bit · 8 GB RAM (4 GB works with the Light
-setup, slowly) · no GPU needed (an NVIDIA GPU with 4 GB+ makes it much faster) · about 3 GB of disk
-for the app and 2-10 GB for the AI models, plus room for your videos.
-
-**Coming from `install.bat` / a git copy?** Just run the installer. It uses your existing settings
-(`%USERPROFILE%\.sharkyclips`) and keeps your projects where they are (the old `workspace` folder);
-nothing is moved or deleted. Your old shortcuts open the new app. The old folder stays (it is listed
-as "SharkyClips (old git copy)" in Apps & features) and can be removed when you no longer need it.
-
-Developers: `install.bat` in a cloned repository still sets up the git-based copy (Python, FFmpeg,
-Git, Deno, Ollama through winget).
-
-### macOS: one command
+### macOS
 
 1. Download **`install.sh`** from the [latest release](https://github.com/utkualsir/sharkyclips/releases/latest).
-2. Open **Terminal** and run:
-   ```bash
-   bash ~/Downloads/install.sh
-   ```
-   It installs Homebrew if needed (asks for your Mac password), then Python, FFmpeg, Git, Deno,
-   Ollama, the Python packages and the AI models, after showing you the list.
-3. Open **SharkyClips** from Applications, or `SharkyClips.command` on your Desktop.
+2. Open **Terminal** and run `bash ~/Downloads/install.sh`. It shows you what it will install
+   (such as Homebrew, Python, FFmpeg, Ollama and the AI models) and asks before it starts.
+3. Open **SharkyClips** from Applications.
 
-### Manual install (developers)
+macOS 13 or newer. The Mac version is tested less than the Windows version.
 
-You need Python 3.11-3.13, FFmpeg, Git, and for YouTube downloads Deno or Node.js.
+### Linux
 
-```bash
-git clone https://github.com/utkualsir/sharkyclips.git SharkyClips
-cd SharkyClips
-python -m venv .venv
-.venv\Scripts\activate            # macOS: source .venv/bin/activate
-python -m pip install -r backend/requirements.txt
-python -m pip install -r backend/requirements-nvidia.txt   # NVIDIA GPU only
-cd backend
-python cli.py doctor --download-models    # checks everything, installs Ollama + models
-python cli.py serve                       # opens http://localhost:8000
-```
+There is no installer for Linux yet. Developers can run SharkyClips from the source code: see
+[Setting up](CONTRIBUTING.md#setting-up).
 
-### Update
+### System requirements
 
-**Settings → Updates → Check for updates.** If a new version exists, click **Update now**. The
-installed app downloads the new installer from the official GitHub release only, checks its SHA-256,
-installs it in the background as soon as no job is running and opens again by itself. A git copy
-pulls the release tag instead. SharkyClips never goes back to an older version. Your projects and
-settings are kept.
+| | Minimum | Recommended |
+|---|---|---|
+| System | Windows 10 (1809 or newer) or 11, 64-bit | Windows 11 |
+| Memory | 8 GB RAM | 16 GB RAM |
+| Graphics card | Not needed: it also runs on the processor, more slowly | NVIDIA GeForce RTX with 6 GB or more |
+| Disk | About 3 GB for the app and 2-10 GB for the AI models, plus room for your videos | An SSD with 50 GB or more free |
 
-### Uninstall
-
-- **Windows:** Settings → Apps → **SharkyClips** → Uninstall (a git copy: `installer\windows\uninstall.bat`).
-- **macOS:** `bash ~/SharkyClips/installer/macos/uninstall.sh` (use your SharkyClips folder).
-
-The uninstaller removes the app, its Python packages and the shortcuts. It **asks before deleting
-your projects**, your settings and the downloaded AI models, and keeps them unless you say yes.
-Python, FFmpeg, Git and Ollama stay installed, because other programs may use them.
-
-## Usage
-
-1. **New project**: paste a Twitch / YouTube / Kick link or a file path, or drop a video file. Pick
-   the mode: *Gaming*, *Study* (lectures, podcasts) or *Music*.
-2. SharkyClips downloads it, transcribes it, finds the highlights and runs the AI analysis by itself.
-   The Library shows live progress, and you can close the browser meanwhile.
-3. **Review**: click a candidate to jump to it in the player and see the 9:16 preview. The Hype Map
-   shows where the action is. Keyboard: ↑/↓ (or j/k) to move, `a` to accept.
-4. **Accept** the clips you like, choose subtitles, layout and hook, then **Render**.
-5. Download the MP4s from the **Clips** tab, copy a title and the description from the publish package, and
-   post.
-
-Optional: **Best-of video** turns your accepted clips into one YouTube video. **Add YouTube views**
-on published clips lets SharkyClips learn your channel. Settings has the UI language, the output
-language for titles and subtitles, the AI model, your own trigger words and a glossary.
-
-**SharkyClips stays out of your way.** In the default **Silent** mode it works at idle priority on
-half of your CPU cores, keeps ~2 GB of GPU memory free and **pauses** while a game, OBS, a
-fullscreen app or a video is on (the AI model is unloaded so the game gets the VRAM back). When you
-haven't touched the PC for 3 minutes, or the screen is locked, it runs at full speed and steps back
-the moment you return. **Balanced** never pauses but stays throttled; **Turbo** is full speed for
-when you're away. Switch modes in the top bar or the tray icon; the top bar also shows CPU, GPU,
-VRAM and temperature (click it for 5-minute charts, SharkyClips vs. other apps). Paused work continues
-exactly where it stopped. Ollama no longer starts with Windows unless you turn it on in Settings.
-
-To use SharkyClips from your phone, start it with `python cli.py serve --lan` (from the `backend`
-folder) and open the address it prints. Set an **access PIN** first (Settings → Other devices, or
-`python cli.py lan-pin`): without one, anyone on your network can use it. A command line for every step and the full technical
-details are in **[docs/how-it-works.md](docs/how-it-works.md)**.
+SharkyClips checks your hardware at every start and picks the fastest setup that works. On our test
+laptop (NVIDIA RTX 5070 Laptop GPU, 8 GB), the first clip of a 42-minute video was ready in about
+6 minutes.
 
 ## FAQ
 
-**Windows says "Windows protected your PC". Is it safe?**
-That is SmartScreen warning about a new, not-yet-signed download. Click **More info → Run anyway**.
-The installer is built by GitHub Actions from this repository's code, and its SHA-256 is published
-next to it on the release page. Code signing is planned (see the installer design notes).
+**Is it free?**
+Yes. SharkyClips is open source (MIT). There are no subscriptions, credits, watermarks or clip limits.
 
-**Do I need Python, FFmpeg or anything else?**
-No. The Windows installer brings its own Python and FFmpeg. The AI models are downloaded inside the
-app on the first start, picked for your PC.
+**Are my videos uploaded anywhere?**
+No. Everything is made on your PC. A clip only leaves your PC when you share it to a platform you
+connected yourself.
 
-**Where are my projects and settings?**
-Projects: `Videos\SharkyClips` (Settings shows the folder). Settings: `%USERPROFILE%\.sharkyclips`.
-Updates and uninstalling never delete them; the uninstaller asks, and keeps them by default.
+**Does it post to TikTok and Instagram by itself?**
+Not yet. SharkyClips fills in the upload page, and you press Post. YouTube uploads by itself after
+you connect it once. SharkyClips' Google app is still waiting for Google's verification, so Google
+may show a warning screen before you allow it.
 
-**SharkyClips doesn't start.**
-You'll see an error window with **Copy diagnostic info**: paste that into a
-[bug report](https://github.com/utkualsir/sharkyclips/issues). It contains no passwords or tokens.
+**Which games does it know?**
+League of Legends (with match data) and Delta Force, read from the game screen. Valorant, CS2,
+Fortnite, Apex Legends, Overwatch, PUBG, Warzone, Marvel Rivals, Dota 2, Minecraft, EA FC, GTA V and
+ARC Raiders are in beta. Any other game, and talking streams, work through your voice, the sound and
+the chat.
 
-**Is it really free?**
-Yes. SharkyClips is MIT-licensed and uses only free, open-source tools and models. There are no
-subscriptions, credits or watermarks.
+**Which languages?**
+12: English, Turkish, Spanish, Portuguese (Brazil), German, French, Hungarian, Polish, Russian,
+Arabic, Chinese and Japanese. Titles can be in another language than the one spoken.
 
-**Do I need a gaming PC?**
-No, but it helps. Without an NVIDIA GPU or Apple Silicon, transcription runs on the CPU: it works,
-just more slowly. The AI titles use the smaller model on weaker machines.
+**How do I update?**
+The app tells you when a new version is ready: press Update. You can also check yourself in
+Settings. Your projects and settings are kept.
 
-**How long does a stream take?**
-It depends on your hardware and the stream length. Transcription is the longest step on the CPU.
-On a mid-range laptop GPU (8 GB) the AI analysis takes ~28 s per clip. Long streams are processed in chunks
-and resume where they stopped if you close SharkyClips.
+## Privacy
 
-**Which sites can I import from?**
-Twitch VODs, YouTube (videos and past live streams), Kick and most sites yt-dlp supports, plus any
-local video file. The chat replay is fetched automatically for Twitch, Kick and YouTube; for others you
-can import a chat log.
+Your videos, transcripts and clips stay on your PC. There is no SharkyClips account, no tracking and
+no ads. SharkyClips goes online only for what you ask for: downloading a video, the AI models (once),
+updates, and sharing to the accounts you connected. Your sign-ins are stored encrypted on your PC.
+Read the [privacy policy](https://utkualsir.github.io/sharkyclips-site/privacy.html).
 
-**Does it post to YouTube, Instagram and TikTok for me?**
-Only if you want it to. Connect your accounts once (Settings → Accounts: YouTube with your own Google project,
-Instagram and TikTok through your own free developer app, with a step-by-step guide) and press
-Publish on a clip: it goes to every platform you switched on, now or at a planned time. Nothing
-is ever posted on its own unless you turn on Autopilot. For X you download the clip and post it
-yourself.
+## Feedback
 
-**Where are my files?**
-In the `workspace` folder inside the SharkyClips folder (each project in its own subfolder, rendered
-clips in `clips/`). Settings and your title preferences are in `~/.sharkyclips`.
-
-**Can I use it without the AI part?**
-Yes. Without Ollama, highlight detection, review and rendering still work; you just don't get
-the viral score and titles.
-
-**The installer is a .bat/.sh file. Is that safe?**
-They are plain-text scripts. You can open them in a text editor and read every step before running
-them. Nothing is installed before you confirm the list.
-
-## Troubleshooting
-
-| Problem | Fix |
-|---|---|
-| Something is missing or broken | Run the installer again (it repairs), or `python cli.py doctor` in the `backend` folder |
-| "winget was not found" (Windows) | Install or update **App Installer** from the Microsoft Store, then run the installer again |
-| Windows blocks the setup file | Right-click → Properties → tick **Unblock**, or SmartScreen → More info → Run anyway |
-| The shortcut opens nothing | Look at `%USERPROFILE%\.sharkyclips\logs\sharkyclips.log`, or run `python cli.py launch` in the `backend` folder to see the error; port 8000-8099 must be free |
-| A game or video stutters while SharkyClips works | Use **Silent** mode (top bar); add the game's process name in Settings → Performance if it isn't detected |
-| `ffmpeg was not found` | Windows: `winget install --id Gyan.FFmpeg -e`, macOS: `brew install ffmpeg`, then restart SharkyClips |
-| YouTube download fails | Update yt-dlp: `python -m pip install -U "yt-dlp[default]"` and make sure Deno or Node.js is installed |
-| GPU test fails | Update the NVIDIA driver, then run `python cli.py doctor` again (it falls back to the CPU meanwhile) |
-| Transcription is slow | You're in CPU mode (see `doctor`); on weak PCs choose the *small* model in the config |
-| AI analysis is slow or out of memory | Settings → Local AI → **Fast analysis**, or close games/OBS that use the GPU |
-| No titles or viral score | Ollama isn't running: start Ollama, or run `python cli.py doctor` |
-| Titles misspell a name | Add it to the **glossary** in Settings, then "Analyze again with AI" |
-| "Couldn't reach GitHub" when updating | Check your internet connection; updates need Git (the installer adds it) |
-| The update says files were changed | You edited files inside the SharkyClips folder; run `git stash` there, or reinstall |
-
-## Roadmap
-
-- [x] Publish queue for Claude in Chrome: <10 MB files, calendar, status import (1.2.40) (removed in 1.2.81)
-- [x] Delete clips and projects with a 30-day trash, undo, disk usage and clean-up (1.2.41)
-- [x] Automatic TikTok through TikTok Studio, one Publish for YouTube + Instagram + TikTok, publish-queue check (1.2.42)
-- [x] TikTok login in your own installed Chrome, nothing attached (1.2.43)
-- [x] Automatic TikTok tested on the real TikTok Studio; Instagram uploads in parts (1.2.44)
-- [x] Preview = export: live bleeps, bleep timeline editor, final preview, platform overlays (1.2.45)
-- [x] Instagram + TikTok step-by-step posting without an account (1.2.39)
-- [x] Kick VOD + clip import with chat replay (1.2.38)
-- [x] One Publish for YouTube, TikTok and Instagram Reels (1.2.36)
-- [x] Easy mode with Autopilot (1.2.34)
-- [ ] Google verification + YouTube API audit (answers ready in [docs/audits](docs/audits/README.md))
-- [ ] TikTok app review, so TikTok posts can be public right away
-- [ ] One-click installer for Linux
-- [ ] Signed Windows installer (.exe) and macOS app (.dmg)
-- [ ] Faster transcription on AMD and Intel GPUs
-- [ ] Smarter facecam tracking when the camera moves
-- [ ] Batch import of a whole channel's VODs
-
-Ideas and votes are welcome in [Issues](https://github.com/utkualsir/sharkyclips/issues).
-
-## Contributing
-
-**Code contributions (pull requests) are not accepted; bug reports and ideas are very welcome.**
-The full guide is in **[CONTRIBUTING.md](CONTRIBUTING.md)**; security issues go to [SECURITY.md](SECURITY.md).
-
-- **Bugs:** open an [issue](https://github.com/utkualsir/sharkyclips/issues/new/choose) with the output of
-  `python cli.py doctor`. Please don't attach private videos.
-- **Ideas:** open an [issue](https://github.com/utkualsir/sharkyclips/issues): new features, a game that
-  should be supported, a wrong translation or a better title example.
-- **Running it from source:** see [Development](docs/how-it-works.md#development).
+Bug reports and ideas are very welcome: [report a bug or share an idea](https://github.com/utkualsir/sharkyclips/issues/new/choose).
+Code contributions (pull requests) are not accepted; see [CONTRIBUTING.md](CONTRIBUTING.md).
+Security problems: [SECURITY.md](SECURITY.md).
 
 ## License
 
-[MIT](LICENSE). SharkyClips builds on [faster-whisper](https://github.com/SYSTRAN/faster-whisper),
-[mlx-whisper](https://github.com/ml-explore/mlx-examples), [Ollama](https://ollama.com),
-[Qwen](https://github.com/QwenLM), [yt-dlp](https://github.com/yt-dlp/yt-dlp),
-[FFmpeg](https://ffmpeg.org), [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx),
-[RapidOCR](https://github.com/RapidAI/RapidOCR) / [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) models,
-[FastAPI](https://fastapi.tiangolo.com) and [React](https://react.dev). Thank you!
+SharkyClips is [MIT-licensed](LICENSE). It is built on open-source tools and AI models such as
+Whisper, Qwen, Ollama, FFmpeg and yt-dlp: see [their licenses](docs/licenses.md).
 
----
-
-## Türkçe
-
-*En iyi anların avlanmaya hazır.*
-
-**SharkyClips, yayıncılar için ücretsiz, yerel ve yapay zekâ destekli bir Shorts kesicidir.** Bir yayın
-kaydını (Twitch, YouTube, Kick) veya video dosyasını verirsiniz. SharkyClips en iyi anları bulur,
-başlıkları ve YouTube açıklamasını yazar, paylaşmaya hazır 9:16 klipler oluşturur. Hepsi kendi
-bilgisayarınızda olur.
-
-Eski adı ClipForge'du: eski bağlantılar yeni adrese yönlenir, ayarlarınız kendiliğinden taşınır.
-
-### Neler yapar?
-
-- Ses patlamalarını, kahkaha ve bağırmaları, "allah allah", "NO WAY" gibi tepkileri, sohbetin
-  coştuğu anları bulur ve hepsini **Hype Haritası**'nda sıralı klip adayları olarak gösterir.
-- **Delta Force** ve **League of Legends** için oyunun arayüzünü okur: kill, çoklu kill (pentakill,
-  quadra...), ilk kan, hedefler, ölümler, zafer/bozgun ve tahliye ekranları (Türkçe ve İngilizce
-  istemci). Çoklu kill'in tamamı klibe girer; yapay zekâ başlıkları bu olaylarla yazar.
-- Kesimler kelimenin ortasına denk gelmez. Yapay zekâ gerekirse girişi veya sonucu da klibe katar.
-- Her klibe **viral puan** verir; **başlık**, **YouTube açıklaması** (2-3 cümle + etiketler),
-  hashtag, kanca metni ve kapak fikri yazar; hepsi tek tıkla kopyalanır. Beğendiğiniz başlıklardan
-  sizin tarzınızı öğrenir.
-- Facecam üstte, oyun altta olacak şekilde **9:16 klip** üretir; kelime kelime altyazı ve kanca
-  metni ekler.
-- **Düzenleme araçları:** küfürleri bip'ler veya susturur (7 dil, düzenlenebilir liste, altyazıda
-  "a**"), sessizlikleri ve "ııı", "eee", "şey" gibi dolgu kelimelerini küçük geçişlerle keser (gülme
-  anının içinde asla), önemli anlarda ve tepki verdiğinizde facecam'de hafif yakınlaştırma yapar.
-  **Metinden düzenleme:** kelimeyi silince videodan kesilir, ilk ve son kelimeyi sürükleyince klip
-  kırpılır; geri alma ve canlı önizleme vardır.
-- **Kendi müziğiniz ve markanız:** şarkılarınızı (örneğin yapay zekâ şarkılarınızı) müzik kitaplığına
-  bırakıp havasını etiketleyin; her klibe uygun olanı önerir, en güçlü kısmından başlatır, konuşurken
-  kısar, sesi -14 LUFS'ta tutar. Marka kiti logo filigranı, @kullanıcı adı, giriş/kapanış kartları ve
-  altyazı stilini tek düğmeyle ekler.
-- Her şey için **klavye kısayolları** (A tut, X geç, J/K/L, kendi klibiniz için I/O) ve adayları tek
-  tek, tam ekran, kaydırarak inceleyebileceğiniz **hızlı inceleme** modu.
-- **Yayın bitince klipler kendiliğinden:** açarsanız OBS'nin kayıt klasörünü izler; kayıt bitince en
-  iyi klipleri bulur, hazırlar ve başlıklarını yazar (sadece bilgisayar meşgul değilken). Oynarken
-  **Ctrl+Alt+C** (oyunda çalışır, odağı çalmaz) ya da Twitch / YouTube sohbetinde **!clip** (siz ve
-  moderatörleriniz) ile anı işaretleyin: ilk klipler o anlar olur.
-- **Kanalınızı bağlayın, kayıt gerekmez:** Kick, Twitch veya YouTube kanalınızı bir kez yapıştırın
-  (Ayarlar → Kanallar): yayın bitince VOD indirilir ve kendiliğinden kliplenir; yalnızca yeni yayınlar,
-  aynı anda tek indirme, sadece herkese açık sayfalar (giriş yok). "Yayının bitti, 6 klip hazır"
-  bildirimi sistem tepsisine ve Telegram'a gelir.
-- **Telefondan onay:** ücretsiz kendi Telegram botunuz her hazır klibi Yükle / Planla / Atla
-  düğmeleriyle gönderir; ya da Wi-Fi'daki onay sayfasında (PIN korumalı) kaydırarak karar verin.
-- **Anlık tekrar, sohbet balonları, meme efektleri:** büyük an akıcı ağır çekimde REPLAY etiketiyle bir
-  daha, o andaki gerçek (süzülmüş) sohbet mesajları balon olarak ve isteğe bağlı, yerel yapay zekânın
-  sizin dilinizde yazdığı yazıyla meme donmaları. Ses efektleri bilgisayarınızda üretilir.
-- En iyi kliplerden bölümlü, 16:9 bir **"en iyi anlar" videosu** hazırlar.
-- Her platform için **dışa aktarır**: MP4 (H.264, HEVC, AV1), MOV, WebM, GIF, MP3/M4A; YouTube Shorts,
-  TikTok, Instagram Reels, X ve YouTube 16:9 için tek tıkla ayarlar, SRT/VTT altyazı dosyaları ve
-  DaVinci Resolve / Final Cut Pro / Premiere Pro için kurgu zaman çizelgeleri.
-- İsterseniz klipleri resmî YouTube API'siyle, tek tıkla (**Google ile bağlan**) **doğrudan YouTube'a yükler**
-  (başlık, açıklama, etiketler, görünürlük, zamanlama, küçük resim).
-- Arayüzü 12 dildedir (yeni kullanıcılar için varsayılan İngilizce), koyu ve açık tema vardır, telefondan da kullanılabilir.
-  İlk açılışta kısa bir kurulum (dil, içerik türü, performans modu + donanım kontrolü) ve her
-  güncellemeden sonra "Yenilikler" penceresi gelir.
-
-### Gizlilik
-
-**Her şey bilgisayarınızda çalışır; siz Yükle'ye basmadıkça hiçbir şey dışarı çıkmaz.** Hesap, bulut, ücretli servis
-veya veri toplama yoktur. İnternet yalnızca sizin istediğiniz videoyu, yapay zekâ modellerini (bir
-kez) ve güncellemeleri indirmek için kullanılır. İsteğe bağlı YouTube yüklemesi yalnızca Google'ın
-resmî API'siyle, sizin oluşturduğunuz ve bilgisayarınızdan çıkmayan bir anahtarla konuşur. Yine isteğe bağlı:
-kendi Telegram botunuz (telefondan onay; klibin kapağını ve başlığını, İzle'ye basarsanız videoyu alır) ve
-Twitch / YouTube canlı sohbetinizi okumak (sadece "!clip" ve sohbet balonları için; asla yazmaz).
-
-### Kurulum (Windows 10 / 11)
-
-1. [Son sürüm](https://github.com/utkualsir/sharkyclips/releases/latest) sayfasından
-   **`SharkyClips-Setup-<sürüm>.exe`** dosyasını (yaklaşık 375 MB) indirin.
-2. Çift tıklayın, **İleri** ve **Kur**'a basın. Yönetici izni gerekmez; SharkyClips yalnızca sizin
-   kullanıcınıza kurulur, Başlat menüsüne ve isterseniz masaüstüne kısayol ekler.
-3. SharkyClips tarayıcıda açılır. İlk açılışta dili sorar, bilgisayarınızı kontrol eder ve ona uygun
-   yapay zekâ parçalarını (konuşmayı yazıya çevirme modeli, NVIDIA kartta GPU kütüphaneleri, başlıklar
-   için yerel yapay zekâ) ilerleme çubuğu ve kalan süreyle indirir. Sonrasında internetsiz çalışır.
-
-Python, FFmpeg ve tüm kütüphaneler kurulum dosyasının içindedir; başka bir şey kurulmaz, konsol
-penceresi açılmaz. **"Windows bilgisayarınızı korudu"** uyarısı çıkarsa (kurulum dosyası henüz
-imzalı değil) **Ek bilgi → Yine de çalıştır**'a tıklayın. Eski `install.bat` / git kurulumunuz varsa
-kurulum dosyasını çalıştırmanız yeterli: ayarlarınız ve projeleriniz olduğu yerde kalır, hiçbir şey
-taşınmaz veya silinmez.
-
-**Sistem gereksinimleri:** Windows 10 (1809+) / 11, 64 bit · 8 GB RAM · ekran kartı gerekmez (NVIDIA
-kart çok hızlandırır) · uygulama için ~3 GB, yapay zekâ modelleri için 2-10 GB boş alan.
-
-**macOS:** `install.sh` dosyasını indirip Terminal'de `bash ~/Downloads/install.sh` komutunu
-çalıştırın. Ardından Uygulamalar'daki **SharkyClips**'u açın.
-
-### Kullanım
-
-1. **Yeni proje**: bağlantıyı yapıştırın veya videoyu sürükleyip bırakın, modu seçin (Oyun / Ders /
-   Müzik).
-2. SharkyClips videoyu indirir, yazıya döker, öne çıkan anları bulur ve yapay zekâ analizini kendisi
-   yapar.
-3. Adaylara tıklayıp önizleyin, beğendiklerinizi **Kabul edin**, ardından **Klipleri oluştur**'a basın.
-4. **Klipler** sekmesinden MP4'leri indirin; başlığı ve açıklamayı kopyalayıp paylaşın.
-
-**Bilgisayarınızı yavaşlatmaz.** Varsayılan **Sessiz** modda düşük öncelikle, işlemci çekirdeklerinin
-yarısıyla çalışır, ekran kartında ~2 GB boş bırakır; oyun, OBS, tam ekran uygulama veya video
-açıkken **duraklar** (yapay zekâ modeli bellekten atılır). Bilgisayara 3 dakika dokunmadığınızda ya da
-ekran kilitliyken tam hızla çalışır, döndüğünüz anda geri çekilir. **Dengeli** hiç durmaz ama
-yavaş çalışır; **Turbo** başında değilken tam hızdır. Modu üst çubuktan veya saat yanındaki simgeden
-değiştirin. Ollama, Ayarlar'dan açmadığınız sürece Windows ile başlamaz.
-
-### Güncelleme ve kaldırma
-
-- **Güncelleme:** Ayarlar → Güncellemeler → **Güncellemeleri denetle** → **Şimdi güncelle**.
-  SharkyClips yeni sürümü indirir ve kendini yeniden başlatır; projeleriniz ve ayarlarınız korunur.
-- **Kaldırma:** Ayarlar → Uygulamalar → **SharkyClips** → Kaldır (veya `installer\windows\uninstall.bat`).
-  Projelerinizi silmeden önce **mutlaka sorar**.
-
-### Sık sorulanlar
-
-- **Ücretsiz mi?** Evet, tamamen ücretsiz ve açık kaynaklıdır (MIT). Filigran veya kredi yoktur.
-- **Güçlü bir bilgisayar gerekir mi?** Şart değil. NVIDIA ekran kartı veya Apple Silicon ile çok daha
-  hızlıdır; ekran kartı olmadan da çalışır, sadece daha yavaştır.
-- **Klipleri benim yerime paylaşır mı?** Yalnızca siz isterseniz. Hesaplarınızı bir kez bağlayın
-  (Ayarlar → Hesaplar: YouTube tek tıkla, Instagram ve TikTok adım adım rehberle kendi ücretsiz
-  geliştirici uygulamanızla) ve klipte Yayınla'ya basın: açtığınız her platforma şimdi ya da
-  planladığınız saatte gider. Otomatik pilotu açmadıkça kendiliğinden hiçbir şey paylaşmaz. X için
-  klibi indirip kendiniz paylaşırsınız.
-- **Bir sorun mu var?** Kurulum aracını tekrar çalıştırın (eksikleri onarır) veya
-  [bir hata kaydı açın](https://github.com/utkualsir/sharkyclips/issues/new/choose).
+<sub>Website: [utkualsir.github.io/sharkyclips-site](https://utkualsir.github.io/sharkyclips-site/) ·
+Technical guide: [docs/how-it-works.md](docs/how-it-works.md) · Formerly called ClipForge.</sub>

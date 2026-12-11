@@ -68,7 +68,7 @@
       "Funciona en tu PC"
     ],
     "see_features": "Mira lo que hace",
-    "hero_alt": "SharkyClips en modo Fácil: un directo con sus clips listos y un botón Compartir para cada uno",
+    "hero_alt": "SharkyClips: un directo con sus clips listos, los mejores marcados, y un solo botón Compartir",
     "how_h": "Cómo funciona",
     "how_lead": "Tres pasos. SharkyClips hace la edición entre medias.",
     "steps": [
@@ -107,9 +107,9 @@
         "cap": "Un solo Compartir para cada plataforma."
       },
       {
-        "img": "pro-project",
-        "alt": "Modo Pro: el directo con su mapa de emoción, una vista previa 9:16 y la lista de clips",
-        "cap": "Modo Pro: todos los ajustes, si los quieres."
+        "img": "quick-pick",
+        "alt": "Selección rápida: un clip a pantalla completa, tal como se compartirá",
+        "cap": "Selección rápida: desliza entre tus clips."
       }
     ],
     "feat_h": "Hecho para streamers",
@@ -131,21 +131,20 @@
       },
       {
         "icon": "puzzle",
-        "h": "Ayudante de TikTok",
-        "p": "Una pequeña extensión para Edge, Chrome, Opera y Brave rellena tu subida a TikTok. Tú la revisas y pulsas Publicar.",
+        "h": "Ayudante para TikTok e Instagram",
+        "p": "Una pequeña extensión para Edge, Chrome, Opera y Brave rellena tu subida a TikTok e Instagram. Tú la revisas y pulsas Publicar.",
         "new": "1"
       },
       {
-        "icon": "photos",
-        "h": "Presentación de fotos",
-        "p": "Convierte de 2 a 20 fotos en un vídeo vertical de antes y después con etiquetas y música.",
+        "icon": "game",
+        "h": "Datos de partida de League of Legends",
+        "p": "Kills, multikills, aces, dragones y barones se anotan mientras juegas y se convierten en clips que empiezan en el momento real.",
         "new": "1"
       },
       {
         "icon": "palette",
         "h": "Temas y colores",
-        "p": "Cuatro temas de color para la app (Clásico, Océano, Shark Sign, Alto contraste), oscuros o claros, y tu propio color de acento.",
-        "new": "1"
+        "p": "Tres temas de color para la app (Clásico, Océano, Alto contraste), oscuro o claro, y tu propio color de acento."
       }
     ],
     "all_features": "Todas las funciones",
@@ -271,9 +270,9 @@
   },
   "features": {
     "title": "Funciones: SharkyClips, el editor gratuito de clips de directos",
-    "desc": "Todo lo que hace SharkyClips: encuentra los mejores momentos, conoce tu juego, pita palabrotas, añade subtítulos, un Compartir para YouTube, TikTok y Reels, ayudante de TikTok, presentaciones de fotos y cuatro estilos.",
+    "desc": "Todo lo que hace SharkyClips: encuentra los mejores momentos, datos de partida de League of Legends, Selección rápida, una línea de tiempo de la partida, pitidos sobre groserías, subtítulos, un solo Compartir para YouTube, TikTok y Reels, títulos naturales y 12 idiomas.",
     "h1": "Todo lo que hace SharkyClips",
-    "lead": "De un directo largo a clips que se ven hasta el final. El modo Fácil lo hace todo solo; el modo Pro te da cada ajuste.",
+    "lead": "De un directo largo a clips que la gente ve hasta el final, en una sola pantalla sencilla.",
     "sections": [
       {
         "id": "moments",
@@ -286,19 +285,19 @@
           "Los cortes caen entre palabras, nunca a mitad de frase",
           "Una IA local puntúa cada clip y escribe títulos"
         ],
-        "img": "pro-project",
-        "alt": "El mapa de emoción de un directo con sus mejores momentos marcados"
+        "img": "timeline",
+        "alt": "La línea de tiempo bajo el video con kills, objetivos y momentos en que hablas"
       },
       {
         "id": "games",
         "eyebrow": "Juegos",
         "h": "Conoce tu juego",
-        "p": "En Delta Force y League of Legends lee la propia pantalla del juego.",
+        "p": "En League of Legends anota la partida mientras juegas. Delta Force y League of Legends también se leen desde la pantalla.",
         "items": [
-          "Bajas, multibajas, objetivos y victorias",
-          "Una multibaja siempre cabe en un clip",
-          "Títulos según lo que pasó en la partida",
-          "Más juegos como perfiles que puedes añadir"
+          "Kills, multikills, aces, dragones y barones con los datos del propio juego en tu PC",
+          "Una línea de tiempo bajo tu video: haz clic en un momento y obtén un clip",
+          "Títulos que nombran a tu campeón y lo que pasó",
+          "13 juegos más en beta, como Valorant, CS2 y Fortnite"
         ],
         "icon": "game",
         "aside": "Otros juegos también funcionan: los momentos salen entonces de tu voz, el sonido y el chat."
@@ -318,18 +317,18 @@
         "aside": "Un clip con una palabrota que aún se oye no se comparte automáticamente hasta que lo escuches."
       },
       {
-        "id": "easy",
-        "eyebrow": "Fácil y Pro",
-        "h": "El modo Fácil lo hace todo",
-        "p": "Suelta un vídeo y vuelve a clips terminados. Cambia al modo Pro para cada ajuste.",
+        "id": "simple",
+        "eyebrow": "Una pantalla",
+        "h": "Suelta, marca, comparte",
+        "p": "Suelta un video y los mejores clips vienen marcados. Desmarca lo que no quieras y pulsa Compartir.",
         "items": [
-          "Los mejores clips elegidos, ajustados y renderizados solos",
+          "Los mejores clips vienen marcados",
+          "Editar: vista previa en vivo, tres ideas de título, repetición en cámara lenta, un corte más corto o más largo",
           "Clips solos después de un directo (carpeta de OBS o tu canal)",
-          "Marca momentos mientras juegas con un atajo o !clip en el chat",
-          "Aprueba clips desde tu móvil"
+          "Marca momentos mientras juegas: Ctrl+Alt+C o di \"clip it\""
         ],
-        "img": "easy-home",
-        "alt": "La pantalla de inicio del modo Fácil"
+        "img": "easy-project",
+        "alt": "La página del proyecto con las tarjetas de clips, los mejores marcados, y el botón Compartir"
       },
       {
         "id": "share",
@@ -339,7 +338,7 @@
         "items": [
           "Un texto para cada plataforma, con sus límites comprobados",
           "Comparte ahora o elige una hora",
-          "Tus subidas a YouTube con tu propio proyecto gratuito de Google",
+          "YouTube sube los clips solo cuando lo conectas",
           "Un historial de lo compartido, para que nada se publique dos veces"
         ],
         "img": "share",
@@ -350,7 +349,7 @@
         "eyebrow": "TikTok e Instagram",
         "h": "El SharkyClips Helper rellena tu subida",
         "new": "1",
-        "p": "Una pequeña extensión del navegador. SharkyClips abre la página de subida de TikTok en tu navegador y el Helper pone el vídeo y el texto.",
+        "p": "Una pequeña extensión del navegador. SharkyClips abre la página de subida de TikTok o Instagram en tu navegador, y el Ayudante pone el video y el texto.",
         "items": [
           "Se detiene antes de Publicar: tú revisas y publicas",
           "Funciona solo en Microsoft Edge, Opera, Opera GX y Brave; Google Chrome necesita un paso de configuración",
@@ -364,7 +363,6 @@
         "id": "slideshow",
         "eyebrow": "Fotos",
         "h": "Presentación de fotos",
-        "new": "1",
         "p": "Convierte de 2 a 20 fotos en un vídeo vertical: perfecto para un antes y después.",
         "items": [
           "Etiquetas como Antes, Proceso y Resultado en tu idioma",
@@ -372,23 +370,23 @@
           "Tu música y el logo de SharkyClips al final",
           "Se comparte con el mismo botón Compartir"
         ],
-        "img": "slideshow",
-        "alt": "La pantalla de presentación de fotos con las fotos en fila y una vista previa 9:16"
+        "icon": "photos",
+        "aside": "Hecho para videos de antes y después: una reforma, un dibujo, un entrenamiento."
       },
       {
-        "id": "looks",
-        "eyebrow": "Personalización",
-        "h": "Temas y colores",
+        "id": "quickpick",
+        "eyebrow": "Elegir",
+        "h": "Selección rápida y \"¿Por qué esta puntuación?\"",
         "new": "1",
-        "p": "Elige un tema de color para la app: Clásico, Océano, Shark Sign o Alto contraste.",
+        "p": "Recorre tus clips uno a uno, a pantalla completa, tal como se van a compartir.",
         "items": [
-          "Oscuro y claro en cada estilo",
-          "Tu propio color de acento, comprobado para un buen contraste",
-          "Animaciones suaves, completas o ninguna",
-          "Un pequeño juego del tiburón mientras se procesa un directo"
+          "Desliza a la derecha para elegir, a la izquierda para saltar, hacia arriba para ideas de títulos",
+          "Deshacer con una tecla; los clips saltados nunca se borran",
+          "Toca una puntuación para ver de qué está hecha",
+          "Un arreglo de un toque cuando otro corte puntúa de verdad más alto"
         ],
-        "img": "looks",
-        "alt": "Ajustes con los cuatro temas de color de la app"
+        "img": "quick-pick",
+        "alt": "Selección rápida: un clip a pantalla completa con botones para elegir y saltar"
       },
       {
         "id": "languages",
@@ -461,7 +459,7 @@
       },
       {
         "h": "Primer inicio",
-        "p": "SharkyClips se abre en tu navegador, pregunta tu idioma y revisa tu PC. Luego descarga una vez las partes de IA que encajan con tu PC."
+        "p": "SharkyClips se abre en su propia ventana, te pregunta el idioma y revisa tu PC. Después descarga una vez las partes de IA que le van bien a tu PC."
       }
     ],
     "req_h": "Requisitos del sistema",
@@ -553,7 +551,7 @@
   },
   "faq": {
     "title": "Preguntas frecuentes: SharkyClips",
-    "desc": "Respuestas sobre SharkyClips: privacidad, inicio de sesión de YouTube con tu propio proyecto de Google y el límite de 100 usuarios, la extensión ayudante de TikTok, PC modestos y más.",
+    "desc": "Respuestas sobre SharkyClips: privacidad, conectar YouTube, el ayudante para TikTok e Instagram, PC modestos y más.",
     "h1": "Preguntas y respuestas",
     "lead": "¿No encuentras tu pregunta? <a href='{contact}'>Pregúntanos</a>.",
     "items": [
@@ -569,13 +567,13 @@
       },
       {
         "id": "google",
-        "q": "¿Por qué necesito mi propio proyecto de Google para YouTube? ¿Qué es el límite de 100 usuarios?",
-        "a": "<p>Para subir a YouTube, una app necesita un inicio de sesión de Google. Google limita un inicio de sesión que no ha revisado a <b>100 usuarios en total</b> (Google lo llama límite de usuarios). Un inicio de sesión compartido para todos los usuarios de SharkyClips se llenaría enseguida.</p><p>Por eso la descarga no trae un inicio de sesión de Google compartido. En su lugar conectas un <b>proyecto de Google gratuito propio</b>. Así el límite y la cuota diaria de subidas son solo tuyos. Es gratis, no necesita tarjeta y lleva unos 5 a 10 minutos, una sola vez.</p>"
+        "q": "¿Cómo conecto YouTube? ¿Qué es el límite de 100 usuarios?",
+        "a": "<p>En SharkyClips, abre Ajustes y pulsa <b>Conectar</b> junto a YouTube, entra en Google y pulsa Permitir. Después, Compartir sube a YouTube solo.</p><p>El inicio de sesión de Google de SharkyClips todavía espera la revisión de Google. Hasta entonces, Google puede mostrar primero una pantalla de aviso, y como máximo <b>100 personas</b> pueden usar el inicio de sesión integrado, compartiendo las subidas diarias de YouTube. Si llegas a un límite, conecta en su lugar tu propio proyecto gratuito de Google (siguiente pregunta).</p>"
       },
       {
         "id": "google-setup",
         "q": "¿Cómo conecto mi propio proyecto de Google?",
-        "a": "<p>En SharkyClips: Ajustes → YouTube → <b>Conectar tu propio proyecto de Google</b>. Una guía te abre las páginas de Google correctas:</p><ol class='howto'><li>Crea un proyecto (cualquier nombre).</li><li>Activa la YouTube Data API v3.</li><li>Configura la pantalla de consentimiento (Externa) y añádete como usuario de prueba.</li><li>Crea un cliente OAuth de tipo App de escritorio y descarga su archivo.</li><li>Suelta ese archivo en SharkyClips y pulsa Conectar con Google.</li></ol><p>Google puede decir que la app no está verificada: es tu propio proyecto, así que puedes seguir. Mientras el proyecto está en Prueba, Google cierra la sesión a los 7 días; ponlo En producción para seguir conectado. <a href='{own_google}'>Guía completa</a>.</p>"
+        "a": "<p>En SharkyClips: Ajustes → YouTube → <b>Avanzado: usa tu propio proyecto de Google</b>. Una guía te abre las páginas de Google correctas:</p><ol class='howto'><li>Crea un proyecto (cualquier nombre).</li><li>Activa la YouTube Data API v3.</li><li>Configura la pantalla de consentimiento (Externa) y añádete como usuario de prueba.</li><li>Crea un cliente OAuth de tipo App de escritorio y descarga su archivo.</li><li>Suelta ese archivo en SharkyClips y pulsa Conectar con Google.</li></ol><p>Google puede decir que la app no está verificada: es tu propio proyecto, así que puedes seguir. Mientras el proyecto está en Prueba, Google cierra la sesión a los 7 días; ponlo En producción para seguir conectado. <a href='{own_google}'>Guía completa</a>.</p>"
       },
       {
         "id": "helper",
@@ -605,7 +603,7 @@
       {
         "id": "posting",
         "q": "¿Publica en TikTok e Instagram por mí?",
-        "a": "<p>SharkyClips lo prepara todo y el Helper rellena la página de subida, pero <b>tú</b> pulsas Publicar. Instagram siempre lo compartes tú. Las subidas a YouTube pueden ser automáticas cuando conectas tu propio proyecto de Google.</p>"
+        "a": "<p>SharkyClips lo prepara todo y el Ayudante rellena la página de subida de TikTok e Instagram, pero quien pulsa Publicar eres <b>tú</b>. La publicación totalmente automática en TikTok e Instagram todavía no está disponible. YouTube sube solo cuando lo conectas.</p>"
       },
       {
         "id": "mac",

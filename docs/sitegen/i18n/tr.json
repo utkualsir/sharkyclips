@@ -68,7 +68,7 @@
       "Bilgisayarında çalışır"
     ],
     "see_features": "Neler yaptığını gör",
-    "hero_alt": "Kolay modda SharkyClips: hazır klipleriyle bir yayın ve her biri için bir Paylaş düğmesi",
+    "hero_alt": "SharkyClips: hazır klipleriyle bir yayın, en iyileri işaretli, ve tek bir Paylaş düğmesi",
     "how_h": "Nasıl çalışır",
     "how_lead": "Üç adım. Aradaki kurgu işini SharkyClips yapar.",
     "steps": [
@@ -107,9 +107,9 @@
         "cap": "Her platform için tek Paylaş."
       },
       {
-        "img": "pro-project",
-        "alt": "Pro mod: Heyecan Haritası, 9:16 önizleme ve klip listesiyle yayın",
-        "cap": "Pro mod: istersen her ayar."
+        "img": "quick-pick",
+        "alt": "Hızlı seç: tam ekran, paylaşılacağı gibi oynayan bir klip",
+        "cap": "Hızlı seç: kliplerini kaydırarak gez."
       }
     ],
     "feat_h": "Yayıncılar için yapıldı",
@@ -131,21 +131,20 @@
       },
       {
         "icon": "puzzle",
-        "h": "TikTok yardımcısı",
-        "p": "Edge, Chrome, Opera ve Brave için küçük bir tarayıcı eklentisi TikTok yüklemeni doldurur. Kontrol eder ve Paylaş'a kendin basarsın.",
+        "h": "TikTok ve Instagram yardımcısı",
+        "p": "Edge, Chrome, Opera ve Brave için küçük bir tarayıcı eklentisi TikTok ve Instagram yüklemeni doldurur. Kontrol eder, Paylaş'a kendin basarsın.",
         "new": "1"
       },
       {
-        "icon": "photos",
-        "h": "Fotoğraf slayt gösterisi",
-        "p": "2 ile 20 fotoğrafı etiketli ve müzikli dikey bir önce-sonra videosuna çevir.",
+        "icon": "game",
+        "h": "League of Legends maç verisi",
+        "p": "Kill'ler, çoklu kill'ler, ace'ler, ejderhalar ve baronlar sen oynarken not edilir ve tam o andan başlayan kliplere dönüşür.",
         "new": "1"
       },
       {
         "icon": "palette",
         "h": "Temalar ve renkler",
-        "p": "Uygulama için dört renk teması (Klasik, Okyanus, Shark Sign, Yüksek kontrast), koyu veya açık, ve kendi vurgu rengin.",
-        "new": "1"
+        "p": "Uygulama için üç renk teması (Klasik, Okyanus, Yüksek karşıtlık), koyu ya da açık, ve kendi vurgu rengin."
       }
     ],
     "all_features": "Tüm özellikler",
@@ -271,9 +270,9 @@
   },
   "features": {
     "title": "Özellikler: SharkyClips, ücretsiz yayın klipleyici",
-    "desc": "SharkyClips'in yaptığı her şey: en iyi anları bulur, oyunu tanır, küfürleri bipler, altyazı ekler, YouTube, TikTok ve Reels için tek Paylaş, TikTok yardımcısı, fotoğraf slayt gösterileri ve dört görünüm.",
+    "desc": "SharkyClips'in yaptığı her şey: öne çıkan anları bulma, League of Legends maç verisi, Hızlı seç, maç zaman çizelgesi, küfür bip'leme, altyazılar, YouTube, TikTok ve Reels için tek Paylaş, doğal başlıklar ve 12 dil.",
     "h1": "SharkyClips'in yaptığı her şey",
-    "lead": "Uzun bir yayından sonuna kadar izlenen kliplere. Kolay mod her şeyi kendi yapar; Pro mod sana her ayarı verir.",
+    "lead": "Uzun bir yayından sonuna kadar izlenen kliplere, tek ve sade bir ekranda.",
     "sections": [
       {
         "id": "moments",
@@ -286,19 +285,19 @@
           "Klip kenarları kelimelere oturur, asla cümle ortasında kesmez",
           "Yerel bir yapay zekâ her klibe puan verir ve başlık yazar"
         ],
-        "img": "pro-project",
-        "alt": "En iyi anları işaretli bir yayının Heyecan Haritası"
+        "img": "timeline",
+        "alt": "Videonun altındaki maç zaman çizelgesi: kill'ler, hedefler ve konuşma anları"
       },
       {
         "id": "games",
         "eyebrow": "Oyunlar",
         "h": "Oyununu tanır",
-        "p": "Delta Force ve League of Legends için oyun ekranının kendisini okur.",
+        "p": "League of Legends'ta sen oynarken maçı not eder. Delta Force ve League of Legends ekrandan da okunur.",
         "items": [
-          "Leş, çoklu leş, hedefler ve galibiyetler",
-          "Bir çoklu leş her zaman tek klibe sığar",
-          "Oyunda olanlardan başlıklar",
-          "Eklenebilen profillerle daha fazla oyun"
+          "Oyunun bilgisayarındaki kendi verisinden kill'ler, çoklu kill'ler, ace'ler, ejderhalar ve baronlar",
+          "Videonun altında maç zaman çizelgesi: bir ana tıkla, klibini al",
+          "Şampiyonunu ve ne olduğunu söyleyen başlıklar",
+          "Valorant, CS2 ve Fortnite gibi 13 oyun daha beta aşamasında"
         ],
         "icon": "game",
         "aside": "Diğer oyunlar da çalışır: anlar o zaman sesinden, oyun sesinden ve sohbetten gelir."
@@ -318,18 +317,18 @@
         "aside": "Hâlâ duyulan bir küfür içeren klip, sen dinleyene kadar otomatik paylaşımdan geri tutulur."
       },
       {
-        "id": "easy",
-        "eyebrow": "Kolay ve Pro",
-        "h": "Kolay mod her şeyi yapar",
-        "p": "Bir video bırak, bitmiş kliplere geri dön. Her ayar için Pro moda geç.",
+        "id": "simple",
+        "eyebrow": "Tek ekran",
+        "h": "Bırak, işaretle, paylaş",
+        "p": "Bir video bırak, en iyi klipler işaretli gelsin. İstemediklerinin işaretini kaldır ve Paylaş'a bas.",
         "items": [
-          "En iyi klipler kendiliğinden seçilir, şekillendirilir ve oluşturulur",
-          "Yayından sonra klipler kendiliğinden (OBS klasörü ya da kanalın)",
-          "Oynarken kısayol tuşuyla ya da sohbette !clip ile an işaretle",
-          "Klipleri telefonundan onayla"
+          "En iyi klipler senin için işaretlenir",
+          "Düzenle: canlı önizleme, üç başlık fikri, ağır çekim tekrar, daha kısa ya da daha uzun kesim",
+          "Yayından sonra kendiliğinden klipler (OBS klasörü ya da kanalın)",
+          "Oynarken anları işaretle: Ctrl+Alt+C ya da \"klip al\" de"
         ],
-        "img": "easy-home",
-        "alt": "Kolay mod ana ekranı"
+        "img": "easy-project",
+        "alt": "Klip kartlarıyla proje sayfası, en iyileri işaretli, ve Paylaş düğmesi"
       },
       {
         "id": "share",
@@ -339,7 +338,7 @@
         "items": [
           "Her platform için sınırları kontrol edilmiş bir açıklama",
           "Hemen paylaş ya da bir zaman seç",
-          "YouTube yüklemelerin kendi ücretsiz Google projenle",
+          "YouTube'u bir kez bağla, gerisini kendisi yükler",
           "Paylaştıklarının geçmişi; hiçbir şey iki kez paylaşılmaz"
         ],
         "img": "share",
@@ -350,7 +349,7 @@
         "eyebrow": "TikTok ve Instagram",
         "h": "SharkyClips Yardımcısı yüklemeni doldurur",
         "new": "1",
-        "p": "Küçük bir tarayıcı eklentisi. SharkyClips TikTok'un yükleme sayfasını tarayıcında açar, Yardımcı da videoyu ve açıklamayı yerleştirir.",
+        "p": "Küçük bir tarayıcı eklentisi. SharkyClips TikTok ya da Instagram yükleme sayfasını tarayıcında açar, Yardımcı da videoyu ve açıklamayı yerine koyar.",
         "items": [
           "Paylaş'tan önce durur: kontrol eder, kendin paylaşırsın",
           "Microsoft Edge, Opera, Opera GX ve Brave'de kendiliğinden çalışır; Google Chrome bir kurulum adımı ister",
@@ -364,7 +363,6 @@
         "id": "slideshow",
         "eyebrow": "Fotoğraflar",
         "h": "Fotoğraf slayt gösterisi",
-        "new": "1",
         "p": "2 ile 20 fotoğrafı dikey bir videoya çevir: önce-sonra için birebir.",
         "items": [
           "Önce, Süreç, Sonuç gibi etiketler kendi dilinde",
@@ -372,23 +370,23 @@
           "Kendi müziğin, sonunda SharkyClips logosu",
           "Aynı Paylaş düğmesiyle paylaşılır"
         ],
-        "img": "slideshow",
-        "alt": "Sıralı fotoğraflar ve 9:16 önizlemeli fotoğraf slayt gösterisi ekranı"
+        "icon": "photos",
+        "aside": "Önce ve sonra videoları için: oda yenileme, bir çizim, bir antrenman."
       },
       {
-        "id": "looks",
-        "eyebrow": "Kişiselleştirme",
-        "h": "Temalar ve renkler",
+        "id": "quickpick",
+        "eyebrow": "Seçim",
+        "h": "Hızlı seç ve \"Neden bu puan?\"",
         "new": "1",
-        "p": "Uygulama için bir renk teması seç: Klasik, Okyanus, Shark Sign veya Yüksek kontrast.",
+        "p": "Kliplerini tek tek, tam ekranda, tam da paylaşılacakları gibi gez.",
         "items": [
-          "Her görünüm için koyu ve açık",
-          "İyi kontrast için kontrol edilen kendi vurgu rengin",
-          "Sakin ya da tam animasyon, ya da hiç",
-          "Bir yayın işlenirken küçük bir köpekbalığı oyunu"
+          "Seçmek için sağa, geçmek için sola, başlık fikirleri için yukarı kaydır",
+          "Tek tuşla geri al; geçilen klipler asla silinmez",
+          "Bir puana dokun, neyden oluştuğunu gör",
+          "Başka bir kesim gerçekten daha yüksek puan alıyorsa tek dokunuşla düzeltme"
         ],
-        "img": "looks",
-        "alt": "Uygulamanın dört renk temasıyla Ayarlar"
+        "img": "quick-pick",
+        "alt": "Hızlı seç: tam ekran bir klip, seç ve geç düğmeleri"
       },
       {
         "id": "languages",
@@ -461,7 +459,7 @@
       },
       {
         "h": "İlk açılış",
-        "p": "SharkyClips tarayıcında açılır, dilini sorar ve bilgisayarını kontrol eder. Sonra bilgisayarına uygun yapay zekâ parçalarını bir kez indirir."
+        "p": "SharkyClips kendi penceresinde açılır, dilini sorar ve bilgisayarını kontrol eder. Sonra bilgisayarına uygun yapay zekâ parçalarını bir kez indirir."
       }
     ],
     "req_h": "Sistem gereksinimleri",
@@ -553,7 +551,7 @@
   },
   "faq": {
     "title": "SSS: SharkyClips soruları ve cevapları",
-    "desc": "SharkyClips hakkında cevaplar: gizlilik, kendi Google projenle YouTube girişi ve 100 kullanıcı sınırı, TikTok yardımcı eklentisi, zayıf bilgisayarlar ve daha fazlası.",
+    "desc": "SharkyClips hakkında cevaplar: gizlilik, YouTube'u bağlama, TikTok ve Instagram yardımcısı, zayıf bilgisayarlar ve dahası.",
     "h1": "Sorular ve cevaplar",
     "lead": "Sorunu bulamadın mı? <a href='{contact}'>Bize sor</a>.",
     "items": [
@@ -569,13 +567,13 @@
       },
       {
         "id": "google",
-        "q": "YouTube için neden kendi Google projem gerekiyor? 100 kullanıcı sınırı nedir?",
-        "a": "<p>YouTube'a yüklemek için bir uygulamanın Google girişine ihtiyacı var. Google, incelemediği bir girişi <b>toplam 100 kullanıcıyla</b> sınırlar (Google buna kullanıcı sınırı der). Tüm SharkyClips kullanıcıları için ortak tek bir giriş çok hızlı dolardı.</p><p>Bu yüzden indirmede ortak bir Google girişi yok. Bunun yerine <b>kendine ait ücretsiz bir Google projesi</b> bağlarsın. O zaman sınır ve günlük yükleme kotası yalnızca senin olur. Ücretsizdir, kredi kartı gerekmez ve bir kereye mahsus yaklaşık 5-10 dakika sürer.</p>"
+        "q": "YouTube'u nasıl bağlarım? 100 kullanıcı sınırı nedir?",
+        "a": "<p>SharkyClips'te Ayarlar'ı aç, YouTube'un yanındaki <b>Bağla</b>'ya bas, Google'a giriş yap ve İzin ver'e bas. Bundan sonra Paylaş, YouTube'a kendiliğinden yükler.</p><p>SharkyClips'in Google girişi hâlâ Google'ın incelemesini bekliyor. O zamana kadar Google önce bir uyarı ekranı gösterebilir ve yerleşik girişi en fazla <b>100 kişi</b> kullanabilir; bu kişiler YouTube'un günlük yükleme hakkını paylaşır. Bir sınıra takılırsan bunun yerine kendi ücretsiz Google projeni bağla (sonraki soru).</p>"
       },
       {
         "id": "google-setup",
         "q": "Kendi Google projemi nasıl bağlarım?",
-        "a": "<p>SharkyClips'te: Ayarlar → YouTube → <b>Kendi Google projeni bağla</b>. Bir rehber senin için doğru Google sayfalarını açar:</p><ol class='howto'><li>Bir proje oluştur (herhangi bir ad).</li><li>YouTube Data API v3'ü aç.</li><li>İzin ekranını (Harici) ayarla ve kendini test kullanıcısı olarak ekle.</li><li>Masaüstü uygulaması türünde bir OAuth istemcisi oluştur ve dosyasını indir.</li><li>O dosyayı SharkyClips'e bırak ve Google ile bağlan'a tıkla.</li></ol><p>Google uygulamanın doğrulanmadığını söyleyebilir: o senin kendi projen, devam edebilirsin. Proje Test aşamasındayken Google girişi 7 gün sonra bitirir; girişli kalmak için Üretim'e al. <a href='{own_google}'>Tam rehber</a>.</p>"
+        "a": "<p>SharkyClips'te: Ayarlar → YouTube → <b>Gelişmiş: kendi Google projeni kullan</b>. Bir rehber doğru Google sayfalarını senin için açar:</p><ol class='howto'><li>Bir proje oluştur (herhangi bir ad).</li><li>YouTube Data API v3'ü aç.</li><li>İzin ekranını (Harici) ayarla ve kendini test kullanıcısı olarak ekle.</li><li>Masaüstü uygulaması türünde bir OAuth istemcisi oluştur ve dosyasını indir.</li><li>O dosyayı SharkyClips'e bırak ve Google ile bağlan'a tıkla.</li></ol><p>Google uygulamanın doğrulanmadığını söyleyebilir: o senin kendi projen, devam edebilirsin. Proje Test aşamasındayken Google girişi 7 gün sonra bitirir; girişli kalmak için Üretim'e al. <a href='{own_google}'>Tam rehber</a>.</p>"
       },
       {
         "id": "helper",
@@ -605,7 +603,7 @@
       {
         "id": "posting",
         "q": "TikTok ve Instagram'a benim yerime paylaşır mı?",
-        "a": "<p>SharkyClips her şeyi hazırlar ve Yardımcı yükleme sayfasını doldurur, ama Paylaş'a <b>sen</b> tıklarsın. Instagram her zaman senin tarafından paylaşılır. YouTube yüklemeleri kendi Google projeni bağladıktan sonra otomatik olabilir.</p>"
+        "a": "<p>SharkyClips her şeyi hazırlar, Yardımcı da TikTok ve Instagram yükleme sayfasını doldurur, ama Paylaş'a <b>sen</b> basarsın. TikTok ve Instagram'a tamamen otomatik paylaşım şu an yok. YouTube'a ise bir kez bağladıktan sonra kendiliğinden yükler.</p>"
       },
       {
         "id": "mac",

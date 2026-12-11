@@ -12,7 +12,10 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   the user asks for a different bump.
 - The version lives in **one place: `VERSION`** at the repo root. The backend (`sharkyclips.__version__`,
   the UI via `/api/meta` and `/api/app`), the CLI, the updater and both installers read it. Never
-  write the version anywhere else by hand (the README badge is the one exception: update it too).
+  write the version anywhere else by hand (the READMEs are the one exception: README.md and the 11
+  README.<lang>.md carry the version badge and the installer download link; update all 12,
+  `test_readme.py` checks it). README media: `python docs/demo/capture_readme.py --site` (real app,
+  synthetic demo, fresh settings folder; social preview: `docs/demo/make_social_preview.py`).
 - Every bump gets a **CHANGELOG.md** entry `## [x.y.z] - YYYY-MM-DD`, written in **simple English
   first** (max B2, no file names, no code, no developer jargon): a 1-2 line summary paragraph, then
   the details under `### New` / `### Improved` / `### Fixed`. Then Turkish after `<!-- lang:tr -->`

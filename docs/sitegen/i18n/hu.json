@@ -68,7 +68,7 @@
       "A saját gépeden fut"
     ],
     "see_features": "Nézd meg, mit tud",
-    "hero_alt": "SharkyClips Egyszerű módban: egy stream a kész klipjeivel, mindegyikhez egy Megosztás gombbal",
+    "hero_alt": "SharkyClips: egy stream a kész klipjeivel, a legjobbak bepipálva, és egyetlen Megosztás gomb",
     "how_h": "Hogyan működik",
     "how_lead": "Három lépés. A vágást közben a SharkyClips végzi.",
     "steps": [
@@ -107,9 +107,9 @@
         "cap": "Egy Megosztás minden platformra."
       },
       {
-        "img": "pro-project",
-        "alt": "Profi mód: a stream az izgalmi térképével, 9:16-os előnézettel és a klipek listájával",
-        "cap": "Profi mód: minden beállítás, ha szeretnéd."
+        "img": "quick-pick",
+        "alt": "Gyors válogatás: egy klip teljes képernyőn, úgy, ahogy megosztásra kerül",
+        "cap": "Gyors válogatás: húzd végig a klipjeidet."
       }
     ],
     "feat_h": "Streamereknek készült",
@@ -131,21 +131,20 @@
       },
       {
         "icon": "puzzle",
-        "h": "TikTok-segéd",
-        "p": "Egy kis böngészőbővítmény az Edge-hez, a Chrome-hoz, az Operához és a Brave-hez kitölti a TikTok-feltöltésedet. Te ellenőrzöd, és te kattintasz a Közzétételre.",
+        "h": "TikTok- és Instagram-segéd",
+        "p": "Egy kis bővítmény Edge-hez, Chrome-hoz, Operához és Brave-hez kitölti a TikTok- és Instagram-feltöltésedet. Te ellenőrzöd, és te kattintasz a Közzétételre.",
         "new": "1"
       },
       {
-        "icon": "photos",
-        "h": "Fotó-diavetítés",
-        "p": "2-20 fotóból függőleges előtte-utána videó lesz feliratokkal és zenével.",
+        "icon": "game",
+        "h": "League of Legends meccsadatok",
+        "p": "A killeket, multikilleket, ace-eket, sárkányokat és bárókat játék közben feljegyzi, és a valódi pillanatnál kezdődő klipek lesznek belőlük.",
         "new": "1"
       },
       {
         "icon": "palette",
         "h": "Témák és színek",
-        "p": "Négy színtéma az apphoz (Klasszikus, Óceán, Shark Sign, Nagy kontraszt), sötéten vagy világosan, és a saját kiemelőszíned.",
-        "new": "1"
+        "p": "Három színtéma az alkalmazáshoz (Klasszikus, Óceán, Nagy kontraszt), sötét vagy világos, és saját kiemelőszín."
       }
     ],
     "all_features": "Minden funkció",
@@ -271,9 +270,9 @@
   },
   "features": {
     "title": "Funkciók: SharkyClips, az ingyenes stream-klipkészítő",
-    "desc": "Minden, amit a SharkyClips tud: megtalálja a legjobb pillanatokat, ismeri a játékodat, kisípolja a káromkodást, feliratoz, egy Megosztás YouTube-ra, TikTokra és Reelsre, TikTok-segéd, fotó-diavetítés és négy megjelenés.",
+    "desc": "Minden, amit a SharkyClips tud: a legjobb pillanatok megtalálása, League of Legends meccsadatok, Gyors válogatás, meccs-idővonal, kisípolt káromkodás, feliratok, egy Megosztás a YouTube-ra, TikTokra és Reelsre, természetes címek és 12 nyelv.",
     "h1": "Minden, amit a SharkyClips tud",
-    "lead": "Egy hosszú streamből végig megnézett klipek. Az Egyszerű mód mindent magától csinál; a Profi mód minden beállítást megad.",
+    "lead": "Egy hosszú streamből olyan klipek, amelyeket végignéznek, egyetlen egyszerű képernyőn.",
     "sections": [
       {
         "id": "moments",
@@ -286,19 +285,19 @@
           "A vágások szavak közé esnek, sosem mondat közepére",
           "Egy helyi MI minden klipet pontoz és címet ír"
         ],
-        "img": "pro-project",
-        "alt": "Egy stream izgalmi térképe a legjobb pillanatokkal megjelölve"
+        "img": "timeline",
+        "alt": "A meccs-idővonal a videó alatt killekkel, célokkal és beszédcsúcsokkal"
       },
       {
         "id": "games",
         "eyebrow": "Játékok",
         "h": "Ismeri a játékodat",
-        "p": "A Delta Force és a League of Legends esetén magát a játék képernyőjét olvassa.",
+        "p": "League of Legendsben játék közben feljegyzi a meccset. A Delta Force és a League of Legends a képernyőről is olvasható.",
         "items": [
-          "Ölések, többszörös ölések, célok és győzelmek",
-          "Egy többszörös ölés mindig egy klipbe fér",
-          "Címek abból, ami a játékban történt",
-          "További játékok hozzáadható profilként"
+          "Killek, multikillek, ace-ek, sárkányok és bárók a játék saját adataiból a gépeden",
+          "Meccs-idővonal a videód alatt: kattints egy pillanatra, és kész a klip",
+          "Címek, amelyek megnevezik a championodat és azt, ami történt",
+          "További 13 játék béta állapotban, például Valorant, CS2 és Fortnite"
         ],
         "icon": "game",
         "aside": "Más játékok is működnek: a pillanatok ilyenkor a hangodból, a játék hangjából és a chatből jönnek."
@@ -318,18 +317,18 @@
         "aside": "Az a klip, amelyben még hallható káromkodás van, nem kerül automatikus megosztásra, amíg meg nem hallgatod."
       },
       {
-        "id": "easy",
-        "eyebrow": "Egyszerű és Profi",
-        "h": "Az Egyszerű mód mindent elintéz",
-        "p": "Húzz be egy videót, és térj vissza kész klipekhez. Válts Profi módra minden beállításért.",
+        "id": "simple",
+        "eyebrow": "Egy képernyő",
+        "h": "Behúzod, bepipálod, megosztod",
+        "p": "Húzz be egy videót, és a legjobb klipek bepipálva érkeznek. Vedd ki a pipát abból, amit nem szeretnél, és nyomd meg a Megosztást.",
         "items": [
-          "A legjobb klipek maguktól kiválasztva, formázva és elkészítve",
-          "Klipek maguktól egy stream után (OBS-mappa vagy a csatornád)",
-          "Jelölj pillanatokat játék közben gyorsbillentyűvel vagy !clip paranccsal a chatben",
-          "Klipek jóváhagyása telefonról"
+          "A legjobb klipeket bepipálja helyetted",
+          "Szerkesztés: élő előnézet, három címötlet, lassított visszajátszás, rövidebb vagy hosszabb vágás",
+          "Klipek maguktól egy stream után (OBS mappa vagy a csatornád)",
+          "Jelölj pillanatokat játék közben: Ctrl+Alt+C vagy mondd, hogy „clip it”"
         ],
-        "img": "easy-home",
-        "alt": "Az Egyszerű mód kezdőképernyője"
+        "img": "easy-project",
+        "alt": "A projektoldal a klipkártyákkal, a legjobbak bepipálva, és a Megosztás gomb"
       },
       {
         "id": "share",
@@ -339,7 +338,7 @@
         "items": [
           "Szöveg minden platformhoz, ellenőrzött korlátokkal",
           "Megosztás most, vagy válassz időpontot",
-          "A YouTube-feltöltéseid a saját ingyenes Google-projekteddel",
+          "A YouTube-ra magától feltölt, miután bekötötted",
           "Előzmények a megosztottakról, hogy semmi ne kerüljön ki kétszer"
         ],
         "img": "share",
@@ -350,7 +349,7 @@
         "eyebrow": "TikTok és Instagram",
         "h": "A SharkyClips Helper kitölti a feltöltést",
         "new": "1",
-        "p": "Egy kis böngészőbővítmény. A SharkyClips megnyitja a TikTok feltöltési oldalát a böngésződben, a Helper pedig beteszi a videót és a szöveget.",
+        "p": "Egy kis böngészőbővítmény. A SharkyClips megnyitja a TikTok vagy az Instagram feltöltőoldalát a böngésződben, a Segéd pedig beírja a videót és a szöveget.",
         "items": [
           "A Közzététel előtt megáll: te ellenőrzöd és te teszed közzé",
           "A Microsoft Edge-ben, az Operában, az Opera GX-ben és a Brave-ben magától működik; a Google Chrome egy beállítási lépést kér",
@@ -364,7 +363,6 @@
         "id": "slideshow",
         "eyebrow": "Fotók",
         "h": "Fotó-diavetítés",
-        "new": "1",
         "p": "2-20 fotóból függőleges videó: tökéletes előtte-utánához.",
         "items": [
           "Feliratok, mint Előtte, Folyamat és Eredmény a te nyelveden",
@@ -372,23 +370,23 @@
           "A zenéd, a végén a SharkyClips logóval",
           "Ugyanazzal a Megosztás gombbal osztható meg"
         ],
-        "img": "slideshow",
-        "alt": "A diavetítés képernyője a sorba rendezett fotókkal és 9:16-os előnézettel"
+        "icon": "photos",
+        "aside": "Előtte-utána videókhoz készült: egy felújítás, egy rajz, egy edzés."
       },
       {
-        "id": "looks",
-        "eyebrow": "Személyre szabás",
-        "h": "Témák és színek",
+        "id": "quickpick",
+        "eyebrow": "Válogatás",
+        "h": "Gyors válogatás és „Miért ez a pontszám?”",
         "new": "1",
-        "p": "Válassz színtémát az apphoz: Klasszikus, Óceán, Shark Sign vagy Nagy kontraszt.",
+        "p": "Nézd végig a klipjeidet egyenként, teljes képernyőn, pontosan úgy, ahogy megosztásra kerülnek.",
         "items": [
-          "Sötét és világos minden megjelenéshez",
-          "Saját kiemelőszín, jó kontrasztra ellenőrizve",
-          "Nyugodt vagy teljes animáció, vagy semmi",
-          "Egy kis cápás játék, amíg egy stream feldolgozása tart"
+          "Jobbra húzva kiválasztod, balra kihagyod, felfelé címötleteket kapsz",
+          "Visszavonás egy gombbal; a kihagyott klipek sosem törlődnek",
+          "Koppints egy pontszámra, és lásd, miből áll",
+          "Egykoppintásos javítás, ha egy másik vágás tényleg több pontot ér"
         ],
-        "img": "looks",
-        "alt": "A Beállítások az app négy színtémájával"
+        "img": "quick-pick",
+        "alt": "Gyors válogatás: egy klip teljes képernyőn, kiválasztás és kihagyás gombokkal"
       },
       {
         "id": "languages",
@@ -461,7 +459,7 @@
       },
       {
         "h": "Első indítás",
-        "p": "A SharkyClips megnyílik a böngésződben, megkérdezi a nyelvedet és ellenőrzi a gépedet. Aztán egyszer letölti a gépedhez illő MI-részeket."
+        "p": "A SharkyClips a saját ablakában nyílik meg, megkérdezi a nyelvet és ellenőrzi a gépedet. Utána egyszer letölti a gépedhez illő MI-részeket."
       }
     ],
     "req_h": "Rendszerkövetelmények",
@@ -553,7 +551,7 @@
   },
   "faq": {
     "title": "GYIK: kérdések és válaszok a SharkyClipsről",
-    "desc": "Válaszok a SharkyClipsről: adatvédelem, YouTube-bejelentkezés saját Google-projekttel és a 100 felhasználós korlát, a TikTok-segéd bővítmény, gyengébb gépek és még sok más.",
+    "desc": "Válaszok a SharkyClipsről: adatvédelem, a YouTube bekötése, a TikTok- és Instagram-segéd, gyengébb gépek és még sok más.",
     "h1": "Kérdések és válaszok",
     "lead": "Nem találod a kérdésed? <a href='{contact}'>Kérdezz minket</a>.",
     "items": [
@@ -569,13 +567,13 @@
       },
       {
         "id": "google",
-        "q": "Miért kell saját Google-projekt a YouTube-hoz? Mi az a 100 felhasználós korlát?",
-        "a": "<p>A YouTube-ra feltöltéshez egy appnak Google-bejelentkezés kell. A Google egy általa nem ellenőrzött bejelentkezést <b>összesen 100 felhasználóra</b> korlátoz (a Google ezt felhasználói korlátnak hívja). Egy minden SharkyClips-felhasználó által közösen használt bejelentkezés nagyon gyorsan megtelne.</p><p>Ezért a letöltésben nincs közös Google-bejelentkezés. Ehelyett egy <b>saját, ingyenes Google-projektet</b> kapcsolsz össze. Így a korlát és a napi feltöltési kvóta csak a tiéd. Ingyenes, nem kell hozzá bankkártya, és egyszer kb. 5-10 perc.</p>"
+        "q": "Hogyan kötöm be a YouTube-ot? Mi az a 100 felhasználós korlát?",
+        "a": "<p>A SharkyClipsben nyisd meg a Beállításokat, nyomd meg a YouTube melletti <b>Csatlakoztatás</b> gombot, jelentkezz be a Google-be, és nyomd meg az Engedélyezést. Ezután a Megosztás magától feltölt a YouTube-ra.</p><p>A SharkyClips Google-bejelentkezése még a Google ellenőrzésére vár. Addig a Google először figyelmeztető képernyőt mutathat, és a beépített bejelentkezést legfeljebb <b>100 ember</b> használhatja, akik osztoznak a YouTube napi feltöltési keretén. Ha elérsz egy korlátot, kösd be inkább a saját ingyenes Google-projektedet (következő kérdés).</p>"
       },
       {
         "id": "google-setup",
         "q": "Hogyan kapcsolom össze a saját Google-projektemet?",
-        "a": "<p>A SharkyClipsben: Beállítások → YouTube → <b>Saját Google-projekt összekapcsolása</b>. Egy útmutató megnyitja neked a megfelelő Google-oldalakat:</p><ol class='howto'><li>Hozz létre egy projektet (bármilyen névvel).</li><li>Kapcsold be a YouTube Data API v3-at.</li><li>Állítsd be a hozzájárulási képernyőt (Külső), és add hozzá magad tesztfelhasználóként.</li><li>Hozz létre egy Asztali alkalmazás típusú OAuth-klienst, és töltsd le a fájlját.</li><li>Húzd be ezt a fájlt a SharkyClipsbe, és kattints a Kapcsolódás Google-lal gombra.</li></ol><p>A Google jelezheti, hogy az app nincs ellenőrizve: ez a saját projekted, nyugodtan folytathatod. Amíg a projekt Tesztelés állapotban van, a Google 7 nap után megszünteti a bejelentkezést; állítsd Éles üzemre, hogy bejelentkezve maradj. <a href='{own_google}'>Teljes útmutató</a>.</p>"
+        "a": "<p>A SharkyClipsben: Beállítások → YouTube → <b>Speciális: saját Google-projekt használata</b>. Egy útmutató megnyitja neked a megfelelő Google-oldalakat:</p><ol class='howto'><li>Hozz létre egy projektet (bármilyen névvel).</li><li>Kapcsold be a YouTube Data API v3-at.</li><li>Állítsd be a hozzájárulási képernyőt (Külső), és add hozzá magad tesztfelhasználóként.</li><li>Hozz létre egy Asztali alkalmazás típusú OAuth-klienst, és töltsd le a fájlját.</li><li>Húzd be ezt a fájlt a SharkyClipsbe, és kattints a Kapcsolódás Google-lal gombra.</li></ol><p>A Google jelezheti, hogy az app nincs ellenőrizve: ez a saját projekted, nyugodtan folytathatod. Amíg a projekt Tesztelés állapotban van, a Google 7 nap után megszünteti a bejelentkezést; állítsd Éles üzemre, hogy bejelentkezve maradj. <a href='{own_google}'>Teljes útmutató</a>.</p>"
       },
       {
         "id": "helper",
@@ -605,7 +603,7 @@
       {
         "id": "posting",
         "q": "Helyettem posztol TikTokra és Instagramra?",
-        "a": "<p>A SharkyClips mindent előkészít, és a Helper kitölti a feltöltési oldalt, de a Közzétételre <b>te</b> kattintasz. Az Instagramot mindig te osztod meg. A YouTube-feltöltések automatikusak lehetnek, ha összekapcsoltad a saját Google-projektedet.</p>"
+        "a": "<p>A SharkyClips mindent előkészít, a Segéd kitölti a TikTok és az Instagram feltöltőoldalát, de a Közzétételre <b>te</b> kattintasz. Teljesen automatikus közzététel a TikTokra és az Instagramra még nincs. A YouTube-ra magától feltölt, miután bekötötted.</p>"
       },
       {
         "id": "mac",

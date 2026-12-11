@@ -41,7 +41,7 @@ python -m ruff check backend installer
 python -m pytest -q                     # from the repo root
 cd frontend
 npm run build                           # also type-checks
-node scripts/check-i18n.mjs             # every key in all 7 languages
+node scripts/check-i18n.mjs             # every key in all 12 languages
 ```
 
 - **Commit the rebuilt `frontend/dist`** with UI changes: the installer and the updater ship it
@@ -54,7 +54,7 @@ node scripts/check-i18n.mjs             # every key in all 7 languages
 - **Version:** only in the `VERSION` file at the repo root. Everything else reads it. A release
   bumps the patch number and adds a `CHANGELOG.md` entry (English first, then Turkish after
   `<!-- lang:tr -->`, then es / pt / de / fr / hu / ru / ar / zh / ja).
-- **Translations:** the UI has 7 languages (en, tr, de, hu, ru, ar, zh) in
+- **Translations:** the UI has 12 languages (en, tr, es, pt, de, fr, hu, pl, ru, ar, zh, ja) in
   `frontend/src/i18n/locales/`. A new key goes into all of them; `check-i18n.mjs` fails otherwise.
   Arabic is right-to-left: use logical CSS properties (`margin-inline-start`, not `margin-left`).
 - **No console windows.** Every subprocess is started with `**procs.no_window()`

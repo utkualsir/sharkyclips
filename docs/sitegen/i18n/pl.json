@@ -68,7 +68,7 @@
       "Działa na twoim komputerze"
     ],
     "see_features": "Zobacz, co potrafi",
-    "hero_alt": "SharkyClips w trybie Łatwym: transmisja z gotowymi klipami i przyciskiem Udostępnij przy każdym",
+    "hero_alt": "SharkyClips: stream z gotowymi klipami, najlepsze zaznaczone, i jeden przycisk Udostępnij",
     "how_h": "Jak to działa",
     "how_lead": "Trzy kroki. Montaż pomiędzy nimi robi SharkyClips.",
     "steps": [
@@ -107,9 +107,9 @@
         "cap": "Jedno Udostępnij dla każdej platformy."
       },
       {
-        "img": "pro-project",
-        "alt": "Tryb Pro: transmisja z Mapą emocji, podglądem 9:16 i listą klipów",
-        "cap": "Tryb Pro: każde ustawienie, jeśli chcesz."
+        "img": "quick-pick",
+        "alt": "Szybki wybór: jeden klip na pełnym ekranie, tak jak zostanie udostępniony",
+        "cap": "Szybki wybór: przesuwaj swoje klipy."
       }
     ],
     "feat_h": "Stworzony dla streamerów",
@@ -131,21 +131,20 @@
       },
       {
         "icon": "puzzle",
-        "h": "Pomocnik TikToka",
-        "p": "Małe rozszerzenie przeglądarki dla Edge, Chrome, Opery i Brave wypełnia twoje wrzucenie na TikToka. Ty sprawdzasz i sam klikasz Opublikuj.",
+        "h": "Pomocnik do TikToka i Instagrama",
+        "p": "Małe rozszerzenie do Edge, Chrome, Opery i Brave wypełnia wysyłkę na TikToka i Instagrama. Ty sprawdzasz i sam klikasz Opublikuj.",
         "new": "1"
       },
       {
-        "icon": "photos",
-        "h": "Pokaz zdjęć",
-        "p": "Zamień 2 do 20 zdjęć w pionowy film przed i po, z etykietami i muzyką.",
+        "icon": "game",
+        "h": "Dane meczu z League of Legends",
+        "p": "Zabójstwa, multikille, ace, smoki i barony są zapisywane w trakcie gry i stają się klipami, które zaczynają się w prawdziwym momencie.",
         "new": "1"
       },
       {
         "icon": "palette",
         "h": "Motywy i kolory",
-        "p": "Cztery motywy kolorystyczne aplikacji (Klasyczny, Ocean, Shark Sign, Wysoki kontrast), ciemny lub jasny, i twój własny kolor akcentu.",
-        "new": "1"
+        "p": "Trzy motywy kolorystyczne aplikacji (Klasyczny, Ocean, Wysoki kontrast), ciemny lub jasny, i twój własny kolor akcentu."
       }
     ],
     "all_features": "Wszystkie funkcje",
@@ -271,9 +270,9 @@
   },
   "features": {
     "title": "Funkcje: SharkyClips, darmowe narzędzie do klipów z transmisji",
-    "desc": "Wszystko, co robi SharkyClips: znajduje najlepsze momenty, klipy znające grę, wypikiwanie przekleństw, napisy, jedno Udostępnij dla YouTube, TikToka i Rolek, pomocnik TikToka, pokazy zdjęć i cztery motywy kolorystyczne.",
+    "desc": "Wszystko, co robi SharkyClips: znajdowanie najlepszych momentów, dane meczu z League of Legends, Szybki wybór, oś czasu meczu, wypikowane przekleństwa, napisy, jedno Udostępnij dla YouTube, TikToka i Reels, naturalne tytuły i 12 języków.",
     "h1": "Wszystko, co robi SharkyClips",
-    "lead": "Od długiej transmisji do klipów, które ludzie oglądają do końca. Tryb Łatwy robi wszystko sam; tryb Pro daje ci każde ustawienie.",
+    "lead": "Od długiego streamu do klipów oglądanych do końca, na jednym prostym ekranie.",
     "sections": [
       {
         "id": "moments",
@@ -286,19 +285,19 @@
           "Krawędzie klipu dopasowują się do słów, nigdy w środku zdania",
           "Lokalne AI daje każdemu klipowi wynik i pisze tytuły"
         ],
-        "img": "pro-project",
-        "alt": "Mapa emocji transmisji z zaznaczonymi najlepszymi momentami"
+        "img": "timeline",
+        "alt": "Oś czasu meczu pod filmem z zabójstwami, celami i momentami mówienia"
       },
       {
         "id": "games",
         "eyebrow": "Gry",
         "h": "Zna twoją grę",
-        "p": "W Delta Force i League of Legends sam czyta ekran gry.",
+        "p": "W League of Legends zapisuje mecz, kiedy grasz. Delta Force i League of Legends są też odczytywane z ekranu.",
         "items": [
-          "Kille, multikille, cele i zwycięstwa",
-          "Multikill zawsze mieści się w jednym klipie",
-          "Tytuły na podstawie tego, co stało się w grze",
-          "Więcej gier jako profile, które możesz dodać"
+          "Zabójstwa, multikille, ace, smoki i barony z danych samej gry na twoim komputerze",
+          "Oś czasu meczu pod filmem: kliknij moment i dostań klip",
+          "Tytuły z nazwą twojego bohatera i tym, co się stało",
+          "13 kolejnych gier w becie, np. Valorant, CS2 i Fortnite"
         ],
         "icon": "game",
         "aside": "Inne gry też działają: momenty pochodzą wtedy z twojego głosu, dźwięku i czatu."
@@ -318,18 +317,18 @@
         "aside": "Klip z przekleństwem, które wciąż słychać, jest wstrzymywany od automatycznego udostępniania, dopóki go nie odsłuchasz."
       },
       {
-        "id": "easy",
-        "eyebrow": "Łatwy i Pro",
-        "h": "Tryb Łatwy robi wszystko",
-        "p": "Upuść wideo i wróć do gotowych klipów. Przełącz na tryb Pro, żeby mieć każde ustawienie.",
+        "id": "simple",
+        "eyebrow": "Jeden ekran",
+        "h": "Wrzuć, zaznacz, udostępnij",
+        "p": "Wrzuć film, a najlepsze klipy będą już zaznaczone. Odznacz to, czego nie chcesz, i naciśnij Udostępnij.",
         "items": [
-          "Najlepsze klipy wybrane, przycięte i wyrenderowane same",
-          "Klipy same po transmisji (folder OBS lub twój kanał)",
-          "Oznaczaj momenty podczas gry skrótem klawiszowym lub !clip na czacie",
-          "Zatwierdzaj klipy z telefonu"
+          "Najlepsze klipy są zaznaczone za ciebie",
+          "Edycja: podgląd na żywo, trzy pomysły na tytuł, powtórka w zwolnionym tempie, krótsze lub dłuższe cięcie",
+          "Klipy same po streamie (folder OBS albo twój kanał)",
+          "Oznaczaj momenty w trakcie gry: Ctrl+Alt+C albo powiedz „zrób klipa”"
         ],
-        "img": "easy-home",
-        "alt": "Ekran główny trybu Łatwego"
+        "img": "easy-project",
+        "alt": "Strona projektu z kartami klipów, najlepsze zaznaczone, i przycisk Udostępnij"
       },
       {
         "id": "share",
@@ -339,7 +338,7 @@
         "items": [
           "Opis dla każdej platformy, ze sprawdzonymi limitami",
           "Udostępnij teraz lub wybierz godzinę",
-          "Twoje wrzucenia na YouTube przez własny, darmowy projekt Google",
+          "Na YouTube wysyła sam, gdy go połączysz",
           "Historia udostępnień, więc nic nie jest publikowane dwa razy"
         ],
         "img": "share",
@@ -350,7 +349,7 @@
         "eyebrow": "TikTok i Instagram",
         "h": "SharkyClips Helper wypełnia twoje wrzucenie",
         "new": "1",
-        "p": "Małe rozszerzenie przeglądarki. SharkyClips otwiera stronę wrzucania TikToka w twojej przeglądarce, a Helper wstawia film i opis.",
+        "p": "Małe rozszerzenie przeglądarki. SharkyClips otwiera stronę wysyłania TikToka lub Instagrama w twojej przeglądarce, a Pomocnik wpisuje film i opis.",
         "items": [
           "Zatrzymuje się przed Opublikuj: sprawdzasz i publikujesz sam",
           "Działa samo w Microsoft Edge, Operze, Operze GX i Brave; Google Chrome wymaga jednego kroku konfiguracji",
@@ -364,7 +363,6 @@
         "id": "slideshow",
         "eyebrow": "Zdjęcia",
         "h": "Pokaz zdjęć",
-        "new": "1",
         "p": "Zamień 2 do 20 zdjęć w pionowy film: idealny na przed i po.",
         "items": [
           "Etykiety takie jak Przed, W trakcie i Efekt w twoim języku",
@@ -372,23 +370,23 @@
           "Twoja muzyka, a na końcu logo SharkyClips",
           "Udostępniany tym samym przyciskiem Udostępnij"
         ],
-        "img": "slideshow",
-        "alt": "Ekran pokazu zdjęć ze zdjęciami w rzędzie i podglądem 9:16"
+        "icon": "photos",
+        "aside": "Zrobione dla filmów przed i po: remont, rysunek, trening."
       },
       {
-        "id": "looks",
-        "eyebrow": "Personalizacja",
-        "h": "Motywy i kolory",
+        "id": "quickpick",
+        "eyebrow": "Wybieranie",
+        "h": "Szybki wybór i „Skąd ten wynik?”",
         "new": "1",
-        "p": "Wybierz motyw kolorystyczny aplikacji: Klasyczny, Ocean, Shark Sign lub Wysoki kontrast.",
+        "p": "Przeglądaj klipy jeden po drugim, na pełnym ekranie, dokładnie tak, jak zostaną udostępnione.",
         "items": [
-          "Ciemny i jasny dla każdego wyglądu",
-          "Twój własny kolor akcentu, sprawdzony pod kątem dobrego kontrastu",
-          "Spokojne lub pełne animacje, albo żadne",
-          "Mała gra z rekinem, gdy transmisja się przetwarza"
+          "Przesuń w prawo, aby wybrać, w lewo, aby pominąć, w górę po pomysły na tytuły",
+          "Cofnij jednym klawiszem; pominięte klipy nigdy nie są usuwane",
+          "Dotknij wyniku, aby zobaczyć, z czego się składa",
+          "Poprawka jednym dotknięciem, gdy inne cięcie naprawdę daje wyższy wynik"
         ],
-        "img": "looks",
-        "alt": "Ustawienia z czterema motywami kolorystycznymi aplikacji"
+        "img": "quick-pick",
+        "alt": "Szybki wybór: jeden klip na pełnym ekranie z przyciskami wyboru i pominięcia"
       },
       {
         "id": "languages",
@@ -461,7 +459,7 @@
       },
       {
         "h": "Pierwsze uruchomienie",
-        "p": "SharkyClips otwiera się w przeglądarce, pyta o język i sprawdza twój komputer. Potem raz pobiera części AI dopasowane do twojego komputera."
+        "p": "SharkyClips otwiera się we własnym oknie, pyta o język i sprawdza komputer. Potem raz pobiera części AI pasujące do twojego komputera."
       }
     ],
     "req_h": "Wymagania systemowe",
@@ -553,7 +551,7 @@
   },
   "faq": {
     "title": "FAQ: pytania i odpowiedzi o SharkyClips",
-    "desc": "Odpowiedzi o SharkyClips: prywatność, logowanie do YouTube przez własny projekt Google i limit 100 użytkowników, rozszerzenie pomocnika TikToka, słabsze komputery i więcej.",
+    "desc": "Odpowiedzi o SharkyClips: prywatność, łączenie z YouTube, pomocnik do TikToka i Instagrama, słabsze komputery i więcej.",
     "h1": "Pytania i odpowiedzi",
     "lead": "Nie możesz znaleźć swojego pytania? <a href='{contact}'>Zapytaj nas</a>.",
     "items": [
@@ -569,13 +567,13 @@
       },
       {
         "id": "google",
-        "q": "Dlaczego potrzebuję własnego projektu Google do YouTube? Czym jest limit 100 użytkowników?",
-        "a": "<p>Aby wrzucać na YouTube, aplikacja potrzebuje logowania Google. Google ogranicza logowanie, którego nie sprawdziło, do <b>łącznie 100 użytkowników</b> (Google nazywa to user cap). Jedno wspólne logowanie dla wszystkich użytkowników SharkyClips zapełniłoby się bardzo szybko.</p><p>Dlatego pobrana aplikacja nie ma wspólnego logowania Google. Zamiast tego łączysz <b>własny, darmowy projekt Google</b>. Wtedy limit i dzienny przydział wrzuceń należą tylko do ciebie. Jest to darmowe, nie wymaga karty kredytowej i zajmuje jednorazowo ok. 5 do 10 minut.</p>"
+        "q": "Jak połączyć YouTube? Czym jest limit 100 użytkowników?",
+        "a": "<p>W SharkyClips otwórz Ustawienia i naciśnij <b>Połącz</b> obok YouTube, zaloguj się do Google i naciśnij Zezwól. Od tej pory Udostępnij wysyła na YouTube samo.</p><p>Logowanie Google w SharkyClips wciąż czeka na weryfikację przez Google. Do tego czasu Google może najpierw pokazać ekran ostrzeżenia, a z wbudowanego logowania może korzystać najwyżej <b>100 osób</b>, które dzielą dzienny limit wysyłek YouTube. Jeśli trafisz na limit, połącz zamiast tego własny, darmowy projekt Google (następne pytanie).</p>"
       },
       {
         "id": "google-setup",
         "q": "Jak połączyć własny projekt Google?",
-        "a": "<p>W SharkyClips: Ustawienia → YouTube → <b>Połącz własny projekt Google</b>. Instrukcja otwiera za ciebie właściwe strony Google:</p><ol class='howto'><li>Utwórz projekt (dowolna nazwa).</li><li>Włącz YouTube Data API v3.</li><li>Skonfiguruj ekran zgody (External) i dodaj siebie jako użytkownika testowego.</li><li>Utwórz klienta OAuth typu Desktop app i pobierz jego plik.</li><li>Upuść ten plik w SharkyClips i kliknij Połącz z Google.</li></ol><p>Google może napisać, że aplikacja nie jest zweryfikowana: to twój własny projekt, więc możesz kontynuować. Gdy projekt jest w trybie Testing, Google kończy logowanie po 7 dniach; ustaw go na In production, żeby pozostać zalogowanym. <a href='{own_google}'>Pełna instrukcja</a>.</p>"
+        "a": "<p>W SharkyClips: Ustawienia → YouTube → <b>Zaawansowane: użyj własnego projektu Google</b>. Przewodnik otworzy dla ciebie właściwe strony Google:</p><ol class='howto'><li>Utwórz projekt (dowolna nazwa).</li><li>Włącz YouTube Data API v3.</li><li>Skonfiguruj ekran zgody (External) i dodaj siebie jako użytkownika testowego.</li><li>Utwórz klienta OAuth typu Desktop app i pobierz jego plik.</li><li>Upuść ten plik w SharkyClips i kliknij Połącz z Google.</li></ol><p>Google może napisać, że aplikacja nie jest zweryfikowana: to twój własny projekt, więc możesz kontynuować. Gdy projekt jest w trybie Testing, Google kończy logowanie po 7 dniach; ustaw go na In production, żeby pozostać zalogowanym. <a href='{own_google}'>Pełna instrukcja</a>.</p>"
       },
       {
         "id": "helper",
@@ -605,7 +603,7 @@
       {
         "id": "posting",
         "q": "Czy publikuje za mnie na TikToku i Instagramie?",
-        "a": "<p>SharkyClips przygotowuje wszystko, a Helper wypełnia stronę wrzucania, ale to <b>ty</b> klikasz Opublikuj. Instagram zawsze udostępniasz ty. Wrzucanie na YouTube może być automatyczne, gdy połączysz własny projekt Google.</p>"
+        "a": "<p>SharkyClips przygotowuje wszystko, a Pomocnik wypełnia stronę wysyłania TikToka i Instagrama, ale Opublikuj klikasz <b>ty</b>. W pełni automatycznego publikowania na TikToku i Instagramie jeszcze nie ma. Na YouTube SharkyClips wysyła sam, gdy go połączysz.</p>"
       },
       {
         "id": "mac",
