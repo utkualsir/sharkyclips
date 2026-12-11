@@ -191,6 +191,9 @@ teilst, die du selbst verbunden hast.
 Noch nicht. SharkyClips füllt die Upload-Seite aus, und du drückst auf Posten. Auf YouTube lädt es von
 selbst hoch, nachdem du es einmal verbunden hast. Die Google-App von SharkyClips wartet noch auf die
 Prüfung durch Google, deshalb kann Google einen Warnhinweis zeigen, bevor du zustimmst.
+Solange die App im Testmodus von Google ist, lässt Google höchstens 100 Personen verbinden. Klappt das
+Verbinden nicht, nimm dein eigenes kostenloses Google-Projekt: Einstellungen > YouTube > **Erweitert:
+eigenes Google-Projekt verwenden**. Es hat seine eigenen Grenzen.
 
 **Welche Spiele kennt es?**
 League of Legends (mit Matchdaten) und Delta Force, vom Spielbildschirm gelesen. Valorant, CS2,

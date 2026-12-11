@@ -184,6 +184,9 @@ paylaştığında bilgisayarından çıkar.
 Henüz değil. SharkyClips yükleme sayfasını doldurur, Paylaş'a sen basarsın. YouTube'u bir kez
 bağladıktan sonra kendiliğinden yükler. SharkyClips'in Google uygulaması hâlâ Google'ın doğrulamasını
 bekliyor; bu yüzden izin vermeden önce Google bir uyarı ekranı gösterebilir.
+Uygulama Google'ın test modundayken Google en fazla 100 kişinin bağlanmasına izin verir. Bağlanamazsan
+kendi ücretsiz Google projeni kullan: Ayarlar > YouTube > **Gelişmiş: kendi Google projeni kullan**.
+Onun kendi sınırları vardır.
 
 **Hangi oyunları tanıyor?**
 League of Legends (maç verisiyle) ve Delta Force, oyun ekranından okunur. Valorant, CS2, Fortnite,

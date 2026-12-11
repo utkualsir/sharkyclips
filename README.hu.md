@@ -189,6 +189,9 @@ platformon, amelyet te magad kötöttél be.
 Még nem. A SharkyClips kitölti a feltöltőoldalt, a Közzétételt pedig te nyomod meg. A YouTube-ra
 egyszeri bekötés után magától tölt fel. A SharkyClips Google-alkalmazása még a Google ellenőrzésére
 vár, ezért a Google figyelmeztető képernyőt mutathat, mielőtt engedélyezed.
+Amíg az alkalmazás a Google tesztmódjában van, a Google legfeljebb 100 embert enged csatlakozni. Ha nem
+tudsz csatlakozni, használd a saját ingyenes Google-projektedet: Beállítások > YouTube > **Speciális:
+saját Google-projekt használata**. Ennek saját korlátai vannak.
 
 **Milyen játékokat ismer?**
 A League of Legendst (meccsadatokkal) és a Delta Force-t, a játék képernyőjéről olvasva. A Valorant,

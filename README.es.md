@@ -189,6 +189,9 @@ conectaste tú mismo.
 Todavía no. SharkyClips rellena la página de subida y tú pulsas Publicar. En YouTube sube solo
 después de conectarlo una vez. La app de Google de SharkyClips todavía espera la verificación de
 Google, así que Google puede mostrar una pantalla de aviso antes de que des permiso.
+Mientras la app está en el modo de prueba de Google, Google deja conectarse como máximo a 100 personas.
+Si no puedes conectarte, usa tu propio proyecto gratuito de Google: Configuración > YouTube >
+**Avanzado: usa tu propio proyecto de Google**. Tiene sus propios límites.
 
 **¿Qué juegos conoce?**
 League of Legends (con datos de partida) y Delta Force, leídos desde la pantalla del juego. Valorant,

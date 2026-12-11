@@ -147,7 +147,7 @@ SharkyClips は起動のたびにハードウェアを確認し、動く中で�
 いいえ。すべて自分の PC で作られます。クリップが PC の外に出るのは、自分でつないだプラットフォームに共有したときだけです。
 
 **TikTok と Instagram に自動で投稿しますか？**
-まだです。SharkyClips がアップロード画面を入力し、「投稿」はあなたが押します。YouTube は一度つなげば自動でアップロードします。SharkyClips の Google アプリはまだ Google の審査待ちのため、許可する前に Google の警告画面が表示されることがあります。
+まだです。SharkyClips がアップロード画面を入力し、「投稿」はあなたが押します。YouTube は一度つなげば自動でアップロードします。SharkyClips の Google アプリはまだ Google の審査待ちのため、許可する前に Google の警告画面が表示されることがあります。アプリが Google のテストモードにある間は、Google はこのアプリで接続できる人数を最大 100 人に制限しています。接続できない場合は、自分の無料の Google プロジェクトを使ってください：設定 > YouTube > **詳細設定：独自の Google プロジェクトを使用**。こちらには独自の上限があります。
 
 **どのゲームに対応していますか？**
 League of Legends（試合データ付き）と Delta Force は、ゲーム画面から読み取ります。Valorant、CS2、Fortnite、Apex Legends、Overwatch、PUBG、Warzone、Marvel Rivals、Dota 2、Minecraft、EA FC、GTA V、ARC Raiders はベータ対応です。ほかのゲームや雑談配信も、声、ゲーム音、チャットで見どころを見つけます。

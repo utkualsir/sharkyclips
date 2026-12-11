@@ -185,6 +185,9 @@ connected yourself.
 Not yet. SharkyClips fills in the upload page, and you press Post. YouTube uploads by itself after
 you connect it once. SharkyClips' Google app is still waiting for Google's verification, so Google
 may show a warning screen before you allow it.
+While the app is in Google's test mode, Google lets at most 100 people connect with it. If you can't
+connect, use your own free Google project instead: Settings > YouTube > **Advanced: use your own
+Google project**. It has its own limits.
 
 **Which games does it know?**
 League of Legends (with match data) and Delta Force, read from the game screen. Valorant, CS2,

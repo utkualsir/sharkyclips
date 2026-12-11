@@ -45,3 +45,17 @@ browser first, so the login and consent screens are shown.
 * Other people's content, real viewers' names or chat.
 * Any browser helper filling in a page (that path is for users before approval and is not what the
   permission is for).
+
+## The recorded videos (`videos/`, made by `record_demos.py`)
+
+The three MP4s follow the tables above with the real app, the built-in synthetic sample stream and local
+fake platform servers (the official TikTok / Instagram switch on, as after approval). Differences from the
+tables, so nobody is surprised:
+
+* The platform's login / consent pages are local **stand-ins** showing the real scopes, each with a visible
+  "Demo recording" tag. If a reviewer insists on the platform's own consent screen, re-record steps 2-4 with
+  the sandbox / tester keys (the rest of the video stays valid).
+* "Open the link in TikTok / Instagram" (TikTok 8, Instagram 7) is not shown: the fake post has no real
+  page. The video shows the app's "Shared" line with its **Open post** button instead.
+* When the post waits for the app's next publishing round, that idle time is cut out and the caption says
+  so.

@@ -147,7 +147,7 @@ SharkyClips 每次启动都会检查你的硬件，并选择能运行的最快�
 不会。一切都在你的电脑上完成。只有当你把片段分享到你自己连接的平台时，它才会离开你的电脑。
 
 **它会自动发布到 TikTok 和 Instagram 吗？**
-暂时不会。SharkyClips 会填好上传页面，由你点击“发布”。YouTube 在连接一次后会自动上传。SharkyClips 的 Google 应用仍在等待 Google 的验证，所以在你授权之前，Google 可能会显示一个警告页面。
+暂时不会。SharkyClips 会填好上传页面，由你点击“发布”。YouTube 在连接一次后会自动上传。SharkyClips 的 Google 应用仍在等待 Google 的验证，所以在你授权之前，Google 可能会显示一个警告页面。在应用处于 Google 测试模式期间，Google 最多只允许 100 人通过它连接。如果你无法连接，可以改用你自己的免费 Google 项目：设置 > YouTube > **高级：使用你自己的 Google 项目**。它有自己的限额。
 
 **它认识哪些游戏？**
 英雄联盟（带对局数据）和 Delta Force，会从游戏画面中识别。Valorant、CS2、Fortnite、Apex Legends、Overwatch、PUBG、Warzone、Marvel Rivals、Dota 2、Minecraft、EA FC、GTA V 和 ARC Raiders 处于测试阶段。其他任何游戏以及聊天类直播，都能通过你的声音、游戏声音和聊天来识别。

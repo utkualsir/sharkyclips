@@ -193,6 +193,9 @@ tu as connectée toi-même.
 Pas encore. SharkyClips remplit la page d'envoi, et tu appuies sur Publier. Sur YouTube, il envoie tout
 seul une fois que tu l'as connecté. L'appli Google de SharkyClips attend encore la vérification de
 Google, donc Google peut afficher un écran d'avertissement avant que tu donnes ton accord.
+Tant que l'appli est en mode test chez Google, Google laisse au plus 100 personnes s'y connecter. Si tu
+n'arrives pas à te connecter, utilise ton propre projet Google gratuit : Paramètres > YouTube >
+**Avancé : utilise ton propre projet Google**. Il a ses propres limites.
 
 **Quels jeux connaît-il ?**
 League of Legends (avec les données de partie) et Delta Force, lus à l'écran du jeu. Valorant, CS2,

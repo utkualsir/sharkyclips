@@ -9,6 +9,7 @@ import os
 import shutil
 import subprocess
 import threading
+import time
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
@@ -305,6 +306,10 @@ def yt(monkeypatch, cfg):
     q = dict(__import__("urllib.parse").parse.parse_qsl(loc.split("?", 1)[1]))
     st = youtube.finish_auth(q["code"], q["state"])
     assert st["connected"] and st["manage"] and st["channel"]["title"] == "Fake Channel"
+    # A sign-in made just now needs no background renewal: start its 6-hour clock here. Otherwise the
+    # first publish-loop tick of the PROCESS adds "youtube:refreshed", and whether that lands in this
+    # test or an earlier one depends on test order / worker split (it failed run alone, passed in CI).
+    youtube._fresh["at"] = time.time()
     yield fake
     _wait(lambda: not any(j.status in ("queued", "running") for j in A.jobs.jobs()), 60)
     fake.stop()

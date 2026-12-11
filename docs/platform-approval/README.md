@@ -1,4 +1,4 @@
-# Platform approval: TikTok and Instagram (SharkyClips' one-time job)
+# Platform approval: TikTok, Instagram and Google (SharkyClips' one-time job)
 
 > **Türkçe özet:** Bu klasör, TikTok denetimi ve Meta incelemesi için formlara girilecek metinleri
 > içerir. Kullanıcılar hiçbir başvuru yapmaz; bu iş SharkyClips'in. Formları Claude in Chrome
@@ -18,6 +18,9 @@ platform reviews once, and every user then just presses **Connect** (the platfor
 | `meta.md` | Meta for Developers: the decision **appeal first vs. a new app**, app settings, Instagram API with Instagram Login, permission reasons, App Review, Business Verification |
 | `screencast.md` | The screen-recording script both reviews ask for (scene by scene, what to show and say) |
 | `form-fields.json` | The same form texts as plain field -> text pairs, for Claude in Chrome |
+| `google.md` | Google OAuth verification: why SharkyClips asks for the `youtube` scope, API calls per feature, limited-use statement |
+| `videos/` | The demo videos: `sharkyclips-tiktok-demo.mp4` (TikTok audit), `sharkyclips-instagram-demo.mp4` (Meta App Review), `sharkyclips-google-demo.mp4` (Google verification, as an unlisted YouTube link); `form-fields.json` > `videos` says which form takes which |
+| `record_demos.py` + `.mjs` | Remakes the three videos from the real app (sample stream, fake platform servers, tagged consent stand-ins): `.venv/Scripts/python docs/platform-approval/record_demos.py [--only tiktok,instagram,google]` |
 
 ## Public pages the forms point to (already live on the website)
 

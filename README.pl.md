@@ -186,6 +186,9 @@ platformie, którą sam połączyłeś.
 Jeszcze nie. SharkyClips wypełnia stronę wysyłania, a ty klikasz Opublikuj. Na YouTube wysyła sam po
 jednorazowym połączeniu. Aplikacja Google SharkyClips wciąż czeka na weryfikację przez Google, więc
 Google może pokazać ekran ostrzeżenia, zanim udzielisz zgody.
+Dopóki aplikacja jest w trybie testowym Google, Google pozwala połączyć się najwyżej 100 osobom. Jeśli
+nie możesz się połączyć, użyj własnego darmowego projektu Google: Ustawienia > YouTube >
+**Zaawansowane: użyj własnego projektu Google**. Ma on własne limity.
 
 **Jakie gry zna?**
 League of Legends (z danymi meczu) i Delta Force, odczytywane z ekranu gry. Valorant, CS2, Fortnite,

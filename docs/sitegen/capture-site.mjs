@@ -52,15 +52,6 @@ const SHOTS = [
     await page.locator('[data-testid="share-review"]').click();
     await page.waitForSelector(".share-plats");
   }],
-  ["pro-project", "pro", `#/p/${pid}`, ".proj-main", null, 3500],
-  ["slideshow", "easy", `#/slideshow/${sid}`, ".ss-grid", null, 3000],
-  ["looks", "easy", "#/settings", "#personalization", async (page) => {
-    await page.locator("#personalization").scrollIntoViewIfNeeded();
-    await page.evaluate(() => {
-      const el = document.querySelector("#personalization");
-      window.scrollBy(0, el.getBoundingClientRect().top - 90);
-    });
-  }],
 ];
 for (const [name, m, hash, sel, act, ms] of SHOTS) {
   await mode(m);
