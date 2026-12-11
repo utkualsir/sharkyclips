@@ -3,7 +3,7 @@
   "_note": "Style references for the title prompt. \"gaming\" is game-neutral (1.2.25 punchy style: 1-2 CAPS key words, one emoji at the end, formulas shock / question / nobody_expected / number / story / punchy); \"gaming.<game id>\" examples are shown only for that game. Edit freely; the LLM copies the tone, not the content.",
   "gaming": [
     {
-      "text": "1v4 CLUTCH на последней секунде, чат в шоке 😱",
+      "text": "1v4 CLUTCH на последней секунде, руки тряслись 😱",
       "style": "shock"
     },
     {

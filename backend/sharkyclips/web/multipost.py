@@ -264,7 +264,7 @@ def drafts(project: Project, cand: dict) -> dict:
     # 1.2.66: the hashtags can be edited per clip too ("Edit per clip" of Share clips)
     typed_tags = isinstance(yt.get("hashtags"), list)
     tags = [str(h).lstrip("#") for h in yt["hashtags"] if str(h).strip("# ")] if typed_tags else meta.get("hashtags") or []
-    if not typed_tags:  # 1.2.104: channel tag + 2-4 of the clip + #Shorts, never over 15 (titles.platformtext)
+    if not typed_tags and tags:  # 1.2.104 (no AI hashtags = none: a manual clip without the AI stays empty): channel tag + 2-4 of the clip + #Shorts, never over 15 (titles.platformtext)
         from ..edit import brand
         from ..titles import platformtext
 

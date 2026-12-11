@@ -347,7 +347,7 @@ def foreign_hashtag(words: str, lang: str) -> bool:
 # HAPPENED?!"). Now calm, first-person lines a streamer would really write (titles.natural checks all of them).
 CALM_OTHER: dict[str, list[str]] = {
     "en": ["Clip from today's stream", "This round went my way", "Saved this one from the stream", "One of today's better moments"],
-    "tr": ["Yayından bir an", "Bu round benimdi", "Bunu yayından kestim", "Bugünün iyi anlarından"],
+    "tr": ["Yayından bir an", "Bu el benimdi", "Bunu yayından kestim", "Bugünün iyi anlarından"],
     "es": ["Un momento del directo de hoy", "Esta ronda salió bien", "Lo corté del directo", "De lo mejor de hoy"],
     "pt": ["Um momento da live de hoje", "Essa rodada foi minha", "Cortei isso da live", "Um dos melhores de hoje"],
     "de": ["Ein Moment aus dem Stream", "Die Runde lief gut", "Aus dem heutigen Stream", "Einer der besseren Momente heute"],

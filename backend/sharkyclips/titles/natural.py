@@ -398,7 +398,9 @@ def vary(text: str, lang: str | None, rules: dict | None = None, keep: set[str] 
     body = re.sub(r"\s+([,!?.])", r"\1", " ".join(body.split())).strip()
     if tags and float(rules.get("hashtags_in_title", 0)) >= 0.3:
         body = f"{body} {' '.join(tags)}"
-    if platform == "youtube" and _draw(seed, "shorts") < float(rules.get("hashtags_in_title", 0)) and len(body) + 8 <= profiles.TITLE_LIMIT:
+    # a template that always ends in "#Shorts" (My style without channel stats) keeps it on the options too
+    if (platform == "youtube" or (platform == "options" and float(rules.get("hashtags_in_title", 0)) >= 0.95)) \
+            and _draw(seed, "shorts") < float(rules.get("hashtags_in_title", 0)) and len(body) + 8 <= profiles.TITLE_LIMIT:
         body = f"{body} #Shorts"
     return body[: profiles.TITLE_LIMIT]
 

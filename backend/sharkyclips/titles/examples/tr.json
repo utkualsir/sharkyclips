@@ -3,15 +3,15 @@
   "_note": "Style references for the title prompt. \"gaming\" is game-neutral (1.2.25 punchy style: 1-2 CAPS key words, one emoji at the end, formulas shock / question / nobody_expected / number / story / punchy); \"gaming.<game id>\" examples are shown only for that game. Edit freely; the LLM copies the tone, not the content.",
   "gaming": [
     {
-      "text": "Son saniyede 1v4 CLUTCH, chat çıldırdı 😱",
+      "text": "Son saniyede 1v4 CLUTCH, ellerim titriyordu 😱",
       "style": "shock"
     },
     {
-      "text": "Bu ACE'i maçta kimse beklemiyordu 💀",
+      "text": "Bu ACE'i ben bile beklemiyordum 💀",
       "style": "nobody_expected"
     },
     {
-      "text": "Tek mermiyle bu nasıl DÖNDÜ, siz anlayabildiniz mi?",
+      "text": "Tek mermiyle bu nasıl DÖNDÜ, hâlâ anlamadım",
       "style": "question"
     },
     {
@@ -19,7 +19,7 @@
       "style": "number"
     },
     {
-      "text": "Herkes kaçtı, ben kaldım ve sonra olanlar 👀",
+      "text": "Herkes kaçtı, ben kaldım ve 1v3 kazandım 👀",
       "style": "story"
     },
     {
@@ -31,7 +31,7 @@
       "style": "shock"
     },
     {
-      "text": "Sizce bu maçta suçlu ben miydim?",
+      "text": "Bu maçta suçlu ben miydim acaba?",
       "style": "question"
     },
     {
@@ -137,7 +137,7 @@
   ],
   "gaming.lol": [
     {
-      "text": "Bu PENTAKILL'i kimse beklemiyordu 💀",
+      "text": "Viktor ile PENTAKILL, elim titredi 💀",
       "style": "nobody_expected"
     },
     {

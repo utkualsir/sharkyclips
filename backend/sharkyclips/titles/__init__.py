@@ -329,6 +329,7 @@ def pick(titles: list[dict], n: int = N_TITLES, slang: set[str] | None = None, p
     streamer's own words ("kanka") are limited to two, so it stays a flavour, not a pattern.
     Punchy: one title per formula first (strongest well-formed one), then the rest."""
     slang = slang or set()
+    titles = [{**t, "style": OLD_FORMULAS.get(t.get("style"), t.get("style"))} for t in titles]  # cached old styles
 
     def slangy(t: dict) -> bool:
         return bool(slang & {w.casefold() for w in re.findall(r"\w+", t["text"])})

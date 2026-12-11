@@ -196,7 +196,7 @@ def test_three_options_never_fall_back_to_english(lang):
     assert len(opts) == 3
     for o in opts:
         assert not locales.wrong_language(o["text"], lang), (lang, o)
-        assert o["text"] not in options.GENERIC["en"]
+        assert o["text"] not in locales.generic("en")  # 1.2.104: the calm English last-resort lines
 
 
 # ------------------------------------------------------------------ wrong language is refused

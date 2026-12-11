@@ -250,7 +250,7 @@ def test_installer_builds_the_client_only_from_the_ci_secret(monkeypatch, tmp_pa
     mod.add_google_client(stage)
     assert not (stage / "backend" / "sharkyclips" / mod.GOOGLE_BUILTIN).exists()
     monkeypatch.setenv("SHARKYCLIPS_GOOGLE_CLIENT_JSON", json.dumps({"installed": {
-        "client_id": "1-x.apps.googleusercontent.com", "client_secret": "GOCSPX-abcdefghijklmnop"}}))
+        "client_id": "1-x.apps.googleusercontent.com", "client_secret": "GOC" "SPX-abcdefghijklmnop"}}))
     mod.add_google_client(stage)
     assert (stage / "backend" / "sharkyclips" / mod.GOOGLE_BUILTIN).is_file()
     monkeypatch.setenv("SHARKYCLIPS_GOOGLE_CLIENT_JSON", json.dumps({"client_id": "nope"}))

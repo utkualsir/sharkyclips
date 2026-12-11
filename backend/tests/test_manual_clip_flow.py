@@ -204,6 +204,11 @@ def test_ai_off_gives_empty_editable_fields_and_a_reason(monkeypatch):
         assert w["ai"]["state"] == "unavailable" and w["job"] is None
 
 
+def _kacirmis(title: str) -> bool:
+    """1.2.104: the form (ALL CAPS or not) is drawn per title from the channel / language style."""
+    return "KAÇIRMIŞ" in title or "kaçırmış" in title
+
+
 def test_let_the_ai_write_runs_the_title_system_for_that_clip_only(monkeypatch):
     from sharkyclips.web import app as A
 
@@ -237,12 +242,12 @@ def test_let_the_ai_write_runs_the_title_system_for_that_clip_only(monkeypatch):
                                 "tags": ["delta force", "clutch"], "language": "tr", "available": True}
         write_json_atomic(project.dir / "highlights.json", hl)
         y = c.get(f"/api/publish/{project.id}/{cid}").json()["drafts"]["youtube"]
-        assert "KAÇIRMIŞ" in y["title"] and y["description"] == "Kaçan an." and "delta force" in y["tags"]
+        assert _kacirmis(y["title"]) and y["description"] == "Kaçan an." and "delta force" in y["tags"]
         # you changed it; "Write again" forgets your text and asks the AI once more (texts only)
         c.put(f"/api/publish/{project.id}/{cid}", json={"drafts": {"youtube": {"title": "benim"}}})
         w = c.post(f"/api/easy/clips/{project.id}/{cid}/write").json()
         assert w["ai"]["state"] == "writing" and asked[-1] == {"ranks": [rank], "force": True, "meta_only": True}
-        assert "KAÇIRMIŞ" in c.get(f"/api/publish/{project.id}/{cid}").json()["drafts"]["youtube"]["title"]
+        assert _kacirmis(c.get(f"/api/publish/{project.id}/{cid}").json()["drafts"]["youtube"]["title"])
 
 
 def test_own_texts_start_empty_and_stay_as_typed():

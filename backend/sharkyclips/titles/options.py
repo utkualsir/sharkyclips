@@ -128,8 +128,8 @@ def with_options(tw: dict, **kw) -> dict:
     uploaded) and tw["options"] = the options with their scores."""
     titles = list(tw.get("titles") or [])
     opts = build(titles, **kw)
-    texts = {o["text"] for o in opts}
-    rest = [t for t in titles if t.get("text") not in texts]
+    texts = {key(o["text"]) for o in opts}  # 1.2.104: an option is a re-formed title (caps / emojis drawn): same core
+    rest = [t for t in titles if key(t.get("text") or "") not in texts]
     return {**tw, "titles": [{"text": o["text"], "style": o["style"], **({"score": o["score"]} if "score" in o else {})}
                              for o in opts] + rest, "options": opts}
 

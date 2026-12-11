@@ -80,8 +80,8 @@ def test_titles_follow_the_template(core, fmt, want):
 
 def test_story_episode_and_english_names():
     t = _tpl(episode=9, series_key="spider_man_2")
-    out = M.finish_title("KRAVEN SCORPION'I ÖLDÜRDÜ! İNANILMAZ VILLAIN ÖLÜMÜ! 😱 (BÖLÜM 3)", "long", t, "tr")
-    assert out == "KRAVEN SCORPION'I ÖLDÜRDÜ! İNANILMAZ VILLAIN ÖLÜMÜ! 😱 (BÖLÜM 9)"  # the real number, no SCORPİON
+    out = M.finish_title("KRAVEN SCORPION'I ÖLDÜRDÜ! SERT VILLAIN ÖLÜMÜ! 😱 (BÖLÜM 3)", "long", t, "tr")
+    assert out == "KRAVEN SCORPION'I ÖLDÜRDÜ! SERT VILLAIN ÖLÜMÜ! 😱 (BÖLÜM 9)"  # the real number, no SCORPİON
     assert not M.check_title(out, "long", t, "tr")
     assert "BÖLÜM" not in M.finish_title("EFSANE AN! 🔥", "short", t, "tr")  # Shorts: only #BölümN
 
