@@ -139,7 +139,8 @@ def test_youtube_renews_its_sign_in_in_the_background(yt):  # noqa: F811
     assert youtube.keep_fresh() == "signed_out"
     assert not youtube.connected() and youtube.signed_out()
     simple = _client().get("/api/accounts/simple").json()["youtube"]
-    assert simple == {"platform": "youtube", "connected": False, "reconnect": True, "can_connect": True}
+    assert simple == {"platform": "youtube", "connected": False, "reconnect": True, "can_connect": True,
+                      "account": None, "avatar": False, "connected_at": None}
 
 
 def _reconnect(fake) -> None:

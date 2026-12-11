@@ -246,7 +246,7 @@ class FakeYouTube:
             names = getattr(self, "channel_names", None) or ["Fake Channel", "Second Channel", "Third Channel"]
             self._send(h, 200, {"items": [
                 {"id": "UCfake" if i == 0 else f"UCfake{i + 1}", "snippet": {"title": names[i % 3], "thumbnails": {
-                    "default": {"url": f"{self.base}/avatar.png"}}},
+                    "default": {"url": getattr(self, "avatar", None) or f"{self.base}/avatar.png"}}},
                  "contentDetails": {"relatedPlaylists": {"uploads": "UUfake" if i == 0 else f"UUfake{i + 1}"}},
                  "statistics": {"videoCount": str(len(self.videos))}} for i in range(self.channel_count)]})
             return

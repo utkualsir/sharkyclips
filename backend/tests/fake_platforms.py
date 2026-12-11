@@ -125,13 +125,14 @@ class FakePlatforms:
                         return
                     u = u._replace(path=path)
                 if u.path == "/v2/user/info/":
-                    return self._json(200, {"data": {"user": {"display_name": "demo"}}, "error": {"code": "ok"}})
+                    return self._json(200, {"data": {"user": {"display_name": "demo", "avatar_url": st.get("avatar_url", "")}}, "error": {"code": "ok"}})
                 if u.path == "/access_token":  # IG short -> long token
                     return self._json(200, {"access_token": IG_TOKEN, "token_type": "bearer", "expires_in": 5184000})
                 if u.path == "/v21.0/me":
                     if q.get("access_token") != IG_TOKEN:
                         return self._json(400, {"error": {"code": 190, "message": "Invalid OAuth access token"}})
-                    return self._json(200, {"user_id": "1784", "username": "demo.clips", "account_type": st["account_type"]})
+                    return self._json(200, {"user_id": "1784", "username": "demo.clips", "account_type": st["account_type"],
+                                            "profile_picture_url": st.get("avatar_url", "")})
                 if u.path == "/refresh_access_token":
                     st["refreshes"] += 1
                     return self._json(200, {"access_token": q["access_token"], "expires_in": 5184000})
@@ -225,7 +226,7 @@ class FakePlatforms:
                 if u.path == "/v2/post/publish/creator_info/query/":
                     return self._json(200, {"data": {"privacy_level_options": st["privacy_options"],
                                                      "creator_username": "democreator", "creator_nickname": "demo creator",
-                                                     "creator_avatar_url": "",
+                                                     "creator_avatar_url": st.get("avatar_url", ""),
                                                      "comment_disabled": st["tt_comment_disabled"], "duet_disabled": False,
                                                      "stitch_disabled": True,
                                                      "max_video_post_duration_sec": st["tt_max_seconds"]},

@@ -5,9 +5,12 @@ Read only: channels.list (mine) -> the uploads playlist -> playlistItems.list ->
 (a 500-video channel: about 22 units). No page scraping, no browser automation, never a write.
 
 Stored next to My style (<settings>/style/):
-  channel_videos.json  what YouTube returned (titles, descriptions, tags, views, likes, ...);
+  channel_videos.json  what YouTube returned (titles, descriptions, tags, views, ...);
                        YouTube API data: refreshed weekly, deleted after 30 days without a
-                       refresh and when YouTube is disconnected (ytdata.purge)
+                       refresh and when YouTube is disconnected (ytdata.purge). Everything made
+                       from it goes too (1.2.105): the analysis, the summary, the preview and the
+                       My style examples copied from the channel; only the creator's own edits stay.
+                       The privacy policy promises exactly this.
   style_profile.json   the analysis + the creator's own edits ("edits": notes, extra rules,
                        always-hashtags, title case per format); re-analysis keeps the edits
   style_profile.md     the readable summary (the Channel style screen shows it too)
@@ -324,7 +327,6 @@ def normalize(item: dict) -> dict:
          "description": str(sn.get("description") or "").replace("\r", ""),
          "tags": [str(t) for t in sn.get("tags") or []][:60], "published_at": sn.get("publishedAt"),
          "duration_s": duration_s(cd.get("duration")), "views": int(st.get("viewCount") or 0),
-         "likes": int(st.get("likeCount") or 0), "comments": int(st.get("commentCount") or 0),
          "category": str(sn.get("categoryId") or ""),
          "privacy": (item.get("status") or {}).get("privacyStatus") or "public"}
     v["game"], v["game_name"] = _game_of(v["title"], v["description"], v["tags"])
@@ -688,6 +690,8 @@ def due(now: datetime | None = None) -> bool:
     last_try = float((_read("style_state.json") or {}).get("tried", 0))
     if time.time() - last_try < 6 * 3600:
         return False
+    if d.get("stale"):  # it ran out (30 days without a refresh) while YouTube stayed connected: read it again
+        return True
     # weekly REfresh: the first analysis is the creator's own choice ("Analyse" on the Channel style screen)
     return t is not None and (now or _now()) - t >= WEEK
 
@@ -697,23 +701,48 @@ def note_try() -> None:
 
 
 def purge(all_: bool = False, now: datetime | None = None) -> int:
-    """YouTube API data retention (ytdata): the fetched videos and their numbers go after 30 days
-    without a refresh, or at once when YouTube is disconnected. Returns files removed."""
+    """YouTube API data retention (ytdata): what was read from the channel and everything made from it
+    go after 30 days without a refresh, or at once when YouTube is disconnected. The creator's own
+    edits (notes, rules, hashtags) stay. Returns files removed or cleaned."""
     now = now or _now()
     n = 0
-    raw = _read("channel_videos.json")
-    t = _parse(raw.get("fetched_at"))
-    if raw and (all_ or t is None or now - t > MAX_AGE):
-        _path("channel_videos.json").unlink(missing_ok=True)
-        _path("style_preview.json").unlink(missing_ok=True)
-        n += 1
-    prof = _read("style_profile.json")
-    t = _parse(prof.get("fetched_at"))
-    if prof.get("performance") and (all_ or t is None or now - t > MAX_AGE):
-        prof["performance"] = {}  # view counts and the top / bottom lists are API data
-        _write("style_profile.json", prof)
-        n += 1
+    with _lock:
+        raw = _read("channel_videos.json")
+        prof = _read("style_profile.json")
+        t = _parse(raw.get("fetched_at")) or _parse(prof.get("fetched_at"))
+        if not all_ and t is not None and now - t <= MAX_AGE:
+            return 0
+        for name in ("channel_videos.json", "style_preview.json", "style_profile.md"):
+            if _path(name).is_file():
+                _path(name).unlink(missing_ok=True)
+                n += 1
+        if set(prof) - {"edits", "stale"}:
+            left = {"edits": clean_edits(prof.get("edits"))}
+            if not all_:
+                left["stale"] = True  # still connected: the next check reads the channel again (due)
+            _write("style_profile.json", left)
+            n += 1
+        elif all_ and prof.pop("stale", None):
+            _write("style_profile.json", prof)
+        n += _drop_examples()
+        if n:
+            _bump()
     return n
+
+
+def _drop_examples() -> int:
+    """The My style examples copied from the channel (titles, descriptions, tags, views) are API data."""
+    from .titles import style
+
+    if not style.exists():
+        return 0
+    with style._lock:
+        p = style.load()
+        keep = [e for e in p["examples"] if e.get("source") != "channel"]
+        if len(keep) == len(p["examples"]):
+            return 0
+        style.save({"examples": keep, "lang": p.get("lang") or "tr", "enabled": p["enabled"]})
+    return 1
 
 
 # ------------------------------------------------------------------ My style examples

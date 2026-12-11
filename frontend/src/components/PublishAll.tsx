@@ -24,7 +24,7 @@ import {
   isAuto,
 } from "../multipost";
 import { useToast } from "../toast";
-import { accountsChanged, ConnectDialog, useAccounts } from "./Accounts";
+import { AccountPicture, accountsChanged, ConnectDialog, useAccounts } from "./Accounts";
 import { Icon } from "./Icons";
 import { PlatformIcon } from "./PlatformIcons";
 import { ShareSheet } from "./ShareSheet";
@@ -447,6 +447,7 @@ export function TikTokPanel({ view, onSet, innerRef }: { view: PublishView; onSe
         <PlatformIcon p="tiktok" size={16} /> {t("mp.tt_settings")}
       </legend>
       <p className="mp-tt-who">
+        <AccountPicture platform="tiktok" name={tt.creator?.username} has={view.accounts?.tiktok?.avatar} stamp={view.accounts?.tiktok?.connected_at} small />{" "}
         {t("mp.tt_posting_as")} <b>@{tt.creator?.username}</b>
         {tt.creator?.nickname && <span className="muted"> ({tt.creator.nickname})</span>}
       </p>

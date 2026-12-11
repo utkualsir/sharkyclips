@@ -27,59 +27,65 @@ SharkyClips asks for nothing else (no YouTube Analytics scope since 1.2.81, no G
 
 ## Scope justification (the "How will the scopes be used?" field)
 
-> SharkyClips is a free, open-source desktop app for streamers (Windows, macOS, Linux). The user imports
-> their own stream recording; the app finds the best moments on the user's computer and makes short
-> vertical clips. Connecting YouTube is optional. When the user presses Share on a clip, SharkyClips
-> uploads that clip to the user's own YouTube channel with the title, description, tags and privacy
-> setting the user sees on the share screen.
+> SharkyClips is a free, open-source desktop app for streamers (Windows, macOS, Linux). The user
+> imports their own stream recording; the app finds the best moments on the user's computer and
+> makes short vertical clips. Connecting YouTube is optional. When the user presses Share on a clip,
+> SharkyClips uploads that clip to the user's own YouTube channel with the title, description and
+> tags the user sees and can edit there: public right away, or private until the release time the
+> user picked.
 >
-> We need the youtube scope because the features around those uploads need more than
-> youtube.upload: (1) scheduled publishing: the clip is uploaded as private with a release time, and
-> the user can later change that time or the title (videos.update) or cancel it (videos.delete); (2)
-> adding the clip to a playlist the user picks (playlists.list, playlistItems.insert) and setting its
-> thumbnail (thumbnails.set); (3) showing which channel is connected (channels.list: name and avatar)
-> and how the uploaded clips are doing (videos.list: views and likes); (4) "Channel style", only after
-> the user starts it: reading the titles, descriptions, tags and view counts of the videos on the
-> user's own channel (channels.list, playlistItems.list, videos.list, read-only, refreshed weekly), so
-> the titles the app suggests sound like the creator; (5) only if the user turns it on: reading the
-> chat of the user's own live stream (liveBroadcasts.list, liveChatMessages.list, read-only), so the
-> streamer and their moderators can type "!clip" to mark a moment. The user can also upload the full
-> recording next to its clips, after a confirm screen. youtube.upload cannot change or delete a video,
-> add it to a playlist or read its numbers, and youtube.readonly cannot upload, so youtube is the
-> narrowest single scope that covers these features.
+> We need the youtube scope because the features around those uploads need more than youtube.upload:
+> (1) scheduled publishing: the clip is uploaded as private with a release time, and the user can
+> later change that time or the title (videos.update) or cancel it (videos.delete); (2) adding the
+> clip to a playlist the user picks (playlists.list, playlistItems.insert) and setting its thumbnail
+> (thumbnails.set); (3) showing which channel is connected (channels.list: name and picture) and how
+> the uploaded clips are doing (videos.list: views, likes and privacy status); (4) "Channel style",
+> only after the user starts it: reading the titles, descriptions, tags, view counts, length,
+> category, publish date and visibility of the videos on the user's own channel, including videos
+> that were not uploaded with SharkyClips (channels.list, playlistItems.list, videos.list,
+> read-only, refreshed weekly), so the titles the app suggests sound like the creator; (5) only if
+> the user turns it on: reading the chat of the user's own live stream (liveBroadcasts.list,
+> liveChatMessages.list, read-only), so the streamer and their moderators can type "!clip" to mark a
+> moment. The user can also upload the full recording next to its clips, after a confirm screen.
+> youtube.upload cannot change or delete a video, add it to a playlist or read its numbers, and
+> youtube.readonly cannot upload, so youtube is the narrowest single scope that covers these
+> features.
 >
-> SharkyClips does not read video comments, subscribers, watch history or other people's channels, and
-> it only changes videos that were uploaded with it. It uploads what the user shares or schedules; an
-> optional Autopilot, off until the user turns it on, shares new clips by itself. It deletes a video
-> only when the user cancels a scheduled clip or ticks "also delete the posts" while deleting a clip.
-> All data stays on the user's computer: the token is stored encrypted there, the app talks straight to
-> googleapis.com, and there is no SharkyClips server. The user can disconnect in Settings > Accounts
-> (which revokes the token) or remove the app in their Google Account at any time.
+> SharkyClips does not read video comments, subscribers, watch history or other people's channels,
+> and it only changes videos that were uploaded with it. Nothing is shared until the user presses
+> Share or turns on Autopilot themselves; Autopilot is off by default and, once on, uploads new
+> clips to the user's own YouTube channel. The app deletes a video only when the user cancels a
+> scheduled clip or ticks "also delete the posts" while deleting a clip. All data stays on the
+> user's computer: the token is stored encrypted there, the app talks straight to googleapis.com,
+> and there is no SharkyClips server. Disconnect in Settings > Accounts revokes the token and
+> deletes the numbers and the Channel style data at once; data that was not refreshed for 30 days is
+> deleted too. The user can also remove the app in their Google Account at any time.
 
 Short version (if a field is limited to about 1,000 characters):
 
-> SharkyClips is a free desktop app that turns a streamer's own recordings into short clips. When the
-> user presses Share, it uploads that clip to the user's own YouTube channel. The youtube scope is
-> needed because, besides uploading (videos.insert), the user can schedule a clip and later change or
-> cancel it (videos.update, videos.delete), add it to a playlist (playlistItems),
-> set its thumbnail, see the connected channel (channels.list) and see views of the clips uploaded
-> with SharkyClips (videos.list), and read the user's own channel's titles so suggested titles match
-> their style (read-only); optionally the chat of the user's own live stream is read for
-> "!clip" markers. youtube.upload can't do the edits or reads, and youtube.readonly can't upload. Data
-> stays only on the user's computer; there is no SharkyClips server.
+> SharkyClips is a free desktop app that turns a streamer's own recordings into short clips and
+> uploads them to the user's own YouTube channel. Nothing is shared until the user presses Share or
+> turns on Autopilot themselves (off by default). Besides uploading (videos.insert), the user can
+> schedule a clip and change or cancel it (videos.update, videos.delete), add it to a playlist, set
+> its thumbnail, see the connected channel (channels.list) and the views of clips uploaded with
+> SharkyClips (videos.list). Optional, started by the user, read-only: titles, descriptions, tags
+> and views of their own channel's videos, so suggested titles match their style; and their own live
+> chat for "!clip" markers. youtube.upload can't do the edits or reads, and youtube.readonly can't
+> upload. Data stays on the user's computer and is deleted on Disconnect; there is no SharkyClips
+> server.
 
 ## API calls, by feature (for the reviewer's questions)
 
 | Feature (user action) | YouTube Data API calls |
 |---|---|
-| Connect (show which channel) | `channels.list` (mine): name, id, avatar |
+| Connect (show which channel) | `channels.list` (mine): name, id, picture |
 | Share a clip now | `videos.insert` (resumable), `thumbnails.set`, optional `playlistItems.insert` |
 | Share later (scheduled) | `videos.insert` with `status.publishAt`; later `videos.update` (new time / title) |
 | Cancel a scheduled clip, or delete a clip with "also delete the posts" ticked | `videos.delete` of those videos, only on the user's click |
 | Upload the full recording (after the confirm screen) | `videos.insert` (private + `publishAt`), `thumbnails.set`; later `videos.update` links it from its clips |
-| Autopilot (off until the user turns it on) | the same calls as "Share a clip", for new clips |
-| See results of the clips | `videos.list` of video ids uploaded with SharkyClips; `playlistItems.list` of the uploads list (read only) to notice clips uploaded by hand |
-| Channel style (titles that sound like the creator) | `channels.list` (mine) -> uploads playlist -> `playlistItems.list` -> `videos.list` (snippet, statistics) of the user's own channel, read only; kept 30 days, deleted on Disconnect |
+| Autopilot, or "Publish automatically" for one of the user's channels (both off until the user turns them on) | the same calls as "Share a clip now", for new clips |
+| See results of the clips | `videos.list` (statistics, status, snippet) of the video ids uploaded with SharkyClips, read only |
+| Channel style (titles that sound like the creator) | `channels.list` (mine) -> uploads playlist -> `playlistItems.list` -> `videos.list` (snippet, contentDetails, statistics, status) of the user's own channel, read only; only after the user starts it, then weekly; deleted after 30 days without a refresh and on Disconnect, with everything made from it |
 | Pick a playlist | `playlists.list` (mine), `playlists.insert` only when the user types a new name |
 | "!clip" from live chat (off by default) | `liveBroadcasts.list` (mine, active), `liveChatMessages.list` (read only) |
 | Disconnect | token revoke at `oauth2.googleapis.com/revoke`, the local token is deleted |
@@ -106,19 +112,18 @@ SharkyClips YouTube channel as **Unlisted** and paste the link. The video shows,
 
 How it was made: `record_demos.py` (this folder) runs the real app on a throwaway settings folder with
 the built-in synthetic sample stream, against a local fake Google server. Google's own screens are local
-stand-ins showing the real scope and carry a "Demo recording" tag. If Google's reviewers ask to see their
-own consent screen, record steps 2-4 once more with the real built-in client (installer build) and the
-owner's test channel, and splice it in; nothing else changes.
+stand-ins showing the real scope and carry a "Demo recording" tag.
 
-## Before submitting: one gap in the privacy policy
+**Send the version with Google's real consent screen:** `record_real.py google` (see `real-consent.md`)
+records the same video with the real sign-in, with the browser's address bar visible (Google wants to read
+the client ID there). The stand-in video is only a fallback for showing the flow.
 
-The privacy policy's YouTube table lists the data of videos **uploaded with SharkyClips**, but
-"Channel style" also reads the titles, descriptions, tags and views of the user's **other** videos on their
-own channel (`channelstyle.py`), and the sentence below the table says the app "does not read the contents of
-your other videos". Google compares the policy with the scope use: add a row for Channel style (own
-channel's video titles, descriptions, tags, views; to suggest titles in the creator's style; stored locally,
-deleted after 30 days without a refresh and on Disconnect) in all 12 languages (`docs/sitegen/i18n/*.json`)
-before sending the form.
+## Where the policy says it
+
+The privacy policy (`privacy.html#youtube`, table and "Channel style in detail") lists what Channel style reads,
+also from videos that were not uploaded with SharkyClips, why, where it is kept and when it is deleted
+(1.2.105, in 12 languages). `test_approval_texts.py` fails when the scopes in the policy, in these texts and in
+the app are not the same.
 
 ## After approval
 

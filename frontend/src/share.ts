@@ -168,6 +168,8 @@ export interface SharePlatform {
   by_hand: boolean;
   manual: boolean;
   handle: string | null;
+  avatar?: boolean;
+  connected_at?: string | number | null;
   pill: string;
   auto_note: "assist" | "tiktok_beta" | "tiktok_manual" | "ig_manual" | null;
   assist?: boolean;

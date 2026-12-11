@@ -8,7 +8,7 @@ import { useI18n } from "../i18n";
 import { useMeta } from "../meta";
 import { accountsApi, TARGET_NAME, type SimpleAccount, type SimpleAccounts as Simple, type Target } from "../multipost";
 import { useToast } from "../toast";
-import { accountsChanged } from "./Accounts";
+import { AccountPicture, accountsChanged } from "./Accounts";
 import { PlatformIcon } from "./PlatformIcons";
 import { ConnectYoutube, setTipSeen, useYoutubeConnect, WarningTip } from "./YoutubeConnect";
 
@@ -171,6 +171,12 @@ export function SimpleAccounts() {
               <PlatformIcon p={p} size={22} />
               <div className="sacc-text">
                 <span className="sacc-name">{TARGET_NAME[p]}</span>
+                {x?.connected && x.account && (
+                  <span className="sacc-who" data-testid={`sacc-who-${p}`}>
+                    <AccountPicture platform={p} name={x.account} has={x.avatar} stamp={x.connected_at} small />
+                    <bdi>{x.account}</bdi>
+                  </span>
+                )}
                 {x && !x.connected && p !== "youtube" && !x.can_connect && (
                   <span className="muted sacc-note">{t("acc.simple_filled")}</span>
                 )}

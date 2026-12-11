@@ -4358,7 +4358,7 @@ a.edit-note:hover { text-decoration: underline; }
 /* TikTok post screen */
 .mp-tt { border: 1px solid var(--border); border-left: 3px solid var(--pf-tiktok); border-radius: var(--r-lg); padding: 10px 14px 14px; margin: 14px 0 0; display: grid; gap: 10px; min-width: 0; }
 .mp-tt legend { padding: 0 6px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
-.mp-tt-who { margin: 0; font-size: var(--fs-sm); }
+.mp-tt-who { margin: 0; font-size: var(--fs-sm); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .mp-tt-allow { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
 .mp-tt-allow .field-label { flex-basis: 100%; }
 .mp-check { display: inline-flex; align-items: flex-start; gap: 7px; font-size: var(--fs-sm); cursor: pointer; }
@@ -4395,6 +4395,7 @@ a.edit-note:hover { text-decoration: underline; }
 .acc-who-text { display: grid; gap: 1px; min-width: 0; font-size: var(--fs-sm); }
 .acc-who-text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--strong); }
 .acc-avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; flex: none; background: var(--surface-2); }
+.acc-avatar-sm { width: 24px; height: 24px; font-size: var(--fs-xs); }
 .acc-avatar-ph { display: grid; place-items: center; font-weight: 700; color: var(--on-media); background: var(--pf, var(--pf-other-bg)); }
 .pf-bg-youtube { --pf: var(--pf-youtube-bg); } .pf-bg-tiktok { --pf: var(--pf-tiktok-bg); } .pf-bg-reels { --pf: var(--pf-reels-bg); }
 .acc-meta, .acc-quota { font-size: var(--fs-xs); color: var(--muted); display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
@@ -4982,6 +4983,7 @@ body { background-image: var(--page-glow); background-repeat: no-repeat; }
 .sacc-text { display: grid; gap: 2px; flex: 1 1 160px; min-width: 0; }
 .sacc-name { font-weight: 600; }
 .sacc-note { font-size: var(--fs-xs); }
+.sacc-who { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: var(--fs-sm); overflow-wrap: anywhere; }
 .sacc-row .acc-pill { margin-inline-start: 0; }
 .sacc-pill-ph { width: 90px; height: 24px; }
 .sacc-wait { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-sm); }

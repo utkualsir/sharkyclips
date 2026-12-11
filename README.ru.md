@@ -25,14 +25,14 @@
 <p align="center"><b>Перетащи видео и получи готовые к публикации Shorts. Бесплатно, на твоём ПК, без подписок.</b></p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F-1.2.104-0E1A33" alt="Версия 1.2.104"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F-1.2.105-0E1A33" alt="Версия 1.2.105"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-MIT-0E1A33" alt="Лицензия MIT"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0E1A33" alt="Windows 10 и 11">
   <img src="https://img.shields.io/badge/%D1%8F%D0%B7%D1%8B%D0%BA%D0%B8-12-D9B56A" alt="12 языков">
 </p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.104/SharkyClips-Setup-1.2.104.exe"><img src="https://img.shields.io/badge/%D0%A1%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C%20%D0%B4%D0%BB%D1%8F%20Windows-%D0%B1%D0%B5%D1%81%D0%BF%D0%BB%D0%B0%D1%82%D0%BD%D0%BE-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Скачать для Windows" height="44"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.105/SharkyClips-Setup-1.2.105.exe"><img src="https://img.shields.io/badge/%D0%A1%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C%20%D0%B4%D0%BB%D1%8F%20Windows-%D0%B1%D0%B5%D1%81%D0%BF%D0%BB%D0%B0%D1%82%D0%BD%D0%BE-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Скачать для Windows" height="44"></a>
 </p>
 <p align="center"><sub>Windows 10 / 11, 64 бит · около 390 МБ · <a href="#установка">macOS и другие способы установки</a> · <a href="https://github.com/utkualsir/sharkyclips/releases/latest">все загрузки</a></sub></p>
 
@@ -133,14 +133,14 @@ Legends также считываются с экрана, а ещё 13 игр (
 
 ### Windows 10 / 11
 
-1. Скачай **SharkyClips-Setup-1.2.104.exe** кнопкой выше (около 390 МБ).
+1. Скачай **SharkyClips-Setup-1.2.105.exe** кнопкой выше (около 390 МБ).
 2. Открой его и нажми **Далее**, затем **Установить**. Права администратора не нужны.
 3. SharkyClips открывается в своём окне. Он спрашивает язык, проверяет твой ПК и один раз скачивает
    подходящие ему части ИИ. После этого работает без интернета.
 
 **«Система Windows защитила ваш компьютер»?** SharkyClips пока не подписан платным сертификатом
 подписи кода, поэтому Microsoft SmartScreen может предупредить о новом файле. Нажми **Подробнее**, затем
-**Выполнить в любом случае**. Чтобы проверить файл, выполни `Get-FileHash SharkyClips-Setup-1.2.104.exe`
+**Выполнить в любом случае**. Чтобы проверить файл, выполни `Get-FileHash SharkyClips-Setup-1.2.105.exe`
 в PowerShell и сравни результат с файлом `.sha256` на
 [странице релиза](https://github.com/utkualsir/sharkyclips/releases/latest).
 

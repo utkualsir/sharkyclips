@@ -165,7 +165,8 @@ def _platforms_view() -> dict:
         usable = by_hand or assisted or waits or (a["connected"] and a["health"]["pill"] != "signed_out")
         out[p] = {"platform": p, "name": M.NAMES[p], "usable": bool(usable), "connected": bool(a["connected"]),
                   "mode": modes[p], "by_hand": by_hand, "manual": by_hand, "assist": assisted,
-                  "handle": a.get("handle"), "pill": a["health"]["pill"], "waits_reconnect": waits,
+                  "handle": a.get("handle"), "avatar": bool(a["connected"] and a.get("avatar")),
+                  "connected_at": a.get("connected_at"), "pill": a["health"]["pill"], "waits_reconnect": waits,
                   # 1.2.68, said honestly: automatic TikTok drives TikTok Studio and can stop at a
                   # TikTok check (CAPTCHA, login); Instagram has no automatic posting at all
                   "auto_note": "assist" if assisted else "tiktok_beta" if p == "tiktok" and modes[p] == "browser" else

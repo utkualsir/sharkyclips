@@ -39,15 +39,16 @@ restriction stands.
 
 **Appeal text (paste into "Request review", max ~1,000 characters):**
 
-> Hello, our business account was restricted on 16 November 2026 for automation. SharkyClips is a free,
-> open-source desktop app that helps streamers post short clips of their own streams. We have since
-> removed every unofficial or automated way of using Instagram. The app no longer contacts Meta by
-> itself at all; by default it only opens Instagram's normal upload page with the user's video and
-> caption filled in, and the person presses Share themselves. In the future we want to use only the
-> official Instagram API with Instagram Login (content publishing) after a normal App Review, with
-> clear consent, a public privacy policy (https://utkualsir.github.io/sharkyclips-site/privacy.html)
-> and posting only when the user presses Share. We are sorry for the earlier setup and ask you to
-> review and lift the restriction so we can go through App Review the official way. Thank you.
+> Hello, our business account was restricted on 16 November 2026 for automation. SharkyClips is a
+> free, open-source desktop app that helps streamers post short clips of their own streams. We have
+> since switched off every automatic post to Instagram, and the app makes no calls to Meta's APIs.
+> Today it opens Instagram's normal upload page in the user's own browser; if the user added our
+> browser helper, the video and caption are filled in. The app never presses Share: the person
+> checks the post and shares it themselves. In the future we want to use only the official Instagram
+> API with Instagram Login after a normal App Review, with clear consent, a public privacy policy
+> (https://utkualsir.github.io/sharkyclips-site/privacy.html) and posting only when the user presses
+> Share. We are sorry for the earlier setup and ask you to review and lift the restriction so we can
+> go through App Review the official way. Thank you.
 
 ## 1. Create the app (only after section 0 allows it)
 
@@ -82,7 +83,8 @@ https://developers.facebook.com/apps/ > **Create app**
   (the page forwards the code to the app on the user's own computer; see `README.md`).
 * Deauthorize callback URL and Data deletion request URL: leave empty if the form allows it (no
   server stores anything); otherwise use the privacy page URL above.
-* Add the owner's Instagram professional account as an **Instagram tester** for the test run.
+* Add the owner's Instagram professional account as an **Instagram tester** for the test run
+  (`real-consent.md`: posts made in development mode are real, public Reels on that account).
 
 ## 4. Permission reasons (App Review > "Tell us how you'll use this permission")
 
@@ -90,33 +92,49 @@ https://developers.facebook.com/apps/ > **Create app**
 
 > SharkyClips is a desktop app that helps streamers share short clips of their own streams. We use
 > instagram_business_basic to show the user which Instagram account they connected (username and
-> profile picture) in Settings and on the share screen, so they always know where a clip will be
-> posted. We read nothing else.
+> profile picture, in Settings and on the share screen), so they always know where a clip will be
+> posted, and to check that it is a professional account. We also read the link and the like count
+> of the Reels posted with SharkyClips, and, only when a post ended with an unclear error, the
+> caption, time and link of the user's latest posts to make sure a clip is not posted twice. Nothing
+> else is read.
 
 **instagram_business_content_publish**
 
 > When the user presses Share on a clip they made from their own stream recording, SharkyClips posts
-> that one clip as a Reel to the user's own Instagram professional account, with the caption the user
-> sees and can edit on the share screen. We create a media container, upload the video, wait until it
-> is processed and publish it, then show the user the link. Nothing is posted without the user
-> pressing Share, and the app never posts on a schedule the user did not set.
+> that one clip as a Reel to the user's own Instagram professional account, with the caption the
+> user sees and can edit on the share screen. We create a media container, upload the video, wait
+> until it is processed and publish it, then show the user the link. If the user picked a later time
+> on the share screen, the clip is posted at that time. We also read how many posts Instagram still
+> allows that day. Nothing is shared until the user presses Share or turns on Autopilot themselves.
+> Autopilot is off by default and shares to YouTube only, so nothing is ever posted to Instagram
+> without the user pressing Share.
 
 **instagram_business_manage_insights**
 
-> After a clip is posted, SharkyClips shows the user how many views and likes that Reel got, next to
-> the clip in the app, so they can see which moments their audience likes. We only read insights of
-> Reels the user posted with SharkyClips. Numbers stay on the user's computer and are deleted after 30
+> After a clip is posted, SharkyClips shows the user how many views that Reel got, next to the clip
+> in the app, so they can see which moments their audience likes. We only read the views of Reels
+> the user posted with SharkyClips. The numbers stay on the user's computer and are deleted after 30
 > days without a refresh and at once when the user disconnects.
 
 **Platform / test instructions for the reviewer:**
 
-> SharkyClips is a desktop app (Windows installer: https://utkualsir.github.io/sharkyclips-site/download.html).
-> 1) Install and open SharkyClips. 2) Open Settings > Accounts and press Connect next to Instagram;
-> log in with the test Instagram professional account and press Allow. 3) Open the sample project
-> (included in the app) or import any short video, open a clip and press Share; keep Instagram
-> switched on and press Share. 4) The clip appears as a Reel on the test account; the app shows the
-> link and later the views. 5) Settings > Accounts > Disconnect removes the access.
-> The screencast shows the same steps.
+> SharkyClips is a desktop app for Windows. Until this review is done, the Instagram Connect button
+> is hidden in the public version, so please start it once with the review switch: 0) Install
+> SharkyClips from https://utkualsir.github.io/sharkyclips-site/download.html, close it (also its
+> icon next to the clock), open Command Prompt and run: set SHARKYCLIPS_OFFICIAL_API=reels and then,
+> in the same window, "%LOCALAPPDATA%\Programs\SharkyClips\SharkyClips.exe". 1) Open Settings >
+> Accounts and press Connect next to Instagram; log in with the test Instagram professional account
+> and press Allow. Settings now shows the account's username and profile picture. 2) Import any
+> video of your own that is a few minutes long (drop the file on the home screen) and wait until
+> clips appear. The built-in sample project is for trying the editor only and cannot be shared. 3)
+> Tick one clip and press Share; switch Instagram on; the share screen shows the account it posts
+> to; check the caption and press Share. 4) The clip appears as a Reel on the test account; the app
+> shows the link and later the views. 5) Settings > Accounts > Disconnect removes the access. The
+> screencast shows the same steps.
+
+Before sending the form: put the app's keys into the CI secret (`README.md`, "When a platform approves",
+step 1) and release a version, with the switch still off. Without the keys in the installer the review
+switch above shows no Connect button.
 
 ## 5. Business Verification and access level
 

@@ -6,6 +6,9 @@
 // Each step shows a caption bar (the screencast.md captions) and a visible pointer. When the browser needs the
 // posted clip's numbers it prints "NEED numbers" and waits for "OK" on stdin (record_demos.py fills them in on
 // the fake platform and restarts the app, whose first publish-loop tick fetches them).
+// cfg.real (record_real.py): the platform's real consent page. This browser never opens it; it prints
+// "NEED consent <url>", a plain browser shows the page to the account's owner, and the film of that window is put
+// into the video here (cuts: [from, to, "consent"]).
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
@@ -26,9 +29,11 @@ const ctx = await browser.newContext({
   viewport: { width: W, height: H },
   deviceScaleFactor: 1.5,
   recordVideo: { dir: out, size: { width: 1920, height: 1080 } },
-  extraHTTPHeaders: { [cfg.header[0]]: cfg.header[1] }, // the stand-in consent pages answer only this browser
+  extraHTTPHeaders: cfg.header[1] ? { [cfg.header[0]]: cfg.header[1] } : {}, // the stand-in consent pages answer only this browser
 });
 await ctx.addInitScript(() => {
+  // the app would open the sign-in page in a tab of its own too: the recorder shows it in its place instead
+  window.open = () => ({ closed: false, close() {}, focus() {}, location: {} });
   try {
     if (location.port && location.protocol === "http:") {
       localStorage.setItem("cf-theme", "dark");
@@ -137,6 +142,7 @@ async function scrollTo(sel, top = 90) {
   }, [sel, top]);
   await sleep(900);
 }
+const DARK = "data:text/html,<body style='margin:0;background:%230b1020'></body>"; // dark, like the app
 const NAME = { tiktok: "TikTok", reels: "Instagram", youtube: "YouTube" };
 
 // ------------------------------------------------------------------ shared steps
@@ -160,9 +166,23 @@ async function connect(p, waitSel) {
       const r = await answer;
       const { url } = await r.json();
       await sleep(900);
+      if (cfg.real) {
+        const from = at();
+        await page.goto(DARK);
+        console.log("NEED consent " + url);
+        const ok = await lines.next();
+        if (ok.value !== "OK") throw new Error("the account was not connected: " + ok.value);
+        await page.goto(`${app}/#/settings`, { waitUntil: "load" });
+        await page.waitForSelector(".sacc-list", { timeout: 60000 });
+        await paint();
+        await sleep(1500);
+        cuts.push([from, at() - 0.2, "consent"]);
+        return false;
+      }
       await page.goto(url, { waitUntil: "load" });
       await page.waitForSelector(waitSel, { timeout: 30000 });
       await settled();
+      return true; // a stand-in page: the steps on it are driven here
     },
   };
 }
@@ -246,7 +266,7 @@ async function numbers(text, step) {
   // app shows no "can't reach the server" note meanwhile) is cut out of the video
   await cap(text + " (Later: the time until the numbers come in is cut out.)", step, 3000);
   const from = at();
-  await page.goto("data:text/html,<body style='margin:0;background:%230b1020'></body>"); // dark, like the app
+  await page.goto(DARK);
   console.log("NEED numbers");
   const ok = await lines.next();
   if (ok.value !== "OK") throw new Error("no numbers from record_demos.py");
@@ -274,29 +294,30 @@ async function tiktok() {
   await openAccounts("Settings > Accounts: TikTok is not connected. The user connects TikTok once.", "2");
   const c = await connect("tiktok", "#authorize");
   await click(row("tiktok").locator("button.btn-primary"), 200);
-  await c.open();
-  await cap("TikTok's consent screen: user.info.basic, video.publish, video.list.", "3", 3000);
-  await moveTo(page.locator("li").nth(1));
-  await sleep(1500);
-  await click(page.locator("#authorize"), 400);
-  await page.waitForLoadState("load");
-  await settled();
-  await cap("Connected. The token is stored encrypted on this computer.", "4", 2600);
-  await openAccounts("Connected. The token is stored encrypted on this computer.", "4");
+  if (await c.open()) {
+    await cap("TikTok's consent screen: user.info.basic, video.publish, video.list.", "3", 3000);
+    await moveTo(page.locator("li").nth(1));
+    await sleep(1500);
+    await click(page.locator("#authorize"), 400);
+    await page.waitForLoadState("load");
+    await settled();
+    await cap("Connected. The token is stored encrypted on this computer.", "4", 2600);
+  }
+  await openAccounts("user.info.basic: the app shows which TikTok account is connected. The token is stored encrypted on this computer.", "4");
   await shot("tiktok-connected");
 
   await boardAndShare(0, "tiktok", "The user picks a clip and presses Share.", "5");
   await cap("The user picks a clip and presses Share. TikTok stays on.", "5", 2500);
-  await click(page.locator(".shs-more-btn"), 900);
   await page.waitForSelector(".mp-tt", { timeout: 30000 });
   await scrollTo(".mp-tt", 70);
-  await cap("TikTok's posting rules: the account it posts to (creator info)...", "6", 2800);
+  await cap("TikTok's posting rules, on the share screen: the account it posts to (picture, username, nickname)...", "6", 2800);
   const sel = page.locator(".mp-tt select");
   await moveTo(sel);
   await cap("...\"Who can see this video\" is empty until the user picks it...", "6", 2600);
-  await sel.selectOption("PUBLIC_TO_EVERYONE");
+  // before the audit TikTok only takes "Only me"
+  await sel.selectOption(cfg.real ? "SELF_ONLY" : "PUBLIC_TO_EVERYONE");
   await sleep(1200);
-  await cap("...comments / duet / stitch (stitch is off: the creator turned it off in TikTok)...", "6", 600);
+  await cap("...comments / duet / stitch: all off until the user ticks them, greyed out if turned off in TikTok...", "6", 600);
   const boxes = page.locator(".mp-tt-allow input[type=checkbox]");
   if (await boxes.count()) await moveTo(boxes.first());
   await sleep(2200);
@@ -308,17 +329,17 @@ async function tiktok() {
   await shot("tiktok-disclosure");
   if (await yourBrand.count()) await click(yourBrand, 600);
   await click(disclose, 1200);
-  const decl = page.locator(".mp-tt-decl, .mp-tt-declaration, [data-testid='tt-declaration']").first();
-  if (await decl.count()) {
-    await scrollTo(".mp-tt-decl, .mp-tt-declaration, [data-testid='tt-declaration']", 260);
-    await moveTo(decl);
-  }
+  await scrollTo(".shs-consent", 260);
+  await moveTo(page.locator(".shs-consent"));
   await cap("...and TikTok's Music Usage Confirmation, with the preview of the clip on the left.", "6", 3500);
   await shot("tiktok-panel");
-  await shareAndWait("tiktok", "Confirm and Share: Direct Post (FILE_UPLOAD); the app checks the status until the post is live.", "7");
+  await shareAndWait("tiktok", "The user agrees and presses Share: Direct Post (FILE_UPLOAD); the app checks the status until the post is live.", "7");
   await cap("Shared. The app shows the link to the post on the user's TikTok.", "8", 3500);
-  await numbers("video.list: the views of the user's own posts, next to the clip.", "9");
-  await sleep(3000);
+  if (!cfg.real) {
+    // (before the audit every post is "Only me", and TikTok's video.list returns public posts only)
+    await numbers("video.list: the views of the posts made with SharkyClips, next to the clip.", "9");
+    await sleep(3000);
+  }
   await disconnect("tiktok", "Settings > Accounts > TikTok > Disconnect revokes the token and deletes the data on this computer.", "10");
 }
 
@@ -329,19 +350,22 @@ async function instagram() {
   await openAccounts("Settings > Accounts: Instagram is not connected. The user connects Instagram once.", "2");
   const c = await connect("reels", "#allow");
   await click(row("reels").locator("button.btn-primary"), 200);
-  await c.open();
-  await cap("Instagram's consent screen: instagram_business_basic, instagram_business_content_publish, instagram_business_manage_insights.", "3", 3200);
-  await moveTo(page.locator("li").nth(1));
-  await sleep(1500);
-  await click(page.locator("#allow"), 100);
-  await page.waitForLoadState("load").catch(() => {});
-  await settled().catch(() => {});
-  await cap("Instagram hands a one-time code back to the app on this computer, and the sign-in is finished.", "4", 2600);
-  await openAccounts("Instagram is connected. The token is stored encrypted on this computer.", "4");
+  if (await c.open()) {
+    await cap("Instagram's consent screen: instagram_business_basic, instagram_business_content_publish, instagram_business_manage_insights.", "3", 3200);
+    await moveTo(page.locator("li").nth(1));
+    await sleep(1500);
+    await click(page.locator("#allow"), 100);
+    await page.waitForLoadState("load").catch(() => {});
+    await settled().catch(() => {});
+    await cap("Instagram hands a one-time code back to the app on this computer, and the sign-in is finished.", "4", 2600);
+  }
+  await openAccounts("instagram_business_basic: the app shows the connected account (username and picture). The token is stored encrypted on this computer.", "4");
   await shot("instagram-connected");
 
   await boardAndShare(0, "reels", "The user picks a clip and presses Share with Instagram on.", "5");
-  await cap("instagram_business_basic: the preview shows the connected account.", "5", 3500);
+  const who = page.locator('[data-testid="shs-who-reels"]');
+  if (await who.count()) await moveTo(who);
+  await cap("instagram_business_basic: the share screen shows the account the clip goes to.", "5", 3500);
   await shot("instagram-account");
   await click(page.locator(".shs-more-btn"), 900);
   const capField = page.locator('[data-testid="share-text-input"]').first();
@@ -372,7 +396,7 @@ async function google() {
     await shot("google-tip");
     await click(tipGo, 300);
   }
-  await c.open();
+  if (await c.open()) {
   await cap("Google's sign-in: the user picks the Google account of their YouTube channel.", "3", 2800);
   await click(page.locator("#account"), 300);
   await page.waitForSelector("#allow", { timeout: 30000 });
@@ -384,18 +408,57 @@ async function google() {
   await page.waitForLoadState("load").catch(() => {});
   await settled().catch(() => {});
   await cap("Back in SharkyClips: the sign-in is finished on this computer.", "4", 2500);
-  await openAccounts("YouTube is connected. The token is stored encrypted on this computer only.", "4");
+  }
+  await openAccounts("YouTube is connected: the app shows the channel (channels.list). The token is stored encrypted on this computer only.", "4");
   await shot("google-connected");
 
   await boardAndShare(0, "youtube", "The user picks one of their own clips and presses Share with YouTube on.", "5");
-  await cap("The user checks the title and where the clip goes, then presses Share.", "5", 3500);
+  await cap("The user checks the title, the text and the channel it goes to.", "5", 3500);
   await shot("google-share");
-  await shareAndWait("youtube", "Share: the clip is uploaded to the user's own channel (videos.insert).", "6");
-  await cap("Uploaded to the user's own channel, with a link to the video.", "6", 3500);
-  await go(`${app}/#/library`, null, 1500);
-  await cap("The app lists the clips it uploaded, with their state and numbers.", "7", 3500);
-  await shot("google-library");
-  await disconnect("youtube", "Settings > Accounts > YouTube > Disconnect revokes the token at Google and deletes it from this computer.", "8");
+  // a later time: the clip is uploaded as private with that release time, and nothing is public in this recording
+  await click(page.locator(".shs-more-btn"), 900);
+  await scrollTo("#shs-more", 120);
+  await click(page.locator("#shs-more [role=radio]").nth(1), 900);
+  const day = new Date(Date.now() + 20 * 3600 * 1000);
+  day.setHours(18, 0, 0, 0);
+  if (day.getTime() < Date.now() + 2 * 3600 * 1000) day.setDate(day.getDate() + 1);
+  const pad = (n) => String(n).padStart(2, "0");
+  await page.locator("#shs-more input[type=datetime-local]").fill(
+    `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}T${pad(day.getHours())}:00`);
+  await cap("The user can pick a later time: the clip is uploaded as private with that release time.", "5", 3500);
+  await shot("google-when");
+  await scrollTo('[data-testid="shs-go"]', 300);
+  await click(page.locator('[data-testid="shs-go"]'), 2500);
+  const now = page.locator(".shs-count-btns button").last();
+  if (await now.count()) await click(now, 800);
+  await page.waitForSelector(".shs-result", { timeout: 60000 });
+  await cap("Nothing was sent before the user pressed the button. Now the clip is uploaded (videos.insert).", "6", 3000);
+  const from = at();
+  console.log("NEED uploaded");
+  const up = await lines.next();
+  if (up.value !== "OK") throw new Error("the clip was not uploaded: " + up.value);
+  if (at() - from > 4) cuts.push([from + 1, at() - 1]);
+  await shot("youtube-result");
+  await cap("Uploaded as private. YouTube makes it public at the time the user picked.", "6", 3500);
+
+  await click(page.locator(".modal button", { hasText: /^Done$/ }).last(), 1200);
+  await cap("The user can change or cancel a planned clip: the app then changes or deletes that one video (videos.update, videos.delete).", "7", 3500);
+  const off = page.locator(".sh-card button", { hasText: "Unschedule" }).first();
+  await click(off, 800);
+  await cap("Cancelled by the user: the private video is deleted from the channel. The app never touches videos it didn't upload.", "7", 4500);
+  console.log("NEED cancelled");
+  const gone = await lines.next();
+  if (gone.value !== "OK") throw new Error("the planned clip was not cancelled: " + gone.value);
+  await shot("google-cancelled");
+
+  await go(`${app}/#/studio/brand`, "#channel-style", 900);
+  await scrollTo("#channel-style", 80);
+  await cap("Channel style (optional): only after the user starts it, the app reads the titles, descriptions, tags and views of the user's own videos, read-only.", "8", 5000);
+  await click(page.locator("#channel-style button.btn-primary").first(), 800);
+  await page.waitForSelector("#channel-style .cstyle-grid, #channel-style .notice-error", { timeout: 120000 }).catch(() => {});
+  await cap("The analysis stays on this computer, is refreshed weekly, and is used to suggest titles in the user's own style.", "8", 5000);
+  await shot("google-style");
+  await disconnect("youtube", "Settings > Accounts > YouTube > Disconnect revokes the token at Google and deletes the YouTube numbers and the Channel style data from this computer.", "9");
 }
 
 const t0 = Date.now();
@@ -411,7 +474,9 @@ try {
   await shot("error");
   console.log("ERROR " + (e?.stack || e));
 }
+const film = page.video();
 await ctx.close();
+console.log("VIDEO " + (await film.path()));
 await browser.close();
 console.log("CUTS " + JSON.stringify(cuts));
 console.log(JSON.stringify({ scenario, seconds: Math.round((Date.now() - t0) / 1000), ok: !failed }));

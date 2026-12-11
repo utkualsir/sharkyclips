@@ -855,10 +855,12 @@ def page_legal(code: str, texts: dict, which: str) -> str:
     else:
         # the English text's h1 becomes an h2 under the translated page title
         english = english.replace("<h1>", '<h2 style="font-size:30px">', 1).replace("</h1>", "</h2>", 1)
+        # 1.2.105: what Channel style reads, in full in the reader's language (the English text has it in section 4)
+        own = (f'<h2>{esc(k["channel_h"])}</h2>{fill(k["channel"], c)}' if which == "privacy" else "")
         body = (f'<div class="wrap narrow doc"><div class="page-head" style="padding-bottom:0"><h1>{esc(k["h1"])}</h1></div>'
                 f'<div class="callout"><h2 style="margin-top:0;font-size:20px">{esc(k["summary_h"])}</h2>{fill(k["summary"], c)}'
                 f'<p class="small muted">{fill(t["common"]["english_binding"], c)}</p></div>'
-                f'<div lang="en">{english}</div></div>')
+                f'{own}<div lang="en">{english}</div></div>')
     return document(code, which, texts, k["title"], strip_tags(k["desc"]), body)
 
 

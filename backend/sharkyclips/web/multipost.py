@@ -444,7 +444,12 @@ def _history_overlay(project: Project, cid: str, states: dict) -> dict:
         got = history.shared_clips(project).get(cid) or {}
     except Exception:  # noqa: BLE001 - the history is extra, never breaks the board
         return states
+    # 1.2.105: an upload taken back (unscheduled / deleted) before the history knew how to forget it
+    gone = {u.get("video_id") for u in state.load_uploads(project).get(cid, [])
+            if u.get("cancelled") or u.get("deleted_at")} if (got.get("youtube") or {}).get("video_id") else set()
     for p, post in got.items():
+        if p == "youtube" and post.get("video_id") and post["video_id"] in gone:
+            continue
         cur = states.get(p)
         if not isinstance(cur, dict) or cur.get("status") not in ("idle", "failed", "cancelled", "paused"):
             continue
@@ -2055,7 +2060,10 @@ def api_avatar(platform: str):
     if platform == "youtube":
         from .. import youtube
 
-        url = next((c.get("thumbnail") for c in (youtube.status().get("channels") or []) if c.get("thumbnail")), None)
+        st = youtube.status()
+        picked = st.get("channel") if isinstance(st.get("channel"), dict) else {}
+        url = picked.get("thumbnail") or next(
+            (c.get("thumbnail") for c in (st.get("channels") or []) if c.get("thumbnail")), None)
         p = PF.avatar_path("youtube")
         if url and not p.is_file():
             PF.save_avatar("youtube", url)

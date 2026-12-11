@@ -266,6 +266,9 @@ export type SimpleAccount = {
   reconnect: boolean;
   can_connect: boolean;
   filled_page?: boolean;
+  account?: string | null; // 1.2.105: which account is connected, with its picture
+  avatar?: boolean;
+  connected_at?: string | number | null;
 };
 export type SimpleAccounts = Record<Target, SimpleAccount>;
 

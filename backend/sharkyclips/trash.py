@@ -362,7 +362,7 @@ def posts_of(project: Project, cids: list[str] | None = None) -> list[dict]:
 def _delete_posts(project: Project, cids: list[str] | None) -> dict:
     """Ticked "also delete the posts": YouTube videos and Instagram posts through their APIs.
     TikTok (no delete in its API) and posts SharkyClips can't reach come back as `by_hand`."""
-    from . import platforms as PF, youtube
+    from . import history, platforms as PF, youtube
     from .web import state
 
     done, by_hand, failed = [], [], []
@@ -371,10 +371,12 @@ def _delete_posts(project: Project, cids: list[str] | None) -> dict:
             if post["platform"] == "youtube":
                 youtube.delete_video(post["id"])
                 state.patch_upload(project, post["clip_id"], post["id"], {"missing": True, "deleted_at": _iso(_now())})
+                history.forget_post(project.id, post["clip_id"], "youtube")
                 done.append(post)
             elif post["platform"] == "reels" and post["can_delete"] and PF.connected("reels"):
                 if PF.ig_delete(post["id"]):
                     PF.record(project, post["clip_id"], "reels", deleted=True, status="deleted")
+                    history.forget_post(project.id, post["clip_id"], "reels")
                     done.append(post)
                 else:
                     by_hand.append(post)

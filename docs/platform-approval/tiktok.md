@@ -23,10 +23,10 @@ Portal: https://developers.tiktok.com/apps/ (log in with the SharkyClips owner a
 
 > SharkyClips is a free, open-source desktop app for streamers. It finds the best moments in the
 > user's own stream recording on their own computer, cuts them into vertical short clips with
-> captions, and lets the user share a clip to TikTok, YouTube Shorts and Instagram Reels with one
-> button. Everything runs locally; there is no SharkyClips server. TikTok is used only to post the
-> clips the user chooses to share, to show which account a clip goes to, and to show the views of
-> those posts.
+> captions, and lets the user share a clip to TikTok, YouTube Shorts and Instagram Reels from one
+> share screen. Everything runs locally; there is no SharkyClips server. TikTok is used only to post
+> the clips the user chooses to share, to show which account a clip goes to, and to show the views
+> and likes of those posts.
 
 ## 2. Products
 
@@ -54,9 +54,9 @@ the callback route then has to move to `/`.)
 
 | Scope | Reason |
 |---|---|
-| `user.info.basic` | To show the user which TikTok account a clip will be posted to (display name and avatar on the share screen and in Settings), as TikTok's posting guidelines require. |
-| `video.publish` | To post the short clip the user chose to share, directly to their own TikTok account, with the privacy level and interaction settings the user picks on the share screen. SharkyClips only posts after the user presses Share. |
-| `video.list` | To show the user the views and likes of the clips they posted with SharkyClips, next to each clip, so they can see which moments work. Only the user's own videos posted with SharkyClips are matched. |
+| `user.info.basic` | To show the user which TikTok account is connected (name and profile picture in Settings) and which account a clip will be posted to (shown on the share screen before posting), as TikTok's posting guidelines require. |
+| `video.publish` | To read the creator's posting options (creator_info) and to post the short clip the user chose to share directly to their own TikTok account, with the privacy level, interaction and disclosure settings the user picks on the share screen. Nothing is shared until the user presses Share or turns on Autopilot themselves. Autopilot is off by default and shares to YouTube only, so nothing is ever posted to TikTok without the user pressing Share. |
+| `video.list` | To show the user the views and likes of the clips they posted with SharkyClips, next to each clip, so they can see which moments work. The app reads the list of the user's own recent public posts (id, title, date, link, views, likes) on the user's computer, keeps only the entries of clips posted with SharkyClips and drops the rest at once. |
 
 ## 4. Sandbox test (before the audit)
 
@@ -65,45 +65,56 @@ the callback route then has to move to `/`.)
    (`{"tiktok": {"client_key": "...", "client_secret": "..."}}`) and start the app with
    `SHARKYCLIPS_OFFICIAL_API=tiktok` (dev only; never a user step).
 3. Settings > Accounts > TikTok > **Connect** -> TikTok's page -> **Authorize**.
-4. Share one clip. Unaudited apps can only post as "Only me" (`SELF_ONLY`): that is expected.
-5. Record this run for the audit (see `screencast.md`).
+4. Set the test account to **private** (TikTok's rule for apps before the audit) and share one clip with
+   "Only me": other choices are refused until the audit is done.
+5. Record this run for the audit: `record_real.py` (see `real-consent.md`).
 
 ## 5. Audit form (Content Posting API > "Apply for audit" / "Submit for review")
 
 **Describe your app and how it uses the Content Posting API:**
 
-> SharkyClips is a free desktop app for streamers (Windows, macOS, Linux). The user imports their own
-> stream recording; the app finds highlights on the user's computer and makes vertical clips. When the
-> user presses Share on a clip, SharkyClips shows TikTok's posting screen inside the app: the
-> creator's nickname and avatar from creator_info, a "Who can see this video" choice with no
-> preselected value (only the options creator_info returns), switches for comments, duet and stitch
-> (disabled when the creator turned them off), the commercial content disclosure ("Your brand" /
-> "Branded content", with the matching labels), a preview of the clip, and TikTok's Music Usage
-> Confirmation. Nothing is posted before the user confirms. The clip is uploaded with Direct Post
-> (FILE_UPLOAD, chunked), and the app checks the status with /v2/post/publish/status/fetch/ and tells
-> the user when the post is live or why it failed. The user can disconnect at any time, which revokes
-> the token.
+> SharkyClips is a free desktop app for streamers (Windows, macOS, Linux). The user imports their
+> own stream recording; the app finds highlights on the user's computer and makes vertical clips.
+> When the user opens the share screen for a clip with TikTok switched on, SharkyClips reads
+> creator_info and shows TikTok's posting questions on that screen, above the Share button: the
+> creator's username, nickname and profile picture, "Who can view this video" with no preselected
+> value (only the options creator_info returns), checkboxes for comments, duet and stitch (all off
+> at first, and disabled when the creator turned them off in TikTok), the commercial content
+> disclosure (off at first; "Your brand" / "Branded content" with the matching labels), a preview of
+> the clip, the editable caption, and TikTok's Music Usage Confirmation (plus the Branded Content
+> Policy for branded content), which the user has to tick. Nothing is sent to TikTok before the user
+> presses Share. The app's optional Autopilot is off by default and shares to YouTube only, never to
+> TikTok. After Share there are 10 seconds to undo. The clip is uploaded with Direct Post
+> (FILE_UPLOAD, chunked). The app says that TikTok can take a few minutes to process the video,
+> checks the status with /v2/post/publish/status/fetch/ and shows when the post is live or why it
+> failed. The app adds no watermark or promotional text of its own. The user can disconnect at any
+> time, which revokes the token and deletes the numbers read from TikTok.
 
 **Expected daily posts / users:** start with "under 1,000 users, about 1-5 posts per user per day".
 
-**Content:** only content the user created (their own stream recordings). The app does not scrape,
-re-upload other people's content, or post automatically without the user pressing Share.
+**Content:** Only content the user created (clips from their own stream recordings). The app does not copy or re-upload other people's TikTok posts, and nothing is posted to TikTok without the user pressing Share.
 
 **Demo video:** see `screencast.md` (TikTok part). Upload as MP4, under the portal's size limit.
 
 ## 6. What the audit checks (all built; tick them in the recording)
 
+Checked against TikTok's Content Sharing Guidelines (last updated 30 November 2026) on 11 December 2026.
+
 | TikTok guideline | Where in SharkyClips |
 |---|---|
-| Show the creator's nickname / avatar before posting | share sheet, TikTok panel (`creator_info`) |
+| Fresh creator info; show the creator's nickname before posting | share screen, TikTok panel: picture, @username and nickname (`creator_info` is read every time the share screen opens; the picture is our addition, the rule asks for the nickname) |
+| Stop when the creator can't post right now | TikTok's message is shown and Share is blocked until TikTok works again or the user switches TikTok off |
 | Respect `max_video_post_duration_sec` | too-long clips are left out for TikTok with the reason |
-| Privacy level chosen by the user, no default, only returned options | TikTok panel, privacy select (problem `privacy_missing` blocks Share) |
-| Comment / Duet / Stitch toggles, disabled when the creator turned them off | TikTok panel |
-| Commercial content disclosure with "Your brand" / "Branded content" and labels | TikTok panel (`disclose`, `brand_organic`, `brand_content`) |
-| Music Usage Confirmation (and Branded Content Policy when branded) | consent line on the share sheet |
-| Preview of the content | the big clip preview on the share sheet |
-| Tell the user the post may take a few minutes and show the result | clip status (Processing -> Shared, link) |
-| No watermarks / promotional branding added to user content | SharkyClips adds none (the user's own brand kit is optional) |
+| Title editable | the caption is shown on the share screen and can be edited under "More options" |
+| Privacy level chosen by the user, no default, only returned options | TikTok panel, privacy list (problem `privacy_missing` blocks Share) |
+| Comment / Duet / Stitch: none checked by default, greyed out when the creator turned them off | TikTok panel (`TIKTOK_DEFAULTS`) |
+| Commercial content disclosure, off by default, "Your brand" / "Branded content" and labels | TikTok panel (`disclose`, `brand_organic`, `brand_content`); Share is blocked while it is on with nothing chosen |
+| Branded content can't be private | "Only me" is disabled for branded content, with TikTok's sentence |
+| Music Usage Confirmation (and Branded Content Policy when branded), before the button | linked consent line with a tick box right above Share |
+| Preview of the content | the big clip preview on the share screen |
+| Nothing is sent before consent | Share is blocked until the box is ticked; then 10 seconds to undo |
+| Tell the user the post may take a few minutes and show the result | note under the result, clip status (Processing -> Shared, link) |
+| No watermarks / promotional branding added to user content | SharkyClips adds none (the user's own brand kit is optional and off) |
 
 ## 7. After approval
 

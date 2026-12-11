@@ -6,6 +6,8 @@ What counts: views / likes / privacy / retention SharkyClips read from YouTube f
 uploads, kept in
   * <project>/uploads.json   ("views", "likes", "retention", "stats_at" on each upload)
   * calibration.json         (entries with "source": "youtube")
+  * style/ + My style         (Channel style: the user's own channel's titles, descriptions, tags and
+                              views, and what was made from them; channelstyle.purge)
   * hook_tests.json          (results of the hook test removed in 1.2.81: its YouTube numbers still
                               age out here, nothing writes new ones)
 Numbers the user typed in by hand ("source": "manual") are the user's own and stay.
@@ -125,6 +127,9 @@ def purge(all_: bool = False, now: datetime | None = None) -> dict:
     except Exception:  # noqa: BLE001 - a purge never fails the caller
         out["channel_style"] = 0
     if all_:
+        from . import platforms
+
+        platforms.avatar_path("youtube").unlink(missing_ok=True)  # 1.2.105: the channel picture too
         config.update(yt_data_purged_at=now.isoformat(timespec="seconds"))
     return out
 

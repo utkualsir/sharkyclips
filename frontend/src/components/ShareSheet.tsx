@@ -12,9 +12,9 @@ import { fmtTime } from "../format";
 import { UI_LANGUAGES, useI18n } from "../i18n";
 import { openHandoff, publishApi, TARGET_NAME, type PublishView, type Target, type TikTokSettings } from "../multipost";
 import { assistApi } from "../assist";
-import { shareApi, shareChanged, whenText, type Overflow, type ShareBoard, type ShareBody, type ShareCard, type SharePlan } from "../share";
+import { shareApi, shareChanged, whenText, type Overflow, type ShareBoard, type ShareBody, type ShareCard, type SharePlan, type SharePlatform } from "../share";
 import { useToast } from "../toast";
-import { ConnectDialog, accountsChanged } from "./Accounts";
+import { AccountPicture, ConnectDialog, accountsChanged } from "./Accounts";
 import { CaptionFixer } from "./EasyCut";
 import { ClipEditor, splitTags, tagsLength } from "./ClipEditor";
 import { Icon } from "./Icons";
@@ -28,12 +28,20 @@ const ORDER: Target[] = ["youtube", "tiktok", "reels"];
 const UNDO_S = 10;
 const AUTO_FIX = ["shorten_title", "shorten_description", "shorten_caption", "trim_hashtags", "vary_caption"];
 
+const TT_QUESTIONS = ["privacy_missing", "disclosure_incomplete", "branded_private"];
+
 type Phase = "compose" | "countdown" | "progress";
 type T = ReturnType<typeof useI18n>["t"];
 
 function localInput(d: Date) {
   const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
   return z.toISOString().slice(0, 16);
+}
+
+/** The connected account a platform posts to by itself ("" = by hand, or not connected). */
+function whoOf(p: SharePlatform): string {
+  if (!p.connected || p.by_hand || p.assist || !p.handle) return "";
+  return p.platform === "youtube" ? p.handle : `@${p.handle.replace(/^@/, "")}`;
 }
 
 /** "YouTube and TikTok" in the reader's language. */
@@ -78,6 +86,7 @@ export function ShareSheet({
   const [tab, setTab] = useState<Target | null>(null);
   const [trim, setTrim] = useState(false); // 1.2.82: the trim timeline for this clip
   const moreRef = useRef<HTMLDivElement>(null);
+  const ttRef = useRef<HTMLFieldSetElement>(null);
   const ref = useRef<HTMLDivElement>(null);
 
   const loadBoard = useCallback(
@@ -239,6 +248,11 @@ export function ShareSheet({
         run: () => {
           const i = cards.findIndex((c) => c.id === blocking[0].clip_id);
           if (i >= 0) setFocus(i);
+          // TikTok's own questions are in plain sight (1.2.105); everything else is under More options
+          if (blocking[0].problems[0].platform === "tiktok" && TT_QUESTIONS.includes(blocking[0].problems[0].code) && ttRef.current) {
+            ttRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+          }
           setMore(true);
           window.setTimeout(() => moreRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
         },
@@ -430,6 +444,23 @@ export function ShareSheet({
                   })}
                 </div>
 
+                {/* 1.2.105: which account a clip goes to (TikTok has its own line in its panel) */}
+                {tg.some((p) => p !== "tiktok" && whoOf(board.platforms[p])) && (
+                  <ul className="shs-who" aria-label={t("mp.tt_posting_as")}>
+                    {tg
+                      .filter((p) => p !== "tiktok" && whoOf(board.platforms[p]))
+                      .map((p) => (
+                        <li key={p} data-testid={`shs-who-${p}`}>
+                          <AccountPicture platform={p} name={board.platforms[p].handle} has={board.platforms[p].avatar} stamp={board.platforms[p].connected_at} small />
+                          <span>
+                            {t("mp.tt_posting_as")} <b>{whoOf(board.platforms[p])}</b>
+                          </span>
+                          <PlatformIcon p={p} size={14} />
+                        </li>
+                      ))}
+                  </ul>
+                )}
+
                 {tg.filter((p) => board.platforms[p].assist || board.platforms[p].by_hand).map((p) => (
                   <p key={p} className="shs-line">
                     <PlatformIcon p={p} size={14} /> {t(board.platforms[p].assist ? "ss.line_assist" : "ss.line_hand", { p: TARGET_NAME[p] })}
@@ -485,10 +516,13 @@ export function ShareSheet({
                   </div>
                 )}
 
+                {/* 1.2.105: TikTok's rules want its questions and the account on the share screen itself */}
+                {ttApi && view?.tiktok && <TikTokPanel view={view} onSet={saveTikTok} innerRef={ttRef} />}
+
                 {plan?.needs_consent && (
                   <label className="shs-consent">
                     <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-                    <span>{t("share.tt_consent")}</span>
+                    <TikTokDeclaration view={view} branded={!!view?.tiktok?.settings?.disclose && !!view?.tiktok?.settings?.brand_content} />
                   </label>
                 )}
 
@@ -550,13 +584,6 @@ export function ShareSheet({
 
                     {view && (
                       <Texts key={`${card.id}-${view.drafts.youtube.description.length}-${view.drafts.tiktok.caption.length}-${view.drafts.reels.caption.length}`} view={view} targets={tg} title={many ? card.title : null} onSave={saveTexts} />
-                    )}
-
-                    {ttApi && view?.tiktok && (
-                      <>
-                        <TikTokPanel view={view} onSet={saveTikTok} />
-                        <TikTokDeclaration view={view} branded={!!view.tiktok.settings?.disclose && !!view.tiktok.settings?.brand_content} />
-                      </>
                     )}
 
                     <fieldset className="shs-field">
@@ -912,6 +939,8 @@ function Result({ pid, board, ids, plats, onChanged }: { pid: string; board: Sha
   const settled = rows.every((r) => ["out", "planned", "hand", "failed"].includes(r.kind));
   const allOut = rows.length > 0 && rows.every((r) => r.kind === "out" || r.kind === "planned");
   const act = (fn: Promise<unknown>) => fn.then(onChanged).catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
+  // TikTok's rule: say that its processing takes a moment (posted by the app, not by hand)
+  const ttApi = plats.includes("tiktok") && board.platforms.tiktok.connected && !board.platforms.tiktok.by_hand && !board.platforms.tiktok.assist;
   return (
     <div className="shs-result">
       <div className={`shs-result-head${allOut ? " is-happy" : ""}`}>
@@ -978,6 +1007,11 @@ function Result({ pid, board, ids, plats, onChanged }: { pid: string; board: Sha
           </li>
         ))}
       </ul>
+      {ttApi && (
+        <p className="muted shs-tt-after" data-testid="shs-tt-after">
+          {t("mp.tt_after")}
+        </p>
+      )}
     </div>
   );
 }

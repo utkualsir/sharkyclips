@@ -9,6 +9,216 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.105] - 2026-12-12
+You now always see which account a clip goes to, with its name and picture. The privacy policy says clearly what Channel style reads from your channel.
+
+### New
+- **Your account at a glance:** Settings and the share window show the name and picture of each connected account.
+
+### Improved
+- **A clearer privacy policy:** it now says openly that Channel style reads the titles, descriptions, tags and view counts of the other videos on your channel, why it does this, that the data stays on your computer, and when it is deleted.
+- When you disconnect YouTube, everything Channel style learned from your channel is deleted too. Your own notes and rules stay.
+
+### Fixed
+- A clip you took off the plan was still shown as "Shared", and you could not share it again. Now it is ready to share again.
+- Some Japanese texts had Chinese words in them, for example "Advanced" in Settings. They are now in Japanese.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Bir klibin hangi hesaba gittiğini artık adı ve resmiyle hep görüyorsun. Gizlilik politikası da Kanal Stili'nin kanalından ne okuduğunu açıkça söylüyor.
+
+### Yeni
+- **Hesabın göz önünde:** Ayarlar ve paylaşım penceresi, bağlı her hesabın adını ve resmini gösteriyor.
+
+### İyileştirmeler
+- **Daha açık gizlilik politikası:** Kanal Stili'nin kanalındaki diğer videoların başlıklarını, açıklamalarını, etiketlerini ve izlenme sayılarını okuduğu, bunu neden yaptığı, verinin bilgisayarında kaldığı ve ne zaman silindiği artık açıkça yazıyor.
+- YouTube bağlantısını kesince Kanal Stili'nin kanalından öğrendiği her şey de siliniyor. Kendi notların ve kuralların kalıyor.
+
+### Düzeltmeler
+- Plandan çıkardığın klip hâlâ "Paylaşıldı" görünüyordu ve bir daha paylaşılamıyordu. Artık yeniden paylaşabiliyorsun.
+- Japonca arayüzde bazı yazılarda Çince kelimeler vardı, örneğin Ayarlar'daki "Gelişmiş". Artık hepsi Japonca.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Ahora siempre ves a qué cuenta va un clip, con su nombre y su foto. La política de privacidad dice con claridad qué lee el Estilo del canal en tu canal.
+
+### Nuevo
+- **Tu cuenta a la vista:** Configuración y la ventana para compartir muestran el nombre y la foto de cada cuenta conectada.
+
+### Mejoras
+- **Una política de privacidad más clara:** ahora dice abiertamente que el Estilo del canal lee los títulos, descripciones, etiquetas y vistas de los otros vídeos de tu canal, por qué lo hace, que los datos se quedan en tu ordenador y cuándo se borran.
+- Al desconectar YouTube también se borra todo lo que el Estilo del canal aprendió de tu canal. Tus propias notas y reglas se quedan.
+
+### Correcciones
+- Un clip que habías desprogramado seguía apareciendo como "Compartido" y no podías volver a compartirlo. Ahora sí puedes.
+- Algunos textos en japonés tenían palabras chinas, por ejemplo "Avanzado" en Configuración. Ahora están en japonés.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Agora você sempre vê para qual conta um clipe vai, com nome e foto. A política de privacidade diz com clareza o que o Estilo do canal lê no seu canal.
+
+### Novo
+- **Sua conta à vista:** as Configurações e a janela de compartilhamento mostram o nome e a foto de cada conta conectada.
+
+### Melhorias
+- **Uma política de privacidade mais clara:** agora ela diz abertamente que o Estilo do canal lê os títulos, descrições, tags e visualizações dos outros vídeos do seu canal, por que faz isso, que os dados ficam no seu computador e quando são excluídos.
+- Ao desconectar o YouTube, tudo o que o Estilo do canal aprendeu com o seu canal também é excluído. Suas próprias notas e regras ficam.
+
+### Correções
+- Um clipe que você desagendou ainda aparecia como "Compartilhado" e não dava para compartilhar de novo. Agora dá.
+- Alguns textos em japonês tinham palavras chinesas, por exemplo "Avançado" nas Configurações. Agora estão em japonês.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Du siehst jetzt immer, zu welchem Konto ein Clip geht, mit Name und Bild. Die Datenschutzerklärung sagt klar, was der Kanalstil von deinem Kanal liest.
+
+### Neu
+- **Dein Konto im Blick:** Einstellungen und das Teilen-Fenster zeigen Name und Bild jedes verbundenen Kontos.
+
+### Verbessert
+- **Klarere Datenschutzerklärung:** Sie sagt jetzt offen, dass der Kanalstil die Titel, Beschreibungen, Tags und Aufrufe der anderen Videos auf deinem Kanal liest, warum er das tut, dass die Daten auf deinem Computer bleiben und wann sie gelöscht werden.
+- Wenn du YouTube trennst, wird auch alles gelöscht, was der Kanalstil von deinem Kanal gelernt hat. Deine eigenen Notizen und Regeln bleiben.
+
+### Behoben
+- Ein Clip, den du aus dem Plan genommen hast, stand weiter als "Geteilt" da und ließ sich nicht mehr teilen. Jetzt geht es wieder.
+- In einigen japanischen Texten standen chinesische Wörter, zum Beispiel bei "Erweitert" in den Einstellungen. Jetzt sind sie auf Japanisch.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Tu vois maintenant toujours sur quel compte part un clip, avec son nom et sa photo. La politique de confidentialité dit clairement ce que le Style du canal lit sur ta chaîne.
+
+### Nouveau
+- **Ton compte en un coup d'œil :** les Paramètres et la fenêtre de partage montrent le nom et la photo de chaque compte connecté.
+
+### Améliorations
+- **Une politique de confidentialité plus claire :** elle dit maintenant ouvertement que le Style du canal lit les titres, descriptions, tags et nombres de vues des autres vidéos de ta chaîne, pourquoi il le fait, que les données restent sur ton ordinateur et quand elles sont supprimées.
+- Quand tu déconnectes YouTube, tout ce que le Style du canal a appris de ta chaîne est aussi supprimé. Tes propres notes et règles restent.
+
+### Corrections
+- Un clip retiré du plan restait affiché comme "Partagé" et tu ne pouvais plus le partager. Maintenant, c'est possible.
+- Certains textes japonais contenaient des mots chinois, par exemple "Avancé" dans les Paramètres. Ils sont maintenant en japonais.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Most már mindig látod, melyik fiókba megy egy klip, névvel és képpel. Az adatvédelmi tájékoztató világosan leírja, mit olvas a Csatornastílus a csatornádról.
+
+### Új
+- **A fiókod egy pillantásra:** a Beállítások és a megosztás ablaka minden összekapcsolt fiók nevét és képét mutatja.
+
+### Fejlesztések
+- **Világosabb adatvédelmi tájékoztató:** most már nyíltan leírja, hogy a Csatornastílus a csatornád többi videójának címét, leírását, címkéit és megtekintéseit olvassa, hogy miért teszi ezt, hogy az adatok a gépeden maradnak, és mikor törlődnek.
+- Ha leválasztod a YouTube-ot, minden törlődik, amit a Csatornastílus a csatornádról tanult. A saját jegyzeteid és szabályaid megmaradnak.
+
+### Javítások
+- Ha egy klip ütemezését törölted, az továbbra is "Megosztva" jelzéssel látszott, és nem lehetett újra megosztani. Most már lehet.
+- Néhány japán szövegben kínai szavak voltak, például a "Speciális" a Beállításokban. Most már japánul vannak.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Teraz zawsze widzisz, na które konto trafi klip, z nazwą i zdjęciem. Polityka prywatności jasno mówi, co Styl kanału czyta z twojego kanału.
+
+### Nowości
+- **Twoje konto na widoku:** Ustawienia i okno udostępniania pokazują nazwę i zdjęcie każdego połączonego konta.
+
+### Ulepszenia
+- **Jaśniejsza polityka prywatności:** mówi teraz otwarcie, że Styl kanału czyta tytuły, opisy, tagi i wyświetlenia innych filmów na twoim kanale, dlaczego to robi, że dane zostają na twoim komputerze i kiedy są usuwane.
+- Gdy odłączysz YouTube, znika też wszystko, czego Styl kanału nauczył się z twojego kanału. Twoje własne notatki i zasady zostają.
+
+### Poprawki
+- Klip usunięty z planu nadal był oznaczony jako "Udostępniono" i nie dało się go udostępnić ponownie. Teraz już można.
+- W niektórych japońskich tekstach były chińskie słowa, na przykład "Zaawansowane" w Ustawieniach. Teraz są po japońsku.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Теперь всегда видно, в какой аккаунт уйдёт клип: с именем и картинкой. Политика конфиденциальности ясно говорит, что «Стиль канала» читает на твоём канале.
+
+### Новое
+- **Твой аккаунт на виду:** в настройках и в окне публикации видны имя и картинка каждого подключённого аккаунта.
+
+### Улучшения
+- **Более понятная политика конфиденциальности:** теперь в ней прямо сказано, что «Стиль канала» читает названия, описания, теги и просмотры других видео на твоём канале, зачем он это делает, что данные остаются на твоём компьютере и когда они удаляются.
+- Когда ты отключаешь YouTube, удаляется и всё, что «Стиль канала» узнал о твоём канале. Твои заметки и правила остаются.
+
+### Исправления
+- Клип, снятый с плана, всё ещё показывался как «Опубликован», и его нельзя было опубликовать снова. Теперь можно.
+- В некоторых японских текстах были китайские слова, например «Дополнительно» в настройках. Теперь всё на японском.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+صرت ترى دائمًا إلى أي حساب يذهب المقطع، مع اسمه وصورته. وتقول سياسة الخصوصية بوضوح ما الذي يقرؤه «أسلوب القناة» من قناتك.
+
+### جديد
+- **حسابك أمامك:** تعرض الإعدادات ونافذة المشاركة اسم وصورة كل حساب متصل.
+
+### تحسينات
+- **سياسة خصوصية أوضح:** تقول الآن صراحةً إن «أسلوب القناة» يقرأ عناوين مقاطع الفيديو الأخرى في قناتك وأوصافها ووسومها وعدد مشاهداتها، ولماذا يفعل ذلك، وأن البيانات تبقى على جهازك، ومتى تُحذف.
+- عند فصل YouTube يُحذف أيضًا كل ما تعلّمه «أسلوب القناة» من قناتك. وتبقى ملاحظاتك وقواعدك.
+
+### إصلاحات
+- كان المقطع الذي ألغيت جدولته يظهر كأنه «تمت مشاركته» ولا يمكنك مشاركته من جديد. الآن يمكنك ذلك.
+- كانت في بعض النصوص اليابانية كلمات صينية، مثل «متقدم» في الإعدادات. أصبحت الآن باليابانية.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+现在你总能看到片段会发到哪个账号，包括名称和头像。隐私政策也清楚说明了频道风格会从你的频道读取什么。
+
+### 新功能
+- **账号一目了然：** 设置和分享窗口会显示每个已连接账号的名称和头像。
+
+### 改进
+- **更清楚的隐私政策：** 现在明确写出，频道风格会读取你频道里其他视频的标题、描述、标签和观看量，为什么这样做，数据只保存在你的电脑上，以及什么时候删除。
+- 断开 YouTube 时，频道风格从你的频道学到的一切也会删除。你自己写的备注和规则会保留。
+
+### 修复
+- 取消排期的片段以前仍显示为“已分享”，而且不能再次分享。现在可以了。
+- 日语界面的一些文字里混进了中文词，例如设置里的“高级”。现在都是日语了。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+クリップがどのアカウントに投稿されるか、名前と画像でいつでもわかるようになりました。プライバシーポリシーには「チャンネルのスタイル」が何を読み取るかをはっきり書きました。
+
+### 新機能
+- **アカウントがひと目でわかる：** 設定と共有ウィンドウに、接続中の各アカウントの名前と画像が表示されます。
+
+### 改善
+- **わかりやすいプライバシーポリシー：** 「チャンネルのスタイル」があなたのチャンネルにあるほかの動画のタイトル、説明、タグ、再生数を読み取ること、その理由、データがあなたのパソコンだけに残ること、いつ削除されるかを明記しました。
+- YouTube を切断すると、「チャンネルのスタイル」があなたのチャンネルから学んだ内容もすべて削除されます。自分で書いたメモとルールは残ります。
+
+### 修正
+- 予定を解除したクリップが「共有済み」のまま表示され、もう一度共有できませんでした。今は共有できます。
+- 日本語の画面の一部に中国語の言葉が混ざっていました（たとえば設定の「詳細設定」）。すべて日本語に直しました。
+
+</details>
+
 ## [1.2.104] - 2026-12-11
 Titles and descriptions now sound like a real streamer wrote them, not an AI. Every language and every platform gets its own style, and one button gives you three fresh titles at any time.
 

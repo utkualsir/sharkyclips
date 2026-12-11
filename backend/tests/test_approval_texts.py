@@ -1,0 +1,173 @@
+"""1.2.105: the texts sent to TikTok, Meta and Google, the privacy policy and the app must say the same."""
+
+from __future__ import annotations
+
+import html
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from sharkyclips import config, platforms, youtube
+
+REPO = Path(__file__).resolve().parents[2]
+FORMS = REPO / "docs/platform-approval"
+POLICY = (REPO / "docs/sitegen/legal/privacy.html").read_text(encoding="utf-8")
+FIELDS = json.loads((FORMS / "form-fields.json").read_text(encoding="utf-8"))
+LANGS = ("en", "tr", "es", "pt", "de", "fr", "hu", "ru", "ar", "zh", "ja", "pl")
+
+
+def flat(text: str) -> str:
+    """One line, without Markdown quote marks and HTML tags."""
+    text = re.sub(r"(?m)^\s*>\s?", "", text)
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", text))).strip()
+
+
+def md(name: str) -> str:
+    return flat((FORMS / name).read_text(encoding="utf-8"))
+
+
+def strings(node) -> list[str]:
+    if isinstance(node, dict):
+        return [s for v in node.values() for s in strings(v)]
+    if isinstance(node, list):
+        return [s for v in node for s in strings(v)]
+    return [node] if isinstance(node, str) else []
+
+
+def section(anchor: str) -> str:
+    """The policy's part from its anchor to the next h2."""
+    start = POLICY.index(f'id="{anchor}"')
+    end = POLICY.find("<h2", start + 1)
+    return POLICY[start:end if end > 0 else None]
+
+
+# ------------------------------------------------------------------ the permissions are the ones the app asks for
+
+
+def asked() -> dict[str, set[str]]:
+    return {"tiktok": set(platforms.TIKTOK_SCOPES.split(",")), "instagram": set(platforms.IG_SCOPES.split(",")),
+            "google": {s.rsplit("/", 1)[1] for s in youtube.SCOPES}}
+
+
+@pytest.mark.parametrize("who,anchor,doc", [("tiktok", "tiktok", "tiktok.md"), ("instagram", "instagram", "meta.md"),
+                                            ("google", "youtube", "google.md")])
+def test_policy_forms_and_app_name_the_same_permissions(who, anchor, doc):
+    want = asked()[who]
+    table = set(re.findall(r"<tr><td><code>([\w.]+)</code></td>", section(anchor)))
+    assert table == want, (who, "policy table", table, want)
+    text = (FORMS / doc).read_text(encoding="utf-8")
+    for scope in want:
+        assert scope in text, (doc, scope)
+    fields = json.dumps(FIELDS["meta" if who == "instagram" else who])
+    assert all(s in fields for s in want), who
+
+
+def test_no_permission_the_app_does_not_ask_for():
+    everything = POLICY + json.dumps(FIELDS) + "".join(
+        f.read_text(encoding="utf-8") for f in FORMS.glob("*.md")) + (
+        REPO / "docs/audits/youtube-api-audit.md").read_text(encoding="utf-8")
+    for other in ("instagram_manage_messages", "instagram_business_manage_comments", "user.info.profile",
+                  "user.info.stats", "youtube.force-ssl", "auth/yt-analytics"):
+        assert other not in everything, other
+
+
+# ------------------------------------------------------------------ the form fields are the texts of the .md files
+
+
+@pytest.mark.parametrize("who,doc", [("tiktok", "tiktok.md"), ("meta", "meta.md"), ("google", "google.md")])
+def test_form_fields_and_documents_are_in_step(who, doc):
+    text = md(doc)
+    missing = [s[:90] for s in strings(FIELDS[who]) if len(s) > 160 and "docs/platform-approval/" not in s
+               and "FILL_BY_HAND" not in s and any(flat(p) not in text for p in s.split("\n\n") if len(p) > 160)]
+    assert not missing, missing
+
+
+def test_files_the_forms_name_exist():
+    for s in strings(FIELDS):
+        for f in re.findall(r"docs/platform-approval/[\w./-]+\.(?:mp4|md|py)", s):
+            assert (REPO / f).is_file(), f
+    for doc in FORMS.glob("*.md"):
+        for f in re.findall(r"`((?:[\w-]+/)*[\w-]+\.(?:md|py|mjs))`", doc.read_text(encoding="utf-8")):
+            assert (FORMS / f).is_file() or (REPO / f).is_file() or list(REPO.glob(f"backend/**/{f}")), (doc.name, f)
+
+
+def test_google_justification_is_the_same_in_the_app_guide():
+    guide = flat((REPO / "docs/google-verification.md").read_text(encoding="utf-8"))
+    for part in FIELDS["google"]["scope_justification"].split("\n\n"):
+        assert flat(part) in guide, part[:80]
+    assert len(FIELDS["google"]["scope_justification_short"]) <= 1000
+
+
+# ------------------------------------------------------------------ no sentence the app contradicts
+
+
+def test_share_or_autopilot_sentence():
+    texts = {"tiktok.md": md("tiktok.md"), "meta.md": md("meta.md"), "google.md": md("google.md"), "policy": flat(POLICY)}
+    for name, t in texts.items():
+        assert "Autopilot" in t and "off by default" in t, name
+        # the old promise was wrong for YouTube: Autopilot uploads without a press on Share
+        for old in ("Nothing is posted without", "nothing is ever uploaded without", "never uploads anything by itself",
+                    "never posts by itself", "never acts without the user"):
+            assert old.lower() not in t.lower(), (name, old)
+
+
+def test_autopilot_is_off_until_the_user_turns_it_on():
+    from sharkyclips import autopilot
+
+    assert config.DEFAULTS.get("easy_autopilot") in (None, False)
+    assert config.DEFAULTS.get("watch_publish", "off") in ("off", None)
+    before = config.get("easy_autopilot")
+    try:
+        for value in (None, False, 1, "yes"):  # only an explicit "on" from the switch counts
+            config.update(easy_autopilot=value)
+            assert autopilot.enabled() is False, value
+    finally:
+        config.update(easy_autopilot=before)
+
+
+def test_google_texts_do_not_claim_what_is_not_there():
+    for name in ("google.md",):
+        t = md(name)
+        assert "privacy setting the user sees" not in t  # the share screen has none
+        assert "not uploaded with SharkyClips" in t  # Channel style reads those too: said openly
+    assert "channel-style" in POLICY
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_every_language_tells_about_channel_style(lang):
+    texts = json.loads((REPO / f"docs/sitegen/i18n/{lang}.json").read_text(encoding="utf-8"))
+
+    def find(node, key):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k == key:
+                    return v
+                hit = find(v, key)
+                if hit:
+                    return hit
+        return None
+
+    body = find(texts, "channel") or texts.get("privacy.channel")
+    assert body and len(flat(body if isinstance(body, str) else json.dumps(body, ensure_ascii=False))) > 120, lang
+    page = REPO / "docs/site" / ("" if lang == "en" else lang) / "privacy.html"
+    assert "channel-style" in page.read_text(encoding="utf-8"), lang
+
+
+# ------------------------------------------------------------------ the languages don't mix
+
+
+def test_translation_check_catches_another_language():
+    import shutil
+    import subprocess
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    code = ("import {mixed} from './frontend/scripts/lang-mix.mjs';"
+            "console.log(JSON.stringify([mixed('ja','進階'),mixed('ja','詳細設定'),mixed('tr','Gelişmiş ayarlar'),"
+            "mixed('zh','高级设置'),mixed('zh','詳細設定を開く'),mixed('en','Настройки')].map(x=>!!(x&&x.length!==0))))")
+    r = subprocess.run([node, "--input-type=module", "-e", code], cwd=str(REPO), capture_output=True, text=True,
+                       encoding="utf-8", timeout=60)
+    assert json.loads(r.stdout) == [True, False, False, False, True, True], r.stdout + r.stderr

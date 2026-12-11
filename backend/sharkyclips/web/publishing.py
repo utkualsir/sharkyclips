@@ -1174,7 +1174,7 @@ def api_publish_now(project_id: str, cid: str) -> dict:
 @router.post("/api/library/{project_id}/{cid}/cancel")
 def api_cancel(project_id: str, cid: str) -> dict:
     """Unschedule: stops its jobs and deletes a scheduled upload from YouTube."""
-    from .. import youtube
+    from .. import history, youtube
 
     A = _app()
     project, cand, key = _key_parts(project_id, cid)
@@ -1189,6 +1189,7 @@ def api_cancel(project_id: str, cid: str) -> dict:
         deleted = youtube.delete_video(live["video_id"])
         state.patch_upload(project, cid, live["video_id"], {"missing": True, "cancelled": True,
                                                             "cancelled_at": iso(P.now_utc())})
+        history.forget_post(project.id, cid, "youtube")  # 1.2.105: it showed as "Shared" and never went out again
     item = P.get(key)
     if item:
         P.put(P.unschedule(item))

@@ -707,8 +707,16 @@ def finish_auth(code: str, state: str) -> dict:
     _write_token(tok)
     dismiss_signed_out()
     (folder() / "playlists.json").unlink(missing_ok=True)
+    _forget_picture()
     _refresh_channels(tok)
     return status()
+
+
+def _forget_picture() -> None:
+    """Another account / channel: its picture is fetched again when it is shown."""
+    from . import platforms
+
+    platforms.avatar_path("youtube").unlink(missing_ok=True)
 
 
 def _refresh_channels(tok: dict | None = None) -> dict:
@@ -741,6 +749,7 @@ def select_channel(channel_id: str) -> dict:
     tok["channel"] = pick
     tok["channel_picked"] = True
     _write_token(tok)
+    _forget_picture()
     return status()
 
 

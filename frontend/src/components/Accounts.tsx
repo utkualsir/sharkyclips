@@ -65,13 +65,15 @@ export function StatusPill({ a }: { a: Account | undefined }) {
   );
 }
 
-function Avatar({ a }: { a: Account }) {
+/** The connected account's picture (kept on this computer), or its first letter. */
+export function AccountPicture({ platform, name, has, stamp, small }: { platform: Target; name?: string | null; has?: boolean; stamp?: string | number | null; small?: boolean }) {
   const [broken, setBroken] = useState(false);
-  if (a.avatar && !broken)
-    return <img className="acc-avatar" src={accountsApi.avatar(a.platform, a.connected_at ?? "")} alt="" onError={() => setBroken(true)} />;
+  const cls = `acc-avatar${small ? " acc-avatar-sm" : ""}`;
+  if (has && !broken)
+    return <img className={cls} data-testid={`acc-picture-${platform}`} src={accountsApi.avatar(platform, stamp ?? "")} alt="" onError={() => setBroken(true)} />;
   return (
-    <span className={`acc-avatar acc-avatar-ph pf-bg-${a.platform}`} aria-hidden="true">
-      {(a.handle || "?").replace(/^@/, "").slice(0, 1).toUpperCase()}
+    <span className={`${cls} acc-avatar-ph pf-bg-${platform}`} aria-hidden="true">
+      {(name || "?").replace(/^@/, "").slice(0, 1).toUpperCase()}
     </span>
   );
 }
@@ -363,7 +365,7 @@ function SocialCard({ a, quota, onChange }: { a: Account; quota: Quota | null | 
       {p === "tiktok" && <TikTokStudioBox a={a} onChange={() => (accountsChanged(), onChange())} />}
       {a.connected && !viaBrowser && (
         <div className="acc-who">
-          <Avatar a={a} />
+          <AccountPicture platform={a.platform} name={a.handle} has={a.avatar} stamp={a.connected_at} />
           <div className="acc-who-text">
             <b dir="auto">{a.handle ? `@${a.handle.replace(/^@/, "")}` : t("acc.connected")}</b>
             {a.name && a.name !== a.handle && <span className="muted" dir="auto">{a.name}</span>}

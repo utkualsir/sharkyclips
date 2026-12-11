@@ -17,10 +17,21 @@ platform reviews once, and every user then just presses **Connect** (the platfor
 | `tiktok.md` | TikTok for Developers: app registration, Login Kit (Desktop), Content Posting API (Direct Post), scope reasons, the audit form, and what the audit checks |
 | `meta.md` | Meta for Developers: the decision **appeal first vs. a new app**, app settings, Instagram API with Instagram Login, permission reasons, App Review, Business Verification |
 | `screencast.md` | The screen-recording script both reviews ask for (scene by scene, what to show and say) |
+| `real-consent.md` | **Read before recording:** the videos with the platforms' real consent screens: what to set up, who does what, when the owner signs in |
 | `form-fields.json` | The same form texts as plain field -> text pairs, for Claude in Chrome |
-| `google.md` | Google OAuth verification: why SharkyClips asks for the `youtube` scope, API calls per feature, limited-use statement |
+| `google.md` | Google OAuth verification: why SharkyClips asks for the `youtube` scope, API calls per feature, Channel style, limited-use statement |
 | `videos/` | The demo videos: `sharkyclips-tiktok-demo.mp4` (TikTok audit), `sharkyclips-instagram-demo.mp4` (Meta App Review), `sharkyclips-google-demo.mp4` (Google verification, as an unlisted YouTube link); `form-fields.json` > `videos` says which form takes which |
 | `record_demos.py` + `.mjs` | Remakes the three videos from the real app (sample stream, fake platform servers, tagged consent stand-ins): `.venv/Scripts/python docs/platform-approval/record_demos.py [--only tiktok,instagram,google]` |
+| `record_real.py` | The same videos with the platform's own consent page, into `videos/real/` (`real-consent.md`). Send these to the reviewers |
+
+## What every text must say the same way
+
+* Nothing is shared until the user presses **Share** or turns on **Autopilot** themselves. Autopilot is off by default
+  and shares to YouTube only.
+* The app shows the connected account's name and picture (Settings > Accounts, and the share screen).
+* "Channel style" reads the titles, descriptions, tags and views of the user's own channel's videos, only after the
+  user starts it, read-only, kept on the user's computer.
+* `backend/tests/test_approval_texts.py` compares the permissions in the app, the privacy policy and these texts.
 
 ## Public pages the forms point to (already live on the website)
 
@@ -45,7 +56,7 @@ platform reviews once, and every user then just presses **Connect** (the platfor
 * Posting: TikTok Direct Post (`/v2/post/publish/video/init/`, chunked upload, status fetch),
   Instagram Reels (resumable container, status, `media_publish`), retries, rate limits, token refresh
   in the background, one-click "Reconnect" when a sign-in really ends.
-* Settings shows only "Connected" / "Not connected" per platform. Nothing about reviews or apps is
+* Settings shows per platform "Connected" (with the account's name and picture) or "Not connected". Nothing about reviews or apps is
   shown to users.
 * Until the switch is on: Share uploads to YouTube by itself and opens the TikTok / Instagram upload
   pages filled in (the person presses Post). TikTok / Instagram never hold YouTube up.

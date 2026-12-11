@@ -208,7 +208,22 @@ def test_api_and_disconnect_purges(yt):
     assert not cs.due()  # analysed just now: next week
     youtube.disconnect()
     assert not cs._path("channel_videos.json").exists()  # API data goes with the sign-in
-    assert cs.load()["performance"] == {}
+    assert not (cs.load() or {}).get("performance") and not (cs.load() or {}).get("kinds")
+    kept = json.loads(cs._path("style_profile.json").read_text(encoding="utf-8"))
+    assert set(kept) == {"edits"} and kept["edits"]["notes"] == "x"  # only what the user typed (1.2.105)
+
+
+def test_old_channel_data_is_deleted_and_read_again_while_connected(yt):
+    _seed(yt)
+    cs.refresh()
+    now = datetime.now(timezone.utc)
+    assert cs.purge(now=now + timedelta(days=29)) == 0  # fresh enough
+    assert cs.purge(now=now + timedelta(days=31)) > 0
+    assert not cs._path("channel_videos.json").exists() and cs.load() is None
+    cs._path("style_state.json").unlink(missing_ok=True)
+    assert cs.due()  # YouTube is still connected: read again, as before
+    cs.refresh()
+    assert cs.load() and not cs.due()
 
 
 # ===================================================================== full video

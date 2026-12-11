@@ -527,6 +527,14 @@ def test_full_schedule_flow_never_twice_reschedule_cancel_publish_now(yt):
         assert r["deleted"] and vid3 not in yt.videos
         rows = {x["key"]: x for x in c.get("/api/library").json()["rows"]}
         assert rows[keys[2]]["status"] == "draft"
+        # 1.2.105: and it counts as not shared (it showed "Shared", and Share skipped it for ever)
+        from sharkyclips import history
+        from sharkyclips.web import multipost
+
+        assert multipost.clip_states(project, "c03")["youtube"]["status"] == "idle"
+        history.note_post(project, "c03", "youtube", url=f"https://youtu.be/{vid3}", video_id=vid3)  # left by 1.2.104
+        assert multipost.clip_states(project, "c03")["youtube"]["status"] == "idle"
+        history.forget_post(project.id, "c03", "youtube")
 
         # publish now: uploads at once with the chosen privacy (counts on today's limit)
         config.update(publish_daily_limit=5)

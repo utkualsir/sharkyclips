@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { mixed } from "./lang-mix.mjs";
 
 const root = fileURLToPath(new URL("../src/", import.meta.url));
 const PLURAL = /_(zero|one|two|few|many|other)$/;
@@ -74,6 +75,68 @@ for (const f of readdirSync(join(root, "i18n/locales"))) {
   }
 }
 
+// 1.2.105: every text in its own language and writing system (lang-mix.mjs)
+const repo = fileURLToPath(new URL("../../", import.meta.url));
+// another language on purpose
+const MIX_OK = [/^words\.syntax$/, /^swear\.why\.dotless$/]; // they explain the Turkish dotless letter
+const wrong = [];
+const look = (where, lang, text) => {
+  const why = mixed(lang, text);
+  if (why.length) wrong.push(`${where}: ${why.join("; ")} | ${String(text).replace(/\s+/g, " ").slice(0, 90)}`);
+};
+let looked = 0;
+for (const c of files) {
+  for (const [k, v] of valuesOf(`${c}.ts`)) {
+    if (MIX_OK.some((r) => r.test(k))) continue;
+    looked++;
+    look(`${c}.ts ${k}`, c, v);
+  }
+}
+const site = join(repo, "docs/sitegen/i18n");
+const deep = (o, path, fn) => {
+  if (typeof o === "string") fn(path, o);
+  else if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) deep(v, path ? `${path}.${k}` : k, fn);
+};
+for (const f of readdirSync(site).filter((x) => x.endsWith(".json")))
+  deep(JSON.parse(readFileSync(join(site, f), "utf8")), "", (path, v) => {
+    looked++;
+    look(`website ${f} ${path}`, f.slice(0, -5), v);
+  });
+for (const c of files) {
+  const f = join(repo, c === "en" ? "README.md" : `README.${c}.md`);
+  // code blocks, links and pictures (with their addresses) are the same in every language
+  const text = readFileSync(f, "utf8").replace(/```[\s\S]*?```/g, " ").replace(/\]\([^)]*\)/g, "] ");
+  for (const line of text.split(/\r?\n/)) {
+    looked++;
+    look(`README ${c}`, c, line);
+  }
+}
+// the newest release notes (older ones are history)
+const notes = readFileSync(join(repo, "CHANGELOG.md"), "utf8").split(/^## \[/m)[1] ?? "";
+for (const part of notes.split(/<!-- lang:/).slice(1)) {
+  const c = part.slice(0, part.indexOf(" "));
+  for (const line of part.slice(part.indexOf("-->") + 3).replace(/<\/?(details|summary)>/g, " ").split(/\r?\n/)) {
+    looked++;
+    look(`CHANGELOG ${c}`, c, line);
+  }
+}
+// notices written in the Python code: {"en": "...", "ja": "..."}
+const py = (d) => readdirSync(d).flatMap((n) => {
+  const p = join(d, n);
+  return statSync(p).isDirectory() ? (n === "__pycache__" ? [] : py(p)) : n.endsWith(".py") ? [p] : [];
+});
+for (const f of py(join(repo, "backend/sharkyclips"))) {
+  for (const m of readFileSync(f, "utf8").matchAll(/"([a-z]{2})":\s*"((?:[^"\\\n]|\\.)*)"/g)) {
+    if (!files.includes(m[1])) continue;
+    looked++;
+    look(`${f.slice(repo.length).replace(/\\/g, "/")} ${m[1]}`, m[1], m[2]);
+  }
+}
+if (wrong.length) {
+  bad++;
+  console.log(`not in its own language (${wrong.length}):\n  ${wrong.join("\n  ")}`);
+}
+
 const srcFiles = [];
 const walk = (d) => {
   for (const n of readdirSync(d)) {
@@ -90,5 +153,5 @@ if (undef.length) {
   bad++;
   console.log("used but not defined:", undef.join(", "));
 }
-console.log(bad ? "i18n check FAILED" : `i18n OK: ${ui.length} languages, ${en.size} keys, ${used.size} used literally`);
+console.log(bad ? "i18n check FAILED" : `i18n OK: ${ui.length} languages, ${en.size} keys, ${used.size} used literally, ${looked} texts in their own language`);
 process.exit(bad ? 1 : 0);

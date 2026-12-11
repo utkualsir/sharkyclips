@@ -1,14 +1,13 @@
 # YouTube API Services audit and quota extension (SharkyClips)
 
 Where: the **YouTube API Services - Audit and Quota Extension Form**
-(https://support.google.com/youtube/contact/yt_api_form). Prepared for SharkyClips 1.2.38;
+(https://support.google.com/youtube/contact/yt_api_form). Updated for SharkyClips 1.2.105;
 nothing has been submitted. Google changes the form now and then; map these answers to the
 current fields. Submit **after** the OAuth verification (or together with it): the reviewer
 looks at the same consent screen and site.
 
-**Why:** until the audit passes, every video uploaded through the project is locked to private
-(the app detects this and tells the user), and all users share the project's 10,000 units a day
-(about 6 uploads).
+**Why:** all users of the built-in sign-in share the project's daily upload quota. (Uploads of unaudited
+projects are no longer forced to private since 2 November 2026, see `backend/sharkyclips/youtube.py`.)
 
 ## Form answers
 
@@ -31,26 +30,25 @@ looks at the same consent screen and site.
 **Describe how your API client uses the YouTube API Services**
 
 > SharkyClips turns the user's own stream recordings into short vertical clips on the user's
-> computer. With the YouTube API the user uploads those clips to their own channel, schedules
-> them (private + publishAt), changes or cancels scheduled clips, adds them to a playlist, and
-> sees their views and likes. An optional A/B hook test reads the average view percentage of one
-> of the user's own clips through the YouTube Analytics API. Every action is started by the user;
-> the app never touches videos it didn't upload, other channels, comments or subscribers.
+> computer. With the YouTube API the user uploads those clips (and, if they want, the full recording) to
+> their own channel, schedules them (private + publishAt), changes or cancels scheduled clips, adds them to
+> a playlist, and sees their views and likes. If the user starts "Channel style", the app also reads the
+> titles, descriptions, tags, view counts, length, category, publish date and visibility of all videos on
+> the user's own channel (read-only, refreshed weekly) to suggest titles in the user's own style. Nothing is
+> shared until the user presses Share or turns on Autopilot themselves (off by default). The app never
+> changes videos it didn't upload and never reads other channels, comments or subscribers.
 
 **APIs and methods**
 
 - YouTube Data API v3: `videos.insert` (resumable), `videos.update`, `videos.delete` (only own
-  scheduled clips), `videos.list` (`part=statistics,status,snippet`, own video IDs, up to 50 per
-  call), `thumbnails.set`, `channels.list` (`mine=true`), `playlists.list` / `playlists.insert`
+  scheduled clips), `videos.list` (own video IDs, up to 50 per call; for Channel style
+  all videos of the own channel), `playlistItems.list` (own uploads list, for Channel style), `thumbnails.set`, `channels.list` (`mine=true`), `playlists.list` / `playlists.insert`
   (`mine=true`), `playlistItems.insert`, optional `liveBroadcasts.list` (`mine=true`) +
   `liveChatMessages.list` (own live stream, read-only, off by default).
-- YouTube Analytics API v2: `reports.query` (`ids=channel==MINE`, `dimensions=video`,
-  `metrics=views,averageViewDuration,averageViewPercentage`, filtered to own video IDs).
 
 **Authentication**
 
-> OAuth 2.0 authorization code flow with PKCE and a loopback redirect, scopes `youtube` and
-> `yt-analytics.readonly`. Tokens are stored encrypted on the user's computer only.
+> OAuth 2.0 authorization code flow with PKCE and a loopback redirect, one scope: `youtube`. Tokens are stored encrypted on the user's computer only.
 
 **Is API data shown to anyone other than the authenticated user?**
 
@@ -58,12 +56,13 @@ looks at the same consent screen and site.
 
 **Do you store API data? For how long? How is it deleted?**
 
-> Only on the user's computer: video IDs of the user's own SharkyClips uploads, and the latest
-> views / likes / privacy / retention of those videos. While YouTube is connected and the app
-> runs, the numbers are refreshed every few hours (statistics about twice a day). Any number not
-> refreshed for 30 days is deleted automatically (`backend/sharkyclips/ytdata.py`). Disconnect
-> revokes the token and deletes every fetched number at once; if Google ends the sign-in and the
-> user doesn't reconnect, the numbers are deleted after 7 days. The developer stores nothing.
+> Only on the user's computer: video IDs of the user's own SharkyClips uploads, the latest views / likes /
+> privacy of those videos, and, if the user started Channel style, the details of their own channel's videos
+> listed above and the analysis made from them. While YouTube is connected and the app runs, the numbers are
+> refreshed every few hours and Channel style once a week. Anything not refreshed for 30 days is deleted
+> automatically (`backend/sharkyclips/ytdata.py`). Disconnect revokes the token and deletes all of it at
+> once; if Google ends the sign-in and the user doesn't reconnect, it is deleted after 7 days. The developer
+> stores nothing.
 
 **Do you aggregate data across users / combine with other data?**
 
@@ -73,12 +72,10 @@ looks at the same consent screen and site.
 
 **Quota requested**
 
-> `<100,000>` units/day. One upload = 1,600 (insert) + 50 (thumbnail) + 50 (playlist item) ≈
-> 1,700 units; changing or cancelling a scheduled clip 50; statistics 1 unit per 50 videos.
-> With the shared client and N active users posting ~2 clips a day: N × ~3,400 units. The app
-> counts units locally, never plans more uploads than the quota allows, waits for the daily
-> reset when Google says the quota is used up, and lets heavy uploaders use their own Google
-> project (Settings → YouTube → Advanced). We'll ask for more with real usage numbers.
+> `<number>` video uploads per day. Each clip is one `videos.insert`; a thumbnail, a playlist entry and a
+> later change are one write each; statistics are one read per 50 videos. The app counts locally, says so when
+> the day's uploads are used up, waits for the daily reset, and lets heavy uploaders use their own Google
+> project (Settings > Advanced). We'll ask for more with real usage numbers.
 
 **Branding / ToS display**
 
@@ -86,17 +83,17 @@ looks at the same consent screen and site.
 > the Connect button the app links the YouTube Terms of Service, the Google Privacy Policy and
 > the SharkyClips privacy policy, and says that SharkyClips uses YouTube API Services.
 
-**Screencast / documentation:** the same unlisted demo video as for OAuth verification, plus
-the audit part of the script ([demo-videos.md](demo-videos.md#a-google-oauth-verification--youtube-api-audit)).
+**Screencast / documentation:** the same unlisted demo video as for the OAuth verification
+([google.md](../platform-approval/google.md)).
 
 ## Policy points a reviewer checks (and where SharkyClips stands)
 
 | Policy | Status |
 |---|---|
 | Refresh or delete stored API data within 30 days | Done in 1.2.38 (`ytdata.purge`, daily) |
-| Delete authorized data when access is revoked | Done in 1.2.38 (Disconnect; revoked sign-in after 7 days) |
+| Delete authorized data when access is revoked | Done (Disconnect; revoked sign-in after 7 days; since 1.2.105 also everything Channel style made) |
 | Link YouTube ToS + Google Privacy Policy before sign-in | Done (Settings → YouTube, publish dialog) |
-| Privacy policy names the data, scopes, storage, deletion | Done (site, section 4, updated 10 Nov 2026) |
+| Privacy policy names the data, scopes, storage, deletion | Done (site, section 4, updated 11 Dec 2026 with Channel style) |
 | Don't misrepresent uploads as YouTube's | Done (no logos, plain text) |
 | Synthetic / AI voice disclosure on uploads | Done since 1.2.19 (`containsSyntheticMedia` + description line when a dub voice is used) |
 | Users can disconnect in the app | Done (Settings → Accounts / YouTube) |

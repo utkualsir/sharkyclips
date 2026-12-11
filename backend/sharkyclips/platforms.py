@@ -278,13 +278,26 @@ def simple(name: str) -> dict:
         from . import youtube
 
         st = youtube.status()
-        return {"platform": "youtube", "connected": bool(st["connected"]),
-                "reconnect": bool(not st["connected"] and st.get("signed_out")), "can_connect": True}
+        conn = bool(st["connected"])
+        ch = st.get("channel") if isinstance(st.get("channel"), dict) else {}
+        return {"platform": "youtube", "connected": conn,
+                "reconnect": bool(not conn and st.get("signed_out")), "can_connect": True,
+                "account": (ch.get("title") or None) if conn else None,
+                "avatar": bool(conn and ch.get("thumbnail")), "connected_at": st.get("connected_at") if conn else None}
     on = official.enabled(name)
     conn = official_connected(name)
-    lost = on and bool((load_token(name) or {}).get("official")) and not conn
+    tok = load_token(name) or {}
+    lost = on and bool(tok.get("official")) and not conn
     return {"platform": name, "connected": conn, "reconnect": lost, "can_connect": on,
-            "filled_page": not conn}
+            "filled_page": not conn, **(_who(name, tok) if conn else {"account": None, "avatar": False,
+                                                                       "connected_at": None})}
+
+
+def _who(name: str, tok: dict) -> dict:
+    """Which account is connected (name + picture): shown in Settings and before sharing (1.2.105)."""
+    handle = tok.get("handle") or (tok.get("account") if name == "reels" else None)
+    return {"account": f"@{str(handle).lstrip('@')}" if handle else tok.get("account"),
+            "avatar": avatar_path(name).is_file(), "connected_at": tok.get("connected_at") or tok.get("saved_at")}
 
 
 def status(name: str) -> dict:
@@ -1558,9 +1571,9 @@ def ig_stats(media: str) -> dict:
     tok = _ig_token()
     out: dict = {}
     r = _http().get(f"{_ig_graph(tok)}/{media}", timeout=30,
-                    params={"fields": "like_count,comments_count,permalink", "access_token": tok["access_token"]})
+                    params={"fields": "like_count,permalink", "access_token": tok["access_token"]})
     d = _ig_json(r, "stats")
-    out["likes"], out["comments"], out["url"] = d.get("like_count"), d.get("comments_count"), d.get("permalink")
+    out["likes"], out["url"] = d.get("like_count"), d.get("permalink")
     try:
         r = _http().get(f"{_ig_graph(tok)}/{media}/insights", timeout=30,
                         params={"metric": "views", "access_token": tok["access_token"]})

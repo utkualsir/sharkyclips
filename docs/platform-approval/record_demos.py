@@ -87,15 +87,18 @@ TT_SCOPES = {"user.info.basic": "Read your profile info (avatar, display name)",
              "video.list": "Read your public videos and their view counts"}
 IG_SCOPES = {"instagram_business_basic": "Access your profile info (username, profile picture)",
              "instagram_business_content_publish": "Publish Reels to your account",
-             "instagram_business_manage_insights": "Read insights (views, likes) of your media"}
+             "instagram_business_manage_insights": "Read insights (views) of your media"}
 GOOGLE_SCOPES = {"https://www.googleapis.com/auth/youtube": "Manage your YouTube account"}
+
+
+AUTO_JS = "<script>setTimeout(() => document.querySelector('#account,.go').click(), 5000)</script>"
 
 
 def page(kind: str, title: str, body: str) -> bytes:
     who = {"tiktok": "TikTok", "instagram": "Instagram", "google": "Google"}[kind]
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{escape(title)}</title>'
             f"<style>{CSS % LOOK[kind]}</style></head><body>{TAG.format(who=who)}"
-            f'<main class="card">{body}</main></body></html>').encode("utf-8")
+            f'<main class="card">{body}</main>{AUTO_JS if AUTO else ""}</body></html>').encode("utf-8")
 
 
 class Front:
@@ -165,6 +168,8 @@ class Front:
 
 RECORDER_HEADER = "X-Demo-Recorder"
 RECORDER_KEY = secrets.token_hex(16)
+PICTURE = b""  # main(): picture()
+AUTO = False  # record_real.py --dry-run: the stand-in page presses its own button
 
 
 def html(data: bytes) -> tuple[int, dict, bytes]:
@@ -218,6 +223,10 @@ def platform_routes(fake):
             code = "IGCODE" + secrets.token_hex(6)
             fake.state["ig_codes"][code] = True
             return redirect(q["redirect_uri"] + "?" + urllib.parse.urlencode({"code": code + "#_", "state": q.get("state", "")}))
+        if path == "/demo/avatar.png" and method == "GET":
+            if RECORDER_KEY:
+                h.headers[RECORDER_HEADER] = RECORDER_KEY  # the app itself fetches the picture
+            return 200, {"Content-Type": "image/png"}, PICTURE
         if path == "/relay/instagram" and method == "GET":
             return html(relay)
         return None
@@ -238,8 +247,7 @@ def google_routes():
                 "<h1>Choose an account</h1><p class=\"sub\">to continue to <b>SharkyClips</b></p>"
                 f'<a class="acct" id="account" href="{escape(nxt)}"><span class="av">N</span>'
                 "<span><b>Neon Drift</b><br><span class=\"sub\">neondrift.demo@example.com</span></span></a>"
-                '<p class="small">To continue, Google will share your name, email address and profile picture '
-                "with SharkyClips.</p>")))
+                '<p class="small">SharkyClips does not ask for your email address or contacts.</p>')))
         scopes = [s for s in (q.get("scope") or "").split() if s]
         items = "".join(f"<li>{escape(GOOGLE_SCOPES.get(s, s))}<code>{escape(s)}</code></li>" for s in scopes)
         ok = path + "/allow?" + urllib.parse.urlencode(q)
@@ -261,9 +269,9 @@ def google_routes():
 # ------------------------------------------------------------------ the app server
 
 
-def get(app: str, path: str, token: str | None = None, body: dict | None = None):
+def get(app: str, path: str, token: str | None = None, body: dict | None = None, method: str | None = None):
     data = json.dumps(body).encode() if body is not None else None
-    req = urllib.request.Request(app + path, data=data, method="POST" if data is not None else "GET")
+    req = urllib.request.Request(app + path, data=data, method=method or ("POST" if data is not None else "GET"))
     req.add_header("Content-Type", "application/json")
     if token:
         req.add_header("X-SharkyClips-Token", token)
@@ -326,18 +334,28 @@ def ff(*args: str, timeout: float = 600) -> None:
                    timeout=timeout)
 
 
-def to_mp4(src: Path, dst: Path, cuts: list[list[float]]) -> None:
+def to_mp4(src: Path, dst: Path, cuts: list[list], clips: dict[str, Path] | None = None) -> None:
     """The recording (VP8 webm, 1920x1080) -> H.264 MP4 the review forms take (no sound, small). cuts: the
-    long waits (the post going out on the next publish-loop round) are left out; the caption says so."""
-    keep, start = [], 0.0
-    for a, b in sorted(cuts):
-        keep.append((start, a))
-        start = b
-    parts = "".join(f"[0:v]trim={a:.2f}:{b:.2f},setpts=PTS-STARTPTS[k{i}];" for i, (a, b) in enumerate(keep))
-    parts += f"[0:v]trim=start={start:.2f},setpts=PTS-STARTPTS[k{len(keep)}];"
-    chain = "".join(f"[k{i}]" for i in range(len(keep) + 1))
-    graph = f"{parts}{chain}concat=n={len(keep) + 1}:v=1:a=0,fps=30,scale=1920:1080:flags=lanczos,format=yuv420p[v]"
-    ff("-i", str(src), "-filter_complex", graph, "-map", "[v]", "-an", "-c:v", "libx264", "-preset", "slow",
+    long waits (the post going out on the next publish-loop round) are left out; the caption says so. A cut
+    with a third part ("consent") gets that clip in its place (record_real.py: the real consent window)."""
+    same = "fps=30,scale=1920:1080:flags=lanczos,setsar=1,format=yuv420p"
+    clips = clips or {}
+    inputs, parts, names, start = ["-i", str(src)], "", [], 0.0
+
+    def add(part: str) -> None:
+        nonlocal parts
+        names.append(f"[k{len(names)}]")
+        parts += f"{part}{same}{names[-1]};"
+
+    for cut in sorted(cuts, key=lambda c: c[0]):
+        add(f"[0:v]trim={start:.2f}:{cut[0]:.2f},setpts=PTS-STARTPTS,")
+        if len(cut) > 2:
+            inputs += ["-i", str(clips[cut[2]])]
+            add(f"[{len(inputs) // 2 - 1}:v]setpts=PTS-STARTPTS,")
+        start = cut[1]
+    add(f"[0:v]trim=start={start:.2f},setpts=PTS-STARTPTS,")
+    graph = f"{parts}{''.join(names)}concat=n={len(names)}:v=1:a=0[v]"
+    ff(*inputs, "-filter_complex", graph, "-map", "[v]", "-an", "-c:v", "libx264", "-preset", "slow",
        "-crf", "26", "-tune", "stillimage", "-movflags", "+faststart", str(dst))
 
 
@@ -371,6 +389,88 @@ def make_sample(srv: Server, home: Path) -> str:
     return pid
 
 
+def picture() -> bytes:
+    """The demo channel's profile picture (drawn here: no third-party content)."""
+    import io
+
+    from PIL import Image, ImageDraw
+
+    im = Image.new("RGB", (200, 200), "#1b1140")
+    d = ImageDraw.Draw(im)
+    for i in range(100):
+        d.ellipse((i, i, 200 - i, 200 - i), fill=(40 + i, 20 + i // 2, 120 + i))
+    d.line([(66, 146), (66, 56), (134, 146), (134, 56)], fill="#4df3ff", width=18, joint="curve")
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    return buf.getvalue()
+
+
+def channel_videos(yt) -> None:
+    """Older videos of the demo channel, so "Channel style" has something to read."""
+    names = ["How did that shot even land?!", "One life left and no plan", "We were NOT supposed to win this",
+             "The quietest clutch of the night", "He looked away for one second", "Never trust a smoke grenade",
+             "This was plan B, I promise", "The comeback nobody asked for"]
+    for i, name in enumerate(names):
+        day = time.strftime("%Y-%m-%dT18:00:00Z", time.gmtime(time.time() - (70 - 7 * i) * 86400))
+        yt.videos[f"DEMO{i}"] = {
+            "snippet": {"title": name, "categoryId": "20", "publishedAt": day, "tags": ["neon drift", "ranked"],
+                        "description": "Friday ranked night on Neon Drift.\n\n#neondrift #shorts"},
+            "status": {"privacyStatus": "public"},
+            "statistics": {"viewCount": str(900 + 410 * i), "likeCount": str(60 + 9 * i)},
+            "contentDetails": {"duration": "PT28S"}}
+
+
+def youtube_state(app: str, pid: str) -> list[dict]:
+    """The YouTube state of every clip on the share board."""
+    clips = get(app, f"/api/share/{pid}").get("clips") or []
+    return [p for c in clips for k, p in (c.get("posts") or {}).items() if k == "youtube"]
+
+
+def wait_uploaded(app: str, pid: str, timeout: float = 420) -> None:
+    wait("the planned clip on YouTube", lambda: any(p.get("status") == "scheduled" and p.get("url")
+                                                   for p in youtube_state(app, pid)), timeout)
+
+
+def wait_cancelled(app: str, pid: str, timeout: float = 120) -> None:
+    wait("the planned clip cancelled", lambda: not any(p.get("url") for p in youtube_state(app, pid)), timeout)
+
+
+def drive(name: str, info: dict, needs: dict, left: float) -> tuple[Path, list]:
+    """Run the browser half. It prints "NEED <what> [detail]" for the things only this side can do and waits
+    for "OK" (or the reason it can't go on). Returns the recording and the cuts for to_mp4."""
+    proc = subprocess.Popen(["node", str(HERE / "record_demos.mjs"), name, json.dumps(info)], cwd=str(REPO),
+                            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                            encoding="utf-8", creationflags=FLAGS)
+    stop = threading.Timer(max(60, left), proc.kill)
+    stop.start()
+    cuts: list = []
+    film = None
+    try:
+        for line in proc.stdout:
+            line = line.rstrip()
+            print("   " + (line.split("?")[0] + "?..." if line.startswith("NEED consent") else line), flush=True)
+            if line.startswith("VIDEO "):
+                film = Path(line[6:])
+            if line.startswith("CUTS "):
+                cuts = json.loads(line[5:])
+            if line.startswith("NEED "):
+                what, _, detail = line[5:].partition(" ")
+                try:
+                    needs[what](detail)
+                    reply = "OK"
+                except Exception as exc:  # noqa: BLE001 - the browser half ends the recording with this reason
+                    reply = str(exc).replace("\n", " ")[:300] or type(exc).__name__
+                proc.stdin.write(reply + "\n")
+                proc.stdin.flush()
+        if proc.wait(timeout=60) != 0:
+            raise RuntimeError(f"record_demos.mjs {name} failed (see the lines above)")
+    finally:
+        stop.cancel()
+        if proc.poll() is None:
+            proc.kill()
+    return film, cuts
+
+
 def fresh(root: Path, home: Path, ws: Path) -> None:
     """Every video starts from the same state: just after the sample was made, nothing connected, nothing
     shared. The app is stopped while this runs; all of it is inside this script's own throwaway folder."""
@@ -386,7 +486,8 @@ def fresh(root: Path, home: Path, ws: Path) -> None:
         shutil.copytree(saved, live)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None, consent=None) -> int:
+    """consent: record_real.Consent = the platform's own consent page (its `dry` = still the fake servers)."""
     for s in (sys.stdout, sys.stderr):
         if hasattr(s, "reconfigure"):
             s.reconfigure(encoding="utf-8", errors="replace")
@@ -397,7 +498,7 @@ def main() -> int:
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--timeout", type=float, default=1500.0)
     ap.add_argument("--root", help="reuse a folder an earlier --keep run left (debugging: the sample is made once)")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     only = [s for s in args.only.split(",") if s]
     assert all(s in SCENARIOS for s in only), only
 
@@ -424,6 +525,7 @@ def main() -> int:
         "workspace_dir": str(ws), "onboarding_done": True, "ui_mode": "easy", "ui_language": "en",
         "content_language": "en", "seen_version": version, "updates_seen": [version], "easy_tour_done": True,
         "ui_simple_flow": True, "auto_analyze": False, "ig_paused_at": 1.0}}), encoding="utf-8")
+    real = consent is not None and not consent.dry
     keys = root / "official_apps.json"
     keys.write_text(json.dumps({"tiktok": {"client_key": "sbawdemo0000", "client_secret": "demo"},
                                 "reels": {"app_id": "100000000000000", "app_secret": "demo"}}), encoding="utf-8")
@@ -446,8 +548,15 @@ def main() -> int:
     yt.channel_names = ["Neon Drift"]
     yt.auth_page = True
     yt_base = yt.start()
+    channel_videos(yt)
     pf_front = Front(fake.url, platform_routes(fake))
     g_front = Front(yt_base, google_routes())
+    global PICTURE, RECORDER_KEY, AUTO
+    if consent is not None and consent.dry:
+        RECORDER_KEY, AUTO = None, True  # the plain window shows the stand-ins, and they press their own button
+    PICTURE = picture()
+    fake.state["avatar_url"] = f"{pf_front.url}/demo/avatar.png"
+    yt.avatar = fake.state["avatar_url"]
     env = {**os.environ, "SHARKYCLIPS_HOME": str(home), "SHARKYCLIPS_NO_MIGRATE": "1",
            "SHARKYCLIPS_DOWNLOADS": str(root / "downloads"), "SHARKYCLIPS_QUEUE_HOME": str(root / "queue"),
            "SHARKYCLIPS_NO_BROWSER": "1", "SHARKYCLIPS_NO_KEYCHAIN": "1", "SHARKYCLIPS_SUPERVISED": "1",
@@ -459,6 +568,12 @@ def main() -> int:
            "SHARKYCLIPS_FB_ENDPOINT": pf_front.url, "SHARKYCLIPS_YT_ENDPOINT": g_front.url,
            "SHARKYCLIPS_SHARED_CLIENT": str(google_client), "SHARKYCLIPS_ASSIST_DEFAULT": "assist",
            "BROWSER": no_browser, "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8"}
+    if real:  # the real platforms, with the owner's own app keys (read there, never copied or printed)
+        for k in ("TIKTOK_ENDPOINT", "IG_ENDPOINT", "FB_ENDPOINT", "YT_ENDPOINT", "OFFICIAL_RELAY"):
+            env.pop(f"SHARKYCLIPS_{k}")
+            os.environ.pop(f"SHARKYCLIPS_{k}", None)
+        env["SHARKYCLIPS_SHARED_CLIENT" if only == ["google"] else "SHARKYCLIPS_OFFICIAL_APPS"] = str(consent.keys)
+        env["SHARKYCLIPS_OFFICIAL_API"] = {"tiktok": "tiktok", "instagram": "reels"}.get(only[0], "")
     # this process too (signed_out() revokes tokens): only ever the fake servers
     os.environ.update({k: v for k, v in env.items() if k.startswith("SHARKYCLIPS_")})
     srv = Server(env, args.port, root / "server.log")
@@ -477,37 +592,28 @@ def main() -> int:
             if vdir.exists():
                 safe_rmtree(vdir)
             info = {"header": [RECORDER_HEADER, RECORDER_KEY], "app": srv.app, "pid": pid, "out": str(vdir), "privacy": (REPO / "docs/site/privacy.html").as_uri(),
-                    "home": str(home)}
+                    "home": str(home), "real": consent is not None}
             log(f"recording {name}")
-            proc = subprocess.Popen(["node", str(HERE / "record_demos.mjs"), name, json.dumps(info)], cwd=str(REPO),
-                                    stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                                    encoding="utf-8", creationflags=FLAGS)
-            # the browser script asks for two things only this process can do: put the posted clip's numbers on
-            # the fake platform, and restart the app (the views are fetched on the first publish-loop tick)
-            cuts: list = []
-            for line in proc.stdout:
-                line = line.rstrip()
-                print("   " + line, flush=True)
-                if line.startswith("CUTS "):
-                    cuts = json.loads(line[5:])
-                if line == "NEED numbers":
-                    for i, p in enumerate(fake.state["tiktok_posts"]):
-                        info_ = p.get("post_info") or {}
-                        fake.state["tt_videos"].append({"id": f"73{i}0000000000000", "title": info_.get("title", ""),
-                                                        "create_time": int(time.time()), "view_count": 12480 + 977 * i,
-                                                        "like_count": 1312 + 41 * i,
-                                                        "share_url": f"https://www.tiktok.com/@democreator/video/73{i}0000000000000"})
-                    srv.stop()
-                    srv.start()
-                    ups = next(ws.glob("*/platform_uploads.json"))
-                    wait("the views read from the platform", lambda: '"views"' in ups.read_text(encoding="utf-8"), 150, 2)
-                    proc.stdin.write("OK\n")
-                    proc.stdin.flush()
-            if proc.wait(timeout=max(60, left)) != 0:
-                raise RuntimeError(f"record_demos.mjs {name} failed (see the lines above)")
-            webm = next(vdir.glob("*.webm"))
+
+            def numbers(_detail: str) -> None:
+                """The posted clip's numbers on the fake platform, then an app restart: the views are fetched on
+                the first publish-loop tick (a real platform has its own numbers)."""
+                for i, p in enumerate(fake.state["tiktok_posts"]):
+                    info_ = p.get("post_info") or {}
+                    fake.state["tt_videos"].append({"id": f"73{i}0000000000000", "title": info_.get("title", ""),
+                                                    "create_time": int(time.time()), "view_count": 12480 + 977 * i,
+                                                    "like_count": 1312 + 41 * i,
+                                                    "share_url": f"https://www.tiktok.com/@democreator/video/73{i}0000000000000"})
+                srv.stop()
+                srv.start()
+                ups = next(ws.glob("*/platform_uploads.json"))
+                wait("the views read from the platform", lambda: '"views"' in ups.read_text(encoding="utf-8"), 150, 2)
+
+            webm, cuts = drive(name, info, {"numbers": numbers, "uploaded": lambda _d: wait_uploaded(srv.app, pid),
+                                      "cancelled": lambda _d: wait_cancelled(srv.app, pid),
+                                      "consent": lambda url: consent.film(srv.app, url, stage / "consent")}, left)
             dst = out / f"sharkyclips-{name}-demo.mp4"
-            to_mp4(webm, dst, cuts)
+            to_mp4(webm, dst, cuts, consent.clips if consent else None)
             made.append(dst)
             srv.stop()
         for f in made:
@@ -515,12 +621,14 @@ def main() -> int:
         ok = True
         return 0
     finally:
+        if consent is not None:
+            consent.sign_out(srv)
         srv.stop()
         pf_front.close()
         g_front.close()
         fake.close()
         yt.stop()
-        if args.keep or reuse or not ok:
+        if (args.keep or reuse or not ok) and not real:  # a real run's folder may hold a token: always deleted
             log(f"kept the throwaway folder: {root}")
         else:
             safe_rmtree(root)
