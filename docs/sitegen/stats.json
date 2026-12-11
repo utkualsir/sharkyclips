@@ -1,7 +1,7 @@
 {
- "stars": 38,
- "downloads": 2970,
- "checked": "2026-11-28",
+ "stars": 45,
+ "downloads": 4523,
+ "checked": "2026-12-11",
  "sha256": {
   "1.2.76": {
    "install_sh": "0ff8ce3a3b109f230e66e2d202e398baeda0875e32b4d8ae605da617cd81b2e7",
@@ -14,6 +14,10 @@
   "1.2.78": {
    "install_sh": "0ff8ce3a3b109f230e66e2d202e398baeda0875e32b4d8ae605da617cd81b2e7",
    "setup": "15848370340b0d4057a8d5fd10123f7d92708bd17a2832c36af3c753250dc127"
+  },
+  "1.2.104": {
+   "install_sh": "0ff8ce3a3b109f230e66e2d202e398baeda0875e32b4d8ae605da617cd81b2e7",
+   "setup": "efd7440e82cdd324df9021e99fea3dd5ba160d6966b872b597da5e58995204b3"
   }
  },
  "bytes": {
@@ -24,6 +28,10 @@
   "1.2.78": {
    "install_sh": 14990,
    "setup": 381825914
+  },
+  "1.2.104": {
+   "install_sh": 14990,
+   "setup": 390723334
   }
  }
 }
