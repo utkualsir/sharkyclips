@@ -220,7 +220,8 @@ def _template_rules(lang: str) -> dict | None:
     return {**DEFAULT_RULES, "case": case, "emoji_max": hi, "emoji_share": 1.0 if r.get("emoji_lo", 0) else 0.5,
             "len_lo": 30, "len_hi": 70, "double_ok": True, "upper_share": 1.0 if case == "upper" else 0.0,
             "emoji_none": 0.0 if r.get("emoji_lo", 0) else 0.5, "emoji_two": 1.0 if r.get("emoji_lo", 0) >= 2 else 0.3,
-            "hashtags_in_title": 1.0, "source": "template"}
+            # the My style template ends every Shorts title in "#Shorts"; an example profile has no hashtags in titles
+            "hashtags_in_title": 1.0 if p.get("template") else 0.0, "source": "template"}
 
 
 DEFAULT_RULES = {"case": "emphasis", "emoji_max": 1, "emoji_share": 0.4, "emoji_place": "end", "len_lo": 30,
