@@ -172,7 +172,7 @@ function TikTokSetup({ a, onDone }: { a: Account; onDone: () => void }) {
           <Step n={3}>{t("acc.tt_s3")}</Step>
           <Step n={4}>
             {t("acc.tt_s4")}
-            <code className="acc-code">user.info.basic, video.publish, video.list</code>
+            <code className="acc-code">user.info.basic, video.upload, video.publish</code>
           </Step>
           <Step n={5}>
             {t("acc.tt_s5")}

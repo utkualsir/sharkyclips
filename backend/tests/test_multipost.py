@@ -531,7 +531,8 @@ def test_instagram_login_with_the_address_pasted_back(social):
     assert PF.load_token("reels")["access_token"] == IG_TOKEN
 
 
-def test_views_and_likes_from_every_platform_feed_the_library_and_calibration(social):
+def test_instagram_views_feed_the_library_and_tiktok_shows_no_numbers(social):
+    """1.2.106: no video.list permission: TikTok has no views / likes anywhere, and nothing fails."""
     from sharkyclips import calibration
     from sharkyclips.web import multipost as MP
 
@@ -539,19 +540,27 @@ def test_views_and_likes_from_every_platform_feed_the_library_and_calibration(so
     _rendered(project, "c01")
     MP.start(project, "c01", {"platforms": ["tiktok", "reels"], "when": "now", "consent": True})
     _wait(_idle)
-    rec = _rec(project, "c01", "tiktok")
-    social.state["tt_videos"] = [{"id": "7300", "title": rec["caption"], "create_time": int(time.time()),
-                                  "view_count": 1000, "like_count": 50, "share_url": "https://www.tiktok.com/@democreator/video/7300"}]
     old = (datetime.now(timezone.utc) - timedelta(days=3)).isoformat()
     for p in ("tiktok", "reels"):
         PF.record(project, "c01", p, posted_at=old)
-    got = MP.sync_stats()
-    assert got == {"tiktok": 1, "reels": 1}
+    # numbers an older version read, and a sign-in from then that still carries the old permission
+    PF.record(project, "c01", "tiktok", views=1000, likes=50, stats_at=time.time())
+    tok = PF.load_token("tiktok")
+    PF.save_token("tiktok", {**tok, "scope": "user.info.basic,video.publish,video.list"})
+    assert MP.sync_stats() == {"reels": 1}
+    assert not social.state.get("tt_video_list_calls")
+    assert _client().get("/api/accounts").json()["tiktok"]["health"]["pill"] == "ok"  # no reconnect needed
     sts = MP.clip_states(project, "c01")
-    assert sts["tiktok"]["views"] == 1000 and sts["reels"]["views"] == 321 and sts["reels"]["likes"] == 12
-    assert sts["total_views"] == 1321 and sts["tiktok"]["url"].endswith("/video/7300")
+    assert sts["tiktok"]["status"] == "published" and sts["tiktok"]["url"]
+    assert sts["tiktok"]["views"] is None and sts["tiktok"]["likes"] is None
+    assert sts["reels"]["views"] == 321 and sts["reels"]["likes"] == 12 and sts["total_views"] == 321
+    from sharkyclips import digest
+
+    PF.record(project, "c01", "tiktok", posted_at=datetime.now(timezone.utc).isoformat())
+    week = digest.social(datetime.now(timezone.utc))
+    assert week["tiktok"] == 1 and week["views"] == 321
     e = calibration.load()["entries"][calibration.entry_key(project.id, "c01")]
-    assert e["views"] == 1321 and e["platforms"]["tiktok"]["views"] == 1000
+    assert e["views"] == 321 and e["platforms"]["tiktok"]["views"] is None
     calibration.delete_entry(calibration.entry_key(project.id, "c01"))
 
 

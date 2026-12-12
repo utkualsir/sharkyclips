@@ -95,7 +95,7 @@ def social(now: datetime, days: int = WEEK) -> dict:
                 if at is None or not (since <= at <= now):
                     continue
                 out[p] += 1
-                if isinstance(r.get("views"), int):
+                if p != "tiktok" and isinstance(r.get("views"), int):  # 1.2.106: no numbers from TikTok
                     out["views"] = (out["views"] or 0) + r["views"]
     return out
 

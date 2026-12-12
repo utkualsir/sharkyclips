@@ -64,6 +64,23 @@ def test_policy_forms_and_app_name_the_same_permissions(who, anchor, doc):
     assert all(s in fields for s in want), who
 
 
+def test_tiktok_asks_for_three_permissions_and_not_for_the_video_list():
+    """1.2.106: the owner's application has no video.list; nothing may name it as something the app asks for."""
+    want = ["user.info.basic", "video.upload", "video.publish"]
+    assert platforms.TIKTOK_SCOPES.split(",") == want and list(FIELDS["tiktok"]["scopes"]) == want
+    doc = (FORMS / "tiktok.md").read_text(encoding="utf-8")
+    assert re.findall(r"(?m)^\| `([\w.]+)` \| [A-Z]", doc.split("## 3.")[1].split("## 4.")[0]) == want
+    files = [REPO / "docs/sitegen/legal/privacy.html", FORMS / "form-fields.json", FORMS / "screencast.md",
+             FORMS / "real-consent.md", REPO / "frontend/src/components/Accounts.tsx", *FORMS.glob("record_*")]
+    files += [REPO / "docs/site" / ("" if x == "en" else x) / "privacy.html" for x in LANGS]
+    for f in files:
+        assert "video.list" not in f.read_text(encoding="utf-8"), f
+    for f in files[-len(LANGS):]:  # the built policy, every language
+        assert all(f"<code>{s}</code>" in f.read_text(encoding="utf-8") for s in want), f
+    for text in (md("tiktok.md"), json.dumps(FIELDS["tiktok"])):
+        assert "show the views and likes" not in text and "doesn't send drafts" in text
+
+
 def test_no_permission_the_app_does_not_ask_for():
     everything = POLICY + json.dumps(FIELDS) + "".join(
         f.read_text(encoding="utf-8") for f in FORMS.glob("*.md")) + (

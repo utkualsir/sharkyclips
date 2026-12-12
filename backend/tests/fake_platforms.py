@@ -44,7 +44,7 @@ class FakePlatforms:
                       "tt_rate_limit": 0, "tt_expire_token": False, "tt_token": "TT-ACCESS", "tt_daily_cap": 99,
                       "tt_status": {}, "tt_comment_disabled": False, "tt_max_seconds": 600,
                       "ig_processing_polls": 0, "ig_rate_limit": 0, "ig_fail_publish": 0, "ig_media": [],
-                      "ig_codes": {}, "ig_deleted": [], "ig_container_polls": {}, "tt_videos": [], "calls": [],
+                      "ig_codes": {}, "ig_deleted": [], "ig_container_polls": {}, "calls": [],
                       "fb_pages": "pages", "fb_no_publish": False, "fb_revoked": False, "fb_calls": [],
                       "upload_auth": []}
         self.lock = threading.Lock()
@@ -213,7 +213,7 @@ class FakePlatforms:
                             return self._json(400, {"error": "invalid_grant", "error_description": "refresh token revoked"})
                     return self._json(200, {"access_token": st["tt_token"], "refresh_token": "TT-REFRESH", "expires_in": 86400,
                                             "refresh_expires_in": 31536000, "open_id": "o1",
-                                            "scope": "user.info.basic,video.publish,video.list"})
+                                            "scope": "user.info.basic,video.upload,video.publish"})
                 if u.path == "/oauth/access_token":  # Instagram Login: code -> short-lived token
                     if form.get("code") not in st["ig_codes"]:
                         return self._json(400, {"error_type": "OAuthException", "code": 400,
@@ -267,9 +267,9 @@ class FakePlatforms:
                         st["tt_processing_polls"] -= 1
                         return self._json(200, {"data": {"status": "PROCESSING_DOWNLOAD"}, "error": {"code": "ok"}})
                     return self._json(200, {"data": {"status": "PUBLISH_COMPLETE"}, "error": {"code": "ok"}})
-                if u.path == "/v2/video/list/":
-                    return self._json(200, {"data": {"videos": st["tt_videos"], "has_more": False, "cursor": 0},
-                                            "error": {"code": "ok"}})
+                if u.path == "/v2/video/list/":  # 1.2.106: the app no longer asks for video.list
+                    st["tt_video_list_calls"] = st.get("tt_video_list_calls", 0) + 1
+                    return self._json(401, {"error": {"code": "scope_not_authorized", "message": "video.list not granted"}})
                 if u.path.startswith("/ig-api-upload/"):
                     cid = u.path.split("/")[-1]
                     up = st["ig_uploads"].setdefault(cid, {"bytes": 0})

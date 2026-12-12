@@ -42,7 +42,7 @@ PLATFORM = {"google": "youtube", "tiktok": "tiktok", "instagram": "reels"}
 LOGIN = {"google": "https://accounts.google.com/", "tiktok": "https://www.tiktok.com/login",
          "instagram": "https://www.instagram.com/accounts/login/"}
 CAPTION = {"google": "Google's own consent screen. The address bar shows the OAuth client ID of SharkyClips.",
-           "tiktok": "TikTok's own consent screen: user.info.basic, video.publish, video.list.",
+           "tiktok": "TikTok's own consent screen: user.info.basic, video.upload, video.publish.",
            "instagram": "Instagram's own consent screen: the permissions SharkyClips asks for."}
 BASE = Path(tempfile.gettempdir()) / "sharkyclips-consent"
 GO = BASE / "go"

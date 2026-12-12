@@ -25,14 +25,14 @@
 <p align="center"><b>Videoyu bırak, paylaşmaya hazır Shorts'ları al. Ücretsiz, bilgisayarında, abonelik yok.</b></p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/s%C3%BCr%C3%BCm-1.2.105-0E1A33" alt="Sürüm 1.2.105"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/s%C3%BCr%C3%BCm-1.2.106-0E1A33" alt="Sürüm 1.2.106"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-MIT-0E1A33" alt="MIT lisansı"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0E1A33" alt="Windows 10 ve 11">
   <img src="https://img.shields.io/badge/dil-12-D9B56A" alt="12 dil">
 </p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.105/SharkyClips-Setup-1.2.105.exe"><img src="https://img.shields.io/badge/Windows%20i%C3%A7in%20indir-%C3%BCcretsiz-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Windows için indir" height="44"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.106/SharkyClips-Setup-1.2.106.exe"><img src="https://img.shields.io/badge/Windows%20i%C3%A7in%20indir-%C3%BCcretsiz-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Windows için indir" height="44"></a>
 </p>
 <p align="center"><sub>Windows 10 / 11, 64 bit · yaklaşık 390 MB · <a href="#kurulum">macOS ve diğer kurulum yolları</a> · <a href="https://github.com/utkualsir/sharkyclips/releases/latest">tüm indirmeler</a></sub></p>
 
@@ -132,7 +132,7 @@ Projelerin ve ayarların korunur.
 
 ### Windows 10 / 11
 
-1. Yukarıdaki düğmeyle **SharkyClips-Setup-1.2.105.exe** dosyasını indir (yaklaşık 390 MB).
+1. Yukarıdaki düğmeyle **SharkyClips-Setup-1.2.106.exe** dosyasını indir (yaklaşık 390 MB).
 2. Aç, **İleri**'ye ve ardından **Kur**'a tıkla. Yönetici izni gerekmez.
 3. SharkyClips kendi penceresinde açılır. Dilini sorar, bilgisayarını kontrol eder ve ona uygun yapay
    zekâ parçalarını bir kez indirir. Sonrasında internetsiz çalışır.
@@ -140,7 +140,7 @@ Projelerin ve ayarların korunur.
 **"Windows bilgisayarınızı korudu" mu çıktı?** SharkyClips henüz ücretli bir kod imzalama
 sertifikasıyla imzalı değil, bu yüzden Microsoft SmartScreen yeni bir indirme için uyarabilir.
 **Ek bilgi**'ye, ardından **Yine de çalıştır**'a tıkla. Dosyayı kontrol etmek için PowerShell'de
-`Get-FileHash SharkyClips-Setup-1.2.105.exe` komutunu çalıştır ve sonucu
+`Get-FileHash SharkyClips-Setup-1.2.106.exe` komutunu çalıştır ve sonucu
 [sürüm sayfasındaki](https://github.com/utkualsir/sharkyclips/releases/latest) `.sha256` dosyasıyla karşılaştır.
 
 <p align="center"><img src="docs/screenshots/smartscreen.png" width="560" alt="SmartScreen: Ek bilgi'ye, sonra Yine de çalıştır'a tıkla"></p>

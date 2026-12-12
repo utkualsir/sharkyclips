@@ -295,7 +295,7 @@ async function tiktok() {
   const c = await connect("tiktok", "#authorize");
   await click(row("tiktok").locator("button.btn-primary"), 200);
   if (await c.open()) {
-    await cap("TikTok's consent screen: user.info.basic, video.publish, video.list.", "3", 3000);
+    await cap("TikTok's consent screen: user.info.basic, video.upload, video.publish.", "3", 3000);
     await moveTo(page.locator("li").nth(1));
     await sleep(1500);
     await click(page.locator("#authorize"), 400);
@@ -333,14 +333,9 @@ async function tiktok() {
   await moveTo(page.locator(".shs-consent"));
   await cap("...and TikTok's Music Usage Confirmation, with the preview of the clip on the left.", "6", 3500);
   await shot("tiktok-panel");
-  await shareAndWait("tiktok", "The user agrees and presses Share: Direct Post (FILE_UPLOAD); the app checks the status until the post is live.", "7");
+  await shareAndWait("tiktok", "The user agrees and presses Share. video.publish: Direct Post (FILE_UPLOAD). video.upload / video.publish: the app checks the status until the post is live.", "7");
   await cap("Shared. The app shows the link to the post on the user's TikTok.", "8", 3500);
-  if (!cfg.real) {
-    // (before the audit every post is "Only me", and TikTok's video.list returns public posts only)
-    await numbers("video.list: the views of the posts made with SharkyClips, next to the clip.", "9");
-    await sleep(3000);
-  }
-  await disconnect("tiktok", "Settings > Accounts > TikTok > Disconnect revokes the token and deletes the data on this computer.", "10");
+  await disconnect("tiktok", "Settings > Accounts > TikTok > Disconnect revokes the token and deletes the data on this computer.", "9");
 }
 
 // ------------------------------------------------------------------ Instagram

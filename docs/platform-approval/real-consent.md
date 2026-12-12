@@ -72,8 +72,7 @@ The test sign-in is disconnected at the end, also after an error, and the throwa
 
 ## 4. What can't be shown before the approval
 
-* TikTok's `video.list` returns public posts only, and before the audit every post is "Only me". The views next to a
-  clip are therefore only in the stand-in video; say so in the form's comment field.
+* Before TikTok's audit every post is "Only me": the video shows the post on the test account, not a public one.
 * A fresh Reel has 0 views. `instagram_business_manage_insights` is shown with that number.
 
 ## Trying it without any platform

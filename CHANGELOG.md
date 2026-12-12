@@ -9,6 +9,144 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.106] - 2026-12-12
+SharkyClips no longer asks TikTok for the list of your videos. So it shows no views or likes for TikTok posts.
+
+### Improved
+- **Less of your TikTok data:** when you connect TikTok, SharkyClips does not ask to read the list of your videos any more. You can still connect your account and share clips as before.
+- Views and likes are shown for YouTube and Instagram only. For a clip that is only on TikTok, the place for the views stays empty.
+- The privacy policy now lists exactly what SharkyClips asks TikTok for.
+
+<!-- lang:tr -->
+**Türkçe**
+
+SharkyClips artık TikTok'tan video listeni istemiyor. Bu yüzden TikTok gönderilerinde izlenme ve beğeni göstermiyor.
+
+### İyileştirmeler
+- **TikTok verilerinden daha azı:** TikTok'u bağlarken SharkyClips artık video listeni okumak için izin istemiyor. Hesabını bağlayıp klip paylaşmaya eskisi gibi devam edebilirsin.
+- İzlenme ve beğeni sayıları yalnızca YouTube ve Instagram için gösteriliyor. Yalnızca TikTok'ta olan bir klipte izlenme yeri boş kalıyor.
+- Gizlilik politikası artık SharkyClips'in TikTok'tan tam olarak neleri istediğini yazıyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+SharkyClips ya no le pide a TikTok la lista de tus vídeos. Por eso no muestra vistas ni me gusta en las publicaciones de TikTok.
+
+### Mejoras
+- **Menos datos tuyos de TikTok:** al conectar TikTok, SharkyClips ya no pide permiso para leer la lista de tus vídeos. Puedes conectar tu cuenta y compartir clips como antes.
+- Las vistas y los me gusta solo se muestran para YouTube e Instagram. Si un clip está solo en TikTok, el lugar de las vistas queda vacío.
+- La política de privacidad indica ahora exactamente qué le pide SharkyClips a TikTok.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+O SharkyClips não pede mais ao TikTok a lista dos seus vídeos. Por isso, não mostra visualizações nem curtidas nas publicações do TikTok.
+
+### Melhorias
+- **Menos dados seus do TikTok:** ao conectar o TikTok, o SharkyClips não pede mais permissão para ler a lista dos seus vídeos. Você ainda pode conectar sua conta e compartilhar clipes como antes.
+- Visualizações e curtidas aparecem só para o YouTube e o Instagram. Se um clipe está só no TikTok, o lugar das visualizações fica vazio.
+- A política de privacidade agora diz exatamente o que o SharkyClips pede ao TikTok.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+SharkyClips fragt TikTok nicht mehr nach der Liste deiner Videos. Deshalb zeigt es bei TikTok-Posts keine Aufrufe und Likes.
+
+### Verbessert
+- **Weniger von deinen TikTok-Daten:** Wenn du TikTok verbindest, bittet SharkyClips nicht mehr darum, die Liste deiner Videos zu lesen. Du kannst dein Konto weiter verbinden und Clips teilen wie bisher.
+- Aufrufe und Likes werden nur für YouTube und Instagram angezeigt. Bei einem Clip, der nur auf TikTok ist, bleibt der Platz für die Aufrufe leer.
+- In der Datenschutzerklärung steht jetzt genau, worum SharkyClips TikTok bittet.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+SharkyClips ne demande plus à TikTok la liste de tes vidéos. Il n'affiche donc ni vues ni j'aime pour les publications TikTok.
+
+### Améliorations
+- **Moins de tes données TikTok :** quand tu connectes TikTok, SharkyClips ne demande plus à lire la liste de tes vidéos. Tu peux toujours connecter ton compte et partager des clips comme avant.
+- Les vues et les j'aime s'affichent seulement pour YouTube et Instagram. Pour un clip qui est seulement sur TikTok, la place des vues reste vide.
+- La politique de confidentialité indique maintenant exactement ce que SharkyClips demande à TikTok.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A SharkyClips már nem kéri el a TikToktól a videóid listáját. Ezért a TikTok-posztoknál nem mutat megtekintést és kedvelést.
+
+### Fejlesztések
+- **Kevesebb TikTok-adat:** amikor összekapcsolod a TikTokot, a SharkyClips már nem kér engedélyt a videóid listájának olvasására. A fiókodat továbbra is összekapcsolhatod, és ugyanúgy oszthatsz meg klipeket.
+- Megtekintések és kedvelések csak a YouTube-nál és az Instagramnál látszanak. Ha egy klip csak a TikTokon van fent, a megtekintések helye üres marad.
+- Az adatvédelmi tájékoztató most pontosan leírja, mit kér a SharkyClips a TikToktól.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+SharkyClips nie prosi już TikToka o listę twoich filmów. Dlatego nie pokazuje wyświetleń ani polubień postów na TikToku.
+
+### Ulepszenia
+- **Mniej twoich danych z TikToka:** gdy łączysz TikToka, SharkyClips nie prosi już o dostęp do listy twoich filmów. Nadal możesz połączyć konto i udostępniać klipy tak jak wcześniej.
+- Wyświetlenia i polubienia widać tylko dla YouTube i Instagrama. Gdy klip jest tylko na TikToku, miejsce na wyświetlenia zostaje puste.
+- Polityka prywatności mówi teraz dokładnie, o co SharkyClips prosi TikToka.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+SharkyClips больше не запрашивает у TikTok список твоих видео. Поэтому для публикаций в TikTok не видно просмотров и лайков.
+
+### Улучшения
+- **Меньше твоих данных из TikTok:** при подключении TikTok программа SharkyClips больше не просит доступ к списку твоих видео. Подключать аккаунт и публиковать клипы можно как раньше.
+- Просмотры и лайки видны только для YouTube и Instagram. Если клип есть только в TikTok, место для просмотров остаётся пустым.
+- В политике конфиденциальности теперь точно указано, что SharkyClips запрашивает у TikTok.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+لم يعد SharkyClips يطلب من TikTok قائمة مقاطع الفيديو الخاصة بك. لذلك لا يعرض المشاهدات والإعجابات لمنشورات TikTok.
+
+### تحسينات
+- **بيانات أقل من حسابك على TikTok:** عند ربط TikTok لم يعد SharkyClips يطلب قراءة قائمة مقاطع الفيديو الخاصة بك. ويمكنك ربط حسابك ومشاركة المقاطع كما في السابق.
+- تظهر المشاهدات والإعجابات لـ YouTube وInstagram فقط. وإذا كان المقطع على TikTok وحده، يبقى مكان المشاهدات فارغًا.
+- توضّح سياسة الخصوصية الآن بالضبط ما الذي يطلبه SharkyClips من TikTok.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+SharkyClips 不再向 TikTok 请求你的视频列表，因此不会显示 TikTok 作品的观看量和点赞数。
+
+### 改进
+- **读取更少的 TikTok 数据：** 连接 TikTok 时，SharkyClips 不再请求读取你的视频列表。你仍然可以像以前一样连接账号并分享片段。
+- 观看量和点赞数只在 YouTube 和 Instagram 上显示。如果片段只发到了 TikTok，观看量的位置会留空。
+- 隐私政策现在准确列出了 SharkyClips 向 TikTok 请求的内容。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+SharkyClips は TikTok にあなたの動画の一覧を求めなくなりました。そのため、TikTok の投稿には再生数といいねが表示されません。
+
+### 改善
+- **TikTok から受け取るデータを減らしました：** TikTok を接続するとき、動画の一覧を読み取る許可を求めなくなりました。アカウントの接続とクリップの共有は、これまでどおり使えます。
+- 再生数といいねは YouTube と Instagram だけに表示されます。TikTok だけに投稿したクリップでは、再生数の場所は空のままです。
+- プライバシーポリシーに、SharkyClips が TikTok に何を求めるかを正確に書きました。
+
+</details>
+
 ## [1.2.105] - 2026-12-12
 You now always see which account a clip goes to, with its name and picture. The privacy policy says clearly what Channel style reads from your channel.
 

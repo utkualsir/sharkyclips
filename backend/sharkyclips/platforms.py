@@ -41,7 +41,8 @@ UPLOAD_PAGE = {"tiktok": "https://www.tiktok.com/tiktokstudio/upload",
                "reels": "https://www.instagram.com/"}
 CAPTION_MAX = {"tiktok": 2200, "reels": 2200}
 HASHTAG_MAX = {"tiktok": 10, "reels": 30}
-TIKTOK_SCOPES = "user.info.basic,video.publish,video.list"  # video.list: views of your posts (1.2.36)
+# 1.2.106: no video.list any more: SharkyClips reads no views / likes from TikTok (and shows none)
+TIKTOK_SCOPES = "user.info.basic,video.upload,video.publish"
 CHUNK = 10 * 1024 * 1024
 ProgressFn = Callable[[float], None]
 
@@ -1200,7 +1201,6 @@ def account(name: str) -> dict:
            "mode": mode(name), "upload_page": UPLOAD_PAGE.get(name)}
     if name == "tiktok":
         out["scopes"] = [x for x in str(tok.get("scope") or "").split(",") if x]
-        out["stats"] = "video.list" in out["scopes"]
         from . import tiktok_browser
 
         b = tiktok_browser.status()
@@ -1315,24 +1315,6 @@ def tiktok_status(publish_id: str) -> dict:
     d = tiktok_call("POST", "/v2/post/publish/status/fetch/", {"publish_id": publish_id}).get("data") or {}
     return {"status": d.get("status"), "fail_reason": d.get("fail_reason"),
             "post_ids": [str(x) for x in (d.get("publicaly_available_post_id") or [])]}
-
-
-def tiktok_video_stats(since: float) -> list[dict]:
-    """Your recent public videos with views / likes (needs the video.list scope)."""
-    tok = load_token("tiktok") or {}
-    if "video.list" not in str(tok.get("scope") or ""):
-        return []
-    out, cursor = [], None
-    for _page in range(5):
-        body = {"max_count": 20, **({"cursor": cursor} if cursor else {})}
-        d = tiktok_call("POST", "/v2/video/list/?fields=id,title,create_time,view_count,like_count,share_url",
-                        body).get("data") or {}
-        vids = d.get("videos") or []
-        out += vids
-        if not d.get("has_more") or not vids or min(int(v.get("create_time") or 0) for v in vids) < since:
-            break
-        cursor = d.get("cursor")
-    return out
 
 
 # ===================================================================== 1.2.36: Instagram Login (OAuth)

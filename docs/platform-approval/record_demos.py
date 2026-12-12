@@ -83,8 +83,8 @@ LOOK = {
     "google": {"bg": "#f0f4f9", "fg": "#1f1f1f", "card": "#fff", "muted": "#5e5e5e", "line": "#e0e3e7", "accent": "#0b57d0"},
 }
 TT_SCOPES = {"user.info.basic": "Read your profile info (avatar, display name)",
-             "video.publish": "Post content to your TikTok account",
-             "video.list": "Read your public videos and their view counts"}
+             "video.upload": "Share content as a draft to your TikTok account",
+             "video.publish": "Post content to TikTok"}
 IG_SCOPES = {"instagram_business_basic": "Access your profile info (username, profile picture)",
              "instagram_business_content_publish": "Publish Reels to your account",
              "instagram_business_manage_insights": "Read insights (views) of your media"}
@@ -518,6 +518,10 @@ def main(argv: list[str] | None = None, consent=None) -> int:
     home, ws, stage = root / "home", root / "workspace", root / "stage"
     for d in (home, ws, stage):
         d.mkdir(parents=True, exist_ok=True)
+    # the laughter model (~10 MB) is copied when this PC has it: a slow download once held the sample up for 15 min
+    have, copy = Path.home() / ".sharkyclips" / "models" / "ced-mini", home / "models" / "ced-mini"
+    if have.is_dir() and not copy.exists():
+        shutil.copytree(have, copy, ignore=shutil.ignore_patterns("*.part"))
     version = (REPO / "VERSION").read_text(encoding="utf-8").strip()
     cfg_path = home / "config.json"
     old = json.loads(cfg_path.read_text(encoding="utf-8")) if reuse and cfg_path.is_file() else {}
@@ -598,12 +602,6 @@ def main(argv: list[str] | None = None, consent=None) -> int:
             def numbers(_detail: str) -> None:
                 """The posted clip's numbers on the fake platform, then an app restart: the views are fetched on
                 the first publish-loop tick (a real platform has its own numbers)."""
-                for i, p in enumerate(fake.state["tiktok_posts"]):
-                    info_ = p.get("post_info") or {}
-                    fake.state["tt_videos"].append({"id": f"73{i}0000000000000", "title": info_.get("title", ""),
-                                                    "create_time": int(time.time()), "view_count": 12480 + 977 * i,
-                                                    "like_count": 1312 + 41 * i,
-                                                    "share_url": f"https://www.tiktok.com/@democreator/video/73{i}0000000000000"})
                 srv.stop()
                 srv.start()
                 ups = next(ws.glob("*/platform_uploads.json"))

@@ -18,14 +18,13 @@ browser first, so the login and consent screens are shown.
 |---|---|---|
 | 1 | The SharkyClips home screen, then the website's privacy policy and terms (scroll to "TikTok data") | "SharkyClips is a free desktop app for streamers. Privacy policy and terms." |
 | 2 | Settings > Accounts: TikTok "Not connected", press **Connect** | "The user connects TikTok once." |
-| 3 | TikTok's own login and authorisation page with the three scopes, press **Authorize** | "TikTok's consent screen: user.info.basic, video.publish, video.list." |
+| 3 | TikTok's own login and authorisation page with the three scopes, press **Authorize** | "TikTok's consent screen: user.info.basic, video.upload, video.publish." |
 | 4 | Back in the app: TikTok "Connected" with the account's name and picture | "user.info.basic: the app shows which account is connected. The token is stored encrypted on this computer." |
 | 5 | Open the sample project, pick a clip, press **Share**, keep TikTok on | "The user picks a clip and presses Share." |
 | 6 | The TikTok panel on the share screen, above the Share button: picture, username and nickname, "Who can see this video" (empty, then chosen), comment / duet / stitch boxes (all off), commercial content disclosure (turn it on, show the labels, turn it off), the preview, the Music Usage Confirmation line | "TikTok's posting rules: creator info, privacy chosen by the user, interactions, disclosure, music confirmation, preview." |
-| 7 | Confirm and Share; the status goes Processing -> Shared with the link | "Direct Post with FILE_UPLOAD; the app checks the status." |
+| 7 | Confirm and Share; the status goes Processing -> Shared with the link | "video.publish: Direct Post with FILE_UPLOAD. video.upload / video.publish: the app checks the status." |
 | 8 | Open the link in TikTok: the post on the account (in the sandbox it is "Only me") | "The clip is on the user's TikTok." |
-| 9 | Back in the app: the views / likes next to the clip (video.list) | "video.list: the views of the posts made with SharkyClips." (only in the stand-in video: before the audit every post is "Only me" and video.list returns public posts only) |
-| 10 | Settings > Accounts > TikTok > **Disconnect** | "Disconnect revokes the token and deletes the data on this computer." |
+| 9 | Settings > Accounts > TikTok > **Disconnect** | "Disconnect revokes the token and deletes the data on this computer." |
 
 ## Instagram (Instagram API with Instagram Login)
 

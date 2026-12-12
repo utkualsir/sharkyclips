@@ -25,8 +25,7 @@ Portal: https://developers.tiktok.com/apps/ (log in with the SharkyClips owner a
 > user's own stream recording on their own computer, cuts them into vertical short clips with
 > captions, and lets the user share a clip to TikTok, YouTube Shorts and Instagram Reels from one
 > share screen. Everything runs locally; there is no SharkyClips server. TikTok is used only to post
-> the clips the user chooses to share, to show which account a clip goes to, and to show the views
-> and likes of those posts.
+> the clips the user chooses to share and to show which account a clip goes to.
 
 ## 2. Products
 
@@ -55,8 +54,16 @@ the callback route then has to move to `/`.)
 | Scope | Reason |
 |---|---|
 | `user.info.basic` | To show the user which TikTok account is connected (name and profile picture in Settings) and which account a clip will be posted to (shown on the share screen before posting), as TikTok's posting guidelines require. |
+| `video.upload` | Asked for together with video.publish: both belong to TikTok's Content Posting API. TikTok's status check (/v2/post/publish/status/fetch/) accepts it, and the app uses that check after the user presses Share, to show that the clip was uploaded and is being processed, is live, or why it failed. SharkyClips doesn't send drafts to the user's TikTok inbox: every clip goes out with Direct Post (video.publish), only after the user presses Share. |
 | `video.publish` | To read the creator's posting options (creator_info) and to post the short clip the user chose to share directly to their own TikTok account, with the privacy level, interaction and disclosure settings the user picks on the share screen. Nothing is shared until the user presses Share or turns on Autopilot themselves. Autopilot is off by default and shares to YouTube only, so nothing is ever posted to TikTok without the user pressing Share. |
-| `video.list` | To show the user the views and likes of the clips they posted with SharkyClips, next to each clip, so they can see which moments work. The app reads the list of the user's own recent public posts (id, title, date, link, views, likes) on the user's computer, keeps only the entries of clips posted with SharkyClips and drops the rest at once. |
+
+**Not asked for:** `video.list` (taken out on 12 December 2026, SharkyClips 1.2.106). The app shows no views or likes
+of TikTok posts.
+
+**Before pressing Submit:** TikTok's App Review Guidelines say that every selected scope must be clearly shown in the
+demo video, and that scopes the app doesn't need must be removed first. Posting works with `video.publish` alone;
+`video.upload` is only *needed* for drafts, which SharkyClips doesn't make. If the portal lets you take `video.upload`
+out, that is the safer choice (then also remove it from `platforms.TIKTOK_SCOPES`, the policy and these texts).
 
 ## 4. Sandbox test (before the audit)
 
@@ -88,7 +95,8 @@ the callback route then has to move to `/`.)
 > (FILE_UPLOAD, chunked). The app says that TikTok can take a few minutes to process the video,
 > checks the status with /v2/post/publish/status/fetch/ and shows when the post is live or why it
 > failed. The app adds no watermark or promotional text of its own. The user can disconnect at any
-> time, which revokes the token and deletes the numbers read from TikTok.
+> time, which revokes the token and deletes it and the profile picture from the computer. The app reads no
+> views, likes or lists of videos from TikTok.
 
 **Expected daily posts / users:** start with "under 1,000 users, about 1-5 posts per user per day".
 

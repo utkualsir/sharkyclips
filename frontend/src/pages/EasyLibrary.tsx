@@ -16,6 +16,10 @@ type Tab = "ready" | "planned" | "live";
 // time set before is not lost: it shows under "Live" once it is out, and in Upload history now.
 const TABS: Tab[] = ["ready", "live"];
 
+/** 1.2.106: out on TikTok alone: SharkyClips reads no views there, so it doesn't promise any. */
+const onlyTikTok = (r: EasyLibRow): boolean =>
+  r.posts?.tiktok.status === "published" && r.posts.youtube.status !== "published" && r.posts.reels.status !== "published";
+
 /** Easy mode Library: two simple tabs, big thumbnails, minimal text. */
 export default function EasyLibrary() {
   const { t, lang } = useI18n();
@@ -91,8 +95,12 @@ export default function EasyLibrary() {
                   <span className="ez-lib-meta">
                     {tab === "live" ? (
                       <>
-                        <Icon name="eye" size={15} />{" "}
-                        {r.views != null ? t("easy.views", { n: r.views, v: fmtCompact(r.views, lang) }) : t("easy.views_soon")}
+                        {(r.views != null || !onlyTikTok(r)) && (
+                          <>
+                            <Icon name="eye" size={15} />{" "}
+                            {r.views != null ? t("easy.views", { n: r.views, v: fmtCompact(r.views, lang) }) : t("easy.views_soon")}
+                          </>
+                        )}
                         {r.status === "locked" && <span className="muted"><Sep />{t("easy.live_private")}</span>}
                       </>
                     ) : tab === "planned" ? (

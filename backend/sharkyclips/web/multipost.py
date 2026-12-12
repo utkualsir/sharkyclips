@@ -348,6 +348,8 @@ def active_job(project_id: str, cid: str, platform: str) -> Job | None:
 
 def _social_state(project: Project, cid: str, platform: str) -> dict:
     rec = _rec(project, cid, platform)
+    if platform == "tiktok":  # 1.2.106: numbers an older version read (no permission to refresh them) don't show
+        rec = {k: v for k, v in rec.items() if k not in PF.STAT_FIELDS}
     j = active_job(project.id, cid, platform)
     st = rec.get("status")
     status = {"error": "failed", "exported": "idle", None: "idle"}.get(st, st)
@@ -1831,7 +1833,7 @@ def tick(now: datetime | None = None) -> list[str]:
         pass
     if time.time() - _stats_at["t"] > STATS_EVERY_S:
         _stats_at["t"] = time.time()
-        if PF.connected("tiktok") or (PF.connected("reels") and PF.meta_on()):
+        if PF.connected("reels") and PF.meta_on():
             submit_stats()
             acts.append("stats:social")
     return acts
@@ -1850,39 +1852,24 @@ def submit_stats() -> Job:
 
 
 def sync_stats() -> dict:
-    """Views / likes from TikTok (video.list: public posts) and Instagram (insights) -> the
-    records, the Library, and calibration (the views a clip got everywhere it went out)."""
+    """Views / likes from Instagram (insights) -> the records, the Library, and calibration (the views
+    a clip got on YouTube + Instagram). TikTok: none, SharkyClips doesn't ask for that permission."""
     from .. import calibration
 
     A = _app()
-    got = {"tiktok": 0, "reels": 0}
-    tt_videos = None
+    got = {"reels": 0}
     for project in A.list_projects():
         recs = PF.records(project)
         for cid, plats in recs.items():
             changed = False
-            for p in SOCIAL:
-                r = (plats or {}).get(p) or {}
-                if r.get("status") != "published":
-                    continue
+            r = (plats or {}).get("reels") or {}
+            if r.get("status") == "published" and r.get("media_id") and PF.connected("reels") and PF.meta_on():
                 try:
-                    if p == "reels" and r.get("media_id") and PF.connected("reels") and PF.meta_on():
-                        s = PF.ig_stats(r["media_id"])
-                        PF.record(project, cid, p, views=s.get("views"), likes=s.get("likes"), stats_at=time.time(),
-                                  url=r.get("url") or s.get("url"))
-                        got[p] += 1
-                        changed = True
-                    elif p == "tiktok" and PF.connected("tiktok"):
-                        if tt_videos is None:
-                            tt_videos = PF.tiktok_video_stats(time.time() - 120 * 86400)
-                        v = _match_tiktok(r, tt_videos)
-                        if v:
-                            PF.record(project, cid, p, views=int(v.get("view_count") or 0),
-                                      likes=int(v.get("like_count") or 0), stats_at=time.time(),
-                                      post_id=str(v.get("id")), url=v.get("share_url") or r.get("url"),
-                                      privacy="public_to_everyone")
-                            got[p] += 1
-                            changed = True
+                    s = PF.ig_stats(r["media_id"])
+                    PF.record(project, cid, "reels", views=s.get("views"), likes=s.get("likes"), stats_at=time.time(),
+                              url=r.get("url") or s.get("url"))
+                    got["reels"] += 1
+                    changed = True
                 except SharkyClipsError:
                     continue
             if changed:
@@ -1893,19 +1880,8 @@ def sync_stats() -> dict:
     return got
 
 
-def _match_tiktok(rec: dict, videos: list[dict]) -> dict | None:
-    if rec.get("post_id"):
-        return next((v for v in videos if str(v.get("id")) == str(rec["post_id"])), None)
-    since = float(rec.get("init_at") or 0) - 600
-    want = _norm(rec.get("caption") or "")[:40]
-    for v in videos:
-        if int(v.get("create_time") or 0) >= since and want and _norm(v.get("title") or "")[:40] == want:
-            return v
-    return None
-
-
 def _calibrate(project: Project, cid: str, calibration) -> None:
-    """Calibration learns from the views a clip got everywhere (YouTube + TikTok + Instagram),
+    """Calibration learns from the views a clip got on YouTube + Instagram,
     once the oldest post is 48 h old."""
     A = _app()
     cand = A._cand(project, cid)
