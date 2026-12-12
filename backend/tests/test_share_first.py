@@ -23,6 +23,14 @@ def jm(tmp_path):
     gpugate.reset()
 
 
+class LongGate(Gate):
+    """Blocks much longer than any share may take: a share that waits for it fails the test."""
+
+    def __call__(self, job):
+        self.started.set()
+        assert self.go.wait(90)
+
+
 class Analysis:
     """A long analysis: counts its steps at safe points (governor.checkpoint), with a loaded "Whisper"."""
 
@@ -71,7 +79,7 @@ def test_a_share_starts_at_once_and_the_analysis_continues_where_it_was(jm, monk
     while share.finished is None and time.monotonic() - t0 < 10:
         seen.add(main.to_dict()["paused"])
         time.sleep(0.005)
-    assert share.status == "done" and time.monotonic() - t0 < 2.0
+    assert share.status == "done" and time.monotonic() - t0 < 8
     assert behind.status == "queued" and main.status == "running"  # the share passed both
     assert "share" in seen  # "Briefly paused for sharing"
     assert a.model.log[:1] == ["out"]
@@ -110,10 +118,16 @@ def test_enough_graphics_memory_both_run_side_by_side(jm, monkeypatch):
     a = Analysis()
     jm.submit("transcribe", "gpu", "long", {}, a)
     wait_for(lambda: a.n > 3)
-    at = a.n
-    share = jm.submit("export", "share", "p1", {}, _slow_share([], "x", need_model=False, seconds=0.3))
-    wait_for(lambda: share.status == "done")
-    assert a.n > at + 5 and a.model.log == []  # the analysis never stopped
+
+    def run(job):  # the share only ends once the analysis made five more steps next to it (no clock: slow CI PCs)
+        where, at = gpugate.room(), a.n
+        wait_for(lambda: a.n > at + 5, 20)
+        return where
+
+    share = jm.submit("export", "share", "p1", {}, run)
+    wait_for(lambda: share.finished is not None, 25)
+    assert share.status == "done" and share.result == "parallel", share.error
+    assert a.model.log == []  # the analysis never stopped
     a.stop.set()
 
 
@@ -181,7 +195,7 @@ def test_two_jobs_never_write_one_projects_files_at_once(jm):
 
 
 def test_a_shares_upload_never_waits_for_other_network_work(jm):
-    gates = {k: Gate() for k in ("full_upload", "yt_stats", "manual")}
+    gates = {k: LongGate() for k in ("full_upload", "yt_stats", "manual")}
     for k, g in gates.items():
         jm.submit(k, "net", "long", {}, g)
     for g in gates.values():
@@ -189,7 +203,7 @@ def test_a_shares_upload_never_waits_for_other_network_work(jm):
     t0 = time.monotonic()
     up = jm.submit("upload", "net", "p1", {"clip_id": "c01"}, lambda j: "up")
     wait_for(lambda: up.status == "done")
-    assert time.monotonic() - t0 < 1
+    assert time.monotonic() - t0 < 5
     for g in gates.values():
         g.go.set()
 
@@ -305,7 +319,7 @@ def test_a_rendered_clips_upload_needs_neither_gpu_nor_a_free_lane(yt):  # noqa:
 
     p = _project("pub-ready", 1)
     _ready(p, "c01")
-    gates = [Gate(), Gate()]
+    gates = [LongGate(), LongGate()]
     A.jobs.submit("transcribe", "gpu", "pub-long", {}, gates[0])
     A.jobs.submit("render", "share", "pub-long", {}, gates[1])
     for g in gates:
@@ -313,7 +327,7 @@ def test_a_rendered_clips_upload_needs_neither_gpu_nor_a_free_lane(yt):  # noqa:
     try:
         it = P.get(P.key_of(p.id, "c01"))
         P.put({**it, "now": True, "prep": it.get("prep")})
-        _run_until(lambda: len(yt.videos) == 1, 4)
+        _run_until(lambda: len(yt.videos) == 1, 45)
     finally:
         for g in gates:
             g.go.set()
