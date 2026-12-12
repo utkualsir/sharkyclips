@@ -738,17 +738,9 @@ def test_laughter_model_download_is_checksum_verified(tmp_path, monkeypatch):
         t.add(payload, arcname="x/model.int8.onnx")
         t.add(payload, arcname="x/class_labels_indices.csv")
 
-    class Resp(io.BytesIO):
-        headers: dict = {}
-
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *a):
-            return False
-
+    # the archive arrived, its files aren't the expected ones (the archive's own hash: test_laugh_model.py)
     monkeypatch.setattr(laughter, "model_dir", lambda: tmp_path / "ced")
-    monkeypatch.setattr(laughter.urllib.request, "urlopen", lambda *a, **k: Resp(bad.read_bytes()))
-    with pytest.raises(RuntimeError, match="checksum"):
+    monkeypatch.setattr(laughter.downloads, "fetch", lambda *a, **k: bad)
+    with pytest.raises(laughter.SharkyClipsError, match="checksum"):
         laughter.ensure_model(show_progress=False)
     assert not (tmp_path / "ced" / "model.int8.onnx").exists()

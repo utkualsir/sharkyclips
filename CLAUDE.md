@@ -242,6 +242,10 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   the OAuth state). Instagram defaults to "assist" like TikTok. YouTube signed out = queued (`waiting.reason
   "reconnect"`, `publishing.resume_after_reconnect`), never failed; `youtube.keep_fresh` renews every 6 h. Settings shows
   `components/SimpleAccounts.tsx` only. Approval texts: `docs/platform-approval/`. Tests: `test_one_click_publish.py`.
+- Laughter model (1.2.107): an analysis never downloads a model itself. `highlights/signals/laughter.py` `start_download()`
+  (import start, the signal's `check`, app start when a `.part` is left) fetches ced-mini in a daemon thread through
+  `downloads.fetch` (resume, retries reset on progress); until then the signal is skipped. State: `/api/laugh-model`,
+  `components/LaughModel.tsx`. Tests: `SHARKYCLIPS_NO_LAUGH_DOWNLOAD=1` in conftest, `test_laugh_model.py`.
 - Browser checks on a shared fixture server set up their own state and put it back (`frontend/scripts/fixture-state.mjs`:
   mode checked after setting, settings / review / clips made by hand restored, also on a crash); prove order
   independence with `node frontend/scripts/run-shuffled.mjs <url> <pid> [rounds] [seed]`.

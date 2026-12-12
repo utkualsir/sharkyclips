@@ -201,6 +201,11 @@
 .ez-step-bar > span { display: block; height: 100%; background: var(--gold); transition: inline-size 0.4s var(--ease); }
 .ez-step-pct { color: var(--strong); font-size: var(--fs-md); font-weight: 500; }
 .ez-note { display: flex; align-items: center; gap: 8px; margin: 18px 0 0; color: var(--muted); }
+/* 1.2.107: the laughter model's background download */
+.laugh-model { display: flex; align-items: flex-start; gap: 8px; margin: 14px 0 0; color: var(--muted); font-size: var(--fs-md); }
+.laugh-model > svg { flex: none; margin-top: 3px; }
+.laugh-model > div { min-width: 0; flex: 1; }
+.ez-progress .laugh-model .ez-step-bar, .laugh-model .ez-step-bar { margin: 6px 0 0; }
 .ez-paused { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 0; color: var(--text); font-weight: 600; }
 .ez-paused > svg { color: var(--warn); }
 .ez-paused .btn { margin-inline-start: auto; }

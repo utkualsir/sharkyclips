@@ -6,6 +6,7 @@ import { useJobs } from "../jobs";
 import { useUiMode } from "../uimode";
 import { governorLabel } from "./Governor";
 import { Icon } from "./Icons";
+import { LaughModelNote } from "./LaughModel";
 
 // Shared pieces of Easy mode: the friendly progress list, the content-type chip, the Pro switch
 // and the 3-step first-run tour.
@@ -81,6 +82,7 @@ export function EasyProgress({ steps, eta, compact }: { steps: EasyStep[]; eta: 
           </button>
         </p>
       )}
+      <LaughModelNote />
       {!compact && (
         <p className="ez-note">
           <Icon name="check" size={14} /> {t("easy.close_note")}

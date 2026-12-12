@@ -9,6 +9,180 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.107] - 2026-12-12
+Finding your clips no longer waits for a download. Laughter detection now downloads in the background while SharkyClips works on your video.
+
+### Improved
+- **No waiting on your first video:** SharkyClips finds clips without laughter detection until its download is finished. After that, it is used for your next videos.
+- You can see how far the download is, on the page of your video and in Settings under Downloads.
+- The privacy policy now explains one TikTok permission better. TikTok adds it by itself, and SharkyClips does not use it to send drafts.
+
+### Fixed
+- On a slow or broken connection, the search for clips could stop for a long time. Now the download continues where it stopped, also after you restart SharkyClips.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Kliplerin bulunması artık bir indirmeyi beklemiyor. Kahkaha algılama, SharkyClips videon üzerinde çalışırken arka planda iniyor.
+
+### İyileştirmeler
+- **İlk videonda bekleme yok:** SharkyClips, indirme bitene kadar klipleri kahkaha algılama olmadan buluyor. İndikten sonra sıradaki videolarında kullanılıyor.
+- İndirmenin ne kadar ilerlediğini videonun sayfasında ve Ayarlar'daki İndirmeler bölümünde görebilirsin.
+- Gizlilik politikası artık bir TikTok iznini daha iyi açıklıyor. Bu izni TikTok kendisi ekliyor; SharkyClips onu taslak göndermek için kullanmıyor.
+
+### Düzeltmeler
+- Yavaş ya da kopan bir bağlantıda klip arama uzun süre durabiliyordu. Artık indirme, SharkyClips'i yeniden başlatsan bile kaldığı yerden devam ediyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+La búsqueda de clips ya no espera a una descarga. La detección de risas se descarga en segundo plano mientras SharkyClips trabaja en tu vídeo.
+
+### Mejoras
+- **Sin esperas con tu primer vídeo:** SharkyClips busca clips sin la detección de risas hasta que termina su descarga. Después la usa con tus próximos vídeos.
+- Puedes ver cómo va la descarga en la página de tu vídeo y en Ajustes, en la parte de descargas.
+- La política de privacidad explica mejor un permiso de TikTok. TikTok lo añade por su cuenta y SharkyClips no lo usa para enviar borradores.
+
+### Correcciones
+- Con una conexión lenta o con cortes, la búsqueda de clips podía pararse mucho tiempo. Ahora la descarga sigue donde se quedó, también después de reiniciar SharkyClips.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+A busca por clipes não espera mais por um download. A detecção de risadas é baixada em segundo plano enquanto o SharkyClips trabalha no seu vídeo.
+
+### Melhorias
+- **Sem espera no primeiro vídeo:** o SharkyClips encontra clipes sem a detecção de risadas até o download terminar. Depois, ela é usada nos seus próximos vídeos.
+- Você pode ver o andamento do download na página do seu vídeo e nas Configurações, na parte de downloads.
+- A política de privacidade explica melhor uma permissão do TikTok. O próprio TikTok a adiciona, e o SharkyClips não a usa para enviar rascunhos.
+
+### Correções
+- Com uma conexão lenta ou instável, a busca por clipes podia parar por muito tempo. Agora o download continua de onde parou, mesmo depois de reiniciar o SharkyClips.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Die Suche nach Clips wartet nicht mehr auf einen Download. Die Lacherkennung wird im Hintergrund geladen, während SharkyClips an deinem Video arbeitet.
+
+### Verbessert
+- **Kein Warten beim ersten Video:** SharkyClips findet Clips ohne die Lacherkennung, bis ihr Download fertig ist. Danach wird sie für deine nächsten Videos genutzt.
+- Wie weit der Download ist, siehst du auf der Seite deines Videos und in den Einstellungen unter Downloads.
+- Die Datenschutzerklärung erklärt eine TikTok-Berechtigung jetzt besser. TikTok fügt sie selbst hinzu, und SharkyClips verschickt damit keine Entwürfe.
+
+### Behoben
+- Bei einer langsamen oder abgebrochenen Verbindung konnte die Suche nach Clips lange stehen bleiben. Jetzt macht der Download dort weiter, wo er aufgehört hat, auch nach einem Neustart von SharkyClips.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+La recherche de clips n'attend plus la fin d'un téléchargement. La détection des rires se télécharge en arrière-plan pendant que SharkyClips travaille sur ta vidéo.
+
+### Améliorations
+- **Plus d'attente avec ta première vidéo :** SharkyClips trouve des clips sans la détection des rires tant que son téléchargement n'est pas fini. Ensuite, elle sert pour tes prochaines vidéos.
+- Tu peux voir où en est le téléchargement sur la page de ta vidéo et dans les Paramètres, dans la partie des téléchargements.
+- La politique de confidentialité explique mieux une autorisation de TikTok. TikTok l'ajoute de lui-même, et SharkyClips ne s'en sert pas pour envoyer des brouillons.
+
+### Corrections
+- Avec une connexion lente ou coupée, la recherche de clips pouvait rester bloquée longtemps. Maintenant, le téléchargement reprend là où il s'est arrêté, même après un redémarrage de SharkyClips.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A klipek keresése már nem vár egy letöltésre. A nevetésfelismerés a háttérben töltődik le, miközben a SharkyClips a videódon dolgozik.
+
+### Fejlesztések
+- **Nincs várakozás az első videónál:** amíg a letöltés be nem fejeződik, a SharkyClips nevetésfelismerés nélkül keres klipeket. Utána a következő videóidnál már használja.
+- A letöltés állását a videód oldalán és a Beállításokban, a letöltéseknél láthatod.
+- Az adatvédelmi tájékoztató jobban elmagyaráz egy TikTok-engedélyt. Ezt a TikTok magától adja hozzá, a SharkyClips pedig nem küld vele piszkozatokat.
+
+### Javítások
+- Lassú vagy megszakadó kapcsolatnál a klipek keresése hosszú időre megállhatott. Most a letöltés onnan folytatódik, ahol abbamaradt, a SharkyClips újraindítása után is.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Szukanie klipów nie czeka już na pobieranie. Wykrywanie śmiechu pobiera się w tle, gdy SharkyClips pracuje nad twoim filmem.
+
+### Ulepszenia
+- **Bez czekania przy pierwszym filmie:** SharkyClips znajduje klipy bez wykrywania śmiechu, dopóki pobieranie się nie skończy. Potem używa go przy następnych filmach.
+- Postęp pobierania widać na stronie filmu i w Ustawieniach, w części o pobieraniu.
+- Polityka prywatności lepiej wyjaśnia jedno uprawnienie TikToka. TikTok dodaje je sam, a SharkyClips nie wysyła za jego pomocą wersji roboczych.
+
+### Poprawki
+- Przy wolnym lub zerwanym połączeniu szukanie klipów mogło stanąć na długo. Teraz pobieranie rusza dalej od miejsca, w którym stanęło, także po ponownym uruchomieniu SharkyClips.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Поиск клипов больше не ждёт окончания загрузки. Распознавание смеха загружается в фоне, пока SharkyClips работает над твоим видео.
+
+### Улучшения
+- **Без ожидания с первым видео:** пока загрузка не закончится, SharkyClips ищет клипы без распознавания смеха. Потом оно используется для следующих видео.
+- Ход загрузки видно на странице видео и в настройках, в разделе загрузок.
+- Политика конфиденциальности теперь лучше объясняет одно разрешение TikTok. TikTok добавляет его сам, а SharkyClips не отправляет с его помощью черновики.
+
+### Исправления
+- При медленной или прерванной связи поиск клипов мог надолго остановиться. Теперь загрузка продолжается с того же места, даже после перезапуска SharkyClips.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+لم يعد البحث عن المقاطع ينتظر انتهاء التنزيل. تُنزَّل ميزة اكتشاف الضحك في الخلفية بينما يعمل SharkyClips على الفيديو.
+
+### تحسينات
+- **لا انتظار مع أول فيديو:** يجد SharkyClips المقاطع بدون اكتشاف الضحك إلى أن ينتهي التنزيل. بعد ذلك يستخدمه مع مقاطع الفيديو التالية.
+- يمكنك متابعة تقدم التنزيل في صفحة الفيديو وفي الإعدادات ضمن قسم التنزيلات.
+- تشرح سياسة الخصوصية الآن إذنًا من أذونات TikTok بشكل أوضح. يضيفه TikTok تلقائيًا، ولا يستخدمه SharkyClips لإرسال المسودات.
+
+### إصلاحات
+- مع اتصال بطيء أو متقطع كان البحث عن المقاطع قد يتوقف لوقت طويل. الآن يتابع التنزيل من حيث توقف، حتى بعد إعادة تشغيل SharkyClips.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+寻找片段时不再需要等待下载。SharkyClips 处理视频的同时，笑声识别会在后台下载。
+
+### 改进
+- **第一个视频不用再等：** 下载完成之前，SharkyClips 会先不使用笑声识别来寻找片段。下载完成后，处理之后的视频时就会用上它。
+- 你可以在视频页面和设置的下载部分查看下载进度。
+- 隐私政策更清楚地说明了一项 TikTok 权限。这项权限由 TikTok 自动添加，SharkyClips 不会用它发送草稿。
+
+### 修复
+- 网络很慢或中断时，寻找片段可能会停很久。现在下载会从中断的地方继续，重新启动 SharkyClips 之后也一样。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+クリップ探しがダウンロードを待たなくなりました。SharkyClips が動画を処理している間に、笑い声の検出を裏でダウンロードします。
+
+### 改善
+- **最初の動画でも待ちません：** ダウンロードが終わるまでは、笑い声の検出なしでクリップを探します。終わった後は、次の動画から使います。
+- ダウンロードの進み具合は、動画のページと設定のダウンロードの項目で確認できます。
+- プライバシーポリシーで、TikTok の許可の 1 つをわかりやすく説明しました。TikTok が自動で追加するもので、SharkyClips が下書きの送信に使うことはありません。
+
+### 修正
+- 接続が遅いときや切れたときに、クリップ探しが長く止まることがありました。今は、SharkyClips を再起動した後でも、ダウンロードが続きから再開します。
+
+</details>
+
 ## [1.2.106] - 2026-12-12
 SharkyClips no longer asks TikTok for the list of your videos. So it shows no views or likes for TikTok posts.
 

@@ -81,6 +81,22 @@ def test_tiktok_asks_for_three_permissions_and_not_for_the_video_list():
         assert "show the views and likes" not in text and "doesn't send drafts" in text
 
 
+def test_video_upload_is_explained_the_same_way_everywhere():
+    """1.2.107: TikTok adds video.upload by itself with the Content Posting API; the app makes no drafts."""
+    reason = FIELDS["tiktok"]["scopes"]["video.upload"]
+    row = flat(re.search(r"<tr><td><code>video\.upload</code>.*?</tr>", section("tiktok"), re.S).group(0))
+    for name, t in (("form", reason), ("tiktok.md", md("tiktok.md")), ("policy", row)):
+        assert "automatically" in t and "Content Posting API" in t, name
+        assert "inbox" in t and "drafts" in t and "video.publish" in t and "direct post" in t.lower(), name
+    assert flat(reason) in md("tiktok.md")
+    for lang in LANGS:
+        page = (REPO / "docs/site" / ("" if lang == "en" else lang) / "privacy.html").read_text(encoding="utf-8")
+        assert row in flat(page), lang
+    # what the texts promise: nothing in the app calls TikTok's draft (inbox) upload
+    for f in (REPO / "backend/sharkyclips").rglob("*.py"):
+        assert "publish/inbox" not in f.read_text(encoding="utf-8"), f
+
+
 def test_no_permission_the_app_does_not_ask_for():
     everything = POLICY + json.dumps(FIELDS) + "".join(
         f.read_text(encoding="utf-8") for f in FORMS.glob("*.md")) + (

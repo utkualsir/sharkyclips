@@ -193,7 +193,7 @@
     <thead><tr><th>Permission</th><th>Data</th><th>Used for</th></tr></thead>
     <tbody>
       <tr><td><code>user.info.basic</code></td><td>Your open id, display name and profile picture</td><td>Showing which account is connected (in Settings) and which account a clip goes to (before you share)</td></tr>
-      <tr><td><code>video.upload</code></td><td>The processing status of the clip you share</td><td>Checking, after you press Share, that your clip was uploaded and is live, or why it failed. TikTok describes this permission as sharing drafts; SharkyClips doesn't put drafts into your TikTok account</td></tr>
+      <tr><td><code>video.upload</code></td><td>The processing status of the clip you share</td><td>TikTok adds this permission automatically to every app that uses the Content Posting API, and describes it as sharing drafts. SharkyClips doesn't upload drafts or send anything to your TikTok inbox: clips are shared as direct posts with <code>video.publish</code>. TikTok's check whether a shared clip is live, or why it failed, accepts this permission too</td></tr>
       <tr><td><code>video.publish</code></td><td>Your username, display name and picture, and the posting options TikTok allows for your account; the clip and caption you share, the privacy, interaction and disclosure settings you choose; the post's status and id</td><td>Showing TikTok's posting questions before you share, posting the clips you share, and telling you when a post is live or why it failed</td></tr>
     </tbody>
   </table>

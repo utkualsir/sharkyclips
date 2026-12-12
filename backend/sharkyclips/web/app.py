@@ -318,8 +318,10 @@ def set_project_language(project, code: str | None) -> None:
 def submit_import(source: str, mode: str, language: str, title: str,
                   cleanup: Path | None = None, extra: dict | None = None) -> Job:
     def run(job: Job):
+        from ..highlights.signals import laughter
         from ..ingest import ingest
 
+        laughter.start_download()  # 1.2.107: early and in the background, often there before the analysis
         jobs.update(job, stage="starting", progress=None)
         import_log(f"job {job.id} started: {title}")
         def early(p) -> None:  # 1.2.98: the project page can open now (the import goes on)
@@ -1033,6 +1035,14 @@ def api_app_state() -> dict:
     from .. import welcome
 
     return welcome.app_state()
+
+
+@app.get("/api/laugh-model")
+def api_laugh_model() -> dict:
+    """1.2.107: the laughter model's background download (polled while a video is being worked on)."""
+    from ..highlights.signals import laughter
+
+    return laughter.download_state()
 
 
 @app.get("/api/licenses")
@@ -3137,6 +3147,12 @@ def _restore_queue() -> None:
         g.on_change.append(_jobs_follow)
     n = jobs.restore(rebuild_job)
     _start_publishing()
+    try:  # 1.2.107: a laughter model download the last run didn't finish goes on
+        from ..highlights.signals import laughter
+
+        laughter.resume_download()
+    except Exception:  # noqa: BLE001
+        pass
     try:  # 1.2.97: the "new version ready" check (at start, then once a day)
         from .. import autoupdate
 

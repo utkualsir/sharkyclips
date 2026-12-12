@@ -26,6 +26,7 @@ os.environ["SHARKYCLIPS_PUBLISH_LOOP"] = "0"  # tests tick the publish scheduler
 os.environ["SHARKYCLIPS_LIVE_LOOP"] = "0"  # no watcher / hotkey / chat / Telegram threads in tests
 os.environ["SHARKYCLIPS_LOL_EVENTS"] = "0"  # 1.2.89: no LoL match recorder thread in tests
 os.environ["SHARKYCLIPS_NO_PREFETCH"] = "1"  # 1.2.98: no early game scan thread (test_speed_first_look turns it on)
+os.environ["SHARKYCLIPS_NO_LAUGH_DOWNLOAD"] = "1"  # 1.2.107: no model download thread (test_laugh_model turns it on)
 os.environ["SHARKYCLIPS_VOD_COOKIES"] = "none"  # 1.2.95: never read a real browser sign-in in tests
 os.environ["SHARKYCLIPS_VOD_CAPTURE"] = "0"  # 1.2.95: no background browser for Kick / Twitch pages
 os.environ["SHARKYCLIPS_YTDLP_AUTOUPDATE"] = "0"  # 1.2.95: no yt-dlp update on server start

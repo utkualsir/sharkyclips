@@ -6,24 +6,35 @@ which ships prebuilt wheels for Windows, macOS (Intel + Apple Silicon) and Linux
 realtime on a CPU, so it stays on the CPU and keeps the GPU free for Whisper/LLM.
 
 If sherpa-onnx or the model is missing, the signal is skipped (doctor says why).
+
+1.2.107: an analysis never waits for the model. start_download() fetches it in a background thread
+(started with the first import, resumed on the next app start); until it is there the other signals
+do the work, and the next analysis uses it. A broken connection continues where it stopped, also
+after a restart. The UI shows download_state() (/api/laugh-model, components/LaughModel.tsx).
 """
 
 from __future__ import annotations
 
+import hashlib
+import os
 import tarfile
-import urllib.request
+import threading
+import time
 from pathlib import Path
+from typing import Callable
 
 import numpy as np
 
 from ... import audio as audio_mod
-from ... import config
+from ... import config, downloads
+from ...errors import SharkyClipsError
 from .base import (ReasonEvent, Signal, SignalResult, SignalUnavailable, clip01, local_peaks,
                    register)
 
 MODEL_NAME = "sherpa-onnx-ced-mini-audio-tagging-2024-04-19"
 MODEL_URL = ("https://github.com/k2-fsa/sherpa-onnx/releases/download/"
              f"audio-tagging-models/{MODEL_NAME}.tar.bz2")
+MODEL_BYTES = 47_658_399  # the archive; about 10 MB stay on disk
 MODEL_FILES = ("model.int8.onnx", "class_labels_indices.csv")
 # 1.2.52: the download is checked before anything from it is used (supply chain)
 MODEL_SHA256 = "bec8bfa0af2c20ec3a9e7c6dd6c92d0fb6e96d6b25370ebe7a48e7283a60a02c"
@@ -56,52 +67,160 @@ def sherpa_installed() -> bool:
     return importlib.util.find_spec("sherpa_onnx") is not None
 
 
-def ensure_model(show_progress: bool = True) -> Path:
-    """Download the ~47 MB archive once and keep only the two files we need."""
+def _remote() -> downloads.Remote:
+    return downloads.Remote(MODEL_URL, MODEL_SHA256, MODEL_BYTES, "download.tar.bz2")
+
+
+def _archive() -> Path:
+    return model_dir() / _remote().name  # written as download.tar.bz2.part until it is complete
+
+
+def ensure_model(show_progress: bool = True, on_progress: Callable[[int, int], None] | None = None,
+                 tries: int = 6) -> Path:
+    """Download the ~47 MB archive once and keep only the two files we need. Blocks until it is
+    done (doctor); an analysis uses start_download() instead."""
     d = model_dir()
     if model_ready():
         return d
     d.mkdir(parents=True, exist_ok=True)
-    archive = d / "download.tar.bz2.part"
-    with urllib.request.urlopen(MODEL_URL, timeout=60) as resp:
-        total = int(resp.headers.get("Content-Length") or 0) or None
+    with _one_process(d):
+        if model_ready():  # another SharkyClips process (doctor, the CLI) got it meanwhile
+            return d
         if show_progress:
             from ...ui import download_progress
 
             with download_progress() as prog:
-                task = prog.add_task("Audio event model", total=total)
-                with open(archive, "wb") as f:
-                    while chunk := resp.read(1 << 20):
-                        f.write(chunk)
-                        prog.advance(task, len(chunk))
+                task = prog.add_task("Audio event model", total=MODEL_BYTES)
+                archive = downloads.fetch(_remote(), _archive(), lambda n, _t: prog.update(task, completed=n),
+                                          label="audio event model")
         else:
-            with open(archive, "wb") as f:
-                while chunk := resp.read(1 << 20):
-                    f.write(chunk)
-    import hashlib
+            archive = downloads.fetch(_remote(), _archive(), on_progress, label="audio event model",
+                                      tries=tries)
+        try:
+            _extract(archive, d)
+        except downloads.DamagedDownload:
+            archive.unlink(missing_ok=True)
+            raise
+        except (tarfile.TarError, EOFError, OSError) as exc:
+            if isinstance(exc, OSError) and exc.errno:
+                raise  # the disk (full, locked), not the archive: keep it and unpack it later
+            archive.unlink(missing_ok=True)
+            raise downloads.DamagedDownload(f"the model download can't be unpacked: {exc}") from exc
+    return d
 
-    h = hashlib.sha256()
-    with open(archive, "rb") as f:
-        while chunk := f.read(1 << 20):
-            h.update(chunk)
-    if h.hexdigest() != MODEL_SHA256:
-        archive.unlink(missing_ok=True)
-        raise RuntimeError("the audio event model download is damaged or not the expected file (checksum)")
-    # Extract only known file names, by content: no paths from the archive are used.
+
+class _one_process:
+    """Two processes must not write the same .part file: the second one waits for the first."""
+
+    def __init__(self, folder: Path):
+        self.path = folder / "download.lock"
+
+    def __enter__(self):
+        from ... import instance
+
+        self.f = open(self.path, "a+")  # noqa: SIM115 - held while downloading; the OS frees it after a crash
+        while not instance._lock(self.f):
+            time.sleep(0.5)
+        return self
+
+    def __exit__(self, *exc) -> None:
+        self.f.close()
+
+
+def _extract(archive: Path, d: Path) -> None:
+    # Extract only known file names, by content: no paths from the archive are used. Each file gets its
+    # name only when it is complete: an analysis may look for the model at any moment.
     with tarfile.open(archive, "r:bz2") as tar:
-        for member in tar.getmembers():
+        for member in tar:
             base = member.name.rsplit("/", 1)[-1]
             if base in MODEL_FILES and member.isfile():
                 src = tar.extractfile(member)
                 if src is not None:
                     data = src.read()
                     if hashlib.sha256(data).hexdigest() != FILE_SHA256[base]:
-                        raise RuntimeError(f"{base} in the model download has the wrong checksum")
-                    (d / base).write_bytes(data)
+                        raise downloads.DamagedDownload(f"{base} in the model download has the wrong checksum")
+                    tmp = d / (base + ".tmp")
+                    tmp.write_bytes(data)
+                    os.replace(tmp, d / base)
     archive.unlink(missing_ok=True)
     if not model_ready():
-        raise RuntimeError("model archive did not contain the expected files")
-    return d
+        raise downloads.DamagedDownload("model archive did not contain the expected files")
+
+
+# ------------------------------------------------------------------ in the background (1.2.107)
+
+RETRY_S = (15, 30, 60, 120, 300)  # waits between tries while the connection is down
+MAX_DAMAGED = 2  # a file that arrives wrong twice isn't fetched over and over
+
+_dl_lock = threading.Lock()
+_dl: dict = {"state": "idle", "done": 0}  # idle | downloading | waiting (no connection) | failed
+_thread: threading.Thread | None = None
+
+
+def downloads_off() -> bool:
+    return bool(os.environ.get("SHARKYCLIPS_NO_DOWNLOADS") or os.environ.get("SHARKYCLIPS_NO_LAUGH_DOWNLOAD"))
+
+
+def download_state() -> dict:
+    """For the UI: state, bytes done / total."""
+    if model_ready():
+        return {"state": "ready", "done": MODEL_BYTES, "total": MODEL_BYTES}
+    with _dl_lock:
+        return {**_dl, "total": MODEL_BYTES}
+
+
+def start_download() -> bool:
+    """Fetch the model in the background. True while a download runs; returns at once."""
+    global _thread
+    if downloads_off() or not sherpa_installed() or model_ready():
+        return False
+    with _dl_lock:
+        if _thread is not None and _thread.is_alive():
+            return True
+        _dl.update(state="downloading", done=downloads.partial_bytes(_archive()))
+        _thread = threading.Thread(target=_download_loop, name="laughter-model-download", daemon=True)
+        _thread.start()
+    return True
+
+
+def resume_download() -> bool:
+    """On app start: a download the last run didn't finish goes on."""
+    if model_ready():
+        _archive().unlink(missing_ok=True)  # the app ended right after unpacking
+        return False
+    return downloads.partial_bytes(_archive()) > 0 and start_download()
+
+
+def _download_loop() -> None:
+    from ...ui import console
+
+    def note(**kw) -> None:
+        with _dl_lock:
+            _dl.update(kw)
+
+    tries = damaged = 0
+    while True:
+        before = downloads.partial_bytes(_archive())
+        try:
+            ensure_model(show_progress=False, on_progress=lambda n, _t: note(state="downloading", done=n), tries=2)
+            console.print("[dim]Laughter detection is ready (used from the next analysis on).[/]")
+            return
+        except downloads.DamagedDownload as exc:
+            damaged += 1
+            console.print(f"[yellow]Laughter model: {exc}[/]")
+            if damaged >= MAX_DAMAGED:
+                note(state="failed", done=0)  # the next analysis or app start tries again
+                return
+            error: Exception = exc
+        except Exception as exc:  # noqa: BLE001 - offline, disk full, server error: try again later
+            error = exc
+        have = downloads.partial_bytes(_archive())
+        tries = 0 if have > before else tries + 1
+        wait = RETRY_S[min(tries, len(RETRY_S) - 1)]
+        note(state="waiting", done=have)
+        reason = error.message if isinstance(error, SharkyClipsError) else f"{type(error).__name__}: {error}"
+        console.print(f"[dim]Laughter model: {reason} Trying again in {wait} s.[/]")
+        time.sleep(wait)
 
 
 @register
@@ -113,11 +232,9 @@ class LaughterSignal(Signal):
     def check(self, ctx) -> None:
         if not sherpa_installed():
             raise SignalUnavailable("sherpa-onnx not installed (python -m pip install sherpa-onnx)")
-        if not model_ready():
-            try:
-                ensure_model()
-            except Exception as exc:  # offline etc.
-                raise SignalUnavailable(f"audio event model could not be downloaded: {exc}")
+        if not model_ready():  # never wait for it here (1.2.107)
+            start_download()
+            raise SignalUnavailable("the laughter model isn't downloaded yet; it is used from the next analysis on")
 
     def cache_key(self, ctx) -> str:
         return super().cache_key(ctx) + MODEL_NAME[-10:]

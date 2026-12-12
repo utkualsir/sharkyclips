@@ -6,6 +6,7 @@ import { useI18n } from "../i18n";
 import { isActive, useJobs } from "../jobs";
 import { useMeta } from "../meta";
 import { Icon } from "./Icons";
+import { LaughModelNote } from "./LaughModel";
 import { ProgressBar, revealById, Sep } from "./ui";
 
 const MB = 1024 * 1024;
@@ -213,7 +214,10 @@ export function SetupCard() {
         <h2>{t("setup.settings_title")}</h2>
         <p>{t("setup.settings_desc")}</p>
       </div>
-      <SetupDownloads />
+      <div>
+        <SetupDownloads />
+        <LaughModelNote />
+      </div>
     </section>
   );
 }
