@@ -347,3 +347,21 @@ def test_site_repo_update_unpacks_the_release_zip(site, tmp_path, monkeypatch):
     (repo / "release.json").write_text(json.dumps({"version": "0.0.1"}), encoding="utf-8")
     monkeypatch.setattr(upd, "_get", lambda url: bad.getvalue())
     assert upd.main() == 1 and (repo / "tr" / "download.html").is_file()
+
+
+def test_pages_are_built_without_pillow(monkeypatch):
+    """1.2.105: the release job builds the site with plain Python; a Pillow import there left the website behind."""
+    import sys
+
+    from PIL import Image
+
+    spec = importlib.util.spec_from_file_location("sitegen_build3", SITEGEN / "build.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    shots = sorted((ROOT / "docs/site/img/shots").glob("*.webp"))
+    assert shots
+    for f in shots:
+        with Image.open(f) as im:
+            assert mod.webp_size(f) == im.size, f.name
+    monkeypatch.setitem(sys.modules, "PIL", None)
+    assert 'width="' in mod.picture("en", shots[0].name.rsplit("-", 1)[0], "x", 1280, 800)

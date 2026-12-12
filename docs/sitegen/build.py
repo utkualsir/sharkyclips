@@ -486,15 +486,26 @@ def download_button(code: str, t: dict, big: bool = True) -> str:
             f'<span class="t">{esc(c["download_btn"])}<small>{esc(sub)}</small></span></a>')
 
 
+def webp_size(path: Path) -> tuple[int, int]:
+    """Width and height from the file's header: the release job builds the site with plain Python (no Pillow)."""
+    b = path.read_bytes()[:30]
+    kind = b[12:16]
+    if b[:4] != b"RIFF" or b[8:12] != b"WEBP" or kind not in (b"VP8 ", b"VP8L", b"VP8X"):
+        raise ValueError(f"{path.name} is not a WebP picture")
+    if kind == b"VP8X":
+        return int.from_bytes(b[24:27], "little") + 1, int.from_bytes(b[27:30], "little") + 1
+    if kind == b"VP8L":
+        n = int.from_bytes(b[21:25], "little")
+        return (n & 0x3FFF) + 1, (n >> 14 & 0x3FFF) + 1
+    return int.from_bytes(b[26:28], "little") & 0x3FFF, int.from_bytes(b[28:30], "little") & 0x3FFF
+
+
 def picture(code: str, name: str, alt: str, w: int, h: int, eager: bool = False, sizes: str = "(min-width: 980px) 560px, 100vw") -> str:
     root = "" if code == "en" else "../"
     load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
     real = OUT / "img" / "shots" / f"{name}-1280.webp"
     if real.is_file():  # Phase 5: not every shot is 16:10 (the match timeline is a wide strip)
-        from PIL import Image
-
-        with Image.open(real) as im:
-            w, h = im.size
+        w, h = webp_size(real)
     return (f'<img src="{root}img/shots/{name}-1280.webp" srcset="{root}img/shots/{name}-640.webp 640w, '
             f'{root}img/shots/{name}-1280.webp 1280w" sizes="{sizes}" width="{w}" height="{h}" alt="{esc(alt)}" {load}>')
 
