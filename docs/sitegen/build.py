@@ -1026,6 +1026,8 @@ def main(argv: list[str]) -> int:
     (OUT / "release.json").write_text(release_json(), encoding="utf-8", newline="\n")
     (OUT / "sitemap.xml").write_text(sitemap(), encoding="utf-8", newline="\n")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n", encoding="utf-8", newline="\n")
+    # TikTok for Developers URL-prefix verification: written by the build because the site repo's update keeps only what the release zip has
+    (OUT / "tiktokJut78feHROUj3TPM3EDCQXug5TQNChq9.txt").write_text("tiktok-developers-site-verification=Jut78feHROUj3TPM3EDCQXug5TQNChq9", encoding="utf-8", newline="\n")
     print(f"{n} pages written to {OUT}")
     return 0
 
