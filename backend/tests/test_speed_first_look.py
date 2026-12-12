@@ -167,6 +167,30 @@ def test_first_look_clips_are_watched_not_shared(monkeypatch):
     assert view["preliminary"] is True and view["clips"][0]["id"] == "p01"
 
 
+def test_the_next_step_queued_while_the_page_is_made_is_not_no_clips_found(monkeypatch):
+    """1.2.106: the transcript step settled (and queued "find the clips") right after the steps were read: the page
+    said "no clips found" for a moment (the golden path caught it in CI)."""
+    from sharkyclips.web import app as A, easy
+    from sharkyclips.web.jobs import Job
+
+    p = _project("fl-gap")
+    queue = []
+    real = easy._steps
+    monkeypatch.setattr(A.jobs, "for_project", lambda pid: list(queue))
+    queue.append(Job("j1", "transcribe", "gpu", p.id, {}, None, status="done"))  # done, its follow-up not queued yet
+
+    def steps(*a):
+        out = real(*a)
+        queue.append(Job("j2", "highlights", "gpu", p.id, {}, None))
+        return out
+
+    monkeypatch.setattr(easy, "_steps", steps)
+    assert easy.view(p)["state"] == "working"
+    monkeypatch.setattr(easy, "_steps", real)
+    queue[1].status = "done"  # nothing left to do and no clips: now it is true
+    assert easy.view(p)["state"] == "empty"
+
+
 # ------------------------------------------------------------------ early game scan (prefetch)
 
 

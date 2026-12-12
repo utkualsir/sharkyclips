@@ -17,6 +17,9 @@ SharkyClips no longer asks TikTok for the list of your videos. So it shows no vi
 - Views and likes are shown for YouTube and Instagram only. For a clip that is only on TikTok, the place for the views stays empty.
 - The privacy policy now lists exactly what SharkyClips asks TikTok for.
 
+### Fixed
+- For a moment, a new video could say that no clips were found while SharkyClips was still looking for them.
+
 <!-- lang:tr -->
 **Türkçe**
 
@@ -27,6 +30,9 @@ SharkyClips artık TikTok'tan video listeni istemiyor. Bu yüzden TikTok gönder
 - İzlenme ve beğeni sayıları yalnızca YouTube ve Instagram için gösteriliyor. Yalnızca TikTok'ta olan bir klipte izlenme yeri boş kalıyor.
 - Gizlilik politikası artık SharkyClips'in TikTok'tan tam olarak neleri istediğini yazıyor.
 
+### Düzeltmeler
+- Yeni bir videoda, SharkyClips hâlâ klip ararken bir anlığına klip bulunamadığı yazabiliyordu.
+
 <details><summary>Español</summary>
 
 <!-- lang:es -->
@@ -36,6 +42,9 @@ SharkyClips ya no le pide a TikTok la lista de tus vídeos. Por eso no muestra v
 - **Menos datos tuyos de TikTok:** al conectar TikTok, SharkyClips ya no pide permiso para leer la lista de tus vídeos. Puedes conectar tu cuenta y compartir clips como antes.
 - Las vistas y los me gusta solo se muestran para YouTube e Instagram. Si un clip está solo en TikTok, el lugar de las vistas queda vacío.
 - La política de privacidad indica ahora exactamente qué le pide SharkyClips a TikTok.
+
+### Correcciones
+- Con un vídeo nuevo podía aparecer por un momento que no se habían encontrado clips, aunque SharkyClips todavía los estaba buscando.
 
 </details>
 
@@ -49,6 +58,9 @@ O SharkyClips não pede mais ao TikTok a lista dos seus vídeos. Por isso, não 
 - Visualizações e curtidas aparecem só para o YouTube e o Instagram. Se um clipe está só no TikTok, o lugar das visualizações fica vazio.
 - A política de privacidade agora diz exatamente o que o SharkyClips pede ao TikTok.
 
+### Correções
+- Com um vídeo novo, podia aparecer por um momento que nenhum clipe foi encontrado, enquanto o SharkyClips ainda procurava.
+
 </details>
 
 <details><summary>Deutsch</summary>
@@ -60,6 +72,9 @@ SharkyClips fragt TikTok nicht mehr nach der Liste deiner Videos. Deshalb zeigt 
 - **Weniger von deinen TikTok-Daten:** Wenn du TikTok verbindest, bittet SharkyClips nicht mehr darum, die Liste deiner Videos zu lesen. Du kannst dein Konto weiter verbinden und Clips teilen wie bisher.
 - Aufrufe und Likes werden nur für YouTube und Instagram angezeigt. Bei einem Clip, der nur auf TikTok ist, bleibt der Platz für die Aufrufe leer.
 - In der Datenschutzerklärung steht jetzt genau, worum SharkyClips TikTok bittet.
+
+### Behoben
+- Bei einem neuen Video konnte kurz stehen, dass keine Clips gefunden wurden, obwohl SharkyClips noch suchte.
 
 </details>
 
@@ -73,6 +88,9 @@ SharkyClips ne demande plus à TikTok la liste de tes vidéos. Il n'affiche donc
 - Les vues et les j'aime s'affichent seulement pour YouTube et Instagram. Pour un clip qui est seulement sur TikTok, la place des vues reste vide.
 - La politique de confidentialité indique maintenant exactement ce que SharkyClips demande à TikTok.
 
+### Corrections
+- Avec une nouvelle vidéo, la page pouvait dire un instant qu'aucun clip n'avait été trouvé alors que SharkyClips cherchait encore.
+
 </details>
 
 <details><summary>Magyar</summary>
@@ -84,6 +102,9 @@ A SharkyClips már nem kéri el a TikToktól a videóid listáját. Ezért a Tik
 - **Kevesebb TikTok-adat:** amikor összekapcsolod a TikTokot, a SharkyClips már nem kér engedélyt a videóid listájának olvasására. A fiókodat továbbra is összekapcsolhatod, és ugyanúgy oszthatsz meg klipeket.
 - Megtekintések és kedvelések csak a YouTube-nál és az Instagramnál látszanak. Ha egy klip csak a TikTokon van fent, a megtekintések helye üres marad.
 - Az adatvédelmi tájékoztató most pontosan leírja, mit kér a SharkyClips a TikToktól.
+
+### Javítások
+- Egy új videónál egy pillanatra megjelenhetett, hogy nincs találat, pedig a SharkyClips még kereste a klipeket.
 
 </details>
 
@@ -97,6 +118,9 @@ SharkyClips nie prosi już TikToka o listę twoich filmów. Dlatego nie pokazuje
 - Wyświetlenia i polubienia widać tylko dla YouTube i Instagrama. Gdy klip jest tylko na TikToku, miejsce na wyświetlenia zostaje puste.
 - Polityka prywatności mówi teraz dokładnie, o co SharkyClips prosi TikToka.
 
+### Poprawki
+- Przy nowym filmie przez chwilę mogła pojawić się informacja, że nie znaleziono klipów, choć SharkyClips wciąż ich szukał.
+
 </details>
 
 <details><summary>Русский</summary>
@@ -108,6 +132,9 @@ SharkyClips больше не запрашивает у TikTok список тв
 - **Меньше твоих данных из TikTok:** при подключении TikTok программа SharkyClips больше не просит доступ к списку твоих видео. Подключать аккаунт и публиковать клипы можно как раньше.
 - Просмотры и лайки видны только для YouTube и Instagram. Если клип есть только в TikTok, место для просмотров остаётся пустым.
 - В политике конфиденциальности теперь точно указано, что SharkyClips запрашивает у TikTok.
+
+### Исправления
+- С новым видео на мгновение могло появиться сообщение, что клипы не найдены, хотя SharkyClips ещё искал их.
 
 </details>
 
@@ -121,6 +148,9 @@ SharkyClips больше не запрашивает у TikTok список тв
 - تظهر المشاهدات والإعجابات لـ YouTube وInstagram فقط. وإذا كان المقطع على TikTok وحده، يبقى مكان المشاهدات فارغًا.
 - توضّح سياسة الخصوصية الآن بالضبط ما الذي يطلبه SharkyClips من TikTok.
 
+### إصلاحات
+- مع فيديو جديد كان يمكن أن تظهر للحظة رسالة بأنه لم يُعثر على مقاطع، بينما كان SharkyClips ما زال يبحث عنها.
+
 </details>
 
 <details><summary>中文</summary>
@@ -133,6 +163,9 @@ SharkyClips 不再向 TikTok 请求你的视频列表，因此不会显示 TikTo
 - 观看量和点赞数只在 YouTube 和 Instagram 上显示。如果片段只发到了 TikTok，观看量的位置会留空。
 - 隐私政策现在准确列出了 SharkyClips 向 TikTok 请求的内容。
 
+### 修复
+- 导入新视频时，SharkyClips 还在寻找片段，页面却可能短暂显示没有找到片段。现在不会了。
+
 </details>
 
 <details><summary>日本語</summary>
@@ -144,6 +177,9 @@ SharkyClips は TikTok にあなたの動画の一覧を求めなくなりまし
 - **TikTok から受け取るデータを減らしました：** TikTok を接続するとき、動画の一覧を読み取る許可を求めなくなりました。アカウントの接続とクリップの共有は、これまでどおり使えます。
 - 再生数といいねは YouTube と Instagram だけに表示されます。TikTok だけに投稿したクリップでは、再生数の場所は空のままです。
 - プライバシーポリシーに、SharkyClips が TikTok に何を求めるかを正確に書きました。
+
+### 修正
+- 新しい動画で、SharkyClips がまだクリップを探している間に、見つからなかったと一瞬表示されることがありました。
 
 </details>
 

@@ -895,15 +895,18 @@ def view(project: Project) -> dict:
             "posts": multipost.clip_states(project, c["id"]),
         })
     steps, eta = _steps(project, hl, top, rstates)
-    active = [j for j in A.jobs.for_project(project.id) if j.status in ACTIVE]
     last = sorted(A.jobs.for_project(project.id), key=lambda j: j.created)
+    settling = any(j.status == "done" and not j.settled and j.kind in PIPE for j in last)
+    # read after `settling`: a step that settled before that line has its next one in this list (1.2.106)
+    active = [j for j in A.jobs.for_project(project.id) if j.status in ACTIVE]
     err = None
     if not active and last and last[-1].status == "error" and last[-1].kind in PIPE:
         err = {"kind": last[-1].kind, **(last[-1].error or {})}
     # 1.2.100: a step that just finished frees the GPU and only then queues the next one; meanwhile nothing is
     # active, and the page said "no clips found" for a moment (the golden path caught it on the 1.2.100 tag)
-    settling = any(j.status == "done" and not j.settled and j.kind in PIPE for j in last)
-    working = settling or any(s["status"] == "active" for s in steps)
+    # 1.2.106: the next step was queued after `steps` was read: no clips yet, but not "no clips found" either
+    working = (settling or any(s["status"] == "active" for s in steps)
+               or (not top and any(j.kind in PIPE for j in active)))
     st = youtube.status()
     return {
         "id": project.id, "title": meta.get("title") or project.id, "mode": meta.get("mode") or "gaming",
