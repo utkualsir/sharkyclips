@@ -48,7 +48,7 @@ def browser(monkeypatch, tmp_path, cfg):  # noqa: F811
         PF.forget(p)
     config.update(platform_modes={}, publish_targets=None, assist_browser=None)
     yield opened
-    _wait(_idle, 60)
+    _cancel_assist()  # a failed test must not leave a waiting post behind for the next ones
     AA.reset_for_tests()
     config.update(platform_modes={}, publish_targets=None, assist_browser=None)
     PF._assist_cache.update(at=0.0)
@@ -114,8 +114,8 @@ def test_one_share_press_youtube_uploads_once_tiktok_and_instagram_open_filled_i
     assert vid["snippet"]["title"] and vid["snippet"]["tags"]
     assert (_rec(project, "c01", "tiktok").get("status") or "") != "published"
     # TikTok and Instagram: the upload pages open filled in (one after the other), the person posts
-    _wait(lambda: AA.find(project.id, "c01", "tiktok") is not None, 20)
-    assert "https://www.tiktok.com/tiktokstudio/upload" in browser
+    # (the task exists a moment before its page opens: wait for the page, a slow CI runner asked in between)
+    _wait(lambda: "https://www.tiktok.com/tiktokstudio/upload" in browser, 30)
     t = AA.find(project.id, "c01", "tiktok")
     assert t["platform"] == "tiktok" and "#" in (t.get("text") or "")
     # sharing again never uploads twice

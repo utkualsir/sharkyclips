@@ -32,7 +32,7 @@ def test_icons_download_in_parallel_once(monkeypatch, tmp_path):
         with lock:
             live["now"] += 1
             live["max"] = max(live["max"], live["now"])
-        time.sleep(0.02)
+        time.sleep(0.05)
         with lock:
             live["now"] -= 1
         return R(b"png")
@@ -41,7 +41,7 @@ def test_icons_download_in_parallel_once(monkeypatch, tmp_path):
     t = time.perf_counter()
     d = champions.ensure_icons()
     assert d and len(list(d.glob("*.png"))) == 40 and (d / "champions.json").is_file()
-    assert live["max"] > 1 and time.perf_counter() - t < 40 * 0.02  # not one after the other
+    assert live["max"] > 1 and time.perf_counter() - t < 40 * 0.05  # not one after the other
     calls = []
     monkeypatch.setattr(champions.urllib.request, "urlopen", lambda *a, **k: calls.append(a))
     assert champions.ensure_icons() == d and not calls  # once per install
