@@ -1072,11 +1072,11 @@ def api_setup_save(project_id: str, cid: str, body: dict) -> dict:
     applied = None
     if live:
         note = (live.get("ai_voice") or {}).get("line") if (live.get("ai_voice") or {}).get("note") else None
-        desc = youtube.with_note(P.compose_description(meta.get("description") or "", meta.get("hashtags") or [],
-                                                       lang=meta.get("language"), short=_preset_is_short(meta)), note)
+        desc = P.compose_description(meta.get("description") or "", meta.get("hashtags") or [],
+                                     lang=meta.get("language"), short=_preset_is_short(meta))
         if live.get("short"):
             desc = youtube.with_shorts_tag(meta["title"], desc)
-        snippet = youtube.build_body(meta["title"], desc,
+        snippet = youtube.build_body(meta["title"], youtube.with_note(desc, note),
                                      meta.get("tags") or [], "private", None, meta["made_for_kids"],
                                      meta.get("category") or "20", meta.get("language"))["snippet"]
         youtube.update_video(live["video_id"], snippet=snippet)

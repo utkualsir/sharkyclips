@@ -277,8 +277,8 @@ def test_keep_days_setting_and_zero_deletes_for_good(tr):
 def _plans(project):
     from sharkyclips import platforms as PF
 
-    _rendered(project, "c01", size=6000)
-    _rendered(project, "c02", size=6000)
+    _rendered(project, "c01", size=60_000)
+    _rendered(project, "c02", size=60_000)
     PF.record(project, "c01", "reels", status="scheduled", publish_at=_later(), mode="api", caption="hi")
     PF.record(project, "c01", "tiktok", status="scheduled", publish_at=_later(), mode="browser", remote=True)
     item = P.new_item(project.id, "c02", {"title": "T"})
@@ -294,7 +294,7 @@ def test_delete_info_tells_pending_posts_apart(tr):
     assert rows[("c01", "reels")]["on_platform"] is False and rows[("c01", "reels")]["file"].endswith("c01.mp4")
     assert rows[("c01", "tiktok")]["on_platform"] is True and rows[("c02", "youtube")]["on_platform"] is True
     assert info["pending_local"] == 1 and info["pending_on_platform"] == 2
-    assert info["keep_possible"] is True and info["keep_needs_export"] == 0 and info["keep_bytes"] == 6000
+    assert info["keep_possible"] is True and info["keep_needs_export"] == 0 and info["keep_bytes"] == 60_000
     # the TikTok Studio post is out there: listed with the posts (to delete by hand)
     assert any(p["platform"] == "tiktok" and p["clip_id"] == "c01" for p in info["posts"])
 
