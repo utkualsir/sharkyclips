@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import threading
 import time
+from types import SimpleNamespace
 
 import pytest
 
@@ -101,9 +102,10 @@ def test_deferred_never_pauses(gov):
 
 def test_throttle_sleeps_in_proportion_to_work(gov, monkeypatch):
     slept: list[float] = []
-    monkeypatch.setattr(governor.time, "sleep", slept.append)
     clock = [100.0]
-    monkeypatch.setattr(governor.time, "monotonic", lambda: clock[0])
+    # only the governor's clock: a sleep() that returns at once for the whole process made the app's shutdown timer
+    # thread (web/power.py, `while True: sleep(0.5)`) spin and fill the memory (macOS CI, 1.2.108)
+    monkeypatch.setattr(governor, "time", SimpleNamespace(sleep=slept.append, monotonic=lambda: clock[0], time=time.time))
     gov.decision = governor.Decision(state="throttled", throttle=0.5)
     governor._tls.t = None
     governor._throttle(gov)  # first call only starts the clock
