@@ -400,3 +400,15 @@ def test_the_websites_instagram_relay_page_is_built_with_its_script_pinned():
     privacy = (root / "docs" / "site" / "privacy.html").read_text(encoding="utf-8")
     assert 'id="tiktok"' in privacy and 'id="instagram"' in privacy and "video.publish" in privacy
     assert "instagram_business_content_publish" in privacy
+
+
+def test_a_missing_account_picture_is_no_error(yt):  # noqa: F811
+    from sharkyclips import platforms as PF
+
+    PF.avatar_path("youtube").unlink(missing_ok=True)
+    r = _client().get("/api/accounts/youtube/avatar")  # the fake channel's picture can't be fetched
+    assert r.status_code == 204 and not r.content
+    PF.avatar_path("youtube").parent.mkdir(parents=True, exist_ok=True)
+    PF.avatar_path("youtube").write_bytes(b"picture")
+    assert _client().get("/api/accounts/youtube/avatar").content == b"picture"
+    PF.avatar_path("youtube").unlink()

@@ -45,7 +45,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import APIRouter, Body, Request
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response
 
 from .. import config, easy as E, platforms as PF, publishing as P
 from ..errors import SharkyClipsError
@@ -2071,7 +2071,7 @@ def api_avatar(platform: str):
         raise SharkyClipsError("Unknown platform.")
     p = PF.avatar_path(platform)
     if not p.is_file():
-        raise SharkyClipsError("No picture yet.")
+        return Response(status_code=204)  # 1.2.105: no picture (offline): the first letter shows instead, no error
     return FileResponse(p, media_type="image/jpeg", headers={"Cache-Control": "no-cache"})
 
 
