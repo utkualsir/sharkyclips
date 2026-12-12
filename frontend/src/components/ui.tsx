@@ -198,6 +198,7 @@ export function CopyButton({ text, label, small = true }: { text: string; label?
 
 /** "Transcribing 60%", "Waiting for the GPU", ... */
 export function jobLabel(job: Job, t: ReturnType<typeof useI18n>["t"], num: (n: number) => string): string {
+  if (job.status === "running" && job.paused === "share") return t("gov.paused.share"); // 1.2.108: a share goes first
   const base = jobBaseLabel(job, t, num);
   return job.status === "running" && job.paused ? `${t("job.paused")}, ${base}` : base;
 }

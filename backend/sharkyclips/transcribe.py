@@ -288,6 +288,9 @@ def fit_to_budget(plan: BackendPlan, hw: HardwareInfo, budget_mb: float | None,
 
 def _load_from(chain: list[BackendPlan], start: int):
     """Load the first plan in chain[start:] that works. Returns (engine, index)."""
+    from . import gpugate
+
+    gpugate.acquire()  # 1.2.108: a share waits until the analysis' model left the graphics memory
     last_exc: BaseException | None = None
     for i in range(start, len(chain)):
         p = chain[i]
@@ -430,6 +433,9 @@ def load_whisper(model: str = "auto"):
     VRAM budget, LLM unloaded first). The caller releases it with memory.release_current().
     model "check": the full large-v3 (not turbo) on a GPU with 6 GB+, for the swear check's
     second pass; elsewhere (CPU, small GPU, short VRAM budget) the normal model."""
+    from . import gpugate
+
+    gpugate.acquire()  # before unload_all / the memory budget below
     hw = hardware.detect_hardware()
     cfg = config.load()
     cuda_ok = bool(hw.best_nvidia) and not cfg.get("force_cpu") and hardware.cuda_device_count() > 0

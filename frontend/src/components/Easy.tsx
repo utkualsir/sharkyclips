@@ -36,6 +36,8 @@ export function EasyProgress({ steps, eta, compact }: { steps: EasyStep[]; eta: 
   // 1.2.83 (issue #35): Easy mode has no resource widget, so a pause (a video playing in another app, a
   // game, a busy PC) looked like "nothing happens". Say it here, with the same "Resume anyway" as Pro.
   const paused = !!g?.paused && jobs.some((j) => j.status === "running");
+  // 1.2.108: a clip is being shared first; the analysis goes on by itself in a moment (nothing to press)
+  const aside = !paused && jobs.some((j) => j.status === "running" && j.paused === "share");
   return (
     <section className={`ez-progress${compact ? " compact" : ""}`} aria-labelledby="ez-progress-title">
       <div className="ez-progress-head">
@@ -80,6 +82,11 @@ export function EasyProgress({ steps, eta, compact }: { steps: EasyStep[]; eta: 
           <button type="button" className="btn btn-sm" onClick={() => void api.resumeAnyway().catch(() => {})}>
             <Icon name="play" size={14} /> {t("gov.resume")}
           </button>
+        </p>
+      )}
+      {aside && (
+        <p className="ez-paused ez-aside" role="status">
+          <Icon name="upload" size={14} /> <span>{t("gov.paused.share")}</span>
         </p>
       )}
       <LaughModelNote />

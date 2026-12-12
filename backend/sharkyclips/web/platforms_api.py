@@ -7,7 +7,7 @@ import shutil
 from fastapi import APIRouter, Body, Request
 from fastapi.responses import HTMLResponse
 
-from .. import config, easy as E, platforms as PF
+from .. import config, easy as E, gpugate, platforms as PF
 from ..errors import SharkyClipsError
 from . import state
 from .jobs import ACTIVE
@@ -115,6 +115,7 @@ def submit_export(project_id: str, cid: str, platform: str, flags: dict | None =
         def progress(stage: str, frac) -> None:
             A.jobs.update(job, stage="exporting" if stage in ("rendering", "exporting") else stage, progress=frac)
 
+        gpugate.room()
         entry = export.run_export(project, c, o, Facecam.from_dict(review.get("facecam")), req, progress)
         src = export.exports_root(project) / next(f["name"] for f in entry["files"] if f.get("role") == "media")
         prefs = E.clip_prefs(E.load(project), cid)
@@ -138,7 +139,7 @@ def submit_export(project_id: str, cid: str, platform: str, flags: dict | None =
 
     params = {"clip_id": cid, "rank": cand["rank"], "platform": platform, "mode": mode, **flags,
               "title": ((cand.get("publish") or {}).get("titles") or [None])[0] or (cand.get("text") or "")[:90]}
-    return A.jobs.submit("platform_export", "gpu", project_id, params, run,
+    return A.jobs.submit("platform_export", "share", project_id, params, run,
                          key=f"platform_export:{project_id}:{cid}:{platform}", persist=True, job_id=job_id,
                          attempt=attempt)
 

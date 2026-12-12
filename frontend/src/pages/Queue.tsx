@@ -123,7 +123,7 @@ function QueueRow({
         {running && (
           <div className="q-progress">
             <ProgressBar value={job.progress} />
-            <span className="muted">{jobLabel(job, t, num)}</span>
+            <span className="muted">{jobLabel({ ...job, paused: null }, t, num)}</span>
           </div>
         )}
       </div>
@@ -403,6 +403,7 @@ export default function Queue() {
   }, []);
 
   const gpu = view?.lanes.gpu ?? [];
+  const share = view?.lanes.share ?? [];
   const io = view?.lanes.io ?? [];
   const net = view?.lanes.net ?? [];
   const queuedGpu = gpu.filter((j) => j.status === "queued");
@@ -490,6 +491,30 @@ export default function Queue() {
         <BatchRender onQueued={refresh} />
         <ShutdownCard />
       </div>
+
+      {share.length > 0 && (
+        <section className="q-section" aria-labelledby="q-share">
+          <div className="q-section-head">
+            <h2 className="section-title" id="q-share">
+              {t("queue.share")} <span className="count mono">{share.length}</span>
+            </h2>
+          </div>
+          <ol className="q-list">
+            {share.map((job, i) => (
+              <QueueRow
+                key={job.id}
+                job={job}
+                pos={i + 1}
+                queuedCount={0}
+                projects={projects}
+                onMove={() => {}}
+                dragProps={{}}
+                dragOver={false}
+              />
+            ))}
+          </ol>
+        </section>
+      )}
 
       <section className="q-section" aria-labelledby="q-now">
         <div className="q-section-head">

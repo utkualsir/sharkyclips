@@ -79,15 +79,38 @@ def _title(project, cid: str) -> str:
 
 
 def shared(project, cid: str, platform: str, url: str | None, *, video_id: str | None = None,
-           private: bool = False, manual: bool = False, title: str | None = None) -> dict:
+           private: bool = False, manual: bool = False, title: str | None = None, short: bool | None = None,
+           out_at: str | None = None) -> dict:
     history.note_post(project, cid, platform, url=url, video_id=video_id, manual=manual, private=private,
-                      title=title)
+                      title=title, short=short, out_at=out_at)
     t = (title or _title(project, cid))[:80]
     p = NAMES.get(platform, platform)
     if private:
         studio = f"https://studio.youtube.com/video/{video_id}/edit" if video_id else url
         return E.push_notice("private", _t("private", p=p), _t("private_body", t=t), studio)
     return E.push_notice("shared", _t("shared", p=p), t, url)
+
+
+# 1.2.108: YouTube shows a clip as a normal video (shortscheck.py): one calm note, nothing is lost
+NOT_SHORT = {
+    "en": ("YouTube shows it as a normal video", "{t} - it is out and can be watched, just not on the Shorts page. YouTube sometimes changes this later."),
+    "tr": ("YouTube bunu normal video olarak gösteriyor", "{t} - video yayında ve izlenebiliyor, sadece Shorts sayfasında değil. YouTube bunu bazen sonradan değiştirir."),
+    "es": ("YouTube lo muestra como un video normal", "{t} - está publicado y se puede ver, solo que no en la página de Shorts. A veces YouTube lo cambia más tarde."),
+    "pt": ("O YouTube mostra como um vídeo normal", "{t} - está publicado e pode ser visto, só não na página de Shorts. Às vezes o YouTube muda isso depois."),
+    "de": ("YouTube zeigt es als normales Video", "{t} - es ist online und kann angesehen werden, nur nicht auf der Shorts-Seite. YouTube ändert das manchmal später."),
+    "fr": ("YouTube l'affiche comme une vidéo normale", "{t} - elle est en ligne et visible, mais pas sur la page Shorts. YouTube change parfois cela plus tard."),
+    "hu": ("A YouTube normál videóként mutatja", "{t} - kint van és megnézhető, csak nem a Shorts oldalon. A YouTube ezt néha később módosítja."),
+    "pl": ("YouTube pokazuje to jako zwykły film", "{t} - jest opublikowany i można go oglądać, tylko nie na stronie Shorts. YouTube czasem zmienia to później."),
+    "ru": ("YouTube показывает это как обычное видео", "{t} - оно опубликовано и доступно, но не на странице Shorts. Иногда YouTube меняет это позже."),
+    "ar": ("يعرضه YouTube كفيديو عادي", "{t} - الفيديو منشور ويمكن مشاهدته، لكن ليس في صفحة Shorts. أحيانًا يغيّر YouTube ذلك لاحقًا."),
+    "zh": ("YouTube 将其显示为普通视频", "{t} - 视频已发布并可以观看，只是不在 Shorts 页面。YouTube 有时会在之后更改。"),
+    "ja": ("YouTube では通常の動画として表示されています", "{t} - 公開済みで視聴できますが、ショートのページには出ていません。YouTube が後で変更することもあります。"),
+}
+
+
+def not_short(title: str, video_id: str) -> dict:
+    head, body = NOT_SHORT.get(str(config.get("ui_language") or "en"), NOT_SHORT["en"])
+    return E.push_notice("not_short", head, body.format(t=title[:80]), f"https://youtu.be/{video_id}")
 
 
 def manual_ready(project, cid: str, platform: str) -> dict:

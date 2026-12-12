@@ -47,7 +47,7 @@ from pathlib import Path
 from fastapi import APIRouter, Body, Request
 from fastapi.responses import FileResponse, HTMLResponse, Response
 
-from .. import config, easy as E, platforms as PF, publishing as P
+from .. import config, easy as E, gpugate, memory, platforms as PF, publishing as P
 from ..errors import SharkyClipsError
 from ..project import Project, write_json_atomic
 from . import igpace, state
@@ -373,6 +373,15 @@ def _social_state(project: Project, cid: str, platform: str) -> dict:
             "shot": (rec.get("fallback") or {}).get("shot") or (rec.get("auto_error") or {}).get("shot")}
 
 
+def _prep_progress(project_id: str, cid: str, js: list) -> float | None:
+    """1.2.108: the card's bar also moves while the clip is made ready (its render, export or cover)."""
+    from . import easy
+
+    r = easy._render_jobs(project_id).get(cid)
+    run = next((j for j in [*js, *([r] if r is not None else [])] if j.status == "running"), None)
+    return run.progress if run is not None else None
+
+
 def _youtube_state(project: Project, cid: str) -> dict:
     from .. import youtube
     from . import publishing as pub
@@ -425,7 +434,8 @@ def _youtube_state(project: Project, cid: str) -> dict:
     return {"platform": "youtube", "status": status, "wait": wait,
             "private_notice": {"studio_url": youtube.STUDIO_URL.format(id=vid)} if private or st["status"] == "locked" else None,
             "studio_url": youtube.STUDIO_URL.format(id=vid) if vid else None,
-            "progress": up.progress if up is not None and up.status == "running" else None,
+            "progress": up.progress if up is not None and up.status == "running" else
+            _prep_progress(project.id, cid, js) if status == "preparing" else None,
             "url": (live or {}).get("url"), "privacy": "private" if st["status"] == "locked" else (live or {}).get("privacy"),
             "publish_at": (item or {}).get("publish_at") or (live or {}).get("publish_at")
             or ((item or {}).get("after") if status == "scheduled" else None),
@@ -1018,6 +1028,7 @@ def _file_for(project: Project, cid: str, platform: str, rec: dict, job: Job | N
     A = _app()
     src = _source_info(project, cid)
     while src["kind"] == "rendering":
+        A.jobs.hurry_clip(project.id, cid)  # 1.2.108: before any analysis
         if job is not None:
             A.jobs.update(job, stage="waiting_render", progress=None)
         _wait(job, 3.0)
@@ -1037,9 +1048,15 @@ def _file_for(project: Project, cid: str, platform: str, rec: dict, job: Job | N
     req = export.ExportRequest.from_dict({"format": "mp4_h264", "preset": PF.PRESET[platform]})
     if job is not None:
         A.jobs.update(job, stage="exporting", progress=0.0)
-    entry = export.run_export(project, c, ClipOptions.from_dict({**opts, "hook_text": hook}),
-                              Facecam.from_dict(review.get("facecam")), req,
-                              lambda _s, f: job is not None and A.jobs.update(job, stage="exporting", progress=f))
+    gpugate.room()
+    try:
+        entry = export.run_export(project, c, ClipOptions.from_dict({**opts, "hook_text": hook}),
+                                  Facecam.from_dict(review.get("facecam")), req,
+                                  lambda _s, f: job is not None and A.jobs.update(job, stage="exporting", progress=f))
+    finally:
+        if job is not None:  # the rest of this post (upload, the browser) needs no GPU: the analysis goes on
+            memory.release_current()
+            gpugate.done(job)
     return export.exports_root(project) / next(f["name"] for f in entry["files"] if f.get("role") == "media")
 
 

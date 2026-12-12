@@ -435,8 +435,22 @@ def _save_batch(project: Project, b: dict) -> None:
     write_json_atomic(_batch_path(project), b)
 
 
+def _let_go(project: Project, body: dict, timeout: float = 20.0) -> None:
+    """1.2.108: another clip is shared while the one before is still in its Undo seconds (or being handed over):
+    that one goes now, the new one right after it. It used to be refused with "wait a moment"."""
+    t = _running.get(project.id)
+    if t is None or not t.is_alive():
+        return
+    new, b = set(_cids(body)), load_batch(project) or {}
+    if not new or new & {r.get("clip_id") for r in b.get("rows") or []}:
+        return  # the same clip again: its Undo seconds stay
+    go_batch(project)
+    t.join(timeout)
+
+
 def publish(project: Project, body: dict) -> dict:
     """Start a batch: the plan is made again here, then each clip goes through multipost.start."""
+    _let_go(project, body)
     with _batch_lock:
         cur = batch_view(project)
         if cur and cur.get("state") in ("running", "waiting"):

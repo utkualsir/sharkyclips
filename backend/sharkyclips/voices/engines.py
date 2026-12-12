@@ -201,19 +201,25 @@ class EarlyWhisper:
     def __init__(self, model: str = "auto"):
         import threading
 
+        from .. import gpugate, memory
+
         self._box: dict = {}
         self.seconds = 0.0
-        self._thread = threading.Thread(target=self._load, args=(model,), name="whisper-early-load", daemon=True)
+        # 1.2.108: the thread loads for the job that started it (a share's model is not the analysis' one)
+        self._thread = threading.Thread(target=self._load, args=(model, gpugate.current()),
+                                        name="whisper-early-load", daemon=True)
         self._thread.start()
+        memory.loading(self._thread)
 
-    def _load(self, model: str) -> None:
+    def _load(self, model: str, job=None) -> None:
         import time
 
         t0 = time.time()
         try:
-            from .. import transcribe
+            from .. import gpugate, transcribe
 
-            self._box["engine"] = transcribe.load_whisper(model)
+            with gpugate.adopt(job):
+                self._box["engine"] = transcribe.load_whisper(model)
         except BaseException as exc:  # noqa: BLE001 - handed to get()
             self._box["error"] = exc
         self.seconds = time.time() - t0

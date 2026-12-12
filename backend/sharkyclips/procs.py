@@ -298,7 +298,9 @@ def track(proc: subprocess.Popen) -> subprocess.Popen:
         _tracked.add(proc)
         if job is not None:
             _owner[proc.pid] = str(job.id)
-        paused = _paused
+        paused = _paused and not (job is not None and _keep is not None and _keep(job))
+        if job is not None:
+            _jobs[proc.pid] = job
     if job is not None and getattr(job, "cancel_requested", False):
         _kill_tree(proc)  # started after its job was cancelled
         return proc
@@ -355,11 +357,14 @@ def kill_owned(job_id: str) -> int:
 def untrack(proc: subprocess.Popen) -> None:
     with _lock:
         _owner.pop(proc.pid, None)
+        _jobs.pop(proc.pid, None)
         _tracked.discard(proc)
         _suspended.discard(proc.pid)
 
 
 _paused = False
+_keep = None  # 1.2.108: keep(job) -> True: this job's children run on during the pause (a share's encode)
+_jobs: dict[int, object] = {}  # pid -> the web job that started it
 
 
 def _suspend(proc: subprocess.Popen) -> None:
@@ -372,11 +377,11 @@ def _suspend(proc: subprocess.Popen) -> None:
         pass
 
 
-def suspend_all() -> int:
-    global _paused
+def suspend_all(keep=None) -> int:
+    global _paused, _keep
     with _lock:
-        _paused = True
-        procs = list(_tracked)
+        _paused, _keep = True, keep
+        procs = [p for p in _tracked if not (keep is not None and p.pid in _jobs and keep(_jobs[p.pid]))]
     for p in procs:
         if p.pid not in _suspended:
             _suspend(p)

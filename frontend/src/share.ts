@@ -141,6 +141,10 @@ export interface HistoryRow {
   video_id: string | null;
   manual: boolean;
   private: boolean;
+  /** 1.2.108 YouTube: how YouTube shows it (asked after the upload), null = not known yet */
+  yt_kind?: "short" | "video" | null;
+  /** a 16:9 upload: a normal video on purpose */
+  wide?: boolean | null;
 }
 
 export interface ManualView {

@@ -1,19 +1,21 @@
 """1.2.68: every video is checked against the platform's short-video rules right before it goes
 out (automatic upload and "Upload manually"), and fixed when it doesn't fit:
 
-  shape     9:16 (1080x1920); anything else is scaled into 9:16 with bars (never stretched)
-  length    YouTube Shorts <= 180 s, TikTok <= 600 s, Instagram Reels <= 900 s, >= 3 s
+  shape     9:16 (YouTube: exactly 1080x1920), square pixels, no rotation flag; anything else is scaled into
+            9:16 with bars (never stretched)
+  length    YouTube Shorts <= 180 s to the frame, TikTok <= 600 s, Instagram Reels <= 900 s, >= 3 s
             (a clip a little too long is cut at the limit; much too long ones are refused, the
             publish check already leaves that platform out with the reason)
   codec     H.264 video (yuv420p, <= 60 fps) + AAC audio, MP4 with the index at the front
   size      under the platform's file limit
 
 check() only reads (ffprobe); ensure() returns a file that fits: the same file when it already
-does, else a fixed copy in <project>/cache/shortsfix (made again only when the clip changes).
+does, else a fixed copy, checked again, in <project>/cache/shortsfix (made again only when the clip changes).
 """
 
 from __future__ import annotations
 
+import json
 import subprocess
 from pathlib import Path
 
@@ -22,6 +24,8 @@ from .procs import no_window
 
 RATIO = 9 / 16
 RATIO_TOL = 0.02
+RATIO_TOL_YT = 0.002  # a Short is exactly 9:16
+OUT_W, OUT_H = 1080, 1920
 MIN_S = 3.0  # the platforms' own shortest (the format check before a post)
 # 1.2.85: the shortest clip you can CUT or TRIM yourself (manual clip, the trim timeline): a Short of
 # under 5 s is never worth posting. With clip_max_s() the one place for the editor's limits.
@@ -34,6 +38,7 @@ RULES = {
 }
 OK_VIDEO = ("h264",)
 OK_AUDIO = ("aac",)
+OK_PIX = ("yuv420p", "yuvj420p")
 
 
 # 1.2.82 (phase 11): THE one place for the platforms' length limits. Every path that makes or changes a
@@ -104,15 +109,61 @@ def cap_range(start: float, end: float, platforms=None) -> tuple[float, float]:
 
 
 def probe(path: Path) -> dict:
-    from .audio import probe as _probe
+    """What the platforms look at: size, pixel shape (SAR), rotation flag, exact length, codecs, container.
+    1.2.108: "duration" is the LONGEST of the file's own length and its picture / sound tracks (a clip of
+    180.02 s used to count as 180), "shown" is the picture as a player shows it (SAR and rotation applied)."""
+    from fractions import Fraction
 
-    info = _probe(path)
-    info["size"] = path.stat().st_size
-    return info
+    ffprobe = require_tool("ffprobe", "ffmpeg")
+    p = subprocess.run([ffprobe, "-v", "error", "-print_format", "json", "-show_format", "-show_streams", str(path)],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", **no_window())
+    if p.returncode != 0:
+        raise SharkyClipsError(f"ffprobe could not read '{path.name}': {p.stderr.strip()[:200]}",
+                               "Is the file a valid video file?")
+    data = json.loads(p.stdout or "{}")
+    streams = data.get("streams") or []
+    video = next((s for s in streams if s.get("codec_type") == "video"
+                  and not (s.get("disposition") or {}).get("attached_pic")), None)
+    audio = next((s for s in streams if s.get("codec_type") == "audio"), None)
+
+    def num(v) -> float:
+        try:
+            return float(v)
+        except (TypeError, ValueError):
+            return 0.0
+
+    def ratio(v) -> float:
+        try:
+            return float(Fraction(str(v).replace(":", "/")))
+        except (ValueError, ZeroDivisionError):
+            return 0.0
+
+    fmt = data.get("format") or {}
+    v = video or {}
+    rot = 0
+    for sd in v.get("side_data_list") or []:
+        if "rotation" in sd:
+            rot = int(round(num(sd["rotation"]))) % 360
+    if not rot and (v.get("tags") or {}).get("rotate"):
+        rot = int(num(v["tags"]["rotate"])) % 360
+    w, h = int(v.get("width") or 0), int(v.get("height") or 0)
+    sar = ratio(v.get("sample_aspect_ratio")) or 1.0  # 0:1 / missing = not said: square
+    shown = (w * sar, float(h))
+    if rot in (90, 270):
+        shown = (shown[1], shown[0])
+    return {"duration": round(max(num(fmt.get("duration")), num(v.get("duration")), num((audio or {}).get("duration"))), 4)
+            or None, "width": w or None, "height": h or None, "sar": round(sar, 5), "rotation": rot,
+            "shown": [round(shown[0], 2), round(shown[1], 2)],
+            "fps": round(ratio(v.get("avg_frame_rate")) or ratio(v.get("r_frame_rate")), 3) or None,
+            "video_codec": v.get("codec_name"), "audio_codec": (audio or {}).get("codec_name"),
+            "has_video": video is not None, "has_audio": audio is not None, "pix_fmt": v.get("pix_fmt"),
+            "container": fmt.get("format_name"), "size": path.stat().st_size}
 
 
 def check(path: Path, platform: str, info: dict | None = None) -> dict:
-    """{"ok", "problems": [codes], "fixable", "info"}"""
+    """{"ok", "problems": [codes], "fixable", "info"}. Codes: no_video, not_vertical, not_square (pixel shape),
+    rotated, not_1080 (YouTube: exactly 1080x1920), too_long, too_short, video_codec, audio_codec, pix_fmt,
+    container, fps, too_big."""
     rule = RULES.get(platform) or RULES["youtube"]
     info = info or probe(path)
     w, h = int(info.get("width") or 0), int(info.get("height") or 0)
@@ -120,75 +171,110 @@ def check(path: Path, platform: str, info: dict | None = None) -> dict:
     probs = []
     if not info.get("has_video") or not w or not h:
         return {"ok": False, "problems": ["no_video"], "fixable": False, "info": info}
-    if abs(w / h - RATIO) > RATIO_TOL:
+    sar, rot = float(info.get("sar") or 1.0), int(info.get("rotation") or 0)
+    if rot:
+        probs.append("rotated")
+    if abs(sar - 1.0) > 0.001:
+        probs.append("not_square")
+    if abs(w / h - RATIO) > (RATIO_TOL_YT if platform == "youtube" else RATIO_TOL):
         probs.append("not_vertical")
-    if dur > rule["max_s"] + 0.05:
+    elif platform == "youtube" and (w, h) != (OUT_W, OUT_H):
+        probs.append("not_1080")
+    # YouTube: never a frame over 3:00 (a longer video is a normal video there)
+    if dur > rule["max_s"] + (0.0005 if platform == "youtube" else 0.05):
         probs.append("too_long")
-    if dur and dur < MIN_S:
+    if dur < MIN_S:
         probs.append("too_short")
     if (info.get("video_codec") or "") not in OK_VIDEO:
         probs.append("video_codec")
+    elif info.get("pix_fmt") and info["pix_fmt"] not in OK_PIX:
+        probs.append("pix_fmt")
     if info.get("has_audio") and (info.get("audio_codec") or "") not in OK_AUDIO:
         probs.append("audio_codec")
+    if info.get("container") and "mp4" not in str(info["container"]).split(","):
+        probs.append("container")
     if (info.get("fps") or 0) > 60.5:
         probs.append("fps")
     if info.get("size", 0) > rule["max_bytes"]:
         probs.append("too_big")
-    fixable = "no_video" not in probs and "too_short" not in probs and not (
-        "too_long" in probs and dur > rule["max_s"] + CUT_SLACK_S)
+    fixable = "too_short" not in probs and not ("too_long" in probs and dur > rule["max_s"] + CUT_SLACK_S)
     return {"ok": not probs, "problems": probs, "fixable": fixable, "info": info}
 
 
 def _fixed_path(path: Path, platform: str, folder: Path) -> Path:
     st = path.stat()
-    return folder / f"{path.stem[:60]}-{platform}-{st.st_size}-{int(st.st_mtime)}.mp4"
+    return folder / f"{path.stem[:60]}-{platform}-{st.st_size}-{int(st.st_mtime)}.v2.mp4"
+
+
+def _filters(info: dict, problems: list[str]) -> str:
+    """Into 1080x1920 with square pixels. ffmpeg applies a rotation flag itself while it decodes. A frame that
+    has exactly 9:16 pixels and only a wrong pixel-shape flag keeps its picture (SharkyClips' own frames are
+    square); any other shape is shown as a player would show it, with bars, never stretched."""
+    w, h = int(info["width"]), int(info["height"])
+    sar = float(info.get("sar") or 1.0)
+    if int(info.get("rotation") or 0) in (90, 270):
+        w, h, sar = h, w, 1.0 / sar
+    out = []
+    if abs(sar - 1.0) > 0.001 and abs(w / h - RATIO) > RATIO_TOL:
+        out.append("scale=trunc(iw*sar/2)*2:ih")
+    out += ["setsar=1", f"scale={OUT_W}:{OUT_H}:force_original_aspect_ratio=decrease:flags=lanczos",
+            f"pad={OUT_W}:{OUT_H}:(ow-iw)/2:(oh-ih)/2:color=black", "setsar=1"]
+    if "fps" in problems:
+        out.append("fps=60")
+    return ",".join([*out, "format=yuv420p"])
 
 
 def ensure(path: Path, platform: str, folder: Path, on_progress=None) -> tuple[Path, list[str]]:
-    """(file that fits the platform, what was fixed). Raises SharkyClipsError when it can't be fixed."""
+    """(file that fits the platform, what was fixed). Raises SharkyClipsError with the reason when it can't be
+    made to fit: such a file is never sent (1.2.108: an unreadable one used to go out as it was)."""
+    rule = RULES.get(platform) or RULES["youtube"]
     try:
         res = check(path, platform)
-    except SharkyClipsError:
-        return path, []  # ffprobe missing / unreadable: send it as it is (the platform says if not)
-    if res["ok"] or "no_video" in res["problems"]:
-        return path, []  # fits, or unreadable as video: sent as it is (the platform says if not)
-    rule = RULES.get(platform) or RULES["youtube"]
+    except SharkyClipsError as exc:
+        raise SharkyClipsError(f"This video file can't be read, so it was not shared to {rule['name']}.",
+                               "Make the clip again, then share it.", code="bad_file") from exc
+    if res["ok"]:
+        return path, []
     if not res["fixable"]:
         dur = float(res["info"].get("duration") or 0)
+        if "no_video" in res["problems"]:
+            raise SharkyClipsError("This file has no video picture.", "Make the clip again, then share it.",
+                                   code="bad_file")
         if "too_short" in res["problems"]:
             raise SharkyClipsError(f"This clip is too short for {rule['name']} (at least {int(MIN_S)} s).",
                                    "Make the clip a little longer, then share it again.")
-        if "too_long" in res["problems"]:
-            raise SharkyClipsError(f"This clip is too long for {rule['name']} ({int(dur)} s, at most {int(rule['max_s'])} s).",
-                                   "Trim the clip, or leave this platform out for it.")
-        raise SharkyClipsError("This file has no video picture.", "Render the clip again.")
+        raise SharkyClipsError(f"This clip is too long for {rule['name']} ({int(dur)} s, at most {int(rule['max_s'])} s).",
+                               "Trim the clip, or leave this platform out for it.")
     out = _fixed_path(path, platform, folder)
-    if out.is_file() and out.stat().st_size > 0:
+    if out.is_file() and _fits(out, platform):
         return out, res["problems"]
     folder.mkdir(parents=True, exist_ok=True)
     tmp = out.with_name(out.stem + ".partial.mp4")
     ffmpeg = require_tool("ffmpeg", "ffmpeg")
-    vf = ("scale=1080:1920:force_original_aspect_ratio=decrease,"
-          "pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,fps='min(60,source_fps)',format=yuv420p")
-    if "fps" not in res["problems"]:
-        vf = vf.replace(",fps='min(60,source_fps)'", "")
-    else:
-        vf = vf.replace("fps='min(60,source_fps)'", "fps=60")
-    cmd = [ffmpeg, "-y", "-v", "error", "-i", str(path)]
-    if "too_long" in res["problems"]:
-        cmd += ["-t", f"{rule['max_s'] - 0.1:.2f}"]
-    copy_video = set(res["problems"]) <= {"audio_codec", "too_long"}  # the picture is fine: keep it
-    if copy_video:
-        cmd += ["-c:v", "copy"]
-    else:
-        cmd += ["-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p"]
-    cmd += ["-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-movflags", "+faststart", str(tmp)]
-    p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", **no_window())
-    if p.returncode != 0 or not tmp.is_file():
-        tmp.unlink(missing_ok=True)
-        raise SharkyClipsError(f"Couldn't fix the video for {rule['name']}: {(p.stderr or '').strip()[:200]}",
-                               "Render the clip again, then share it.")
-    tmp.replace(out)
-    if on_progress:
-        on_progress(1.0)
-    return out, res["problems"]
+    # the picture is fine: keep it as it is; if the copy doesn't fit to the frame, encode it after all
+    copy_first = set(res["problems"]) <= {"audio_codec", "too_long", "container"}
+    err = ""
+    for copy in ([True, False] if copy_first else [False]):
+        cmd = [ffmpeg, "-y", "-v", "error", "-i", str(path), "-map", "0:v:0", "-map", "0:a:0?"]
+        if "too_long" in res["problems"]:
+            cmd += ["-t", f"{rule['max_s'] - 0.1:.2f}"]
+        cmd += ["-c:v", "copy"] if copy else ["-vf", _filters(res["info"], res["problems"]), "-c:v", "libx264",
+                                               "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p"]
+        cmd += ["-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", str(tmp)]
+        p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", **no_window())
+        if p.returncode == 0 and tmp.is_file() and _fits(tmp, platform):
+            tmp.replace(out)
+            if on_progress:
+                on_progress(1.0)
+            return out, res["problems"]
+        err = (p.stderr or "").strip()[:200] or "the fixed file still doesn't fit"
+    tmp.unlink(missing_ok=True)
+    raise SharkyClipsError(f"Couldn't fix the video for {rule['name']}: {err}", "Make the clip again, then share it.")
+
+
+def _fits(path: Path, platform: str) -> bool:
+    """The fixed file is checked like any other one."""
+    try:
+        return bool(check(path, platform)["ok"])
+    except SharkyClipsError:
+        return False

@@ -246,6 +246,15 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   (import start, the signal's `check`, app start when a `.part` is left) fetches ced-mini in a daemon thread through
   `downloads.fetch` (resume, retries reset on progress); until then the signal is skipped. State: `/api/laugh-model`,
   `components/LaughModel.tsx`. Tests: `SHARKYCLIPS_NO_LAUGH_DOWNLOAD=1` in conftest, `test_laugh_model.py`.
+- Sharing goes first (1.2.108): job lane "share" (exports / covers / a shared clip's queued render + swear check,
+  `jobs.hurry_clip`) runs next to the "gpu" lane; `gpugate.py` decides who may hold a heavy model (the analysis parks
+  at `governor.checkpoint`, its Whisper moves out and back, never restarts). Lock rule: `gpugate._cv` is the LAST lock;
+  never call `acquire()` / `room()` / a checkpoint while holding another lock (else `governor.holding_lock()`).
+  `jobs.DATA_KINDS` = never two per project across lanes; `memory.py` keeps one heavy model per slot. `shortsfmt.ensure`
+  = the only door before a Short's upload (exact 1080x1920, SAR 1:1, no rotation, <= 180 s to the frame, else fixed or
+  refused); the full video never goes through it. After the upload `shortscheck.py` asks `youtube.com/shorts/<id>` (200 =
+  Short, redirect = normal video; `SHARKYCLIPS_SHORTS_CHECK=0` in tests). Share files in tests are real clips
+  (`backend/tests/shortfile.py`). Measure: `scripts/pipeline_bench.py <video> --share-during`.
 - Browser checks on a shared fixture server set up their own state and put it back (`frontend/scripts/fixture-state.mjs`:
   mode checked after setting, settings / review / clips made by hand restored, also on a crash); prove order
   independence with `node frontend/scripts/run-shuffled.mjs <url> <pid> [rounds] [seed]`.

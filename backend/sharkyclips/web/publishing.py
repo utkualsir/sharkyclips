@@ -29,7 +29,7 @@ from pathlib import Path
 from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse
 
-from .. import config, cover, governor, publishing as P
+from .. import config, cover, governor, gpugate, publishing as P, shortscheck
 from ..clips import Facecam
 from ..errors import SharkyClipsError
 from ..project import Project
@@ -503,14 +503,14 @@ def submit_export_for(key: str, info: dict) -> Job:
     stem = export.export_stem(cand, export.ExportRequest.from_dict(req))
     P.patch(key, prep={**(item.get("prep") or {}),
                        "pending": {"stem": stem, "sig": info["sig"], "at": iso(P.now_utc())}})
-    job = A.submit_export(pid, cid, req)
+    job = A.submit_export(pid, cid, req, lane="share")  # 1.2.108: never behind another video's analysis
     job.params["plan_key"] = key  # saved with the queue: the Library shows it, failures come back here
     A.jobs.bump()
     return job
 
 
 def submit_cover_burn(key: str, info: dict, job_id: str | None = None, attempt: int = 1) -> Job:
-    """A Short's cover as its first ~0.3 s (GPU lane: one re-encode of the clip)."""
+    """A Short's cover as its first ~0.3 s (share lane: one re-encode of the clip)."""
     from .. import export
     from ..export import PRESETS
 
@@ -541,6 +541,7 @@ def submit_cover_burn(key: str, info: dict, job_id: str | None = None, attempt: 
         dest.parent.mkdir(parents=True, exist_ok=True)
         A.jobs.update(job, stage="exporting", progress=0.0)
         preset = PRESETS.get(meta.get("preset") or "youtube_shorts")
+        gpugate.room()
         cover.burn_first_frame(src, img, dest, bitrate_k=preset.bitrate_k if preset else 12000,
                                on_progress=lambda s: A.jobs.update(job, progress=min(1.0, s / max(cnd["duration"], 0.1))))
         export._save_entry(project, {"id": stem, "clip_id": cid, "rank": cand["rank"], "format": "mp4_h264",
@@ -556,7 +557,7 @@ def submit_cover_burn(key: str, info: dict, job_id: str | None = None, attempt: 
 
     params = {"clip_id": cid, "rank": cand["rank"], "plan_key": key, "info": info, "duration": cand["duration"],
               "title": (item.get("meta") or {}).get("title"), "project_title": project.load_meta().get("title") or pid}
-    return A.jobs.submit("cover_burn", "gpu", pid, params, run, key=f"cover_burn:{key}", persist=True,
+    return A.jobs.submit("cover_burn", "share", pid, params, run, key=f"cover_burn:{key}", persist=True,
                          job_id=job_id, attempt=attempt)
 
 
@@ -798,6 +799,7 @@ class Scheduler:
                 acts += autopilot.tick()
             except Exception:  # noqa: BLE001 - never stops the publish loop
                 pass
+            shortscheck.kick()  # 1.2.108: did YouTube take the last uploads as Shorts? (its own thread)
             self.last_tick = time.time()
             self.last_actions = acts
             return acts
@@ -877,10 +879,9 @@ class Scheduler:
                     acts.append(f"blocked:{key}")
             return acts
         # 3. the next steps, earliest release first
-        gpu_busy = any(j.lane == "gpu" for js in pj.values() for j in js)
+        gpu_busy = any(j.lane in ("gpu", "share") for js in pj.values() for j in js)
         up_busy = any(j.kind == "upload" for js in pj.values() for j in js)
-        g = governor.get()
-        may_upload = g is None or not g.paused
+        may_upload = governor.may_upload()
         due = sorted((it for it in items.values() if "_cand" in it and P.due(it, now) and not pj.get(P.key_of(it["project_id"], it["clip_id"]))),
                      key=lambda it: (not it.get("now"), it.get("publish_at") or ""))
         for it in due:
@@ -970,6 +971,8 @@ def install(jobs) -> None:
             if job.status == "error" and job.params.get("plan_key") and job.kind in ("export", "cover_burn"):
                 exc = _file_error((job.error or {}).get("message") or "Rendering failed.")
                 on_failed(job.params["plan_key"], exc)
+            scheduler.poke()
+        elif job.lane == "share":  # 1.2.108: a shared clip's render / swear check is done: its upload starts now
             scheduler.poke()
 
     jobs.on_finished.append(finished)
@@ -1069,10 +1072,11 @@ def api_setup_save(project_id: str, cid: str, body: dict) -> dict:
     applied = None
     if live:
         note = (live.get("ai_voice") or {}).get("line") if (live.get("ai_voice") or {}).get("note") else None
-        snippet = youtube.build_body(meta["title"],
-                                     youtube.with_note(P.compose_description(meta.get("description") or "", meta.get("hashtags") or [],
-                                                                           lang=meta.get("language"),
-                                                                           short=_preset_is_short(meta)), note),
+        desc = youtube.with_note(P.compose_description(meta.get("description") or "", meta.get("hashtags") or [],
+                                                       lang=meta.get("language"), short=_preset_is_short(meta)), note)
+        if live.get("short"):
+            desc = youtube.with_shorts_tag(meta["title"], desc)
+        snippet = youtube.build_body(meta["title"], desc,
                                      meta.get("tags") or [], "private", None, meta["made_for_kids"],
                                      meta.get("category") or "20", meta.get("language"))["snippet"]
         youtube.update_video(live["video_id"], snippet=snippet)

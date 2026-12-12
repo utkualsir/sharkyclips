@@ -53,6 +53,7 @@ class FakeYouTube:
         self.playlist_items: list[tuple[str, str]] = []
         self.thumbnails: dict[str, int] = {}
         self.log: list[tuple[str, str]] = []
+        self.normal_videos: list[str] = []  # 1.2.108: uploads YouTube shows as a normal video, not a Short
         self.refreshes = 0
         self.revoked = 0
         self._n = 0
@@ -75,6 +76,9 @@ class FakeYouTube:
 
             def do_GET(self):
                 self._go("GET")
+
+            def do_HEAD(self):
+                self._go("HEAD")
 
             def do_POST(self):
                 self._go("POST")
@@ -233,6 +237,18 @@ class FakeYouTube:
                 elif hasattr(self, k2):
                     setattr(self, k2, v2)
             self._send(h, 200, {"ok": True})
+            return
+
+        # ---- the public page of a Short (1.2.108): a normal video goes on to /watch, a private one isn't there
+        if path.startswith("/www/shorts/"):
+            vid = path.rsplit("/", 1)[-1]
+            v = self.videos.get(vid)
+            if v is None or v["status"].get("privacyStatus") == "private":
+                self._send(h, 404, b"")
+            elif vid in self.normal_videos:
+                self._send(h, 303, None, {"Location": f"https://www.youtube.com/watch?v={vid}"})
+            else:
+                self._send(h, 200, None)
             return
 
         # ---- resumable upload session

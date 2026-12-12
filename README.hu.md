@@ -25,14 +25,14 @@
 <p align="center"><b>Húzz be egy videót, és kész Shortsokat kapsz. Ingyenes, a saját gépeden fut, előfizetés nélkül.</b></p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/verzi%C3%B3-1.2.107-0E1A33" alt="1.2.107-es verzió"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/verzi%C3%B3-1.2.108-0E1A33" alt="1.2.108-es verzió"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licenc-MIT-0E1A33" alt="MIT-licenc"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0E1A33" alt="Windows 10 és 11">
   <img src="https://img.shields.io/badge/nyelv-12-D9B56A" alt="12 nyelv">
 </p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.107/SharkyClips-Setup-1.2.107.exe"><img src="https://img.shields.io/badge/Let%C3%B6lt%C3%A9s%20Windowsra-ingyenes-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Letöltés Windowsra" height="44"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.108/SharkyClips-Setup-1.2.108.exe"><img src="https://img.shields.io/badge/Let%C3%B6lt%C3%A9s%20Windowsra-ingyenes-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Letöltés Windowsra" height="44"></a>
 </p>
 <p align="center"><sub>Windows 10 / 11, 64 bites · kb. 390 MB · <a href="#telepítés">macOS és más telepítési módok</a> · <a href="https://github.com/utkualsir/sharkyclips/releases/latest">minden letöltés</a></sub></p>
 
@@ -136,7 +136,7 @@ vissza régebbi verzióra. A projektjeid és beállításaid megmaradnak.
 
 ### Windows 10 / 11
 
-1. Töltsd le a **SharkyClips-Setup-1.2.107.exe** fájlt a fenti gombbal (kb. 390 MB).
+1. Töltsd le a **SharkyClips-Setup-1.2.108.exe** fájlt a fenti gombbal (kb. 390 MB).
 2. Nyisd meg, és kattints a **Tovább**, majd a **Telepítés** gombra. Rendszergazdai jog nem kell.
 3. A SharkyClips a saját ablakában nyílik meg. Megkérdezi a nyelvet, ellenőrzi a gépedet, és egyszer
    letölti a hozzá illő MI-részeket. Utána internet nélkül is működik.
@@ -144,7 +144,7 @@ vissza régebbi verzióra. A projektjeid és beállításaid megmaradnak.
 **„A Windows megvédte a számítógépet”?** A SharkyClips még nincs fizetős kódaláíró tanúsítvánnyal
 aláírva, ezért a Microsoft SmartScreen figyelmeztethet egy új letöltésnél. Kattints a **További
 információ**, majd a **Futtatás mindenképp** gombra. A fájl ellenőrzéséhez futtasd a
-`Get-FileHash SharkyClips-Setup-1.2.107.exe` parancsot a PowerShellben, és hasonlítsd össze a
+`Get-FileHash SharkyClips-Setup-1.2.108.exe` parancsot a PowerShellben, és hasonlítsd össze a
 [kiadás oldalán](https://github.com/utkualsir/sharkyclips/releases/latest) lévő `.sha256` fájllal.
 
 <p align="center"><img src="docs/screenshots/smartscreen.png" width="560" alt="SmartScreen: kattints a További információ, majd a Futtatás mindenképp gombra"></p>

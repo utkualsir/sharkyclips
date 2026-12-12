@@ -447,6 +447,18 @@ def _plan_meta(project: Project, cand: dict, prefs: dict) -> dict:
 
 def clip_step(project: Project, cand: dict) -> tuple[str, dict]:
     """The publish loop's next step for an Easy clip: upload the rendered 9:16 clip itself."""
+    # 1.2.108: what this clip still waits for (its swear check, its render) goes before any analysis
+    A, cid = _app(), cand["id"]
+    A.jobs.hurry_clip(project.id, cid)
+    if cid in _own_pending.get(project.id, ()):  # edited / made by hand just now: never the old video
+        if not any(x.kind in ("voices", "swearscan") and x.status in ACTIVE and cid in (x.params.get("clip_ids") or [])
+                   for x in A.jobs.for_project(project.id)):
+            with _own_lock:
+                _own_pending.get(project.id, set()).discard(cid)
+            ensure_renders(project, auto=False, only=cid, explicit=True)
+            A.jobs.hurry_clip(project.id, cid)
+        else:
+            return "wait", {"reason": "render"}
     j = _render_jobs(project.id).get(cand["id"])
     if j is not None and j.status in ACTIVE:
         return "wait", {"reason": "render"}
@@ -456,6 +468,7 @@ def clip_step(project: Project, cand: dict) -> tuple[str, dict]:
             return "wait", {"reason": "bleep_check"}
         return "upload", {"source": "clip", "ab": None, "sig": "clip"}
     ensure_renders(project, auto=False, only=cand["id"])
+    A.jobs.hurry_clip(project.id, cid)
     j = _render_jobs(project.id).get(cand["id"])  # 1.2.70: no render started -> the watchdog says so
     return "wait", {"reason": "render" if j is not None and j.status in ACTIVE else "render_missing"}
 

@@ -9,6 +9,216 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.108] - 2026-12-12
+Sharing never waits any more. You can share a clip at any time, also while SharkyClips is working on another video.
+
+### Improved
+- **Sharing goes first:** the clip you share is made ready and uploaded at once. If your PC can't do both at the same time, the search for clips takes a short break and then goes on where it was.
+- The card of the clip shows the progress from the first step. You can also share several clips one after the other.
+- **Shorts are checked before the upload:** size, shape, rotation and a length of 3 minutes at most. If something is wrong, SharkyClips fixes it, or tells you the reason and does not share.
+- After the upload, the upload history shows if YouTube lists the clip as a Short or as a normal video.
+
+### Fixed
+- Links to your Shorts now open the Shorts page. Before, they opened the normal player, so a Short looked like a normal video.
+- When you shared a clip right after editing it, the old version could go out. Now it is always the new one.
+- After you signed in to YouTube, the browser sometimes said that the site can't be reached, although everything had worked.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Paylaşım artık beklemiyor. SharkyClips başka bir video üzerinde çalışırken bile istediğin an klip paylaşabilirsin.
+
+### İyileştirmeler
+- **Önce paylaşım:** Paylaştığın klip hemen hazırlanıp yükleniyor. Bilgisayarın ikisini aynı anda yapamıyorsa klip arama kısa bir mola verip kaldığı yerden devam ediyor.
+- Klibin kartı ilerlemeyi ilk adımdan itibaren gösteriyor. Arka arkaya birkaç klip de paylaşabilirsin.
+- **Shorts'lar yüklenmeden önce kontrol ediliyor:** boyut, şekil, döndürme ve en fazla 3 dakikalık süre. Bir sorun varsa SharkyClips düzeltiyor ya da nedenini söyleyip paylaşmıyor.
+- Yüklemeden sonra, YouTube'un klibi Short olarak mı yoksa normal video olarak mı gösterdiğini yükleme geçmişinde görebilirsin.
+
+### Düzeltmeler
+- Shorts bağlantıların artık Shorts sayfasında açılıyor. Önceden normal oynatıcıda açılıyordu ve Short, normal video gibi görünüyordu.
+- Bir klibi düzenledikten hemen sonra paylaşınca eski hali gidebiliyordu. Artık her zaman yenisi gidiyor.
+- YouTube'a giriş yaptıktan sonra, her şey yolunda gitmiş olsa bile tarayıcı bazen siteye ulaşılamadığını söylüyordu.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Compartir ya no espera. Puedes compartir un clip en cualquier momento, también mientras SharkyClips trabaja en otro vídeo.
+
+### Mejoras
+- **Compartir va primero:** el clip que compartes se prepara y se sube enseguida. Si el PC no puede con las dos cosas a la vez, la búsqueda de clips hace una pausa corta y sigue donde estaba.
+- La tarjeta del clip muestra el progreso desde el primer paso. También puedes compartir varios clips seguidos.
+- **Los Shorts se revisan antes de subirlos:** tamaño, forma, giro y duración de hasta 3 minutos. Si algo no está bien, SharkyClips lo arregla o te dice el motivo y no comparte.
+- Después de subirlo, el historial de subidas muestra si YouTube lo muestra como Short o como vídeo normal.
+
+### Correcciones
+- Los enlaces a tus Shorts se abren ahora en la página de Shorts. Antes se abrían en el reproductor normal y el Short parecía un vídeo normal.
+- Si compartías un clip justo después de editarlo, podía salir la versión anterior. Ahora siempre sale la nueva.
+- Después de iniciar sesión en YouTube, el navegador a veces decía que no se podía acceder al sitio, aunque todo había ido bien.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Compartilhar não espera mais. Você pode compartilhar um clipe a qualquer momento, também enquanto o SharkyClips trabalha em outro vídeo.
+
+### Melhorias
+- **Compartilhar vem primeiro:** o clipe que você compartilha é preparado e enviado na hora. Se o PC não der conta das duas coisas ao mesmo tempo, a busca por clipes faz uma pausa curta e continua de onde parou.
+- O cartão do clipe mostra o progresso desde o primeiro passo. Você também pode compartilhar vários clipes seguidos.
+- **Os Shorts são conferidos antes do envio:** tamanho, formato, rotação e duração de até 3 minutos. Se algo estiver errado, o SharkyClips corrige ou diz o motivo e não compartilha.
+- Depois do envio, o histórico de envios mostra se o YouTube exibe o clipe como Short ou como vídeo normal.
+
+### Correções
+- Os links dos seus Shorts agora abrem na página de Shorts. Antes eles abriam no player normal, e o Short parecia um vídeo normal.
+- Ao compartilhar um clipe logo depois de editar, a versão antiga podia ser enviada. Agora vai sempre a nova.
+- Depois de entrar no YouTube, o navegador às vezes dizia que o site não podia ser acessado, mesmo com tudo certo.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Teilen wartet nicht mehr. Du kannst einen Clip jederzeit teilen, auch während SharkyClips an einem anderen Video arbeitet.
+
+### Verbessert
+- **Teilen hat Vorrang:** Der Clip, den du teilst, wird sofort vorbereitet und hochgeladen. Schafft der PC nicht beides gleichzeitig, macht die Suche nach Clips eine kurze Pause und geht dann dort weiter, wo sie war.
+- Die Karte des Clips zeigt den Fortschritt vom ersten Schritt an. Du kannst auch mehrere Clips hintereinander teilen.
+- **Shorts werden vor dem Hochladen geprüft:** Größe, Form, Drehung und die Länge von höchstens 3 Minuten. Stimmt etwas nicht, behebt SharkyClips es oder nennt dir den Grund und teilt nicht.
+- Nach dem Hochladen zeigt der Upload-Verlauf, ob YouTube den Clip als Short oder als normales Video zeigt.
+
+### Behoben
+- Links zu deinen Shorts öffnen jetzt die Shorts-Seite. Vorher öffneten sie den normalen Player, und der Short sah wie ein normales Video aus.
+- Wenn du einen Clip direkt nach dem Bearbeiten geteilt hast, konnte die alte Version hochgeladen werden. Jetzt ist es immer die neue.
+- Nach der Anmeldung bei YouTube meldete der Browser manchmal, dass die Website nicht erreichbar ist, obwohl alles geklappt hatte.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Le partage n'attend plus. Tu peux partager un clip à tout moment, même pendant que SharkyClips travaille sur une autre vidéo.
+
+### Améliorations
+- **Le partage passe en premier :** le clip que tu partages est préparé et envoyé tout de suite. Si le PC ne peut pas faire les deux à la fois, la recherche de clips fait une courte pause puis reprend là où elle était.
+- La carte du clip montre la progression dès la première étape. Tu peux aussi partager plusieurs clips à la suite.
+- **Les Shorts sont vérifiés avant l'envoi :** taille, forme, rotation et durée de 3 minutes au plus. Si quelque chose ne va pas, SharkyClips le corrige, ou te dit pourquoi et ne partage pas.
+- Après l'envoi, l'historique des envois indique si YouTube affiche le clip comme un Short ou comme une vidéo normale.
+
+### Corrections
+- Les liens de tes Shorts ouvrent maintenant la page Shorts. Avant, ils ouvraient le lecteur normal, et le Short ressemblait à une vidéo normale.
+- Si tu partageais un clip juste après l'avoir modifié, l'ancienne version pouvait partir. Maintenant, c'est toujours la nouvelle.
+- Après la connexion à YouTube, le navigateur disait parfois que le site était inaccessible, alors que tout avait marché.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A megosztás már nem vár. Bármikor megoszthatsz egy klipet, akkor is, amikor a SharkyClips egy másik videón dolgozik.
+
+### Fejlesztések
+- **A megosztás az első:** a megosztott klip azonnal elkészül és feltöltődik. Ha a gép nem bírja a kettőt egyszerre, a klipek keresése rövid szünetet tart, majd onnan folytatja, ahol tartott.
+- A klip kártyája az első lépéstől mutatja, hol tart a megosztás. Egymás után több klipet is megoszthatsz.
+- **A Shortokat feltöltés előtt ellenőrizzük:** méret, forma, elforgatás és legfeljebb 3 perces hossz. Ha valami nem jó, a SharkyClips kijavítja, vagy megmondja az okát, és nem osztja meg.
+- Feltöltés után a feltöltési előzményekben látod, hogy a YouTube Shortként vagy normál videóként mutatja-e a klipet.
+
+### Javítások
+- A Shortjaid linkjei most a Shorts oldalt nyitják meg. Eddig a normál lejátszót nyitották meg, ezért a Short normál videónak látszott.
+- Ha szerkesztés után rögtön megosztottál egy klipet, a régi változat is kimehetett. Most mindig az új megy ki.
+- A YouTube-bejelentkezés után a böngésző néha azt írta, hogy a webhely nem érhető el, pedig minden sikerült.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Udostępnianie już nie czeka. Możesz udostępnić klip w każdej chwili, także gdy SharkyClips pracuje nad innym filmem.
+
+### Ulepszenia
+- **Udostępnianie ma pierwszeństwo:** udostępniany klip jest od razu przygotowywany i wysyłany. Jeśli komputer nie da rady robić obu rzeczy naraz, szukanie klipów robi krótką przerwę i rusza dalej od tego samego miejsca.
+- Karta klipu pokazuje postęp od pierwszego kroku. Możesz też udostępnić kilka klipów po kolei.
+- **Shorty są sprawdzane przed wysłaniem:** rozmiar, kształt, obrót i długość do 3 minut. Gdy coś się nie zgadza, SharkyClips to naprawia albo podaje powód i nie udostępnia.
+- Po wysłaniu historia wysyłek pokazuje, czy YouTube wyświetla klip jako Short, czy jako zwykły film.
+
+### Poprawki
+- Linki do twoich Shortów otwierają teraz stronę Shorts. Wcześniej otwierały zwykły odtwarzacz i Short wyglądał jak zwykły film.
+- Gdy klip został udostępniony zaraz po edycji, mogła pójść stara wersja. Teraz zawsze idzie nowa.
+- Po zalogowaniu do YouTube przeglądarka czasem pisała, że strona jest niedostępna, choć wszystko się udało.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Публикация больше не ждёт. Клипом можно поделиться в любой момент, даже пока SharkyClips работает над другим видео.
+
+### Улучшения
+- **Публикация идёт первой:** клип сразу готовится и загружается. Если компьютер не справляется с двумя делами сразу, поиск клипов делает короткую паузу и продолжает с того же места.
+- Карточка клипа показывает ход с первого шага. Можно поделиться и несколькими клипами подряд.
+- **Shorts проверяются перед загрузкой:** размер, форма, поворот и длина не больше 3 минут. Если что-то не так, SharkyClips исправит это или назовёт причину и не станет публиковать.
+- После загрузки в истории видно, показывает ли YouTube клип как Short или как обычное видео.
+
+### Исправления
+- Ссылки на твои Shorts теперь открывают страницу Shorts. Раньше они открывали обычный плеер, и Short выглядел как обычное видео.
+- Если поделиться клипом сразу после правки, могла уйти старая версия. Теперь всегда уходит новая.
+- После входа в YouTube браузер иногда писал, что сайт недоступен, хотя всё получилось.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+لم تعد المشاركة تنتظر. يمكنك مشاركة مقطع في أي وقت، حتى بينما يعمل SharkyClips على فيديو آخر.
+
+### تحسينات
+- **المشاركة أولاً:** يُجهَّز المقطع الذي تشاركه ويُرفع فورًا. إذا لم يستطع الكمبيوتر القيام بالأمرين معًا، يتوقف البحث عن المقاطع لحظة قصيرة ثم يكمل من حيث كان.
+- تعرض بطاقة المقطع التقدم من الخطوة الأولى. ويمكنك أيضًا مشاركة عدة مقاطع متتالية.
+- **يتم فحص مقاطع Shorts قبل رفعها:** الحجم والشكل والدوران والمدة التي لا تتجاوز 3 دقائق. إذا كان هناك خطأ، يصلحه SharkyClips أو يخبرك بالسبب ولا يشارك.
+- بعد الرفع، يوضح سجل الرفع إن كان YouTube يعرض المقطع كـ Short أم كفيديو عادي.
+
+### إصلاحات
+- روابط مقاطع Shorts تفتح الآن صفحة Shorts. كانت تفتح المشغل العادي من قبل، فيبدو المقطع كفيديو عادي.
+- عند مشاركة مقطع بعد تعديله مباشرة، كان يمكن أن تُرفع النسخة القديمة. الآن تُرفع النسخة الجديدة دائمًا.
+- بعد تسجيل الدخول إلى YouTube، كان المتصفح يقول أحيانًا إنه لا يمكن الوصول إلى الموقع رغم نجاح كل شيء.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+分享不再需要等待。你可以随时分享片段，SharkyClips 正在处理其他视频时也可以。
+
+### 改进
+- **分享优先：** 你分享的片段会立即准备并上传。如果电脑无法同时处理两件事，寻找片段会短暂暂停，然后从原来的地方继续。
+- 片段卡片从第一步开始就显示进度。你也可以连续分享多个片段。
+- **上传前会检查 Shorts：** 尺寸、形状、旋转以及不超过 3 分钟的时长。如果有问题，SharkyClips 会修复，或者告诉你原因并且不分享。
+- 上传之后，上传记录会显示 YouTube 把片段显示为 Short 还是普通视频。
+
+### 修复
+- Shorts 的链接现在会打开 Shorts 页面。以前会打开普通播放器，让 Short 看起来像普通视频。
+- 编辑后马上分享时，可能会发出旧版本。现在发出的始终是新版本。
+- 登录 YouTube 之后，浏览器有时会显示无法访问此网站，其实登录已经成功。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+共有が待たされなくなりました。SharkyClips が別の動画を処理している間でも、いつでもクリップを共有できます。
+
+### 改善
+- **共有を優先：** 共有するクリップは、すぐに準備してアップロードします。PC が両方を同時にできないときは、クリップ探しが少しだけ止まり、同じところから続きます。
+- クリップのカードに、最初のステップから進み具合が表示されます。続けて何本でも共有できます。
+- **ショートはアップロード前に確認します：** サイズ、形、回転、3 分以内の長さを調べます。問題があれば SharkyClips が直すか、理由を伝えて共有しません。
+- アップロードの後、YouTube がショートとして表示しているか、通常の動画として表示しているかを履歴で確認できます。
+
+### 修正
+- ショートのリンクが、ショートのページで開くようになりました。以前は通常のプレーヤーで開き、通常の動画のように見えていました。
+- 編集した直後に共有すると、前の版が出ることがありました。今は必ず新しい版が出ます。
+- YouTube にログインした後、成功していてもブラウザーに「このサイトにアクセスできません」と出ることがありました。
+
+</details>
+
 ## [1.2.107] - 2026-12-12
 Finding your clips no longer waits for a download. Laughter detection now downloads in the background while SharkyClips works on your video.
 

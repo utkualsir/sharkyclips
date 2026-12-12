@@ -17,7 +17,7 @@ interface Notice {
   user_fix?: boolean;
 }
 
-const KINDS = ["shared", "private", "manual_ready", "share_failed", "assist_ready", "assist_action", "assist_confirm"];
+const KINDS = ["shared", "private", "manual_ready", "share_failed", "assist_ready", "assist_action", "assist_confirm", "not_short"];
 
 export function ShareNotices() {
   const { t } = useI18n();
@@ -41,10 +41,10 @@ export function ShareNotices() {
             changed = true;
             const url = n.url;
             toast({
-              kind: n.kind === "share_failed" ? "err" : n.kind === "private" || n.kind.startsWith("assist_") ? "info" : "ok",
+              kind: n.kind === "share_failed" ? "err" : n.kind === "private" || n.kind === "not_short" || n.kind.startsWith("assist_") ? "info" : "ok",
               text: n.title,
               hint: n.body,
-              ms: n.kind === "share_failed" || n.kind === "private" ? 15000 : 7000,
+              ms: n.kind === "share_failed" || n.kind === "private" || n.kind === "not_short" ? 15000 : 7000,
               noReport: !!n.user_fix,
               action: url
                 ? {

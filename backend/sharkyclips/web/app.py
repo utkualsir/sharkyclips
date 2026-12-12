@@ -21,7 +21,7 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from .. import __version__, config, feedback, governor, languages, shortsfmt, startup
+from .. import __version__, config, feedback, governor, gpugate, languages, shortscheck, shortsfmt, startup
 from ..clips import LAYOUTS, SUBTITLE_STYLES, ClipOptions, Facecam, first_sentence, render_clip
 from ..edit import bleepcheck
 from ..errors import SharkyClipsError, require_tool
@@ -415,6 +415,7 @@ def submit_render_clip(project_id: str, cid: str, options: dict, hook: str = "",
 
             jobs.update(job, stage="meme_captions", progress=None)
             polish_memes(project, cand, opts)
+        gpugate.room()  # (a render in the share lane only)
         jobs.update(job, stage="rendering", progress=0.0)
 
         def stage(name_: str) -> None:
@@ -517,8 +518,9 @@ def _cand(project: Project, cid: str) -> dict:
 
 
 def submit_export(project_id: str, cid: str, request: dict, batch: dict | None = None,
-                  job_id: str | None = None, attempt: int = 1) -> Job:
-    """One clip in one export format / preset (+ subtitle files, editor timelines)."""
+                  job_id: str | None = None, attempt: int = 1, lane: str = "gpu") -> Job:
+    """One clip in one export format / preset (+ subtitle files, editor timelines). lane "share": for a share
+    (it doesn't wait behind an analysis, jobs.py)."""
     from .. import export
 
     project = get_project(project_id)
@@ -544,6 +546,7 @@ def submit_export(project_id: str, cid: str, request: dict, batch: dict | None =
             jobs.update(job, stage="translating", progress=None)
             return translate_clip(project, cid, lang)
 
+        gpugate.room()
         entry = export.run_export(project, cand, opts, facecam, req, progress, translate)
         if req.format:
             speeds.record("export", entry["seconds"], cand["duration"])
@@ -556,7 +559,7 @@ def submit_export(project_id: str, cid: str, request: dict, batch: dict | None =
               "title": (pub.get("titles") or [None])[0] or cand.get("text", "")[:90],
               "project_title": project.load_meta().get("title") or project_id, **(batch or {})}
     key = f"export:{project_id}:{cid}:{export.export_stem(cand, req)}"
-    return jobs.submit("export", "gpu", project_id, params, run, key=key, persist=True, job_id=job_id,
+    return jobs.submit("export", lane, project_id, params, run, key=key, persist=True, job_id=job_id,
                        attempt=attempt)
 
 
@@ -612,6 +615,7 @@ def submit_upload(project_id: str, cid: str, body: dict, job_id: str | None = No
         from .. import fullvideo
 
         desc = fullvideo.with_link(desc, project, lang)
+        desc = youtube.with_shorts_tag(str(body.get("title") or ""), desc)  # 1.2.108
     yt = youtube.build_body(str(body.get("title") or ""),
                             youtube.with_note(desc, ai_voice["line"] if ai_voice["note"] else None),
                             [str(t) for t in body.get("tags") or []], str(body.get("privacy") or "private"),
@@ -676,7 +680,10 @@ def submit_upload(project_id: str, cid: str, body: dict, job_id: str | None = No
                 youtube.mark_locked(vid)  # Google keeps uploads of an unaudited project private
             else:
                 youtube.mark_unlocked(vid)
-        entry = {"video_id": vid, "url": f"https://youtu.be/{vid}", "title": yt["snippet"]["title"],
+        # 1.2.108: a Short's own link (youtu.be opens it in the normal player: it looked like a normal video)
+        short = is_short_source(project, source)
+        link = shortscheck.short_url(vid) if short else f"https://youtu.be/{vid}"
+        entry = {"video_id": vid, "url": link, "short": short, "title": yt["snippet"]["title"],
                  "privacy": got, "requested_privacy": requested,
                  "publish_at": yt["status"].get("publishAt"), "file": path.name, "uploaded_at": state.now_iso(),
                  "made_for_kids": yt["status"]["selfDeclaredMadeForKids"], "thumbnail_error": thumb_note,
@@ -696,7 +703,7 @@ def submit_upload(project_id: str, cid: str, body: dict, job_id: str | None = No
 
             forced_private = got == "private" and requested in ("public", "unlisted") and not yt["status"].get("publishAt")
             shareevents.shared(project, cid, "youtube", entry["url"], video_id=vid, private=forced_private,
-                               title=entry["title"])
+                               title=entry["title"], short=short, out_at=entry["publish_at"])
         except Exception:  # noqa: BLE001 - the upload is done; a notice never undoes it
             pass
         return {**entry, "clip_id": cid}
@@ -906,7 +913,8 @@ def rebuild_job(saved: dict, attempt: int | None = None) -> Job | None:
                                   job_id=keep_id, attempt=attempt)
     if kind == "export":
         batch = {k: p[k] for k in ("batch", "batch_index", "batch_count") if k in p}
-        return submit_export(pid, p["clip_id"], p.get("request") or {}, batch, job_id=keep_id, attempt=attempt)
+        return submit_export(pid, p["clip_id"], p.get("request") or {}, batch, job_id=keep_id, attempt=attempt,
+                             lane="share" if saved.get("lane") == "share" else "gpu")
     if kind == "upload":
         return submit_upload(pid, p["clip_id"], p.get("body") or {}, job_id=keep_id, attempt=attempt)
     if kind == "full_upload":  # 1.2.51: the full video continues where it stopped
@@ -1597,7 +1605,7 @@ def api_job_forget(job_id: str) -> dict:
 def _queue_view() -> dict:
     now = time.time()
     lanes = {}
-    for lane in ("gpu", "io", "net"):
+    for lane in ("share", "gpu", "io", "net"):
         t = 0.0
         known = True
         out = []

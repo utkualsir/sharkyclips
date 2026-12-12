@@ -12,6 +12,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
+import shortfile
 from fake_platforms import IG_TOKEN, FakePlatforms
 from sharkyclips import config, platforms as PF
 from sharkyclips.errors import SharkyClipsError
@@ -65,12 +66,9 @@ def social(monkeypatch, cfg):  # noqa: F811
 
 
 def _rendered(project: Project, cid: str, size: int = 200_000) -> None:
-    """A rendered 9:16 clip on disk (what TikTok / Instagram get), no ffmpeg needed."""
+    """A rendered 9:16 clip on disk (what TikTok / Instagram get). 1.2.108: a real one (shortfile.py)."""
     (project.dir / "clips").mkdir(exist_ok=True)
-    # fixed bytes, never random: ffprobe now and then took random bytes for a real stream (H.263 on the
-    # 1.2.93 macOS CI) and the TikTok "fix the video" step then failed on them
-    head = f"SHARKYCLIPS TEST CLIP {cid} ".encode()
-    (project.dir / "clips" / f"{cid}.mp4").write_bytes((head + b"\0" * size)[:size])
+    shortfile.write(project.dir / "clips" / f"{cid}.mp4", size, cid)
     path = project.dir / "clips.json"
     data = json.loads(path.read_text()) if path.is_file() else {"version": 1, "clips": {}}
     data["clips"][cid] = {"file": f"{cid}.mp4", "rendered_at": time.time()}

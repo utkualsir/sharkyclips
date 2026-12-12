@@ -16,6 +16,7 @@ import numpy as np
 import pytest
 import requests
 
+import shortfile
 from fake_youtube import FakeYouTube
 from sharkyclips import config, cover, export, publishing as P, secretstore, youtube
 from sharkyclips.errors import SharkyClipsError
@@ -264,7 +265,7 @@ def _project(pid: str, n: int = 3) -> Project:
 
 
 def _ready(project: Project, cid: str) -> str:
-    """Pretend the clip was exported for its plan (no ffmpeg needed): a dummy MP4 + prep."""
+    """Pretend the clip was exported for its plan (shortfile.py) + prep."""
     from sharkyclips.web import publishing as WP
 
     cand = next(c for c in __import__("json").loads((project.dir / "highlights.json").read_text())["candidates"]
@@ -274,7 +275,7 @@ def _ready(project: Project, cid: str) -> str:
     root = export.exports_root(project)
     root.mkdir(parents=True, exist_ok=True)
     name = f"{cand['rank']:02d}_{cid}_youtube_shorts_mp4_h264.mp4"
-    (root / name).write_bytes(os.urandom(300_000))
+    shortfile.write(root / name, 300_000, f"{project.id}{cid}")
     export._save_entry(project, {"id": name[:-4], "clip_id": cid, "rank": cand["rank"], "format": "mp4_h264",
                                  "preset": "youtube_shorts", "request": {}, "duration": 5.0, "encoder": None, "seconds": 0,
                                  "files": [export._file_entry(root / name, "media", "video/mp4")], "created_at": "x",
@@ -500,7 +501,7 @@ def test_full_schedule_flow_never_twice_reschedule_cancel_publish_now(yt):
     v1 = by_title["My own title"]
     assert v1["status"]["privacyStatus"] == "private"
     assert P.parse(v1["status"]["publishAt"]) == P.parse(planned[keys[0]])
-    assert v1["snippet"]["description"].endswith("#deltaforce #gaming #clutch")
+    assert v1["snippet"]["description"].endswith("#deltaforce #gaming #clutch #Shorts")  # 1.2.108: once
     vid1 = P.get(keys[0])["video_id"]
     assert (pl["id"], vid1) in yt.playlist_items
     burned = next(e for e in export.load_registry(project) if e.get("publish_cover"))
@@ -732,7 +733,7 @@ def test_dubbed_upload_says_its_voice_is_ai_made(yt):
 
         v1 = up("c01")
         assert v1["status"]["containsSyntheticMedia"] is True
-        assert v1["snippet"]["description"] == f"Nice.\n\n{line}"
+        assert v1["snippet"]["description"] == f"Nice.\n\n#Shorts\n\n{line}"
         v2 = up("c02")
         assert "containsSyntheticMedia" not in v2["status"] and line not in v2["snippet"]["description"]
         v3 = up("c03", ai_voice_note=False, synthetic_media=False)  # both switched off in the upload screen

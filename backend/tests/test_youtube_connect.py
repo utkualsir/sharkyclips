@@ -37,6 +37,7 @@ def google(monkeypatch, tmp_path):
     monkeypatch.setenv("SHARKYCLIPS_SHARED_CLIENT", str(shared))
     old_lang = config.get("ui_language")
     config.update(ui_language="en")
+    monkeypatch.setattr(ytconnect, "LINGER_S", 1.0)  # the result page stays 20 s in the app
     _clean()
     yield fake
     ytconnect.cancel()
@@ -96,6 +97,25 @@ def test_shared_client_is_the_default_and_signs_in_on_a_random_port(google):
     youtube._expire_access()
     assert youtube.access_token()
     assert google.refreshes == 1
+
+
+def test_the_result_page_can_be_loaded_again_right_after_the_sign_in(google):
+    """1.2.108: after a sign-in that worked, the browser said "This site can't be reached": the page was gone
+    the moment it had answered once, and browsers ask twice (a reload, a restored tab, a preload)."""
+    import threading
+
+    f = ytconnect.start()
+    back = requests.get(f["url"], allow_redirects=False, timeout=10).headers["Location"]
+    got: list = []
+    ths = [threading.Thread(target=lambda: got.append(_browser(back))) for _ in range(3)]  # at the same moment
+    for th in ths:
+        th.start()
+    for th in ths:
+        th.join(15)
+    got.append(_browser(back))  # and once more after it
+    assert len(got) == 4 and all(r.status_code == 200 and "Connected!" in r.text for r in got)
+    assert ytconnect.get(f["id"])["status"] == "ok" and google.refreshes == 0
+    assert _port_closed(f["port"])  # and then it is gone
 
 
 def test_two_sign_ins_use_different_ports_and_the_old_one_stops(google):

@@ -482,10 +482,11 @@ class Governor:
 
     def _set_paused(self, paused: bool, busy: bool | None = None) -> None:
         """Called with our lock held: `busy` is the job list's answer asked before the lock."""
+        soft = paused and self.decision.reason in SHARE_GOES_ON
         if paused and self._go.is_set():
             self._go.clear()
             self._paused_since = time.monotonic()
-            procs.suspend_all()
+            procs.suspend_all(keep=is_share_job if soft else None)
             if busy if busy is not None else self.busy():  # give the game the VRAM now, not at the job's next safe point
                 threading.Thread(target=_unload_llm, name="sharkyclips-llm-unload", daemon=True).start()
         elif not paused and not self._go.is_set():
@@ -547,6 +548,41 @@ def get() -> Governor | None:
     return _gov
 
 
+# 1.2.108: a share the user pressed goes on while SharkyClips waits politely for one of these: it is short, and
+# an upload is only network. A game (when you switched that pause on), a live stream and a hot PC still hold it.
+SHARE_GOES_ON = frozenset({"video", "fullscreen", "busy", "idle_only"})
+
+
+def is_share_job(job: Any) -> bool:
+    from . import gpugate
+
+    return gpugate.is_share(job)
+
+
+def goes_on(job: Any) -> bool:
+    """Is this job exempt from the pause that is on right now?"""
+    g = _gov
+    if g is None or g._go.is_set() or not is_share_job(job):
+        return False
+    reason = g.decision.reason
+    return reason in SHARE_GOES_ON or (reason == "thermal" and getattr(job, "kind", None) == "upload")
+
+
+def may_upload() -> bool:
+    """May the publish loop start an upload now?"""
+    g = _gov
+    return g is None or g._go.is_set() or g.decision.reason in SHARE_GOES_ON or g.decision.reason == "thermal"
+
+
+def _step_aside(job: Any, release: Callable[[], None] | None = None) -> bool:
+    """1.2.108: the analysis lets a share use the GPU first (gpugate.py). True = it waited."""
+    from . import gpugate
+
+    if getattr(_tls, "defer", False) or getattr(_tls, "locked", False) or not gpugate.wanted(job):
+        return False
+    return gpugate.park(job, release)
+
+
 def set_current_job(job: Any) -> None:
     _tls.job = job
 
@@ -567,6 +603,18 @@ def deferred() -> Iterator[None]:
         _tls.defer = old
 
 
+@contextlib.contextmanager
+def holding_lock() -> Iterator[None]:
+    """1.2.108: inside, the analysis never steps aside for a share (a lock the share may need is held, e.g. the
+    download of a model both use). The pause for a game etc. works as always."""
+    old = getattr(_tls, "locked", False)
+    _tls.locked = True
+    try:
+        yield
+    finally:
+        _tls.locked = old
+
+
 def _throttle(g: Governor) -> None:
     th = g.decision.throttle
     now = time.monotonic()
@@ -582,10 +630,11 @@ def _throttle(g: Governor) -> None:
 
 def gate(stop: threading.Event | None = None) -> None:
     """Hot-loop safe point for any thread: waits while paused, throttles otherwise."""
+    _step_aside(current_job())
     g = _gov
     if g is None:
         return
-    if not g._go.is_set() and not getattr(_tls, "defer", False):
+    if not g._go.is_set() and not goes_on(current_job()) and not getattr(_tls, "defer", False):
         epoch = g.cancel_epoch
         while not g._go.wait(0.5):
             if stop is not None and stop.is_set():
@@ -605,14 +654,16 @@ def checkpoint(release: Callable[[], None] | None = None) -> bool:
     job = current_job()
     if job is not None and job.cancel_requested:
         raise JobCancelled()
+    waited = _step_aside(job, release)
     g = _gov
     if g is None:
-        return False
+        return waited
     if g.light:  # the governor was idle (no job): decide now, not up to 10 s later
         g.tick()
-    if g._go.is_set() or getattr(_tls, "defer", False):
-        _throttle(g)
-        return False
+    if g._go.is_set() or getattr(_tls, "defer", False) or goes_on(job):
+        if not is_share_job(job):  # a share isn't slowed down
+            _throttle(g)
+        return waited
     if release is not None:
         try:
             release()
@@ -625,6 +676,9 @@ def checkpoint(release: Callable[[], None] | None = None) -> bool:
         while not g._go.wait(0.5):
             if job is not None and job.cancel_requested:
                 raise JobCancelled()
+            if goes_on(job):  # the reason changed to one a share doesn't wait for
+                break
+            _step_aside(job)  # a paused analysis is out of a share's way too
     finally:
         if job is not None:
             job.paused = False

@@ -138,8 +138,9 @@ def _key(project_id: str, cid: str, platform: str) -> str:
 
 def note_post(project, cid: str, platform: str, *, url: str | None = None, title: str | None = None,
               video_id: str | None = None, manual: bool = False, private: bool = False,
-              at: str | None = None) -> dict:
-    """Remember one shared post (the same clip on the same platform is one row, updated)."""
+              at: str | None = None, short: bool | None = None, out_at: str | None = None) -> dict:
+    """Remember one shared post (the same clip on the same platform is one row, updated). 1.2.108 YouTube:
+    short = sent as a Short (False: a wide export, a normal video on purpose), out_at = a planned release."""
     fp = None
     try:
         fp = note_source(project)
@@ -151,7 +152,8 @@ def note_post(project, cid: str, platform: str, *, url: str | None = None, title
     row = {"key": _key(project.id, cid, platform), "at": at or _now_iso(), "fingerprint": fp,
            "project_id": project.id, "project_title": meta.get("title") or project.id, "clip_id": cid,
            "title": (title or cid)[:200], "game": _game(project), "platform": platform, "url": url,
-           "video_id": video_id, "manual": bool(manual), "private": bool(private)}
+           "video_id": video_id, "manual": bool(manual), "private": bool(private), "short": short or None,
+           "wide": True if short is False else None, "out_at": out_at}
     start, end = _clip_span(project, cid)
     if start is not None:
         row.update(start=start, end=end)
@@ -160,6 +162,10 @@ def note_post(project, cid: str, platform: str, *, url: str | None = None, title
         old = next((p for p in data["posts"] if p.get("key") == row["key"]), None)
         if old is not None:
             keep_at = old.get("at")
+            if video_id and old.get("video_id") != video_id:  # shared again: another video, asked about anew
+                for k in ("yt_kind", "yt_kind_sure", "yt_checks", "yt_next", "yt_video_seen", "wide", "out_at"):
+                    old.pop(k, None)
+                keep_at = None
             old.update({k: v for k, v in row.items() if v is not None})
             old["at"] = keep_at or row["at"]
             row = old
@@ -167,6 +173,16 @@ def note_post(project, cid: str, platform: str, *, url: str | None = None, title
             data["posts"].append(row)
         _save(data)
     return row
+
+
+def patch_post(key: str, changes: dict) -> None:
+    """1.2.108: what YouTube said about this upload (shortscheck.py)."""
+    with _lock:
+        data = load()
+        row = next((p for p in data["posts"] if p.get("key") == key), None)
+        if row is not None:
+            row.update(changes)
+            _save(data)
 
 
 def _clip_span(project, cid: str) -> tuple[float | None, float | None]:

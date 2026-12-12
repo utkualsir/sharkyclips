@@ -954,6 +954,21 @@ def clean_tags(tags: list[str]) -> list[str]:
     return out
 
 
+def with_shorts_tag(title: str, description: str, limit: int = 4900) -> str:
+    """1.2.108: a Short says #Shorts once, in its title or its description (as the channel's style has it);
+    when neither does, it ends the description (before the channel's socials block)."""
+    from .edit import brand
+
+    if re.search(r"#shorts(?!\w)", f"{title}\n{description}", re.I):
+        return description
+    body, block = brand.split_socials((description or "").strip())
+    tail = f"\n\n{block}" if block else ""
+    body = body.rstrip()
+    last = body.rsplit("\n", 1)[-1].split()
+    sep = "" if not body else " " if last and all(w.startswith("#") for w in last) else "\n\n"  # next to the hashtags
+    return f"{body[:max(0, limit - len(tail) - 9)]}{sep}#Shorts{tail}"
+
+
 def with_note(description: str, note: str | None, limit: int = 4900) -> str:
     """The description with `note` as its last paragraph (once; never cut off by the length limit),
     or just before the channel's socials block when the description ends with one."""

@@ -60,11 +60,16 @@ def cancel(flow_id: str | None = None) -> None:
                 _stop(flow)
 
 
-def _stop(flow: dict) -> None:
+LINGER_S = 20.0  # 1.2.108: the page stays there for a reload (or the browser asking twice) after the sign-in
+
+
+def _stop(flow: dict, linger: float = 0.0) -> None:
     youtube.forget_pending(flow["id"])
     srv = flow.pop("server", None)
     if srv is not None:
         def close():
+            # closing at once made the browser say "This site can't be reached" after a sign-in that worked
+            time.sleep(linger)
             srv.shutdown()
             srv.server_close()
 
@@ -75,7 +80,7 @@ def _finish(flow: dict, status: str, message: str | None = None, hint: str | Non
             reason: str | None = None) -> None:
     with _lock:
         flow.update(status=status, message=message, hint=hint, reason=reason, finished=time.time())
-        _stop(flow)
+        _stop(flow, 0.0 if status == "expired" else LINGER_S)
     if status != "expired":  # 1.2.97: back from the browser to the app window, which shows the result
         threading.Thread(target=_back_to_app, daemon=True).start()
 
@@ -110,10 +115,12 @@ def start(open_browser: bool = True) -> dict:
             if parts.path != "/" or flow is None or q.get("state") != flow["id"]:
                 self._send(404, _page("error", _lang(), detail="Not found."))
                 return
-            if flow["status"] != "waiting":  # reloaded the tab
-                self._send(200, _page(flow["status"], _lang(), channel=flow.get("channel")))
-                return
-            _handle(flow, q)
+            with flow["answer"]:  # asked twice at the same moment: the second waits for the first one's result
+                if flow["status"] != "waiting":  # reloaded the tab
+                    self._send(200, _page(flow["status"], _lang(), channel=flow.get("channel"),
+                                          detail=flow.get("message")))
+                    return
+                _handle(flow, q)
             self._send(200, _page(flow["status"], _lang(), channel=flow.get("channel"),
                                   detail=flow.get("message")))
 
@@ -136,7 +143,7 @@ def start(open_browser: bool = True) -> dict:
         raise
     state = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(auth).query))["state"]
     flow = {"id": state, "status": "waiting", "port": port, "created": time.time(), "server": server,
-            "url": auth, "message": None, "hint": None, "reason": None}
+            "url": auth, "answer": threading.Lock(), "message": None, "hint": None, "reason": None}
     holder["flow"] = flow
     with _lock:
         _flows[state] = flow

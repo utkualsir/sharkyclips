@@ -212,6 +212,16 @@ function HistoryList() {
                         <PlatformIcon p={r.platform} size={15} /> {TARGET_NAME[r.platform]}
                         {r.manual && <span className="chip chip-outline">{t("history.by_hand")}</span>}
                         {r.private && <span className="chip chip-outline">{t("history.private")}</span>}
+                        {r.yt_kind === "short" && (
+                          <span className="chip chip-outline" title={t("history.short_tip")}>
+                            <Icon name="check" size={12} /> Short
+                          </span>
+                        )}
+                        {r.yt_kind === "video" && !r.wide && (
+                          <span className="chip chip-outline" title={t("history.not_short_tip")}>
+                            <Icon name="film" size={12} /> {t("history.not_short")}
+                          </span>
+                        )}
                       </span>
                     </td>
                     <td data-label={t("history.col_link")}>

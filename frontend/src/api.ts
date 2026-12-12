@@ -73,7 +73,7 @@ export interface Job {
   finished: number | null;
   persist?: boolean;
   attempt?: number;
-  /** running job waiting for the resource governor: why (game, fullscreen, ...) */
+  /** running job waiting for the resource governor: why (game, fullscreen, ...) or for a share ("share") */
   paused?: string | null;
   paused_seconds?: number;
   /** /api/queue only: seconds left for this job / until it is done (with the jobs before it) */
@@ -92,7 +92,7 @@ export interface ShutdownState {
 }
 
 export interface QueueView {
-  lanes: { gpu: Job[]; io: Job[]; net?: Job[] };
+  lanes: { gpu: Job[]; share?: Job[]; io: Job[]; net?: Job[] };
   history: Job[];
   eta_total_seconds: number | null;
   shutdown: ShutdownState;

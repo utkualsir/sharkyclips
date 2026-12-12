@@ -1,8 +1,11 @@
 """Background jobs for the web UI.
 
-Three lanes, each with one worker thread:
+Four lanes, each with its own worker:
   gpu  transcription, highlight analysis, LLM, rendering, exports, best-of videos - heavy work,
        strictly one at a time (Whisper, the local LLM and the video encoder never fight over the GPU)
+  share  1.2.108: what a share still needs (export, cover, the clip's render + swear check). Never waits behind
+       the gpu lane: it runs next to it, and the analysis steps aside at a safe point when both can't be on
+       the GPU at once (gpugate.py: the one lock rule is written there)
   io   downloads/imports and facecam detection - can run while the GPU is busy
   net  YouTube uploads and statistics - only the network, never waits for the GPU
 
@@ -33,7 +36,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
-from .. import governor
+from .. import governor, gpugate
 from ..errors import SharkyClipsError
 from ..governor import JobCancelled  # noqa: F401 - re-exported, raised from governor checkpoints
 from ..redact import redact
@@ -88,7 +91,15 @@ TOMBSTONE_TTL = {"yt_stats": 12 * 3600, "hook_fetch": 12 * 3600, "benchmark": 12
 
 CLIP_KINDS = ("render", "export", "cover_burn", "upload", "platform_export", "platform_upload", "dub", "ai_cover",
               "post")
-NET_WORKERS = 3  # 1.2.36: YouTube, TikTok and Instagram upload side by side (each one at a time)
+# 1.2.36: YouTube, TikTok and Instagram upload side by side (each one at a time). 1.2.108: one worker per slot
+# (see slot()), so a share's upload never waits for a full video, the statistics or a file made for by-hand posting
+NET_WORKERS = 9
+# what can move from the gpu lane to the share lane when the clip is shared (jobs.hurry_clip)
+HURRY_KINDS = ("voices", "swearscan", "render", "export", "cover_burn", "platform_export")
+
+# jobs that write a project's shared files (swearscan.json, voices.json, the transcript, the clip list): never two
+# of one project at once, whatever lane they are in (one would overwrite what the other just saved)
+DATA_KINDS = frozenset({"transcribe", "highlights", "voices", "swearscan"})
 
 _EXPLICIT: contextvars.ContextVar[bool] = contextvars.ContextVar("sc_explicit_submit", default=False)
 
@@ -126,13 +137,15 @@ def tomb_key(kind: str, project_id: str | None, key: str | None) -> str | None:
     return f"{kind}:{project_id}" if project_id else None
 
 
-def _release_gpu() -> None:
-    """After a GPU job: no model may stay in VRAM (Ollama keep_alive 0)."""
+def _release_gpu(share: "Job | None" = None) -> None:
+    """After a GPU job: no model may stay in VRAM (Ollama keep_alive 0). A share releases only what it loaded
+    itself, and the end of an analysis leaves the model of a share that is using the GPU alone (1.2.108)."""
     try:
         from .. import llm, memory
 
         memory.release_current()
-        if governor.get() is not None:  # the web server; tests run without one
+        mine = gpugate.owns(share) if share is not None else not gpugate.busy()
+        if mine and governor.get() is not None:  # the web server; tests run without one
             llm.unload_all()
     except Exception:  # noqa: BLE001
         pass
@@ -140,9 +153,14 @@ def _release_gpu() -> None:
 
 def slot(job: "Job") -> str:
     """Jobs of one slot run one after the other; the net lane runs different slots side by side
-    (YouTube uploads + stats, TikTok, Instagram, the social stats, the app update). Other lanes: one slot."""
+    (YouTube uploads, the full video, YouTube's numbers, files for posting by hand, TikTok, Instagram, the social
+    stats, the app update). Other lanes: one slot."""
     if job.lane != "net":
         return job.lane
+    if job.kind in ("full_upload", "manual"):
+        return job.kind
+    if job.kind in ("yt_stats", "channel_style"):
+        return "yt_stats"
     p = job.params.get("platform")
     return p if p in ("tiktok", "reels", "stats", "setup", "update") else "youtube"
 
@@ -177,13 +195,18 @@ class Job:
     blocked: bool = False  # not started: the user cancelled this job before (see JobManager.submit)
     explicit: bool = False  # asked for by the user: its own follow-ups (then) may restart cancelled work
     stages: list = field(default_factory=list)  # [[stage, time]] of every stage change (profiling, 1.2.100)
+    yielding: str | None = None  # 1.2.108: stepped aside right now ("share": a share uses the GPU first)
+    yield_since: float | None = None
+    yield_seconds: float = 0.0
     settled: bool = True  # False from its start until its follow-ups (then, listeners) ran: a "done" job still leads on
 
     def paused_seconds(self) -> float:
-        g = governor.get()
-        if g is None or self.status != "running":
+        if self.status != "running":
             return 0.0
-        return max(0.0, g.paused_total() - self.pause_base)
+        since = self.yield_since
+        aside = self.yield_seconds + (time.monotonic() - since if since is not None else 0.0)
+        g = governor.get()
+        return aside + (max(0.0, g.paused_total() - self.pause_base) if g is not None else 0.0)
 
     def to_dict(self) -> dict:
         return {"id": self.id, "kind": self.kind, "lane": self.lane, "project_id": self.project_id,
@@ -198,10 +221,13 @@ class Job:
 
     def _pause_view(self) -> dict:
         g = governor.get()
-        if g is None or self.status != "running":
+        if self.status != "running" or (g is None and not self.yielding and not self.yield_seconds):
             return {"paused": None, "paused_seconds": 0}
         # Running jobs stop at their next safe point while the governor pauses.
-        reason = (g.decision.reason or "paused") if (g.paused or self.paused) else None
+        reason = None
+        if g is not None and (g.paused or self.paused) and not governor.goes_on(self):
+            reason = g.decision.reason or "paused"
+        reason = reason or self.yielding  # 1.2.108 "share": briefly paused, a share goes first
         return {"paused": reason, "paused_seconds": round(self.paused_seconds(), 1)}
 
 
@@ -212,7 +238,7 @@ class JobManager:
         self._lock = threading.RLock()
         self._cv = threading.Condition(self._lock)
         self._jobs: dict[str, Job] = {}
-        self._lanes: dict[str, list[Job]] = {"gpu": [], "io": [], "net": []}
+        self._lanes: dict[str, list[Job]] = {"gpu": [], "share": [], "io": [], "net": []}
         self._next_id = 1
         self.store = store
         self._save_seq = 0  # snapshots taken / written (the newest one wins on disk)
@@ -221,6 +247,7 @@ class JobManager:
         self.on_finished: list[Callable[[Job], None]] = []
         self.paused = False  # "Pause queue": no new job starts
         self._tombs: dict[str, dict] = {}  # tomb_key -> {"at", "kind", "project_id", "clip_id", "plan_key", "job"}
+        gpugate.on_change[:] = [self.bump]  # "briefly paused for a share" shows at once
         for lane in self._lanes:
             for n in range(NET_WORKERS if lane == "net" else 1):
                 threading.Thread(target=self._worker, args=(lane,), name=f"sharkyclips-{lane}{n or ''}",
@@ -244,6 +271,8 @@ class JobManager:
                     if j.status not in ACTIVE:
                         continue
                     if key is not None and j.key == key:
+                        if lane == "share":
+                            self._hurry(j)
                         return j
                     if (key is None and j.key is None and j.kind == kind and j.project_id == project_id
                             and project_id is not None):
@@ -347,6 +376,26 @@ class JobManager:
             self._lanes[job.lane] = others + queued
             self._changed(job)
             return job
+
+    def _hurry(self, job: Job) -> bool:
+        """(lock held) A queued job of the gpu lane goes to the share lane."""
+        if job.lane != "gpu" or job.status != "queued":
+            return False
+        self._remove_from_lane(job)
+        job.lane = "share"
+        self._lanes["share"].append(job)
+        self._changed(job)
+        self._cv.notify_all()
+        return True
+
+    def hurry_clip(self, project_id: str, clip_id: str) -> int:
+        """1.2.108: this clip is being shared: everything it still waits for in the gpu lane (its swear check,
+        its render) goes first, in its order."""
+        with self._lock:
+            todo = [j for j in self._lanes["gpu"] if j.status == "queued" and j.project_id == project_id
+                    and j.kind in HURRY_KINDS
+                    and (j.params.get("clip_id") == clip_id or clip_id in (j.params.get("clip_ids") or []))]
+            return sum(self._hurry(j) for j in todo)
 
     def forget(self, job_id: str) -> bool:
         """Remove a finished job from the list (Queue screen: clear history)."""
@@ -565,13 +614,22 @@ class JobManager:
         with self._cv:
             while True:
                 busy = {slot(x) for x in self._lanes[lane] if x.status == "running"}
+                held: set[str] = set()  # projects whose next job here waits for one in another lane (order kept)
                 for j in ([] if self.paused else self._lanes[lane]):
-                    if j.status == "queued" and slot(j) not in busy:
+                    if j.status == "queued" and slot(j) not in busy and j.project_id not in held:
+                        if j.kind in DATA_KINDS and self._data_busy(j):
+                            held.add(str(j.project_id))
+                            continue
                         j.status = "running"
                         j.started = time.time()
                         self._changed(j)
                         return j
                 self._cv.wait()
+
+    def _data_busy(self, job: Job) -> bool:
+        """(lock held) A job in another lane writes the same project's files right now."""
+        return any(x.status == "running" and x.kind in DATA_KINDS and x.project_id == job.project_id
+                   for name, jobs in self._lanes.items() if name != job.lane for x in jobs)
 
     def _worker(self, lane: str) -> None:
         while True:
@@ -580,6 +638,8 @@ class JobManager:
             governor.set_current_job(job)
             g = governor.get()
             job.pause_base = g.paused_total() if g else 0.0
+            if lane == "gpu":
+                gpugate.main_begin(job)
             try:
                 if job.fn is None:
                     raise SharkyClipsError("This job can't run any more.")
@@ -612,14 +672,21 @@ class JobManager:
                     console.print(f"[red]Job {job.kind} failed:[/]\n{traceback.format_exc()}")
             finally:
                 set_progress_sink(None)
-                governor.set_current_job(None)
                 job.paused = False
                 if lane == "gpu":  # after every GPU job: no model stays in VRAM (keep_alive 0)
+                    governor.set_current_job(None)
                     _release_gpu()
+                    gpugate.main_end(job)
+                else:
+                    if lane == "share" or gpugate.owns(job):  # only what this share loaded itself
+                        _release_gpu(job)
+                    governor.set_current_job(None)
+                    gpugate.done(job)
                 with self._lock:
                     job.finished = time.time()
                     self._remove_from_lane(job)
                     self._changed(job)
+                    self._cv.notify_all()  # a job of another lane may have waited for this one (DATA_KINDS)
             _log_finished(job)
             if job.status == "done" and job.kind in ("transcribe", "highlights", "analyze") and job.project_id:
                 _learn_speed(job)
@@ -647,7 +714,7 @@ def _learn_speed(job: Job) -> None:
         if not job.started or not job.finished:
             return
         g = governor.get()
-        paused = (g.paused_total() - job.pause_base) if g else 0.0
+        paused = ((g.paused_total() - job.pause_base) if g else 0.0) + job.yield_seconds
         work = max(0.0, job.finished - job.started - paused)
         dur = float(get_project(job.project_id).load_meta().get("duration") or 0)
         perf.learn(job.kind, dur, work)

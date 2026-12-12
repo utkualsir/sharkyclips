@@ -20,6 +20,9 @@ does, and records, from the moment of the drop:
            dropped with XX picked at the top: every title / hook / description / tag must come out in XX.
 --until analyzed   stop once every clip is analysed (titles written), before the renders;
            first_clip: once the first clip has a video; analyzed+first_clip: once both happened.
+--share-during   1.2.108: a second project (a 3-min piece of the video, 4 clips without a video yet) is shared to a
+           fake YouTube while the big one is worked on: one clip during the transcription, three in a row
+           during the AI analysis. Measured: from Share to the upload's end, and whether the analysis went on.
 GPU: the local AI's share on the GPU (Ollama /api/ps size_vram / size) is sampled every 3 s.
 Hard time limit: --timeout (default 30 min, CLAUDE.md rule 5); checks the game guard first and
 stops the server it started (by its PID) when a game starts.
@@ -73,6 +76,82 @@ def log(msg: str) -> None:
     print(f"[bench {time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
+def seed_share(ws: str, part: str, name: str) -> int:
+    """(child process, on the throwaway home) a project whose clips can be shared; none has a video yet."""
+    sys.path.insert(0, str(BACKEND))
+    from sharkyclips.project import write_json_atomic
+
+    d = Path(ws) / name
+    d.mkdir(parents=True)
+    os.link(part, d / "source.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", part, "-ac", "1", "-ar", "16000", str(d / "audio.wav")], check=True)
+    probe = json.loads(subprocess.run(["ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams",
+                                       part], capture_output=True, text=True, check=True).stdout)
+    v = next(s for s in probe["streams"] if s["codec_type"] == "video")
+    dur = float(probe["format"]["duration"])
+    write_json_atomic(d / "meta.json", {"title": "Second project", "duration": dur, "width": v["width"], "height": v["height"],
+                                        "fps": 60, "audio_codec": "aac", "mode": "gaming"})
+    words = [{"start": 1.0 + i, "end": 1.6 + i, "word": f" word{i}"} for i in range(int(dur) - 4)]
+    write_json_atomic(d / "transcript.json", {"language": "en", "segments": [
+        {"start": w["start"], "end": w["end"], "words": [w]} for w in words]})
+    cands = [{"id": f"c{i + 1:02d}", "rank": i + 1, "start": 5.0 + i * 40, "end": 35.0 + i * 40, "duration": 30.0,
+              "peak": 20.0 + i * 40, "score": 0.9 - i * 0.1, "text": f"clip {i + 1}", "reasons": [],
+              "publish": {"available": True, "viral_score": 80 - i, "viral_label": "high", "titles": [f"Play number {i + 1}"],
+                          "hashtags": ["#gaming"], "description": "What a moment.", "cover_text": "", "hook_text": "",
+                          "language": "en"}} for i in range(4)]
+    write_json_atomic(d / "highlights.json", {"created_at": "2026-10-01T00:00:00+00:00", "candidates": cands})
+    write_json_atomic(d / "review.json", {"highlights_created_at": "2026-10-01T00:00:00+00:00",
+                                          "accepted": [c["id"] for c in cands]})
+    return 0
+
+
+class Sharer:
+    """--share-during: press Share at the planned moments, like the board does, and watch what happens."""
+
+    PID = "bench-share"
+
+    def __init__(self, app: str, token: str, fake, t0: float):
+        self.app, self.token, self.fake, self.t0 = app, token, fake, t0
+        self.plan = [("transcribe", ["c01"]), ("analyze", ["c02", "c03", "c04"])]
+        self.rows: list[dict] = []
+        self.last: dict = {}
+
+    def step(self, jobs: list[dict], pid: str | None) -> None:
+        now = time.time() - self.t0
+        big = next((j for j in jobs if j.get("project_id") == pid and j["lane"] == "gpu" and j["status"] == "running"), None)
+        if self.plan and big and big["kind"] == self.plan[0][0] and (big.get("progress") or 0) > 0.1:
+            kind, cids = self.plan.pop(0)
+            for cid in cids:
+                r = get(self.app, f"/api/share/{self.PID}/publish", self.token,
+                        {"clips": [cid], "platforms": ["youtube"], "undo_s": 0})
+                self.rows.append({"clip": cid, "during": kind, "pressed": round(time.time() - self.t0, 1), "done": None,
+                                  "state": r["batch"]["state"], "big_progress": big.get("progress")})
+            log(f"shared {cids} during {kind} ({big.get('progress')})")
+        for r in self.rows:
+            if r["done"] is None:
+                for j in jobs:
+                    if j.get("project_id") == self.PID and (j["params"].get("clip_id") == r["clip"]
+                                                            or r["clip"] in (j["params"].get("clip_ids") or [])):
+                        r.setdefault("steps", {})[j["kind"]] = [j["lane"], j["status"], round((j.get("started") or 0) - self.t0, 1),
+                                                                round((j.get("finished") or 0) - self.t0, 1), j.get("paused_seconds")]
+                        if j["status"] == "error":
+                            r["error"] = j["error"]
+                        if j["kind"] == "upload" and j["status"] == "done":
+                            r["done"] = round(now, 1)
+                            log(f"{r['clip']} is on YouTube {r['done'] - r['pressed']:.1f} s after Share; the big video: "
+                                f"{big['kind'] + ' ' + str(big.get('progress')) if big else '-'}, paused: {(big or {}).get('paused')}")
+        if big and (big["kind"], big.get("paused")) != self.last.get("k"):
+            self.last["k"] = (big["kind"], big.get("paused"))
+            self.last.setdefault("log", []).append([round(now, 1), big["kind"], big.get("paused"), big.get("progress"),
+                                                    big.get("paused_seconds")])
+
+    def finished(self) -> bool:
+        return not self.plan and all(r["done"] is not None for r in self.rows)
+
+    def report(self) -> dict:
+        return {"rows": self.rows, "big": self.last.get("log"), "uploads": len(self.fake.videos)}
+
+
 def main() -> int:
     for s in (sys.stdout, sys.stderr):
         if hasattr(s, "reconfigure"):
@@ -94,7 +173,11 @@ def main() -> int:
     ap.add_argument("--home", help="reuse this throwaway root (second drop of the same video: cache check)")
     ap.add_argument("--seed-models", help="1.2.100: a settings folder whose models/ are hard-linked into the throwaway "
                     "home (a PC that already downloaded them; without it every run downloads ~400 MB first)")
+    ap.add_argument("--share-during", action="store_true")
+    ap.add_argument("--seed-share", nargs=3, help=argparse.SUPPRESS)  # (child process) home's second project
     args = ap.parse_args()
+    if args.seed_share:
+        return seed_share(*args.seed_share)
 
     import game_guard
     from safe_delete import safe_rmtree
@@ -160,6 +243,23 @@ def main() -> int:
     if args.weak:
         env.update({"CUDA_VISIBLE_DEVICES": "", "SHARKYCLIPS_SIM_NO_GPU": "1", "SHARKYCLIPS_SIM_THREADS": "4",
                     "SHARKYCLIPS_SIM_RAM_GB": "8"})
+    fake = None
+    if args.share_during:
+        from fake_youtube import FakeYouTube
+
+        fake = FakeYouTube()
+        env["SHARKYCLIPS_YT_ENDPOINT"] = fake.start()
+        env["SHARKYCLIPS_SHARED_CLIENT"] = str(root / "none.json")
+        part = inp / "part.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "600", "-i", str(src), "-t", "180", "-c", "copy", str(part)],
+                       check=True, timeout=300)
+        for cmd in ([str(BACKEND / "tests" / "e2e" / "golden_path.py"), "--connect"],
+                    [str(Path(__file__).resolve()), "x", "--out", "x", "--seed-share", str(ws), str(part), "bench-share"]):
+            r = subprocess.run([sys.executable, *cmd], env=env, cwd=str(BACKEND), capture_output=True, text=True,
+                               encoding="utf-8", timeout=300)
+            if r.returncode != 0:
+                log(f"setting up the second project failed: {r.stdout} {r.stderr[-1500:]}")
+                return 2
     log_path = root / f"server-{int(time.time())}.log"
     out = open(log_path, "w", encoding="utf-8")  # noqa: SIM115
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -206,6 +306,7 @@ def main() -> int:
         marks["drop_answer"] = round(time.time() - t0, 2)
         pid = None
         last_guard = 0.0
+        sharer = Sharer(app, token, fake, t0) if fake is not None else None
         while time.time() < t_end:
             now = time.time()
             if now - last_guard > 20:
@@ -221,6 +322,8 @@ def main() -> int:
                 marks["page"] = round(now - t0, 2)
                 res["project_id"] = pid
                 log(f"page can open after {marks['page']} s ({pid})")
+            if sharer is not None:
+                sharer.step(jobs, pid)
             if pid:
                 try:
                     v = get(app, f"/api/easy/projects/{pid}", token)
@@ -246,7 +349,8 @@ def main() -> int:
                         and all((c.get("publish") or {}).get("viral_score") is not None for c in clips)):
                     marks["analyzed"] = round(now - t0, 2)
                     log(f"every clip analysed after {marks['analyzed']} s")
-                if args.until != "done" and all(m in marks for m in args.until.split("+")):
+                if args.until != "done" and all(m in marks for m in args.until.split("+")) and (
+                        sharer is None or sharer.finished()):
                     res["ok"] = True
                     break
                 if "first_clip" in marks and not active and now - t0 > 5:
@@ -267,6 +371,8 @@ def main() -> int:
             time.sleep(0.25)
         else:
             res["stopped"] = "time limit"
+        if sharer is not None:
+            res["shares"] = sharer.report()
         jobs = get(app, "/api/jobs", token)
         for j in jobs:
             if j.get("project_id") == pid or j["id"] == job["id"]:

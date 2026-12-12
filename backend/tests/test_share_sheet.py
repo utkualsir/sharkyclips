@@ -44,6 +44,26 @@ def test_undo_in_the_window_sends_nothing(share):  # noqa: F811
     S.wait_batch(project.id)
 
 
+def test_the_next_clip_is_not_refused_in_the_undo_seconds_of_the_one_before(share):  # noqa: F811
+    """1.2.108, several shares in a row: the clip before goes out now, the new one gets its own Undo seconds."""
+    from sharkyclips.web import share as S
+
+    project = _project("pub-sheet-row", 2)
+    for cid in ("c01", "c02"):
+        _rendered(project, cid)
+    c = _client()
+    c.post(f"/api/share/{project.id}/publish", json={"clips": ["c01"], "platforms": ["tiktok"], "undo_s": 25})
+    t0 = time.time()
+    r = c.post(f"/api/share/{project.id}/publish", json={"clips": ["c02"], "platforms": ["tiktok"], "undo_s": 25})
+    assert r.status_code == 200 and time.time() - t0 < 10, r.text
+    assert r.json()["batch"]["state"] == "waiting" and [x["clip_id"] for x in r.json()["batch"]["rows"]] == ["c02"]
+    _wait(_idle, 60)
+    assert _states(project, ["c01", "c02"]) == {"c01": "ready", "c02": None}
+    c.post(f"/api/share/{project.id}/batch/undo", json={})
+    S.wait_batch(project.id, 5)
+    assert _states(project, ["c02"]) == {"c02": None}
+
+
 def test_share_now_skips_the_wait_and_undo_is_then_too_late(share):  # noqa: F811
     from sharkyclips.web import share as S
 

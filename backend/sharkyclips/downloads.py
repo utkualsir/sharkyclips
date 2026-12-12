@@ -73,7 +73,9 @@ def fetch(remote: Remote, dest: Path, on_progress: ProgressFn | None = None,
         raise SharkyClipsError(f"The {label} isn't downloaded yet.")
     import requests
 
-    with _lock_for(dest):
+    from . import governor
+
+    with _lock_for(dest), governor.holding_lock():
         if dest.is_file() and dest.stat().st_size == remote.size:
             return dest
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -100,8 +102,6 @@ def fetch(remote: Remote, dest: Path, on_progress: ProgressFn | None = None,
                             for chunk in r.iter_content(CHUNK):
                                 if cancel is not None and cancel.is_set():
                                     raise SharkyClipsError("Download cancelled.")
-                                from . import governor
-
                                 governor.gate()
                                 f.write(chunk)
                                 done += len(chunk)
