@@ -9,6 +9,12 @@ The UI polls get(flow_id) (once a second), so the channel shows up the moment Go
 States: waiting -> ok | no_channel | choose_channel | cancelled | error | expired | blocked (1.2.68:
 Google refuses new sign-ins, e.g. the 100-user cap of an app Google has not verified yet).
 Only one sign-in runs at a time; a new start() cancels the old one.
+
+1.2.109: the page at the end is ALWAYS there. The listener used to close the moment a sign-in was not "waiting"
+any more: after a second click on Connect (the first tab's port was gone), after Cancel in the app, after 10
+minutes (a password + a code on the phone take long), or on a reload. The browser then said "This site can't be
+reached". Now every listener goes on answering for LINGER_S after its sign-in ended, and a yes on Google counts
+also when it comes late or from the older tab: it connects, and the newer sign-in that still waits is done too.
 """
 
 from __future__ import annotations
@@ -60,27 +66,51 @@ def cancel(flow_id: str | None = None) -> None:
                 _stop(flow)
 
 
-LINGER_S = 20.0  # 1.2.108: the page stays there for a reload (or the browser asking twice) after the sign-in
+LINGER_S = 30 * 60.0  # how long the page still answers after the sign-in ended (a small idle listener on 127.0.0.1)
+LATE_OK = ("app", "timeout")  # ended on our side only: Google's answer still counts (see _handle)
 
 
-def _stop(flow: dict, linger: float = 0.0) -> None:
+def _stop(flow: dict) -> None:
+    """The sign-in ended: its listener closes by itself LINGER_S later, never at once."""
+    if flow.get("server") is None or flow.get("closer") is not None:
+        return
+    t = flow["closer"] = threading.Timer(LINGER_S, _close, args=(flow,))
+    t.daemon = True
+    t.start()
+
+
+def _close(flow: dict) -> None:
     youtube.forget_pending(flow["id"])
     srv = flow.pop("server", None)
     if srv is not None:
-        def close():
-            # closing at once made the browser say "This site can't be reached" after a sign-in that worked
-            time.sleep(linger)
-            srv.shutdown()
-            srv.server_close()
+        srv.shutdown()
+        srv.server_close()
 
-        threading.Thread(target=close, daemon=True).start()
+
+def close_all() -> None:
+    """Every listener closes now (the tests; the app just ends with them)."""
+    with _lock:
+        flows = list(_flows.values())
+    for f in flows:
+        if f.get("closer") is not None:
+            f["closer"].cancel()
+        if f["status"] == "waiting":
+            f.update(status="cancelled", reason="app")
+        _close(f)
 
 
 def _finish(flow: dict, status: str, message: str | None = None, hint: str | None = None,
             reason: str | None = None) -> None:
     with _lock:
         flow.update(status=status, message=message, hint=hint, reason=reason, finished=time.time())
-        _stop(flow, 0.0 if status == "expired" else LINGER_S)
+        _stop(flow)
+        if status in ("ok", "no_channel", "choose_channel"):
+            # the older tab was the one that got the yes: what still waits (the app shows that one) is done too
+            for other in _flows.values():
+                if other is not flow and other["status"] == "waiting":
+                    other.update(status=status, message=message, hint=hint, reason=reason,
+                                 channel=flow.get("channel"), finished=time.time())
+                    _stop(other)
     if status != "expired":  # 1.2.97: back from the browser to the app window, which shows the result
         threading.Thread(target=_back_to_app, daemon=True).start()
 
@@ -116,7 +146,9 @@ def start(open_browser: bool = True) -> dict:
                 self._send(404, _page("error", _lang(), detail="Not found."))
                 return
             with flow["answer"]:  # asked twice at the same moment: the second waits for the first one's result
-                if flow["status"] != "waiting":  # reloaded the tab
+                # "late": cancelled / expired on our side only, and Google says yes now: it counts
+                late = flow.get("reason") in LATE_OK and q.get("code")
+                if flow["status"] != "waiting" and not late:  # reloaded the tab
                     self._send(200, _page(flow["status"], _lang(), channel=flow.get("channel"),
                                           detail=flow.get("message")))
                     return

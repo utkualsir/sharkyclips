@@ -662,7 +662,7 @@ def auth_url(redirect_uri: str) -> str:
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
     state = secrets.token_urlsafe(24)
     with _lock:
-        for k in [k for k, v in _pending.items() if time.time() - v["created"] > 900]:
+        for k in [k for k, v in _pending.items() if time.time() - v["created"] > 3600]:  # (ytconnect forgets it when its page closes)
             _pending.pop(k, None)
         _pending[state] = {"verifier": verifier, "redirect_uri": redirect_uri, "created": time.time(),
                            "client_id": client["client_id"]}

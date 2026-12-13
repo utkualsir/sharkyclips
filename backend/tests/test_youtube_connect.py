@@ -37,10 +37,10 @@ def google(monkeypatch, tmp_path):
     monkeypatch.setenv("SHARKYCLIPS_SHARED_CLIENT", str(shared))
     old_lang = config.get("ui_language")
     config.update(ui_language="en")
-    monkeypatch.setattr(ytconnect, "LINGER_S", 1.0)  # the result page stays 20 s in the app
+    monkeypatch.setattr(ytconnect, "LINGER_S", 1.0)  # the result page stays 30 min in the app
     _clean()
     yield fake
-    ytconnect.cancel()
+    ytconnect.close_all()
     fake.stop()
     _clean()
     config.update(ui_language=old_lang or "en")
@@ -122,8 +122,53 @@ def test_two_sign_ins_use_different_ports_and_the_old_one_stops(google):
     a = ytconnect.start()
     b = ytconnect.start()
     assert a["port"] != b["port"]
-    assert ytconnect.get(a["id"])["status"] == "cancelled" and not youtube.is_pending(a["id"])
+    assert ytconnect.get(a["id"])["status"] == "cancelled"
     assert ytconnect.get(b["id"])["status"] == "waiting"
+    assert _port_closed(a["port"]) and not youtube.is_pending(a["id"])
+
+
+def _back(flow: dict) -> str:
+    """Allow on Google's page: the address the browser is sent back to."""
+    return requests.get(flow["url"], allow_redirects=False, timeout=10).headers["Location"]
+
+
+def test_a_yes_in_the_older_tab_connects_too(google, monkeypatch):
+    """1.2.109 "This site can't be reached": Connect pressed twice closed the first tab's page at once."""
+    monkeypatch.setattr(ytconnect, "LINGER_S", 60.0)
+    a = ytconnect.start()
+    b = ytconnect.start()
+    time.sleep(0.3)
+    assert "Connected!" in _browser(_back(a)).text
+    assert youtube.connected() and ytconnect.get(b["id"])["status"] == "ok"  # the app follows b: done as well
+    assert "Connected!" in _browser(_back(b)).text  # the newer tab finished as well: the same page
+    assert youtube.connected()
+
+
+@pytest.mark.parametrize("how", ["cancelled in the app", "took too long"])
+def test_a_late_yes_still_ends_with_connected(google, monkeypatch, how):
+    monkeypatch.setattr(ytconnect, "LINGER_S", 60.0)
+    if how == "took too long":
+        monkeypatch.setattr(ytconnect, "TIMEOUT", 0.2)
+    f = ytconnect.start()
+    if how == "took too long":
+        assert _wait_status(f["id"])["status"] == "expired"
+    else:
+        ytconnect.cancel(f["id"])
+    time.sleep(0.3)
+    back = _back(f)
+    for _ in range(3):  # and every reload of it
+        page = _browser(back)
+        assert page.status_code == 200 and "Connected!" in page.text
+    assert youtube.connected() and ytconnect.get(f["id"])["status"] == "ok"
+
+
+def test_a_no_after_a_cancel_stays_cancelled(google, monkeypatch):
+    monkeypatch.setattr(ytconnect, "LINGER_S", 60.0)
+    google.deny_auth = True
+    f = ytconnect.start()
+    ytconnect.cancel(f["id"])
+    page = _browser(_back(f))
+    assert page.status_code == 200 and "Connection cancelled" in page.text and not youtube.connected()
 
 
 def test_cancel_on_googles_screen(google):
@@ -147,7 +192,8 @@ def test_a_slow_sign_in_expires(google, monkeypatch):
     monkeypatch.setattr(ytconnect, "TIMEOUT", 0.2)
     f = ytconnect.start()
     st = _wait_status(f["id"], 5)
-    assert st["status"] == "expired" and not youtube.is_pending(f["id"])
+    assert st["status"] == "expired"
+    assert _port_closed(f["port"]) and not youtube.is_pending(f["id"])
 
 
 def test_wrong_state_or_path_is_ignored(google):
