@@ -24,7 +24,8 @@ const W = 1280, H = 720; // CSS pixels; x1.5 = 1920x1080 frames, so the text is 
 const stdin = createInterface({ input: process.stdin });
 const lines = stdin[Symbol.asyncIterator]();
 
-const browser = await chromium.launch({ channel: "msedge", headless: true });
+// the flag: without it the recording is 1280x720 in a corner of a gray 1920x1080 frame
+const browser = await chromium.launch({ channel: "msedge", headless: true, args: ["--force-device-scale-factor=1.5"] });
 const ctx = await browser.newContext({
   viewport: { width: W, height: H },
   deviceScaleFactor: 1.5,
@@ -255,6 +256,12 @@ async function shareAndWait(platform, text, step) {
 
 async function disconnect(p, text, step) {
   await openAccounts(text, step);
+  if (cfg.keepConnected) { // the owner's everyday account: show the button, don't press it
+    await moveTo(row(p).locator("button", { hasText: "Disconnect" }));
+    await sleep(4000);
+    await shot(`${p}-disconnect-button`);
+    return;
+  }
   page.once("dialog", (d) => d.accept());
   await click(row(p).locator("button", { hasText: "Disconnect" }), 1800);
   await cap(text, step, 2500);
@@ -450,7 +457,10 @@ async function google() {
   await scrollTo("#channel-style", 80);
   await cap("Channel style (optional): only after the user starts it, the app reads the titles, descriptions, tags and views of the user's own videos, read-only.", "8", 5000);
   await click(page.locator("#channel-style button.btn-primary").first(), 800);
+  const reading = at();
   await page.waitForSelector("#channel-style .cstyle-grid, #channel-style .notice-error", { timeout: 120000 }).catch(() => {});
+  if (at() - reading > 6) cuts.push([reading + 2, at() - 1]); // a channel with many videos takes a while
+  if (await page.locator("#channel-style .cstyle-grid").count()) await scrollTo("#channel-style .cstyle-grid", 130);
   await cap("The analysis stays on this computer, is refreshed weekly, and is used to suggest titles in the user's own style.", "8", 5000);
   await shot("google-style");
   await disconnect("youtube", "Settings > Accounts > YouTube > Disconnect revokes the token at Google and deletes the YouTube numbers and the Channel style data from this computer.", "9");

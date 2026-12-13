@@ -75,6 +75,17 @@ The test sign-in is disconnected at the end, also after an error, and the throwa
 * Before TikTok's audit every post is "Only me": the video shows the post on the test account, not a public one.
 * A fresh Reel has 0 views. `instagram_business_manage_insights` is shown with that number.
 
+## When only the owner's own account works (Google's 100-user cap)
+
+`record google --own-account --keep-connected --file sharkyclips-google-demo-real.mp4`: the owner signs in with `login`
+first, the film starts by itself at the account chooser (no `go`), and the video shows the Disconnect button without
+pressing it, so the SharkyClips the owner uses every day stays signed in. Such a video shows the owner's email address:
+it stays on the owner's computer (`.gitignore`) and is only handed in at Google. Cut it before that: an uncut take can
+show other apps of the account.
+
+To get the full permission page instead of "already has some access", the owner first removes SharkyClips under Google
+Account > Third-party apps, and connects the everyday app again afterwards.
+
 ## Trying it without any platform
 
 `record_real.py record tiktok --dry-run --out <folder>` runs everything, also the filming, against the local

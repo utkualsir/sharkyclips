@@ -3,6 +3,7 @@
     .venv/Scripts/python docs/platform-approval/record_real.py check  google|tiktok|instagram
     .venv/Scripts/python docs/platform-approval/record_real.py login  google|tiktok|instagram
     .venv/Scripts/python docs/platform-approval/record_real.py record google|tiktok|instagram [--dry-run]
+                                                                        [--own-account] [--keep-connected] [--file NAME.mp4]
     .venv/Scripts/python docs/platform-approval/record_real.py go       (the consent page is on the screen: film it)
     .venv/Scripts/python docs/platform-approval/record_real.py clean    (removes the browser profiles it made)
 
@@ -19,6 +20,12 @@ The same storyboard as record_demos.py (the app's scenes are driven by it), but 
 WHAT GETS POSTED on the test account: Google = one private, scheduled video that is cancelled (deleted) again in
 the video; TikTok = one "Only me" post; Instagram = one PUBLIC Reel (Meta has no private one; delete it by hand).
 
+--own-account = recorded on the owner's everyday account (Google: when no test account can be added any more):
+the owner signs in with "login" first, so the film starts by itself at the account chooser, without "go" (a
+password page would be filmed: don't type one, stop instead). The cleaning up never revokes the sign-in, since
+a revoke also ends the SharkyClips the owner uses; only the video's own Disconnect does (not with --keep-connected).
+Whatever happens, a clip that was uploaded and not cancelled yet is deleted before the sign-in goes.
+
 --dry-run = the whole thing against record_demos.py's local stand-in servers (nothing real is contacted); the
 stand-in page presses its own button. Videos: docs/platform-approval/videos/real/, dry runs: --out.
 """
@@ -29,6 +36,7 @@ import argparse
 import ctypes
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -41,7 +49,7 @@ import record_demos as D  # noqa: E402 - also puts the backend, its tests and sc
 PLATFORM = {"google": "youtube", "tiktok": "tiktok", "instagram": "reels"}
 LOGIN = {"google": "https://accounts.google.com/", "tiktok": "https://www.tiktok.com/login",
          "instagram": "https://www.instagram.com/accounts/login/"}
-CAPTION = {"google": "Google's own consent screen. The address bar shows the OAuth client ID of SharkyClips.",
+CAPTION = {"google": "Google's own consent screen. The one permission asked for: Manage your YouTube account (.../auth/youtube).",
            "tiktok": "TikTok's own consent screen: user.info.basic, video.upload, video.publish.",
            "instagram": "Instagram's own consent screen: the permissions SharkyClips asks for."}
 BASE = Path(tempfile.gettempdir()) / "sharkyclips-consent"
@@ -121,7 +129,7 @@ def open_window(name: str, url: str) -> None:
     prof = profile(name)
     prof.mkdir(parents=True, exist_ok=True)
     procs.launch_app([browser(), f"--user-data-dir={prof}", "--no-first-run", "--no-default-browser-check",
-                      "--lang=en-US", "--window-size=1600,940", "--window-position=60,40", "--new-window", url])
+                      "--lang=en-US", "--disable-features=Translate", "--window-size=1600,940", "--window-position=60,40", "--new-window", url])
 
 
 def close_windows(name: str) -> None:
@@ -131,6 +139,23 @@ def close_windows(name: str) -> None:
     end = time.time() + 15
     while windows_of(profile(name)) and time.time() < end:
         time.sleep(0.5)
+
+
+def tighten(src: Path, keep: float = 5.0) -> Path:
+    """Shorten every stretch where nothing moves (the owner was still on the way) to `keep` seconds."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(src), "-vf", f"freezedetect=n=0.0005:d={keep + 1}",
+                        "-an", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       creationflags=D.FLAGS, timeout=300)
+    starts = [float(x) for x in re.findall(r"freeze_start: ([\d.]+)", r.stderr)]
+    ends = [float(x) for x in re.findall(r"freeze_end: ([\d.]+)", r.stderr)] + [1e6]
+    gaps = [(s + keep, e) for s, e in zip(starts, ends, strict=False)]
+    if not gaps:
+        return src
+    drop = "+".join(f"between(t,{a:.2f},{b:.2f})" for a, b in gaps)
+    dst = src.with_name(src.stem + "-short.mp4")
+    D.ff("-i", str(src), "-vf", f"select='not({drop})',setpts=N/30/TB", "-an", "-c:v", "libx264", "-preset",
+         "veryfast", "-crf", "16", str(dst))
+    return dst
 
 
 class Film:
@@ -149,7 +174,7 @@ class Film:
         self.log = open(dst.with_suffix(".log"), "w", encoding="utf-8")  # noqa: SIM115 - closed in stop()
         self.proc = subprocess.Popen(
             ["ffmpeg", "-y", "-hide_banner", "-loglevel", "warning", "-filter_complex", graph, "-map", "[v]",
-             "-t", "300", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", dst.name],
+             "-t", "600", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", dst.name],
             cwd=str(dst.parent), stdin=subprocess.PIPE, stdout=self.log, stderr=self.log, creationflags=D.FLAGS)
 
     def stop(self) -> None:
@@ -169,8 +194,10 @@ class Film:
 class Consent:
     """What record_demos.main needs for the real page: opens it, films it after "go", waits for the sign-in."""
 
-    def __init__(self, name: str, dry: bool, wait_s: float):
-        self.name, self.dry, self.wait_s = name, dry, wait_s
+    def __init__(self, name: str, dry: bool, wait_s: float, own: bool = False, file: str = "",
+                 keep_connected: bool = False):
+        self.name, self.dry, self.wait_s, self.own, self.file = name, dry, wait_s, own, file
+        self.keep_connected = keep_connected
         self.keys = None if dry else keys_file(name)
         self.clips: dict[str, Path] = {}
 
@@ -181,10 +208,12 @@ class Consent:
         folder.mkdir(parents=True, exist_ok=True)
         GO.unlink(missing_ok=True)
         before = set(windows_of(profile(self.name)))
+        if self.name == "google" and not self.dry:
+            url += "&hl=en"  # the account's own language would win otherwise, and Chrome's translation looks wrong
         open_window(self.name, url)
         hwnd = D.wait("the consent window", lambda: next(
             (h for h in windows_of(profile(self.name)) if h not in before), None), 40, 0.5)
-        if self.dry:
+        if self.dry or self.own:
             time.sleep(2)
         else:
             D.log("WAITING FOR THE OWNER: sign in if asked (not filmed). When the consent page shows, don't press "
@@ -196,16 +225,35 @@ class Consent:
         film = Film(hwnd, folder / "consent.mp4", CAPTION[self.name])
         try:
             if not self.dry:
-                D.log("FILMING: read the page for a few seconds, then press Authorize / Allow")
-            D.wait("the account connected", lambda: self.connected(app), 280, 0.5)
+                D.log("FILMING: WAITING FOR THE OWNER: pick the account, read the page for a few seconds, then press "
+                      "Authorize / Allow")
+            D.wait("the account connected", lambda: self.connected(app), 585 if self.own else 280, 0.5)
             time.sleep(3.5)  # the platform's "you can close this tab" page
         finally:
             film.stop()
             close_windows(self.name)
-        self.clips["consent"] = film.dst
+        self.clips["consent"] = tighten(film.dst)
+
+    def take_back(self, srv) -> None:
+        """A clip that is planned on YouTube would go public at its time: delete it while we are signed in."""
+        tok = D.token_of(srv.app)
+        data = D.get(srv.app, "/api/easy/projects")
+        for pid in [p["id"] for p in (data.get("projects") if isinstance(data, dict) else data) or []]:
+            def planned(pid=pid) -> list[str]:
+                return [c["id"] for c in D.get(srv.app, f"/api/share/{pid}").get("clips") or []
+                        if (c.get("posts") or {}).get("youtube", {}).get("status")
+                        in ("scheduled", "preparing", "uploading")]
+
+            def gone(pid=pid, planned=planned) -> bool:
+                left = planned()
+                if left:
+                    D.get(srv.app, f"/api/share/{pid}/unschedule", tok, {"clips": left})
+                return not planned()
+
+            D.wait("the planned clips taken back", gone, 120, 3)
 
     def sign_out(self, srv) -> None:
-        """Whatever happened: the test sign-in doesn't outlive the recording."""
+        """Whatever happened: no planned clip and no test sign-in outlives the recording."""
         try:
             if srv.proc is None or srv.proc.poll() is not None:
                 srv.proc = None
@@ -213,6 +261,14 @@ class Consent:
             if not self.connected(srv.app):
                 return
             p = PLATFORM[self.name]
+            if p == "youtube":
+                try:
+                    self.take_back(srv)
+                except Exception as exc:  # noqa: BLE001 - say it, then go on cleaning up
+                    D.log(f"CHECK YOUTUBE STUDIO, a planned private clip may be left ({type(exc).__name__}: {exc})")
+            if self.own:
+                D.log("the owner's account: the sign-in was not revoked, only this recording's copy is deleted")
+                return
             tok = D.token_of(srv.app)
             if p == "youtube":
                 D.get(srv.app, "/api/youtube/disconnect", tok, {})
@@ -230,6 +286,10 @@ def main() -> int:
     ap.add_argument("step", choices=("check", "login", "record", "go", "clean"))
     ap.add_argument("platform", nargs="?", choices=tuple(PLATFORM))
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--own-account", action="store_true", help="the owner's everyday account (see the top)")
+    ap.add_argument("--keep-connected", action="store_true",
+                    help="the video shows the Disconnect button but doesn't press it")
+    ap.add_argument("--file", default="", help="name of the video (default sharkyclips-<platform>-demo.mp4)")
     ap.add_argument("--out", default=str(D.HERE / "videos" / "real"))
     ap.add_argument("--wait", type=float, default=540.0, help="seconds to wait for \"go\" (sign-in links last 10 minutes)")
     a = ap.parse_args()
@@ -256,13 +316,14 @@ def main() -> int:
         return 1 if bad else 0
     if a.step == "login":
         open_window(a.platform, LOGIN[a.platform])
-        print("A browser window is open: the owner signs in to the TEST account there, then closes the window.")
+        print("A browser window is open: the owner signs in there (the test account, or with --own-account their own), then closes the window.")
         return 0
     out = Path(a.out)
     if a.dry_run and out == D.HERE / "videos" / "real":
         ap.error("--dry-run needs its own --out folder")
     return D.main(["--only", a.platform, "--out", str(out), "--timeout", "1700"],
-                  consent=Consent(a.platform, a.dry_run, a.wait))
+                  consent=Consent(a.platform, a.dry_run, a.wait, a.own_account, Path(a.file).name,
+                                  a.keep_connected))
 
 
 if __name__ == "__main__":

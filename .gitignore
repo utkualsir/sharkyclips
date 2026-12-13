@@ -58,3 +58,8 @@ backend/sharkyclips/official_apps.json
 official_apps.json
 backend/sharkyclips/builtin_google_client.json
 builtin_google_client.json
+
+# 1.2.109 recordings of the real consent pages show the owner's email address: local only, never in the repo
+docs/platform-approval/videos/real/
+docs/platform-approval/videos/*-real*.mp4
+docs/platform-approval/videos/*-final.mp4

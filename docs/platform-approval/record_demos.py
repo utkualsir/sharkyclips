@@ -528,7 +528,8 @@ def main(argv: list[str] | None = None, consent=None) -> int:
     cfg_path.write_text(json.dumps({**old, **{
         "workspace_dir": str(ws), "onboarding_done": True, "ui_mode": "easy", "ui_language": "en",
         "content_language": "en", "seen_version": version, "updates_seen": [version], "easy_tour_done": True,
-        "ui_simple_flow": True, "auto_analyze": False, "ig_paused_at": 1.0}}), encoding="utf-8")
+        "ui_simple_flow": True, "auto_analyze": False, "ig_paused_at": 1.0,
+        "full_upload_default": False}}), encoding="utf-8")
     real = consent is not None and not consent.dry
     keys = root / "official_apps.json"
     keys.write_text(json.dumps({"tiktok": {"client_key": "sbawdemo0000", "client_secret": "demo"},
@@ -596,7 +597,8 @@ def main(argv: list[str] | None = None, consent=None) -> int:
             if vdir.exists():
                 safe_rmtree(vdir)
             info = {"header": [RECORDER_HEADER, RECORDER_KEY], "app": srv.app, "pid": pid, "out": str(vdir), "privacy": (REPO / "docs/site/privacy.html").as_uri(),
-                    "home": str(home), "real": consent is not None}
+                    "home": str(home), "real": consent is not None,
+                    "keepConnected": bool(consent and consent.keep_connected)}
             log(f"recording {name}")
 
             def numbers(_detail: str) -> None:
@@ -610,7 +612,7 @@ def main(argv: list[str] | None = None, consent=None) -> int:
             webm, cuts = drive(name, info, {"numbers": numbers, "uploaded": lambda _d: wait_uploaded(srv.app, pid),
                                       "cancelled": lambda _d: wait_cancelled(srv.app, pid),
                                       "consent": lambda url: consent.film(srv.app, url, stage / "consent")}, left)
-            dst = out / f"sharkyclips-{name}-demo.mp4"
+            dst = out / ((consent.file if consent else "") or f"sharkyclips-{name}-demo.mp4")
             to_mp4(webm, dst, cuts, consent.clips if consent else None)
             made.append(dst)
             srv.stop()
