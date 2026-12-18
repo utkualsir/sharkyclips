@@ -71,6 +71,14 @@ def _seed(fake: FakeYouTube) -> None:
         "contentDetails": {"duration": "PT2M51S"}}
 
 
+@pytest.fixture(autouse=True)
+def _whole_recording():
+    """1.2.109: these tests are about the whole recording (Long video: Raw); test_long_video.py has the edited one."""
+    config.update(long_video="raw")
+    yield
+    config.update(long_video=None)
+
+
 @pytest.fixture
 def yt(monkeypatch):
     fake = FakeYouTube()

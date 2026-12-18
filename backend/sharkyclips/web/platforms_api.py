@@ -51,9 +51,13 @@ def _render_options(project, cand: dict) -> tuple[dict, str]:
         opts, hook = WE.wanted(project, cand, data, review, WE._hook_style(), WE._music_ok(), WE._lang(project))
         return opts, hook
     opts = dict(review["options"])
-    rp = E.clip_prefs(data, cand["id"]).get("replay")
+    prefs = E.clip_prefs(data, cand["id"])
+    rp = prefs.get("replay")
     if rp is not None:  # 1.2.102: the clip's own slow-motion replay switch (Edit), also in a Pro project
         opts["replay"] = "auto" if rp else "off"
+    from .. import question
+
+    opts["question"] = question.text_for(project, cand["id"], prefs)
     return opts, review["hooks"].get(cand["id"], "")
 
 

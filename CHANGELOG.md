@@ -9,6 +9,240 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.109] - 2026-12-18
+Your long recording now becomes a good YouTube video by itself: 10 to 14 minutes, without the boring parts. You only press Share.
+
+### New
+- **Long video:** SharkyClips cuts out quiet parts, waiting after a death, and the time before and after the match. Your voice, your laughs and the big fights stay in. It never cuts in the middle of a word.
+- The video starts with a short look at the best moment. It also gets chapters, a title, a description and a cover.
+- A new card on the project page shows how long the video was, how long it is now, and what was cut. You can put any part back or take more out. The preview is the same video that goes to YouTube.
+- Settings > Advanced > Long video: choose the edited video, the whole recording, or no upload. You can also change the length.
+- **Question at the end:** a clip can end with a short question, so people have something to answer in the comments. It is off at first. Turn it on for one clip in Edit, or for all new clips in Settings > Advanced.
+
+### Improved
+- Clips still come first. The long video is made after them, and sharing a clip never waits for it.
+
+### Fixed
+- The page after you sign in to YouTube now always opens, also when you sign in slowly, cancel or reload it.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Uzun kaydın artık kendiliğinden güzel bir YouTube videosuna dönüşüyor: 10-14 dakika, sıkıcı kısımlar olmadan. Sen sadece Paylaş'a basıyorsun.
+
+### Yeni
+- **Uzun video:** SharkyClips sessiz kısımları, ölümden sonraki beklemeyi ve maçın öncesiyle sonrasını çıkarıyor. Konuşmaların, gülmelerin ve büyük savaşlar kalıyor. Hiçbir zaman bir kelimenin ortasından kesmiyor.
+- Video en iyi andan kısa bir ön izlemeyle başlıyor. Bölümleri, başlığı, açıklaması ve kapağı da hazır geliyor.
+- Proje sayfasındaki yeni kart videonun önceki ve yeni süresini, nelerin çıkarıldığını gösteriyor. İstediğin kısmı geri koyabilir ya da daha fazlasını çıkarabilirsin. Önizlemede gördüğün, YouTube'a giden videonun aynısı.
+- Ayarlar > Gelişmiş > Uzun video: kurgulanmış videoyu, kaydın tamamını ya da yüklememeyi seç. Süreyi de değiştirebilirsin.
+- **Sonda soru:** Klip kısa bir soruyla bitebiliyor, izleyenlerin yorumlarda cevaplayacağı bir şey oluyor. Başta kapalı. Tek klip için Düzenle'den, tüm yeni klipler için Ayarlar > Gelişmiş'ten açabilirsin.
+
+### İyileştirmeler
+- Klipler yine önce geliyor. Uzun video onlardan sonra hazırlanıyor ve klip paylaşmak onu hiç beklemiyor.
+
+### Düzeltmeler
+- YouTube'a giriş yaptıktan sonraki sayfa artık her zaman açılıyor. Yavaş giriş yapsan, vazgeçsen ya da sayfayı yenilesen bile.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Tu grabación larga se convierte sola en un buen vídeo de YouTube: de 10 a 14 minutos, sin las partes aburridas. Tú solo pulsas Compartir.
+
+### Nuevo
+- **Video largo:** SharkyClips quita las partes en silencio, la espera después de una muerte y lo que hay antes y después de la partida. Tu voz, tus risas y las grandes peleas se quedan. Nunca corta en mitad de una palabra.
+- El vídeo empieza con un vistazo corto al mejor momento. También lleva capítulos, título, descripción y portada.
+- Una tarjeta nueva en la página del proyecto muestra cuánto duraba el vídeo, cuánto dura ahora y qué se ha quitado. Puedes recuperar cualquier parte o quitar más. La vista previa es el mismo vídeo que va a YouTube.
+- Configuración > Avanzado > Video largo: elige el vídeo editado, la grabación entera o no subirlo. También puedes cambiar la duración.
+- **Pregunta al final:** un clip puede terminar con una pregunta corta, para que la gente tenga algo que responder en los comentarios. Al principio está apagada. Actívala para un clip en Editar, o para todos los clips nuevos en Configuración > Avanzado.
+
+### Mejoras
+- Los clips siguen yendo primero. El vídeo largo se hace después, y compartir un clip nunca lo espera.
+
+### Correcciones
+- La página que sale después de iniciar sesión en YouTube ahora se abre siempre, también si tardas, cancelas o la recargas.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Sua gravação longa agora vira sozinha um bom vídeo do YouTube: de 10 a 14 minutos, sem as partes chatas. Você só aperta Compartilhar.
+
+### Novo
+- **Vídeo longo:** o SharkyClips tira as partes em silêncio, a espera depois de uma morte e o que vem antes e depois da partida. Sua voz, suas risadas e as grandes lutas ficam. Ele nunca corta no meio de uma palavra.
+- O vídeo começa com uma amostra curta do melhor momento. Ele também ganha capítulos, título, descrição e capa.
+- Um cartão novo na página do projeto mostra quanto o vídeo durava, quanto dura agora e o que foi tirado. Você pode pôr qualquer parte de volta ou tirar mais. A prévia é o mesmo vídeo que vai para o YouTube.
+- Configurações > Avançado > Vídeo longo: escolha o vídeo editado, a gravação inteira ou não enviar. Você também pode mudar a duração.
+- **Pergunta no final:** um clipe pode terminar com uma pergunta curta, para as pessoas terem o que responder nos comentários. No começo vem desligada. Ligue para um clipe em Editar, ou para todos os clipes novos em Configurações > Avançado.
+
+### Melhorias
+- Os clipes continuam vindo primeiro. O vídeo longo é feito depois, e compartilhar um clipe nunca espera por ele.
+
+### Correções
+- A página que aparece depois de entrar no YouTube agora sempre abre, também se você demorar, cancelar ou recarregar.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Aus deiner langen Aufnahme wird jetzt von selbst ein gutes YouTube-Video: 10 bis 14 Minuten, ohne die langweiligen Teile. Du drückst nur noch auf Teilen.
+
+### Neu
+- **Langes Video:** SharkyClips schneidet stille Teile, das Warten nach einem Tod und die Zeit vor und nach dem Match heraus. Deine Stimme, dein Lachen und die großen Kämpfe bleiben drin. Es schneidet nie mitten in einem Wort.
+- Das Video beginnt mit einem kurzen Blick auf den besten Moment. Kapitel, Titel, Beschreibung und Titelbild sind auch dabei.
+- Eine neue Karte auf der Projektseite zeigt, wie lang das Video war, wie lang es jetzt ist und was herausgeschnitten wurde. Du kannst jeden Teil zurückholen oder mehr herausnehmen. Die Vorschau ist genau das Video, das zu YouTube geht.
+- Einstellungen > Erweitert > Langes Video: Wähle das geschnittene Video, die ganze Aufnahme oder kein Hochladen. Auch die Länge kannst du ändern.
+- **Frage am Ende:** Ein Clip kann mit einer kurzen Frage enden, damit die Leute in den Kommentaren etwas zu beantworten haben. Am Anfang ist sie aus. Schalte sie für einen Clip unter Bearbeiten ein oder für alle neuen Clips unter Einstellungen > Erweitert.
+
+### Verbessert
+- Clips kommen weiterhin zuerst. Das lange Video wird danach gemacht, und das Teilen eines Clips wartet nie darauf.
+
+### Behoben
+- Die Seite nach der Anmeldung bei YouTube öffnet sich jetzt immer, auch wenn du dir Zeit lässt, abbrichst oder sie neu lädst.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Ton long enregistrement devient tout seul une bonne vidéo YouTube : de 10 à 14 minutes, sans les passages ennuyeux. Tu n'as qu'à appuyer sur Partager.
+
+### Nouveau
+- **Longue vidéo :** SharkyClips enlève les passages silencieux, l'attente après une mort et ce qui se passe avant et après la partie. Ta voix, tes rires et les grands combats restent. Il ne coupe jamais au milieu d'un mot.
+- La vidéo commence par un court aperçu du meilleur moment. Elle reçoit aussi des chapitres, un titre, une description et une miniature.
+- Une nouvelle carte sur la page du projet montre la durée d'avant, la durée actuelle et ce qui a été coupé. Tu peux remettre n'importe quel passage ou en enlever d'autres. L'aperçu est la vidéo qui part sur YouTube.
+- Paramètres > Avancé > Longue vidéo : choisis la vidéo montée, l'enregistrement entier ou aucun envoi. Tu peux aussi changer la durée.
+- **Question à la fin :** un clip peut se terminer par une courte question, pour que les gens aient quelque chose à répondre en commentaire. Elle est désactivée au départ. Active-la pour un clip dans Modifier, ou pour tous les nouveaux clips dans Paramètres > Avancé.
+
+### Améliorations
+- Les clips passent toujours en premier. La longue vidéo est faite après, et partager un clip ne l'attend jamais.
+
+### Corrections
+- La page après la connexion à YouTube s'ouvre maintenant à chaque fois, même si tu prends ton temps, annules ou la recharges.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A hosszú felvételedből mostantól magától jó YouTube-videó lesz: 10-14 perc, az unalmas részek nélkül. Neked csak a Megosztást kell megnyomnod.
+
+### Új
+- **Hosszú videó:** a SharkyClips kivágja a csendes részeket, a halál utáni várakozást, és azt, ami a meccs előtt és után van. A hangod, a nevetésed és a nagy csaták bent maradnak. Soha nem vág egy szó közepén.
+- A videó a legjobb pillanat rövid előzetesével indul. Fejezeteket, címet, leírást és borítót is kap.
+- Egy új kártya a projekt oldalán mutatja, milyen hosszú volt a videó, milyen hosszú most, és mi maradt ki. Bármelyik részt visszateheted, vagy többet is kivehetsz. Az előnézet ugyanaz a videó, ami a YouTube-ra megy.
+- Beállítások > Haladó > Hosszú videó: válaszd a vágott videót, a teljes felvételt, vagy hogy ne töltse fel. A hosszt is megváltoztathatod.
+- **Kérdés a végén:** egy klip rövid kérdéssel is végződhet, hogy a nézőknek legyen mire válaszolniuk a hozzászólásokban. Kezdetben ki van kapcsolva. Egy kliphez a Szerkesztésben, minden új kliphez a Beállítások > Haladó részben kapcsolhatod be.
+
+### Fejlesztések
+- A klipek továbbra is az elsők. A hosszú videó utánuk készül, és egy klip megosztása soha nem vár rá.
+
+### Javítások
+- A YouTube-bejelentkezés utáni oldal most mindig megnyílik, akkor is, ha lassan jelentkezel be, megszakítod vagy újratöltöd.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Twoje długie nagranie samo zmienia się teraz w dobry film na YouTube: 10-14 minut, bez nudnych fragmentów. Ty tylko naciskasz Udostępnij.
+
+### Nowości
+- **Długi film:** SharkyClips wycina ciche fragmenty, czekanie po śmierci oraz to, co jest przed meczem i po nim. Twój głos, śmiech i duże walki zostają. Nigdy nie tnie w środku słowa.
+- Film zaczyna się krótką zapowiedzią najlepszego momentu. Dostaje też rozdziały, tytuł, opis i okładkę.
+- Nowa karta na stronie projektu pokazuje, ile film trwał, ile trwa teraz i co zostało wycięte. Każdy fragment możesz przywrócić albo wyciąć więcej. Podgląd to ten sam film, który trafia na YouTube.
+- Ustawienia > Zaawansowane > Długi film: wybierz zmontowany film, całe nagranie albo brak wysyłania. Możesz też zmienić długość.
+- **Pytanie na końcu:** klip może kończyć się krótkim pytaniem, żeby widzowie mieli na co odpowiedzieć w komentarzach. Na początku jest wyłączone. Włącz je dla jednego klipu w Edytuj albo dla wszystkich nowych klipów w Ustawienia > Zaawansowane.
+
+### Ulepszenia
+- Klipy nadal są pierwsze. Długi film powstaje po nich, a udostępnianie klipu nigdy na niego nie czeka.
+
+### Poprawki
+- Strona po zalogowaniu do YouTube otwiera się teraz zawsze, także gdy logujesz się powoli, anulujesz lub ją odświeżasz.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Длинная запись теперь сама превращается в хорошее видео для YouTube: 10-14 минут, без скучных мест. Тебе остаётся нажать «Поделиться».
+
+### Новое
+- **Длинное видео:** SharkyClips убирает тихие места, ожидание после смерти и всё, что до и после матча. Твой голос, смех и большие драки остаются. Он никогда не режет посреди слова.
+- Видео начинается с короткого показа лучшего момента. Главы, название, описание и обложка тоже готовы.
+- Новая карточка на странице проекта показывает, сколько видео длилось, сколько длится теперь и что убрано. Любую часть можно вернуть или убрать ещё. Предпросмотр и есть то видео, которое уходит на YouTube.
+- Настройки > Дополнительно > Длинное видео: выбери смонтированное видео, всю запись или не загружать. Длину тоже можно изменить.
+- **Вопрос в конце:** клип может закончиться коротким вопросом, чтобы зрителям было на что ответить в комментариях. Сначала он выключен. Включи его для одного клипа в правке или для всех новых клипов в Настройки > Дополнительно.
+
+### Улучшения
+- Клипы по-прежнему идут первыми. Длинное видео делается после них, и публикация клипа никогда его не ждёт.
+
+### Исправления
+- Страница после входа в YouTube теперь открывается всегда, даже если входить медленно, отменить вход или обновить её.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+تسجيلك الطويل يتحول الآن وحده إلى فيديو YouTube جيد: من 10 إلى 14 دقيقة، بدون الأجزاء المملة. كل ما عليك هو الضغط على مشاركة.
+
+### جديد
+- **الفيديو الطويل:** يزيل SharkyClips الأجزاء الهادئة والانتظار بعد الموت وما قبل المباراة وما بعدها. يبقى صوتك وضحكك والمعارك الكبيرة. ولا يقطع أبدًا في منتصف كلمة.
+- يبدأ الفيديو بلقطة قصيرة من أفضل لحظة. ويحصل أيضًا على فصول وعنوان ووصف وغلاف.
+- تعرض بطاقة جديدة في صفحة المشروع كم كانت مدة الفيديو وكم أصبحت وما الذي أُزيل. يمكنك إعادة أي جزء أو إزالة المزيد. المعاينة هي الفيديو نفسه الذي يذهب إلى YouTube.
+- الإعدادات > متقدم > الفيديو الطويل: اختر الفيديو المعدّل أو التسجيل كاملًا أو عدم الرفع. ويمكنك تغيير المدة أيضًا.
+- **سؤال في النهاية:** يمكن أن ينتهي المقطع بسؤال قصير ليجد الناس ما يجيبون عنه في التعليقات. يكون متوقفًا في البداية. شغّله لمقطع واحد من التعديل، أو لكل المقاطع الجديدة من الإعدادات > متقدم.
+
+### تحسينات
+- المقاطع تأتي أولًا كما كانت. يُصنع الفيديو الطويل بعدها، ومشاركة مقطع لا تنتظره أبدًا.
+
+### إصلاحات
+- الصفحة التي تظهر بعد تسجيل الدخول إلى YouTube تفتح الآن دائمًا، حتى إذا تأخرت أو ألغيت أو أعدت تحميلها.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+你的长录像现在会自动变成一个好看的 YouTube 视频：10 到 14 分钟，没有无聊的部分。你只需要点分享。
+
+### 新功能
+- **长视频：** SharkyClips 会去掉安静的部分、阵亡后的等待，以及比赛前后的内容。你的声音、笑声和大战都会保留。它绝不会在一个词的中间剪断。
+- 视频以精彩时刻的简短预览开头，并自动配好章节、标题、简介和封面。
+- 项目页面上的新卡片会显示视频原来多长、现在多长，以及剪掉了什么。任何部分都可以放回来，也可以再剪掉更多。预览就是要发到 YouTube 的那个视频。
+- 设置 > 高级 > 长视频：选择剪辑后的视频、完整录像，或者不上传。时长也可以改。
+- **结尾提问：** 片段可以用一个简短的问题结束，让观众在评论里有话可答。默认关闭。可以在编辑里为一个片段打开，或在设置 > 高级里为所有新片段打开。
+
+### 改进
+- 片段仍然排在最前面。长视频在它们之后制作，分享片段永远不用等它。
+
+### 修复
+- 登录 YouTube 之后的页面现在每次都能打开，登录得慢、取消或刷新页面时也一样。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+長い録画が、自動で見やすい YouTube 動画になります。長さは 10〜14 分、退屈な部分はありません。
+
+### 新機能
+- **長い動画：** SharkyClips が静かな部分、倒された後の待ち時間、試合の前後を取り除きます。あなたの声、笑い、大きな戦いは残ります。言葉の途中で切ることはありません。
+- 動画は、いちばんいい場面の短いプレビューから始まります。チャプター、タイトル、説明、カバーも付きます。
+- プロジェクトのページの新しいカードに、元の長さ、今の長さ、取り除いた部分が表示されます。どの部分も戻せて、さらに取り除くこともできます。プレビューは YouTube に出る動画そのものです。
+- 設定 > 詳細設定 > 長い動画：編集した動画、録画全体、アップロードしない、から選べます。長さも変えられます。
+- **最後に質問：** クリップの最後に短い質問を出して、コメントで答えてもらえます。最初はオフです。1 本だけなら編集で、新しいクリップすべてなら設定 > 詳細設定でオンにできます。
+
+### 改善
+- これまで通り、クリップが先です。長い動画はその後に作られ、クリップの共有が待たされることはありません。
+
+### 修正
+- YouTube にログインした後のページが、必ず開くようになりました。時間がかかったとき、やめたとき、再読み込みしたときも同じです。
+
+</details>
+
 ## [1.2.108] - 2026-12-12
 Sharing never waits any more. You can share a clip at any time, also while SharkyClips is working on another video.
 

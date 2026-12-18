@@ -1,4 +1,6 @@
-"""The full video on YouTube (1.2.51): an imported video goes up whole, next to its clips.
+"""The full video on YouTube (1.2.51): an imported video goes up next to its clips. Since 1.2.109 it is cut down to a
+watchable 10-14 minutes first (longedit.py; Settings > Long video: edited / raw / don't upload); this module writes its
+texts and brings it to YouTube.
 
 Which way: the YouTube Data API (the existing resumable uploader, youtube.upload), not a
 YouTube Studio browser robot. SharkyClips' Google project uploads public videos (an upload
@@ -51,7 +53,9 @@ _lock = threading.RLock()
 
 
 def enabled_by_default() -> bool:
-    return config.get("full_upload_default") is not False
+    from . import longfacts
+
+    return longfacts.mode() != "off"
 
 
 def release_time() -> str:
@@ -209,7 +213,7 @@ def _short_label(text: str, n: int = 48) -> str:
 
 
 def chapters(project: Project, labels: dict[str, str] | None = None, duration: float | None = None,
-             intro: str = "Giriş") -> list[dict]:
+             intro: str = "Intro") -> list[dict]:
     """[{t, label}] from the analyzed clips (their moments, in order), else evenly from the
     transcript. Always starts at 00:00; at least 3 entries, or none (YouTube's rule)."""
     from .textutil import sentences
@@ -243,10 +247,9 @@ def chapters(project: Project, labels: dict[str, str] | None = None, duration: f
 
 
 def chapters_text(items: list[dict], lang: str = "tr") -> str:
-    if not items:
-        return ""
-    head = "⏱️ Bölümler:" if lang == "tr" else "⏱️ Chapters:"
-    return head + "\n" + "\n".join(f"{fmt_ts(x['t'])} {x['label']}" for x in items)
+    from . import longchapters
+
+    return longchapters.text(items, lang)
 
 
 # ------------------------------------------------------------------ the draft
@@ -273,7 +276,7 @@ def compose_description(body: str, chap: str, hashtags: list[str], lang: str) ->
 
 def prepare(project: Project, on_stage=None, force: bool = False) -> dict:
     """Write the draft (LLM: the channel's long-video style) and open the confirm screen."""
-    from . import channelstyle, longmeta
+    from . import channelstyle, longfacts
 
     cur = load(project) or {}
     if cur.get("status") in ("uploading", "scheduled", "published") and not force:
@@ -281,9 +284,9 @@ def prepare(project: Project, on_stage=None, force: bool = False) -> dict:
     patch(project, status="preparing", error=None)
     try:
         lang = languages.content_language(None, project)
-        meta = longmeta.write(project, kind="full", lang=lang, force=force, on_stage=on_stage)
+        meta = _texts(project, lang, force, on_stage)
         lang = meta.get("language") or lang
-        chap = chapters(project, intro="Giriş" if lang == "tr" else "Intro")
+        chap = _long_chapters(project, lang, meta, on_stage)
         hashtags = channelstyle.ensure_hashtags(list(meta.get("hashtags") or []), 15)
         body = meta.get("body") or ""
         description = compose_description(body, chapters_text(chap, lang), hashtags, lang)
@@ -299,35 +302,158 @@ def prepare(project: Project, on_stage=None, force: bool = False) -> dict:
                  "chapters": chap, "hashtags": hashtags, "tags": tags[:30],
                  "category": CATEGORY.get(kind, "20"), "made_for_kids": False, "language": lang,
                  "privacy": "public", "publish_at": _iso(next_free_evening(skip_project=project.id)),
-                 "thumbnail": thumb.get("file"), "cover_text": thumb.get("text"), "style": meta.get("profile")}
-        return patch(project, status="review", draft=draft, prepared_at=_iso(_now()), error=None)
+                 "thumbnail": thumb.get("file"), "cover_text": thumb.get("text"), "cover_t": thumb.get("t"),
+                 "style": meta.get("profile")}
+        return patch(project, status="review", draft=draft, made_for=longfacts.mode(), prepared_at=_iso(_now()),
+                     error=None)
     except SharkyClipsError as exc:
         patch(project, status="failed", error={"message": exc.message, "hint": exc.hint, "at": _iso(_now()),
                                                "step": "prepare"})
         raise
 
 
-def _thumbnail(project: Project, meta: dict) -> dict:
-    """A 16:9 thumbnail suggestion: the best moment's frame with a short cover text."""
-    from . import cover
+def _llm_ready() -> bool:
+    from .web.app import llm_available
+
+    return llm_available()
+
+
+def _texts(project: Project, lang: str, force: bool, on_stage) -> dict:
+    """Titles, description, hashtags: the local AI in the creator's style; without it (or without analyzed clips)
+    the plain texts the project already has, never an empty video."""
+    from . import longmeta
+    from .titles import banks
     from .web import state
 
     hl = state.load_highlights(project) or {}
-    cands = sorted([c for c in hl.get("candidates") or [] if (c.get("publish") or {}).get("available")],
-                   key=lambda c: c.get("rank") or 999) or sorted(hl.get("candidates") or [],
-                                                                  key=lambda c: c.get("rank") or 999)
-    if not cands:
+    cands = sorted(hl.get("candidates") or [], key=lambda c: c.get("rank") or 999)
+    if _llm_ready() and any((c.get("publish") or {}).get("available") for c in cands):
+        return longmeta.write(project, kind="full", lang=lang, force=force, on_stage=on_stage)
+    game = banks.project_game(project)
+    best = next((t for c in cands for t in (c.get("publish") or {}).get("titles") or []), "")
+    title = _short_label(best, 90) if best else str(project.load_meta().get("title") or project.id)
+    return {"titles": [title], "body": "", "language": lang, "profile": "plain", "tags": [],
+            "hashtags": [f"#{''.join(x for x in game['name'].title() if x.isalnum())}"] if game.get("known") else []}
+
+
+def _long_chapters(project: Project, lang: str, meta: dict, on_stage=None) -> list[dict]:
+    """The edited video's chapters (in ITS time, kept in long_edit.json); raw: from the clips, in the original's time."""
+    from . import llm, longchapters, longedit, longfacts
+
+    if longfacts.mode() != "edited":
+        return chapters(project, intro=longchapters.name("intro", lang))
+    d = longedit.load(project)
+    if not d.get("plan"):
+        return []
+    if on_stage:
+        on_stage("long_chapters")
+    f = longfacts.gather(project)
+    about = f"The video: {(meta.get('titles') or [''])[0]}\nGame: {(meta.get('game') or {}).get('name') or '-'}"
+    if _llm_ready():
+        with llm.lazy_session() as model:
+            chap = longchapters.make(project, f, d["plan"], lang, model, about)
+    else:
+        chap = longchapters.make(project, f, d["plan"], lang)
+    with longedit.LOCK:  # (a cut may have changed while the names were written: their times follow it)
+        chap = longchapters.moved(longedit.load(project)["plan"], chap)
+        longedit.patch(project, chapters=chap)
+    return chap
+
+
+def refresh_chapters(project: Project) -> dict:
+    """The cut changed: the chapters' new times, in the description too (the rest of your text stays as it is)."""
+    from . import longedit, longfacts
+
+    with _lock:
+        d = load(project) or {}
+        draft = d.get("draft")
+        if not draft or d.get("status") in ("uploading", "scheduled", "published"):
+            return d
+        new = longedit.load(project).get("chapters") or [] if longfacts.mode() == "edited" else draft.get("chapters") or []
+        lang = draft.get("language") or "en"
+        old_text, new_text = chapters_text(draft.get("chapters") or [], lang), chapters_text(new, lang)
+        desc = draft.get("description") or ""
+        if old_text and old_text in desc:
+            desc = re.sub(r"\n{3,}", "\n\n", desc.replace(old_text, new_text)).strip()
+        return patch(project, draft={**draft, "chapters": new, "description": desc},
+                     status="review" if d.get("status") in ("wanted", "preparing", "failed") else d.get("status"))
+
+
+def refresh_time(project: Project) -> dict:
+    """The planned evening has passed while nobody pressed Share: the next free one."""
+    with _lock:
+        d = load(project) or {}
+        draft = d.get("draft") or {}
+        t = _parse(draft.get("publish_at"))
+        if draft and (t is None or t - _now() < MIN_LEAD):
+            return patch(project, draft={**draft, "publish_at": _iso(next_free_evening(skip_project=project.id))})
+        return d
+
+
+def _cover_cand(project: Project, t: float | None = None) -> dict | None:
+    """The moment on the cover: t, else the long video's best moment, else the best clip."""
+    from . import longedit
+    from .web import state
+
+    hl = state.load_highlights(project) or {}
+    cands = sorted(hl.get("candidates") or [], key=lambda c: (not (c.get("publish") or {}).get("available"), c.get("rank") or 999))
+    moment = longedit.load(project).get("plan", {}).get("moment") or {}
+    if t is None and moment.get("clip"):
+        own = next((c for c in cands if c["id"] == moment["clip"]), None)
+        if own is not None:
+            return own
+    if t is None and not moment and cands:
+        return cands[0]
+    at = t if t is not None else moment.get("t")
+    if at is None:
+        at = float(project.load_meta().get("duration") or 0) / 2
+    return {"id": f"long{round(float(at) * 10)}", "start": max(0.0, at - 2), "end": at + 2, "peak": float(at), "reasons": []}
+
+
+def _thumbnail(project: Project, meta: dict, text: str | None = None, t: float | None = None) -> dict:
+    """A 16:9 thumbnail suggestion: the best moment's frame with a short cover text."""
+    from . import cover
+    from .analyze import has_profanity
+
+    top = _cover_cand(project, t)
+    if top is None:
         return {}
-    top = cands[0]
-    text = ((top.get("publish") or {}).get("cover_text") or "").strip()
-    if not text:
-        text = " ".join(_short_label((meta.get("titles") or [""])[0], 30).split()[:4])
+    if text is None:
+        text = ((top.get("publish") or {}).get("cover_text") or "").strip()
+        if not text:
+            text = " ".join(_short_label((meta.get("titles") or [""])[0], 30).split()[:4])
+        if has_profanity(text):
+            text = ""
+    lang = meta.get("language")
+    from .titles import lexicon
+
     try:
-        path = cover.make_cover(project, top, None, "peak", text.upper() if text else "", frame="wide",
-                                lang=meta.get("language"))
+        path = cover.make_cover(project, top, None, "peak", "".join(lexicon.upper_char(c, lang) for c in text), frame="wide",
+                                lang=lang)
     except Exception:  # noqa: BLE001 - a thumbnail is a suggestion; the upload works without
-        return {"text": text}
-    return {"file": str(path), "text": text, "clip": top["id"]}
+        return {"text": text, "t": t}
+    return {"file": str(path), "text": text, "clip": top["id"], "t": t}
+
+
+def change_cover(project: Project, text: str | None = None, t: float | None = None) -> dict:
+    """Your cover: another text ("" = none) or the frame at t seconds of the long video."""
+    from . import longchapters, longedit, longfacts
+
+    d = load(project) or {}
+    draft = d.get("draft")
+    if not draft:
+        raise SharkyClipsError("Prepare the full video first.")
+    if d.get("status") in ("uploading", "scheduled", "published"):
+        raise SharkyClipsError("This full video is already on YouTube: change it in YouTube Studio.")
+    at = draft.get("cover_t")
+    if t is not None:
+        plan = longedit.load(project).get("plan") if longfacts.mode() == "edited" else None
+        at = round(longchapters._source(plan, float(t)) if plan else float(t), 2)
+    words = draft.get("cover_text") or "" if text is None else " ".join(str(text).split())[:60]
+    got = _thumbnail(project, {"language": draft.get("language")}, words, at)
+    if not got.get("file"):
+        raise SharkyClipsError("The cover could not be made.")
+    return patch(project, draft={**draft, "thumbnail": got["file"], "cover_text": words, "cover_t": at, "use_thumbnail": True})
 
 
 def clean_draft(old: dict, new: dict) -> dict:
@@ -365,7 +491,17 @@ def body_for_upload(draft: dict) -> dict:
 
 
 def source_file(project: Project) -> Path:
+    """The file that goes up: the edited long video, exactly as the card plays it; with "Raw" the original."""
+    from . import longfacts
+
     src = project.source_path
+    if longfacts.mode() != "raw":
+        from .web.longedit_api import ready_file
+
+        p = ready_file(project)
+        if p is None:
+            raise SharkyClipsError("The long video isn't ready yet.", "It goes up as soon as it is made.")
+        return p
     if src is None or not Path(src).is_file():
         raise SharkyClipsError("The original video of this project is missing.",
                                "The full video can only go up while the original file is here.")

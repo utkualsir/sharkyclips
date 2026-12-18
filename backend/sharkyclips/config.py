@@ -36,6 +36,9 @@ DEFAULTS: dict[str, Any] = {
     # descriptions, hashtags, captions and YouTube metadata; UI language stays separate.
     "spanish_variant": "es-419",  # es-419 (Latin America) | es-ES (Spain)
     "default_mode": "gaming",
+    # 1.2.109 the long video (longfacts.py): edited | raw | off (None = as "full_upload_default" says)
+    "long_video": None,
+    "comment_question": False,  # 1.2.109 a question to the viewers at the end of every new Short (question.py)
     "transcribe_language": "auto",
     "transcribe_model": "auto",
     "download_max_height": 1080,

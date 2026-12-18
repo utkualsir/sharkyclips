@@ -69,6 +69,7 @@ const SCREENS = [
   // 1.2.102: Settings' Advanced section open, the clip's Edit sheet and the board's "More" menu
   { name: "easy-settings-advanced", mode: "easy", hash: "#/settings?advanced=1", ready: ".ez-advanced-body" },
   { name: "easy-clip-edit", mode: "easy", hash: `#/p/${P}`, ready: ".share-grid", tabs: ['[data-testid="sh-edit-open"]'] },
+  { name: "easy-long-video", mode: "easy", hash: `#/p/${P}`, ready: '[data-testid="long-card"]', tabs: ['[data-testid="lv-edit"]'] }, // 1.2.109
   { name: "easy-board-more", mode: "easy", hash: `#/p/${P}`, ready: ".share-grid", tabs: ['[data-testid="share-more"]'] },
   { name: "approve", mode: "easy", hash: "#/approve", ready: ".approve-card, .approve-empty" },
   { name: "project", mode: "pro", hash: `#/p/${P}`, ready: ".side-tabs", tabs: [null, ".side-tablist button:nth-child(2)"] },

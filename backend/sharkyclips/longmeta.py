@@ -4,8 +4,8 @@ a 16:9 YouTube video, or a best-of montage.
 From the analyzed clips (what happens, facts, moment type) the local LLM writes 6 titles and
 the long description ("... ile karşınızdayım!" opener, one story paragraph, "İyi seyirler!",
 like / subscribe / comment CTA), checked against the style rules and written again when they
-fail; hashtags and tags follow the creator's long-video pattern. Without a profile the generic
-sample style is used.
+fail; hashtags and tags follow the creator's long-video pattern. Without a style of their own
+(1.2.109) titles/longtext.py writes them: natural, from the certain facts of the match.
 
 Saved in highlights.json -> "long_metadata" (cached per clip list, style and model).
 """
@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from datetime import datetime, timezone
 from typing import Callable
 
@@ -24,7 +25,7 @@ from .textutil import sentences
 from .titles import style as style_mod
 
 MAX_ITEMS = 12
-VERSION = 1
+VERSION = 2  # 2: 1.2.109 natural texts without a style of your own
 
 
 def _merge_facts(facts: list[dict]) -> dict:
@@ -106,11 +107,23 @@ def write(project: Project, items: list[dict] | None = None, *, kind: str = "ful
         on_stage("long_writing")
     gl = glossary_mod.build(transcript, lang, meta.get("title", ""), game["name"], game=game["name"] or None,
                             game_terms=banks.glossary_terms(bank), extra_allowed=banks.caps_words(bank))
+    facts, b = _basis(project, meta, game, facts, kind, lang)
     used: list[str] = []  # a full-match title names the same champions as its clips: that's fine
     ctx = context(meta, game, items, facts, kind)
     moment = _moment(items)
     what = "; ".join(((c.get("llm") or {}).get("what_happens") or "")[:160] for c in items[:6])
     known = bool(game.get("known"))
+    if not style_mod.active(lang):
+        out = _natural(project, hl, items, name=name, lang=lang, game=game, bank=bank, gl=gl, facts=facts, moment=moment, kind=kind, b=b)
+        write_json_atomic(cache, out)
+        if kind == "full":
+            _keep(hl_path, out)
+        return out
+    if kind == "full":  # 1.2.109: what is certain about the match, and its names count as known words
+        from .titles import longtext
+
+        ctx += "\n\nCertain facts of this match:\n" + longtext.facts_lines(b["m"], b["minutes"])
+        gl.allowed.update(w.casefold() for n in b["names"] for w in n.split())
     with llm.session(name) as model:
         tw = style_mod.write_titles(
             model, mine, system=SYSTEM, context=ctx, lang=lang, lang_label=lang_name(lang), fmt="long",
@@ -118,12 +131,17 @@ def write(project: Project, items: list[dict] | None = None, *, kind: str = "ful
             facts=banks.facts_text(facts), clip_text=clip_text, glossary=gl, used_titles=used,
             too_similar=too_similar, forbidden=_forbidden(gid), moment=moment,
             liked=feedback.examples(lang, "gaming")[0], strong=strong, game_names=game_names())
+        if kind == "full":
+            tw["titles"] = _with_plain(model, tw["titles"], b["plain"], mine, lang, moment, set(b["names"]))
         title = (tw["titles"] or [{"text": meta.get("title") or ""}])[0]["text"]
         d = style_mod.write_description(
             model, mine, system=SYSTEM, context=ctx, lang=lang, lang_label=lang_name(lang), fmt="long",
             gid=gid if known else None, game_name=game["name"] if known else "", what_happens=what,
             facts=banks.facts_text(facts), clip_text=clip_text, title=title, glossary=gl, forbidden=_forbidden(gid),
             strong=strong)
+        if mine.get("template") and d["text"] and style_mod.person_problem(d["text"].split("\n\n")[0], lang):
+            # "the player on Kayle reacts ...": your own video is never told about you; the template's plain text instead
+            d["text"] = mytemplate.fallback_description(mine, "long", lang, game["name"] if known else "", facts)
     j = {"moment_type": moment}
     hashtags = style_mod.build_hashtags(mine, fmt="long", gid=gid if known else None,
                                         game_name=game["name"] if known else "", facts=facts, moment=moment,
@@ -141,10 +159,74 @@ def write(project: Project, items: list[dict] | None = None, *, kind: str = "ful
            "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     write_json_atomic(cache, out)
     if kind == "full":
-        hl = read_json(hl_path)  # re-read: other jobs may have saved meanwhile
-        hl["long_metadata"] = out
-        write_json_atomic(hl_path, hl)
+        _keep(hl_path, out)
     return out
+
+
+def _keep(hl_path, out: dict) -> None:
+    hl = read_json(hl_path)  # re-read: other jobs may have saved meanwhile
+    hl["long_metadata"] = out
+    write_json_atomic(hl_path, hl)
+
+
+def _basis(project: Project, meta: dict, game: dict, facts: dict, kind: str, lang: str) -> tuple[dict, dict]:
+    """What is certain: (facts with the biggest event first and YOUR champion only, {m, names, mine, event, plain, minutes})."""
+    from .titles import longtext, mytemplate, quality
+
+    title = str(meta.get("title") or "")
+    m = longtext.match_facts(project) if kind == "full" else None
+    names = [t["term"] for t in facts.get("terms") or [] if t.get("kind") in mytemplate.NAME_KINDS]
+    facts = {**facts, "events": longtext.ranked(facts.get("events") or [])}
+    event = next((str(e.get("label") or "") for e in facts["events"]), "")
+    mine = (m or {}).get("champion") or quality.champion_in(title, game["id"])
+    if mine:  # (yours, not one of the other nine)
+        names = [mine, *[n for n in names if n != mine]]
+        facts["terms"] = [{"term": mine, "kind": mytemplate.NAME_KINDS[0]}]
+    gname = game["name"] if game.get("known") else ""
+    return facts, {"m": m, "names": names, "mine": mine or "", "event": event,
+                   "minutes": float(meta.get("duration") or 0) / 60,
+                   "plain": longtext.plain_titles(m, gname, names[:1] if mine else [], event, title, lang)}
+
+
+def _with_plain(model, titles: list[dict], plain: list[str], mine: dict, lang: str, moment: str, names: set[str]) -> list[dict]:
+    """Your style: only titles the editor understands, then the plain ones in the same look. Never none."""
+    from .titles import mytemplate, quality
+
+    ok = [t for t, x in zip(titles, quality.score(model, [t["text"] for t in titles], lang)) if x >= quality.SCORE_MIN]
+    for core in plain:
+        core = core.split(" | ")[0]
+        text = (mytemplate.finish_title(core, "long", mine, lang, moment, names=names) if mine.get("template")
+                else style_mod.fix_title(core, lang, moment, names=names))
+        if text not in {t["text"] for t in ok}:
+            ok.append({"style": "plain", "text": text})
+    return ok[:6]
+
+
+def _natural(project: Project, hl: dict, items: list[dict], *, name: str, lang: str, game: dict, bank: dict, gl,
+             facts: dict, moment: str, kind: str, b: dict) -> dict:
+    """No style of the creator's own: plain, natural texts from what is certain (titles/longtext.py)."""
+    from . import llm
+    from .analyze import SYSTEM, _forbidden, has_profanity, lang_name, scrub_profanity, too_similar
+    from .titles import banks, is_rude, longtext, quality
+
+    gid = game["id"]
+    moments = [scrub_profanity(str((c.get("llm") or {}).get("what_happens") or ""))[:170] for c in items]
+    gname = game["name"] if game.get("known") else ""
+    allowed = quality.project_allowed(gid, lang, extra=[*gl.terms, *b["names"]])
+    with llm.session(name) as model:
+        got = longtext.write(model, system=SYSTEM, lang=lang, lang_label=lang_name(lang), game_name=gname, m=b["m"],
+                             minutes=b["minutes"], moments=[x for x in moments if x][:6],
+                             allowed=allowed, forbidden=_forbidden(gid),
+                             rude=lambda t: has_profanity(t) or is_rude(t, lang), too_similar=too_similar, plain=b["plain"],
+                             name=b["mine"], event=b["event"])
+    tag = "".join(w[:1].upper() + w[1:] for w in re.findall(r"\w+", gname)) or None
+    hashtags = quality.clip_hashtags(game_tag=tag, facts=facts, lo=1)
+    return {"kind": kind, "titles": got["titles"], "title_styles": ["natural"] * len(got["titles"]),
+            "description": style_mod.compose(got["body"], hashtags) if got["body"] else "", "body": got["body"],
+            "hashtags": hashtags, "tags": banks.build_tags(bank, facts, moment, lang), "language": lang, "model": name,
+            "strong": False, "game": {"id": gid, "name": game["name"]}, "clips": [c["id"] for c in items],
+            "checks": got["checks"], "profile": "natural",
+            "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
 
 
 def saved(project: Project) -> dict | None:

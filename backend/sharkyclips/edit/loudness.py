@@ -67,3 +67,39 @@ def normalize(x: np.ndarray, target_lufs: float = -14.0, ceiling_db: float = -1.
             break
         gain_db += target_lufs - cur
     return y.astype(np.float32), before
+
+
+class Meter:
+    """integrated_lufs for sound that comes in blocks (1.2.109: a long video never sits in memory as a whole)."""
+
+    def __init__(self, sr: int = SR):
+        self.step = int(0.1 * sr)
+        self.z1: np.ndarray | None = None
+        self.z2: np.ndarray | None = None
+        self.rest: np.ndarray | None = None
+        self.sums: list[np.ndarray] = []  # energy of every 0.1 s, all channels added up
+
+    def add(self, x: np.ndarray) -> None:
+        if not len(x):
+            return
+        if self.z1 is None:
+            self.z1 = self.z2 = np.zeros((2, x.shape[1]))
+            self.rest = np.zeros(0)
+        y, self.z1 = lfilter(*_SHELF, x, axis=0, zi=self.z1)
+        y, self.z2 = lfilter(*_HIGHPASS, y, axis=0, zi=self.z2)
+        e = np.concatenate([self.rest, (y ** 2).sum(axis=1)])
+        n = len(e) // self.step
+        self.sums.append(e[: n * self.step].reshape(n, self.step).sum(axis=1))
+        self.rest = e[n * self.step:]
+
+    def lufs(self) -> float:
+        s = np.concatenate(self.sums) if self.sums else np.zeros(0)
+        if len(s) < 4:
+            return -70.0
+        power = np.convolve(s, np.ones(4), mode="valid") / (4 * self.step)
+        loud = -0.691 + 10 * np.log10(power + 1e-12)
+        keep = loud > -70.0
+        if not keep.any():
+            return -70.0
+        keep &= loud > -0.691 + 10 * np.log10(power[keep].mean()) - 10.0
+        return float(-0.691 + 10 * np.log10(power[keep].mean())) if keep.any() else -70.0

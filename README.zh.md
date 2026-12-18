@@ -25,14 +25,14 @@
 <p align="center"><b>拖入一段视频，得到可直接发布的 Shorts。免费、在你自己的电脑上运行、无需订阅。</b></p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-1.2.108-0E1A33" alt="版本 1.2.108"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-1.2.109-0E1A33" alt="版本 1.2.109"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-0E1A33" alt="MIT 许可证"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0E1A33" alt="Windows 10 和 11">
   <img src="https://img.shields.io/badge/%E8%AF%AD%E8%A8%80-12-D9B56A" alt="12 种语言">
 </p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.108/SharkyClips-Setup-1.2.108.exe"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%20Windows%20%E7%89%88-%E5%85%8D%E8%B4%B9-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="下载 Windows 版" height="44"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.109/SharkyClips-Setup-1.2.109.exe"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%20Windows%20%E7%89%88-%E5%85%8D%E8%B4%B9-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="下载 Windows 版" height="44"></a>
 </p>
 <p align="center"><sub>Windows 10 / 11，64 位 · 约 390 MB · <a href="#安装">macOS 及其他安装方式</a> · <a href="https://github.com/utkualsir/sharkyclips/releases/latest">全部下载</a></sub></p>
 
@@ -69,6 +69,9 @@
 完整视频下方的时间条会显示你的击杀、死亡、目标，你大笑或喊叫的时刻，以及你自己的标记。指向某个时刻，点击“从这里剪辑”，SharkyClips 会选好合适的开头和结尾。你也可以自己设置开头和结尾。
 
 <p align="center"><img src="docs/readme/timeline.webp" width="760" alt="视频下方的对局时间轴，显示击杀、目标和说话高峰"></p>
+
+### 自动剪好的 YouTube 长视频
+除了片段，SharkyClips 还会把整段录像变成 10 到 14 分钟的视频。它会去掉安静的部分、阵亡后的等待和比赛之外的内容，保留你的声音、笑声和大战。章节、标题、简介和封面也都准备好了。分享之前，任何剪掉的部分都可以放回来。
 
 ### “为什么是这个分数？”
 点一下片段的分数，就能看到它由哪些部分组成：时刻本身、前 3 秒、观众会不会继续看等等。一句话说明哪里强、哪里弱。如果更短或更长的剪法确实能得更高分，你会看到一键修改的建议。
@@ -107,11 +110,11 @@
 
 ### Windows 10 / 11
 
-1. 用上面的按钮下载 **SharkyClips-Setup-1.2.108.exe**（约 390 MB）。
+1. 用上面的按钮下载 **SharkyClips-Setup-1.2.109.exe**（约 390 MB）。
 2. 打开它，点击 **下一步**，然后点击 **安装**。不需要管理员权限。
 3. SharkyClips 会在自己的窗口中打开。它会询问你的语言、检查你的电脑，并一次性下载适合这台电脑的 AI 组件。之后可以离线使用。
 
-**看到“Windows 已保护你的电脑”？** SharkyClips 目前还没有使用付费的代码签名证书签名，所以 Microsoft SmartScreen 可能会对新下载的文件发出警告。点击 **更多信息**，然后点击 **仍要运行**。如需校验文件，在 PowerShell 中运行 `Get-FileHash SharkyClips-Setup-1.2.108.exe`，并与[发布页面](https://github.com/utkualsir/sharkyclips/releases/latest)上的 `.sha256` 文件对比。
+**看到“Windows 已保护你的电脑”？** SharkyClips 目前还没有使用付费的代码签名证书签名，所以 Microsoft SmartScreen 可能会对新下载的文件发出警告。点击 **更多信息**，然后点击 **仍要运行**。如需校验文件，在 PowerShell 中运行 `Get-FileHash SharkyClips-Setup-1.2.109.exe`，并与[发布页面](https://github.com/utkualsir/sharkyclips/releases/latest)上的 `.sha256` 文件对比。
 
 <p align="center"><img src="docs/screenshots/smartscreen.png" width="560" alt="SmartScreen：点击“更多信息”，然后点击“仍要运行”"></p>
 

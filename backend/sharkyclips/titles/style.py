@@ -979,8 +979,8 @@ def copied_sentences(text: str, p: dict) -> list[str]:
 # polish-1 (1.2.81): descriptions are written by the creator ("Viktor geçtim, penta attım, arkadaşım
 # K/D/A'ma laf soktu"), never about "the streamer". Other players may still be "he" / "o".
 THIRD_PERSON = {
-    "tr": re.compile(r"\b(?:yayıncı|yayinci|streamer|kendisi|içerik üreticisi)\w*", re.I),
-    "en": re.compile(r"\b(?:the streamer|the creator|the youtuber|streamer's|creator's)\b", re.I),
+    "tr": re.compile(r"\b(?:yayıncı|yayinci|streamer|kendisi|içerik üreticisi|oynayan oyuncu)\w*", re.I),
+    "en": re.compile(r"\b(?:the streamer|the player (?:on|playing|as)|the creator|the youtuber|streamer's|creator's)\b", re.I),
 }
 # Turkish first person: geçtim / attık / yapıyorum / yapacağım / ben, biz
 TR_FIRST = re.compile(r"\w+(?:[dt][ıiuü][mk]|[ıiuü]?yor(?:um|uz)|[ae]c[ae]ğ[ıi][mz]|m[ıiuü]ş[ıiuü][mz])\b"

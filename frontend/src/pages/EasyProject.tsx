@@ -13,6 +13,8 @@ import { href } from "../router";
 import { shareChanged } from "../share";
 import { ShareBoardView } from "./ShareClips";
 import MatchTimeline from "../components/MatchTimeline";
+import { LongCard, useShareLong } from "../components/LongVideo";
+import { useLong } from "../long";
 
 export default function EasyProject({ id, fromLibrary = false }: { id: string; fromLibrary?: boolean }) {
   const { t } = useI18n();
@@ -136,6 +138,7 @@ export default function EasyProject({ id, fromLibrary = false }: { id: string; f
         </div>
       )}
       {hasClips && <ShareBoardView id={id} easy />}
+      {view.state === "empty" && !working && <LongOnly pid={id} />}
       {/* 1.2.102: the full video + match timeline is there when you want it, folded away from the main screen */}
       {view.state !== "error" && (
         <details className="ez-match-fold" data-testid="ez-match-fold" open={!hasClips && !working ? true : undefined}>
@@ -164,6 +167,13 @@ export default function EasyProject({ id, fromLibrary = false }: { id: string; f
       {sharing && <ShareSheet pid={id} clipIds={[sharing]} onClose={() => setSharing(null)} onChanged={() => shareChanged()} />}
     </main>
   );
+}
+
+/** 1.2.109: no clip was found: the long video can still be made and shared. */
+function LongOnly({ pid }: { pid: string }) {
+  const { view, setView } = useLong(pid);
+  const share = useShareLong(pid, setView);
+  return view && <LongCard pid={pid} view={view} setView={setView} onShare={share} />;
 }
 
 /** 1.2.93: the full video with the match timeline under it (find a missed moment, clip it). */

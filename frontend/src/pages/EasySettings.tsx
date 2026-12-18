@@ -7,6 +7,7 @@ import { ChannelsCard } from "../components/Channels";
 import { href } from "../router";
 import { useToast } from "../toast";
 import { Toggle } from "../components/ui";
+import { LongSettings } from "../components/LongSettings";
 import { AutopilotCard } from "../components/EasyAuto";
 import { SimpleAccounts } from "../components/SimpleAccounts";
 import { UI_LANGUAGES, useI18n } from "../i18n";
@@ -131,6 +132,8 @@ export default function EasySettings() {
 
             <AutopilotCard />
 
+            <LongSettings easy />
+
             <ChannelsCard easy />
 
             <section className="card ez-set-card" aria-labelledby="ez-set-auto">
@@ -180,6 +183,13 @@ export default function EasySettings() {
                   <span className="muted ez-hint">{t("fx.replay_hint")}</span>
                 </span>
                 <Toggle checked={!!settings?.replay} onChange={(v) => update({ replay: v })} label={t("fx.replay")} />
+              </div>
+              <div className="toggle-line" id="comment-question">
+                <span>
+                  <b>{t("cq.title")}</b>
+                  <span className="muted ez-hint">{t("cq.set_desc")}</span>
+                </span>
+                <Toggle checked={!!settings?.comment_question} onChange={(v) => update({ comment_question: v })} label={t("cq.set_switch")} />
               </div>
               <div className="toggle-line">
                 <span>

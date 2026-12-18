@@ -17,6 +17,7 @@ already holds a finished job (as every real install's does: that is what broke t
   -> that clip is shared to (fake) YouTube through the share sheet's API and arrives there
   -> (1.2.85) a manual clip: "Manual clip" -> keys pick the range -> Preview -> AI (off here: empty
      fields) -> texts typed -> share sheet -> (fake) YouTube once -> Upload history.
+  -> (1.2.109) the long video: made, a part taken out, undo, ticked, Share -> (fake) YouTube as a normal video.
 
 Every step has a time limit; any failure exits non-zero with the server log. CI job "Golden path"
 (windows-latest) runs it on every push and the release workflow waits for it.
@@ -261,6 +262,25 @@ def main() -> int:
         hist = get(app, "/api/history?platform=youtube")
         assert any(r.get("clip_id") == mc["id"] and r.get("project_id") == pid for r in hist["rows"]), hist["rows"][:3]
         log(f"manual clip {mc['id']} on fake YouTube as {mc['title']!r} and in Upload history")
+
+        # 7 (1.2.109): the long video: made, a part taken out and put back, ticked alone, shared with one click; it
+        # arrives as a normal video with a release time, once
+        wait_for("all jobs done before the long video", idle, min(600, budget()), 2)
+        n_before = len(fake.videos)
+        node = subprocess.run(["node", str(REPO / "frontend/scripts/long-video-check.mjs"), app, pid, str(shots),
+                               str(int(min(600, budget() - 30)))], cwd=str(REPO / "frontend"), capture_output=True,
+                              text=True, encoding="utf-8", timeout=budget())
+        print(node.stdout[-3000:], flush=True)
+        if node.returncode != 0:
+            print(node.stderr[-3000:], flush=True)
+            raise RuntimeError("the long video part failed (see above)")
+        lv = json.loads(node.stdout.strip().splitlines()[-1])
+        assert len(fake.videos) == n_before + 1, f"{len(fake.videos) - n_before} uploads for one long video"
+        vid, v = list(fake.videos.items())[-1]
+        assert v["snippet"]["title"] == lv["title"] and v["status"].get("publishAt"), v
+        assert "#shorts" not in (v["snippet"]["title"] + v["snippet"].get("description", "")).lower(), v["snippet"]
+        assert vid in fake.thumbnails, "the long video has no cover"
+        log(f"long video on fake YouTube: {lv['title']!r}, {lv['duration']:.1f} s, public {v['status']['publishAt']}")
 
         # no step failed anywhere along the way
         jobs = get(app, "/api/jobs")

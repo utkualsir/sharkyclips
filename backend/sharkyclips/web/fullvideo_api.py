@@ -6,9 +6,9 @@ from __future__ import annotations
 from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse
 
-from .. import channelstyle, fullvideo
+from .. import channelstyle, fullvideo, longrender
 from ..errors import SharkyClipsError
-from .jobs import Job
+from .jobs import Job, JobCancelled
 
 router = APIRouter()
 
@@ -37,15 +37,17 @@ def submit_prepare(project_id: str, force: bool = False) -> Job:
 
 
 def after_analysis(project_id: str) -> None:
-    """The AI analysis is done: a wanted full video gets its draft (once)."""
-    A = _app()
+    """The AI analysis is done: a wanted long video is made (once). 1.2.109: in the simple view only after the clips
+    have their videos (easy.on_job_finished), so the first clips never wait for it."""
+    from .. import easy
+    from .longedit_api import after_clips
+
     try:
-        project = A.get_project(project_id)
+        project = _app().get_project(project_id)
     except Exception:  # noqa: BLE001
         return
-    d = fullvideo.load(project) or {}
-    if d.get("status") == "wanted" and A.llm_available():
-        submit_prepare(project_id)
+    if not easy.load(project)["easy"]:
+        after_clips(project)
 
 
 def submit_upload(project_id: str, job_id: str | None = None, attempt: int = 1) -> Job:
@@ -90,6 +92,9 @@ def submit_upload(project_id: str, job_id: str | None = None, attempt: int = 1) 
                                 error={"message": exc.message, "hint": exc.hint, "at": fullvideo._iso(fullvideo._now()),
                                        "step": "upload", "reason": reason})
                 raise
+            except JobCancelled:  # stopped by you: back to "not shared yet", never stuck on "uploading"
+                fullvideo.patch(project, status="review")
+                raise
         if not video.get("id"):
             raise SharkyClipsError("YouTube didn't return a video ID.")
         note = None
@@ -102,6 +107,7 @@ def submit_upload(project_id: str, job_id: str | None = None, attempt: int = 1) 
             except SharkyClipsError as exc:  # the video is up; the thumbnail is only a note
                 note = exc.message
         out = fullvideo.after_upload(project, video, body, {**draft, "retries": retries})
+        longrender.keep_only(project, set())  # (the encoded parts were only for a faster next cut)
         if note:
             fullvideo.patch(project, thumbnail_error=note)
         return {"video_id": video["id"], "url": out["upload"]["url"], "publish_at": out["upload"]["publish_at"],
@@ -119,10 +125,13 @@ def tick() -> list[str]:
     A = _app()
     acts: list[str] = []
     from .. import youtube
+    from .longedit_api import upload_when_ready
 
     if youtube.connected():
         for p in A.list_projects():
             try:
+                if (fullvideo.load(p) or {}).get("share") and upload_when_ready(p):
+                    acts.append(f"full_share:{p.id}")
                 if fullvideo.published_due(p):
                     fullvideo.patch(p, status="published")
                     res = fullvideo.link_clips(p)
@@ -150,6 +159,11 @@ def api_full_prepare(project_id: str, body: dict | None = None) -> dict:
     d = fullvideo.load(project) or {}
     if d.get("status") in (None, "skipped", "failed", "review", "wanted"):
         fullvideo.patch(project, status="wanted", error=None)
+    from .. import longfacts
+    from .longedit_api import ready_file, submit_long
+
+    if longfacts.mode() != "raw" and ready_file(project) is None:  # 1.2.109: first the edited video, then its texts
+        return submit_long(project_id).to_dict()
     return submit_prepare(project_id, force=bool((body or {}).get("force"))).to_dict()
 
 

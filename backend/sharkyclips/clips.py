@@ -92,6 +92,7 @@ class ClipOptions:
     caption_font: str = ""  # "" = brand kit / language default; set by captionlook for one clip
     caption_color: str = ""  # #RRGGBB text colour override
     caption_highlight: str = ""  # #RRGGBB highlight (spoken word, glow, box) override
+    question: str = ""  # 1.2.109 a question to the viewers on screen for the last 2.5 s (question.py), "" = none
 
     @classmethod
     def from_dict(cls, data: dict | None) -> "ClipOptions":
@@ -100,7 +101,7 @@ class ClipOptions:
                 "profanity_captions", "bleep_sound", "swear_strict", "bleep_visual", "bleep_icon", "speaker_colors", "speaker_names", "cuts", "zoom",
                 "music", "brand", "loop", "replay", "chat_bubbles", "memes", "dub", "study_cards", "visualizer",
                 "speedup", "banner", "safe_zone", "track", "graphics", "vary", "caption_font", "caption_color",
-                "caption_highlight")
+                "caption_highlight", "question")
         opts = cls(**{k: data[k] for k in keys if k in data})
         opts.vary = bool(opts.vary)
         opts.caption_font = " ".join(str(opts.caption_font or "").split())[:60]
@@ -139,6 +140,7 @@ class ClipOptions:
                                    f"Use one of: {', '.join(SUBTITLE_STYLES)}")
         opts.hook_text = str(opts.hook_text or "").strip()[:120]
         opts.banner = " ".join(str(opts.banner or "").split())[:80]
+        opts.question = " ".join(str(opts.question or "").split())[:80]
         return opts
 
     def to_dict(self) -> dict:
@@ -244,6 +246,32 @@ def banner_y(geo: Geometry, layout: str) -> int:
     if layout == "split":
         return SPLIT_TOP - int(round(66 * geo.scale))
     return geo.hook_y if geo.hook_y is not None else (120 if layout != "fit" else 330)
+
+
+def question_y(geo: Geometry, layout: str, opts: ClipOptions) -> int:
+    """1.2.109: where the question at the end sits: the hook text's place (the hook is long gone by then), below the
+    headline banner when that one is at the top. Never near the captions."""
+    if opts.banner and layout != "split":
+        return banner_y(geo, layout) + int(round(230 * geo.scale))
+    return geo.hook_y if geo.hook_y is not None else (120 if layout != "fit" else 330)
+
+
+def question_line(opts: ClipOptions, geo: Geometry, layout: str, main: float, lead: float, intro: float,
+                  hook: bool) -> list[str]:
+    """The question's subtitle line ([] = none, or the clip is too short for it)."""
+    from . import question
+
+    w = question.window(main, lead, intro, hook) if opts.question else None
+    if w is None:
+        return []
+    text = _ass_escape(opts.question)
+    rtl = bool(re.search(r"[\u0600-\u06ff]", text))
+    script = "ar" if rtl else "ja" if re.search(r"[\u3040-\u30ff]", text) else "zh" if re.search(r"[\u4e00-\u9fff]", text) else None
+    if rtl:
+        text = "\u202b" + text + "\u202c"
+    font = f"\\fn{_font_for(script)}" if script else ""  # (the question has the content language, maybe not the captions')
+    return [f"Dialogue: 1,{_ass_time(w[0])},{_ass_time(w[1])},hook,,0,0,0,,"
+            f"{{\\an8\\pos({geo.cap_x},{question_y(geo, layout, opts)})\\fad(150,0){font}}}{text}"]
 
 
 def flash_from(peak: float, src_duration: float, src_fps: float) -> float:
@@ -616,6 +644,7 @@ def build_ass(words: list[dict], duration: float, opts: ClipOptions, layout: str
             text = "‫" + text + "‬"  # keep punctuation on the right side
         event(hook_start, hook_start + min(3.2, duration) + (offset - hook_start) * 0.6, "hook",
               f"{{\\an8\\pos({geo.cap_x},{hook_y})\\fad({hook_fade_in},300)}}{text}", layer=1, shift=False)
+    lines += question_line(opts, geo, layout, duration, offset, hook_start, bool(opts.hook and hook_text and not opts.banner))
     lines += extra or []
     return "\n".join(lines) + "\n"
 
@@ -794,6 +823,9 @@ def graphics_boxes(plan, opts: ClipOptions, spec: OutputSpec, geo: Geometry, lay
     excl = gfx_mod.exclusions(geo, layout, spec.safe, captions=opts.subtitles != "none" and spec.burn_captions,
                               hook=bool(opts.hook), banner=bool(opts.banner), facecam_rect=fc_rect,
                               bubbles_zone=bz, picture=picture, bleep_icon=bi, hud=hud)
+    if opts.question:
+        qy = question_y(geo, layout, opts)
+        excl.append((0, qy - 10, W, qy + 200 * geo.scale))
     gfx_mod.place(gp.items, gp.style, geo, layout, excl)
     return [g.to_dict() for g in gp.items if g.box is not None]
 
@@ -1487,7 +1519,7 @@ def _render_planned(project: Project, cand: dict, opts: ClipOptions, facecam: Fa
         brand_info, extra = _brand_layers(p, geo, spec, (W, H), lead, lead + main, total, intro, outro)
     if not spec.burn_captions:
         opts = ClipOptions.from_dict({**opts.to_dict(), "subtitles": "none"})
-    if seam is not None and opts.hook and hook_text:
+    if seam is not None and opts.hook and hook_text and not opts.question:  # (the question has that place at the end)
         extra = extra + [loop_hook_line(hook_text, geo, layout, total, languages.is_rtl(hook_lang or lang))]
     fx_styles: list[str] = []
     pauses: list[tuple[float, float]] = []

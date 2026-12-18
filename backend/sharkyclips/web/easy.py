@@ -116,6 +116,9 @@ def wanted(project: Project, cand: dict, data: dict, review: dict, style: str, m
         if E.v2_settings()["banner"] and prefs.get("banner") is None:  # follows new titles by itself
             sh["banner"] = hooks.banner_text(cand, (cand.get("publish") or {}).get("language") or lang)
         opts.update(E.v2_options(mode, sh, prefs, facecam=bool(review.get("facecam"))))
+    from .. import question
+
+    opts["question"] = question.text_for(project, cand["id"], prefs)
     if hk == "question":
         from .. import hookscore
 
@@ -714,6 +717,10 @@ def on_job_finished(job: Job) -> None:
     n = sum(1 for c in top if c["id"] in clips)
     if n:
         E.save(project, notified_for=hl.get("created_at"))
+        if not quick:  # 1.2.109: every clip has its video: now, in the background, the long one
+            from .longedit_api import after_clips
+
+            after_clips(project)
         from .channels_api import on_clips_ready as channel_ready
         from .live import on_clips_ready
         from .phone_api import on_clips_ready as phone_cards
@@ -1178,6 +1185,12 @@ def api_edit(project_id: str, cid: str, body: dict) -> dict:
         changes["banner"] = None if b is None else " ".join(str(b).split())[:80]
     if "replay" in body:  # 1.2.102: slow-motion replay of this clip only (None = back to the default)
         changes["replay"] = None if body["replay"] is None else bool(body["replay"])
+    if "question" in body:  # 1.2.109: the question at the end of this clip (None = the switch for all clips)
+        changes["question"] = None if body["question"] is None else bool(body["question"])
+    if "question_text" in body:  # your own words ("" = the AI's)
+        from .. import question
+
+        changes["question_text"] = question.own(body["question_text"])
     if changes:
         E.set_clip_prefs(project, cid, **changes)
     if "start" in body or "end" in body:
@@ -1341,6 +1354,39 @@ def api_write_texts(project_id: str, cid: str) -> dict:
     lang = None  # 1.2.99: the project's language now, never the old analysis' one
     job = A.submit_analyze(project.id, lang=lang, ranks=[cand["rank"]], force=True, meta_only=True).to_dict()
     return {"ai": {"state": "writing", "job": job["id"]}, "job": job}
+
+
+@router.post("/api/easy/clips/{project_id}/{cid}/question")
+def api_question(project_id: str, cid: str) -> dict:
+    """1.2.109 "Write the question" / "Another one": the local AI's question for the end of this clip."""
+    from .. import question
+
+    A = _app()
+    project = _project(project_id)
+    state.refuse_first_look(project)
+    A._cand(project, cid)
+    if not A.llm_available():
+        return {"ai": {"state": "unavailable", "message": "The AI isn't available right now.",
+                       "hint": "Check that the AI is switched on in Settings, or type the question yourself."}, "job": None}
+
+    def run(job: Job):
+        from .. import llm
+
+        A.jobs.update(job, stage="writing_titles", progress=None)
+        p = A.get_project(project_id)
+        with llm.session() as model:
+            text = question.write(p, A._cand(p, cid), model)
+        if text:
+            E.set_clip_prefs(p, cid, question_text="")
+        return {"clip_id": cid, "question": text}
+
+    def then(job: Job):
+        if (job.result or {}).get("question"):
+            ensure_renders(A.get_project(project_id), auto=False, only=cid, explicit=True)  # you asked for it on this clip
+
+    job = A.jobs.submit("titles", "gpu", project_id, {"clip_id": cid, "question": True}, run, then, front=True,
+                        key=f"question:{project_id}:{cid}")
+    return {"ai": {"state": "writing", "job": job.id}, "job": job.to_dict()}
 
 
 @router.post("/api/easy/clips/{project_id}/{cid}/title-pick")

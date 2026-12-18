@@ -28,6 +28,8 @@ import { ChangeTitlesButton } from "../components/TitleOptions";
 import LiveClip from "../components/LiveClip";
 import { ScoreBadge } from "../components/ScoreWhy";
 import { deckApi } from "../share";
+import { LongCard, useShareLong } from "../components/LongVideo";
+import { useLong } from "../long";
 
 type Filter = "all" | "not_shared" | "shared";
 const ORDER: Target[] = ["youtube", "reels", "tiktok"];
@@ -85,6 +87,10 @@ export function ShareBoardView({
   const [pending, setPending] = useState<Record<string, number>>({}); // cid -> undo timer
   const pendingRef = useRef(pending);
   pendingRef.current = pending;
+
+  // 1.2.109: the long video has its own card and tick, and goes with the same Share button
+  const { view: long, setView: setLong } = useLong(id);
+  const shareLong = useShareLong(id, setLong);
 
   const load = useCallback(() => {
     shareApi
@@ -200,6 +206,8 @@ export function ShareBoardView({
   // the ticks: the server's (high score / your tick / Quick pick), a click shows at once
   const isOn = (c: ShareCard) => tickable(c) && (over[c.id] ?? !!c.checked);
   const sel = clips.filter(isOn).map((c) => c.id);
+  const longOn = !!long?.possible && long.mode !== "off" && long.connected && long.picked && !long.upload.share;
+  const nShare = sel.length + (longOn ? 1 : 0);
   const open = clips.filter(tickable);
   // 1.2.90 Quick pick: the clips not shared anywhere yet
   const deckCount = open.length;
@@ -273,22 +281,26 @@ export function ShareBoardView({
               ? t("ss.board_lede")
               : sel.length
                 ? t("pick.n_of_m", { n: num(sel.length), m: num(open.length) })
-                : t("pick.none")}
+                : longOn
+                  ? t("long.only")
+                  : t("pick.none")}
           </p>
         </div>
         <button
           type="button"
           className="btn btn-primary btn-lg share-go"
-          onClick={() => setSheet(sel)}
-          disabled={!sel.length}
+          onClick={() => (sel.length ? setSheet(sel) : shareLong())}
+          disabled={!nShare}
           data-testid="share-go"
         >
-          <Icon name="upload" /> {sel.length ? t("share.share_selected", { n: num(sel.length) }) : t("share.share")}
+          <Icon name="upload" /> {nShare ? t("share.share_selected", { n: num(nShare) }) : t("share.share")}
         </button>
       </div>
 
       {board.history?.before && <AlreadyShared h={board.history.before} />}
       {batch && <BatchPanel pid={id} batch={batch} clips={clips} onChanged={load} onUnschedule={unschedule} />}
+
+      {long && <LongCard pid={id} view={long} setView={setLong} />}
 
       <div className="share-toolbar">
         {open.length > 0 && (
@@ -354,6 +366,7 @@ export function ShareBoardView({
         <ShareSheet
           pid={id}
           clipIds={sheet}
+          long={longOn && sheet.length === sel.length && sheet.every((c) => sel.includes(c)) ? long : null}
           onClose={() => {
             setSheet(null);
             load();

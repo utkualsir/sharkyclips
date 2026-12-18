@@ -595,3 +595,15 @@
   gap: 2px;
   min-width: 0;
 }
+
+/* 1.2.109 the question at the end (components/QuestionEdit.tsx) */
+.cq-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.cq-row .input {
+  flex: 1 1 220px;
+  min-width: 0;
+}

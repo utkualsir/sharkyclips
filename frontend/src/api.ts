@@ -56,7 +56,7 @@ export interface StuckUpload {
 
 export interface Job {
   id: string;
-  kind: "import" | "transcribe" | "highlights" | "render" | "facecam" | "proxy" | "analyze" | "titles" | "description" | "chat" | "montage" | "benchmark" | "update" | "export" | "upload" | "yt_stats" | "music" | "story" | "story_render" | "hook_fetch" | "cover_burn" | "voices" | "proofread" | "ai_cover" | "dub" | "platform_export" | "platform_upload" | "swearscan" | "long_metadata" | "post" | "full_prepare" | "full_upload" | "channel_style" | "style_preview" | "setup" | "slideshow_preview" | "slideshow_export";
+  kind: "import" | "transcribe" | "highlights" | "render" | "facecam" | "proxy" | "analyze" | "titles" | "description" | "chat" | "montage" | "benchmark" | "update" | "export" | "upload" | "yt_stats" | "music" | "story" | "story_render" | "hook_fetch" | "cover_burn" | "voices" | "proofread" | "ai_cover" | "dub" | "platform_export" | "platform_upload" | "swearscan" | "long_metadata" | "post" | "full_prepare" | "full_upload" | "channel_style" | "style_preview" | "setup" | "slideshow_preview" | "slideshow_export" | "long_video";
   lane: string;
   project_id: string | null;
   params: Record<string, any>;
@@ -634,9 +634,21 @@ export interface LiveView extends EditPlanView {
     language: string | null;
     /** 1.2.102 the Edit sheet's slow-motion replay switch (studio.replay_info) */
     replay?: ReplayInfo;
+    /** 1.2.109 the question at the end (studio.question_info) */
+    question?: QuestionInfo;
   };
   /** 1.2.102: the replays as the preview plays them (source times: at `at` jump to `src`, play to `src_end` at `rate`) */
   replays?: PreviewReplay[];
+}
+
+/** 1.2.109: the question for the viewers in the last 2.5 s of a Short (from: source time, null = the clip is too short) */
+export interface QuestionInfo {
+  on: boolean;
+  pref: boolean | null;
+  text: string;
+  own: boolean;
+  from: number | null;
+  ai: boolean;
 }
 
 export interface ReplayInfo {
@@ -2234,6 +2246,8 @@ export interface EasySettings {
   /** 1.2.78: captions in another language ("" = as spoken), "Vary my style" */
   caption_lang?: string;
   vary_style?: boolean;
+  /** 1.2.109: a question at the end of every new Short */
+  comment_question?: boolean;
 }
 
 // ---------------------------------------------------------------- automation + live (1.2.17)
@@ -2725,7 +2739,7 @@ export const easyApi = {
   more: (pid: string) => req<EasyView>("POST", `${EP(pid)}/more`),
   setMode: (pid: string, mode: Mode) => req<EasyView>("POST", `${EP(pid)}/mode`, { mode }),
   retry: (pid: string) => req<EasyView>("POST", `${EP(pid)}/retry`),
-  edit: (pid: string, cid: string, body: { title?: string; subtitles?: boolean; music?: boolean; start?: number; end?: number; banner?: string | null; replay?: boolean | null }) =>
+  edit: (pid: string, cid: string, body: { title?: string; subtitles?: boolean; music?: boolean; start?: number; end?: number; banner?: string | null; replay?: boolean | null; question?: boolean | null; question_text?: string }) =>
     req<EasyView>("POST", `${EZ(pid, cid)}/edit`, body),
   discard: (pid: string, cid: string) => req<EasyView>("POST", `${EZ(pid, cid)}/discard`),
   /** 1.2.82: a clip made by hand from the full video (same titles / captions / bleeps / layout as the others) */
@@ -2734,6 +2748,8 @@ export const easyApi = {
     req<{ clip_id: string; job: Job | null; ai: ClipAiState | null; repeat: boolean; view: EasyView | null }>("POST", `${EP(pid)}/clips`, { start, end, texts, nonce }),
   /** 1.2.85: "Let the AI write" / "Write again" for one clip */
   writeTexts: (pid: string, cid: string) => req<{ ai: ClipAiState; job: Job | null }>("POST", `${EZ(pid, cid)}/write`),
+  /** 1.2.109: the AI writes the question for the end of this clip (a job) */
+  question: (pid: string, cid: string) => req<{ ai: ClipAiState; job: Job | null }>("POST", `${EZ(pid, cid)}/question`),
   /** 1.2.89: one tap on a title option / 3 new title options */
   pickTitle: (pid: string, cid: string, pick: number) => req<{ title: string; title_choice: import("./multipost").TitleChoice }>("POST", `${EZ(pid, cid)}/title-pick`, { pick }),
   titlesAgain: (pid: string, cid: string, description = false) =>

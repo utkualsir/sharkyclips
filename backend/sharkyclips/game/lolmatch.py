@@ -350,6 +350,65 @@ def load(project: Project) -> dict | None:
     return d
 
 
+# 1.2.109: how long a death takes when nobody measured it (the respawn timer the game shows, seconds): by level,
+# and later in the game longer. The level is guessed from the minute; the shorter end, so play is never cut away.
+RESPAWN_BY_LEVEL = (10, 10, 12, 12, 14, 16, 20, 25, 28, 32.5, 35, 37.5, 40, 42.5, 45, 47.5, 50, 52.5)
+
+
+def usual_respawn(game_t: float, mode: str | None = None) -> float:
+    m = max(0.0, game_t / 60.0)
+    if str(mode or "CLASSIC").upper() != "CLASSIC":  # ARAM and the like: short waits
+        return min(30.0, 6.0 + m * 1.2)
+    base = RESPAWN_BY_LEVEL[int(min(17, m * 0.55))]
+    late = 0.0 if m < 15 else min(0.5, (m - 15) * 0.0085) if m < 30 else min(0.5, 0.1275 + (m - 30) * 0.006)
+    return base * (1 + late) * 0.85
+
+
+def match_frame(project: Project) -> dict | None:
+    """1.2.109, for the long video: where the matches start and end in this video and every death of yours,
+    in video seconds: {"spans": [[start, end]], "deaths": [{"t", "respawn", "known"}], "results": [...]}.
+    Read from the match files themselves; None without match data that was matched to this video."""
+    from . import lolive
+
+    d = load(project)
+    if not d or not d.get("video_start_wall"):
+        return None
+    start = float(d["video_start_wall"])
+    duration = float(project.load_meta().get("duration") or 0)
+    names = {m.get("file") for m in d.get("matches") or []}
+    out: dict = {"spans": [], "deaths": [], "results": []}
+    for p, md in lolive.list_matches(_match_dirs(project.load_meta(), project)):
+        g0 = md.get("game_start_wall")
+        if p.name not in names or not g0:
+            continue
+        evs = [e for e in md.get("events") or [] if isinstance(e, dict)]
+        last = max((float(e.get("EventTime") or 0) for e in evs), default=0.0)
+        shift = float(g0) - start
+        a, b = shift, shift + last
+        out["spans"].append([round(max(0.0, a), 2), round(min(duration, b), 2)])
+        if b <= duration:
+            out["results"].append({"t": round(b, 2), "result": md.get("result")})
+        waits = {round(float(r.get("death") or 0)): float(r["respawn"]) for r in md.get("respawns") or []
+                 if r.get("respawn")}
+        me = {str(x).casefold() for x in md.get("player_names") or [] if x}
+        if md.get("player"):
+            me |= {str(md["player"]).casefold(), str(md["player"]).casefold().split("#", 1)[0]}
+        for e in evs:
+            if e.get("EventName") != "ChampionKill" or not _is_me(e.get("VictimName"), me):
+                continue
+            t = float(e.get("EventTime") or 0)
+            known = waits.get(round(t))
+            back = known if known is not None else t + usual_respawn(t, md.get("mode"))
+            if 0 <= t + shift <= duration:
+                out["deaths"].append({"t": round(t + shift, 2), "respawn": round(min(duration, back + shift), 2),
+                                      "known": known is not None})
+    if not out["spans"]:
+        return None
+    out["spans"].sort()
+    out["deaths"].sort(key=lambda x: x["t"])
+    return out
+
+
 def ensure(project: Project) -> dict | None:
     """load(), attaching first when the project was never matched (imported before 1.2.89, or the
     match file arrived later)."""

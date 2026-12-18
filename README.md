@@ -25,14 +25,14 @@
 <p align="center"><b>Drop a video, get ready-to-post Shorts. Free, local, no subscriptions.</b></p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/version-1.2.108-0E1A33" alt="Version 1.2.108"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/version-1.2.109-0E1A33" alt="Version 1.2.109"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0E1A33" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0E1A33" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/languages-12-D9B56A" alt="12 languages">
 </p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.108/SharkyClips-Setup-1.2.108.exe"><img src="https://img.shields.io/badge/Download%20for%20Windows-free-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows" height="44"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.109/SharkyClips-Setup-1.2.109.exe"><img src="https://img.shields.io/badge/Download%20for%20Windows-free-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows" height="44"></a>
 </p>
 <p align="center"><sub>Windows 10 / 11, 64-bit · about 390 MB · <a href="#install">macOS and other ways to install</a> · <a href="https://github.com/utkualsir/sharkyclips/releases/latest">all downloads</a></sub></p>
 
@@ -85,6 +85,11 @@ You can also set the start and end yourself.
 
 <p align="center"><img src="docs/readme/timeline.webp" width="760" alt="The match timeline under the video with kills, objectives and talk peaks"></p>
 
+### A long video for YouTube, cut by itself
+Next to your clips, SharkyClips turns the whole recording into a video of 10 to 14 minutes. It cuts out
+quiet parts, waiting after a death and everything around the match, and keeps your voice, your laughs and the
+big fights. Chapters, title, description and cover are ready too. You can put any cut back before you share.
+
 ### "Why this score?"
 Tap a clip's score to see what it is made of: the moment, the first 3 seconds, how well people keep
 watching, and more. One line says what is strong and what is weak. When a shorter or longer cut
@@ -133,14 +138,14 @@ projects and settings are kept.
 
 ### Windows 10 / 11
 
-1. Download **SharkyClips-Setup-1.2.108.exe** with the button above (about 390 MB).
+1. Download **SharkyClips-Setup-1.2.109.exe** with the button above (about 390 MB).
 2. Open it and click **Next**, then **Install**. No administrator rights are needed.
 3. SharkyClips opens in its own window. It asks for your language, checks your PC and downloads the
    AI parts that fit it, once. After that it works offline.
 
 **"Windows protected your PC"?** SharkyClips is not signed with a paid code-signing certificate yet,
 so Microsoft SmartScreen can warn about a new download. Click **More info**, then **Run anyway**.
-To check the file, run `Get-FileHash SharkyClips-Setup-1.2.108.exe` in PowerShell and compare it
+To check the file, run `Get-FileHash SharkyClips-Setup-1.2.109.exe` in PowerShell and compare it
 with the `.sha256` file on the [release page](https://github.com/utkualsir/sharkyclips/releases/latest).
 
 <p align="center"><img src="docs/screenshots/smartscreen.png" width="560" alt="SmartScreen: click More info, then Run anyway"></p>

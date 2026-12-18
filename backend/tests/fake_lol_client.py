@@ -6,6 +6,7 @@ answers in time), stop() (the game process' server goes away mid-match).
 Endpoints (as the game serves them):
     GET /liveclientdata/gamestats            {"gameMode","gameTime","mapName","mapNumber","mapTerrain"}
     GET /liveclientdata/activeplayername     "Name#TAG"  (spectator: 404 RESOURCE_NOT_FOUND)
+    GET /liveclientdata/playerlist           [{"riotId", "isDead", "respawnTimer", ...}]
     GET /liveclientdata/allgamedata          {"activePlayer","allPlayers","events":{"Events"},"gameData"}
     GET /liveclientdata/eventdata[?eventID=N] {"Events": [...]} (only events up to the game clock)
 """
@@ -26,6 +27,7 @@ from urllib.parse import parse_qs, urlparse
 ME = "Sharky#EUW"
 ME_NAME = "Sharky"
 CHAMPION = "Viktor"
+RESPAWN_S = 22.0  # how long the player is out after a death
 
 
 def openssl() -> str | None:
@@ -95,7 +97,12 @@ class FakeGame:
         def p(name, champ, team):
             return {"championName": champ, "summonerName": name, "riotId": f"{name}#EUW", "riotIdGameName": name,
                     "team": team, "level": 12, "isBot": False, "scores": {"kills": 0, "deaths": 0, "assists": 0}}
-        return [p(ME_NAME, CHAMPION, "ORDER"), p("Ally1", "Leona", "ORDER"), p("Ally2", "Jinx", "ORDER"),
+        me = p(ME_NAME, CHAMPION, "ORDER")
+        died = max((e["EventTime"] for e in self.events if e["EventName"] == "ChampionKill"
+                    and e["VictimName"] == ME_NAME and e["EventTime"] <= self.time), default=None)
+        back = None if died is None else died + RESPAWN_S - self.time
+        me["isDead"], me["respawnTimer"] = back is not None and back > 0, max(0.0, back or 0.0)
+        return [me, p("Ally1", "Leona", "ORDER"), p("Ally2", "Jinx", "ORDER"),
                 *[p(f"Enemy{i}", "Yasuo", "CHAOS") for i in range(1, 6)]]
 
     def shown(self, from_id: int = 0) -> list[dict]:
@@ -115,6 +122,8 @@ class FakeGame:
             q = parse_qs(u.query)
             n = int((q.get("eventID") or ["0"])[0])
             return 200, {"Events": self.shown(n)}
+        if u.path == "/liveclientdata/playerlist":
+            return 200, self.players()
         if u.path == "/liveclientdata/allgamedata":
             return 200, {"activePlayer": {} if self.spectator else {"summonerName": ME, "riotId": ME, "level": 12},
                          "allPlayers": self.players(), "events": {"Events": self.shown()},

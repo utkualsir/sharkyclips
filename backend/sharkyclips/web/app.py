@@ -924,6 +924,10 @@ def rebuild_job(saved: dict, attempt: int | None = None) -> Job | None:
             return submit_full(pid, job_id=keep_id, attempt=attempt)
         except SharkyClipsError:
             return None
+    if kind == "long_video":  # 1.2.109: goes on with the parts it has
+        from .longedit_api import submit_long
+
+        return submit_long(pid, fresh=bool(p.get("fresh")), job_id=keep_id, attempt=attempt)
     if kind == "yt_stats":
         return submit_youtube_stats()
     if kind == "cover_burn":
@@ -3058,6 +3062,9 @@ app.include_router(_voices_router)
 app.include_router(_retention_router)
 app.include_router(_publishing_router)
 app.include_router(_easy_router)
+from .longedit_api import router as _long_router  # noqa: E402 - the long video (1.2.109)
+
+app.include_router(_long_router)
 app.include_router(_live_router)
 app.include_router(_disk_router)
 app.include_router(_channels_router)
@@ -3174,6 +3181,12 @@ def _restore_queue() -> None:
     threading.Thread(target=ytdlp_tool.auto_update, kwargs={"busy": lambda: any(
         j.get("kind") == "import" and j.get("status") in ("queued", "running") for j in jobs.list())},
         name="sharkyclips-ytdlp-update", daemon=True).start()
+    try:  # 1.2.109: a long video that was in the middle of its swear check
+        from .longedit_api import go_on
+
+        go_on()
+    except Exception:  # noqa: BLE001
+        pass
     from .history_api import startup as _history_startup
 
     _history_startup()  # 1.2.68: upload history of older projects, TikTok by hand by default
@@ -3191,6 +3204,9 @@ def _start_publishing() -> None:
 
     install(jobs)
     install_easy(jobs)
+    from .longedit_api import install as install_long
+
+    install_long(jobs)
     from .live import install as install_live
 
     install_live()  # auto clips after a stream, live markers (1.2.17)

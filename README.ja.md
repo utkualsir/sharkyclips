@@ -25,14 +25,14 @@
 <p align="center"><b>動画をドロップするだけで、すぐ投稿できるショート動画に。無料、自分のPCで動作、サブスクなし。</b></p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/%E3%83%90%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3-1.2.108-0E1A33" alt="バージョン 1.2.108"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/%E3%83%90%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3-1.2.109-0E1A33" alt="バージョン 1.2.109"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/%E3%83%A9%E3%82%A4%E3%82%BB%E3%83%B3%E3%82%B9-MIT-0E1A33" alt="MIT ライセンス"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0E1A33" alt="Windows 10 と 11">
   <img src="https://img.shields.io/badge/%E8%A8%80%E8%AA%9E-12-D9B56A" alt="12 言語">
 </p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.108/SharkyClips-Setup-1.2.108.exe"><img src="https://img.shields.io/badge/Windows%20%E7%89%88%E3%82%92%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-%E7%84%A1%E6%96%99-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 版をダウンロード" height="44"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.109/SharkyClips-Setup-1.2.109.exe"><img src="https://img.shields.io/badge/Windows%20%E7%89%88%E3%82%92%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-%E7%84%A1%E6%96%99-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 版をダウンロード" height="44"></a>
 </p>
 <p align="center"><sub>Windows 10 / 11、64 ビット · 約 390 MB · <a href="#インストール">macOS とほかのインストール方法</a> · <a href="https://github.com/utkualsir/sharkyclips/releases/latest">すべてのダウンロード</a></sub></p>
 
@@ -69,6 +69,9 @@ YouTube を一度つなげば、「共有」でクリップがタイトル・説
 フル動画の下のバーに、キル、デス、オブジェクト、笑ったり叫んだりした瞬間、自分のマークが並びます。瞬間にカーソルを合わせて「ここからクリップ」を押すと、SharkyClips がちょうどいい開始と終了を選びます。開始と終了は自分で決めることもできます。
 
 <p align="center"><img src="docs/readme/timeline.webp" width="760" alt="動画の下の試合タイムライン：キル、オブジェクト、話しているピーク"></p>
+
+### YouTube 用の長い動画も自動で編集
+クリップのほかに、SharkyClips は録画全体を 10〜14 分の動画にします。静かな部分、倒された後の待ち時間、試合の外の時間を取り除き、あなたの声、笑い、大きな戦いは残します。チャプター、タイトル、説明、カバーも用意されます。共有する前に、どのカットも元に戻せます。
 
 ### 「なぜこのスコア？」
 クリップのスコアをタップすると、その中身がわかります：瞬間そのもの、最初の 3 秒、最後まで見てもらえるか、など。強いところと弱いところを 1 行で教えてくれます。もっと短く（長く）切ると本当にスコアが上がるときは、ワンタップで直せます。
@@ -107,11 +110,11 @@ YouTube を一度つなげば、「共有」でクリップがタイトル・説
 
 ### Windows 10 / 11
 
-1. 上のボタンで **SharkyClips-Setup-1.2.108.exe** をダウンロードします（約 390 MB）。
+1. 上のボタンで **SharkyClips-Setup-1.2.109.exe** をダウンロードします（約 390 MB）。
 2. ファイルを開き、**次へ**、続いて **インストール** をクリックします。管理者権限は不要です。
 3. SharkyClips が専用ウィンドウで開きます。言語を聞き、PC をチェックし、その PC に合った AI パーツを一度だけダウンロードします。その後はオフラインで動きます。
 
-**「Windows によって PC が保護されました」と出たら？** SharkyClips はまだ有料のコード署名証明書で署名されていないため、Microsoft SmartScreen が新しいダウンロードに警告を出すことがあります。**詳細情報** をクリックし、**実行** をクリックしてください。ファイルを確認したいときは、PowerShell で `Get-FileHash SharkyClips-Setup-1.2.108.exe` を実行し、[リリースページ](https://github.com/utkualsir/sharkyclips/releases/latest)の `.sha256` ファイルと比べてください。
+**「Windows によって PC が保護されました」と出たら？** SharkyClips はまだ有料のコード署名証明書で署名されていないため、Microsoft SmartScreen が新しいダウンロードに警告を出すことがあります。**詳細情報** をクリックし、**実行** をクリックしてください。ファイルを確認したいときは、PowerShell で `Get-FileHash SharkyClips-Setup-1.2.109.exe` を実行し、[リリースページ](https://github.com/utkualsir/sharkyclips/releases/latest)の `.sha256` ファイルと比べてください。
 
 <p align="center"><img src="docs/screenshots/smartscreen.png" width="560" alt="SmartScreen：「詳細情報」、続いて「実行」をクリック"></p>
 

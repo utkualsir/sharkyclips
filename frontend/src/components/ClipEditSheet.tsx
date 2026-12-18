@@ -12,6 +12,7 @@ import { useToast } from "../toast";
 import { Icon } from "./Icons";
 import LiveClip, { useLiveView } from "./LiveClip";
 import { ScoreBadge } from "./ScoreWhy";
+import { QuestionEdit } from "./QuestionEdit";
 import { TitleOptions } from "./TitleOptions";
 import { Modal, Toggle } from "./ui";
 import "../clipedit.css";
@@ -43,13 +44,15 @@ export function ClipEditSheet({
   const [seek, setSeek] = useState<{ t: number; n: number } | null>(null);
   const { view } = useLiveView(pid, card.id, true, rev);
   const rp = view?.live.replay;
-  const [wantSeek, setWantSeek] = useState(false);
+  const [wantSeek, setWantSeek] = useState<"replay" | "question" | null>(null);
 
-  // switched on: jump to just before the replay, so it shows at once
+  // switched on: jump to just before the replay / the question, so it shows at once
   useEffect(() => {
-    if (!wantSeek || !view?.replays?.length) return;
-    setWantSeek(false);
-    setSeek((s) => ({ t: Math.max(view.start, view.replays![0].at - 1.5), n: (s?.n ?? 0) + 1 }));
+    const q = view?.live.question;
+    const at = wantSeek === "replay" ? view?.replays?.[0]?.at : wantSeek === "question" && q?.text ? q.from : null;
+    if (!view || at == null) return;
+    setWantSeek(null);
+    setSeek((s) => ({ t: Math.max(view.start, at - 1.5), n: (s?.n ?? 0) + 1 }));
     setPlaying(true);
   }, [wantSeek, view]);
 
@@ -58,7 +61,7 @@ export function ClipEditSheet({
     try {
       await easyApi.edit(pid, card.id, { replay: on });
       setRev((r) => r + 1);
-      if (on) setWantSeek(true);
+      if (on) setWantSeek("replay");
       shareChanged();
       onChanged();
     } catch (e) {
@@ -144,6 +147,19 @@ export function ClipEditSheet({
               </span>
             </div>
           </section>
+
+          <QuestionEdit
+            pid={pid}
+            cid={card.id}
+            info={view?.live.question}
+            disabled={!canEdit}
+            onChanged={(show) => {
+              setRev((r) => r + 1);
+              if (show) setWantSeek("question");
+              shareChanged();
+              onChanged();
+            }}
+          />
 
           <section className="ces-sec ces-score-line">
             <ScoreBadge

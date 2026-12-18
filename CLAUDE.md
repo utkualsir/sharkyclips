@@ -255,6 +255,17 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   refused); the full video never goes through it. After the upload `shortscheck.py` asks `youtube.com/shorts/<id>` (200 =
   Short, redirect = normal video; `SHARKYCLIPS_SHORTS_CHECK=0` in tests). Share files in tests are real clips
   (`backend/tests/shortfile.py`). Measure: `scripts/pipeline_bench.py <video> --share-during`.
+- Long video (1.2.109) = `longvision.py` (one cheap picture scan: gray screen, shop, loading) -> `longfacts.py` (words, sound,
+  match data, settings) -> `longedit.py` (the plan: what stays, why each cut; pure math, no edge inside a word) ->
+  `longsound.py` (the whole sound in one pass: bleeps, 30 ms crossfades, -14 LUFS / -1.5 dB) -> `longrender.py` (picture cut to the
+  frame, sound by samples; `<project cache>/long/`, kept file = the plan's digest) -> `longchapters.py`; jobs + endpoints
+  `web/longedit_api.py` (`go_on()` at start continues a plan / render cut off by a restart), texts from the match's certain
+  facts = `titles/longtext.py` + `longmeta.py` (plain titles in 12 languages as the fallback), cover / upload still `fullvideo.py`. Mode `long_video` edited | raw | off. It runs after the
+  clips in the "gpu" lane and steps back for a share or a new import; `picked()`: an old project is never ticked by itself.
+  UI `components/LongVideo.tsx` (card), `LongSheet.tsx`, `LongSettings.tsx` (Easy Settings > Advanced AND the full Settings).
+  Question at the end of a Short = `question.py` (off by default; config `comment_question`, clip prefs `question` /
+  `question_text`; written in English first, then put into the content language; last 2.5 s, drawn by `clips.build_ass` and the live preview alike). E2E: golden path step 7
+  (`frontend/scripts/long-video-check.mjs`). Tests: `test_long_video.py`, `test_question.py`.
 - Browser checks on a shared fixture server set up their own state and put it back (`frontend/scripts/fixture-state.mjs`:
   mode checked after setting, settings / review / clips made by hand restored, also on a crash); prove order
   independence with `node frontend/scripts/run-shuffled.mjs <url> <pid> [rounds] [seed]`.

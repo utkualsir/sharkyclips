@@ -741,7 +741,7 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
                     meta_only: bool = False) -> dict:
     """meta_only=True: only titles, description, hashtags, tags and cover text are written again
     (cuts, scores, hook texts and subtitles stay, so rendered clips stay valid)."""
-    from . import llm
+    from . import llm, question
     from .titles import banks
 
     hl_path = project.dir / "highlights.json"
@@ -953,6 +953,7 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
                             "funny": j["funny"], "exciting": j["exciting"], "useful": j["useful"],
                             "start_shift_s": j["start_shift_s"], "end_shift_s": j["end_shift_s"],
                             "original": orig, "refined": (start, end) != (orig["start"], orig["end"])}
+            question.after_texts(project, c, model)  # 1.2.109: only when the switch for all clips is on
             pub = c["publish"]
             if mode == "gaming":
                 pub["game"] = {"id": game["id"], "name": game["name"], "source": game["source"]}

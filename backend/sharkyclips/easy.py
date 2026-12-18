@@ -86,6 +86,7 @@ def settings() -> dict:
             "downloads": str(downloads_root()), **fx_settings(),
             "auto_clip": bool(config.get("auto_clip_enabled")),
             "platform": config.get("easy_platform") if config.get("easy_platform") in ("youtube", "tiktok", "reels") else "youtube",
+            "comment_question": config.get("comment_question") is True,  # 1.2.109
             **extras_settings(), **v2_settings(), **look_settings()}
 
 
@@ -99,6 +100,8 @@ def save_settings(body: dict) -> dict:
         changes["easy_open_folder"] = bool(body["open_folder"])
     if "replay" in body:
         changes["easy_replay"] = bool(body["replay"])
+    if "comment_question" in body:
+        changes["comment_question"] = bool(body["comment_question"])
     if "bubbles" in body:
         changes["easy_bubbles"] = bool(body["bubbles"])
     if body.get("memes") in MEMES:
@@ -170,14 +173,17 @@ def clip_prefs(data: dict, cid: str) -> dict:
             # 1.2.34 headline banner: None = the AI's (when the switch is on), "" = none, else own text
             "banner": c.get("banner") if isinstance(c.get("banner"), str) else None,
             # 1.2.102 slow-motion replay of this clip only: None = the project's default (off), True / False
-            "replay": c.get("replay") if isinstance(c.get("replay"), bool) else None}
+            "replay": c.get("replay") if isinstance(c.get("replay"), bool) else None,
+            # 1.2.109 the question at the end (question.py): None = the switch for all clips, and your own text
+            "question": c.get("question") if isinstance(c.get("question"), bool) else None,
+            "question_text": str(c.get("question_text") or "")}
 
 
 def set_clip_prefs(project: Project, cid: str, **changes) -> dict:
     with _lock:
         data = load(project)
         cur = {**(data["clips"].get(cid) or {})}
-        cur.update({k: v for k, v in changes.items() if v is not None or k in ("title", "banner", "replay")})
+        cur.update({k: v for k, v in changes.items() if v is not None or k in ("title", "banner", "replay", "question")})
         data["clips"][cid] = cur
         write_json_atomic(_path(project), data)
         return clip_prefs(data, cid)

@@ -12,6 +12,8 @@ import { fmtTime } from "../format";
 import { UI_LANGUAGES, useI18n } from "../i18n";
 import { openHandoff, publishApi, TARGET_NAME, type PublishView, type Target, type TikTokSettings } from "../multipost";
 import { assistApi } from "../assist";
+import { longApi, type LongView } from "../long";
+import { useSpell } from "./LongVideo";
 import { shareApi, shareChanged, whenText, type Overflow, type ShareBoard, type ShareBody, type ShareCard, type SharePlan, type SharePlatform } from "../share";
 import { useToast } from "../toast";
 import { AccountPicture, ConnectDialog, accountsChanged } from "./Accounts";
@@ -56,11 +58,14 @@ export function listNames(names: string[], lang: string): string {
 export function ShareSheet({
   pid,
   clipIds,
+  long = null,
   onClose,
   onChanged,
 }: {
   pid: string;
   clipIds: string[];
+  /** 1.2.109: the ticked long video goes to YouTube with this Share */
+  long?: LongView | null;
   onClose: () => void;
   onChanged?: () => void;
 }) {
@@ -85,6 +90,8 @@ export function ShareSheet({
   const [connect, setConnect] = useState<Target | null>(null);
   const [tab, setTab] = useState<Target | null>(null);
   const [trim, setTrim] = useState(false); // 1.2.82: the trim timeline for this clip
+  const sentLong = useRef(false); // 1.2.109: the long video went along (Undo takes it back too)
+  const spell = useSpell();
   const moreRef = useRef<HTMLDivElement>(null);
   const ttRef = useRef<HTMLFieldSetElement>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -179,6 +186,8 @@ export function ShareSheet({
     shareApi
       .undo(pid, batch.id)
       .then(() => {
+        if (sentLong.current) longApi.unshare(pid).catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
+        sentLong.current = false;
         setPhase("compose");
         setBatch(null);
         toast({ kind: "info", text: t("ss.undone") });
@@ -279,6 +288,10 @@ export function ShareSheet({
         if (p.problems > 0) return;
       }
       const r = await shareApi.publish(pid, body({ undo_s: UNDO_S }));
+      if (long) {
+        sentLong.current = true;
+        longApi.share(pid, UNDO_S).catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
+      }
       const ids = r.plan.rows.filter((x) => x.platforms.length).map((x) => x.clip_id);
       const plats = ORDER.filter((x) => r.plan.rows.some((row) => row.platforms.some((y) => y.platform === x)));
       setBatch({ id: r.batch.id, goAt: (r.batch.go_at ?? Date.now() / 1000) * 1000, ids, plats });
@@ -531,6 +544,14 @@ export function ShareSheet({
                   <p className="shs-confirm" data-testid="shs-confirm" role="status">
                     <Icon name="check" size={14} />{" "}
                     {t(later ? "ss.confirm_line_later" : "ss.confirm_line", { n: num(plan.count), where, when: later ? whenText(when, lang) : "" })}
+                  </p>
+                )}
+                {long && (
+                  <p className="shs-confirm" data-testid="shs-long">
+                    <Icon name="check" size={14} />{" "}
+                    {long.upload.publish_at && !long.job
+                      ? t("long.with_share", { length: spell(long.mode === "edited" && long.plan ? long.plan.duration : long.source_duration), when: whenText(long.upload.publish_at, lang) })
+                      : t("long.with_share_wait")}
                   </p>
                 )}
                 <button type="button" className="btn btn-primary btn-lg shs-go" data-testid="shs-go" onClick={go} disabled={disabled}>

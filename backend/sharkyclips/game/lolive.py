@@ -7,6 +7,7 @@ runs, SharkyClips asks the game's local API about once a second:
     /liveclientdata/eventdata?eventID=N   new events (kills, multikills, ace, dragon, baron, ...)
     /liveclientdata/gamestats             the game clock (game time -> real time)
     /liveclientdata/activeplayername      who is playing on this PC (once)
+    /liveclientdata/playerlist            your respawn timer, once after each of your deaths (1.2.109)
     /liveclientdata/allgamedata           champion, team, game mode (at the start and at the end)
 
 Only 127.0.0.1, only what the game itself shows the player, nothing is ever sent anywhere (Riot's
@@ -264,6 +265,11 @@ def _names_of(entry: dict) -> set[str]:
     return out
 
 
+def _is_player(name, names: set[str]) -> bool:
+    n = str(name or "").strip().casefold()
+    return bool(n) and (n in names or n.split("#", 1)[0] in names)
+
+
 class Match:
     """What one match collected (written as the match file)."""
 
@@ -293,6 +299,9 @@ class Match:
         # 1.2.93: everyone in the match: name (Riot ID game name) -> {"team", "champion"} (the match
         # timeline tells your team's events from the enemy's)
         self.roster: dict[str, dict] = {}
+        # 1.2.109: your deaths with the moment you were back (game time): the long video cuts the wait out
+        self.respawns: list[dict] = []
+        self.died_at: float | None = None  # a death whose respawn time wasn't read yet
 
     def game_start(self) -> float | None:
         if not self.offsets:
@@ -319,7 +328,7 @@ class Match:
             "obs_record_start": round(self.obs_start, 3) if self.obs_start else None,
             "seen_from": _iso(self.started_seen), "seen_to": _iso(self.last_ok),
             "end_reason": self.end_reason, "events": evs,
-            "roster": self.roster,
+            "roster": self.roster, "respawns": self.respawns,
         }
 
 
@@ -485,6 +494,10 @@ class Recorder:
                 m.events.append({**e, "seen": round(now, 3)})
                 if e.get("EventName") == "GameEnd":
                     m.result = str(e.get("Result") or "") or None
+                if e.get("EventName") == "ChampionKill" and _is_player(e.get("VictimName"), m.player_names):
+                    m.died_at = float(e.get("EventTime") or 0)
+            if m.died_at is not None and not m.result:
+                self._read_respawn(m, c)
             m.last_ok = now
         except OSError as exc:
             m.errors += 1
@@ -531,6 +544,21 @@ class Recorder:
                 self.port_tries = 0
                 return 0.0
         return ENDED_S
+
+    def _read_respawn(self, m: Match, c: Client) -> None:
+        """One look at the player list right after a death: how long the wait is (1.2.109)."""
+        died, m.died_at = m.died_at, None
+        try:
+            st, players = c.get("/liveclientdata/playerlist")
+            st2, gs = c.get("/liveclientdata/gamestats")
+        except OSError:
+            return  # (the long video then takes the gray screen or the usual wait of that minute)
+        if st != 200 or st2 != 200 or not isinstance(players, list) or not isinstance(gs, dict):
+            return
+        me = next((p for p in players if isinstance(p, dict) and _names_of(p) & m.player_names), None)
+        wait = float((me or {}).get("respawnTimer") or 0)
+        if me is not None and me.get("isDead") and 0 < wait < 120 and gs.get("gameTime") is not None:
+            m.respawns.append({"death": round(float(died or 0), 2), "respawn": round(float(gs["gameTime"]) + wait, 2)})
 
     def _game_info(self, m: Match, c: Client) -> None:
         try:

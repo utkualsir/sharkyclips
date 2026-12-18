@@ -29,6 +29,8 @@ interface Props {
   text?: TextGeo | null;
   /** 1.2.93: the headline banner (replaces the hook for the whole clip), "" = none */
   banner?: string;
+  /** 1.2.109: the question at the end: its text, and from which moment of the recording it shows */
+  question?: { text: string; from: number | null } | null;
   /** 1.2.93: source-time bleeps: the renderer's "#@!" icon is drawn while one plays */
   bleeps?: [number, number][] | null;
 }
@@ -40,6 +42,7 @@ export interface TextGeo {
   cap_y: number;
   hook_y: number;
   banner_y: number;
+  question_y?: number;
   scale: number;
   margin_l: number;
   margin_r: number;
@@ -100,7 +103,7 @@ function drawGfx(ctx: CanvasRenderingContext2D, gp: GfxPlanView, tm: number, red
   return "";
 }
 
-export default function VerticalPreview({ video, clip, range, options, facecam, words, lang, hookText, fx, brand, text, banner = "", bleeps }: Props) {
+export default function VerticalPreview({ video, clip, range, options, facecam, words, lang, hookText, fx, brand, text, banner = "", question = null, bleeps }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const tiny = useMemo(() => {
     const c = document.createElement("canvas");
@@ -271,13 +274,15 @@ export default function VerticalPreview({ video, clip, range, options, facecam, 
           ctx.fillRect(bx - bw / 2 - pad, by - pad / 2, bw + pad * 2, size * 1.18 + pad);
           ctx.fillStyle = EXPORT.hookText;
           ctx.fillText(banner, bx, by + size * 0.09);
-        } else if (options.hook && hookText && (t - start < 3.2 || (options.loop && t <= end && end - t < 0.8))) {
-          const hookY = (text ? text.hook_y : layout === "fit" ? 330 : 120) * S;
+        }
+        // the hook text at the start, and 1.2.109 the question at the end (question.py: never both at once)
+        const box = (words: string, y: number) => {
+          const hookY = y * S;
           const hookX = text ? text.cap_x * S : W / 2;
           const hs = text?.scale ?? 1;
           const size = 64 * S * hs;
           ctx.font = `${ASS_WEIGHT} ${size * ASS_EM}px ${fontFam}`;
-          ctx.direction = lang === "ar" ? "rtl" : "ltr";
+          ctx.direction = /[\u0600-\u06ff]/.test(words) ? "rtl" : "ltr";
           ctx.textAlign = "center";
           ctx.textBaseline = "top";
           // wrap to max width (the hook style's margins: geo.margin_l / margin_r + 20, box border 22)
@@ -285,7 +290,7 @@ export default function VerticalPreview({ video, clip, range, options, facecam, 
           const maxW = W - ((text?.margin_l ?? 70) + (text?.margin_r ?? 70) + 40) * S;
           const lines: string[] = [];
           let line = "";
-          for (const word of hookText.split(/\s+/)) {
+          for (const word of words.split(/\s+/)) {
             const test = line ? `${line} ${word}` : word;
             if (ctx.measureText(test).width > maxW && line) {
               lines.push(line);
@@ -302,7 +307,11 @@ export default function VerticalPreview({ video, clip, range, options, facecam, 
           });
           ctx.fillStyle = EXPORT.hookText;
           lines.forEach((l, i) => ctx.fillText(l, hookX, hookY + i * lh + (lh - size) / 2));
-        }
+        };
+        const asks = !!question?.text && question.from !== null && t >= question.from && t <= end;
+        if (asks) box(question!.text, text?.question_y ?? text?.hook_y ?? 120);
+        else if (!banner && options.hook && hookText && (t - start < 3.2 || (options.loop && !question?.text && t <= end && end - t < 0.8)))
+          box(hookText, text ? text.hook_y : layout === "fit" ? 330 : 120);
       }
 
       // 1.2.93: the renderer's bleep icon ("#@!" in a red box) while a bleep plays
@@ -379,7 +388,7 @@ export default function VerticalPreview({ video, clip, range, options, facecam, 
       events.forEach((e) => v.removeEventListener(e, kick));
       logo?.removeEventListener("load", kick);
     };
-  }, [video, clip, range?.start, range?.end, options, facecam, groups, lang, hookText, tiny, fx, brand, logo, text, banner, bleeps]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [video, clip, range?.start, range?.end, options, facecam, groups, lang, hookText, tiny, fx, brand, logo, text, banner, question?.text, question?.from, bleeps]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <canvas ref={canvas} width={W} height={H} aria-hidden="true" />;
 }

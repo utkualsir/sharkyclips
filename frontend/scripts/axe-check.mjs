@@ -116,6 +116,13 @@ const SCREENS = [
     await page.keyboard.press("Escape");
     await page.waitForSelector('[data-testid="ce-stay"]');
   }],
+  // 1.2.109 the long video: its card, the sheet with a cut being looked at, the question at the end of a clip
+  ["long-video", "easy", `#/p/${P}`, '[data-testid="long-card"]', async (page) => {
+    await page.locator('[data-testid="lv-edit"]').click();
+    await page.locator(".lvs-list summary").click();
+    await page.locator(".lvs-list .lvs-row").nth(1).click();
+    await page.waitForSelector('[data-testid="lvs-restore"]');
+  }],
   ["free-space", "pro", `#/p/${P}/share`, ".share-space", async (page) => {
     await page.locator(".share-space .btn").click();
     await page.waitForSelector(".space-list");

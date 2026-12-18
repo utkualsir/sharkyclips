@@ -85,12 +85,16 @@ def test_breakdown_adds_up(disk):
 
 def test_warnings_come_at_the_right_time(disk, monkeypatch):
     assert disk_api.overview()["warn"] == []
-    used = disk_api.overview()["used"]
+    # a fixed amount: other tests' files in the shared projects folder may grow while this runs
+    used = 3 * 1024**3
+    free = 500 * 1024**3
     config.update(disk_limit_gb=round(used / 1024**3 / 0.8, 4))  # 80 % used: calm
-    assert disk_api.overview()["warn"] == []
+    assert disk_api._judge(used, free)["warn"] == []
     config.update(disk_limit_gb=round(used / 1024**3 / 0.95, 4))  # 95 %: near the limit
-    assert disk_api.overview()["warn"] == ["near_limit"]
+    assert disk_api._judge(used, free)["warn"] == ["near_limit"]
     config.update(disk_limit_gb=round(used / 1024**3 / 1.5, 4))  # over it
+    assert disk_api._judge(used, free)["warn"] == ["over_limit"]
+    config.update(disk_limit_gb=0.000001)  # and the real overview judges with the same rule
     assert disk_api.overview()["warn"] == ["over_limit"]
     config.update(disk_limit_gb=0)
     monkeypatch.setattr(disk_api, "_free", lambda path: 9 * 1024**3)  # under 10 GB free on the drive

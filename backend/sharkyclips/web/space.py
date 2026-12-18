@@ -36,6 +36,11 @@ def view(project: Project, cards: list[dict] | None = None) -> dict:
                 if p == "youtube" and st.get("status") == "scheduled" and st.get("url"):
                     continue  # already on YouTube with its release time: needs no file any more
                 waiting.append({"clip_id": c["id"], "platform": p, "status": st["status"]})
+    from .. import fullvideo
+
+    full = fullvideo.load(project) or {}
+    if full.get("share") or full.get("status") == "uploading":  # 1.2.109: the long video still goes up
+        waiting.append({"clip_id": "long", "platform": "youtube", "status": "uploading"})
     shared = [c for c in cards if (c.get("status") or {}).get("shared")]
     meta = project.load_meta()
     return {"bytes": parts["source_bytes"] + parts["render_bytes"], "source_bytes": parts["source_bytes"],

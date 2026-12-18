@@ -217,6 +217,7 @@ export default function LiveClip({
           brand={view.brand ? view.brand_preset : null}
           text={view.text}
           banner={view.live.banner}
+          question={view.live.question}
           bleeps={bleeps}
         />
       ) : (

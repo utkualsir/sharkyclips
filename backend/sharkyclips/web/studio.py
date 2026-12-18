@@ -133,9 +133,33 @@ def live_view(project, cid: str) -> dict:
     hook_shown = opts.hook_text or (cand.get("publish") or {}).get("hook_text") or clips_mod.first_sentence(cand.get("text") or "")
     out["live"] = {"options": opts.to_dict(), "hook": hook_shown if opts.hook and not opts.banner else "",
                    "banner": opts.banner, "facecam": fc_d, "gaps": live_gaps(opts, plan, layout) + out_gap,
-                   "language": lang, "replay": replay_info(project, cand, opts, plan)}
+                   "language": lang, "replay": replay_info(project, cand, opts, plan),
+                   "question": question_info(project, cand, opts, plan, bool(hook_shown) and opts.hook)}
     out["replays"] = live_replays(plan)
     return out
+
+
+def question_info(project, cand: dict, opts: ClipOptions, plan, hook: bool) -> dict:
+    """1.2.109 the Edit sheet's "Question at the end": on, its text, and from which moment of the recording the live
+    preview shows it (the same window the renderer uses; None = the clip is too short)."""
+    from .. import easy as E
+    from .. import question
+
+    prefs = E.clip_prefs(E.load(project), cand["id"])
+    fxp = plan.fx
+    w = question.window(plan.out_duration + (fxp.extra if fxp is not None else 0.0), hook=hook and not opts.banner)
+    src = None
+    if w is not None:
+        t = w[0]
+        if fxp is not None:  # the last moment of the cut clip that is still before it
+            lo, hi = 0.0, plan.out_duration
+            for _ in range(30):
+                mid = (lo + hi) / 2
+                lo, hi = (mid, hi) if fxp.final(mid) < w[0] else (lo, mid)
+            t = hi
+        src = round(_src_at(plan, t), 3)
+    return {"on": question.is_on(prefs), "pref": prefs["question"], "text": opts.question, "own": bool(prefs["question_text"]),
+            "from": src, "ai": _app().llm_available()}
 
 
 def replay_info(project, cand: dict, opts: ClipOptions, plan) -> dict:
@@ -180,7 +204,7 @@ def text_geometry(opts: ClipOptions, fc) -> dict:
     hook_y = geo.hook_y if geo.hook_y is not None else (120 if layout != "fit" else 330)
     return {"layout": layout, "cap_x": geo.cap_x, "cap_y": cap_y, "hook_y": hook_y,
             "banner_y": clips_mod.banner_y(geo, layout), "scale": geo.scale,
-            "margin_l": geo.margin_l, "margin_r": geo.margin_r}
+            "margin_l": geo.margin_l, "margin_r": geo.margin_r, "question_y": clips_mod.question_y(geo, layout, opts)}
 
 
 @router.get("/api/projects/{project_id}/candidates/{cid}/live")

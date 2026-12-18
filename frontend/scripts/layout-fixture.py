@@ -242,6 +242,7 @@ def build(root: Path) -> str:
          "browser_name": "Google Chrome", "created_at": 4102444800, "updated_at": 4102444800, "ready_at": 4102444800,
          "file": "", "file_name": "clip.mp4"}]})
     _stamp_current(home, ws, d)
+    _long_video(d)
     _slideshow(home, ws)
     return PID
 
@@ -306,6 +307,31 @@ def _slideshow(home: Path, ws: Path) -> None:
             os.environ.pop("SHARKYCLIPS_HOME", None)
         else:
             os.environ["SHARKYCLIPS_HOME"] = old_home
+
+
+def _long_video(d: Path) -> None:
+    """1.2.109: a finished long video (card + sheet): every kind of cut, chapters, the preview at the start, one
+    change of yours. Planned by the app's own code, so the file on disk is the current one."""
+    from fractions import Fraction
+
+    from sharkyclips import longedit
+    from sharkyclips.longfacts import Facts
+
+    auto = {"keep": [[2.0, 9.0], [12.5, 21.0], [24.0, 31.0], [40.0, 47.0], [50.5, 59.0]], "open": [25.0, 28.0], "moment": None,
+            "gone": [[0.0, 2.0, "outside"], [9.0, 12.5, "quiet"], [21.0, 24.0, "death"], [31.0, 40.0, "weak"],
+                     [47.0, 50.5, "quiet"], [59.0, 60.0, "outside"]], "deaths": 1, "match_data": True}
+    user = {"edits": [{"do": "cut", "a": 15.0, "b": 17.0}]}
+    plan = longedit.finish(auto, user, Facts(duration=SECONDS, fps=Fraction(30)))
+    digest = longedit.digest(plan)
+    out = d / "exports" / f"long_{digest}.mp4"
+    out.parent.mkdir(exist_ok=True)
+    _video(out, "640x360", plan["duration"], vp9=True)
+    chapters = [{"t": 0.0, "label": "Maç başlıyor", "src": 2.0, "at": 2.0}, {"t": 12.0, "label": "Baron için verilen o uzun kavga", "src": 17.0, "at": 17.0},
+                {"t": 24.0, "label": "Zafer", "src": 44.0, "at": 44.0}]
+    _json(d / "long_edit.json", {"auto": auto, "user": user, "plan": plan, "digest": digest, "status": "ready", "checked": True,
+                                 "chapters": chapters, "error": None, "stamp": [0],
+                                 "file": {"digest": digest, "size": out.stat().st_size, "width": 1280, "height": 720,
+                                          "duration": plan["duration"], "lufs": -14.1}})
 
 
 def _stamp_current(home: Path, ws: Path, d: Path) -> None:

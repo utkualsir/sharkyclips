@@ -99,6 +99,7 @@ def test_a_whole_match_is_recorded_into_the_data_folder_only(game, tmp_path):
     names = [e["EventName"] for e in d["events"]]
     for n in ("ChampionKill", "Multikill", "Ace", "BaronKill", "DragonKill", "FirstBlood", "GameEnd"):
         assert n in names, n
+    assert d["respawns"] == [{"death": 420.0, "respawn": 442.0}]  # 1.2.109: the one death, until when the player is out
     assert len(d["events"]) == len(match_events())  # every event once (eventID paging + de-duplication)
     pk = next(e for e in d["events"] if e["EventName"] == "Multikill" and e["KillStreak"] == 5)
     assert abs(pk["wall"] - (T0 + 1212.0)) < 0.01  # game time + real time on every event
@@ -340,6 +341,25 @@ def test_attach_reads_the_match_files_from_the_settings_folder(tmp_path):
     p = _video("lm-files", _obs_name(start), start)
     try:
         assert lolmatch.ensure(p)["matches"][0]["file"] == lolive.file_name(d)
+    finally:
+        (lolive.matches_dir() / lolive.file_name(d)).unlink(missing_ok=True)
+
+
+def test_match_frame_says_where_the_match_and_the_deaths_are():
+    start = 1_765_510_000.0
+    d = {**_match(start + 120), "respawns": [{"death": 420.0, "respawn": 442.5}]}
+    lolive.write_match(d, lolive.matches_dir())
+    p = _video("lm-frame", _obs_name(start), start)
+    try:
+        assert lolmatch.match_frame(p) is None  # not matched yet
+        lolmatch.ensure(p)
+        f = lolmatch.match_frame(p)
+        assert f["spans"] == [[120.0, 1620.0]] and f["results"] == [{"t": 1620.0, "result": "Win"}]
+        assert f["deaths"] == [{"t": 540.0, "respawn": 562.5, "known": True}]
+        d.pop("respawns")  # a match recorded before 1.2.109: the usual wait of that minute
+        (lolive.matches_dir() / lolive.file_name(d)).write_text(json.dumps(d), encoding="utf-8")
+        old = lolmatch.match_frame(p)["deaths"][0]
+        assert not old["known"] and 546 < old["respawn"] < 556
     finally:
         (lolive.matches_dir() / lolive.file_name(d)).unlink(missing_ok=True)
 
