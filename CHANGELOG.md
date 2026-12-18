@@ -24,6 +24,7 @@ A fresh look: frosted glass, smooth page changes and buttons that feel alive. An
 ### Fixed
 - When no clip had a high score, the best one lost its tick as soon as you ticked another clip. Because of this, “Select none” could do the opposite.
 - On a slow computer an old answer could bring back ticks you had just changed. Now your last click always wins.
+- The match timeline under your clips no longer disappears when the PC is very busy for a moment.
 
 <!-- lang:tr -->
 **Türkçe**
@@ -42,6 +43,7 @@ Yepyeni bir görünüm: buzlu cam, akıcı sayfa geçişleri ve canlı hissettir
 ### Düzeltmeler
 - Hiçbir klibin puanı yüksek değilken, başka bir klibi işaretlediğin anda en iyi klibin işareti kayboluyordu. Bu yüzden “Hiçbirini seçme” tersini yapabiliyordu.
 - Yavaş bir bilgisayarda geç gelen eski bir yanıt, az önce değiştirdiğin işaretleri geri getirebiliyordu. Artık her zaman son tıklaman geçerli.
+- Kliplerin altındaki maç zaman çizelgesi, bilgisayar bir an çok meşgul olduğunda artık kaybolmuyor.
 
 <details><summary>Español</summary>
 
@@ -60,6 +62,7 @@ Un aspecto nuevo: cristal esmerilado, cambios de página suaves y botones con vi
 ### Correcciones
 - Cuando ningún clip tenía una puntuación alta, el mejor perdía su marca en cuanto marcabas otro. Por eso “No marcar ninguno” podía hacer lo contrario.
 - En un ordenador lento, una respuesta antigua podía devolver marcas que acababas de cambiar. Ahora siempre gana tu último clic.
+- La línea de tiempo de la partida, debajo de tus clips, ya no desaparece cuando el PC está muy ocupado un momento.
 
 </details>
 
@@ -80,6 +83,7 @@ Um visual novo: vidro fosco, trocas de página suaves e botões com vida. E as m
 ### Correções
 - Quando nenhum clipe tinha pontuação alta, o melhor perdia a marcação assim que você marcava outro. Por isso, “Desmarcar todos” podia fazer o contrário.
 - Em um computador lento, uma resposta antiga podia trazer de volta marcações que você tinha acabado de mudar. Agora vale sempre o seu último clique.
+- A linha do tempo da partida, abaixo dos seus clipes, não some mais quando o PC fica muito ocupado por um momento.
 
 </details>
 
@@ -100,6 +104,7 @@ Ein frischer Look: Milchglas, weiche Seitenwechsel und lebendige Knöpfe. Und di
 ### Behoben
 - Wenn kein Clip eine hohe Punktzahl hatte, verlor der beste sein Häkchen, sobald du einen anderen angehakt hast. Darum konnte „Keine auswählen“ das Gegenteil tun.
 - Auf einem langsamen Computer konnte eine alte Antwort Häkchen zurückbringen, die du gerade geändert hattest. Jetzt zählt immer dein letzter Klick.
+- Die Match-Zeitleiste unter deinen Clips verschwindet nicht mehr, wenn der PC kurz sehr beschäftigt ist.
 
 </details>
 
@@ -120,6 +125,7 @@ Un nouveau look : verre dépoli, changements de page fluides et boutons vivants.
 ### Corrections
 - Quand aucun clip n'avait un score élevé, le meilleur perdait sa coche dès que tu en cochais un autre. Du coup, « Tout décocher » pouvait faire le contraire.
 - Sur un ordinateur lent, une ancienne réponse pouvait ramener des coches que tu venais de changer. Maintenant, ton dernier clic gagne toujours.
+- La chronologie du match, sous vos clips, ne disparaît plus quand le PC est très occupé un instant.
 
 </details>
 
@@ -140,6 +146,7 @@ Friss megjelenés: tejüveg, sima oldalváltások és élő gombok. A Megosztás
 ### Javítások
 - Ha egyik klipnek sem volt magas pontszáma, a legjobb elvesztette a pipáját, amint egy másikat kipipáltál. Emiatt az „Egyik sem” gomb az ellenkezőjét tehette.
 - Lassú gépen egy régi válasz visszahozhatta azokat a pipákat, amelyeket épp megváltoztattál. Most mindig az utolsó kattintásod számít.
+- A klipek alatti meccs-idővonal már nem tűnik el, ha a számítógép egy pillanatra nagyon leterhelt.
 
 </details>
 
@@ -160,6 +167,7 @@ Nowy wygląd: matowe szkło, płynne przejścia między stronami i żywe przycis
 ### Poprawki
 - Gdy żaden klip nie miał wysokiego wyniku, najlepszy tracił zaznaczenie, gdy tylko zaznaczono inny. Dlatego „Odznacz wszystkie” mogło zadziałać odwrotnie.
 - Na wolnym komputerze stara odpowiedź mogła przywrócić zaznaczenia, które właśnie zmieniono. Teraz zawsze liczy się ostatnie kliknięcie.
+- Oś czasu meczu pod klipami nie znika już, gdy komputer jest przez chwilę bardzo zajęty.
 
 </details>
 
@@ -180,6 +188,7 @@ Nowy wygląd: matowe szkło, płynne przejścia między stronami i żywe przycis
 ### Исправления
 - Когда ни у одного клипа не было высокой оценки, лучший терял галочку, как только вы отмечали другой. Из-за этого «Снять все» могло сделать наоборот.
 - На медленном компьютере старый ответ мог вернуть только что изменённые галочки. Теперь всегда важен ваш последний клик.
+- Шкала матча под клипами больше не пропадает, когда компьютер на мгновение сильно загружен.
 
 </details>
 
@@ -200,6 +209,7 @@ Nowy wygląd: matowe szkło, płynne przejścia między stronami i żywe przycis
 ### إصلاحات
 - عندما لم يكن لأي مقطع تقييم عالٍ، كان أفضل مقطع يفقد علامته بمجرد أن تحدد مقطعًا آخر. ولهذا كان «إلغاء تحديد الكل» قد يفعل العكس.
 - على حاسوب بطيء كان رد قديم قد يعيد علامات غيّرتها للتو. الآن نقرتك الأخيرة هي المعتمدة دائمًا.
+- لم يعد المخطط الزمني للمباراة أسفل مقاطعك يختفي عندما يكون الكمبيوتر مشغولاً جداً للحظة.
 
 </details>
 
@@ -220,6 +230,7 @@ Nowy wygląd: matowe szkło, płynne przejścia między stronami i żywe przycis
 ### 修复
 - 当没有片段得分较高时，只要勾选另一个片段，最好的那个就会失去勾选，因此“全部取消”可能会做出相反的事。
 - 在较慢的电脑上，迟来的旧结果可能会恢复你刚改过的勾选。现在始终以你最后一次点击为准。
+- 片段下方的比赛时间轴不会再因为电脑一时很忙而消失。
 
 </details>
 
@@ -240,6 +251,7 @@ Nowy wygląd: matowe szkło, płynne przejścia między stronami i żywe przycis
 ### 修正
 - 高いスコアのクリップがないとき、別のクリップにチェックを入れると、いちばん良いクリップのチェックが外れていました。そのため「すべて外す」が逆の動きをすることがありました。
 - 遅いパソコンでは、古い応答が変更したばかりのチェックを元に戻すことがありました。今は最後のクリックが必ず反映されます。
+- クリップの下にある試合のタイムラインが、PCが一時的に忙しいときに消えなくなりました。
 
 </details>
 

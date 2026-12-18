@@ -152,17 +152,26 @@ export default function MatchTimeline({
 
   useEffect(() => {
     let alive = true;
-    timelineApi
-      .get(pid)
-      .then((d) => {
-        if (!alive) return;
-        setData(d);
-        setFailed(false);
-        setView((v) => v ?? [0, Math.max(1, d.duration)]);
-      })
-      .catch(() => alive && setFailed(true));
+    let timer = 0;
+    // 1.2.112: one lost answer (a busy PC) used to hide the whole section for good: ask again first
+    const load = (left: number) =>
+      timelineApi
+        .get(pid)
+        .then((d) => {
+          if (!alive) return;
+          setData(d);
+          setFailed(false);
+          setView((v) => v ?? [0, Math.max(1, d.duration)]);
+        })
+        .catch(() => {
+          if (!alive) return;
+          if (left > 0) timer = window.setTimeout(() => load(left - 1), 1500 * (4 - left));
+          else setFailed(true);
+        });
+    load(3);
     return () => {
       alive = false;
+      window.clearTimeout(timer);
     };
   }, [pid, rev]);
 

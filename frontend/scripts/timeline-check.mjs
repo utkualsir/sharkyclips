@@ -36,7 +36,7 @@ const bad = (m) => {
 const browser = await chromium.launch({ channel: process.env.TL_CHANNEL || "msedge", headless: true });
 await (await browser.newContext()).request.put(`${base}/api/easy/settings`, { data: { mode: "easy" }, headers: H });
 
-async function open(project, { w = 1280, h = 800, lang = "en", theme = "light", preset = "classic", motion = "off" } = {}) {
+async function open(project, { w = 1280, h = 800, lang = "en", theme = "light", preset = "classic", motion = "off", lose = 0 } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, bypassCSP: true, reducedMotion: motion === "reduced" ? "reduce" : "no-preference" });
   await ctx.addInitScript(([l, t, pr, mo]) => {
     localStorage.setItem("cf-lang", l);
@@ -50,6 +50,13 @@ async function open(project, { w = 1280, h = 800, lang = "en", theme = "light", 
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => m.type() === "error" && !/Failed to load resource|net::ERR|404/.test(m.text()) && errors.push(m.text()));
+  // 1.2.112: the first two answers of the timeline get lost (a busy PC): the section must come all the same
+  let lost = lose;
+  if (lose)
+    await page.route("**/timeline", (r) => {
+      if (lost-- > 0) return r.abort();
+      return r.continue();
+    });
   await page.goto(`${base}/#/p/${encodeURIComponent(project)}`, { waitUntil: "load" });
   // 1.2.102: the full video + match timeline is folded under the clips: open it like a user does
   await page.waitForSelector('[data-testid="ez-match-fold"]', { state: "attached", timeout: 30000 });
@@ -180,7 +187,7 @@ if (PARTS.includes("keys")) {
 // ------------------------------------------------------------------ no game data
 if (PARTS.includes("nogame")) {
   console.log("nogame");
-  const { ctx, page, errors } = await open(noGamePid);
+  const { ctx, page, errors } = await open(noGamePid, { lose: 2 });
   const lanes = await page.locator(".lane-game").count();
   const mineBox = await page.locator('[data-testid="tl-mine"]').count();
   const voice = await page.locator(".lane-voice .mtl-mark").count();
