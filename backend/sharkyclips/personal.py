@@ -36,5 +36,5 @@ def clean(value) -> dict | None:
     colors: dict = {"dark": {}, "light": {}}
     at = value.get("at")
     return {"v": 1, "preset": preset, "mode": mode, "accent": _hex(value.get("accent")),
-            "titlebar": bool(value.get("titlebar")), "autofix": value.get("autofix") is not False,
+            "titlebar": bool(value.get("titlebar")), "glass": value.get("glass") is not False, "autofix": value.get("autofix") is not False,
             "colors": colors, "at": float(at) if isinstance(at, (int, float)) and at > 0 else 0.0}

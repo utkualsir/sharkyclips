@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
-// Animation level: the Settings choice (Full / Reduced / Off), capped by the OS "reduce motion"
-// setting. The effective level sits on <html data-motion="..."> (index.html sets it before the
+// Animation level: the Settings choice (Full / Reduced / Off). The system's "reduce motion" setting
+// always means Off (1.2.112; data-calm on <html> keeps only the small "working" mark turning slowly). The effective level sits on <html data-motion="..."> (index.html sets it before the
 // first paint from localStorage), so CSS and JS read the same value.
 export type MotionSetting = "full" | "reduced" | "off";
 const KEY = "sc-motion";
@@ -21,8 +21,7 @@ export function storedMotion(): MotionSetting {
 }
 
 export function effective(setting: MotionSetting = storedMotion()): MotionSetting {
-  if (setting === "off") return "off";
-  return setting === "reduced" || osReduced() ? "reduced" : "full";
+  return osReduced() ? "off" : setting;
 }
 
 export function applyMotion(setting: MotionSetting) {
@@ -32,8 +31,12 @@ export function applyMotion(setting: MotionSetting) {
     /* ignore */
   }
   document.documentElement.setAttribute("data-motion", effective(setting));
+  document.documentElement.toggleAttribute("data-calm", osReduced());
   window.dispatchEvent(new CustomEvent("sc-motion"));
 }
+
+// the system setting can change while the app is open: it counts at once, on every screen
+window.matchMedia?.("(prefers-reduced-motion: reduce)").addEventListener?.("change", () => applyMotion(storedMotion()));
 
 /** Current effective level; follows the setting and the OS preference. */
 export function motion(): MotionSetting {
@@ -45,14 +48,8 @@ export function useMotion(): MotionSetting {
   const [m, setM] = useState(motion);
   useEffect(() => {
     const on = () => setM(motion());
-    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    const onOs = () => applyMotion(storedMotion());
     window.addEventListener("sc-motion", on);
-    mq?.addEventListener?.("change", onOs);
-    return () => {
-      window.removeEventListener("sc-motion", on);
-      mq?.removeEventListener?.("change", onOs);
-    };
+    return () => window.removeEventListener("sc-motion", on);
   }, []);
   return m;
 }

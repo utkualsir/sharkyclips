@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+import { openedElement, viewTransition } from "./vt";
 
 // Hash routes: works from any server path and survives reloads without server config.
 export type StudioTab = "music" | "brand" | "words" | "games";
@@ -44,17 +45,43 @@ function parse(): Route {
   return { name: "library" };
 }
 
+// 1.2.112: one route for the whole app (every useRoute sees the same one at the same moment), so a page change is
+// one step that can be blended (vt.ts). The screen's code is loaded first: the new page never flashes empty.
+let current: Route = parse();
+let changeNo = 0;
+const subs = new Set<() => void>();
+let preload: (r: Route) => Promise<unknown> = () => Promise.resolve();
+/** App.tsx: loads the code of a screen that is not in the start-up bundle. */
+export function setPreloader(fn: (r: Route) => Promise<unknown>): void {
+  preload = fn;
+}
+const sameScreen = (a: Route, b: Route) => a.name === b.name && ("id" in a ? a.id : "") === ("id" in b ? b.id : "");
+const PRELOAD_MAX_MS = 400;
+
+window.addEventListener("hashchange", () => {
+  const next = parse();
+  const my = ++changeNo;
+  const show = () => {
+    if (my !== changeNo) return; // another click came first
+    current = next;
+    subs.forEach((f) => f());
+    window.scrollTo({ top: 0 });
+  };
+  if (sameScreen(current, next)) return show();
+  const go = () =>
+    my === changeNo &&
+    viewTransition("page", show, next.name === "project" ? { from: openedElement(next.id), to: () => document.querySelector("[data-vt-project]") } : undefined);
+  void Promise.race([preload(next).catch(() => {}), new Promise((f) => window.setTimeout(f, PRELOAD_MAX_MS))]).then(go);
+});
+
 export function useRoute(): Route {
-  const [route, setRoute] = useState(parse);
-  useEffect(() => {
-    const on = () => {
-      setRoute(parse());
-      window.scrollTo({ top: 0 });
-    };
-    window.addEventListener("hashchange", on);
-    return () => window.removeEventListener("hashchange", on);
-  }, []);
-  return route;
+  return useSyncExternalStore(
+    (f) => {
+      subs.add(f);
+      return () => subs.delete(f);
+    },
+    () => current,
+  );
 }
 
 export const href = {

@@ -18,6 +18,7 @@ import "./easy.css";
 // the share board (Easy project, Share clips, Library cards): global, as before 1.2.81 (it came with the
 // top bar's uploads pill, which is gone)
 import "./share.css";
+import "./ui2.css"; // 1.2.112: glass, springs, view transitions (last)
 
 initPersonal(); // 1.2.69: the theme (index.html already painted it from storage)
 installKeyGuard(); // 1.2.59: before any other key listener

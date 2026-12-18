@@ -227,6 +227,9 @@ def main() -> int:
         if "simple" in args.parts:  # 1.2.102: run on its own (its Edit switch re-renders c11, which "live" needs unrendered)
             o = node("simple-flow-check.mjs", pid, str(root / "shots"))
             assert "SIMPLE FLOW OK" in o, "simple-flow-check.mjs didn't finish"
+            # 1.2.112: the same ticks on a slow server whose answers come in the wrong order
+            o = node("tick-race-check.mjs", pid, "10")
+            assert "TICK RACE OK" in o, "tick-race-check.mjs didn't finish"
             summary["simple"] = "ok"
         if args.gif:
             node("timeline-check.mjs", pid, LONG, NOGAME, str(root / "gif"), env_extra={"TL_PARTS": "gif", "TL_EVENTS": json.dumps(events)})

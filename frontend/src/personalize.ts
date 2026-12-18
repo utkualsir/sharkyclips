@@ -57,6 +57,8 @@ export interface Personal {
   mode: ModeSetting;
   accent: string | null;
   titlebar: boolean;
+  /** 1.2.112: frosted glass on the top bar, menus and panel heads (never in High contrast) */
+  glass: boolean;
   autofix: boolean;
   colors: Record<Mode, Partial<Record<ColorKey, string>>>;
   /** ms since epoch of the last change (the newest copy wins between browser and server) */
@@ -80,6 +82,7 @@ export const DEFAULT: Personal = {
   mode: "system",
   accent: null,
   titlebar: false,
+  glass: true,
   autofix: true,
   colors: { dark: {}, light: {} },
   at: 0,
@@ -164,6 +167,7 @@ export function clean(v: unknown): Personal | null {
     mode: o.mode as ModeSetting,
     accent: isHex6(o.accent) ? o.accent.toLowerCase() : null,
     titlebar: !!o.titlebar,
+    glass: o.glass !== false,
     autofix: o.autofix !== false,
     colors,
     at: typeof o.at === "number" && o.at > 0 ? o.at : 0,
@@ -178,6 +182,11 @@ function systemMode(): Mode {
   } catch {
     return "dark";
   }
+}
+
+/** The glass look is shown: switched on, not High contrast, and the system doesn't ask for less transparency. */
+export function glassOn(p: Personal): boolean {
+  return p.glass && p.preset !== "contrast" && !window.matchMedia?.("(prefers-reduced-transparency: reduce)").matches;
 }
 
 export function resolveMode(p: Personal): Mode {
@@ -401,6 +410,7 @@ function apply(sendToServer: boolean) {
   const root = document.documentElement;
   root.setAttribute("data-preset", current.preset);
   root.setAttribute("data-theme", mode);
+  root.setAttribute("data-glass", glassOn(current) ? "on" : "off");
   MANAGED.forEach((n) => root.style.removeProperty(n));
   for (const [n, v] of Object.entries(both[mode].vars)) root.style.setProperty(n, v);
   if (both[mode].bar) themeColorMeta().content = both[mode].bar;
@@ -449,6 +459,7 @@ export function initPersonal(): void {
   }
   try {
     window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => current.mode === "system" && apply(false));
+    window.matchMedia("(prefers-reduced-transparency: reduce)").addEventListener("change", () => apply(false));
   } catch {
     /* old browser */
   }

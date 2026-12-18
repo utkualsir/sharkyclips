@@ -195,7 +195,7 @@ __THEME_CSS__
       var LANG = __LANG__;
       var MOTION = document.documentElement.getAttribute("data-motion");
       if (MOTION === "full" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        MOTION = "reduced";
+        MOTION = "off";
         document.documentElement.setAttribute("data-motion", MOTION);
       }
       var LOG = "~/.sharkyclips/logs/sharkyclips.log";

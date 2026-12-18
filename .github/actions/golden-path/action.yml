@@ -5,6 +5,10 @@ description: >
   sample video -> project page with progress -> transcription -> highlights -> rendered clips with
   titles and bleep checks -> one clip shared to a fake YouTube. Used by CI (every push) and by the
   release workflow (a failure stops the release).
+inputs:
+  only:
+    description: "simple = only the simple flow (repeat-check.yml runs it several times in a row); empty = everything"
+    default: ""
 runs:
   using: composite
   steps:
@@ -34,11 +38,13 @@ runs:
       working-directory: frontend
       run: npm ci
     - name: Cache the Whisper model
+      if: inputs.only == ''
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.cache/huggingface/hub/models--Systran--faster-whisper-small
         key: whisper-small-v1
     - name: Golden path (drop -> clips -> share)
+      if: inputs.only == ''
       shell: bash
       env:
         GOLDEN_ARTIFACTS: ${{ runner.temp }}/golden
@@ -49,6 +55,7 @@ runs:
         mkdir -p "$GOLDEN_ARTIFACTS"
         python backend/tests/e2e/golden_path.py --model small
     - name: Swipe to pick (drag, keys, undo, resume, no render, picked clips on fake YouTube once, layouts)
+      if: inputs.only == ''
       # 1.2.90: backend/tests/e2e/swipe_check.py on the layout fixture, Microsoft Edge (plays the H.264 clips)
       shell: bash
       env:
@@ -56,6 +63,7 @@ runs:
         LAYOUT_CHANNEL: msedge
       run: python backend/tests/e2e/swipe_check.py
     - name: Match timeline + live preview (marks, Clip from here -> rendered clip, 3 h / 500 marks, axe, live = render)
+      if: inputs.only == ''
       # 1.2.93: backend/tests/e2e/timeline_check.py on the layout fixture, Microsoft Edge (plays the H.264 renders)
       shell: bash
       env:
@@ -70,6 +78,7 @@ runs:
         LAYOUT_CHANNEL: msedge
       run: python backend/tests/e2e/timeline_check.py --parts simple --port 8199
     - name: Why this score? (parts = the score, summary, suggestion raises it, Score it, frames, axe, themes, 11 languages)
+      if: inputs.only == ''
       # 1.2.94: backend/tests/e2e/score_check.py (its own project on the layout fixture), Microsoft Edge
       shell: bash
       env:
@@ -80,6 +89,6 @@ runs:
       if: failure()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        name: golden-path-${{ github.run_id }}
+        name: golden-path-${{ github.run_id }}-${{ strategy.job-index }}
         path: ${{ runner.temp }}/golden
         if-no-files-found: ignore

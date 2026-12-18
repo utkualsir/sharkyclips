@@ -256,3 +256,30 @@ def test_everyone_starts_on_the_simple_flow_once_and_pro_settings_stay():
         assert E.ui_mode() == "pro"
     finally:
         config.update(ui_mode=None, ui_simple_flow=None, caption_style_pro=None)
+
+
+def test_ticking_another_clip_keeps_the_best_ones_tick(cfg):  # noqa: F811
+    """1.2.112: with no high score the best clip comes ticked by itself. Ticking another one took that tick away
+    ("Select all" was never all, the next click selected all instead of none: the CI check that failed now and then)."""
+    from sharkyclips.web import deck, share
+
+    project = _project("pub-besttick", 3)
+    _scores(project, {"c01": 40, "c02": 39, "c03": 38})
+
+    def on():
+        return {c["id"]: c["checked"] for c in share.board(project)["clips"]}
+
+    first = on()
+    best = [c for c, v in first.items() if v]
+    assert len(best) == 1, first
+    other = next(c for c in first if c not in best)
+    deck.check(project, [other], True)
+    assert on()[best[0]] and on()[other], on()
+    deck.check(project, [c for c in first if c not in (best[0], other)], True)
+    assert all(on().values())
+    deck.check(project, list(first), False)
+    assert not any(on().values())
+    # unticking the best one first means nothing is ticked
+    deck.again(project)
+    deck.check(project, best, False)
+    assert not any(on().values())

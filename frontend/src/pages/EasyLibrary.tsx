@@ -9,6 +9,7 @@ import { fmtCompact, fmtTime } from "../format";
 import { useI18n } from "../i18n";
 import { useJobs } from "../jobs";
 import { href } from "../router";
+import { viewTransition } from "../vt";
 import { Sep } from "../components/ui";
 
 type Tab = "ready" | "planned" | "live";
@@ -56,7 +57,7 @@ export default function EasyLibrary() {
             id={`ez-tab-${k}`}
             aria-selected={tab === k}
             aria-controls="ez-tabpanel"
-            onClick={() => setTab(k)}
+            onClick={() => viewTransition("tab", () => setTab(k))}
           >
             {t(`easy.tab_${k}`)}
             {data && <span className="ez-tab-count mono">{data[k].length}</span>}

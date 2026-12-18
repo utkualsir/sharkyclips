@@ -28,6 +28,7 @@ import { ChangeTitlesButton } from "../components/TitleOptions";
 import LiveClip from "../components/LiveClip";
 import { ScoreBadge } from "../components/ScoreWhy";
 import { deckApi } from "../share";
+import { viewTransition } from "../vt";
 import { LongCard, useShareLong } from "../components/LongVideo";
 import { useLong } from "../long";
 
@@ -74,8 +75,14 @@ export function ShareBoardView({
   const [board, setBoard] = useState<ShareBoard | null>(null);
   const [missing, setMissing] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
-  // 1.2.102: a tick waiting for the server (shown at once; dropped once the board says the same)
+  // 1.2.102: a tick waiting for the server (shown at once; the board takes over once it knows about it)
   const [over, setOver] = useState<Record<string, boolean>>({});
+  // 1.2.112: answers can arrive out of order (a slow PC). Every board request and every stored tick gets the next
+  // number: an answer older than the one shown is thrown away, and a tick stays until an answer asked for AFTER it
+  // was stored is here. Before, a late answer undid the ticks and the next click on "Select none" selected all.
+  const seq = useRef(0);
+  const shownSeq = useRef(0);
+  const storedSeq = useRef<Record<string, number>>({}); // cid -> number of its last tick (Infinity: not stored yet)
   const [sheet, setSheet] = useState<string[] | null>(null);
   const [card, setCard] = useState<string | null>(null); // the Edit sheet
   const [manual, setManual] = useState<{ cid: string; title: string; platform: Target } | null>(null);
@@ -93,12 +100,15 @@ export function ShareBoardView({
   const shareLong = useShareLong(id, setLong);
 
   const load = useCallback(() => {
+    const my = ++seq.current;
     shareApi
       .board(id)
       .then((b) => {
+        if (my < shownSeq.current) return; // a newer answer is already shown
+        shownSeq.current = my;
         setBoard(b);
         setOver((o) => {
-          const left = Object.fromEntries(Object.entries(o).filter(([cid, v]) => b.clips.find((c) => c.id === cid)?.checked !== v));
+          const left = Object.fromEntries(Object.entries(o).filter(([cid]) => (storedSeq.current[cid] ?? 0) > my));
           return Object.keys(left).length === Object.keys(o).length ? o : left;
         });
       })
@@ -217,14 +227,32 @@ export function ShareBoardView({
   };
   // one tick request after the other: "Select all" then at once "Select none" must reach the server in that order
   const tickQueue = useRef<Promise<unknown>>(Promise.resolve());
+  const tickNo = useRef(0);
+  const lastTick = useRef<Record<string, number>>({});
   const setTicks = (cids: string[], on: boolean) => {
     if (!cids.length) return;
     setOver((o) => ({ ...o, ...Object.fromEntries(cids.map((c) => [c, on])) }));
+    const mine = ++tickNo.current;
+    for (const c of cids) {
+      lastTick.current[c] = mine;
+      storedSeq.current[c] = Infinity;
+    }
+    // a newer click on the same clip keeps waiting for its own answer
+    const settle = () => {
+      const at = ++seq.current;
+      const done = cids.filter((c) => lastTick.current[c] === mine);
+      for (const c of done) storedSeq.current[c] = at;
+      return done;
+    };
     tickQueue.current = tickQueue.current
       .then(() => deckApi.check(id, cids, on))
-      .then(() => load())
+      .then(() => {
+        settle();
+        load();
+      })
       .catch((e) => {
-        setOver((o) => Object.fromEntries(Object.entries(o).filter(([c]) => !cids.includes(c))));
+        const done = settle();
+        setOver((o) => Object.fromEntries(Object.entries(o).filter(([c]) => !done.includes(c))));
         toast({ kind: "err", text: e.message, hint: e.hint });
       });
   };
@@ -268,6 +296,11 @@ export function ShareBoardView({
 
   const batch = board.batch && !board.batch.dismissed ? board.batch : null;
   const firstUsable = ORDER.find((p) => board.platforms[p].usable) ?? "youtube";
+  // 1.2.112: the card's picture grows into the player of the Edit sheet, and back into the card
+  const media = (cid: string) => document.querySelector(`.sh-card[data-clip="${CSS.escape(cid)}"] .sh-media`);
+  const player = () => document.querySelector(".ces-media > :first-child");
+  const openCard = (cid: string) => viewTransition("open", () => (setPlaying(null), setCard(cid)), { from: media(cid), to: player });
+  const closeCard = () => viewTransition("close", () => setCard(null), card ? { from: player(), to: () => media(card) } : undefined);
   const editCard = card ? clips.find((c) => c.id === card) ?? null : null;
   const canCut = board.kind !== "slideshow";
 
@@ -317,7 +350,7 @@ export function ShareBoardView({
         {counts.shared > 0 && (
           <div className="share-tabs" role="group" aria-label={t("share.filter")}>
             {(["all", "not_shared", "shared"] as Filter[]).map((f) => (
-              <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} data-testid={`share-filter-${f}`}>
+              <button key={f} type="button" aria-pressed={filter === f} onClick={() => viewTransition("tab", () => setFilter(f))} data-testid={`share-filter-${f}`}>
                 {t(`share.filter_${f}`)} <span className="share-count mono">{num(counts[f])}</span>
               </button>
             ))}
@@ -348,10 +381,7 @@ export function ShareBoardView({
               playing={playing === c.id}
               onPlay={(on) => setPlaying((p) => (on ? c.id : p === c.id ? null : p))}
               pending={c.id in pending}
-              onEdit={() => {
-                setPlaying(null);
-                setCard(c.id);
-              }}
+              onEdit={() => openCard(c.id)}
               onRetry={() => retry([c.id])}
               onUnschedule={() => unschedule([c.id])}
               onScoreChanged={load}
@@ -406,7 +436,7 @@ export function ShareBoardView({
         <ClipEditSheet
           pid={id}
           card={editCard}
-          onClose={() => setCard(null)}
+          onClose={closeCard}
           onTrim={board.has_source && canCut ? () => (setCard(null), setEditing(editCard.id)) : null}
           onShare={editCard.video.kind !== "none" && editCard.status.kind !== "working" ? () => (setCard(null), setSheet([editCard.id])) : null}
           onManual={editCard.video.kind !== "none" ? () => (setCard(null), setManual({ cid: editCard.id, title: editCard.title, platform: firstUsable })) : null}

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
 import { api } from "./api";
 import { GovernorWidget } from "./components/Governor";
 import { useAppState } from "./appstate";
@@ -27,30 +27,57 @@ import { useUiMode } from "./uimode";
 import { HandoffHost } from "./components/Handoff";
 import { CoreFlowGuard } from "./components/CoreFlowGuard";
 import { DiskNotice } from "./components/DiskSpace";
-const EasyProject = lazy(() => import("./pages/EasyProject"));
-const EasyLibrary = lazy(() => import("./pages/EasyLibrary"));
-const EasySettings = lazy(() => import("./pages/EasySettings"));
+/** A screen whose code loads when it is first needed. Once loaded it is drawn right away: React's own lazy()
+ *  always starts with one empty frame, which a page change would show (1.2.112). */
+function screen<P extends object>(load: () => Promise<{ default: ComponentType<P> }>) {
+  let ready: ComponentType<P> | null = null;
+  const get = () =>
+    load().then((m) => {
+      ready = m.default;
+      return m;
+    });
+  const Later = lazy(get) as unknown as ComponentType<P>;
+  const Screen = (props: P) => {
+    const [Comp] = useState<{ c: ComponentType<P> }>(() => ({ c: ready ?? Later })); // never changes while it is open
+    return <Comp.c {...props} />;
+  };
+  Screen.preload = get;
+  return Screen;
+}
+const EasyProject = screen(() => import("./pages/EasyProject"));
+const EasyLibrary = screen(() => import("./pages/EasyLibrary"));
+const EasySettings = screen(() => import("./pages/EasySettings"));
 // Less used screens load when first opened (smaller start-up bundle).
-const BestOf = lazy(() => import("./pages/BestOf"));
-const Studio = lazy(() => import("./pages/Studio"));
-const Queue = lazy(() => import("./pages/Queue"));
-const Stats = lazy(() => import("./pages/Stats"));
-const ClipLibrary = lazy(() => import("./pages/ClipLibrary"));
-const Stories = lazy(() => import("./pages/Stories"));
-const Trash = lazy(() => import("./pages/Trash"));
-const Settings = lazy(() => import("./pages/Settings"));
-const Approve = lazy(() => import("./pages/Approve"));
-const Updates = lazy(() => import("./pages/Updates"));
-const ShareClips = lazy(() => import("./pages/ShareClips"));
-const UploadHistory = lazy(() => import("./pages/UploadHistory"));
-const SlideshowList = lazy(() => import("./pages/Slideshow").then((m) => ({ default: m.SlideshowList })));
-const SlideshowEditor = lazy(() => import("./pages/Slideshow").then((m) => ({ default: m.SlideshowEditor })));
+const BestOf = screen(() => import("./pages/BestOf"));
+const Studio = screen(() => import("./pages/Studio"));
+const Queue = screen(() => import("./pages/Queue"));
+const Stats = screen(() => import("./pages/Stats"));
+const ClipLibrary = screen(() => import("./pages/ClipLibrary"));
+const Stories = screen(() => import("./pages/Stories"));
+const Trash = screen(() => import("./pages/Trash"));
+const Settings = screen(() => import("./pages/Settings"));
+const Approve = screen(() => import("./pages/Approve"));
+const Updates = screen(() => import("./pages/Updates"));
+const ShareClips = screen(() => import("./pages/ShareClips"));
+const UploadHistory = screen(() => import("./pages/UploadHistory"));
+const SlideshowList = screen<object>(async () => ({ default: (await import("./pages/Slideshow")).SlideshowList }));
+const SlideshowEditor = screen<{ id: string }>(async () => ({ default: (await import("./pages/Slideshow")).SlideshowEditor }));
 import { MoreMenu } from "./components/MoreMenu";
 import { ShareNotices } from "./components/ShareNotices";
 import { AssistBar } from "./components/AssistBar";
 import { BugReportHost } from "./components/BugReport";
-import { href, useRoute } from "./router";
+import { href, setPreloader, useRoute, type Route } from "./router";
+import { useScrolled } from "./scrolled";
 import { useTheme } from "./theme";
+
+// 1.2.112: the screen's code is fetched before the page change starts (router.ts), so the blend shows the new page
+type Screens = Partial<Record<Route["name"], { preload: () => Promise<unknown> }>>;
+const CODE: Screens = {
+  bestof: BestOf, studio: Studio, queue: Queue, stats: Stats, stories: Stories, trash: Trash, approve: Approve, updates: Updates,
+  share: ShareClips, history: UploadHistory, slideshows: SlideshowList, slideshow: SlideshowEditor,
+};
+const EASY_CODE: Screens = { project: EasyProject, publish: EasyLibrary, settings: EasySettings };
+const PRO_CODE: Screens = { publish: ClipLibrary, settings: Settings };
 
 /** The simple screen: three places, the theme and the small "..." menu. Nothing else (1.2.102: no Pro switch). */
 function EasyTopBar() {
@@ -256,6 +283,8 @@ export default function App() {
   const { state, set } = useAppState();
   const { mode, settings: ui, update: updateUi } = useUiMode();
   const easy = mode === "easy";
+  useScrolled();
+  useEffect(() => setPreloader((r) => ((easy ? EASY_CODE : PRO_CODE)[r.name] ?? CODE[r.name])?.preload() ?? Promise.resolve()), [easy]);
   const [splashDone, setSplashDone] = useState(false);
   const [onboarded, setOnboarded] = useState(false);
   const [manualWhatsNew, setManualWhatsNew] = useState(false);

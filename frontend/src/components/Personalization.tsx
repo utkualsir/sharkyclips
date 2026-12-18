@@ -130,6 +130,17 @@ export function Personalization({ easy }: { easy?: boolean }) {
             </div>
           </fieldset>
 
+          {/* 1.2.112 glass */}
+          <div className="pz-block">
+            <div className="toggle-line" data-testid="pz-glass">
+              <span>
+                <b>{t("pz.glass")}</b>
+                <span className="field-hint">{p.preset === "contrast" ? t("pz.glass_contrast") : t("pz.glass_hint")}</span>
+              </span>
+              <Toggle checked={p.glass && p.preset !== "contrast"} onChange={(v) => setPersonal({ glass: v })} label={t("pz.glass")} disabled={p.preset === "contrast"} />
+            </div>
+          </div>
+
           <div className="pz-actions">
             <button
               type="button"

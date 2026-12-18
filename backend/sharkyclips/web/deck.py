@@ -106,13 +106,30 @@ def check(project: Project, cids: list[str], on: bool) -> dict:
     cids = [c for c in dict.fromkeys(cids) if c in known]
     if not cids:
         raise SharkyClipsError("This clip isn't there any more.", "Reload the page.")
+    # 1.2.112: before anything is decided the best clip comes ticked by itself (share.mark_checked). The first
+    # own tick keeps that one as a real pick: it used to lose its tick as soon as another clip was ticked, so
+    # "Select all" was never all and the next click on the button did the opposite.
+    best = None if load(project)["decisions"] else _ticked_by_default(project)
     with _lock:
         d = load(project)
+        if best and best not in cids and not d["decisions"]:
+            d["decisions"][best] = {"d": "pick", "at": _now()}
         for cid in cids:
             d["decisions"][cid] = {"d": "pick" if on else "skip", "at": _now()}
         d["log"] = [c for c in d["log"] if c not in cids] + cids
         _save(project, d)
     return _counts(project)
+
+
+def _ticked_by_default(project: Project) -> str | None:
+    """The one clip ticked only because nothing is decided yet (no high score at all); None: there is none."""
+    from . import share
+
+    cards = [c for c in share.board(project)["clips"] if c["status"]["kind"] == "not_shared"]
+    on = [c for c in cards if c["checked"]]
+    if len(on) != 1 or on[0]["manual"] or (on[0]["viral_score"] or 0) >= share.HIGH_SCORE:
+        return None  # ticked by its own score: that tick stays whatever is decided for the others
+    return on[0]["id"]
 
 
 def undo(project: Project) -> dict:

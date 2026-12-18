@@ -200,6 +200,10 @@ jobs:
       - name: Preview matches the render plan
         working-directory: frontend
         run: node scripts/preview-check.mjs http://127.0.0.1:8799 "$LAYOUT_PID" "$RUNNER_TEMP/layout-shots"
+      - name: Interface 2.0 (glass contrast from the pixels, slim top bar, view transitions, reduced motion)
+        # 1.2.112 frontend/scripts/ui2-check.mjs
+        working-directory: frontend
+        run: LAYOUT_CHANNEL=chromium node scripts/ui2-check.mjs http://127.0.0.1:8799 "$LAYOUT_PID" "$RUNNER_TEMP/layout-shots"
       - name: Say clip it + Disk space in 12 languages, 3 presets, light / dark (axe + layout, 1280x800)
         working-directory: frontend
         run: node scripts/voice-disk-check.mjs http://127.0.0.1:8799

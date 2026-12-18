@@ -84,6 +84,13 @@
 
 /* ================================================================ Classic (default), dark */
 :root {
+  /* 1.2.112 glass (ui2.css): how solid the bar / the menus stay. Low enough to see the page through, high enough
+     that every text on them keeps 4.5:1 over pure black and pure white (test_glass.py) */
+  --glass-bar: 82%;
+  --glass-pop: 86%;
+  --glass-glow: radial-gradient(900px 420px at 88% -140px, rgba(217, 181, 106, 0.1), transparent 70%), radial-gradient(1000px 520px at 6% -180px, rgba(91, 127, 209, 0.14), transparent 70%);
+  --glass-sheen: rgba(255, 255, 255, 0.07);
+  --glass-edge: rgba(217, 181, 106, 0.32);
   color-scheme: dark;
   --cut-k: 0; /* 1 = cut corners (Shark Sign) */
   --cut: 0px;
@@ -164,6 +171,13 @@
 /* ================================================================ Classic, light */
 :root[data-theme="light"],
 [data-theme-local="light"] {
+  /* 1.2.112 glass (ui2.css): how solid the bar / the menus stay. Low enough to see the page through, high enough
+     that every text on them keeps 4.5:1 over pure black and pure white (test_glass.py) */
+  --glass-bar: 90%;
+  --glass-pop: 91%;
+  --glass-glow: radial-gradient(900px 420px at 88% -140px, rgba(212, 174, 92, 0.12), transparent 70%), radial-gradient(1000px 520px at 6% -180px, rgba(22, 80, 200, 0.06), transparent 70%);
+  --glass-sheen: rgba(255, 255, 255, 0.9);
+  --glass-edge: rgba(176, 138, 58, 0.34);
   color-scheme: light;
   --bg: #f9fafc;
   --surface: #ffffff;
@@ -234,6 +248,13 @@
    The open sea at night: abyssal blue surfaces, sea-glass teal for every action and "hit",
    a faint surface light from above (--page-glow), coral for bleeps. */
 :root[data-preset="ocean"] {
+  /* 1.2.112 glass (ui2.css): how solid the bar / the menus stay. Low enough to see the page through, high enough
+     that every text on them keeps 4.5:1 over pure black and pure white (test_glass.py) */
+  --glass-bar: 84%;
+  --glass-pop: 89%;
+  --glass-glow: radial-gradient(900px 420px at 88% -140px, rgba(63, 208, 201, 0.1), transparent 70%), radial-gradient(1000px 520px at 6% -180px, rgba(124, 198, 255, 0.08), transparent 70%);
+  --glass-sheen: rgba(255, 255, 255, 0.07);
+  --glass-edge: rgba(63, 208, 201, 0.32);
   --page-glow: radial-gradient(1100px 420px at 50% -160px, rgba(63, 208, 201, 0.1), transparent 70%);
   --bg: #061423;
   --surface: #0a1d31;
@@ -297,6 +318,13 @@
 /* ================================================================ Ocean, light: a sunny shallow */
 :root[data-preset="ocean"][data-theme="light"],
 :root[data-preset="ocean"] [data-theme-local="light"] {
+  /* 1.2.112 glass (ui2.css): how solid the bar / the menus stay. Low enough to see the page through, high enough
+     that every text on them keeps 4.5:1 over pure black and pure white (test_glass.py) */
+  --glass-bar: 90%;
+  --glass-pop: 89%;
+  --glass-glow: radial-gradient(900px 420px at 88% -140px, rgba(15, 155, 148, 0.09), transparent 70%), radial-gradient(1000px 520px at 6% -180px, rgba(11, 94, 168, 0.06), transparent 70%);
+  --glass-sheen: rgba(255, 255, 255, 0.9);
+  --glass-edge: rgba(10, 107, 102, 0.3);
   --page-glow: radial-gradient(1100px 420px at 50% -160px, rgba(15, 155, 148, 0.09), transparent 70%);
   --bg: #eaf2f7;
   --surface: #ffffff;

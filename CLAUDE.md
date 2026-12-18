@@ -266,6 +266,11 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   Question at the end of a Short = `question.py` (off by default; config `comment_question`, clip prefs `question` /
   `question_text`; written in English first, then put into the content language; last 2.5 s, drawn by `clips.build_ass` and the live preview alike). E2E: golden path step 7
   (`frontend/scripts/long-video-check.mjs`). Tests: `test_long_video.py`, `test_question.py`.
+- UI 2.0 (1.2.112): view transitions = `frontend/src/vt.ts` (`viewTransition(kind, update, {from,to})`, one shared name `vt-hero`,
+  `html[data-vt]`; pages load through `screen()` in App.tsx, never React `lazy`: it shows an empty frame), slim bar = `scrolled.ts`, all
+  looks in `ui2.css` (loaded last). Glass = prefs `glass` (default on), `html[data-glass]`, colours `--glass-*` in themes.css, blur only
+  on pseudo elements. Windows' "reduce motion" always wins (`motion.tsx`, `data-calm`). Checks: `ui2-check.mjs` (contrast from pixels),
+  `tick-race-check.mjs` (board answers that arrive late and out of order must never undo a newer tick).
 - Browser checks on a shared fixture server set up their own state and put it back (`frontend/scripts/fixture-state.mjs`:
   mode checked after setting, settings / review / clips made by hand restored, also on a crash); prove order
   independence with `node frontend/scripts/run-shuffled.mjs <url> <pid> [rounds] [seed]`.

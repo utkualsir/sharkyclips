@@ -15,7 +15,7 @@
 // A wanted mode is checked after it is set: a request the server ignores fails loudly instead of the
 // check silently running in whatever mode the previous check left.
 
-const SETTINGS_KEYS = ["ui_language", "output_language", "ui_personal"];
+const SETTINGS_KEYS = ["ui_language", "output_language", "ui_personal", "ui_motion"];
 const REVIEW_KEYS = ["options", "edits", "accepted", "rejected", "music"];
 
 async function json(res, what) {

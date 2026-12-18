@@ -9,6 +9,240 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.112] - 2026-12-19
+A fresh look: frosted glass, smooth page changes and buttons that feel alive. And the ticks on the Share page are now always right.
+
+### New
+- Glass look: the top bar, the menus and the heads of cards and panels look like frosted glass. Every text stays easy to read. You can switch it off in Settings > Personalization.
+- Smooth changes: the title of a video flies into its page, a clip grows into the player, and pages and tabs blend into each other.
+- The top bar gets slimmer when you scroll, so you see more of your clips.
+
+### Improved
+- Buttons, switches and tick boxes move with a soft spring.
+- If your computer is set to show less motion, the app now has no animations at all.
+
+### Fixed
+- When no clip had a high score, the best one lost its tick as soon as you ticked another clip. Because of this, “Select none” could do the opposite.
+- On a slow computer an old answer could bring back ticks you had just changed. Now your last click always wins.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Yepyeni bir görünüm: buzlu cam, akıcı sayfa geçişleri ve canlı hissettiren butonlar. Paylaş sayfasındaki işaretler de artık her zaman doğru.
+
+### Yeni
+- Cam görünüm: üst çubuk, menüler ve kart ile panel başlıkları buzlu cam gibi. Bütün yazılar rahat okunuyor. Ayarlar > Kişiselleştirme'den kapatabilirsin.
+- Akıcı geçişler: videonun başlığı kendi sayfasına uçuyor, klip büyüyüp oynatıcıya dönüşüyor, sayfalar ve sekmeler yumuşakça birbirine geçiyor.
+- Aşağı kaydırınca üst çubuk inceliyor, böylece kliplerinin daha fazlasını görüyorsun.
+
+### İyileştirmeler
+- Butonlar, anahtarlar ve işaret kutuları yumuşak bir yay hareketiyle tepki veriyor.
+- Bilgisayarın daha az hareket göstermeye ayarlıysa uygulamada artık hiç animasyon yok.
+
+### Düzeltmeler
+- Hiçbir klibin puanı yüksek değilken, başka bir klibi işaretlediğin anda en iyi klibin işareti kayboluyordu. Bu yüzden “Hiçbirini seçme” tersini yapabiliyordu.
+- Yavaş bir bilgisayarda geç gelen eski bir yanıt, az önce değiştirdiğin işaretleri geri getirebiliyordu. Artık her zaman son tıklaman geçerli.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Un aspecto nuevo: cristal esmerilado, cambios de página suaves y botones con vida. Y las marcas de la página Compartir ahora siempre son correctas.
+
+### Nuevo
+- Aspecto de cristal: la barra superior, los menús y las cabeceras de tarjetas y paneles parecen cristal esmerilado. Todos los textos se leen bien. Puedes desactivarlo en Configuración > Personalización.
+- Cambios suaves: el título de un vídeo vuela hasta su página, un clip crece hasta ser el reproductor, y las páginas y pestañas se funden entre sí.
+- La barra superior se hace más fina al bajar, así ves más clips.
+
+### Mejoras
+- Los botones, interruptores y casillas se mueven con un muelle suave.
+- Si tu ordenador está configurado para mostrar menos movimiento, la app ya no tiene ninguna animación.
+
+### Correcciones
+- Cuando ningún clip tenía una puntuación alta, el mejor perdía su marca en cuanto marcabas otro. Por eso “No marcar ninguno” podía hacer lo contrario.
+- En un ordenador lento, una respuesta antigua podía devolver marcas que acababas de cambiar. Ahora siempre gana tu último clic.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Um visual novo: vidro fosco, trocas de página suaves e botões com vida. E as marcações da página Compartilhar agora estão sempre certas.
+
+### Novo
+- Visual de vidro: a barra superior, os menus e o topo dos cartões e painéis parecem vidro fosco. Todos os textos continuam fáceis de ler. Dá para desligar em Configurações > Personalização.
+- Trocas suaves: o título de um vídeo voa até a página dele, um clipe cresce até virar o player, e páginas e abas se misturam com suavidade.
+- A barra superior fica mais fina quando você rola a página, e você vê mais clipes.
+
+### Melhorias
+- Botões, chaves e caixas de marcação se movem como uma mola suave.
+- Se o seu computador está configurado para mostrar menos movimento, o app agora não tem nenhuma animação.
+
+### Correções
+- Quando nenhum clipe tinha pontuação alta, o melhor perdia a marcação assim que você marcava outro. Por isso, “Desmarcar todos” podia fazer o contrário.
+- Em um computador lento, uma resposta antiga podia trazer de volta marcações que você tinha acabado de mudar. Agora vale sempre o seu último clique.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Ein frischer Look: Milchglas, weiche Seitenwechsel und lebendige Knöpfe. Und die Häkchen auf der Seite Teilen stimmen jetzt immer.
+
+### Neu
+- Glas-Look: Die obere Leiste, die Menüs und die Köpfe von Karten und Panels sehen aus wie Milchglas. Jeder Text bleibt gut lesbar. Ausschalten kannst du es unter Einstellungen > Personalisierung.
+- Weiche Wechsel: Der Titel eines Videos fliegt auf seine Seite, ein Clip wächst zum Player, Seiten und Tabs gehen sanft ineinander über.
+- Die obere Leiste wird beim Scrollen schmaler, so siehst du mehr von deinen Clips.
+
+### Verbessert
+- Knöpfe, Schalter und Häkchen federn sanft.
+- Wenn dein Computer weniger Bewegung zeigen soll, hat die App jetzt gar keine Animationen mehr.
+
+### Behoben
+- Wenn kein Clip eine hohe Punktzahl hatte, verlor der beste sein Häkchen, sobald du einen anderen angehakt hast. Darum konnte „Keine auswählen“ das Gegenteil tun.
+- Auf einem langsamen Computer konnte eine alte Antwort Häkchen zurückbringen, die du gerade geändert hattest. Jetzt zählt immer dein letzter Klick.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Un nouveau look : verre dépoli, changements de page fluides et boutons vivants. Et les coches de la page Partager sont maintenant toujours justes.
+
+### Nouveau
+- Look verre : la barre du haut, les menus et l'en-tête des cartes et des panneaux ressemblent à du verre dépoli. Tous les textes restent faciles à lire. Tu peux le désactiver dans Paramètres > Personnalisation.
+- Changements fluides : le titre d'une vidéo vole vers sa page, un clip grandit jusqu'au lecteur, les pages et les onglets se fondent l'un dans l'autre.
+- La barre du haut s'affine quand tu fais défiler la page : tu vois plus de clips.
+
+### Améliorations
+- Les boutons, les interrupteurs et les cases bougent avec un léger ressort.
+- Si ton ordinateur est réglé pour montrer moins de mouvement, l'application n'a plus aucune animation.
+
+### Corrections
+- Quand aucun clip n'avait un score élevé, le meilleur perdait sa coche dès que tu en cochais un autre. Du coup, « Tout décocher » pouvait faire le contraire.
+- Sur un ordinateur lent, une ancienne réponse pouvait ramener des coches que tu venais de changer. Maintenant, ton dernier clic gagne toujours.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Friss megjelenés: tejüveg, sima oldalváltások és élő gombok. A Megosztás oldal pipái pedig mostantól mindig helyesek.
+
+### Új
+- Üveges megjelenés: a felső sáv, a menük, valamint a kártyák és panelek fejléce tejüvegnek látszik. Minden szöveg jól olvasható marad. A Beállítások > Személyre szabás alatt kikapcsolhatod.
+- Sima váltások: a videó címe átrepül a saját oldalára, a klip lejátszóvá nő, az oldalak és a fülek finoman olvadnak egymásba.
+- Görgetéskor a felső sáv vékonyabb lesz, így többet látsz a klipjeidből.
+
+### Fejlesztések
+- A gombok, kapcsolók és pipák lágyan rugóznak.
+- Ha a számítógéped kevesebb mozgásra van állítva, az alkalmazásban már egyáltalán nincs animáció.
+
+### Javítások
+- Ha egyik klipnek sem volt magas pontszáma, a legjobb elvesztette a pipáját, amint egy másikat kipipáltál. Emiatt az „Egyik sem” gomb az ellenkezőjét tehette.
+- Lassú gépen egy régi válasz visszahozhatta azokat a pipákat, amelyeket épp megváltoztattál. Most mindig az utolsó kattintásod számít.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Nowy wygląd: matowe szkło, płynne przejścia między stronami i żywe przyciski. A zaznaczenia na stronie Udostępnij są teraz zawsze poprawne.
+
+### Nowości
+- Wygląd szkła: górny pasek, menu oraz nagłówki kart i paneli wyglądają jak matowe szkło. Każdy tekst pozostaje czytelny. Wyłączysz to w Ustawienia > Personalizacja.
+- Płynne przejścia: tytuł filmu przelatuje na jego stronę, klip rośnie do odtwarzacza, a strony i karty łagodnie się przenikają.
+- Górny pasek robi się cieńszy podczas przewijania, więc widzisz więcej klipów.
+
+### Ulepszenia
+- Przyciski, przełączniki i pola wyboru poruszają się jak miękka sprężyna.
+- Jeśli komputer jest ustawiony na mniej ruchu, aplikacja nie ma już żadnych animacji.
+
+### Poprawki
+- Gdy żaden klip nie miał wysokiego wyniku, najlepszy tracił zaznaczenie, gdy tylko zaznaczono inny. Dlatego „Odznacz wszystkie” mogło zadziałać odwrotnie.
+- Na wolnym komputerze stara odpowiedź mogła przywrócić zaznaczenia, które właśnie zmieniono. Teraz zawsze liczy się ostatnie kliknięcie.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Свежий вид: матовое стекло, плавные переходы между страницами и живые кнопки. А галочки на странице «Поделиться» теперь всегда верные.
+
+### Новое
+- Вид стекла: верхняя панель, меню и шапки карточек и панелей похожи на матовое стекло. Все тексты остаются легко читаемыми. Выключить можно в Настройки > Персонализация.
+- Плавные переходы: название видео перелетает на его страницу, клип вырастает в плеер, страницы и вкладки мягко сменяют друг друга.
+- При прокрутке верхняя панель становится тоньше, и видно больше клипов.
+
+### Улучшения
+- Кнопки, переключатели и галочки мягко пружинят.
+- Если компьютер настроен показывать меньше движения, в приложении теперь совсем нет анимаций.
+
+### Исправления
+- Когда ни у одного клипа не было высокой оценки, лучший терял галочку, как только вы отмечали другой. Из-за этого «Снять все» могло сделать наоборот.
+- На медленном компьютере старый ответ мог вернуть только что изменённые галочки. Теперь всегда важен ваш последний клик.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+مظهر جديد: زجاج ضبابي، وتنقّل سلس بين الصفحات، وأزرار تنبض بالحياة. كما أن علامات الاختيار في صفحة المشاركة صارت صحيحة دائمًا.
+
+### جديد
+- مظهر الزجاج: الشريط العلوي والقوائم ورؤوس البطاقات واللوحات تبدو كزجاج ضبابي. وتبقى كل النصوص سهلة القراءة. يمكنك إيقافه من الإعدادات > التخصيص.
+- تنقّل سلس: عنوان الفيديو يطير إلى صفحته، والمقطع يكبر ليصبح المشغّل، والصفحات وعلامات التبويب تتداخل بنعومة.
+- يصبح الشريط العلوي أنحف عند التمرير، فترى المزيد من مقاطعك.
+
+### تحسينات
+- الأزرار والمفاتيح ومربعات الاختيار تتحرك كنابض ناعم.
+- إذا كان حاسوبك مضبوطًا على حركة أقل، فلن تظهر في التطبيق أي رسوم متحركة.
+
+### إصلاحات
+- عندما لم يكن لأي مقطع تقييم عالٍ، كان أفضل مقطع يفقد علامته بمجرد أن تحدد مقطعًا آخر. ولهذا كان «إلغاء تحديد الكل» قد يفعل العكس.
+- على حاسوب بطيء كان رد قديم قد يعيد علامات غيّرتها للتو. الآن نقرتك الأخيرة هي المعتمدة دائمًا.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+全新外观：磨砂玻璃、流畅的页面切换和更灵动的按钮。分享页面上的勾选现在也始终正确。
+
+### 新功能
+- 玻璃外观：顶部栏、菜单以及卡片和面板的标题看起来像磨砂玻璃，所有文字依然清晰易读。可以在“设置 > 个性化”中关闭。
+- 流畅切换：视频标题会飞入它的页面，片段会放大成播放器，页面和标签之间柔和过渡。
+- 向下滚动时顶部栏会变窄，让你看到更多片段。
+
+### 改进
+- 按钮、开关和勾选框带有柔和的弹性。
+- 如果你的电脑设置为减少动态效果，应用现在完全没有动画。
+
+### 修复
+- 当没有片段得分较高时，只要勾选另一个片段，最好的那个就会失去勾选，因此“全部取消”可能会做出相反的事。
+- 在较慢的电脑上，迟来的旧结果可能会恢复你刚改过的勾选。现在始终以你最后一次点击为准。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+新しい見た目になりました。すりガラス、なめらかなページ切り替え、心地よく動くボタンです。共有ページのチェックも、いつも正しくなりました。
+
+### 新機能
+- ガラスの見た目：上のバー、メニュー、カードやパネルの見出しがすりガラス風になりました。文字は読みやすいままです。「設定 > 個人用設定」でオフにできます。
+- なめらかな切り替え：動画のタイトルがそのページへ移動し、クリップが大きくなってプレーヤーになり、ページやタブがやわらかく切り替わります。
+- スクロールすると上のバーが細くなり、クリップがより多く見えます。
+
+### 改善
+- ボタン、スイッチ、チェックボックスがやわらかいバネのように動きます。
+- パソコンで動きを減らす設定にしている場合、アプリのアニメーションはすべてなくなります。
+
+### 修正
+- 高いスコアのクリップがないとき、別のクリップにチェックを入れると、いちばん良いクリップのチェックが外れていました。そのため「すべて外す」が逆の動きをすることがありました。
+- 遅いパソコンでは、古い応答が変更したばかりのチェックを元に戻すことがありました。今は最後のクリックが必ず反映されます。
+
+</details>
+
 ## [1.2.111] - 2026-12-18
 The long video card now sits under your clips, so nothing on the Share page moves while it is being made.
 

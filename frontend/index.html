@@ -27,6 +27,8 @@
             t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
           root.setAttribute("data-theme", t);
           root.setAttribute("data-preset", p && /^(classic|ocean|contrast)$/.test(p.preset) ? p.preset : "classic");
+          // 1.2.112 the glass look (personalize.ts glassOn)
+          root.setAttribute("data-glass", (p && (p.glass === false || p.preset === "contrast")) || window.matchMedia("(prefers-reduced-transparency: reduce)").matches ? "off" : "on");
           var vars = st && st.vars && st.vars[t];
           if (vars) for (var k in vars) if (/^--[\w-]+$/.test(k)) root.style.setProperty(k, String(vars[k]));
           var bar = st && st.bar && st.bar[t];
@@ -40,9 +42,10 @@
           var l = localStorage.getItem("cf-lang") || "tr";
           document.documentElement.lang = l;
           document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
-          // Animation level (Settings > Animations), capped by the OS reduce-motion setting.
+          // Animation level (Settings > Animations); the system's "reduce motion" setting means off (motion.tsx).
           var m = localStorage.getItem("sc-motion") || "full";
-          if (m !== "off" && (m === "reduced" || window.matchMedia("(prefers-reduced-motion: reduce)").matches)) m = "reduced";
+          var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if (calm) { m = "off"; root.setAttribute("data-calm", ""); }
           document.documentElement.setAttribute("data-motion", m === "off" ? "off" : m === "reduced" ? "reduced" : "full");
           // Coming from the launcher's splash page: paint its last frame at once (#boot-launch),
           // the app then flies the logo into the header (components/Launch.tsx).

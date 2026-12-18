@@ -16,6 +16,7 @@ import { useI18n } from "../i18n";
 import { useJobs } from "../jobs";
 import { useMeta } from "../meta";
 import { go, href } from "../router";
+import { rememberOpened } from "../vt";
 
 const PENDING = "sc-easy-pending"; // the import job this browser is waiting for (survives a reload)
 
@@ -335,12 +336,12 @@ export default function EasyHome() {
           <ul className="ez-recent-list">
             {recent.slice(0, 8).map((p) => (
               <li key={p.id}>
-                <a className="ez-recent-item" href={href.project(p.id)}>
+                <a className="ez-recent-item" href={href.project(p.id)} data-vt-item={p.id} onClick={() => rememberOpened(p.id, p.title)}>
                   <span className="ez-recent-thumb">
                     {p.duration ? <img src={urls.thumb(p.id, String(p.clips))} alt="" loading="lazy" /> : <Icon name="film" />}
                   </span>
                   <span className="ez-recent-text">
-                    <b dir="auto">{p.title}</b>
+                    <b dir="auto" data-vt-title>{p.title}</b>
                     <span className="muted">
                       {p.busy ? t("easy.recent_working") : p.clips ? t("easy.recent_clips", { n: p.clips }) : t("easy.recent_empty")}
                       {p.duration ? `, ${fmtTime(p.duration)}` : ""}

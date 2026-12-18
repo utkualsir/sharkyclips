@@ -88,22 +88,45 @@ try {
   {
     const { ctx, page, errors } = await open();
     await page.waitForSelector(".share-grid .sh-card");
+    // 1.2.112: every wait is for a real state (the screen's ticks, what the server stored), never a fixed pause
+    const stored = async (want) => {
+      for (let i = 0; i < 150; i++) {
+        const cards = (await (await fetch(`${base}/api/deck/${P}`)).json()).cards;
+        if (want(cards)) return true;
+        await new Promise((f) => setTimeout(f, 100));
+      }
+      return false;
+    };
+    const state = () =>
+      page.evaluate(() => ({
+        all: document.querySelector('[data-testid="share-select-all"]')?.getAttribute("data-all"),
+        ticks: [...document.querySelectorAll('[data-testid="sh-tick"]')].map((e) => `${e.closest(".sh-card").dataset.clip}:${Number(e.checked)}`).join(" "),
+      }));
     const ticks = () => page.locator('[data-testid="sh-tick"]').evaluateAll((els) => els.filter((e) => e.checked).length);
     check((await ticks()) > 0, "the best clips come ticked");
     check(!(await page.locator('[data-testid="share-go"]').isDisabled()), "Share is on with ticked clips");
     const all = page.locator('[data-testid="share-select-all"]');
     if ((await all.getAttribute("data-all")) !== "1") await all.click(); // Select all
     await page.waitForSelector('[data-testid="share-select-all"][data-all="1"]');
+    check(await stored((c) => c.every((x) => x.decision === "pick")), `Select all: the server has every clip (${JSON.stringify(await state())})`);
+    // the board read the server's answer: all are still ticked (the best one used to lose its tick here)
+    await Promise.all([
+      page.waitForResponse((r) => r.url().endsWith(`/api/share/${P}`) && r.ok()),
+      page.evaluate(() => window.dispatchEvent(new CustomEvent("sc-share-changed"))),
+    ]);
+    check((await state()).all === "1", `still "Select none" after the board was read again (${JSON.stringify(await state())})`);
     await all.click(); // Select none
-    await page.waitForFunction(() => ![...document.querySelectorAll('[data-testid="sh-tick"]')].some((e) => e.checked));
+    await page
+      .waitForFunction(() => ![...document.querySelectorAll('[data-testid="sh-tick"]')].some((e) => e.checked), null, { timeout: 10000 })
+      .catch(async () => check(false, `Select none left ticks: ${JSON.stringify(await state())}`));
+    check(await stored((c) => c.every((x) => x.decision === "skip")), "Select none: the server has it");
     check(await page.locator('[data-testid="share-go"]').isDisabled(), "nothing ticked: Share is off (no 'every new clip')");
     await page.reload({ waitUntil: "load" });
-    await page.waitForSelector(".share-grid .sh-card");
-    await page.waitForTimeout(600);
+    await page.waitForSelector('[data-testid="share-select-all"][data-all="0"]');
     check((await ticks()) === 0 && (await page.locator('[data-testid="share-go"]').isDisabled()), "after a reload: still nothing ticked, Share still off");
     await page.locator('[data-testid="sh-tick"]').first().check();
-    await page.waitForTimeout(500);
-    check(!(await page.locator('[data-testid="share-go"]').isDisabled()), "one tick: Share is on again");
+    const on = await page.waitForSelector('[data-testid="share-go"]:not([disabled])', { timeout: 10000 }).then(() => true, () => false);
+    check(on, "one tick: Share is on again");
     check(!errors.length, `no page errors (${errors.slice(0, 2).join(" | ")})`);
     await ctx.close();
     await restoreDeck(base, H, P, deck0);

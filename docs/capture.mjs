@@ -119,6 +119,17 @@ if (mode === "drop") {
     const lead = (Date.now() - t0) / 1000;
     await page.locator(".sh-card").first().hover();
     await sleep(1200);
+    // 1.2.112: the card grows into the player and back, the bar gets slimmer on scroll
+    await page.locator('.sh-card [data-testid="sh-edit-open"]').first().click();
+    await page.waitForSelector('[data-testid="clip-edit"] [data-live="ready"]', { timeout: 30000 });
+    await sleep(2600);
+    await page.keyboard.press("Escape");
+    await sleep(900);
+    for (let i = 0; i < 8; i++) {
+      await page.mouse.wheel(0, 40);
+      await sleep(45);
+    }
+    await sleep(700);
     const ticks = page.locator('.sh-card [data-testid="sh-tick"]');
     const n = await ticks.count();
     // keep the best ones ticked; untick the last ticked card so the "untick what you don't want" step shows

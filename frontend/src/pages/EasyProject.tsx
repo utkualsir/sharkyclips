@@ -10,6 +10,7 @@ import { Icon } from "../components/Icons";
 import { useI18n } from "../i18n";
 import { useJobs } from "../jobs";
 import { href } from "../router";
+import { openedTitle } from "../vt";
 import { shareChanged } from "../share";
 import { ShareBoardView } from "./ShareClips";
 import MatchTimeline from "../components/MatchTimeline";
@@ -67,7 +68,14 @@ export default function EasyProject({ id, fromLibrary = false }: { id: string; f
   if (!view) {
     return (
       <main className="page ez-page" aria-busy="true">
-        <div className="skeleton" style={{ height: 40, width: "50%", marginBottom: 24 }} />
+        {/* 1.2.112: opened from a list: its title is known, show it at once (it flies here from the list) */}
+        {openedTitle(id) ? (
+          <h1 className="display ez-opening" dir="auto" data-vt-project>
+            {openedTitle(id)}
+          </h1>
+        ) : (
+          <div className="skeleton" style={{ height: 40, width: "50%", marginBottom: 24 }} />
+        )}
         <div className="ez-grid">
           {[0, 1, 2].map((i) => (
             <div key={i} className="skeleton ez-card-skel" />
