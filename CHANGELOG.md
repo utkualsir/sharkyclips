@@ -9,6 +9,120 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.111] - 2026-12-18
+The long video card now sits under your clips, so nothing on the Share page moves while it is being made.
+
+### Fixed
+- While the long video was being made, its card could grow or shrink and push the clips and the “Select all” button down, so a click could land on the wrong place. Now the card is under the clips and the page stays still.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Uzun video kartı artık kliplerinin altında duruyor; video hazırlanırken Paylaş sayfasında hiçbir şey kaymıyor.
+
+### Düzeltmeler
+- Uzun video hazırlanırken kartı büyüyüp küçülebiliyor, klipleri ve “Hepsini seç” butonunu aşağı itiyordu; bu yüzden bir tıklama yanlış yere gelebiliyordu. Artık kart kliplerin altında ve sayfa yerinden oynamıyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+La tarjeta del vídeo largo ahora está debajo de tus clips, así que nada se mueve en la página Compartir mientras se prepara.
+
+### Correcciones
+- Mientras se preparaba el vídeo largo, su tarjeta podía crecer o encogerse y empujar hacia abajo los clips y el botón “Seleccionar todo”, así que un clic podía caer en el sitio equivocado. Ahora la tarjeta está debajo de los clips y la página no se mueve.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+O cartão do vídeo longo agora fica abaixo dos seus clipes, então nada se mexe na página Compartilhar enquanto ele é feito.
+
+### Correções
+- Enquanto o vídeo longo era feito, o cartão podia crescer ou diminuir e empurrar os clipes e o botão “Selecionar tudo” para baixo, e um clique podia cair no lugar errado. Agora o cartão fica abaixo dos clipes e a página não se mexe.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Die Karte des langen Videos steht jetzt unter deinen Clips, damit sich auf der Seite Teilen nichts bewegt, während es entsteht.
+
+### Behoben
+- Während das lange Video entstand, konnte seine Karte größer oder kleiner werden und die Clips und den Knopf „Alle auswählen“ nach unten schieben, sodass ein Klick an der falschen Stelle landen konnte. Jetzt steht die Karte unter den Clips und die Seite bleibt ruhig.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+La carte de la vidéo longue est maintenant sous vos clips : rien ne bouge sur la page Partager pendant sa création.
+
+### Corrections
+- Pendant la création de la vidéo longue, sa carte pouvait grandir ou rétrécir et pousser vers le bas les clips et le bouton « Tout sélectionner », et un clic pouvait tomber au mauvais endroit. Maintenant la carte est sous les clips et la page ne bouge plus.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A hosszú videó kártyája most a klipjeid alatt van, így a Megosztás oldalon semmi sem mozdul el, amíg készül.
+
+### Javítások
+- Amíg a hosszú videó készült, a kártyája nőhetett vagy zsugorodhatott, és lejjebb tolhatta a klipeket és a „Mind kijelölése” gombot, így egy kattintás rossz helyre kerülhetett. Most a kártya a klipek alatt van, és az oldal nem mozdul.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Karta długiego filmu jest teraz pod Twoimi klipami, więc nic na stronie Udostępnij się nie przesuwa, gdy film powstaje.
+
+### Poprawki
+- Gdy długi film powstawał, jego karta mogła rosnąć lub maleć i przesuwać w dół klipy oraz przycisk „Zaznacz wszystko”, więc kliknięcie mogło trafić w złe miejsce. Teraz karta jest pod klipami, a strona się nie rusza.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Карточка длинного видео теперь находится под вашими клипами, поэтому на странице «Поделиться» ничего не сдвигается, пока оно создаётся.
+
+### Исправления
+- Пока создавалось длинное видео, его карточка могла увеличиваться или уменьшаться и сдвигать вниз клипы и кнопку «Выбрать все», и нажатие могло попасть не туда. Теперь карточка под клипами, и страница не двигается.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+أصبحت بطاقة الفيديو الطويل الآن أسفل مقاطعك، فلا يتحرك شيء في صفحة المشاركة أثناء إنشائه.
+
+### إصلاحات
+- أثناء إنشاء الفيديو الطويل كانت بطاقته قد تكبر أو تصغر وتدفع المقاطع وزر «تحديد الكل» إلى الأسفل، فقد تقع النقرة في المكان الخطأ. الآن البطاقة أسفل المقاطع والصفحة ثابتة.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+长视频卡片现在位于你的片段下方，制作过程中分享页面上的内容不会再移动。
+
+### 修复
+- 制作长视频时，它的卡片可能变大或变小，把片段和“全选”按钮往下推，导致点击落在错误的位置。现在卡片在片段下方，页面保持不动。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+長い動画のカードがクリップの下に移り、作成中も共有ページの内容が動かなくなりました。
+
+### 修正
+- 長い動画の作成中、カードの大きさが変わってクリップや「すべて選択」ボタンが下に押され、クリックが別の場所に当たることがありました。今はカードがクリップの下にあり、ページは動きません。
+
+</details>
+
 ## [1.2.110] - 2026-12-18
 A small fix for the Share page. If you skipped 1.2.109: your long recording now becomes a 10-14 minute YouTube video by itself (see the Updates page).
 

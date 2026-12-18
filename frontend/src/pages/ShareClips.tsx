@@ -302,8 +302,6 @@ export function ShareBoardView({
       {board.history?.before && <AlreadyShared h={board.history.before} />}
       {batch && <BatchPanel pid={id} batch={batch} clips={clips} onChanged={load} onUnschedule={unschedule} />}
 
-      {long && <LongCard pid={id} view={long} setView={setLong} />}
-
       <div className="share-toolbar">
         {open.length > 0 && (
           <button
@@ -361,6 +359,9 @@ export function ShareBoardView({
           ))}
         </ul>
       )}
+
+      {/* under the clips: its height changes while it is made, and nothing above it may move (ticks, Select all) */}
+      {long && <LongCard pid={id} view={long} setView={setLong} />}
 
       <FreeSpacePanel board={board} onOpen={() => setFreeOpen(true)} />
 
