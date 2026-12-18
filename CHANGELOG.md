@@ -9,6 +9,120 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.110] - 2026-12-18
+A small fix for the Share page. If you skipped 1.2.109: your long recording now becomes a 10-14 minute YouTube video by itself (see the Updates page).
+
+### Fixed
+- When you pressed “Select all” and then quickly “Select none”, some clips could stay ticked. Now the ticks always do what you pressed last.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Paylaş sayfası için küçük bir düzeltme. 1.2.109'u atladıysan: uzun kaydın artık kendiliğinden 10-14 dakikalık bir YouTube videosuna dönüşüyor (Güncellemeler sayfasına bak).
+
+### Düzeltmeler
+- “Hepsini seç” ve hemen ardından “Hiçbirini seçme” basınca bazı klipler işaretli kalabiliyordu. Artık işaretler her zaman son bastığın şeyi yapıyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Un pequeño arreglo en la página Compartir. Si te saltaste la 1.2.109: tu grabación larga ahora se convierte sola en un vídeo de YouTube de 10 a 14 minutos (mira la página Actualizaciones).
+
+### Correcciones
+- Si pulsabas “Seleccionar todo” y enseguida “No seleccionar ninguno”, algunos clips podían quedar marcados. Ahora las marcas siempre hacen lo último que pulsaste.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Uma pequena correção na página Compartilhar. Se você pulou a 1.2.109: sua gravação longa agora vira sozinha um vídeo de 10 a 14 minutos para o YouTube (veja a página Atualizações).
+
+### Correções
+- Se você tocava em “Selecionar tudo” e logo depois em “Nenhum”, alguns clipes podiam continuar marcados. Agora as marcas sempre fazem o que você tocou por último.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Eine kleine Korrektur auf der Seite Teilen. Falls du 1.2.109 übersprungen hast: Deine lange Aufnahme wird jetzt von selbst ein YouTube-Video von 10 bis 14 Minuten (siehe die Seite Updates).
+
+### Behoben
+- Wenn du „Alle auswählen“ und gleich danach „Keine auswählen“ gedrückt hast, konnten einige Clips angehakt bleiben. Jetzt tun die Haken immer das, was du zuletzt gedrückt hast.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Une petite correction sur la page Partager. Si vous avez sauté la 1.2.109 : votre long enregistrement devient maintenant tout seul une vidéo YouTube de 10 à 14 minutes (voir la page Mises à jour).
+
+### Corrections
+- Si vous appuyiez sur « Tout sélectionner » puis tout de suite sur « Aucun », certains clips pouvaient rester cochés. Maintenant, les cases font toujours ce que vous avez demandé en dernier.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Egy kis javítás a Megosztás oldalon. Ha kihagytad az 1.2.109-et: a hosszú felvételed most magától 10-14 perces YouTube-videó lesz (lásd a Frissítések oldalt).
+
+### Javítások
+- Ha a „Mind kijelölése” után gyorsan a „Egyik sem” gombot nyomtad, néhány klip bejelölve maradhatott. Most a pipák mindig azt teszik, amit utoljára nyomtál.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Mała poprawka na stronie Udostępnij. Jeśli pominąłeś 1.2.109: Twoje długie nagranie samo zamienia się teraz w 10-14-minutowy film na YouTube (zobacz stronę Aktualizacje).
+
+### Poprawki
+- Gdy kliknąłeś „Zaznacz wszystko”, a zaraz potem „Odznacz wszystko”, niektóre klipy mogły zostać zaznaczone. Teraz zaznaczenia zawsze robią to, co kliknąłeś na końcu.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Небольшое исправление на странице «Поделиться». Если вы пропустили 1.2.109: ваша длинная запись теперь сама превращается в видео для YouTube на 10-14 минут (см. страницу «Обновления»).
+
+### Исправления
+- Если нажать «Выбрать все», а сразу после этого «Снять все», некоторые клипы могли остаться отмеченными. Теперь отметки всегда делают то, что вы нажали последним.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+إصلاح صغير في صفحة المشاركة. إذا تخطيت الإصدار 1.2.109: يتحول تسجيلك الطويل الآن وحده إلى فيديو YouTube مدته من 10 إلى 14 دقيقة (انظر صفحة التحديثات).
+
+### إصلاحات
+- عند الضغط على «تحديد الكل» ثم مباشرة على «إلغاء تحديد الكل»، كانت بعض المقاطع قد تبقى محددة. الآن تفعل علامات التحديد دائمًا آخر ما ضغطت عليه.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+分享页面的一个小修复。如果你跳过了 1.2.109：你的长录像现在会自动变成 10 到 14 分钟的 YouTube 视频（请看“更新”页面）。
+
+### 修复
+- 先点“全选”再马上点“全不选”时，有些片段可能仍然保持勾选。现在勾选总是按你最后一次点击的来。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+共有ページの小さな修正です。1.2.109 を飛ばした方へ：長い録画が自動で 10〜14 分の YouTube 動画になるようになりました（「アップデート」ページをご覧ください）。
+
+### 修正
+- 「すべて選択」のすぐ後に「選択を解除」を押すと、一部のクリップにチェックが残ることがありました。今は最後に押した操作どおりになります。
+
+</details>
+
 ## [1.2.109] - 2026-12-18
 Your long recording now becomes a good YouTube video by itself: 10 to 14 minutes, without the boring parts. You only press Share.
 

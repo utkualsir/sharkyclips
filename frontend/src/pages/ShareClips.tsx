@@ -215,11 +215,13 @@ export function ShareBoardView({
     setPlaying(null);
     setSwiping(true);
   };
+  // one tick request after the other: "Select all" then at once "Select none" must reach the server in that order
+  const tickQueue = useRef<Promise<unknown>>(Promise.resolve());
   const setTicks = (cids: string[], on: boolean) => {
     if (!cids.length) return;
     setOver((o) => ({ ...o, ...Object.fromEntries(cids.map((c) => [c, on])) }));
-    deckApi
-      .check(id, cids, on)
+    tickQueue.current = tickQueue.current
+      .then(() => deckApi.check(id, cids, on))
       .then(() => load())
       .catch((e) => {
         setOver((o) => Object.fromEntries(Object.entries(o).filter(([c]) => !cids.includes(c))));
