@@ -353,21 +353,21 @@ async function instagram() {
   const c = await connect("reels", "#allow");
   await click(row("reels").locator("button.btn-primary"), 200);
   if (await c.open()) {
-    await cap("Instagram's consent screen: instagram_business_basic, instagram_business_content_publish, instagram_business_manage_insights.", "3", 3200);
+    await cap("Meta's consent screen (log in with Instagram or Facebook): instagram_basic, instagram_content_publish, instagram_manage_insights.", "3", 3200);
     await moveTo(page.locator("li").nth(1));
     await sleep(1500);
     await click(page.locator("#allow"), 100);
     await page.waitForLoadState("load").catch(() => {});
     await settled().catch(() => {});
-    await cap("Instagram hands a one-time code back to the app on this computer, and the sign-in is finished.", "4", 2600);
+    await cap("Meta hands a one-time code back to the app on this computer, and the sign-in is finished.", "4", 2600);
   }
-  await openAccounts("instagram_business_basic: the app shows the connected account (username and picture). The token is stored encrypted on this computer.", "4");
+  await openAccounts("instagram_basic: the app shows the connected account (username and picture). The token is stored encrypted on this computer.", "4");
   await shot("instagram-connected");
 
   await boardAndShare(0, "reels", "The user picks a clip and presses Share with Instagram on.", "5");
   const who = page.locator('[data-testid="shs-who-reels"]');
   if (await who.count()) await moveTo(who);
-  await cap("instagram_business_basic: the share screen shows the account the clip goes to.", "5", 3500);
+  await cap("instagram_basic: the share screen shows the account the clip goes to.", "5", 3500);
   await shot("instagram-account");
   await click(page.locator(".shs-more-btn"), 900);
   const capField = page.locator('[data-testid="share-text-input"]').first();
@@ -377,9 +377,9 @@ async function instagram() {
   }
   await cap("The caption is shown first, and the user can edit it.", "5", 3500);
   await shot("instagram-caption");
-  await shareAndWait("reels", "instagram_business_content_publish: container, upload, publish. Uploading -> Processing -> Shared.", "6");
+  await shareAndWait("reels", "instagram_content_publish: container, upload, publish. Uploading -> Processing -> Shared.", "6");
   await cap("Shared. The app shows the link to the Reel on the user's professional account.", "7", 3500);
-  await numbers("instagram_business_manage_insights: views of Reels posted with SharkyClips.", "8");
+  await numbers("instagram_manage_insights: views of Reels posted with SharkyClips.", "8");
   await sleep(3000);
   await disconnect("reels", "Settings > Accounts > Instagram > Disconnect deletes the token and the numbers from this computer.", "9");
 }

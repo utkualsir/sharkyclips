@@ -26,18 +26,18 @@ browser first, so the login and consent screens are shown.
 | 8 | Open the link in TikTok: the post on the account (in the sandbox it is "Only me") | "The clip is on the user's TikTok." |
 | 9 | Settings > Accounts > TikTok > **Disconnect** | "Disconnect revokes the token and deletes the data on this computer." |
 
-## Instagram (Instagram API with Instagram Login)
+## Instagram (Instagram API with Unified Login)
 
 | # | Show | Caption |
 |---|---|---|
 | 1 | The SharkyClips home screen and the privacy policy's "Instagram data" section (also the data deletion instructions) | "Privacy policy and data deletion instructions." |
 | 2 | Settings > Accounts: Instagram "Not connected", press **Connect** | "The user connects Instagram once." |
-| 3 | Instagram's login and consent screen listing the permissions, press **Allow** | "instagram_business_basic, instagram_business_content_publish, instagram_business_manage_insights." |
-| 4 | The short "Connecting Instagram to SharkyClips" page, then the app: Instagram "Connected", username and picture | "instagram_business_basic: the app shows which account is connected." |
+| 3 | Meta's login page (Instagram or Facebook), the business portfolio, the Instagram account, then the list of permissions: confirm | "instagram_basic, instagram_content_publish, instagram_manage_insights." |
+| 4 | The short "Connecting Instagram to SharkyClips" page, then the app: Instagram "Connected", username and picture | "instagram_basic: the app shows which account is connected." |
 | 5 | Pick a clip, press **Share** with Instagram on; the account (username, picture) and the caption show, the caption is editable | "The share screen shows the account; the caption is shown first." |
-| 6 | Status Uploading -> Processing -> Shared, with the Reel's link | "instagram_business_content_publish: container, upload, publish." |
+| 6 | Status Uploading -> Processing -> Shared, with the Reel's link | "instagram_content_publish: container, upload, publish." |
 | 7 | Open the link: the Reel on the account | "The Reel is live on the user's professional account." |
-| 8 | Later: the views next to the clip | "instagram_business_manage_insights: views of Reels posted with SharkyClips." |
+| 8 | Later: the views next to the clip | "instagram_manage_insights: views of Reels posted with SharkyClips." |
 | 9 | Settings > Accounts > Instagram > **Disconnect** | "Disconnect deletes the token and the numbers from this computer." |
 
 ## Google (YouTube)

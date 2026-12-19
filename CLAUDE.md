@@ -277,6 +277,11 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   (`long_chapters` job, `fullvideo.rename_chapters`). The card's "Share to YouTube" asks in one line (`lv-ask`). One recording goes up once:
   `fullvideo.source_key` / `out_before` (registry), `again` = you said yes. The full upload waits between chunks while a clip uploads
   (`fullvideo_api._clips_first`); after a restart `resume_upload` hands it back to the publish loop when it can't go on.
+- Instagram sign-in (1.2.114) = Meta's Unified Login (new apps can't have "Instagram Login"): `platforms.official_start` opens
+  facebook.com/dialog/oauth with `official.REELS_CONFIG` (no scope: the configuration holds the permissions, `UNIFIED_SCOPES` = what the
+  texts and the policy name), relay -> callback -> `_unified_finish` (code exchange on graph.facebook.com with the META app id + secret) ->
+  `me/assigned_instagram_accounts` -> a `graph: "facebook"` token. The keys in the CI secret are the Meta app's, not the Instagram app's.
+  The old Instagram Login (`ig_start`, own developer app) stays. Facts and links: `docs/platform-approval/meta.md`, section 3.
 - Browser checks on a shared fixture server set up their own state and put it back (`frontend/scripts/fixture-state.mjs`:
   mode checked after setting, settings / review / clips made by hand restored, also on a crash); prove order
   independence with `node frontend/scripts/run-shuffled.mjs <url> <pid> [rounds] [seed]`.

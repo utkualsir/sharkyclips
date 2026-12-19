@@ -92,11 +92,15 @@ def ig_upload_api() -> str:
 
 
 IG_VERSION = "v21.0"
-FB_VERSION = "v24.0"
+FB_VERSION = "v27.0"
 
 
 def fb_api() -> str:
     return _endpoint("SHARKYCLIPS_FB_ENDPOINT", "https://graph.facebook.com")
+
+
+def fb_login_host() -> str:
+    return _endpoint("SHARKYCLIPS_FB_ENDPOINT", "https://www.facebook.com")
 
 
 def _ig_graph(tok: dict) -> str:
@@ -140,6 +144,8 @@ def forget(name: str, everything: bool = True) -> None:
     Reconnect is one click."""
     if name == "tiktok":
         _tiktok_revoke()
+    if name == "reels":
+        _meta_revoke()
     _token_path(name).unlink(missing_ok=True)
     try:  # 1.2.103: the numbers read from the platform go too (privacy policy)
         purge_stats(name, everything=True)
@@ -150,6 +156,17 @@ def forget(name: str, everything: bool = True) -> None:
     _creator_cache.clear()
     if everything:
         (folder(name) / "app.enc").unlink(missing_ok=True)
+
+
+def _meta_revoke() -> None:
+    """1.2.114: Disconnect also ends the access at Meta (SharkyClips' own app only). Offline: best effort."""
+    tok = load_token("reels") or {}
+    if not (tok.get("official") and tok.get("graph") == "facebook" and tok.get("access_token")) or not meta_on():
+        return
+    try:
+        _http().delete(f"{fb_api()}/{FB_VERSION}/me/permissions", timeout=10, params={"access_token": tok["access_token"]})
+    except Exception:  # noqa: BLE001 - forget it locally anyway
+        pass
 
 
 def _tiktok_revoke() -> None:
@@ -266,9 +283,10 @@ def official_start(name: str, port: int) -> str:
     save_app("reels", {**(load_app("reels") or {}), "redirect": redirect})
     with _plock:
         _pending["ig"] = {"state": state, "redirect": redirect, "at": time.time(), "official": True}
-    q = {"client_id": keys["app_id"], "redirect_uri": redirect, "response_type": "code", "scope": IG_SCOPES,
-         "state": state, "enable_fb_login": "0", "force_reauth": "true"}
-    return f"{ig_auth_host()}/oauth/authorize?{urlencode(q)}"
+    # 1.2.114 Unified Login: the permissions live in the configuration (config_id), never in a scope
+    q = {"client_id": keys["app_id"], "config_id": keys["config_id"], "redirect_uri": redirect,
+         "response_type": "code", "state": state}
+    return f"{fb_login_host()}/dialog/oauth?{urlencode(q)}"
 
 
 def simple(name: str) -> dict:
@@ -698,10 +716,64 @@ _IG_TEXT = {
 }
 
 
-def _ig_error(key: str, **kw) -> SharkyClipsError:
+# 1.2.114: the same two problems after the one-click sign-in (nobody there has a token or a system user)
+_IG_OFFICIAL = {
+    "en": {"no_account": ('No Instagram professional account was shared with SharkyClips.',
+                          'In the Instagram app, switch to a Creator or Business account (free), then press Connect again and tick that account.'),
+           "no_publish": ("Instagram didn't allow SharkyClips to post to {account}.",
+                          'Press Connect again and leave every permission switched on.')},
+    "tr": {"no_account": ('SharkyClips ile paylaşılan bir Instagram profesyonel hesabı yok.',
+                          "Instagram uygulamasında İçerik Üretici veya İşletme hesabına geç (ücretsiz), sonra yeniden Bağlan'a bas ve o hesabı işaretle."),
+           "no_publish": ("Instagram, SharkyClips'in {account} hesabında paylaşım yapmasına izin vermedi.",
+                          "Yeniden Bağlan'a bas ve bütün izinleri açık bırak.")},
+    "es": {"no_account": ('No se compartió ninguna cuenta profesional de Instagram con SharkyClips.',
+                          'En la app de Instagram, cambia a una cuenta de creador o de empresa (gratis), pulsa Conectar otra vez y marca esa cuenta.'),
+           "no_publish": ('Instagram no permitió que SharkyClips publique en {account}.',
+                          'Pulsa Conectar otra vez y deja activados todos los permisos.')},
+    "pt": {"no_account": ('Nenhuma conta profissional do Instagram foi compartilhada com o SharkyClips.',
+                          'No app do Instagram, mude para uma conta de criador ou comercial (grátis), toque em Conectar de novo e marque essa conta.'),
+           "no_publish": ('O Instagram não permitiu que o SharkyClips publique em {account}.',
+                          'Toque em Conectar de novo e deixe todas as permissões ativadas.')},
+    "de": {"no_account": ('Es wurde kein professionelles Instagram-Konto für SharkyClips freigegeben.',
+                          'Wechsle in der Instagram-App zu einem Creator- oder Business-Konto (kostenlos), klicke wieder auf Verbinden und wähle dieses Konto aus.'),
+           "no_publish": ('Instagram erlaubt SharkyClips nicht, auf {account} zu posten.',
+                          'Klicke wieder auf Verbinden und lass alle Berechtigungen eingeschaltet.')},
+    "fr": {"no_account": ("Aucun compte professionnel Instagram n'a été partagé avec SharkyClips.",
+                          "Dans l'app Instagram, passe à un compte créateur ou entreprise (gratuit), appuie de nouveau sur Connecter et coche ce compte."),
+           "no_publish": ("Instagram n'a pas autorisé SharkyClips à publier sur {account}.",
+                          'Appuie de nouveau sur Connecter et laisse toutes les autorisations activées.')},
+    "hu": {"no_account": ('Nem osztottál meg Instagram szakmai fiókot a SharkyClipsszel.',
+                          'Az Instagram appban válts alkotói vagy üzleti fiókra (ingyenes), majd nyomd meg újra a Csatlakozást, és jelöld be azt a fiókot.'),
+           "no_publish": ('Az Instagram nem engedte, hogy a SharkyClips ide posztoljon: {account}.',
+                          'Nyomd meg újra a Csatlakozást, és hagyj bekapcsolva minden engedélyt.')},
+    "ru": {"no_account": ('Ни один профессиональный аккаунт Instagram не был открыт для SharkyClips.',
+                          'В приложении Instagram переключитесь на аккаунт автора или бизнеса (бесплатно), снова нажмите «Подключить» и отметьте этот аккаунт.'),
+           "no_publish": ('Instagram не разрешил SharkyClips публиковать в {account}.',
+                          'Снова нажмите «Подключить» и оставьте все разрешения включёнными.')},
+    "ar": {"no_account": ('لم تتم مشاركة أي حساب Instagram احترافي مع SharkyClips.',
+                          'في تطبيق Instagram انتقل إلى حساب منشئ محتوى أو حساب أعمال (مجانًا)، ثم اضغط على ربط مرة أخرى واختر ذلك الحساب.'),
+           "no_publish": ('لم يسمح Instagram لـ SharkyClips بالنشر على {account}.',
+                          'اضغط على ربط مرة أخرى واترك كل الأذونات مفعّلة.')},
+    "zh": {"no_account": ('没有与 SharkyClips 共享任何 Instagram 专业账号。',
+                          '请在 Instagram 应用中切换到创作者或商家账号（免费），然后再次点击“连接”并勾选该账号。'),
+           "no_publish": ('Instagram 不允许 SharkyClips 发布到 {account}。',
+                          '请再次点击“连接”，并保持所有权限开启。')},
+    "ja": {"no_account": ('SharkyClips に共有された Instagram プロアカウントがありません。',
+                          'Instagram アプリでクリエイターまたはビジネスアカウントに切り替え（無料）、もう一度「接続」を押してそのアカウントを選んでください。'),
+           "no_publish": ('Instagram は SharkyClips による {account} への投稿を許可しませんでした。',
+                          'もう一度「接続」を押し、すべての権限をオンのままにしてください。')},
+    "pl": {"no_account": ('Żadne profesjonalne konto Instagram nie zostało udostępnione SharkyClips.',
+                          'W aplikacji Instagram przełącz się na konto twórcy lub firmowe (za darmo), naciśnij ponownie Połącz i zaznacz to konto.'),
+           "no_publish": ('Instagram nie pozwolił SharkyClips publikować na {account}.',
+                          'Naciśnij ponownie Połącz i zostaw włączone wszystkie uprawnienia.')},
+}
+
+
+def _ig_error(key: str, official: bool = False, **kw) -> SharkyClipsError:
     """A connection error in the UI language (the user reads it while setting the account up)."""
     lang = str(config.get("ui_language") or "en")
-    msg, hint = (_IG_TEXT.get(lang) or _IG_TEXT["en"])[key]
+    book = _IG_OFFICIAL if official and key in _IG_OFFICIAL["en"] else _IG_TEXT
+    msg, hint = (book.get(lang) or book["en"])[key]
     return SharkyClipsError(msg.format(**kw), hint.format(**kw))
 
 
@@ -796,9 +868,18 @@ def _fb_get(path: str, token: str, what: str, **params) -> dict:
 
 
 def _fb_ig_accounts(token: str) -> list[dict]:
-    """The Instagram professional accounts a Facebook-side token reaches: through its Pages, and
-    through the Pages of its business portfolios (a system user's assigned assets)."""
+    """The Instagram professional accounts a Facebook-side token reaches: the ones the person shared in the
+    Unified Login (1.2.114, no Page needed), else through its Pages, and through the Pages of its business
+    portfolios (a system user's assigned assets)."""
     found: dict[str, dict] = {}
+    try:
+        for ig in _fb_get("me/assigned_instagram_accounts", token, "check", fields="id,username", limit="100").get("data") or []:
+            if (ig or {}).get("id"):
+                found.setdefault(str(ig["id"]), ig)
+    except SharkyClipsError:
+        pass
+    if found:
+        return list(found.values())
 
     def add(pages):
         for pg in pages or []:
@@ -823,12 +904,13 @@ def _fb_ig_accounts(token: str) -> list[dict]:
     return list(found.values())
 
 
-def _fb_connect(token: str, account: str | None = None) -> dict:
+def _fb_connect(token: str, account: str | None = None, official: bool = False, expires_in: float = 0) -> dict:
     """A Facebook-side token (EAA...): find its Instagram account, check it may post there, keep it.
-    System-user tokens never expire (nothing to refresh); a revoked one shows up as signed out."""
+    System-user tokens never expire (nothing to refresh); a revoked one shows up as signed out.
+    official: the token of the one-click sign-in; `expires_in` as Meta sent it (0: it doesn't expire)."""
     meta_guard()
     try:
-        _fb_get("me", token, "connection", fields="id,name")
+        _fb_get("me", token, "connection", fields="id")
     except PlatformError as exc:
         if exc.kind in ("auth", "account"):
             raise _ig_error("bad_token") from exc
@@ -852,7 +934,7 @@ def _fb_connect(token: str, account: str | None = None) -> dict:
         ids = [str(a["id"]) for a in accounts]
         target = old.get("user_id") if old.get("user_id") in ids else ids[0]
     if not target:
-        raise _ig_error("no_account")
+        raise _ig_error("no_account", official)
     label = "@" + want_name if want_name else target
     try:
         ig = _fb_get(target, token, "connection", fields=IG_FIELDS)
@@ -863,13 +945,15 @@ def _fb_connect(token: str, account: str | None = None) -> dict:
         _fb_get(f"{target}/content_publishing_limit", token, "check", fields="quota_usage")
     except PlatformError as exc:
         if exc.kind in ("auth", "fatal", "account"):
-            raise _ig_error("no_publish", account=label) from exc
+            raise _ig_error("no_publish", official, account=label) from exc
     scopes = info.get("scopes") or []
     expires = float(info.get("expires_at") or 0)  # 0: never (system user)
+    if not expires and expires_in > 0:
+        expires = time.time() + float(expires_in)
     save_token("reels", {"access_token": token, "graph": "facebook", "user_id": str(ig.get("id") or target),
                          "account": ig.get("username"), "handle": ig.get("username"), "saved_at": time.time(),
                          "connected_at": time.time(), "expires_at": expires if expires > time.time() else 0,
-                         "token_type": info.get("type"),
+                         "token_type": info.get("type"), "official": official,
                          "scope": ",".join(scopes) if isinstance(scopes, list) else ""})
     if load_app("reels") is None:
         save_app("reels", {"audited": False})
@@ -889,8 +973,8 @@ def _ig_json(r, what: str) -> dict:
             e = {"message": str(e)}
         code, sub = e.get("code"), e.get("error_subcode")
         hint = {190: "The sign-in expired or was revoked: connect Instagram again in Settings.",
-                10: "Your Meta app lacks the instagram_business_content_publish permission.",
-                200: "Your Meta app lacks the instagram_business_content_publish permission.",
+                10: "The connection has no permission for this: connect Instagram again and allow everything.",
+                200: "The connection has no permission for this: connect Instagram again and allow everything.",
                 9007: "Instagram is still processing the video: try again in a minute.",
                 4: "Instagram's hourly limit is reached: SharkyClips tries again by itself.",
                 17: "Instagram's hourly limit is reached: SharkyClips tries again by itself.",
@@ -1317,6 +1401,33 @@ def tiktok_status(publish_id: str) -> dict:
             "post_ids": [str(x) for x in (d.get("publicaly_available_post_id") or [])]}
 
 
+# ===================================================================== 1.2.114: Unified Login (SharkyClips' app)
+
+# What the configuration (official.REELS_CONFIG) asks for; the approval texts and the privacy policy name the same.
+UNIFIED_SCOPES = "instagram_basic,instagram_content_publish,instagram_manage_insights"
+
+
+def _unified_finish(code: str, p: dict) -> dict:
+    """code -> the person's Business Integration System User token (Meta app id + secret) -> the Instagram
+    account they shared."""
+    import requests
+
+    keys = load_app("reels") or {}
+    try:
+        r = _http().get(f"{fb_api()}/{FB_VERSION}/oauth/access_token", timeout=30, params={
+            "client_id": keys.get("app_id"), "client_secret": keys.get("app_secret"),
+            "redirect_uri": p["redirect"], "code": code})
+    except requests.RequestException:  # its text holds the whole address, the secret too: never pass it on
+        raise PlatformError("Instagram can't be reached.", "Check the internet connection and press Connect again.",
+                            "reels", "network", "transient", 60.0) from None
+    d = _ig_json(r, "sign-in")
+    with _plock:
+        _pending.pop("ig", None)
+    if not d.get("access_token"):
+        raise SharkyClipsError("Instagram didn't send a token.", "Start the connection again.")
+    return _fb_connect(str(d["access_token"]), official=True, expires_in=float(d.get("expires_in") or 0))
+
+
 # ===================================================================== 1.2.36: Instagram Login (OAuth)
 
 IG_SCOPES = "instagram_business_basic,instagram_business_content_publish,instagram_business_manage_insights"
@@ -1379,6 +1490,8 @@ def ig_finish(code: str, state: str | None = None, require_state: bool = False) 
     if not code:
         raise SharkyClipsError("Instagram didn't send a sign-in code.",
                                "Copy the whole address from the browser's address bar after you allowed access.")
+    if p.get("official"):
+        return _unified_finish(code, p)
     app = load_app("reels") or {}
     r = _http().post(f"{ig_token_host()}/oauth/access_token", timeout=30, data={
         "client_id": app.get("app_id"), "client_secret": app.get("app_secret"), "grant_type": "authorization_code",
@@ -1398,7 +1511,6 @@ def ig_finish(code: str, state: str | None = None, require_state: bool = False) 
     perms = d.get("permissions")
     tok = load_token("reels") or {}
     tok["scope"] = ",".join(perms) if isinstance(perms, list) else str(perms or IG_SCOPES)
-    tok["official"] = bool(p.get("official"))
     save_token("reels", tok)
     return st
 

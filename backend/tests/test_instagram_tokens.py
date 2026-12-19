@@ -60,7 +60,7 @@ def test_facebook_token_connects_through_graph_facebook(fake):
 def test_facebook_token_finds_the_account_through_the_business_portfolio(fake):
     fake.state["fb_pages"] = "business"  # a system user: the Page comes with the portfolio, not /me/accounts
     assert PF.ig_connect(FB_TOKEN)["account"] == "democreator48"
-    assert ("GET", "/v24.0/me/businesses") in fake.state["fb_calls"]
+    assert ("GET", "/v27.0/me/businesses") in fake.state["fb_calls"]
 
 
 def test_facebook_token_with_the_account_id_given(fake):
@@ -102,14 +102,14 @@ def test_reels_upload_views_and_delete_on_graph_facebook(fake, tmp_path):
     res = PF.ig_post(video, "Huge play #reels", poll=0.01)
     assert res == {"media_id": "MC1", "status": "published", "url": "https://www.instagram.com/reel/MC1/"}
     calls = fake.state["fb_calls"]
-    assert ("POST", f"/v24.0/{FB_IG_ID}/media") in calls and ("POST", f"/v24.0/{FB_IG_ID}/media_publish") in calls
+    assert ("POST", f"/v27.0/{FB_IG_ID}/media") in calls and ("POST", f"/v27.0/{FB_IG_ID}/media_publish") in calls
     up = fake.state["ig_uploads"]["C1"]
     assert up["bytes"] == 54_321 and up["form"]["media_type"] == "REELS" and up["form"]["upload_type"] == "resumable"
-    assert fake.state["upload_auth"] == [("/ig-api-upload/v24.0/C1", f"OAuth {FB_TOKEN}")]
-    assert PF.ig_stats("MC1")["views"] == 321 and ("GET", "/v24.0/MC1/insights") in calls
+    assert fake.state["upload_auth"] == [("/ig-api-upload/v27.0/C1", f"OAuth {FB_TOKEN}")]
+    assert PF.ig_stats("MC1")["views"] == 321 and ("GET", "/v27.0/MC1/insights") in calls
     assert PF.ig_quota()["used"] == 1
     assert [m["id"] for m in PF.ig_recent()] == ["MC1"]
-    assert PF.ig_delete("MC1") and fake.state["ig_deleted"] == ["MC1"] and ("DELETE", "/v24.0/MC1") in calls
+    assert PF.ig_delete("MC1") and fake.state["ig_deleted"] == ["MC1"] and ("DELETE", "/v27.0/MC1") in calls
     assert not [c for c in fake.state["calls"] if c[1].startswith("/v21.0/")]
 
 

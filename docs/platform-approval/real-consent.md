@@ -35,7 +35,7 @@ have to press Connect again in your own app).
 
 **Instagram** (only after Meta has answered the appeal: `meta.md`, step 0; don't make a new app to get around it)
 * App in *Development* mode, the test account (professional) added as *Instagram tester*, invitation accepted in
-  Instagram. Put the Instagram app ID and secret into the same `official_apps.json`.
+  Instagram. Put the **Meta** app ID and Meta app secret (App settings > Basic) into the same `official_apps.json`.
 
 `official_apps.json`:
 `{"tiktok": {"client_key": "...", "client_secret": "..."}, "reels": {"app_id": "...", "app_secret": "..."}}`
@@ -73,7 +73,7 @@ The test sign-in is disconnected at the end, also after an error, and the throwa
 ## 4. What can't be shown before the approval
 
 * Before TikTok's audit every post is "Only me": the video shows the post on the test account, not a public one.
-* A fresh Reel has 0 views. `instagram_business_manage_insights` is shown with that number.
+* A fresh Reel has 0 views. `instagram_manage_insights` is shown with that number.
 
 ## When only the owner's own account works (Google's 100-user cap)
 

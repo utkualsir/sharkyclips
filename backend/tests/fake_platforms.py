@@ -11,10 +11,12 @@ Knobs in `state` (1.2.36) make it behave like the real thing on a bad day:
   ig_rate_limit         the next N container creations answer code 4 (rate limit)
   ig_fail_publish       media_publish answers a server error once
 
-1.2.37: the Facebook Graph side too (/v24.0/..., a system user's EAA token, FB_TOKEN). The same
+1.2.37: the Facebook Graph side too (/v27.0/..., a system user's EAA token, FB_TOKEN). The same
 Instagram account sits behind FB_IG_ID; the Reels routes are shared with the Instagram side.
   fb_pages        "pages": the account comes through /me/accounts; "business": only through
                   /me/businesses (a system user's assigned assets); "none": no Instagram account
+                  "assigned" (1.2.114): shared in the Unified Login, /me/assigned_instagram_accounts
+  fb_codes        Unified Login codes the token exchange takes; fb_expires_in: what it answers
   fb_no_publish   the token sees the account but may not post (content_publishing_limit: code 10)
   fb_revoked      every Facebook Graph call answers 190 (the token was revoked)
 """
@@ -46,6 +48,7 @@ class FakePlatforms:
                       "ig_processing_polls": 0, "ig_rate_limit": 0, "ig_fail_publish": 0, "ig_media": [],
                       "ig_codes": {}, "ig_deleted": [], "ig_container_polls": {}, "calls": [],
                       "fb_pages": "pages", "fb_no_publish": False, "fb_revoked": False, "fb_calls": [],
+                      "fb_codes": {}, "fb_expires_in": None, "fb_revokes": 0,
                       "upload_auth": []}
         self.lock = threading.Lock()
         fake = self
@@ -77,15 +80,31 @@ class FakePlatforms:
                 return True
 
             def _fb(self, method: str, path: str, token: str | None, q: dict) -> str | None:
-                """A /v24.0/ call: answers it (returns None) or hands back the shared Instagram path."""
+                """A /v27.0/ call: answers it (returns None) or hands back the shared Instagram path."""
                 st = fake.state
                 st["fb_calls"].append((method, path))
+                if path == "/v27.0/oauth/access_token":  # Unified Login: code -> system-user token
+                    if not (q.get("client_id") and q.get("client_secret") and q.get("redirect_uri")) \
+                            or not st["fb_codes"].pop(q.get("code"), None):
+                        self._json(400, {"error": {"code": 100, "message": "Invalid verification code format."}})
+                    else:
+                        self._json(200, {"access_token": FB_TOKEN, "token_type": "bearer",
+                                         **({"expires_in": st["fb_expires_in"]} if st["fb_expires_in"] else {})})
+                    return None
                 if st["fb_revoked"] or token != FB_TOKEN:
                     msg = "Error validating access token: The session has been invalidated" if st["fb_revoked"] \
                         else "Invalid OAuth access token - Cannot parse access token"
                     self._json(400, {"error": {"code": 190, "message": msg, "type": "OAuthException"}})
                     return None
-                rest = path.removeprefix("/v24.0/")
+                rest = path.removeprefix("/v27.0/")
+                if rest == "me/permissions" and method == "DELETE":
+                    st["fb_revokes"] += 1
+                    self._json(200, {"success": True})
+                    return None
+                if rest == "me/assigned_instagram_accounts":
+                    shared = [{"id": FB_IG_ID, "username": FB_IG["username"]}] if st["fb_pages"] == "assigned" else []
+                    self._json(200, {"data": shared})
+                    return None
                 if rest == "me":
                     self._json(200, {"id": "61550000000001", "name": "SharkyClips system user"})
                     return None
@@ -119,7 +138,7 @@ class FakePlatforms:
                 q = {k: v[0] for k, v in parse_qs(u.query).items()}
                 st = fake.state
                 st["calls"].append(("GET", u.path))
-                if u.path.startswith("/v24.0/"):
+                if u.path.startswith("/v27.0/"):
                     path = self._fb("GET", u.path, q.get("access_token"), q)
                     if path is None:
                         return
@@ -164,7 +183,7 @@ class FakePlatforms:
 
             def do_DELETE(self):  # noqa: N802
                 u = urlparse(self.path)
-                if u.path.startswith("/v24.0/"):
+                if u.path.startswith("/v27.0/"):
                     q = {k: v[0] for k, v in parse_qs(u.query).items()}
                     if self._fb("DELETE", u.path, q.get("access_token"), {"fields": "status_code"}) is None:
                         return
@@ -192,7 +211,7 @@ class FakePlatforms:
                 ctype = self.headers.get("Content-Type") or ""
                 form = {k: v[0] for k, v in parse_qs(raw.decode(errors="replace")).items()} \
                     if "x-www-form-urlencoded" in ctype else {}
-                if u.path.startswith("/v24.0/"):
+                if u.path.startswith("/v27.0/"):
                     path = self._fb("POST", u.path, form.get("access_token"), {"fields": "status_code"})
                     if path is None:
                         return

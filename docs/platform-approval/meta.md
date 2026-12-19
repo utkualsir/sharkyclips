@@ -45,7 +45,7 @@ restriction stands.
 > Today it opens Instagram's normal upload page in the user's own browser; if the user added our
 > browser helper, the video and caption are filled in. The app never presses Share: the person
 > checks the post and shares it themselves. In the future we want to use only the official Instagram
-> API with Instagram Login after a normal App Review, with clear consent, a public privacy policy
+> API after a normal App Review, with clear consent, a public privacy policy
 > (https://utkualsir.github.io/sharkyclips-site/privacy.html) and posting only when the user presses
 > Share. We are sorry for the earlier setup and ask you to review and lift the restriction so we can
 > go through App Review the official way. Thank you.
@@ -58,8 +58,8 @@ https://developers.facebook.com/apps/ > **Create app**
 |---|---|
 | App name | SharkyClips |
 | App contact email | the owner's developer email (fill in by hand) |
-| Use case | **Manage messaging and content on Instagram** ("Instagram API with Instagram Login") |
-| Business portfolio | the verified SharkyClips / owner portfolio |
+| Use case | **Manage messaging & content on Instagram** ("Instagram API with Unified Login") |
+| Business portfolio | the verified SharkyClips / owner portfolio (needed: without it the tab **API setup with Unified login** doesn't appear) |
 
 ## 2. App settings > Basic
 
@@ -74,31 +74,58 @@ https://developers.facebook.com/apps/ > **Create app**
 | Category | Entertainment (or "Photo and video" if offered) |
 | Platform | Website: https://utkualsir.github.io/sharkyclips-site/ |
 
-## 3. Instagram > API setup with Instagram login
+## 3. Instagram > API setup with Unified login
 
-* Permissions to add: `instagram_business_basic`, `instagram_business_content_publish`,
-  `instagram_business_manage_insights`.
-* **Business login settings > OAuth redirect URIs:**
-  `https://utkualsir.github.io/sharkyclips-site/connect/instagram.html`
-  (the page forwards the code to the app on the user's own computer; see `README.md`).
+New Meta apps can't set up "Instagram API with Instagram Login" any more. Since 1.2.114 SharkyClips uses the
+**Instagram API with Unified Login** (Facebook Login for Business): the person logs in with Instagram **or**
+Facebook, picks a business portfolio and the Instagram professional account; no Facebook Page is needed.
+
+Where: **Use cases > Manage messaging & content on Instagram > Customize > API setup with Unified login**.
+
+| Field | Value |
+|---|---|
+| Meta app ID | 1174552165136738 |
+| Configuration ID (`config_id`, not a secret) | 2405857586618657 |
+| Access token in the configuration | Business Integration System User access token. "Never expires" if it is offered; with 60 days the app asks for one new Connect when they are over |
+| Assets in the configuration | Instagram account only (no ad account) |
+| Permissions in the configuration | `instagram_basic`, `instagram_content_publish`, `instagram_manage_insights` |
+| Redirect URL | `https://utkualsir.github.io/sharkyclips-site/connect/instagram.html` (the page forwards the code to the app on the user's own computer; see `README.md`) |
+
+* **Check the permission list before App Review** (open the configuration's preview > **Edit permissions**). Meta's
+  default configuration also asks for comments, messages and ads. SharkyClips uses none of them, and its privacy
+  policy says so: take them out, and add `instagram_manage_insights`, which the default one doesn't have. If
+  messages can't be removed there, make a configuration under **Facebook Login for Business > Configurations** with
+  only the three permissions and the Instagram account; it must carry the label **Instagram Login Compatible**. Its
+  new ID goes into the secret as `"config_id"` (or into `official.REELS_CONFIG`).
 * Deauthorize callback URL and Data deletion request URL: leave empty if the form allows it (no
-  server stores anything); otherwise use the privacy page URL above.
-* Add the owner's Instagram professional account as an **Instagram tester** for the test run
-  (`real-consent.md`: posts made in development mode are real, public Reels on that account).
+  server stores anything); otherwise use the privacy page URL above. No webhooks are needed.
+* The keys for the CI secret are the **Meta app ID and Meta app secret** (App settings > Basic), not the Instagram
+  app ID and secret.
+* Add the owner's Instagram professional account as an **Instagram tester** (**Generate access tokens > Add
+  account**) and accept the invitation in Instagram on the web (Settings > Website permissions > Apps and websites >
+  Tester invites) for the test run (`real-consent.md`: posts made in development mode are real, public Reels).
+
+What the app calls (all on `graph.facebook.com`, uploads on `rupload.facebook.com`):
+
+1. `https://www.facebook.com/dialog/oauth?client_id=...&config_id=...&redirect_uri=...&response_type=code&state=<port>.<random>`
+2. `GET /oauth/access_token` with the Meta app ID, the app secret, the redirect URL and the code
+3. `GET /me/assigned_instagram_accounts`, then the account's username and picture
+4. `POST /{ig-user-id}/media`, the upload, `POST /{ig-user-id}/media_publish`; `GET /{media-id}/insights?metric=views`
+5. Disconnect: `DELETE /me/permissions`, then the token and the numbers are deleted on the computer
 
 ## 4. Permission reasons (App Review > "Tell us how you'll use this permission")
 
-**instagram_business_basic**
+**instagram_basic**
 
 > SharkyClips is a desktop app that helps streamers share short clips of their own streams. We use
-> instagram_business_basic to show the user which Instagram account they connected (username and
+> instagram_basic to show the user which Instagram account they connected (username and
 > profile picture, in Settings and on the share screen), so they always know where a clip will be
 > posted, and to check that it is a professional account. We also read the link and the like count
 > of the Reels posted with SharkyClips, and, only when a post ended with an unclear error, the
 > caption, time and link of the user's latest posts to make sure a clip is not posted twice. Nothing
 > else is read.
 
-**instagram_business_content_publish**
+**instagram_content_publish**
 
 > When the user presses Share on a clip they made from their own stream recording, SharkyClips posts
 > that one clip as a Reel to the user's own Instagram professional account, with the caption the
@@ -109,7 +136,7 @@ https://developers.facebook.com/apps/ > **Create app**
 > Autopilot is off by default and shares to YouTube only, so nothing is ever posted to Instagram
 > without the user pressing Share.
 
-**instagram_business_manage_insights**
+**instagram_manage_insights**
 
 > After a clip is posted, SharkyClips shows the user how many views that Reel got, next to the clip
 > in the app, so they can see which moments their audience likes. We only read the views of Reels
@@ -123,8 +150,10 @@ https://developers.facebook.com/apps/ > **Create app**
 > SharkyClips from https://utkualsir.github.io/sharkyclips-site/download.html, close it (also its
 > icon next to the clock), open Command Prompt and run: set SHARKYCLIPS_OFFICIAL_API=reels and then,
 > in the same window, "%LOCALAPPDATA%\Programs\SharkyClips\SharkyClips.exe". 1) Open Settings >
-> Accounts and press Connect next to Instagram; log in with the test Instagram professional account
-> and press Allow. Settings now shows the account's username and profile picture. 2) Import any
+> Accounts and press Connect next to Instagram. Meta's login page opens in your browser: log in with
+> the test Instagram professional account or with Facebook (no Facebook Page is needed), choose the
+> business portfolio, choose the Instagram professional account and confirm. The browser then shows
+> "Instagram is connected". Settings now shows the account's username and profile picture. 2) Import any
 > video of your own that is a few minutes long (drop the file on the home screen) and wait until
 > clips appear. The built-in sample project is for trying the editor only and cannot be shared. 3)
 > Tick one clip and press Share; switch Instagram on; the share screen shows the account it posts

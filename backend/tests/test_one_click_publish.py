@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 from urllib.parse import parse_qs, urlparse
 
 import pytest
@@ -327,24 +328,38 @@ def test_switch_on_tiktok_connect_post_status_errors_and_refresh(platforms_fake,
     assert PF.mode("tiktok") == "api"
 
 
-def test_switch_on_instagram_connect_through_the_relay_post_and_refresh(platforms_fake, monkeypatch):
-    fake = platforms_fake
-    monkeypatch.setenv("SHARKYCLIPS_OFFICIAL_API", "reels")
-    assert PF.meta_on()
-    c = _client()
+def _unified_connect(c, fake, code="AQB"):
     r = c.post("/api/platforms/reels/official/connect", json={"open": False})
     assert r.status_code == 200, r.text
     q = _q(r.json()["url"])
-    assert q["client_id"] == "sc-official-ig" and q["redirect_uri"] == f"{fake.url}/relay/instagram"
-    port, _, nonce = q["state"].partition(".")
-    assert port.isdigit() and nonce  # the website relay reads the port from the state
+    fake.state["fb_codes"][code] = True
+    return r.json()["url"], q, c.get("/api/platforms/reels/callback", params={"code": code, "state": q["state"]})
+
+
+def test_switch_on_instagram_unified_login_through_the_relay_post_and_disconnect(platforms_fake, monkeypatch):
+    from fake_platforms import FB_IG_ID
+
+    fake = platforms_fake
+    fake.state["fb_pages"] = "assigned"  # shared in the login: no Facebook Page anywhere
+    monkeypatch.setenv("SHARKYCLIPS_OFFICIAL_API", "reels")
+    assert PF.meta_on()
+    c = _client()
     # a wrong state is refused (login CSRF)
+    c.post("/api/platforms/reels/official/connect", json={"open": False})
     bad = c.get("/api/platforms/reels/callback", params={"code": "AQB", "state": "1.wrong"})
-    assert "expired" in bad.text
-    fake.state["ig_codes"]["AQB"] = True
-    page = c.get("/api/platforms/reels/callback", params={"code": "AQB", "state": q["state"]})
+    assert "expired" in bad.text and not PF.connected("reels")
+    url, q, page = _unified_connect(c, fake)
     assert "Instagram is connected" in page.text, page.text
-    assert PF.mode("reels") == "api" and c.get("/api/accounts/simple").json()["reels"]["connected"] is True
+    # Meta's login link: the configuration names the permissions, so no scope is sent
+    assert url.startswith(f"{fake.url}/dialog/oauth?")
+    port, _, nonce = q.pop("state").partition(".")
+    assert port.isdigit() and nonce  # the website relay reads the port from the state
+    assert q == {"client_id": "sc-official-ig", "config_id": official.REELS_CONFIG, "response_type": "code",
+                 "redirect_uri": f"{fake.url}/relay/instagram"}
+    tok = PF.load_token("reels")
+    assert (tok["graph"], tok["user_id"], tok["official"], tok["expires_at"]) == ("facebook", FB_IG_ID, True, 0)
+    simple = c.get("/api/accounts/simple").json()["reels"]
+    assert PF.mode("reels") == "api" and simple["connected"] is True and simple["account"] == "@democreator48"
     project = _project("pub-official-ig", 2)
     _rendered(project, "c01")
     fake.state["ig_processing_polls"] = 1
@@ -353,11 +368,50 @@ def test_switch_on_instagram_connect_through_the_relay_post_and_refresh(platform
     _wait(lambda: _rec(project, "c01", "reels").get("status") in ("published", "failed"), 60)
     assert _rec(project, "c01", "reels")["status"] == "published", _rec(project, "c01", "reels")
     assert len(fake.state["ig_posts"]) == 1
-    # the 60-day token is renewed in the background
+    assert ("POST", f"/v27.0/{FB_IG_ID}/media_publish") in fake.state["fb_calls"]
+    PF.forget("reels", everything=False)  # Disconnect ends the access at Meta too
+    assert fake.state["fb_revokes"] == 1 and not PF.connected("reels")
+
+
+def test_instagram_unified_login_that_ends_or_goes_wrong(platforms_fake, monkeypatch):
+    fake = platforms_fake
+    monkeypatch.setenv("SHARKYCLIPS_OFFICIAL_API", "reels")
+    c = _client()
+    # Cancel on Meta's page
+    page = c.get("/api/platforms/reels/callback", params={"error": "access_denied", "error_description": "Permissions error"})
+    assert "access wasn" in page.text and "Connect again" in page.text
+    # no professional account shared, then one that may not post: told in plain words, nothing is kept
+    fake.state["fb_pages"] = "none"
+    page = _unified_connect(c, fake)[2]
+    assert "professional account" in page.text and "token" not in page.text and not PF.connected("reels")
+    fake.state.update(fb_pages="assigned", fb_no_publish=True)
+    page = _unified_connect(c, fake)[2]
+    assert "@democreator48" in page.text and not PF.connected("reels")
+    # a configuration whose access ends (60 days): after that day the app asks to connect again
+    fake.state.update(fb_no_publish=False, fb_expires_in=5184000)
+    assert "Instagram is connected" in _unified_connect(c, fake)[2].text
     tok = PF.load_token("reels")
-    tok["saved_at"] = 0
-    PF.save_token("reels", tok)
-    assert "refresh:reels" in PF.keep_fresh() and fake.state["refreshes"] >= 1
+    assert 59 * 86400 < tok["expires_at"] - time.time() < 61 * 86400
+    PF.save_token("reels", {**tok, "expires_at": time.time() - 5})
+    with pytest.raises(SharkyClipsError):
+        PF._ig_token()
+    assert c.get("/api/accounts/simple").json()["reels"]["reconnect"] is True
+
+
+def test_the_app_secret_is_never_in_an_error(platforms_fake, monkeypatch):
+    """requests puts the whole address (with the secret) into its connection errors."""
+    monkeypatch.setenv("SHARKYCLIPS_OFFICIAL_API", "reels")
+    c = _client()
+    q = _q(c.post("/api/platforms/reels/official/connect", json={"open": False}).json()["url"])
+    monkeypatch.setenv("SHARKYCLIPS_FB_ENDPOINT", "http://127.0.0.1:9")
+    with pytest.raises(SharkyClipsError) as exc:
+        PF.ig_finish("AQB", q["state"], require_state=True)
+    assert "sc-official-igs" not in f"{exc.value} {exc.value.hint}" and exc.value.__suppress_context__
+
+
+def test_the_instagram_messages_exist_in_every_language():
+    assert set(PF._IG_OFFICIAL) == {"en", "tr", "es", "pt", "de", "fr", "hu", "ru", "ar", "zh", "ja", "pl"}
+    assert all("{account}" in t["no_publish"][0] for t in PF._IG_OFFICIAL.values())
 
 
 def test_the_tiktok_callback_may_be_opened_from_tiktoks_page():
@@ -399,7 +453,7 @@ def test_the_websites_instagram_relay_page_is_built_with_its_script_pinned():
     assert official.RELAY.endswith("/connect/instagram.html")
     privacy = (root / "docs" / "site" / "privacy.html").read_text(encoding="utf-8")
     assert 'id="tiktok"' in privacy and 'id="instagram"' in privacy and "video.publish" in privacy
-    assert "instagram_business_content_publish" in privacy
+    assert "instagram_content_publish" in privacy
 
 
 def test_a_missing_account_picture_is_no_error(yt):  # noqa: F811

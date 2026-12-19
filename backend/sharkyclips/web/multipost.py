@@ -2112,7 +2112,9 @@ def api_ig_redirect(request: Request) -> dict:
 @router.get("/api/platforms/reels/callback", response_class=HTMLResponse)
 def api_ig_callback(code: str = "", state: str = "", error: str = "", error_description: str = "") -> HTMLResponse:
     """Only reached when the redirect address is plain http (Meta usually wants https)."""
-    if error or not code:
+    if error == "access_denied":  # Cancel on Meta's page (it says "Permissions error")
+        msg, ok = "Instagram isn't connected: access wasn't allowed. Press Connect again to try once more.", False
+    elif error or not code:
         msg, ok = (error_description or error or "Instagram didn't connect."), False
     elif not state:  # 1.2.52: a redirect from anywhere else (login CSRF) has no / a wrong state
         msg, ok = "This Instagram sign-in expired. Start the connection again.", False

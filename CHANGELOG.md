@@ -9,6 +9,180 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.114] - 2026-12-19
+Connecting Instagram is being prepared the new way Meta asks for: you log in with Instagram or with Facebook, and you don't need a Facebook Page. The Connect button appears when Meta has approved SharkyClips.
+
+### New
+- You will be able to connect Instagram with your Instagram or your Facebook login.
+
+### Improved
+- Disconnecting Instagram also ends the access at Meta, not only on your computer.
+- If something is missing while you connect, SharkyClips says in plain words what to do.
+- The privacy policy explains the new Instagram sign-in.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Instagram bağlantısı Meta'nın istediği yeni yönteme göre hazırlanıyor: Instagram ya da Facebook ile giriş yaparsın, Facebook Sayfası gerekmez. Bağlan düğmesi, Meta SharkyClips'i onayladığında görünecek.
+
+### Yeni
+- Instagram'ı, Instagram ya da Facebook girişinle bağlayabileceksin.
+
+### İyileştirmeler
+- Instagram bağlantısını kesince erişim yalnızca bilgisayarında değil, Meta tarafında da biter.
+- Bağlanırken bir şey eksikse SharkyClips ne yapman gerektiğini sade bir dille söyler.
+- Gizlilik politikası yeni Instagram girişini anlatıyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+La conexión con Instagram se prepara con el nuevo método que pide Meta: inicias sesión con Instagram o con Facebook y no necesitas una página de Facebook. El botón Conectar aparecerá cuando Meta apruebe SharkyClips.
+
+### Nuevo
+- Podrás conectar Instagram con tu cuenta de Instagram o de Facebook.
+
+### Mejoras
+- Al desconectar Instagram, el acceso también termina en Meta, no solo en tu ordenador.
+- Si falta algo al conectar, SharkyClips te dice con palabras sencillas qué hacer.
+- La política de privacidad explica el nuevo inicio de sesión de Instagram.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+A conexão com o Instagram está sendo preparada do novo jeito que a Meta pede: você entra com o Instagram ou com o Facebook e não precisa de uma Página do Facebook. O botão Conectar aparece quando a Meta aprovar o SharkyClips.
+
+### Novo
+- Você poderá conectar o Instagram com o seu login do Instagram ou do Facebook.
+
+### Melhorias
+- Ao desconectar o Instagram, o acesso também termina na Meta, não só no seu computador.
+- Se faltar algo ao conectar, o SharkyClips diz em palavras simples o que fazer.
+- A política de privacidade explica o novo login do Instagram.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Die Verbindung mit Instagram wird auf den neuen Weg umgestellt, den Meta verlangt: Du meldest dich mit Instagram oder Facebook an und brauchst keine Facebook-Seite. Der Knopf Verbinden erscheint, sobald Meta SharkyClips freigegeben hat.
+
+### Neu
+- Du wirst Instagram mit deinem Instagram- oder Facebook-Login verbinden können.
+
+### Verbessert
+- Wenn du Instagram trennst, endet der Zugriff auch bei Meta, nicht nur auf deinem Computer.
+- Fehlt beim Verbinden etwas, sagt SharkyClips in einfachen Worten, was zu tun ist.
+- Die Datenschutzerklärung beschreibt die neue Instagram-Anmeldung.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+La connexion à Instagram se prépare avec la nouvelle méthode demandée par Meta : tu te connectes avec Instagram ou avec Facebook, sans Page Facebook. Le bouton Connecter apparaîtra quand Meta aura approuvé SharkyClips.
+
+### Nouveau
+- Tu pourras connecter Instagram avec ton compte Instagram ou Facebook.
+
+### Améliorations
+- Quand tu déconnectes Instagram, l'accès prend aussi fin chez Meta, pas seulement sur ton ordinateur.
+- S'il manque quelque chose pendant la connexion, SharkyClips te dit simplement quoi faire.
+- La politique de confidentialité explique la nouvelle connexion à Instagram.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Az Instagram csatlakoztatása a Meta által kért új módon készül: Instagrammal vagy Facebookkal jelentkezel be, és nem kell hozzá Facebook-oldal. A Csatlakozás gomb akkor jelenik meg, amikor a Meta jóváhagyta a SharkyClipset.
+
+### Új
+- Az Instagramot az Instagram- vagy a Facebook-belépéseddel csatlakoztathatod majd.
+
+### Fejlesztések
+- Az Instagram leválasztásakor a hozzáférés a Metánál is megszűnik, nem csak a gépeden.
+- Ha csatlakozás közben valami hiányzik, a SharkyClips egyszerű szavakkal megmondja, mit tegyél.
+- Az adatvédelmi tájékoztató leírja az új Instagram-belépést.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Łączenie z Instagramem przygotowujemy w nowy sposób, którego wymaga Meta: logujesz się przez Instagram lub Facebook i nie potrzebujesz strony na Facebooku. Przycisk Połącz pojawi się, gdy Meta zatwierdzi SharkyClips.
+
+### Nowości
+- Połączysz Instagram, logując się przez Instagram lub Facebook.
+
+### Ulepszenia
+- Po rozłączeniu Instagrama dostęp kończy się także w Meta, nie tylko na Twoim komputerze.
+- Jeśli podczas łączenia czegoś brakuje, SharkyClips prostymi słowami mówi, co zrobić.
+- Polityka prywatności opisuje nowe logowanie do Instagrama.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Подключение Instagram готовится по новому способу, который требует Meta: вы входите через Instagram или Facebook, и страница Facebook не нужна. Кнопка «Подключить» появится, когда Meta одобрит SharkyClips.
+
+### Новое
+- Instagram можно будет подключить через вход в Instagram или Facebook.
+
+### Улучшения
+- При отключении Instagram доступ прекращается и у Meta, а не только на вашем компьютере.
+- Если при подключении чего-то не хватает, SharkyClips простыми словами говорит, что делать.
+- Политика конфиденциальности описывает новый вход в Instagram.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+يجري إعداد ربط Instagram بالطريقة الجديدة التي تطلبها Meta: تسجّل الدخول عبر Instagram أو Facebook ولا تحتاج إلى صفحة Facebook. سيظهر زر الربط عندما توافق Meta على SharkyClips.
+
+### جديد
+- ستتمكن من ربط Instagram بتسجيل دخول Instagram أو Facebook.
+
+### تحسينات
+- عند فصل Instagram ينتهي الوصول لدى Meta أيضًا، وليس على جهازك فقط.
+- إذا كان هناك شيء ناقص أثناء الربط، يخبرك SharkyClips بكلمات بسيطة بما عليك فعله.
+- تشرح سياسة الخصوصية تسجيل الدخول الجديد إلى Instagram.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+Instagram 的连接方式正在按 Meta 的新要求准备：你可以用 Instagram 或 Facebook 登录，不需要 Facebook 主页。Meta 批准 SharkyClips 后，“连接”按钮就会出现。
+
+### 新功能
+- 以后你可以用 Instagram 或 Facebook 登录来连接 Instagram。
+
+### 改进
+- 断开 Instagram 时，Meta 那边的访问权限也会结束，不只是在你的电脑上。
+- 连接时如果缺少什么，SharkyClips 会用简单的话告诉你该怎么做。
+- 隐私政策说明了新的 Instagram 登录方式。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+Instagram との接続を、Meta が求める新しい方法に合わせて準備しています。Instagram または Facebook でログインでき、Facebook ページは不要です。「接続」ボタンは、Meta が SharkyClips を承認すると表示されます。
+
+### 新機能
+- Instagram または Facebook のログインで Instagram を接続できるようになります。
+
+### 改善
+- Instagram の接続を解除すると、パソコンだけでなく Meta 側のアクセスも終了します。
+- 接続中に足りないものがあれば、SharkyClips がわかりやすい言葉で次にすることを伝えます。
+- プライバシーポリシーで新しい Instagram ログインを説明しています。
+
+</details>
+
 ## [1.2.113] - 2026-12-19
 Share your long video to YouTube straight from its card, with chapter names that say what really happened.
 

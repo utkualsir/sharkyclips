@@ -47,7 +47,7 @@ def section(anchor: str) -> str:
 
 
 def asked() -> dict[str, set[str]]:
-    return {"tiktok": set(platforms.TIKTOK_SCOPES.split(",")), "instagram": set(platforms.IG_SCOPES.split(",")),
+    return {"tiktok": set(platforms.TIKTOK_SCOPES.split(",")), "instagram": set(platforms.UNIFIED_SCOPES.split(",")),
             "google": {s.rsplit("/", 1)[1] for s in youtube.SCOPES}}
 
 
@@ -101,7 +101,7 @@ def test_no_permission_the_app_does_not_ask_for():
     everything = POLICY + json.dumps(FIELDS) + "".join(
         f.read_text(encoding="utf-8") for f in FORMS.glob("*.md")) + (
         REPO / "docs/audits/youtube-api-audit.md").read_text(encoding="utf-8")
-    for other in ("instagram_manage_messages", "instagram_business_manage_comments", "user.info.profile",
+    for other in ("instagram_manage_messages", "instagram_manage_comments", "instagram_business_", "user.info.profile",
                   "user.info.stats", "youtube.force-ssl", "auth/yt-analytics"):
         assert other not in everything, other
 

@@ -15,7 +15,7 @@ platform reviews once, and every user then just presses **Connect** (the platfor
 | File | What it is |
 |---|---|
 | `tiktok.md` | TikTok for Developers: app registration, Login Kit (Desktop), Content Posting API (Direct Post), scope reasons, the audit form, and what the audit checks |
-| `meta.md` | Meta for Developers: the decision **appeal first vs. a new app**, app settings, Instagram API with Instagram Login, permission reasons, App Review, Business Verification |
+| `meta.md` | Meta for Developers: the decision **appeal first vs. a new app**, app settings, Instagram API with Unified Login, permission reasons, App Review, Business Verification |
 | `screencast.md` | The screen-recording script both reviews ask for (scene by scene, what to show and say) |
 | `real-consent.md` | **Read before recording:** the videos with the platforms' real consent screens: what to set up, who does what, when the owner signs in |
 | `form-fields.json` | The same form texts as plain field -> text pairs, for Claude in Chrome |
@@ -51,7 +51,7 @@ platform reviews once, and every user then just presses **Connect** (the platfor
   and the app keys, read from the CI secret `SHARKYCLIPS_OFFICIAL_APPS_JSON` (written into the
   installer by `installer/windows/build_installer.py`; never in the repo).
 * Connect: TikTok Login Kit for Desktop with PKCE and the loopback redirect
-  `http://127.0.0.1:*/api/platforms/tiktok/callback`; Instagram Login with the website relay above
+  `http://127.0.0.1:*/api/platforms/tiktok/callback`; Instagram through Meta's Unified Login (`config_id`, login with Instagram or Facebook) with the website relay above
   (the app's port travels in the OAuth `state`, the code is useless without the app secret).
 * Posting: TikTok Direct Post (`/v2/post/publish/video/init/`, chunked upload, status fetch),
   Instagram Reels (resumable container, status, `media_publish`), retries, rate limits, token refresh

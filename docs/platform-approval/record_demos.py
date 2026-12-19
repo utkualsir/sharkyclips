@@ -85,9 +85,9 @@ LOOK = {
 TT_SCOPES = {"user.info.basic": "Read your profile info (avatar, display name)",
              "video.upload": "Share content as a draft to your TikTok account",
              "video.publish": "Post content to TikTok"}
-IG_SCOPES = {"instagram_business_basic": "Access your profile info (username, profile picture)",
-             "instagram_business_content_publish": "Publish Reels to your account",
-             "instagram_business_manage_insights": "Read insights (views) of your media"}
+IG_SCOPES = {"instagram_basic": "Access your profile info (username, profile picture)",
+             "instagram_content_publish": "Publish Reels to your account",
+             "instagram_manage_insights": "Read insights (views) of your media"}
 GOOGLE_SCOPES = {"https://www.googleapis.com/auth/youtube": "Manage your YouTube account"}
 
 
@@ -181,7 +181,7 @@ def redirect(url: str) -> tuple[int, dict, bytes]:
 
 
 def platform_routes(fake):
-    """TikTok's /v2/auth/authorize/, Instagram's /oauth/authorize and the website relay page."""
+    """TikTok's /v2/auth/authorize/, Meta's /dialog/oauth (Unified Login) and the website relay page."""
     relay = (REPO / "docs/site/connect/instagram.html").read_bytes()
 
     def routes(method, path, q, h):
@@ -205,24 +205,25 @@ def platform_routes(fake):
             fake.state["codes"][code] = q.get("code_challenge")
             return redirect(q["redirect_uri"] + "?" + urllib.parse.urlencode(
                 {"code": code, "state": q.get("state", ""), "scopes": q.get("scope", "")}))
-        if path == "/oauth/authorize" and method == "GET":
-            scopes = [s for s in (q.get("scope") or "").split(",") if s]
+        if path == "/dialog/oauth" and method == "GET":
+            scopes = list(IG_SCOPES)  # the configuration (config_id) names them, not the link
             items = "".join(f"<li>{escape(IG_SCOPES.get(s, s))}<code>{escape(s)}</code></li>" for s in scopes)
-            ok = "/oauth/authorize/allow?" + urllib.parse.urlencode(q)
+            ok = "/dialog/oauth/allow?" + urllib.parse.urlencode(q)
             no = q["redirect_uri"] + "?" + urllib.parse.urlencode({"error": "access_denied", "state": q.get("state", "")})
-            return html(page("instagram", "Instagram - Allow SharkyClips", (
+            return html(page("instagram", "Facebook Login for Business - SharkyClips", (
                 "<h1>Allow SharkyClips to access your Instagram account?</h1>"
-                '<div class="who"><span class="av">D</span><span><b>demo.clips</b><br>'
+                '<div class="who"><span class="av">D</span><span><b>democreator48</b><br>'
                 '<span class="sub">Professional account &middot; Creator</span></span></div>'
                 f"<p class=\"sub\">SharkyClips will be able to:</p><ul>{items}</ul>"
                 f'<div class="btns"><a class="btn" href="{escape(no)}">Cancel</a>'
                 f'<form method="post" action="{escape(ok)}"><button class="go" id="allow">Allow</button></form></div>'
                 '<p class="small">You can remove this access at any time in SharkyClips (Disconnect) or in '
                 "Instagram's settings (Apps and websites).</p>")))
-        if path == "/oauth/authorize/allow" and method == "POST":
+        if path == "/dialog/oauth/allow" and method == "POST":
             code = "IGCODE" + secrets.token_hex(6)
-            fake.state["ig_codes"][code] = True
-            return redirect(q["redirect_uri"] + "?" + urllib.parse.urlencode({"code": code + "#_", "state": q.get("state", "")}))
+            fake.state["fb_codes"][code] = True
+            fake.state["fb_pages"] = "assigned"
+            return redirect(q["redirect_uri"] + "?" + urllib.parse.urlencode({"code": code, "state": q.get("state", "")}))
         if path == "/demo/avatar.png" and method == "GET":
             if RECORDER_KEY:
                 h.headers[RECORDER_HEADER] = RECORDER_KEY  # the app itself fetches the picture

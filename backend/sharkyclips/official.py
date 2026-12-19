@@ -4,10 +4,12 @@ The goal: the user connects an account once ("Connect" -> the platform's own pag
 from then on "Share" posts everywhere by itself, through the official APIs only:
   tiktok  TikTok Content Posting API, Direct Post (Login Kit for Desktop, PKCE, loopback redirect
           http://127.0.0.1:*/api/platforms/tiktok/callback - TikTok allows a wildcard port there)
-  reels   Instagram API with Instagram Login, content publishing (Meta wants one fixed redirect
-          address, so the sign-in comes back to the website's small relay page RELAY, which sends the
-          browser on to http://127.0.0.1:<port>/api/platforms/reels/callback; the port rides in the
-          OAuth state, the code is useless without our app secret)
+  reels   Instagram API with Unified Login (1.2.114: Meta closed "Instagram Login" for new apps): Facebook
+          Login for Business with the configuration REELS_CONFIG, the person logs in with Instagram or
+          Facebook, no Page needed. Meta wants one fixed redirect address, so the sign-in comes back to
+          the website's small relay page RELAY, which sends the browser on to
+          http://127.0.0.1:<port>/api/platforms/reels/callback; the port rides in the OAuth state, the
+          code is useless without our app secret
 
 Both platforms review an app before it may post for everyone (TikTok's audit, Meta's App Review).
 That is SharkyClips' job, once, never the user's: docs/platform-approval/ has the texts. Until a
@@ -20,7 +22,7 @@ The app keys (client key / secret, app id / secret) never live in the repo. Wher
   2. <settings>/official_apps.json
   3. official_apps.json next to this file (the installer build writes it from a CI secret)
 Form: {"tiktok": {"client_key": "...", "client_secret": "..."},
-       "reels": {"app_id": "...", "app_secret": "..."}}
+       "reels": {"app_id": "...", "app_secret": "..."}}   (the META app's id and secret; "config_id" optional)
 
 Tests switch a platform on with SHARKYCLIPS_OFFICIAL_API=tiktok,reels (loopback fake servers only).
 """
@@ -37,6 +39,8 @@ from . import config
 SWITCH = {"tiktok": False, "reels": False}
 PLATFORMS = ("tiktok", "reels")
 RELAY = "https://utkualsir.github.io/sharkyclips-site/connect/instagram.html"
+# The Facebook Login for Business configuration of SharkyClips' Meta app. Meta: "The config_id isn't a secret."
+REELS_CONFIG = "2405857586618657"
 FILE = "official_apps.json"
 
 
@@ -74,7 +78,10 @@ def app(platform: str) -> dict | None:
             continue
         entry = data.get(platform) if isinstance(data, dict) else None
         if isinstance(entry, dict) and all(str(entry.get(k) or "").strip() for k in need):
-            return {k: str(entry[k]).strip() for k in need}
+            keys = {k: str(entry[k]).strip() for k in need}
+            if platform == "reels":
+                keys["config_id"] = str(entry.get("config_id") or REELS_CONFIG).strip()
+            return keys
     return None
 
 

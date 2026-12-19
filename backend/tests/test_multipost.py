@@ -583,7 +583,7 @@ def test_facebook_token_posts_and_a_revoked_one_signs_out(social):
     MP.start(project, "c01", {"platforms": ["reels"], "when": "now"})
     _wait(_idle)
     assert _rec(project, "c01", "reels")["status"] == "published"
-    assert ("POST", f"/v24.0/{FB_IG_ID}/media_publish") in social.state["fb_calls"]
+    assert ("POST", f"/v27.0/{FB_IG_ID}/media_publish") in social.state["fb_calls"]
     social.state["fb_revoked"] = True
     _rendered(project, "c02")
     MP.start(project, "c02", {"platforms": ["reels"], "when": "now"})

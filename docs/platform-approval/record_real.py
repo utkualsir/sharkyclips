@@ -51,7 +51,7 @@ LOGIN = {"google": "https://accounts.google.com/", "tiktok": "https://www.tiktok
          "instagram": "https://www.instagram.com/accounts/login/"}
 CAPTION = {"google": "Google's own consent screen. The one permission asked for: Manage your YouTube account (.../auth/youtube).",
            "tiktok": "TikTok's own consent screen: user.info.basic, video.upload, video.publish.",
-           "instagram": "Instagram's own consent screen: the permissions SharkyClips asks for."}
+           "instagram": "Meta's own consent screen: the permissions SharkyClips asks for."}
 BASE = Path(tempfile.gettempdir()) / "sharkyclips-consent"
 GO = BASE / "go"
 SETTINGS = Path(os.environ.get("SHARKYCLIPS_HOME") or Path.home() / ".sharkyclips")
