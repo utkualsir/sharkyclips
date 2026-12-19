@@ -257,7 +257,7 @@ function BatchRender({ onQueued }: { onQueued: () => void }) {
         const todo = list.filter((p) => p.to_render > 0);
         setPicked(new Set((todo.length ? todo : list).map((p) => p.project_id)));
       }
-    });
+    }).catch(() => {});
   }, [finishedTick]);
 
   const count = (items ?? [])
@@ -399,7 +399,7 @@ export default function Queue() {
   }, [jobs]);
 
   useEffect(() => {
-    api.projects().then((ps: ProjectSummary[]) => setProjects(new Map(ps.map((p) => [p.id, p.title]))));
+    api.projects().then((ps: ProjectSummary[]) => setProjects(new Map(ps.map((p) => [p.id, p.title])))).catch(() => {});
   }, []);
 
   const gpu = view?.lanes.gpu ?? [];

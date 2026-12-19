@@ -20,6 +20,9 @@ Connecting Instagram is being prepared the new way Meta asks for: you log in wit
 - If something is missing while you connect, SharkyClips says in plain words what to do.
 - The privacy policy explains the new Instagram sign-in.
 
+### Fixed
+- The full Settings page could stay empty when one answer got lost. Now it asks again by itself.
+
 <!-- lang:tr -->
 **Türkçe**
 
@@ -33,6 +36,9 @@ Instagram bağlantısı Meta'nın istediği yeni yönteme göre hazırlanıyor: 
 - Bağlanırken bir şey eksikse SharkyClips ne yapman gerektiğini sade bir dille söyler.
 - Gizlilik politikası yeni Instagram girişini anlatıyor.
 
+### Düzeltmeler
+- Tam Ayarlar sayfası, tek bir yanıt kaybolunca boş kalabiliyordu. Artık kendisi yeniden soruyor.
+
 <details><summary>Español</summary>
 
 <!-- lang:es -->
@@ -45,6 +51,9 @@ La conexión con Instagram se prepara con el nuevo método que pide Meta: inicia
 - Al desconectar Instagram, el acceso también termina en Meta, no solo en tu ordenador.
 - Si falta algo al conectar, SharkyClips te dice con palabras sencillas qué hacer.
 - La política de privacidad explica el nuevo inicio de sesión de Instagram.
+
+### Correcciones
+- La página completa de Ajustes podía quedarse vacía si se perdía una respuesta. Ahora vuelve a preguntar sola.
 
 </details>
 
@@ -61,6 +70,9 @@ A conexão com o Instagram está sendo preparada do novo jeito que a Meta pede: 
 - Se faltar algo ao conectar, o SharkyClips diz em palavras simples o que fazer.
 - A política de privacidade explica o novo login do Instagram.
 
+### Correções
+- A página completa de Configurações podia ficar vazia quando uma resposta se perdia. Agora ela pergunta de novo sozinha.
+
 </details>
 
 <details><summary>Deutsch</summary>
@@ -75,6 +87,9 @@ Die Verbindung mit Instagram wird auf den neuen Weg umgestellt, den Meta verlang
 - Wenn du Instagram trennst, endet der Zugriff auch bei Meta, nicht nur auf deinem Computer.
 - Fehlt beim Verbinden etwas, sagt SharkyClips in einfachen Worten, was zu tun ist.
 - Die Datenschutzerklärung beschreibt die neue Instagram-Anmeldung.
+
+### Behoben
+- Die vollständige Einstellungsseite konnte leer bleiben, wenn eine Antwort verloren ging. Jetzt fragt sie von selbst noch einmal.
 
 </details>
 
@@ -91,6 +106,9 @@ La connexion à Instagram se prépare avec la nouvelle méthode demandée par Me
 - S'il manque quelque chose pendant la connexion, SharkyClips te dit simplement quoi faire.
 - La politique de confidentialité explique la nouvelle connexion à Instagram.
 
+### Corrections
+- La page complète des Réglages pouvait rester vide si une réponse se perdait. Maintenant elle redemande toute seule.
+
 </details>
 
 <details><summary>Magyar</summary>
@@ -105,6 +123,9 @@ Az Instagram csatlakoztatása a Meta által kért új módon készül: Instagram
 - Az Instagram leválasztásakor a hozzáférés a Metánál is megszűnik, nem csak a gépeden.
 - Ha csatlakozás közben valami hiányzik, a SharkyClips egyszerű szavakkal megmondja, mit tegyél.
 - Az adatvédelmi tájékoztató leírja az új Instagram-belépést.
+
+### Javítások
+- A teljes Beállítások oldal üres maradhatott, ha egy válasz elveszett. Most magától újra kérdez.
 
 </details>
 
@@ -121,6 +142,9 @@ Az Instagram csatlakoztatása a Meta által kért új módon készül: Instagram
 - Jeśli podczas łączenia czegoś brakuje, SharkyClips prostymi słowami mówi, co zrobić.
 - Polityka prywatności opisuje nowe logowanie do Instagrama.
 
+### Poprawki
+- Pełna strona ustawień mogła pozostać pusta, gdy zgubiła się jedna odpowiedź. Teraz sama pyta jeszcze raz.
+
 </details>
 
 <details><summary>Русский</summary>
@@ -135,6 +159,9 @@ Az Instagram csatlakoztatása a Meta által kért új módon készül: Instagram
 - При отключении Instagram доступ прекращается и у Meta, а не только на вашем компьютере.
 - Если при подключении чего-то не хватает, SharkyClips простыми словами говорит, что делать.
 - Политика конфиденциальности описывает новый вход в Instagram.
+
+### Исправления
+- Полная страница настроек могла остаться пустой, если терялся один ответ. Теперь она сама спрашивает ещё раз.
 
 </details>
 
@@ -151,6 +178,9 @@ Az Instagram csatlakoztatása a Meta által kért új módon készül: Instagram
 - إذا كان هناك شيء ناقص أثناء الربط، يخبرك SharkyClips بكلمات بسيطة بما عليك فعله.
 - تشرح سياسة الخصوصية تسجيل الدخول الجديد إلى Instagram.
 
+### إصلاحات
+- كان من الممكن أن تبقى صفحة الإعدادات الكاملة فارغة إذا ضاع رد واحد. الآن تسأل من جديد بنفسها.
+
 </details>
 
 <details><summary>中文</summary>
@@ -166,6 +196,9 @@ Instagram 的连接方式正在按 Meta 的新要求准备：你可以用 Instag
 - 连接时如果缺少什么，SharkyClips 会用简单的话告诉你该怎么做。
 - 隐私政策说明了新的 Instagram 登录方式。
 
+### 修复
+- 只要有一次应答丢失，完整的设置页面就可能一直空白。现在它会自动重新请求。
+
 </details>
 
 <details><summary>日本語</summary>
@@ -180,6 +213,9 @@ Instagram との接続を、Meta が求める新しい方法に合わせて準�
 - Instagram の接続を解除すると、パソコンだけでなく Meta 側のアクセスも終了します。
 - 接続中に足りないものがあれば、SharkyClips がわかりやすい言葉で次にすることを伝えます。
 - プライバシーポリシーで新しい Instagram ログインを説明しています。
+
+### 修正
+- 応答が一度失われると、設定の全体ページが空のままになることがありました。今は自動でもう一度たずねます。
 
 </details>
 

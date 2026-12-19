@@ -630,7 +630,10 @@ export default function Settings() {
   const [glossary, setGlossary] = useState("");
 
   useEffect(() => {
-    api.settings().then((s) => {
+    let live = true;
+    let timer = 0;
+    // 1.2.114: a lost answer is asked for again (before: the page stayed empty for good)
+    const load = () => api.settings().then((s) => {
       setSettings(s);
       setDrafts(
         Object.fromEntries(
@@ -641,11 +644,18 @@ export default function Settings() {
         ),
       );
       setGlossary(s.glossary.join("\n"));
+    }).catch(() => {
+      if (live) timer = window.setTimeout(load, 1500);
     });
+    void load();
     api
       .llm()
       .then(setLlmInfo)
       .catch(() => setLlmInfo(null));
+    return () => {
+      live = false;
+      window.clearTimeout(timer);
+    };
   }, []);
 
   const glossaryDirty =

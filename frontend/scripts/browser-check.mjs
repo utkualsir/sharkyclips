@@ -165,6 +165,16 @@ for (const name of wanted) {
   if (s.ui_language === "es") fail(name, "changing the content language changed the UI language");
   await page.request.put(`${base}/api/settings`, { data: { output_language: "en" }, headers: H });
 
+  // 4b. the full Settings page asks again when its first answer gets lost (1.2.114: it stayed empty, and WebKit
+  // reported the request a reload had cancelled as an uncaught error)
+  await setMode(page.request, "pro");
+  let lost = 0;
+  await page.route("**/api/settings", (r) => (r.request().method() === "GET" && lost++ === 0 ? r.abort() : r.fallback()));
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.locator("#content-language select").waitFor({ timeout: 20000 }).catch(() => fail(name, "Settings stays empty after one lost answer"));
+  if (!lost) fail(name, "the lost settings answer was never tried");
+  await page.unroute("**/api/settings");
+
   // 5. publish dialog (Pro mode): the title field takes Backspace too
   await setMode(page.request, "pro");
   await go(`${base}/#/p/${P}`);
