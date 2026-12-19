@@ -466,3 +466,32 @@ def test_a_missing_account_picture_is_no_error(yt):  # noqa: F811
     PF.avatar_path("youtube").write_bytes(b"picture")
     assert _client().get("/api/accounts/youtube/avatar").content == b"picture"
     PF.avatar_path("youtube").unlink()
+
+
+def test_profile_picture_survives_one_hanging_answer(monkeypatch):
+    """2026-12-19, first real Instagram sign-in: Meta's picture server hung over IPv6; the next try goes over IPv4."""
+    from types import SimpleNamespace
+
+    calls = []
+
+    def hangs(url, timeout):
+        calls.append("any")
+        raise OSError("Read timed out")
+
+    def works(url, timeout):
+        calls.append("ipv4")
+        return SimpleNamespace(status_code=200, content=b"picture")
+
+    monkeypatch.setattr(PF, "_http", lambda: SimpleNamespace(get=hangs))
+    monkeypatch.setattr(PF, "_http_ipv4", lambda: SimpleNamespace(get=works))
+    PF.avatar_path("reels").unlink(missing_ok=True)
+    try:
+        PF.save_avatar("reels", "https://pictures.example/me.jpg")
+        assert PF.avatar_path("reels").read_bytes() == b"picture" and calls == ["any", "ipv4"]
+        calls.clear()
+        for door in ("_http", "_http_ipv4"):
+            monkeypatch.setattr(PF, door, lambda: SimpleNamespace(get=lambda url, timeout: calls.append(1) or 1 / 0))
+        PF.save_avatar("reels", "https://pictures.example/me.jpg")  # never an error, never endless
+        assert len(calls) == 3
+    finally:
+        PF.avatar_path("reels").unlink(missing_ok=True)

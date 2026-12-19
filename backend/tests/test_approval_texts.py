@@ -101,9 +101,22 @@ def test_no_permission_the_app_does_not_ask_for():
     everything = POLICY + json.dumps(FIELDS) + "".join(
         f.read_text(encoding="utf-8") for f in FORMS.glob("*.md")) + (
         REPO / "docs/audits/youtube-api-audit.md").read_text(encoding="utf-8")
-    for other in ("instagram_manage_messages", "instagram_manage_comments", "instagram_business_", "user.info.profile",
+    for other in ("instagram_manage_comments", "instagram_business_", "user.info.profile",
                   "user.info.stats", "youtube.force-ssl", "auth/yt-analytics"):
         assert other not in everything, other
+
+
+def test_forced_messages_permission_is_never_presented_as_used():
+    """Meta's Unified Login makes instagram_manage_messages a fixed part of the configuration (2026-12-19)."""
+    name = "instagram_manage_messages"
+    meta = FIELDS["meta"]
+    note = meta["unused_permission_note"]
+    assert "does not use " + name in note and "never reads, sends or stores Instagram messages" in note
+    assert flat(note) in md("meta.md")
+    assert name not in platforms.UNIFIED_SCOPES and name not in POLICY
+    assert name not in meta["permission_reasons"] and name not in meta["unified_login"]["permissions"]
+    for f in (REPO / "backend/sharkyclips").rglob("*.py"):
+        assert name not in f.read_text(encoding="utf-8"), f
 
 
 # ------------------------------------------------------------------ the form fields are the texts of the .md files

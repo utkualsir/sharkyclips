@@ -629,6 +629,10 @@ def main(argv: list[str] | None = None, consent=None) -> int:
         g_front.close()
         fake.close()
         yt.stop()
+        if real and not ok and any(stage.rglob("*.webm")):  # the footage only, never the folder with the token
+            kept = out / f"failed-{time.strftime('%Y%m%d-%H%M%S')}"
+            shutil.copytree(stage, kept)
+            log(f"kept the footage: {kept}")
         if (args.keep or reuse or not ok) and not real:  # a real run's folder may hold a token: always deleted
             log(f"kept the throwaway folder: {root}")
         else:

@@ -122,6 +122,20 @@ def _http():
     return requests
 
 
+def _http_ipv4():
+    """A session that reaches sites over IPv4 only (an IPv4 source address can't open an IPv6 connection)."""
+    import requests
+    from requests.adapters import HTTPAdapter
+
+    class _Ipv4(HTTPAdapter):
+        def init_poolmanager(self, *args, **kw):
+            super().init_poolmanager(*args, source_address=("0.0.0.0", 0), **kw)
+
+    s = requests.Session()
+    s.mount("https://", _Ipv4())
+    return s
+
+
 def folder(name: str) -> Path:
     return config.config_dir() / "platforms" / name
 
@@ -1212,15 +1226,18 @@ def save_avatar(name: str, url: str | None) -> None:
     """The profile picture is kept here (the UI never loads it from the platform)."""
     if not url:
         return
-    try:
-        r = _http().get(url, timeout=20)
-        if r.status_code == 200 and r.content and len(r.content) < 3_000_000:
-            folder(name).mkdir(parents=True, exist_ok=True)
-            tmp = avatar_path(name).with_suffix(".tmp")
-            tmp.write_bytes(r.content)
-            os.replace(tmp, avatar_path(name))
-    except Exception:  # noqa: BLE001 - a missing picture is fine
-        pass
+    # Meta's picture server hangs over IPv6 on some lines (5 of 8 tries, 2026-12-19) and answers in 0.2 s over IPv4
+    for http in (_http, _http_ipv4, _http_ipv4):
+        try:
+            r = http().get(url, timeout=6)
+            if r.status_code == 200 and r.content and len(r.content) < 3_000_000:
+                folder(name).mkdir(parents=True, exist_ok=True)
+                tmp = avatar_path(name).with_suffix(".tmp")
+                tmp.write_bytes(r.content)
+                os.replace(tmp, avatar_path(name))
+            return
+        except Exception:  # noqa: BLE001 - a missing picture is fine
+            pass
 
 
 def health(name: str) -> dict:

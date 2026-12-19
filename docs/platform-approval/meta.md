@@ -86,17 +86,25 @@ Where: **Use cases > Manage messaging & content on Instagram > Customize > API s
 |---|---|
 | Meta app ID | 1174552165136738 |
 | Configuration ID (`config_id`, not a secret) | 2405857586618657 |
-| Access token in the configuration | Business Integration System User access token. "Never expires" if it is offered; with 60 days the app asks for one new Connect when they are over |
+| Access token in the configuration | **System-user access token (SUAT), never expires.** Right for an app whose users each connect their own account, see below |
 | Assets in the configuration | Instagram account only (no ad account) |
-| Permissions in the configuration | `instagram_basic`, `instagram_content_publish`, `instagram_manage_insights` |
+| Permissions in the configuration | Used: `instagram_basic`, `instagram_content_publish`, `instagram_manage_insights`. Forced by Meta, not used: `instagram_manage_messages` |
 | Redirect URL | `https://utkualsir.github.io/sharkyclips-site/connect/instagram.html` (the page forwards the code to the app on the user's own computer; see `README.md`) |
 
-* **Check the permission list before App Review** (open the configuration's preview > **Edit permissions**). Meta's
-  default configuration also asks for comments, messages and ads. SharkyClips uses none of them, and its privacy
-  policy says so: take them out, and add `instagram_manage_insights`, which the default one doesn't have. If
-  messages can't be removed there, make a configuration under **Facebook Login for Business > Configurations** with
-  only the three permissions and the Instagram account; it must carry the label **Instagram Login Compatible**. Its
-  new ID goes into the secret as `"config_id"` (or into `official.REELS_CONFIG`).
+* **Why a system-user token and not a "User access token"** (checked in Meta's docs, 2026-12-19): the Unified Login
+  gives every app a *Business Integration System User access token*; the App Dashboard calls it "System-user access
+  token (SUAT)". It isn't a token of our own portfolio: each person who connects gets a separate one, tied to
+  **their** business portfolio and limited to the Instagram account they picked. A "User access token" configuration
+  belongs to the person's private Facebook account and is short-lived. Two things follow: everyone who connects needs a
+  business portfolio that holds their Instagram account, and to test before approval the tester needs a role on the
+  app and full control of that portfolio. Sources, under
+  <https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/>:
+  `authentication`, `get-started`, `business-onboarding`.
+* **The permission list** was corrected on 2026-12-19: ads are out, `instagram_manage_insights` is in. Two real
+  sign-ins later that day granted exactly these four plus `public_profile` (`GET /me/permissions`): no comments, no ads.
+  The page still shows an optional, empty "Ad Accounts" field; leave it empty.
+  `instagram_manage_messages` can't be taken out: Meta's guide names it, with `instagram_basic`, as required. SharkyClips
+  doesn't use it. What to tell the reviewer: section 4.
 * Deauthorize callback URL and Data deletion request URL: leave empty if the form allows it (no
   server stores anything); otherwise use the privacy page URL above. No webhooks are needed.
 * The keys for the CI secret are the **Meta app ID and Meta app secret** (App settings > Basic), not the Instagram
@@ -111,7 +119,8 @@ What the app calls (all on `graph.facebook.com`, uploads on `rupload.facebook.co
 2. `GET /oauth/access_token` with the Meta app ID, the app secret, the redirect URL and the code
 3. `GET /me/assigned_instagram_accounts`, then the account's username and picture
 4. `POST /{ig-user-id}/media`, the upload, `POST /{ig-user-id}/media_publish`; `GET /{media-id}/insights?metric=views`
-5. Disconnect: `DELETE /me/permissions`, then the token and the numbers are deleted on the computer
+5. Disconnect: `DELETE /me/permissions`, then the token and the numbers are deleted on the computer. Proven with a
+   real token on 2026-12-19: right after Disconnect Meta refuses it (error 190, "has not authorized application")
 
 ## 4. Permission reasons (App Review > "Tell us how you'll use this permission")
 
@@ -142,6 +151,30 @@ What the app calls (all on `graph.facebook.com`, uploads on `rupload.facebook.co
 > in the app, so they can see which moments their audience likes. We only read the views of Reels
 > the user posted with SharkyClips. The numbers stay on the user's computer and are deleted after 30
 > days without a refresh and at once when the user disconnects.
+
+**instagram_manage_messages: not used, not wanted, forced by Meta**
+
+Meta's consent page shows this permission, so the reviewer will see it in the screencast. Say it openly, at the top of
+the test instructions (and in this permission's own field, if the form insists on one):
+
+> SharkyClips does not use instagram_manage_messages and does not want it. Meta's Unified Login setup
+> makes this permission a fixed part of every configuration, so we could not take it out. The app has
+> no messaging feature: it never reads, sends or stores Instagram messages, calls no messaging
+> endpoint and receives no webhooks. If this permission can be left out of our configuration, please
+> remove it, or tell us how. We only ask for Advanced Access to instagram_basic,
+> instagram_content_publish and instagram_manage_insights.
+
+* **Ask for Advanced Access only to the three permissions above.** If the form adds messages by itself, remove the
+  request there. Never describe a messaging feature and never make a messaging call just to pass the check.
+* **Open risk, settle it with Meta before sending the form.** Two of Meta's rules collide here: a submission with a
+  permission the app doesn't use "will not be approved" (App Review guide), but to connect people without a role on the
+  app, every permission in the configuration needs Advanced Access (Unified Login guide, step 8). Ask Meta's developer
+  support: "Our Unified Login configuration 2405857586618657 only publishes Reels. instagram_manage_messages can't be
+  removed. Can we go live with Advanced Access to the other three permissions only?"
+* If Meta says no: try a configuration under **Facebook Login for Business > Configurations** (system-user token,
+  Instagram account, only the three permissions). It may lack the label **Instagram Login Compatible**; then people could log
+  in with Facebook only. Not tried yet. A new ID goes into the secret as `"config_id"` or into
+  `official.REELS_CONFIG`; nothing else in the code changes.
 
 **Platform / test instructions for the reviewer:**
 

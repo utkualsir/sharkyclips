@@ -32,7 +32,7 @@ browser first, so the login and consent screens are shown.
 |---|---|---|
 | 1 | The SharkyClips home screen and the privacy policy's "Instagram data" section (also the data deletion instructions) | "Privacy policy and data deletion instructions." |
 | 2 | Settings > Accounts: Instagram "Not connected", press **Connect** | "The user connects Instagram once." |
-| 3 | Meta's login page (Instagram or Facebook), the business portfolio, the Instagram account, then the list of permissions: confirm | "instagram_basic, instagram_content_publish, instagram_manage_insights." |
+| 3 | Meta's login page (Instagram or Facebook), the business portfolio, the Instagram account, then the list of permissions: confirm | "instagram_basic, instagram_content_publish, instagram_manage_insights. Meta adds the messages permission by itself; SharkyClips doesn't use it." |
 | 4 | The short "Connecting Instagram to SharkyClips" page, then the app: Instagram "Connected", username and picture | "instagram_basic: the app shows which account is connected." |
 | 5 | Pick a clip, press **Share** with Instagram on; the account (username, picture) and the caption show, the caption is editable | "The share screen shows the account; the caption is shown first." |
 | 6 | Status Uploading -> Processing -> Shared, with the Reel's link | "instagram_content_publish: container, upload, publish." |

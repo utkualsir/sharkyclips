@@ -4,6 +4,8 @@
     .venv/Scripts/python docs/platform-approval/record_real.py login  google|tiktok|instagram
     .venv/Scripts/python docs/platform-approval/record_real.py record google|tiktok|instagram [--dry-run]
                                                                         [--own-account] [--keep-connected] [--file NAME.mp4]
+    .venv/Scripts/python docs/platform-approval/record_real.py permissions instagram   (nothing is filmed or posted:
+                                        connect once, list what Meta granted, take the access back, prove it's gone)
     .venv/Scripts/python docs/platform-approval/record_real.py go       (the consent page is on the screen: film it)
     .venv/Scripts/python docs/platform-approval/record_real.py clean    (removes the browser profiles it made)
 
@@ -37,9 +39,12 @@ import ctypes
 import json
 import os
 import re
+import select
+import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -51,10 +56,86 @@ LOGIN = {"google": "https://accounts.google.com/", "tiktok": "https://www.tiktok
          "instagram": "https://www.instagram.com/accounts/login/"}
 CAPTION = {"google": "Google's own consent screen. The one permission asked for: Manage your YouTube account (.../auth/youtube).",
            "tiktok": "TikTok's own consent screen: user.info.basic, video.upload, video.publish.",
-           "instagram": "Meta's own consent screen: the permissions SharkyClips asks for."}
+           "instagram": "Meta's own consent screen. Meta adds the messages permission by itself: SharkyClips doesn't use it."}
 BASE = Path(tempfile.gettempdir()) / "sharkyclips-consent"
 GO = BASE / "go"
 SETTINGS = Path(os.environ.get("SHARKYCLIPS_HOME") or Path.home() / ".sharkyclips")
+
+
+NOT_WANTED = ("instagram_manage_comments", "ads_")  # taken out of the configuration: a sign-in must not bring them back
+_proxy: list[str] = []
+
+
+def ipv4_only() -> str:
+    """host:port of a small local proxy that reaches every site over IPv4. Meta's pages stall half way over IPv6 on
+    some lines (the owner's, measured 2026-12-19: 3 of 3), so the consent page would never finish loading. It only
+    passes the encrypted bytes on (CONNECT); it can't read them. It lives as long as this process."""
+    if _proxy:
+        return _proxy[0]
+    srv = socket.create_server(("127.0.0.1", 0))
+
+    def serve(c: socket.socket) -> None:
+        up = None
+        try:
+            c.settimeout(20)
+            head = b""
+            while b"\r\n\r\n" not in head and len(head) < 65536:
+                got = c.recv(4096)
+                if not got:
+                    return
+                head += got
+            method, target = head.split(b"\r\n", 1)[0].decode("latin-1").split()[:2]
+            host, _, port = target.rpartition(":")
+            if method != "CONNECT" or port != "443":
+                c.sendall(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n")
+                return
+            up = socket.create_connection((socket.getaddrinfo(host, 443, socket.AF_INET)[0][4][0], 443), timeout=20)
+            c.sendall(b"HTTP/1.1 200 OK\r\n\r\n")
+            for x in (c, up):
+                x.settimeout(60)
+            while True:
+                ready = select.select([c, up], [], [], 600)[0]
+                if not ready:
+                    return
+                for x in ready:
+                    data = x.recv(65536)
+                    if not data:
+                        return
+                    (up if x is c else c).sendall(data)
+        except (OSError, ValueError):
+            pass
+        finally:
+            for x in (c, up):
+                if x is not None:
+                    x.close()
+
+    def loop() -> None:
+        while True:
+            threading.Thread(target=serve, args=(srv.accept()[0],), daemon=True).start()
+
+    threading.Thread(target=loop, daemon=True).start()
+    _proxy.append(f"127.0.0.1:{srv.getsockname()[1]}")
+    return _proxy[0]
+
+
+def granted(token: str) -> list[str]:
+    """The permissions Meta really gave this sign-in."""
+    import requests
+
+    from sharkyclips import platforms
+
+    r = requests.get(f"{platforms.fb_api()}/{platforms.FB_VERSION}/me/permissions", params={"access_token": token},
+                     timeout=30)
+    if r.status_code != 200:
+        raise RuntimeError(f"Meta didn't list the permissions (HTTP {r.status_code})")
+    return sorted(p["permission"] for p in r.json()["data"] if p.get("status") == "granted")
+
+
+def wrong_permissions(have: list[str]) -> list[str]:
+    from sharkyclips import platforms
+
+    return ([f"{p} was granted" for p in have if p.startswith(NOT_WANTED)]
+            + [f"{p} is missing" for p in platforms.UNIFIED_SCOPES.split(",") if p not in have])
 
 
 def profile(name: str) -> Path:
@@ -123,13 +204,23 @@ def windows_of(prof: Path) -> list[int]:
     return found
 
 
+def is_page(hwnd: int) -> bool:
+    """A real browser window, not one of Chrome's small bubbles (those are windows of their own)."""
+    from ctypes import wintypes
+
+    r = wintypes.RECT()
+    ctypes.windll.user32.GetWindowRect(ctypes.c_void_p(hwnd), ctypes.byref(r))
+    return r.right - r.left > 600 and r.bottom - r.top > 400
+
+
 def open_window(name: str, url: str) -> None:
     from sharkyclips import procs
 
     prof = profile(name)
     prof.mkdir(parents=True, exist_ok=True)
     procs.launch_app([browser(), f"--user-data-dir={prof}", "--no-first-run", "--no-default-browser-check",
-                      "--lang=en-US", "--disable-features=Translate", "--window-size=1600,940", "--window-position=60,40", "--new-window", url])
+                      "--lang=en-US", "--disable-features=Translate", "--window-size=1600,940", "--window-position=60,40",
+                      *([f"--proxy-server=http://{ipv4_only()}"] if name == "instagram" else []), "--new-window", url])
 
 
 def close_windows(name: str) -> None:
@@ -174,21 +265,43 @@ class Film:
         self.log = open(dst.with_suffix(".log"), "w", encoding="utf-8")  # noqa: SIM115 - closed in stop()
         self.proc = subprocess.Popen(
             ["ffmpeg", "-y", "-hide_banner", "-loglevel", "warning", "-filter_complex", graph, "-map", "[v]",
-             "-t", "600", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", dst.name],
+             "-t", "600", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+             "-movflags", "+frag_keyframe+empty_moov", dst.name],
             cwd=str(dst.parent), stdin=subprocess.PIPE, stdout=self.log, stderr=self.log, creationflags=D.FLAGS)
 
-    def stop(self) -> None:
+    def stop(self, close=None) -> None:
+        """close: closes the filmed window. While nothing moves in it, FFmpeg gets no frames and doesn't hear "q";
+        the window going away ends the film cleanly (killing it broke the file: first real recording, 2026-12-19)."""
         if self.proc.poll() is None:
             try:
                 self.proc.stdin.write(b"q")
                 self.proc.stdin.flush()
-                self.proc.wait(timeout=20)
-            except (OSError, subprocess.TimeoutExpired):
+            except OSError:
+                pass
+            for step in (close, None):
+                try:
+                    self.proc.wait(timeout=4 if step else 20)
+                    break
+                except subprocess.TimeoutExpired:
+                    if step:
+                        step()
+            if self.proc.poll() is None:
                 self.proc.kill()
+                self.proc.wait(timeout=10)
         self.log.close()
-        if not self.dst.is_file() or self.dst.stat().st_size < 10_000:
+        if seconds(self.dst) < 1:
             raise RuntimeError("the consent window could not be filmed: "
                                + self.dst.with_suffix(".log").read_text(encoding="utf-8", errors="replace")[-300:])
+
+
+def seconds(video: Path) -> float:
+    """How long a film is; 0 = it can't be read."""
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(video)],
+                       capture_output=True, text=True, creationflags=D.FLAGS, timeout=60)
+    try:
+        return float(r.stdout.strip())
+    except ValueError:
+        return 0.0
 
 
 class Consent:
@@ -210,9 +323,11 @@ class Consent:
         before = set(windows_of(profile(self.name)))
         if self.name == "google" and not self.dry:
             url += "&hl=en"  # the account's own language would win otherwise, and Chrome's translation looks wrong
+        if self.name == "instagram" and not self.dry:
+            url += "&locale=en_US"  # the reviewer reads English
         open_window(self.name, url)
         hwnd = D.wait("the consent window", lambda: next(
-            (h for h in windows_of(profile(self.name)) if h not in before), None), 40, 0.5)
+            (h for h in windows_of(profile(self.name)) if h not in before and is_page(h)), None), 40, 0.5)
         if self.dry or self.own:
             time.sleep(2)
         else:
@@ -228,11 +343,21 @@ class Consent:
                 D.log("FILMING: WAITING FOR THE OWNER: pick the account, read the page for a few seconds, then press "
                       "Authorize / Allow")
             D.wait("the account connected", lambda: self.connected(app), 585 if self.own else 280, 0.5)
+            if self.name == "instagram" and not self.dry:  # before anything is posted
+                from sharkyclips import platforms
+
+                have = granted((platforms.load_token("reels") or {}).get("access_token") or "")
+                D.log("granted: " + ", ".join(have))
+                if bad := wrong_permissions(have):
+                    raise RuntimeError("wrong permissions, nothing was posted: " + "; ".join(bad))
             time.sleep(3.5)  # the platform's "you can close this tab" page
         finally:
-            film.stop()
-            close_windows(self.name)
-        self.clips["consent"] = tighten(film.dst)
+            try:
+                film.stop(lambda: close_windows(self.name))
+            finally:
+                close_windows(self.name)
+        self.clips["consent"] = tighten(film.dst)  # a broken film stops here, before anything is posted
+        D.log(f"the consent page is on film ({seconds(self.clips['consent']):.0f} s)")
 
     def take_back(self, srv) -> None:
         """A clip that is planned on YouTube would go public at its time: delete it while we are signed in."""
@@ -279,11 +404,64 @@ class Consent:
             D.log(f"COULD NOT DISCONNECT ({type(exc).__name__}): remove SharkyClips in the account's own settings")
 
 
+def permissions(wait_s: float) -> int:
+    """Connect Instagram once on a throwaway settings folder, list what was granted, then end the access at Meta and
+    prove that it is gone. 0 = the right permissions, 2 = wrong ones. The token is never printed."""
+    import requests
+    from safe_delete import safe_rmtree
+
+    from sharkyclips import platforms
+
+    root = Path(tempfile.mkdtemp(prefix="sharkyclips-permissions-"))
+    home = root / "home"
+    home.mkdir()
+    (home / "config.json").write_text(json.dumps({"workspace_dir": str(root / "ws"), "onboarding_done": True,
+                                                  "ui_language": "en"}), encoding="utf-8")
+    ok_cmd = root / "no_browser.py"
+    ok_cmd.write_text("", encoding="utf-8")
+    env = {**os.environ, "SHARKYCLIPS_HOME": str(home), "SHARKYCLIPS_NO_MIGRATE": "1",
+           "SHARKYCLIPS_DOWNLOADS": str(root / "downloads"), "SHARKYCLIPS_QUEUE_HOME": str(root / "queue"),
+           "SHARKYCLIPS_NO_BROWSER": "1", "SHARKYCLIPS_NO_KEYCHAIN": "1", "SHARKYCLIPS_SUPERVISED": "1",
+           "SHARKYCLIPS_LOL_EVENTS": "0", "SHARKYCLIPS_LOL_DEFAULT_PORT": "0", "SHARKYCLIPS_STUCK_GAMES": "0",
+           "SHARKYCLIPS_YTDLP_AUTOUPDATE": "0", "SHARKYCLIPS_NO_LAUGH_DOWNLOAD": "1",
+           "SHARKYCLIPS_OFFICIAL_API": "reels", "SHARKYCLIPS_OFFICIAL_APPS": str(keys_file("instagram")),
+           "BROWSER": f'"{Path(sys.executable).as_posix()}" "{ok_cmd.as_posix()}" %s',
+           "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8"}
+    os.environ.update({k: v for k, v in env.items() if k.startswith("SHARKYCLIPS_")})
+    srv = D.Server(env, 8142, root / "server.log")
+    con = Consent("instagram", False, wait_s)
+    token = ""
+    try:
+        srv.start()
+        tok = D.token_of(srv.app)
+        url = D.get(srv.app, "/api/platforms/reels/official/connect", tok, {})["url"]
+        open_window("instagram", url)
+        D.log("WAITING FOR THE OWNER (nothing is filmed): pick the account and press Allow")
+        D.wait("the account connected", lambda: con.connected(srv.app), wait_s, 1)
+        token = (platforms.load_token("reels") or {}).get("access_token") or ""
+        have = granted(token)
+        D.log("granted: " + ", ".join(have))
+        bad = wrong_permissions(have)
+        D.log("WRONG: " + "; ".join(bad) if bad else "RIGHT: nothing unwanted, nothing missing")
+        return 2 if bad else 0
+    finally:
+        close_windows("instagram")
+        con.sign_out(srv)
+        if token:
+            r = requests.get(f"{platforms.fb_api()}/{platforms.FB_VERSION}/me/permissions",
+                             params={"access_token": token}, timeout=30)
+            code = (r.json().get("error") or {}).get("code")
+            D.log("the access is gone at Meta (error 190)" if code == 190 else
+                  f"THE ACCESS MAY STILL EXIST (HTTP {r.status_code}, error {code})")
+        srv.stop()
+        safe_rmtree(root)
+
+
 def main() -> int:
     for s in (sys.stdout, sys.stderr):
         s.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=("check", "login", "record", "go", "clean"))
+    ap.add_argument("step", choices=("check", "login", "record", "permissions", "go", "clean"))
     ap.add_argument("platform", nargs="?", choices=tuple(PLATFORM))
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--own-account", action="store_true", help="the owner's everyday account (see the top)")
@@ -314,9 +492,20 @@ def main() -> int:
         if not bad:
             print(f"Ready to record {a.platform}.")
         return 1 if bad else 0
+    if a.platform == "instagram" and not a.dry_run:
+        close_windows("instagram")  # a window that is still open would keep its old start options
+        os.environ["HTTPS_PROXY"] = f"http://{ipv4_only()}"  # the app's own calls to Meta too
+        os.environ["NO_PROXY"] = "127.0.0.1,localhost"
+    if a.step == "permissions":
+        if a.platform != "instagram":
+            ap.error("permissions is for instagram only")
+        return permissions(a.wait)
     if a.step == "login":
         open_window(a.platform, LOGIN[a.platform])
         print("A browser window is open: the owner signs in there (the test account, or with --own-account their own), then closes the window.")
+        if a.platform == "instagram":  # the window goes through this process
+            D.wait("the window", lambda: windows_of(profile("instagram")), 30, 1)
+            D.wait("the window closed", lambda: not windows_of(profile("instagram")), 1500, 2)
         return 0
     out = Path(a.out)
     if a.dry_run and out == D.HERE / "videos" / "real":

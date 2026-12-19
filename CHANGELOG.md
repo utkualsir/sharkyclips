@@ -9,6 +9,120 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.115] - 2026-12-19
+The profile picture of your connected account now also appears on internet connections where it was missing before.
+
+### Fixed
+- On some internet connections the profile picture could be missing after you connected an account. SharkyClips now asks for it again in a second way.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Bağlı hesabının profil resmi artık bazı internet bağlantılarında da görünüyor.
+
+### Düzeltmeler
+- Profil resmi, bazı internet bağlantılarında hesabı bağladıktan sonra eksik kalabiliyordu. SharkyClips artık resmi ikinci bir yoldan yeniden istiyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+La foto de perfil de tu cuenta conectada ahora aparece también en conexiones a internet donde antes faltaba.
+
+### Correcciones
+- En algunas conexiones a internet, la foto de perfil podía faltar después de conectar una cuenta. Ahora SharkyClips la pide otra vez por un segundo camino.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+A foto de perfil da sua conta conectada agora aparece também em conexões de internet em que antes faltava.
+
+### Correções
+- Em algumas conexões de internet, a foto de perfil podia faltar depois de conectar uma conta. Agora o SharkyClips pede a foto de novo por um segundo caminho.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Das Profilbild deines verbundenen Kontos erscheint jetzt auch bei Internetverbindungen, bei denen es bisher fehlte.
+
+### Behoben
+- Bei manchen Internetverbindungen konnte das Profilbild nach dem Verbinden eines Kontos fehlen. SharkyClips holt es jetzt noch einmal auf einem zweiten Weg.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+La photo de profil de ton compte connecté s'affiche maintenant aussi avec les connexions internet où elle manquait.
+
+### Corrections
+- Avec certaines connexions internet, la photo de profil pouvait manquer après la connexion d'un compte. SharkyClips la redemande maintenant par un deuxième chemin.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A csatlakoztatott fiókod profilképe most már azokon az internetkapcsolatokon is megjelenik, ahol eddig hiányzott.
+
+### Javítások
+- Egyes internetkapcsolatoknál a profilkép hiányozhatott a fiók csatlakoztatása után. A SharkyClips most egy második úton újra lekéri.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Zdjęcie profilowe połączonego konta pojawia się teraz także przy połączeniach internetowych, na których go brakowało.
+
+### Poprawki
+- Przy niektórych połączeniach internetowych po połączeniu konta mogło brakować zdjęcia profilowego. SharkyClips pobiera je teraz ponownie drugą drogą.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Фото профиля подключённого аккаунта теперь появляется и при таких интернет-соединениях, где раньше его не было.
+
+### Исправления
+- При некоторых интернет-соединениях после подключения аккаунта могло не быть фото профиля. Теперь SharkyClips запрашивает его ещё раз вторым путём.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+تظهر الآن صورة الملف الشخصي لحسابك المرتبط أيضًا مع اتصالات الإنترنت التي كانت تغيب فيها.
+
+### إصلاحات
+- مع بعض اتصالات الإنترنت كانت صورة الملف الشخصي قد تغيب بعد ربط الحساب. الآن يطلبها SharkyClips مرة أخرى بطريق ثانٍ.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+已连接账号的头像，现在在以前无法显示的网络连接下也能显示了。
+
+### 修复
+- 在某些网络连接下，连接账号后，设置页面和分享页面上可能看不到该账号的头像。现在 SharkyClips 会通过另一条线路再获取一次。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+接続したアカウントのプロフィール画像が、これまで表示されなかったインターネット回線でも表示されるようになりました。
+
+### 修正
+- 一部のインターネット回線では、アカウントを接続してもプロフィール画像が表示されないことがありました。SharkyClips は別の経路でもう一度取得するようになりました。
+
+</details>
+
 ## [1.2.114] - 2026-12-19
 Connecting Instagram is being prepared the new way Meta asks for: you log in with Instagram or with Facebook, and you don't need a Facebook Page. The Connect button appears when Meta has approved SharkyClips.
 
