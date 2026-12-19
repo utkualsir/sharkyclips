@@ -301,6 +301,8 @@ export interface ShareBody {
   consent?: boolean;
   overflow?: Overflow;
   overflow_date?: string;
+  /** 1.2.117: the user finishes these platforms themselves this time (to add music there) */
+  by_hand?: Target[];
   /** 1.2.79: "now" or an ISO time for the whole share */
   when?: string;
   /** 1.2.79 (publish): wait this many seconds first; Undo stops it before anything is sent */

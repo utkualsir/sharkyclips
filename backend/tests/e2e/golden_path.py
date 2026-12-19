@@ -21,6 +21,7 @@ already holds a finished job (as every real install's does: that is what broke t
      Facebook's first no stops nobody, TikTok (not connected) gets text + file + upload page together, never an
      empty tab; pressed again nothing goes out twice -> Upload history.
   -> (1.2.109) the long video: made, a part taken out, undo, ticked, Share -> (fake) YouTube as a normal video.
+  -> (1.2.117) a video from 10 photos, clicks only (slideshow_check.py): watched, changed, shared everywhere.
 
 Every step has a time limit; any failure exits non-zero with the server log. CI job "Golden path"
 (windows-latest) runs it on every push and the release workflow waits for it.
@@ -132,7 +133,7 @@ def main() -> int:
     ap.add_argument("--port", type=int, default=8191)
     ap.add_argument("--model", default=os.environ.get("GOLDEN_MODEL", "small"),
                     help="Whisper size (one of the app's choices; CI: small on the CPU)")
-    ap.add_argument("--timeout", type=float, default=float(os.environ.get("GOLDEN_TIMEOUT", "1500")),
+    ap.add_argument("--timeout", type=float, default=float(os.environ.get("GOLDEN_TIMEOUT", "1900")),
                     help="the whole run, seconds (hard limit)")
     ap.add_argument("--connect", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--keep", action="store_true", help="keep the throwaway folder")
@@ -320,6 +321,13 @@ def main() -> int:
         assert "#shorts" not in (v["snippet"]["title"] + v["snippet"].get("description", "")).lower(), v["snippet"]
         assert vid in fake.thumbnails, "the long video has no cover"
         log(f"long video on fake YouTube: {lv['title']!r}, {lv['duration']:.1f} s, public {v['status']['publishAt']}")
+
+        # 8 (1.2.117): a video from photos, only with clicks: 10 photos = 20 s, a broken one left out, order, undo, the
+        # limit, closed and opened again, three kinds of music, shared everywhere once (nothing of it goes out twice)
+        wait_for("all jobs done before the photos", idle, min(300, budget()), 2)
+        import slideshow_check
+
+        slideshow_check.run(app, ws, home, fake, meta, root / "photos", shots / "slideshow", min(400, budget() - 30))
 
         # no step failed anywhere along the way
         jobs = get(app, "/api/jobs")

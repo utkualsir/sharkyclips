@@ -1057,13 +1057,13 @@ def api_laugh_model() -> dict:
 @app.get("/api/licenses")
 def api_licenses() -> dict:
     """About & licenses: the app and the optional AI models it downloads (with credit links)."""
-    from .. import dub, imagegen, voiceclip
+    from .. import dub, imagegen, photovision, voiceclip
     from ..voices import align
 
     return {"app": {"name": "SharkyClips", "version": __version__, "license": "MIT"},
             "groups": [{"id": "voice", "items": dub.LICENSES}, {"id": "covers", "items": imagegen.LICENSES},
                        {"id": "swears", "items": align.LICENSES}, {"id": "voiceclip", "items": voiceclip.LICENSES},
-                       {"id": "ui", "items": UI_LICENSES},
+                       {"id": "photos", "items": photovision.LICENSES}, {"id": "ui", "items": UI_LICENSES},
                        {"id": "dict", "items": DICT_LICENSES}]}
 
 

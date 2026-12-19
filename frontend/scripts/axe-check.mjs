@@ -170,6 +170,7 @@ const SCREENS = [
   // 1.2.72 Photo slideshow
   ["slideshows", "pro", "#/slideshow", ".ss-recent"],
   ["slideshow", "easy", "#/slideshow/slideshow_layout-check-0001", ".ss-grid"],
+  ["slideshow-share", "easy", "#/slideshow/slideshow_layout-check-0002", '[data-testid="sl-share"]'],
 ];
 
 // AXE_SCREENS=share-sheet,settings: only those screens (local use; CI checks all of them)

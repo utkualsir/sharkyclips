@@ -9,6 +9,264 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.117] - 2026-12-20
+Photos become a video in three easy steps: choose your photos, watch the video, share it everywhere. It is made for people who don't like computers much: big buttons, big letters, no settings needed.
+
+### New
+- “Video from photos” on the first screen: choose 1 to 30 photos and the video plays at once. Everything works with clicks, you never have to drag.
+- SharkyClips looks at your photos on your computer, for free, and suggests three titles, a text and hashtags. You can ask for other titles.
+- Three choices for music: no music, a song from your computer, or you add music yourself on Instagram and TikTok.
+- Undo and Redo for every step. Your work is saved by itself and waits for you.
+
+### Improved
+- Faces are found and never cut off. Wide photos get a soft background, no black bars.
+- One slider for the length. It stops at the longest time the platforms allow and tells you why.
+- One clear question before sharing, and the same photos never go out twice.
+- Messages stay until you close them, and a photo that can't be opened is skipped.
+
+### Fixed
+- Sharing a video from photos to YouTube could stop with an error. Now it goes out.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Fotoğraflar üç kolay adımda video oluyor: fotoğrafları seç, videoyu izle, her yere paylaş. Bilgisayarla arası iyi olmayanlar için yapıldı: büyük düğmeler, büyük yazılar, hiçbir ayara dokunmak gerekmiyor.
+
+### Yeni
+- Ana ekranda “Fotoğraftan video”: 1 ile 30 arası fotoğraf seç, video hemen oynasın. Her şey tıklamayla yapılır, sürüklemen gerekmez.
+- SharkyClips fotoğraflarına kendi bilgisayarında, ücretsiz bakar; üç başlık, bir açıklama ve etiketler önerir. Başka başlık da isteyebilirsin.
+- Müzik için üç seçenek: müziksiz, bilgisayarındaki bir şarkı ya da müziği Instagram ve TikTok'ta kendin eklemek.
+- Her adımda Geri al ve Yinele. Yaptıkların kendiliğinden kaydedilir ve seni bekler.
+
+### İyileştirmeler
+- Yüzler bulunur ve asla kesilmez. Yatay fotoğraflara yumuşak bir arka plan gelir, siyah bant olmaz.
+- Uzunluk için tek kaydırıcı. Platformların izin verdiği en uzun sürede durur ve nedenini söyler.
+- Paylaşmadan önce tek, net bir soru sorulur; aynı fotoğraflar iki kez gönderilmez.
+- Mesajlar sen kapatana kadar kalır, açılamayan fotoğraf atlanır.
+
+### Düzeltmeler
+- Fotoğraftan yapılan videoyu YouTube'da paylaşmak hata verip durabiliyordu. Artık gidiyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Las fotos se convierten en un vídeo en tres pasos fáciles: elige las fotos, mira el vídeo y compártelo en todas partes. Está pensado para quien no se lleva bien con los ordenadores: botones grandes, letras grandes y ningún ajuste.
+
+### Nuevo
+- “Vídeo con fotos” en la primera pantalla: elige de 1 a 30 fotos y el vídeo empieza enseguida. Todo funciona con clics, nunca hay que arrastrar.
+- SharkyClips mira tus fotos en tu ordenador, gratis, y propone tres títulos, un texto y etiquetas. Puedes pedir otros títulos.
+- Tres opciones de música: sin música, una canción de tu ordenador, o la pones tú en Instagram y TikTok.
+- Deshacer y Rehacer en cada paso. Tu trabajo se guarda solo y te espera.
+
+### Mejoras
+- Las caras se detectan y nunca se cortan. Las fotos anchas llevan un fondo suave, sin barras negras.
+- Un solo control para la duración. Se para en el máximo que permiten las plataformas y te dice por qué.
+- Una pregunta clara antes de compartir, y las mismas fotos nunca salen dos veces.
+- Los mensajes se quedan hasta que los cierras, y una foto que no se abre se salta.
+
+### Correcciones
+- Compartir en YouTube un vídeo hecho con fotos podía pararse con un error. Ahora sí sale.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Fotos viram vídeo em três passos fáceis: escolha as fotos, veja o vídeo e compartilhe em todo lugar. Foi feito para quem não se dá bem com computador: botões grandes, letras grandes e nenhum ajuste.
+
+### Novo
+- “Vídeo com fotos” na primeira tela: escolha de 1 a 30 fotos e o vídeo toca na hora. Tudo funciona com cliques, você nunca precisa arrastar.
+- O SharkyClips olha suas fotos no seu computador, de graça, e sugere três títulos, um texto e hashtags. Você pode pedir outros títulos.
+- Três opções de música: sem música, uma música do seu computador, ou você mesmo adiciona no Instagram e no TikTok.
+- Desfazer e Refazer em cada passo. Seu trabalho é salvo sozinho e espera por você.
+
+### Melhorias
+- Os rostos são encontrados e nunca são cortados. Fotos largas ganham um fundo suave, sem barras pretas.
+- Um único controle para a duração. Ele para no máximo que as plataformas permitem e diz por quê.
+- Uma pergunta clara antes de compartilhar, e as mesmas fotos nunca saem duas vezes.
+- As mensagens ficam até você fechar, e uma foto que não abre é pulada.
+
+### Correções
+- Compartilhar no YouTube um vídeo feito de fotos podia parar com um erro. Agora ele sai.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Aus Fotos wird in drei einfachen Schritten ein Video: Fotos auswählen, Video ansehen, überall teilen. Gemacht für Menschen, die Computer nicht so mögen: große Knöpfe, große Schrift, keine Einstellungen nötig.
+
+### Neu
+- „Video aus Fotos“ auf dem ersten Bildschirm: 1 bis 30 Fotos auswählen, und das Video läuft sofort. Alles geht mit Klicks, du musst nie ziehen.
+- SharkyClips sieht sich deine Fotos kostenlos auf deinem Computer an und schlägt drei Titel, einen Text und Hashtags vor. Du kannst andere Titel verlangen.
+- Drei Möglichkeiten für Musik: ohne Musik, ein Lied von deinem Computer, oder du fügst sie bei Instagram und TikTok selbst hinzu.
+- Rückgängig und Wiederholen bei jedem Schritt. Deine Arbeit wird von selbst gespeichert und wartet auf dich.
+
+### Verbessert
+- Gesichter werden erkannt und nie abgeschnitten. Breite Fotos bekommen einen weichen Hintergrund, keine schwarzen Balken.
+- Ein Regler für die Länge. Er hält bei der längsten Zeit, die die Plattformen erlauben, und sagt dir, warum.
+- Eine klare Frage vor dem Teilen, und dieselben Fotos gehen nie zweimal raus.
+- Meldungen bleiben, bis du sie schließt, und ein Foto, das sich nicht öffnen lässt, wird übersprungen.
+
+### Behoben
+- Das Teilen eines Videos aus Fotos auf YouTube konnte mit einem Fehler stoppen. Jetzt geht es raus.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Les photos deviennent une vidéo en trois étapes faciles : choisis les photos, regarde la vidéo, partage-la partout. C'est fait pour ceux qui n'aiment pas trop les ordinateurs : gros boutons, grandes lettres, aucun réglage.
+
+### Nouveau
+- « Vidéo à partir de photos » sur le premier écran : choisis de 1 à 30 photos et la vidéo démarre aussitôt. Tout se fait en cliquant, jamais besoin de glisser.
+- SharkyClips regarde tes photos sur ton ordinateur, gratuitement, et propose trois titres, un texte et des hashtags. Tu peux demander d'autres titres.
+- Trois choix pour la musique : sans musique, une chanson de ton ordinateur, ou tu l'ajoutes toi-même sur Instagram et TikTok.
+- Annuler et Rétablir à chaque étape. Ton travail s'enregistre tout seul et t'attend.
+
+### Améliorations
+- Les visages sont repérés et jamais coupés. Les photos larges ont un fond doux, sans bandes noires.
+- Un seul curseur pour la durée. Il s'arrête au maximum permis par les plateformes et te dit pourquoi.
+- Une question claire avant de partager, et les mêmes photos ne partent jamais deux fois.
+- Les messages restent jusqu'à ce que tu les fermes, et une photo impossible à ouvrir est laissée de côté.
+
+### Corrections
+- Partager sur YouTube une vidéo faite de photos pouvait s'arrêter sur une erreur. Maintenant, elle part.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A fotókból három egyszerű lépésben videó lesz: válaszd ki a fotókat, nézd meg a videót, oszd meg mindenhol. Azoknak készült, akik nem szeretik annyira a számítógépet: nagy gombok, nagy betűk, semmit sem kell beállítani.
+
+### Új
+- „Videó fotókból” az első képernyőn: válassz 1-30 fotót, és a videó azonnal elindul. Minden kattintással megy, soha nem kell húzni.
+- A SharkyClips a saját gépeden, ingyen nézi meg a fotóidat, és három címet, egy szöveget és hashtageket javasol. Kérhetsz más címeket is.
+- Három lehetőség a zenére: zene nélkül, egy dal a gépedről, vagy te teszed rá az Instagramon és a TikTokon.
+- Visszavonás és Újra minden lépésnél. A munkád magától mentődik, és megvár.
+
+### Fejlesztések
+- Megtaláljuk az arcokat, és soha nem vágjuk le őket. A széles fotók lágy hátteret kapnak, fekete sávok nélkül.
+- Egyetlen csúszka a hosszhoz. Megáll a platformok által engedett leghosszabb időnél, és megmondja, miért.
+- Egy világos kérdés megosztás előtt, és ugyanazok a fotók soha nem mennek ki kétszer.
+- Az üzenetek addig maradnak, amíg be nem zárod őket, a megnyithatatlan fotót pedig kihagyjuk.
+
+### Javítások
+- A fotókból készült videó megosztása a YouTube-on hibával megállhatott. Most már kimegy.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Zdjęcia stają się filmem w trzech prostych krokach: wybierz zdjęcia, obejrzyj film, udostępnij go wszędzie. Powstało dla osób, które nie przepadają za komputerem: duże przyciski, duże litery, żadnych ustawień.
+
+### Nowości
+- „Film ze zdjęć” na pierwszym ekranie: wybierz od 1 do 30 zdjęć, a film ruszy od razu. Wszystko działa na kliknięcia, nigdy nie trzeba przeciągać.
+- SharkyClips ogląda zdjęcia na twoim komputerze, za darmo, i proponuje trzy tytuły, tekst i hasztagi. Możesz poprosić o inne tytuły.
+- Trzy możliwości muzyki: bez muzyki, piosenka z twojego komputera albo dodajesz ją samodzielnie na Instagramie i TikToku.
+- Cofnij i Ponów przy każdym kroku. Praca zapisuje się sama i czeka na ciebie.
+
+### Ulepszenia
+- Twarze są znajdowane i nigdy nie są ucinane. Szerokie zdjęcia dostają miękkie tło, bez czarnych pasów.
+- Jeden suwak długości. Zatrzymuje się na najdłuższym czasie, na jaki pozwalają platformy, i mówi dlaczego.
+- Jedno jasne pytanie przed udostępnieniem, a te same zdjęcia nigdy nie wychodzą dwa razy.
+- Komunikaty zostają, dopóki ich nie zamkniesz, a zdjęcie, którego nie da się otworzyć, jest pomijane.
+
+### Poprawki
+- Udostępnianie filmu ze zdjęć na YouTube mogło zatrzymać się z błędem. Teraz działa.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Фотографии становятся видео за три простых шага: выберите фотографии, посмотрите видео, поделитесь везде. Это сделано для тех, кто не очень дружит с компьютером: большие кнопки, крупные буквы и никаких настроек.
+
+### Новое
+- «Видео из фотографий» на первом экране: выберите от 1 до 30 фотографий, и видео сразу начнётся. Всё делается нажатиями, перетаскивать не нужно.
+- SharkyClips бесплатно смотрит ваши фотографии на вашем компьютере и предлагает три названия, текст и хештеги. Можно попросить другие названия.
+- Три варианта музыки: без музыки, песня с вашего компьютера или вы добавите её сами в Instagram и TikTok.
+- «Отменить» и «Повторить» на каждом шаге. Работа сохраняется сама и ждёт вас.
+
+### Улучшения
+- Лица находятся и никогда не обрезаются. Широкие фотографии получают мягкий фон без чёрных полос.
+- Один ползунок для длины. Он останавливается на самом долгом времени, которое разрешают платформы, и говорит почему.
+- Один понятный вопрос перед публикацией, и одни и те же фотографии не уходят дважды.
+- Сообщения остаются, пока вы их не закроете, а фотография, которая не открывается, пропускается.
+
+### Исправления
+- Публикация видео из фотографий на YouTube могла остановиться с ошибкой. Теперь она работает.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+تصبح الصور فيديو في ثلاث خطوات سهلة: اختر الصور، شاهد الفيديو، شاركه في كل مكان. صُنع لمن لا يحبون الكمبيوتر كثيرًا: أزرار كبيرة وحروف كبيرة ولا حاجة لأي إعداد.
+
+### جديد
+- «فيديو من الصور» على الشاشة الأولى: اختر من 1 إلى 30 صورة فيبدأ الفيديو فورًا. كل شيء يعمل بالنقر، ولا حاجة للسحب أبدًا.
+- ينظر SharkyClips إلى صورك على جهازك مجانًا ويقترح ثلاثة عناوين ونصًا ووسومًا. يمكنك طلب عناوين أخرى.
+- ثلاثة خيارات للموسيقى: بدون موسيقى، أو أغنية من جهازك، أو تضيفها بنفسك في Instagram وTikTok.
+- تراجع وإعادة في كل خطوة. يُحفظ عملك وحده وينتظرك.
+
+### تحسينات
+- تُكتشف الوجوه ولا تُقص أبدًا. وتحصل الصور العريضة على خلفية ناعمة بلا أشرطة سوداء.
+- شريط واحد للمدة. يتوقف عند أطول وقت تسمح به المنصات ويخبرك بالسبب.
+- سؤال واحد واضح قبل المشاركة، ولا تُنشر الصور نفسها مرتين أبدًا.
+- تبقى الرسائل حتى تغلقها، وتُتجاوز الصورة التي لا تُفتح.
+
+### إصلاحات
+- كانت مشاركة فيديو من الصور على YouTube قد تتوقف بخطأ. الآن يُنشر.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+照片只要三个简单步骤就能变成视频：选照片、看视频、分享到各处。专为不太喜欢电脑的人设计：大按钮、大字体，不需要任何设置。
+
+### 新功能
+- 首页上的“用照片做视频”：选 1 到 30 张照片，视频马上播放。全部用点击就能完成，从不需要拖动。
+- SharkyClips 在你的电脑上免费查看照片，并建议三个标题、一段文字和话题标签。你也可以换别的标题。
+- 音乐有三种选择：不加音乐、用电脑里的歌曲，或者你自己在 Instagram 和 TikTok 上加。
+- 每一步都可以撤销和重做。你的内容会自动保存，随时等你回来。
+
+### 改进
+- 会找到人脸，而且绝不会切掉。横向照片会有柔和的背景，没有黑边。
+- 一个滑块控制长度。到了平台允许的最长时间就会停下，并告诉你原因。
+- 分享前只有一个清楚的问题，同样的照片绝不会发布两次。
+- 消息会一直显示，直到你关闭；打不开的照片会被跳过。
+
+### 修复
+- 把照片做的视频分享到 YouTube 时，可能会出错停止。现在可以正常发布。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+写真が3つの簡単なステップで動画になります：写真を選ぶ、動画を見る、すべてに共有する。パソコンが苦手な人のために、大きなボタンと大きな文字にし、設定は不要です。
+
+### 新機能
+- 最初の画面の「写真から動画」：写真を 1〜30 枚選ぶと、すぐに動画が流れます。すべてクリックでできて、ドラッグは必要ありません。
+- SharkyClips があなたのパソコンの中で無料で写真を見て、タイトルを 3 つ、文章、ハッシュタグを提案します。ほかのタイトルも頼めます。
+- 音楽は 3 つから選べます：音楽なし、パソコンにある曲、または Instagram と TikTok で自分で入れる。
+- どの操作も「元に戻す」「やり直す」ができます。作業は自動で保存され、続きから始められます。
+
+### 改善
+- 顔を見つけて、決して切り取りません。横長の写真にはやわらかい背景が付き、黒い帯は出ません。
+- 長さはスライダー 1 つで変えられます。サービスが許す最長で止まり、理由もお知らせします。
+- 共有の前にわかりやすい質問が 1 つだけ出ます。同じ写真が二度投稿されることはありません。
+- お知らせは閉じるまで残り、開けない写真はとばします。
+
+### 修正
+- 写真から作った動画を YouTube に共有すると、エラーで止まることがありました。今は投稿されます。
+
+</details>
+
 ## [1.2.116] - 2026-12-19
 One press now shares a clip everywhere: YouTube, Instagram, Facebook and TikTok. What is connected posts by itself, and for the rest everything is ready in front of you.
 

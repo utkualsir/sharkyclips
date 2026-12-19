@@ -180,6 +180,26 @@ def installed_models() -> list[str]:
         return []
 
 
+def vision_models() -> list[str]:
+    """1.2.117: the installed models that can look at pictures (Ollama says so itself)."""
+    try:
+        r = _http().get(f"{base_url()}/api/tags", timeout=10)
+        models = r.json().get("models", [])
+    except Exception:  # noqa: BLE001
+        return []
+    out = []
+    for m in models:
+        can = m.get("capabilities")
+        if can is None:  # an older Ollama: ask about this one
+            try:
+                can = _http().post(f"{base_url()}/api/show", json={"model": m["name"]}, timeout=10).json().get("capabilities")
+            except Exception:  # noqa: BLE001
+                can = None
+        if "vision" in (can or []):
+            out.append(m["name"])
+    return out
+
+
 def has_model(name: str) -> bool:
     names = installed_models()
     return name in names or (":" not in name and f"{name}:latest" in names)
@@ -458,7 +478,7 @@ class LLM:
     def json(self, system: str, prompt: str, schema: dict, *, temperature: float = 0.6,
              retries: int = 3, check: Callable[[dict], list[str]] | None = None,
              soft: Callable[[dict], list[str]] | None = None, num_predict: int = 1800,
-             seed: int | None = None) -> dict:
+             seed: int | None = None, images: list[str] | None = None) -> dict:
         """Ask for JSON that matches `schema` (+ optional extra `check`). Retries on bad output.
 
         temperature 0 (1.2.100): greedy decoding with a fixed seed on every attempt, so the same
@@ -472,6 +492,8 @@ class LLM:
         if perf.light():  # 1.2.53: each retry costs minutes on a slow CPU; Easy falls back to templates
             retries = min(retries, 1)
         messages = [{"role": "system", "content": system}, {"role": "user", "content": prompt}]
+        if images:  # 1.2.117: base64 pictures for a model that can look at them (vision_models)
+            messages[1]["images"] = images
         last_errors: list[str] = []
         for attempt in range(retries + 1):
             self._safe_point()

@@ -1,23 +1,24 @@
-"""1.2.72 Photo slideshow: photo order (date / drag), EXIF rotation, every shape and odd size fitted
-without stretching, HEIC / PNG / WebP, 2 and 20 photos, the duration math, Ken Burns limits, labels
-in every language inside the safe zone, the logo outro, the render (1080x1920 H.264 + silent AAC)
-and the editor API down to the normal Share flow."""
+"""Photo slideshow (1.2.72, rebuilt in 1.2.117): order, undo / redo, EXIF rotation, HEIC / AVIF / huge photos, nobody
+is cut off, the length and its limit, the words without any AI, the song, the render (1080x1920 H.264 + AAC), the
+editor API down to the Share flow, and that the same photos never go out twice. The browser part (and the live
+preview against the video) is e2e/slideshow_check.py."""
 
 from __future__ import annotations
 
 import importlib.util
 import io
+import itertools
 import json
 import shutil
 import subprocess
-import time
 from datetime import datetime
 from pathlib import Path
 
+import numpy as np
 import pytest
 from PIL import Image, ImageDraw
 
-from sharkyclips import config, slideshow as S
+from sharkyclips import config, photovision as V, slideframes as F, slideshow as S, slidewords as W
 from test_multipost import _client
 from test_publishing import _idle, _wait, cfg  # noqa: F401 - fixture
 
@@ -26,8 +27,14 @@ FF = shutil.which("ffmpeg")
 needs_ffmpeg = pytest.mark.skipif(FF is None, reason="ffmpeg not installed")
 
 
-def _jpeg(w: int, h: int, color=(180, 120, 80), *, orient: int | None = None, date: str | None = None,
+_shade = itertools.count()
+
+
+def _jpeg(w: int, h: int, color=None, *, orient: int | None = None, date: str | None = None,
           split: bool = False, fmt: str = "JPEG") -> bytes:
+    if color is None:  # every photo another one: the same one twice is refused
+        i = next(_shade)
+        color = (60 + i * 7 % 180, 40 + i * 13 % 200, 30 + i * 29 % 210)
     img = Image.new("RGB", (w, h), color)
     if split:  # left half red, right half blue: shows which way up a photo was turned
         ImageDraw.Draw(img).rectangle([w // 2, 0, w, h], fill=(0, 0, 255))
@@ -59,7 +66,7 @@ def _probe(path: Path) -> dict:
     return json.loads(out.stdout)
 
 
-# ===================================================================== order
+# ===================================================================== order, undo
 
 
 def test_order_by_photo_date_then_upload_order(show):
@@ -91,58 +98,106 @@ def test_drag_order_keeps_every_photo_and_date_sort_comes_back(show):
     assert [p["name"] for p in S.active(data)][0] == "late.jpg" and data["order_mode"] == "date"
 
 
-def test_remove_is_undoable_and_the_limit_counts_only_photos_in_the_video(show):
+def test_undo_and_redo_bring_everything_back(show):
+    for i in range(3):
+        S.add_photo(show, f"p{i}.jpg", _jpeg(40, 30, date=f"2026:01:0{i + 1} 10:00:00"), batch="one")
+    ids = [p["id"] for p in S.active(S.load(show))]
+    S.remove_photo(show, ids[1])
+    with S.edit(show) as data:
+        data["length"] = 12.0
+    with S.edit(show) as data:
+        S.apply_order(data, [ids[2], ids[0]])
+    assert S.step_back(show) and [p["id"] for p in S.active(S.load(show))] == [ids[0], ids[2]]
+    assert S.step_back(show) and S.load(show)["length"] is None
+    assert S.step_back(show) and [p["id"] for p in S.active(S.load(show))] == ids  # the photo is back in its place
+    assert S.step_back(show, redo=True) and len(S.active(S.load(show))) == 2
+    with S.edit(show) as data:
+        data["outro"] = False
+    assert not S.step_back(show, redo=True)  # something new: nothing to redo any more
+    assert S.step_back(show) and S.load(show)["outro"] is True
+    assert S.step_back(show) and S.step_back(show)  # photos chosen together are one step
+    assert S.active(S.load(show)) == [] and not S.step_back(show)
+
+
+def test_thirty_photos_and_not_one_more(show):
     ids = [S.add_photo(show, f"p{i}.jpg", _jpeg(20, 20))["id"] for i in range(S.MAX_PHOTOS)]
-    with pytest.raises(Exception, match="at most 20"):
+    assert S.MAX_PHOTOS == 30
+    with pytest.raises(S.SharkyClipsError) as e:
         S.add_photo(show, "x.jpg", _jpeg(20, 20))
+    assert e.value.code == "photo_full"
     S.remove_photo(show, ids[0])
-    assert len(S.active(S.load(show))) == 19 and (S.photos_dir(show) / S.load(show)["photos"][0]["file"]).is_file()
     S.add_photo(show, "x.jpg", _jpeg(20, 20))
-    with pytest.raises(Exception, match="at most 20"):  # Undo can't go over the limit either
+    with pytest.raises(S.SharkyClipsError):  # Undo can't go over the limit either
         S.remove_photo(show, ids[0], removed=False)
 
 
-def test_bad_files_are_refused_clearly(show):
-    with pytest.raises(Exception, match="supported photo type"):
-        S.add_photo(show, "clip.mp4", b"12345")
-    with pytest.raises(Exception, match="isn't a photo"):
-        S.add_photo(show, "broken.jpg", b"not really a jpeg")
-    with pytest.raises(Exception, match="empty"):
-        S.add_photo(show, "empty.jpg", b"")
-    assert not list(S.photos_dir(show).glob("*.part"))  # nothing half-stored is left
-    assert S.active(S.load(show)) == []
+def test_bad_files_and_twins_are_refused_clearly(show):
+    for name, data, code in (("clip.mp4", b"12345", None), ("broken.jpg", b"not really a jpeg", "photo_bad"), ("empty.jpg", b"", "photo_bad")):
+        with pytest.raises(S.SharkyClipsError) as e:
+            S.add_photo(show, name, data)
+        assert code is None or e.value.code == code
+    same = _jpeg(50, 50)
+    S.add_photo(show, "a.jpg", same)
+    with pytest.raises(S.SharkyClipsError) as e:
+        S.add_photo(show, "b.jpg", same)
+    assert e.value.code == "photo_twice"
+    assert S.add_photo(show, "b.jpg", same, twice=True)  # "Add anyway"
+    assert not list(S.photos_dir(show).glob("*.part*")) and len(S.active(S.load(show))) == 2
 
 
 # ===================================================================== picture
+
+
+def _frame(show, photo, w=270, h=480):
+    return F.compose(S.open_image(S.photos_dir(show) / photo["file"]), photo["look"], w, h)
 
 
 def test_exif_rotation_is_fixed(show):
     # stored landscape, orientation 6 = shown turned 90 degrees clockwise (a phone held upright)
     photo = S.add_photo(show, "phone.jpg", _jpeg(400, 200, orient=6, split=True))
     assert (photo["width"], photo["height"]) == (200, 400)
-    frame = S.compose(S.photos_dir(show) / photo["file"], 270, 480)
-    top, bottom = frame.getpixel((135, 150)), frame.getpixel((135, 330))
-    assert top[0] > 200 and top[2] < 60, top  # the red left half is on top now
-    assert bottom[2] > 200 and bottom[0] < 60, bottom
+    frame = _frame(show, photo)
+    top, bottom = frame[150, 135], frame[330, 135]
+    assert top[0] > 150 and top[2] < 90, top  # the red left half is on top now
+    assert bottom[2] > 150 and bottom[0] < 90, bottom
 
 
-@pytest.mark.parametrize("size", [(1080, 1920), (1920, 1080), (1000, 1000), (3000, 4000), (1, 1), (7, 5000),
-                                  (5000, 7), (37, 23), (1081, 1919), (4032, 3024)])
-def test_every_shape_fits_without_stretching(show, size):
+@pytest.mark.parametrize("size", [(1080, 1920), (1920, 1080), (1000, 1000), (3000, 4000), (1, 1), (7, 5000), (5000, 7),
+                                  (37, 23), (1081, 1919), (4032, 3024)])
+def test_every_shape_fits_without_stretching_or_black_bars(show, size):
     w, h = size
-    photo = S.add_photo(show, f"p{w}x{h}.png", _jpeg(w, h, color=(250, 20, 20), fmt="PNG"))
-    fw, fh = S.fit_size(w, h, S.W, S.H)
-    assert fw <= S.W and fh <= S.H and (fw == S.W or fh == S.H)  # as big as fits
-    if min(w, h) > 10:  # same shape (rounding to whole pixels only)
-        assert abs(fw / fh - w / h) / (w / h) < 0.02
-    frame = S.compose(S.photos_dir(show) / photo["file"], 360, 640)
-    assert frame.size == (360, 640) and frame.mode == "RGB"
-    pw, ph = S.fit_size(w, h, 360, 640)
-    c = frame.getpixel(((360 - pw) // 2 + pw // 2, (640 - ph) // 2 + ph // 2))
-    assert c[0] > 200 and c[1] < 80, c  # the photo itself is in the middle
-    if h * 360 / w < 400 and min(w, h) > 10:  # wide photo: blurred, darker fill above it, not black bars
-        top = frame.getpixel((180, 10))
-        assert 20 < top[0] < 200 and top != (0, 0, 0)
+    photo = S.add_photo(show, f"p{w}x{h}.png", _jpeg(w, h, color=(250, 60, 60), fmt="PNG"))
+    look = photo["look"]
+    (x0, y0, x1, y1), (_, _, pw, ph) = look["crop"], look["place"]
+    if min(w, h) > 30:  # same shape: the cut part of the photo has the shape of its place in the frame
+        assert ((x1 - x0) * w) / ((y1 - y0) * h) == pytest.approx(pw * S.W / (ph * S.H), rel=0.02)
+    frame = _frame(show, photo, 360, 640)
+    assert frame.shape == (640, 360, 3)
+    for y, x in ((8, 180), (631, 180), (320, 4), (320, 355)):
+        assert frame[y, x].max() > 15, (y, x, frame[y, x])  # never a black bar
+    assert look["low"] is (max(w, 1) < 600) or min(w, h) < 30
+
+
+def test_nobody_is_cut_off():
+    """Faces anywhere in the photo, in every shape: they are whole in the frame, also at the end of the zoom."""
+    rng = np.random.default_rng(7)
+    for _ in range(400):
+        w, h = (int(rng.integers(600, 4000)) for _ in range(2))
+        boxes = []
+        for _ in range(int(rng.integers(1, 6))):
+            fw, fh = rng.uniform(0.04, 0.3, 2)
+            x, y = rng.uniform(0, 1 - fw), rng.uniform(0, 1 - fh)
+            boxes.append([x, y, x + fw, y + fh, "face"])
+        lay = V.layout(w, h, boxes, None)
+        x0, y0, x1, y1 = lay["crop"]
+        for b in boxes:
+            assert b[0] >= x0 - 1e-4 and b[2] <= x1 + 1e-4 and b[1] >= y0 - 1e-4 and b[3] <= y1 + 1e-4, (w, h, b, lay)
+        framed = V.in_frame(boxes, lay)
+        m = V.motion(framed)
+        assert 1.0 <= m["z"] <= 1.061
+        for b in framed:
+            for lo, hi, f in ((b[0], b[2], m["fx"]), (b[1], b[3], m["fy"])):
+                assert f + (lo - f) * m["z"] >= -0.002 and f + (hi - f) * m["z"] <= 1.002, (b, m)
 
 
 def test_heic_photos_open(show):
@@ -152,96 +207,110 @@ def test_heic_photos_open(show):
     data = (Path(__file__).parent / "data" / "slideshow-tiny.heic").read_bytes()
     photo = S.add_photo(show, "IMG_0001.HEIC", data)
     # stored 300 x 200 with "rotate 90": shown upright as 200 x 300, the red left half on top
-    assert (photo["width"], photo["height"]) == (200, 300) and photo["file"].endswith(".heic")
+    assert (photo["width"], photo["height"]) == (200, 300) and photo["file"].endswith(".jpg")
     assert photo["taken_at"] == "2026-04-05T06:07:08" and photo["date_source"] == "exif"
-    assert (S.photos_dir(show) / f"{photo['id']}.thumb.jpg").is_file()
-    frame = S.compose(S.photos_dir(show) / photo["file"], 180, 320)
-    top, bottom = frame.getpixel((90, 110)), frame.getpixel((90, 210))
-    assert top[0] > 180 and top[1] < 90, top
-    assert bottom[1] > 150 and bottom[0] < 90, bottom
+    assert photo["look"]["low"] is True
+    frame = _frame(show, photo, 180, 320)
+    assert frame[110, 90][0] > 150 and frame[110, 90][1] < 110, frame[110, 90]
+    assert frame[210, 90][1] > 130 and frame[210, 90][0] < 110, frame[210, 90]
 
 
-# ===================================================================== timing, zoom, text
+def test_a_huge_photo_is_made_smaller_once(show):
+    photo = S.add_photo(show, "big.jpg", _jpeg(8200, 6150))  # 50 million pixels
+    stored = Image.open(S.photos_dir(show) / photo["file"])
+    assert max(stored.size) <= S.WORK_SIDE and stored.size == (photo["width"], photo["height"])
+    assert photo["width"] / photo["height"] == pytest.approx(8200 / 6150, abs=0.01)
 
 
-@pytest.mark.parametrize("n", [2, 3, 10, 20])
-@pytest.mark.parametrize("seconds", [2.0, 2.5, 3.0, 5.0])
-@pytest.mark.parametrize("outro", [True, False])
-def test_duration_math(n, seconds, outro):
-    tl = S.timeline(n, seconds, outro)
-    assert tl["total"] == pytest.approx(n * seconds + (S.OUTRO_S if outro else 0))
-    assert tl["xfade"] <= seconds / 3 and tl["xfade"] == pytest.approx(min(S.XFADE_S, seconds / 3), abs=1e-3)
-    for k, seg in enumerate(tl["segments"]):
-        assert seg["start"] == pytest.approx(k * seconds)
-        # a photo's stream lasts until the next one has fully come in
-        if k < n - 1:
-            assert seg["start"] + seg["length"] == pytest.approx((k + 1) * seconds + tl["xfade"])
-    last = tl["segments"][-1]
-    assert last["length"] == pytest.approx(seconds + (S.OUTRO_XFADE_S if outro else 0))
-    # every photo is on its own (no transition) for most of its time
-    assert seconds - tl["xfade"] >= seconds * 2 / 3 - 1e-9
+# ===================================================================== length, texts
 
 
-def test_seconds_are_clamped_to_the_slider():
-    assert S.clean_seconds(1) == 2.0 and S.clean_seconds(9) == 5.0 and S.clean_seconds("3.3") == 3.5
-    assert S.clean_seconds(None) == 3.0 and S.clean_seconds(float("nan")) == 3.0
-    assert S.duration(10, 3.0, True) == 31.5  # the typical one: 10 photos, 3 s, outro
+def test_two_seconds_a_photo_and_never_over_the_limit():
+    assert S.auto_length(10) == 20.0 and S.max_length() <= 180
+    for n in (1, 2, 3, 10, 29, 30):
+        for outro in (True, False):
+            for total in (S.min_length(n, outro), S.auto_length(n), 33.5, S.max_length()):
+                tl = S.timeline(n, total, outro)
+                segs = tl["segments"]
+                assert tl["frames"] == round(total * S.FPS) and len(segs) == n
+                assert segs[0]["start"] == 0 and segs[-1]["start"] + segs[-1]["len"] + tl["outro_frames"] == tl["frames"]
+                assert all(a["start"] + a["len"] == b["start"] for a, b in zip(segs, segs[1:], strict=False))
+                assert max(s["len"] for s in segs) - min(s["len"] for s in segs) <= 1  # shared evenly
+    assert S.clean_length(9999, 10, True) == S.max_length() and S.clean_length(0, 10, True) == S.min_length(10, True) == 12
+    assert S.clean_length("x", 3, True) is None and S.clean_length(float("nan"), 3, True) is None
 
 
-def test_ken_burns_never_cuts_the_middle_of_a_photo():
-    for k in range(4):
-        for i in range(101):
-            z = S.zoom_at(k, i / 100)
-            assert 1.0 <= z <= S.ZOOM_MAX + 1e-9
-            assert S.kept_fraction(z) >= 0.94  # at most 3 % of each edge leaves the picture
-    assert S.zoom_at(0, 0) == 1.0 and S.zoom_at(1, 0) == pytest.approx(S.ZOOM_MAX)  # in, then out
+def test_the_preview_and_the_video_agree_on_every_moment():
+    tl = S.timeline(5, 14.0, True)
+    for i in range(tl["frames"]):
+        assert F.moment(tl, i) is not None
+    starts = [s["start"] for s in tl["segments"]]
+    assert F.moment(tl, 0)["a"] == 0 and F.moment(tl, starts[3] + tl["xfade"] + 1)["a"] == 3
 
 
-def test_labels_in_every_language():
-    from sharkyclips import languages
-
-    assert set(S.LABELS) == set(S.WORDS) == set(languages.LANGUAGES)
-    for lang, (b, p, r) in S.LABELS.items():
-        assert S.label_texts(2, lang) == [b, r]
-        assert S.label_texts(5, lang) == [b, p, p, p, r]
-        assert all(x.strip() for x in (b, p, r))
-    assert S.upper("Önce", "tr") == "ÖNCE" and S.upper("sonuç iş", "tr") == "SONUÇ İŞ"
-    assert S.upper("قبل", "ar") == "قبل"
+def test_labels_and_fonts_in_every_language(show):
+    assert set(S.LABELS) == {"en", "tr", "es", "pt", "de", "fr", "hu", "pl", "ru", "ar", "zh", "ja"}
+    for lang in S.LABELS:
+        b, d, a = S.label_texts(3, lang)
+        assert b and d and a and len({b, d, a}) == 3 and S.label_texts(2, lang) == [b, a]
+        assert F.font_for(lang)
+    assert [S.upper(x, "tr") for x in ("Önce", "Sonuç", "ilk")] == ["ÖNCE", "SONUÇ", "İLK"] and S.FONT_FILE.is_file()
 
 
 def test_own_text_wins_and_is_cleaned(show):
-    for i in range(3):
-        S.add_photo(show, f"p{i}.jpg", _jpeg(30, 30, date=f"2026:01:0{i + 1} 10:00:00"))
+    ids = [S.add_photo(show, f"{i}.jpg", _jpeg(20, 20))["id"] for i in range(2)]
+    with S.edit(show) as data:
+        data["labels"] = True
+        data["photos"][0]["text"] = S.clean_text("  day {\\an8} 1\n ")
     data = S.load(show)
-    data["labels"] = True
-    S.active(data)[1]["text"] = r"day 3 {\b1}\N" + "x" * 80
-    assert S.texts(data, "en") == ["BEFORE", "DAY 3 B1 N" + "X" * (S.TEXT_MAX - 10), "RESULT"]
-    data["labels"] = False
-    assert S.texts(data, "en")[0] == "" and S.texts(data, "en")[2] == ""
+    assert S.texts(data, "en")[1] == "RESULT" and "{" not in S.texts(data, "en")[0] and "\\" not in S.texts(data, "en")[0]
+    assert len(ids) == 2
 
 
-def test_text_stays_in_the_safe_zone():
-    for w, h in ((S.W, S.H), (S.W // S.PREVIEW_SCALE, S.H // S.PREVIEW_SCALE)):
-        b = S.text_box(w, h)
-        k = w / S.W
-        assert b["left"] >= S.SAFE["left"] * k - 1 and b["right"] <= w - S.SAFE["right"] * k + 1
-        assert b["y"] >= S.SAFE["top"] * k and b["y"] + b["size"] * 1.6 < h - S.SAFE["bottom"] * k
-    ass = S.labels_ass(["BEFORE", "", "A VERY LONG LABEL TEXT HERE 123"], S.timeline(3, 3.0, True), S.W, S.H, "en")
-    assert ass.count("Dialogue:") == 2 and "Archivo SC" in ass and r"\fad(" in ass
-    sizes = [int(x.split("\\fs")[1].split("\\")[0]) for x in ass.splitlines() if x.startswith("Dialogue")]
-    assert sizes[1] < sizes[0]  # a long text gets smaller so it fits the safe width
+def test_the_text_at_the_start_keeps_off_the_faces():
+    tl = S.timeline(1, 5.0, False)
+
+    def place(box):
+        data = {**S.defaults(), "hook_text": "A lovely day out", "photos": [{"id": "a", "look": {"boxes": [[*box, "face"]]}}]}
+        return next(o["place"] for o in F.overlays(data, tl, "en") if o["kind"] == "hook")
+
+    assert place([0.3, 0.1, 0.6, 0.3]) == "low"
+    assert place([0.3, 0.55, 0.7, 0.75]) == "top"
 
 
-def test_fonts_ship_with_the_app():
-    from PIL import ImageFont
+@needs_ffmpeg
+def test_text_stays_between_the_buttons_of_the_platforms(show):
+    for lang, text in (("en", "The longest words that somebody could write at the very start"), ("ja", "家族みんなで過ごした楽しい夏の一日の思い出です"), ("ar", "يوم جميل مع العائلة")):
+        for place in ("top", "low"):
+            o = {"kind": "hook", "text": text[:S.HOOK_MAX], "place": place, "start": 0, "end": 60, "key": f"t{lang}{place}"}
+            box = Image.open(F.overlay_png(show, o, lang)).convert("RGBA").getchannel("A").point(lambda a: 255 if a > 90 else 0).getbbox()
+            assert box and box[0] >= S.SAFE["left"] and box[2] <= S.W - S.SAFE["right"] + 30, (lang, place, box)
+            assert box[1] >= S.SAFE["top"] and box[3] <= S.H - S.SAFE["bottom"] + 30, (lang, place, box)
 
-    assert S.FONT_FILE.is_file() and (S.FONT_FILE.parent / "OFL-archivo.txt").is_file()
-    f = ImageFont.truetype(str(S.FONT_FILE), 40)
-    assert f.getname()[0] == S.FONT_NAME
-    assert S.font_for("tr") == S.FONT_NAME and S.font_for("ar") != S.FONT_NAME and S.font_for("zh") != S.FONT_NAME
+
+def test_words_without_any_ai_in_every_language(show):
+    from sharkyclips.titles import locales
+
+    for i in range(3):
+        S.add_photo(show, f"IMG_{i}.jpg", _jpeg(40, 30, date=f"2026:07:0{i + 1} 10:00:00"))
+    for lang in S.LABELS:
+        t = W.plain(S.load(show), lang)
+        assert len(set(t["titles"])) >= 3 and t["description"] and t["hashtags"] and t["tags"], (lang, t)
+        assert not any(locales.wrong_language(x, lang) for x in t["titles"]), (lang, t["titles"])
+        assert not any("IMG" in x for x in t["titles"])
 
 
-# ===================================================================== outro
+def test_words_fall_back_when_the_model_fails(show, monkeypatch):
+    S.add_photo(show, "a.jpg", _jpeg(40, 30))
+
+    def broken(*_a, **_k):
+        raise S.SharkyClipsError("no model")
+
+    monkeypatch.setattr(W, "eyes", broken)
+    with pytest.raises(S.SharkyClipsError):
+        W.write(show)
+    t = W.final(show, S.load(show))
+    assert len(t["titles"]) >= 3 and t["title"]
 
 
 def test_outro_uses_the_logo_geometry_of_the_app():
@@ -254,174 +323,197 @@ def test_outro_uses_the_logo_geometry_of_the_app():
         mi.NAVY, mi.TILE_DARK, mi.EDGE_DARK, mi.WHITE, mi.BLUE, mi.GOLD)
 
 
-def test_outro_animates_and_ends_on_a_clean_logo(tmp_path):
-    first = S.outro_frame(0.0, 216, 384)
-    last = S.outro_frame(S.OUTRO_S - 1 / S.FPS, 216, 384)
-    mid = S.outro_frame(0.5, 216, 384)
+def test_outro_animates_and_ends_on_a_clean_logo():
+    first, mid, last = (S.outro_frame(t, 216, 384) for t in (0.0, 0.5, S.OUTRO_S - 1 / S.FPS))
 
     def white(img) -> int:  # the fin and the wordmark (the background is navy)
-        px = img.get_flattened_data() if hasattr(img, "get_flattened_data") else img.getdata()
-        return sum(1 for r, g, b in px if r > 235 and g > 235 and b > 235)
+        return int((np.asarray(img).min(axis=2) > 235).sum())
 
     assert white(first) == 0 and white(last) > 1000 and 0 < white(mid)  # it moves, the logo lands
     assert first.getpixel((5, 5)) == last.getpixel((5, 5))  # same deep-water background
-    n = S.write_outro(tmp_path / "o", 108, 192)
-    assert n == round(S.OUTRO_S * S.FPS) == len(list((tmp_path / "o").glob("o*.png")))
 
 
-# ===================================================================== render
+# ===================================================================== render, song
+
+
+def _song(path: Path, seconds: float, codec: str) -> Path:
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"sine=f=330:d={seconds}:r=44100", "-af", "volume=0.1",
+                    "-c:a", codec, str(path)], check=True)
+    return path
 
 
 @needs_ffmpeg
-def test_render_two_photos_full_size_for_reels_and_shorts(show, monkeypatch):
-    from sharkyclips import render as R
+@pytest.mark.parametrize(("ext", "codec", "seconds"), [(".mp3", "libmp3lame", 40), (".wav", "pcm_s16le", 4), (".m4a", "aac", 12)])
+def test_the_song_fits_the_video(show, tmp_path, ext, codec, seconds):
+    from sharkyclips.edit import music
 
-    S.add_photo(show, "before.jpg", _jpeg(1600, 1200, date="2026:01:01 10:00:00"))
-    S.add_photo(show, "after.jpg", _jpeg(1200, 1600, orient=6, date="2026:01:09 10:00:00"))
-    data = S.load(show)
-    data["labels"] = True
-    S.save(show, data)
-    monkeypatch.setattr(R, "pick_encoder", lambda: (R.ENCODERS["libx264"], []))  # same on every CI runner
-    res = S.render(show, show.dir / "clips" / "slideshow.mp4")
-    info = _probe(show.dir / "clips" / "slideshow.mp4")
+    S.add_photo(show, "a.jpg", _jpeg(40, 30))
+    with S.edit(show) as data:
+        data["length"] = 10.0
+    F.song_dir(show).mkdir(parents=True, exist_ok=True)
+    F.set_song(show, f"tune{ext}", _song(tmp_path / f"t{ext}", seconds, codec))
+    track = F.song_track(show, S.load(show))
+    x = music.decode(track, 0.0, None, 48000, 1)
+    assert len(x) / 48000 == pytest.approx(10.0, abs=0.08)  # cut, or played again when it is short
+    rms = [float(np.sqrt((x[int(a * 48000):int((a + 0.2) * 48000)] ** 2).mean())) for a in (0.0, 5.0, 9.7)]
+    assert rms[1] > 0.08 and rms[0] < rms[1] * 0.7 and rms[2] < rms[1] * 0.5  # loud enough, soft start and end
+
+
+def test_a_file_that_is_no_song_is_refused(show, tmp_path):
+    F.song_dir(show).mkdir(parents=True, exist_ok=True)
+    bad = tmp_path / "x.mp3"
+    bad.write_bytes(b"nothing to hear")
+    with pytest.raises(S.SharkyClipsError) as e:
+        F.set_song(show, "x.mp3", bad)
+    assert e.value.code == "song_bad" and S.load(show)["music"] == "none"
+
+
+@needs_ffmpeg
+@pytest.mark.parametrize("transition", S.TRANSITIONS)
+def test_render_every_transition(show, tmp_path, transition):
+    for i, size in enumerate(((600, 900), (900, 600), (700, 700))):
+        S.add_photo(show, f"{i}.jpg", _jpeg(*size, color=[(230, 60, 60), (60, 200, 60), (60, 60, 230)][i], date=f"2026:01:0{i + 1} 10:00:00"))
+    with S.edit(show) as data:
+        data.update(transition=transition, hook_text="Hello")
+    r = F.render(show, tmp_path / "out.mp4", preview=True)
+    info = _probe(tmp_path / "out.mp4")
     v = next(s for s in info["streams"] if s["codec_type"] == "video")
-    a = next(s for s in info["streams"] if s["codec_type"] == "audio")
-    assert (v["codec_name"], v["width"], v["height"], v["pix_fmt"], v["r_frame_rate"]) == ("h264", 1080, 1920, "yuv420p", "30/1")
-    assert v["profile"] == "High" and a["codec_name"] == "aac" and int(a["sample_rate"]) == 48000
-    assert float(info["format"]["duration"]) == pytest.approx(2 * 3.0 + S.OUTRO_S, abs=0.08)
-    assert res["duration"] == 2 * 3.0 + S.OUTRO_S
-    head = (show.dir / "clips" / "slideshow.mp4").read_bytes()[:4096]
-    assert head.find(b"moov") != -1 and head.find(b"moov") < max(head.find(b"mdat"), 4096)  # faststart
-    assert not list((show.dir / "clips").glob("*.partial*"))
+    assert v["codec_name"] == "h264" and v["r_frame_rate"] == "30/1" and v["pix_fmt"] == "yuv420p"
+    assert r["duration"] == 6.0 and float(info["format"]["duration"]) == pytest.approx(6.0, abs=0.06)
 
 
 @needs_ffmpeg
-def test_render_twenty_photos_preview_has_the_exact_length(show):
-    sizes = [(1200, 1600), (1600, 1200), (900, 900), (31, 3000), (3000, 31)]
-    for i in range(20):
-        w, h = sizes[i % len(sizes)]
-        S.add_photo(show, f"p{i:02d}.png", _jpeg(w, h, color=(10 * i, 100, 200 - 9 * i), fmt="PNG"))
-    data = S.load(show)
-    data.update(seconds=2.0, transition="slide", outro=False)
-    S.save(show, data)
-    res = S.render(show, show.cache_dir / "prev.mp4", preview=True)
-    info = _probe(show.cache_dir / "prev.mp4")
-    v = next(s for s in info["streams"] if s["codec_type"] == "video")
-    assert (v["width"], v["height"]) == (360, 640) and res["photos"] == 20
-    assert float(info["format"]["duration"]) == pytest.approx(40.0, abs=0.1)
+def test_full_size_video_is_what_the_platforms_want(show, monkeypatch, tmp_path):
+    from sharkyclips import render as R, shortsfmt
+
+    monkeypatch.setattr(R, "pick_encoder", lambda: (R.ENCODERS["libx264"], []))
+    S.add_photo(show, "a.jpg", _jpeg(1200, 1600))
+    out = tmp_path / "out.mp4"
+    F.render(show, out)
+    info = {s["codec_type"]: s for s in _probe(out)["streams"]}
+    assert (info["video"]["codec_name"], info["video"]["width"], info["video"]["height"]) == ("h264", 1080, 1920)
+    assert info["audio"]["codec_name"] == "aac" and shortsfmt.probe(out)
 
 
-@needs_ffmpeg
-@pytest.mark.parametrize("transition", ["crossfade", "zoom"])
-def test_transitions_and_outro_render(show, transition):
-    for i in range(3):
-        S.add_photo(show, f"p{i}.jpg", _jpeg(800, 600, color=(200, 40 * i, 40)))
-    data = S.load(show)
-    data.update(transition=transition, outro=True, seconds=2.0)
-    S.save(show, data)
-    S.render(show, show.cache_dir / "t.mp4", preview=True)
-    assert float(_probe(show.cache_dir / "t.mp4")["format"]["duration"]) == pytest.approx(6.0 + S.OUTRO_S, abs=0.1)
-    # the last frame is the outro (deep water + yellow logo), not a photo
-    png = show.cache_dir / "last.png"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-sseof", "-0.1", "-i", str(show.cache_dir / "t.mp4"),
-                    "-frames:v", "1", str(png)], check=True)
-    img = Image.open(png).convert("RGB")
-    r, g, b = img.getpixel((5, 5))
-    assert r < 40 and g < 60 and b < 70  # deep water corner
+def test_no_photo_is_a_clear_error(show, tmp_path):
+    with pytest.raises(S.SharkyClipsError) as e:
+        F.render(show, tmp_path / "x.mp4")
+    assert e.value.code == "no_photos"
 
 
-def test_too_few_photos_is_a_clear_error(show):
-    S.add_photo(show, "one.jpg", _jpeg(40, 30))
-    with pytest.raises(Exception, match="at least 2"):
-        S.render(show, show.cache_dir / "x.mp4", preview=True)
+# ===================================================================== API
 
 
-# ===================================================================== API + Share
-
-
-def _up(c, pid: str, name: str, body: bytes, modified: float | None = None):
-    q = f"?filename={name}" + (f"&modified={modified}" if modified else "")
-    return c.put(f"/api/slideshow/{pid}/photos{q}", content=body, headers={"Content-Type": "application/octet-stream"})
+def _up(c, pid: str, name: str, body: bytes, more: str = ""):
+    return c.put(f"/api/slideshow/{pid}/photos?filename={name}{more}", content=body, headers={"Content-Type": "application/octet-stream"})
 
 
 @needs_ffmpeg
 def test_api_from_photos_to_the_share_board(cfg, monkeypatch):  # noqa: F811
     from sharkyclips import render as R
+    from sharkyclips.project import get_project
+    from sharkyclips.web import multipost as M, slideshow_api as SA
 
     monkeypatch.setattr(R, "pick_encoder", lambda: (R.ENCODERS["libx264"], []))
+    monkeypatch.setattr(S, "W", 216)  # small pictures: this test is about the steps
+    monkeypatch.setattr(S, "H", 384)
+    monkeypatch.setattr(SA, "WAIT_FOR_WORDS_S", 1.0)
+    config.update(llm_enabled=False)
     c = _client()
-    v = c.post("/api/slideshow", json={"title": "Kitchen"}).json()
-    pid = v["id"]
-    assert pid.startswith(S.ID_PREFIX) and "_" not in __import__("sharkyclips.project").project.slugify("x_y z")
-    from sharkyclips.project import get_project
-
-    proj = get_project(pid)
-    S.save(proj, {**S.load(proj), "language": "en"})  # other tests leave another content language set
+    pid = c.post("/api/slideshow", json={"title": "Kitchen"}).json()["id"]
+    twin = c.post("/api/slideshow", json={}).json()["id"]
+    assert pid.startswith(S.ID_PREFIX)
+    for p in (pid, twin):  # other tests leave another content language set
+        S.save(get_project(p), {**S.load(get_project(p)), "language": "en"})
+    photos = [_jpeg(w, h, date=f"2026:02:0{3 - i} 10:00:00") for i, (w, h) in enumerate([(600, 800), (800, 600), (500, 500)])]
     try:
-        assert v["ready"] is False and v["settings"]["seconds"] == 3.0 and v["settings"]["outro"] is True
-        for i, (w, h) in enumerate([(1200, 1600), (1600, 1200), (1000, 1000)]):
-            r = _up(c, pid, f"p{i}.jpg", _jpeg(w, h, date=f"2026:02:0{3 - i} 10:00:00"))
-            assert r.status_code == 200, r.text
+        for i, b in enumerate(photos):
+            assert _up(c, pid, f"p{i}.jpg", b).status_code == 200
         assert _up(c, pid, "x.gif", b"GIF89a").status_code == 400
+        assert _up(c, pid, "again.jpg", photos[0]).json()["code"] == "photo_twice"
         v = c.get(f"/api/slideshow/{pid}").json()
         assert [p["name"] for p in v["photos"]] == ["p2.jpg", "p1.jpg", "p0.jpg"]  # by date
-        assert [p["shape"] for p in v["photos"]] == ["square", "landscape", "portrait"]
-        assert v["timeline"]["total"] == 3 * 3.0 + S.OUTRO_S and v["ready"]
-        assert c.get(f"/api/slideshow/{pid}/photos/{v['photos'][0]['id']}/thumb").status_code == 200
+        assert v["length"]["total"] == 6.0 and v["timeline"]["frames"] == 180 and len(v["words"]["titles"]) >= 3
         ids = [p["id"] for p in v["photos"]]
-        v = c.put(f"/api/slideshow/{pid}", json={"order": ids[::-1], "seconds": 2, "transition": "slide",
-                                                  "labels": True, "texts": {ids[1]: "Day 3"}}).json()
-        assert [p["id"] for p in v["photos"]] == ids[::-1] and v["settings"]["order_mode"] == "manual"
-        assert [p["shown_text"] for p in v["photos"]] == ["BEFORE", "DAY 3", "RESULT"]
+        for what in ("thumb", "view"):
+            assert c.get(f"/api/slideshow/{pid}/photos/{ids[0]}/{what}").status_code == 200
+        v = c.put(f"/api/slideshow/{pid}", json={"order": ids[::-1], "length": 500, "transition": "slide", "labels": True,
+                                                  "texts": {ids[1]: "Day 3"}, "hook_text": "Our kitchen"}).json()
+        assert [p["id"] for p in v["photos"]] == ids[::-1] and v["length"]["total"] == v["length"]["max"] <= 180
+        assert "DAY 3" in [o["text"] for o in v["overlays"]] and v["hook_text"] == "Our kitchen"
+        assert all(c.get(f"/api/slideshow/{pid}/text/{o['key']}.png").status_code == 200 for o in v["overlays"])
+        v = c.post(f"/api/slideshow/{pid}/undo").json()
+        assert v["length"]["total"] == 6.0 and v["redo"] == 1 and [p["id"] for p in v["photos"]] == ids
         v = c.post(f"/api/slideshow/{pid}/photos/{ids[0]}/remove").json()
-        assert len(v["photos"]) == 2 and v["removed"][0]["id"] == ids[0]
+        assert len(v["photos"]) == 2
         v = c.post(f"/api/slideshow/{pid}/photos/{ids[0]}/restore").json()
         assert len(v["photos"]) == 3
         # a stream project's lists don't show slideshows (they have their own)
         assert pid not in [p["id"] for p in c.get("/api/projects").json()]
         assert pid not in [p["id"] for p in c.get("/api/easy/projects").json()]
-        assert pid in [r["id"] for r in c.get("/api/slideshow").json()]
-        # preview, then export
-        assert c.post(f"/api/slideshow/{pid}/preview").status_code == 200
-        _wait(_idle, 120)
-        v = c.get(f"/api/slideshow/{pid}").json()
-        assert v["preview"]["fresh"] and c.get(f"/api/slideshow/{pid}/preview.mp4").status_code == 200
+        listed = c.get("/api/slideshow").json()
+        assert pid in [r["id"] for r in listed["rows"]] and listed["guide"] is True
+        assert c.post("/api/slideshow/guide", json={"hidden": True}).json() == {"guide": False}
         j = c.post(f"/api/slideshow/{pid}/export").json()
-        assert j["kind"] == "slideshow_export" and j["lane"] == "gpu"
-        _wait(_idle, 300)
+        assert j["kind"] == "slideshow_export" and j["lane"] == "share"
+        _wait(_idle, 200)
         v = c.get(f"/api/slideshow/{pid}").json()
-        assert v["jobs"]["slideshow_export"]["status"] == "done", v["jobs"]
-        assert v["export"]["fresh"] and v["export"]["duration"] == pytest.approx(3 * 2.0 + S.OUTRO_S)
+        assert v["export"]["fresh"] and v["export"]["duration"] == 6.0, v["jobs"]
+        assert v["hook_text"]  # nothing written: the plain text starts the video
+        started = v["hook_text"]
+        whole = "We walked by the sea until the sun went down, and then we all sat together on the sand and talked until late. A lovely day."
+        c.put(f"/api/slideshow/{pid}", json={"own": {"description": whole}})
+        cand = S.read_json(get_project(pid).dir / "highlights.json")["candidates"][0]
+        for platform in ("reels", "tiktok"):  # the sentences go out whole, never "until…"
+            assert whole in M.social_caption(get_project(pid), cand, platform)
+        c.put(f"/api/slideshow/{pid}", json={"own": {"description": None}})
+        late = S.load(get_project(pid))  # texts that come after the video was made: new titles, the same video
+        S.save(get_project(pid), {**late, "words": {"titles": ["A", "B", "C"], "hook": "Something else", "lang": "en"}})
+        v = c.get(f"/api/slideshow/{pid}").json()
+        assert v["hook_text"] == started and v["export"]["fresh"]
+        S.save(get_project(pid), late)
+        title = v["words"]["titles"][1]
+        v = c.put(f"/api/slideshow/{pid}", json={"pick": title}).json()
+        assert v["words"]["title"] == title and v["export"]["fresh"]  # a title never makes the video again
         assert c.get(f"/api/slideshow/{pid}/video.mp4").status_code == 200
-        # the normal Share board: one clip, the rendered video, nothing shared yet
+        # the normal Share board: one clip, the finished video, nothing shared yet
         b = c.get(f"/api/share/{pid}").json()
         assert [x["id"] for x in b["clips"]] == [S.CID] and b["clips"][0]["video"]["kind"] == "clip"
-        assert b["clips"][0]["status"]["kind"] == "not_shared"
-        assert b["clips"][0]["duration"] == pytest.approx(7.5)
-        assert b["kind"] == "slideshow"
-        fr = c.get(f"/api/projects/{pid}/frame.jpg?t=1.0&w=640")  # the card's picture: from the export
-        assert fr.status_code == 200 and fr.headers["content-type"] == "image/jpeg"
-        # its texts: in the content language, ready for every platform (YouTube Shorts gets #Shorts)
+        assert b["clips"][0]["status"]["kind"] == "not_shared" and b["kind"] == "slideshow"
+        assert c.get(f"/api/projects/{pid}/frame.jpg?t=1.0&w=640").status_code == 200  # the card's picture
         pv = c.get(f"/api/publish/{pid}/{S.CID}?platforms=youtube,tiktok,reels").json()
-        assert pv["drafts"]["youtube"]["title"] and "#" in pv["drafts"]["tiktok"]["caption"]
+        assert pv["drafts"]["youtube"]["title"] == title and "#" in pv["drafts"]["tiktok"]["caption"]
         assert pv["source"] == "clip" and pv["ready"]
-        # the normal share plan works for it (TikTok by hand here: nothing is posted anywhere)
-        plan = c.post(f"/api/share/{pid}/plan", json={"clips": [S.CID], "platforms": ["tiktok"]}).json()
-        assert [r["clip_id"] for r in plan["rows"]] == [S.CID]
-        # never in "Render all accepted" (its clip is the export) or the phone approval list
-        assert pid not in [o["project_id"] for o in c.get("/api/queue/accepted").json()]
-        # changing a setting makes the export "not up to date" until it's made again
+        # "I'll add music myself": these two wait for the user, whatever is connected
+        body = {"clips": [S.CID], "platforms": [], "everywhere": True, "by_hand": ["reels", "tiktok"]}
+        rows = {x["platform"]: x for x in c.post(f"/api/share/{pid}/plan", json=body).json()["rows"][0]["platforms"]}
+        assert {"reels", "tiktok"} <= set(rows) and all(rows[p].get("by_hand") for p in ("reels", "tiktok")), rows
+        # the same photos in another slideshow: not sent a second time where the first one is out
+        for i, b in enumerate(photos[::-1]):
+            assert _up(c, twin, f"q{i}.jpg", b).status_code == 200
+        assert [p.id for p in S.twins(get_project(twin))] == [pid]
+        c.post(f"/api/slideshow/{twin}/export")
+        _wait(_idle, 200)
+        real = M.clip_states
+        monkeypatch.setattr(M, "clip_states", lambda p, cid: {**real(p, cid), "tiktok": {"status": "published", "url": "https://tt/1"}}
+                            if p.id == pid else real(p, cid))
+        row = c.post(f"/api/share/{twin}/plan", json=body).json()["rows"][0]
+        assert [x["platform"] for x in row["already"] if x.get("twin")] == ["tiktok"]
+        assert "tiktok" not in [x["platform"] for x in row["platforms"]]
+        assert pid not in [o["project_id"] for o in c.get("/api/queue/accepted").json()]  # never in "Render all accepted"
+        # changing the video makes it "not up to date" until it's made again
         v = c.put(f"/api/slideshow/{pid}", json={"outro": False}).json()
-        assert v["export"]["fresh"] is False and v["timeline"]["total"] == 6.0
+        assert v["export"]["fresh"] is False and v["timeline"]["outro_at"] is None
         # Save + Open folder: into Downloads/SharkyClips/<title>/ (the test home's)
-        s = c.post(f"/api/slideshow/{pid}/save").json()
-        folder = Path(s["folder"])
+        folder = Path(c.post(f"/api/slideshow/{pid}/save").json()["folder"])
         assert folder.is_dir() and str(folder).startswith(str(config.config_dir()))
         assert sorted(p.suffix for p in folder.iterdir()) == [".mp4", ".txt"]
         assert c.post(f"/api/slideshow/{pid}/open-folder").json()["opened"] is False  # never in tests
     finally:
         _wait(_idle, 120)
-        shutil.rmtree(config.workspace_dir() / pid, ignore_errors=True)
+        config.update(slideshow_guide_hidden=False)
+        for p in (pid, twin):
+            shutil.rmtree(config.workspace_dir() / p, ignore_errors=True)
 
 
 def test_api_refuses_unknown_and_non_slideshow_projects(cfg):  # noqa: F811
@@ -437,14 +529,13 @@ def test_api_refuses_unknown_and_non_slideshow_projects(cfg):  # noqa: F811
         shutil.rmtree(p.dir, ignore_errors=True)
 
 
-def test_api_photo_limits(cfg):  # noqa: F811
-    c = _client()
-    pid = c.post("/api/slideshow", json={}).json()["id"]
-    try:
-        for i in range(S.MAX_PHOTOS):
-            assert _up(c, pid, f"p{i}.jpg", _jpeg(16, 16), modified=time.time() * 1000).status_code == 200
-        r = _up(c, pid, "p21.jpg", _jpeg(16, 16))
-        assert r.status_code == 400 and "20" in r.json()["error"]
-    finally:
-        _wait(_idle, 120)
-        shutil.rmtree(config.workspace_dir() / pid, ignore_errors=True)
+def test_a_slideshow_made_before_this_version_still_opens(show):
+    """1.2.72-1.2.116 stored seconds per photo and no "look": it opens, with its photos, its order and its length."""
+    ids = [S.add_photo(show, f"p{i}.jpg", _jpeg(60, 80))["id"] for i in range(4)]
+    old = S.load(show)
+    photos = [{k: v for k, v in p.items() if k not in ("look", "digest")} for p in old["photos"]]
+    S.path_of(show).write_text(json.dumps({"version": 1, "photos": photos, "order_mode": "manual", "seconds": 3.0, "transition": "crossfade",
+                                           "labels": True, "outro": True}), encoding="utf-8")
+    data = S.complete(show)
+    assert [p["id"] for p in S.active(data)] == ids and all(p["look"]["place"] for p in data["photos"])
+    assert S.length_of(data) == pytest.approx(13.5) and data["labels"] is True

@@ -58,11 +58,19 @@ export function listNames(names: string[], lang: string): string {
   }
 }
 
+/** "on YouTube and Instagram" for a sentence: Turkish puts the ending on the last name (YouTube'da, TikTok'ta). */
+export function whereText(names: string[], lang: string): string {
+  const text = listNames(names, lang);
+  return lang === "tr" && names.length ? `${text}'${/[kpçtfhsş]$/i.test(text) ? "ta" : "da"}` : text;
+}
+
 export function ShareSheet({
   pid,
   clipIds,
   long = null,
   everywhere = false,
+  calm = false,
+  byHand,
   onClose,
   onChanged,
 }: {
@@ -72,6 +80,10 @@ export function ShareSheet({
   long?: LongView | null;
   /** 1.2.116 "Share everywhere": no questions, straight to the 10 seconds and the one result screen */
   everywhere?: boolean;
+  /** 1.2.117 the photo slideshow: the user said yes already (no seconds running), big letters, nothing opens by itself */
+  calm?: boolean;
+  /** these platforms are finished by the user this time */
+  byHand?: Target[];
   onClose: () => void;
   onChanged?: () => void;
 }) {
@@ -326,7 +338,7 @@ export function ShareSheet({
   const goEverywhere = async () => {
     if (everyBusy.current) return;
     everyBusy.current = true;
-    const ask: ShareBody = { clips: cards.map((c) => c.id), platforms: ORDER, everywhere: true, overflow: "tomorrow" };
+    const ask: ShareBody = { clips: cards.map((c) => c.id), platforms: ORDER, everywhere: true, overflow: "tomorrow", ...(byHand?.length ? { by_hand: byHand } : {}) };
     try {
       const p = await shareApi.plan(pid, ask);
       setLeft(Object.fromEntries(p.rows.map((r) => [r.clip_id, r.left ?? {}])));
@@ -334,7 +346,7 @@ export function ShareSheet({
         setPhase("progress");
         return;
       }
-      const r = await shareApi.publish(pid, { ...ask, undo_s: UNDO_S });
+      const r = await shareApi.publish(pid, { ...ask, undo_s: calm ? 0 : UNDO_S });
       if (long) {
         sentLong.current = true;
         longApi.share(pid, UNDO_S).catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
@@ -384,7 +396,7 @@ export function ShareSheet({
 
   return (
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && phase !== "countdown" && onClose()}>
-      <div className="modal modal-share" role="dialog" aria-modal="true" aria-labelledby="shs-title" ref={ref}>
+      <div className={`modal modal-share${calm ? " is-calm" : ""}`} role="dialog" aria-modal="true" aria-labelledby="shs-title" ref={ref}>
         <div className="modal-head">
           <h2 id="shs-title">{titleText}</h2>
           {phase !== "countdown" && (
@@ -680,7 +692,8 @@ export function ShareSheet({
               ids={batch?.ids ?? cards.map((c) => c.id)}
               plats={every ? EVERY : batch?.plats ?? tg}
               left={every ? left : {}}
-              auto={every}
+              auto={every && !calm}
+              calm={calm}
               onChanged={loadBoard}
               onConnect={setConnect}
               onAgain={() => {
@@ -700,7 +713,7 @@ export function ShareSheet({
           <div className="modal-foot">
             <span className="muted shs-bg-note">{t("ss.bg_note")}</span>
             <span style={{ flex: 1 }} />
-            <button type="button" className="btn btn-primary shs-done-btn" onClick={onClose}>
+            <button type="button" className={`btn shs-done-btn${calm ? "" : " btn-primary"}`} onClick={onClose}>
               {t("ss.done")}
             </button>
           </div>
@@ -1039,6 +1052,7 @@ function Result({
   plats,
   left,
   auto,
+  calm,
   onChanged,
   onConnect,
   onAgain,
@@ -1052,6 +1066,7 @@ function Result({
   left: Record<string, Partial<Record<Target, LeftOut>>>;
   /** the by-hand platforms open by themselves, one after the other */
   auto: boolean;
+  calm: boolean;
   onChanged: () => void;
   onConnect: (p: Target) => void;
   onAgain: () => void;
@@ -1065,7 +1080,8 @@ function Result({
   const cs = ids.map((id) => by.get(id)).filter((c): c is ShareCard => !!c);
   // what the batch met on its way counts too (a platform that said no at the start)
   const reason = (cid: string, p: Target) => board.batch?.rows.find((r) => r.clip_id === cid)?.left?.[p] ?? left[cid]?.[p];
-  const all = cs.flatMap((c) => plats.map((p) => ({ key: `${c.id}/${p}`, c, p, r: rowOf(c, p, reason(c.id, p), t) })));
+  const all = cs.flatMap((c) => plats.map((p) => ({ key: `${c.id}/${p}`, c, p, r: rowOf(c, p, reason(c.id, p), t) })))
+    .filter((x) => !calm || x.r.code !== "not_connected"); // it was never offered there: nothing to worry about
   const rows = all.map((x) => x.r);
   const settled = rows.every((r) => ["out", "planned", "hand", "failed", "left", "held"].includes(r.kind));
   const allOut = rows.length > 0 && rows.every((r) => r.kind === "out" || r.kind === "planned");
@@ -1105,23 +1121,23 @@ function Result({
                   const again = r.kind === "failed" || (r.kind === "left" && r.code === "failed");
                   return (
                     <li key={p} className={`shs-st shs-st-${r.kind}`} data-testid={`shs-st-${p}`} data-kind={r.kind}>
-                      <PlatformIcon p={p} size={20} />
-                      <b className="shs-st-name">{TARGET_NAME[p]}</b>
+                      <PlatformIcon p={p} size={calm ? 28 : 20} />
+                      {!(calm && (r.kind === "out" || r.kind === "hand")) && <b className="shs-st-name">{TARGET_NAME[p]}</b>}
                       <span className="shs-st-mark" aria-hidden="true">
-                        {r.kind === "out" ? <Icon name="check" size={16} /> : bad ? <Icon name="alert" size={16} /> : r.kind === "busy" || r.kind === "wait" ? <span className="spinner spinner-xs" /> : null}
+                        {r.kind === "out" ? <Icon name="check" size={16} /> : bad || (calm && r.kind === "hand") ? <Icon name="alert" size={16} /> : r.kind === "busy" || r.kind === "wait" ? <span className="spinner spinner-xs" /> : null}
                       </span>
                       <span className="shs-st-text" dir="auto">
-                        {rowText(r, p, t, lang, num)}
+                        {calm && r.kind === "out" ? t("slideshow.res_out", { where: whereText([TARGET_NAME[p]], lang) }) : calm && r.kind === "hand" ? t("slideshow.res_hand", { name: TARGET_NAME[p] }) : rowText(r, p, t, lang, num)}
                         {p === "facebook" && r.kind === "hand" && board.platforms.facebook.no_page && <span className="muted"> {t("ev.fb_no_page")}</span>}
                       </span>
                       {r.kind === "out" && r.url && (
                         <a className="btn btn-sm" href={r.url} target="_blank" rel="noreferrer">
-                          <Icon name="link" size={13} /> {t("ss.open_post")}
+                          <Icon name="link" size={13} /> {calm ? t("slideshow.see") : t("ss.open_post")}
                         </a>
                       )}
                       {r.kind === "hand" && now?.key !== key && (
-                        <button type="button" className="btn btn-sm btn-primary" onClick={() => setOpened(key)}>
-                          {t("ss.post_it")}
+                        <button type="button" className={`btn btn-sm${calm && (now || hands[0]?.key !== key) ? "" : " btn-primary"}`} onClick={() => setOpened(key)}>
+                          {calm ? t("slideshow.show") : t("ss.post_it")}
                         </button>
                       )}
                       {r.kind === "confirm" && r.assistId && (
@@ -1155,6 +1171,7 @@ function Result({
                           cid={c.id}
                           p={p as Social}
                           auto={auto || opened === key}
+                          calm={calm}
                           next={hands.find((x) => x.key !== key && !later.includes(x.key))?.p ?? null}
                           onShared={() => {
                             setOpened(null);
@@ -1183,7 +1200,7 @@ function Result({
 }
 
 /** 1.2.116: the two steps of a platform SharkyClips can't post to by itself, right in the result list. */
-function HandStep({ pid, cid, p, auto, next, onShared, onLater }: { pid: string; cid: string; p: Social; auto: boolean; next: Target | null; onShared: () => void; onLater: () => void }) {
+function HandStep({ pid, cid, p, auto, calm, next, onShared, onLater }: { pid: string; cid: string; p: Social; auto: boolean; calm: boolean; next: Target | null; onShared: () => void; onLater: () => void }) {
   const { t } = useI18n();
   const toast = useToast();
   const [s, setS] = useState<HandoffPlatform | null>(null);
@@ -1203,6 +1220,7 @@ function HandStep({ pid, cid, p, auto, next, onShared, onLater }: { pid: string;
         p={p}
         s={s}
         auto={auto}
+        clicks={calm}
         busy={busy}
         doneLabel={next ? t("mp.ho_next", { name: TARGET_NAME[next] }) : t("mp.ho_done_btn")}
         onShared={() => {

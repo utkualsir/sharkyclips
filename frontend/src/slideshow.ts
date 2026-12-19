@@ -1,7 +1,6 @@
-// 1.2.72 Photo slideshow: 2-20 photos -> one 9:16 video (backend/sharkyclips/slideshow.py).
+// Photo slideshow (1.2.72, rebuilt in 1.2.117): photos -> one 9:16 video (backend/sharkyclips/slideshow.py).
 import { ApiError, req, type Job } from "./api";
-
-export type Transition = "crossfade" | "slide" | "zoom";
+import type { SlideOverlay, SlideTimeline, SlideTransition, SlideZoom } from "./slideplay";
 
 export interface SlidePhoto {
   id: string;
@@ -9,24 +8,39 @@ export interface SlidePhoto {
   width: number | null;
   height: number | null;
   taken_at: string | null;
-  date_source: "exif" | "file" | null;
   /** the user's own text ("" = none) */
   text: string;
-  /** what the video shows on it (own text, else the label when Labels is on), already in caps */
-  shown_text: string;
   /** the Before / Progress / Result word for this place */
   label: string;
-  start: number;
-  shape: "portrait" | "landscape" | "square";
+  /** small photo: may look soft */
+  low: boolean;
+  zoom: SlideZoom;
 }
 
+export type SlideMusic = "none" | "self" | "song";
+
 export interface SlideSettings {
-  seconds: number;
-  transition: Transition;
+  transition: SlideTransition;
   labels: boolean;
   outro: boolean;
+  hook: boolean;
   order_mode: "date" | "manual";
   subject: string;
+  music: SlideMusic;
+  step: "edit" | "share";
+}
+
+export interface SlideWords {
+  titles: string[];
+  title: string;
+  description: string;
+  hashtags: string[];
+  tags: string[];
+  /** place of the cover photo */
+  cover: number;
+  /** written from the photos by the local AI (not the plain ones) */
+  ai: boolean;
+  fresh: boolean;
 }
 
 export interface SlideshowView {
@@ -35,18 +49,22 @@ export interface SlideshowView {
   created_at: string | null;
   language: string;
   settings: SlideSettings;
+  hook_text: string;
   photos: SlidePhoto[];
-  removed: { id: string; name: string | null }[];
-  timeline: { seconds: number; xfade: number; photos_s: number; outro_at: number | null; total: number };
-  limits: { min_photos: number; max_photos: number; seconds: [number, number]; text_max: number; outro_s: number; exts: string[]; max_bytes: number };
-  transitions: Transition[];
+  timeline: SlideTimeline;
+  overlays: SlideOverlay[];
+  length: { total: number; auto: number; own: boolean; min: number; max: number; per_photo: number };
+  limits: { min_photos: number; max_photos: number; text_max: number; hook_max: number; max_bytes: number };
+  transitions: SlideTransition[];
   labels_words: [string, string, string];
-  ready: boolean;
-  preview: { stamp: string | null; fresh: boolean } | null;
-  export: { stamp: number | null; size_bytes: number; duration: number; encoder: string | null; fresh: boolean; folder: string | null } | null;
-  package: { titles: string[]; description: string; hashtags: string[]; language: string };
+  undo: number;
+  redo: number;
+  sprite: { w: number; h: number; cols: number };
+  words: SlideWords;
+  song: { name: string; seconds: number; digest: string } | null;
+  export: { stamp: number | null; size_bytes: number; duration: number; fresh: boolean; folder: string | null } | null;
   share: { kind: string; shared: { platform: string; url: string | null }[] } | null;
-  jobs: Partial<Record<"slideshow_preview" | "slideshow_export", Job>>;
+  jobs: Partial<Record<"slideshow_texts" | "slideshow_export", Job>>;
 }
 
 export interface SlideshowRow {
@@ -60,17 +78,31 @@ export interface SlideshowRow {
   share: { kind: string } | null;
 }
 
+export type SlideChange = Partial<SlideSettings> & {
+  order?: string[];
+  sort?: "date";
+  length?: number | null;
+  per_photo?: number;
+  hook_text?: string | null;
+  title?: string;
+  texts?: Record<string, string>;
+  cover?: string;
+  pick?: string;
+  own?: { title?: string | null; description?: string | null; hashtags?: string[] | null; tags?: string[] | null };
+};
+
 const base = (id: string) => `/api/slideshow/${encodeURIComponent(id)}`;
 
 export const slideshowApi = {
-  list: () => req<SlideshowRow[]>("GET", "/api/slideshow"),
-  create: (title = "") => req<SlideshowView>("POST", "/api/slideshow", { title }),
+  list: () => req<{ rows: SlideshowRow[]; guide: boolean }>("GET", "/api/slideshow"),
+  guide: (hidden: boolean) => req<{ guide: boolean }>("POST", "/api/slideshow/guide", { hidden }),
+  create: () => req<SlideshowView>("POST", "/api/slideshow", {}),
   get: (id: string) => req<SlideshowView>("GET", base(id)),
-  update: (id: string, body: Partial<SlideSettings> & { order?: string[]; sort?: "date"; title?: string; texts?: Record<string, string> }) =>
-    req<SlideshowView>("PUT", base(id), body),
+  update: (id: string, body: SlideChange) => req<SlideshowView>("PUT", base(id), body),
   remove: (id: string, photo: string) => req<SlideshowView>("POST", `${base(id)}/photos/${photo}/remove`),
-  restore: (id: string, photo: string) => req<SlideshowView>("POST", `${base(id)}/photos/${photo}/restore`),
-  preview: (id: string) => req<Job>("POST", `${base(id)}/preview`),
+  undo: (id: string) => req<SlideshowView>("POST", `${base(id)}/undo`),
+  redo: (id: string) => req<SlideshowView>("POST", `${base(id)}/redo`),
+  words: (id: string, again = false) => req<{ job: Job | null; view: SlideshowView }>("POST", `${base(id)}/words`, { again }),
   export: (id: string) => req<Job>("POST", `${base(id)}/export`),
   save: (id: string) => req<{ folder: string; files: string[] }>("POST", `${base(id)}/save`),
   openFolder: (id: string) => req<{ folder: string; opened: boolean }>("POST", `${base(id)}/open-folder`),
@@ -78,42 +110,115 @@ export const slideshowApi = {
 
 export const slideUrls = {
   thumb: (id: string, photo: string) => `${base(id)}/photos/${photo}/thumb`,
-  preview: (id: string, stamp: string | null) => `${base(id)}/preview.mp4?v=${encodeURIComponent(stamp ?? "")}`,
-  video: (id: string, stamp: number | null) => `${base(id)}/video.mp4?v=${stamp ?? ""}`,
+  view: (id: string, photo: string) => `${base(id)}/photos/${photo}/view`,
+  text: (id: string, key: string) => `${base(id)}/text/${key}.png`,
+  outro: (id: string) => `${base(id)}/outro.jpg`,
+  song: (id: string, digest: string, total: number) => `${base(id)}/song.m4a?v=${digest}-${total}`,
 };
 
-export const PHOTO_ACCEPT = "image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif";
-
-export function isPhoto(f: File): boolean {
-  return /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name) || /^image\/(jpeg|png|webp|heic|heif)$/.test(f.type);
-}
-
-/** One photo, raw body (the photo's own date travels along: used when it has no EXIF date). */
-export function uploadPhoto(id: string, file: File): Promise<SlideshowView> {
+function put<R>(url: string, file: File): Promise<R> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    const q = new URLSearchParams({ filename: file.name, modified: String(file.lastModified || "") });
-    xhr.open("PUT", `${base(id)}/photos?${q}`);
+    xhr.open("PUT", url);
     xhr.setRequestHeader("Content-Type", "application/octet-stream");
     xhr.onload = () => {
       let data: any = null;
       try {
         data = JSON.parse(xhr.responseText);
       } catch {
-        /* ignore */
+        /* not JSON */
       }
-      if (xhr.status >= 200 && xhr.status < 300) resolve(data.view as SlideshowView);
-      else reject(new ApiError(data?.error || xhr.statusText, data?.hint || null, xhr.status));
+      if (xhr.status >= 200 && xhr.status < 300) resolve(data as R);
+      else reject(new ApiError(data?.error || xhr.statusText, data?.hint || null, xhr.status, data?.code ?? null));
     };
-    xhr.onerror = () => reject(new ApiError("Network error", null, 0));
+    xhr.onerror = () => reject(new ApiError("Network error", null, 0, "offline"));
     xhr.send(file);
   });
 }
 
-/** Photos dropped on the list screen: the new slideshow's editor picks them up and uploads them. */
+/** One photo, raw body (the file's own date travels along: used when the photo has none). */
+export const uploadPhoto = (id: string, file: File, batch: string, twice = false) =>
+  put<{ photo: string }>(
+    `${base(id)}/photos?${new URLSearchParams({ filename: file.name, modified: String(file.lastModified || 0), batch, ...(twice ? { twice: "true" } : {}) })}`,
+    file,
+  );
+
+export const uploadSong = (id: string, file: File) => put<SlideshowView>(`${base(id)}/song?${new URLSearchParams({ filename: file.name })}`, file);
+
+// ------------------------------------------------------------------ choosing files
+
+const PHOTO_EXT = [".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp", ".avif"];
+export const PHOTO_ACCEPT = ["image/*", ...PHOTO_EXT].join(",");
+export const SONG_ACCEPT = ".mp3,.wav,.m4a,audio/mpeg,audio/wav,audio/mp4";
+const VIDEO_EXT = /\.(mp4|mov|mkv|avi|webm|flv|ts|m4v|wmv|mpe?g)$/i;
+
+export const isPhoto = (f: File) => /\.(jpe?g|png|webp|hei[cf]|avif)$/i.test(f.name) || /^image\/(jpeg|png|webp|hei[cf]|avif)$/.test(f.type);
+export const isVideo = (f: File) => VIDEO_EXT.test(f.name) || f.type.startsWith("video/");
+
+/** The file window of the computer, opened in the Pictures folder. null = this browser has no such window (use the <input>). */
+export async function openPhotos(): Promise<File[] | null> {
+  const open = (window as any).showOpenFilePicker as ((o: unknown) => Promise<{ getFile(): Promise<File> }[]>) | undefined;
+  if (!open) return null;
+  try {
+    const picked = await open({ id: "sharkyclips-photos", startIn: "pictures", multiple: true, types: [{ accept: { "image/*": PHOTO_EXT } }] });
+    return await Promise.all(picked.map((h) => h.getFile()));
+  } catch (e) {
+    return (e as Error)?.name === "AbortError" ? [] : null;
+  }
+}
+
+async function walk(entry: any, out: File[]): Promise<void> {
+  if (!entry || out.length > 500) return;
+  if (entry.isFile) {
+    const f = await new Promise<File | null>((ok) => entry.file(ok, () => ok(null)));
+    if (f) out.push(f);
+  } else if (entry.isDirectory) {
+    const reader = entry.createReader();
+    for (;;) {
+      const some = await new Promise<any[]>((ok) => reader.readEntries(ok, () => ok([])));
+      if (!some.length) break;
+      for (const e of some) await walk(e, out);
+    }
+  }
+}
+
+export interface Dropped {
+  photos: File[];
+  videos: File[];
+  other: File[];
+}
+
+/** What was dropped, folders opened. Call it inside the drop event (the list is gone afterwards). */
+export function sortDrop(dt: DataTransfer): Promise<Dropped> {
+  const entries = Array.from(dt.items || []).map((i) => (i.kind === "file" ? (i as any).webkitGetAsEntry?.() : null));
+  const plain = Array.from(dt.files || []);
+  const split = (files: File[]): Dropped => ({
+    photos: files.filter(isPhoto),
+    videos: files.filter((f) => !isPhoto(f) && isVideo(f)),
+    other: files.filter((f) => !isPhoto(f) && !isVideo(f) && !/^(\.|desktop\.ini$|thumbs\.db$)/i.test(f.name)),
+  });
+  if (!entries.some((e) => e?.isDirectory)) return Promise.resolve(split(plain));
+  return (async () => {
+    const out: File[] = [];
+    for (const e of entries) await walk(e, out);
+    return split(out);
+  })();
+}
+
+/** Is there anything for a slideshow in this drop (a photo or a folder)? Cheap and at once. */
+export function mayBePhotos(dt: DataTransfer): boolean {
+  return (
+    Array.from(dt.files || []).some(isPhoto) ||
+    Array.from(dt.items || []).some((i) => i.kind === "file" && (i as any).webkitGetAsEntry?.()?.isDirectory)
+  );
+}
+
+/** Files chosen on another screen: the new slideshow's page picks them up and adds them. */
 let handoff: { id: string; files: File[] } | null = null;
-export function handFiles(id: string, files: File[]) {
-  handoff = { id, files };
+export async function startSlideshow(files: File[]): Promise<string> {
+  const v = await slideshowApi.create();
+  handoff = { id: v.id, files };
+  return v.id;
 }
 export function takeFiles(id: string): File[] {
   if (!handoff || handoff.id !== id) return [];
@@ -121,3 +226,7 @@ export function takeFiles(id: string): File[] {
   handoff = null;
   return f;
 }
+
+/** Photos and a video in one drop: CoreFlowGuard asks one question. */
+export const MIXED = "sc-mixed-drop";
+export const askMixed = (d: Dropped) => window.dispatchEvent(new CustomEvent<Dropped>(MIXED, { detail: d }));

@@ -25,6 +25,7 @@ Plan (POST .../plan) and Publish (POST .../publish) take the same body:
    "overflow": "manual" | "tomorrow" | "date", "overflow_date": "YYYY-MM-DD",
    "everywhere": bool (1.2.116 "Share everywhere": all platforms, no question: what can be fixed is fixed, a
                  platform that can't take the clip is left out with the reason ("left"), the others go),
+   "by_hand": [platforms] (1.2.117: you finish these yourself this time, e.g. to add music in the app),
    "consent": bool (TikTok's own post screen, only when TikTok posts through its API),
    "when": "now" | ISO time (1.2.79: every picked platform goes at that time instead of now),
    "undo_s": 0-30 (1.2.79, publish only: the batch waits that long first; POST .../batch/undo
@@ -309,6 +310,17 @@ def when_at(body: dict, now: datetime | None = None) -> datetime | None:
     return at
 
 
+def _twin_posts(project: Project) -> dict[str, dict]:
+    """1.2.117: where another slideshow of exactly the same photos is out or on its way (the same video never goes twice)."""
+    from .. import slideshow as S
+
+    out: dict[str, dict] = {}
+    for other in S.twins(project) if S.is_slideshow(project) else []:
+        posts = M.clip_states(other, S.CID)
+        out.update({p: posts[p] for p in PLATFORMS if p not in out and posts[p]["status"] not in (*OPEN, "ready")})
+    return out
+
+
 def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
     """What goes where (nothing is changed): now, as far as today's YouTube uploads go."""
 
@@ -321,6 +333,10 @@ def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
     if not cids:
         raise SharkyClipsError("Pick at least one clip.")
     plats = _platforms_view()
+    hands = [p for p in (body.get("by_hand") or []) if p in M.SOCIAL]
+    for p in hands:
+        plats[p] = {**plats[p], "usable": True, "mode": "semi", "by_hand": True, "manual": True, "assist": False}
+    twin = _twin_posts(project)
     default = [p for p in PLATFORMS if p in (body.get("platforms") or [])]
     lv = limit_view(now)
     yt_left = lv["left"]
@@ -329,7 +345,7 @@ def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
     at = when_at(body, now)
     ig = igpace.events(A, fresh=True)
     ig_batch: list[datetime] = []
-    modes = M.modes_now()
+    modes = {**M.modes_now(), **dict.fromkeys(hands, "semi")}
     review = state.load_review(project)
     acc = M.accounts()
     quota = M.quotas(fetch=False)
@@ -345,7 +361,9 @@ def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
         want = _wanted(body, cid, default)
         already = [{"platform": p, "status": posts[p]["status"], "url": posts[p].get("url"),
                     "at": posts[p].get("publish_at")} for p in want if posts[p]["status"] not in OPEN]
-        todo = [p for p in want if posts[p]["status"] in OPEN]
+        already += [{"platform": p, "status": twin[p]["status"], "url": twin[p].get("url"), "at": twin[p].get("publish_at"),
+                     "twin": True} for p in want if p in twin and posts[p]["status"] in OPEN]
+        todo = [p for p in want if posts[p]["status"] in OPEN and p not in twin]
         blocked = [p for p in todo if not plats[p]["usable"]]
         todo = [p for p in todo if p not in blocked]
         row = {"clip_id": cid, "title": _title(project, cand, data, items),
@@ -522,6 +540,7 @@ def publish(project: Project, body: dict) -> dict:
         if chosen and not body.get("everywhere"):
             M.set_targets(chosen)  # remembered for the next time
         b = {"id": uuid.uuid4().hex[:12], "started_at": time.time(), "finished_at": None,
+             "by_hand": [x for x in body.get("by_hand") or [] if x in M.SOCIAL],
              "state": "waiting" if undo_s else "running", "go_at": time.time() + undo_s if undo_s else None,
              "rows": [{"clip_id": r["clip_id"], "title": r["title"], "when": r["when"], "state": "queued",
                        "platforms": [x["platform"] for x in r["platforms"]], "plan": r["platforms"],
@@ -570,7 +589,7 @@ def _run_batch_inner(project_id: str, batch_id: str, consent: bool) -> None:
             for plat in now_plats:  # one by one (YouTube first): what stops one never stops the others
                 try:
                     res = M.start(project, row["clip_id"], {"platforms": [plat], "when": "now", "consent": consent,
-                                                            "remember": False})
+                                                            "remember": False, "by_hand": b.get("by_hand")})
                     row["results"].update(res.get("results") or {})
                 except SharkyClipsError as exc:
                     err = {"message": exc.message, "hint": exc.hint}

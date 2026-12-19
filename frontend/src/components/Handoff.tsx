@@ -43,6 +43,7 @@ export function HelpSteps({
   p,
   s,
   auto,
+  clicks = false,
   busy,
   doneLabel,
   onShared,
@@ -52,6 +53,8 @@ export function HelpSteps({
   p: Social;
   s: Pick<HandoffPlatform, "file" | "caption" | "upload_page" | "ai_label">;
   auto: boolean;
+  /** also say how it works with clicks only (nobody has to drag) */
+  clicks?: boolean;
   busy: boolean;
   doneLabel: string;
   onShared: () => void;
@@ -105,6 +108,7 @@ export function HelpSteps({
           </li>
           <li>{t("help.paste", { keys: PASTE_KEYS })}</li>
         </ol>
+        {clicks && s.file && <p dir="auto">{t("slideshow.hand_click", { folder: s.file.split(/[\\/]/).slice(-4, -1).join(" › ") })}</p>}
       </div>
       {stalls && (
         <p className="ez-hint ai-remind" role="alert" data-testid={`help-stalls-${p}`}>

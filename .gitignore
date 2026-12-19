@@ -63,3 +63,5 @@ builtin_google_client.json
 docs/platform-approval/videos/real/
 docs/platform-approval/videos/*-real*.mp4
 docs/platform-approval/videos/*-final.mp4
+# 1.2.117: the two small photo models that ship with the app (4 MB, MIT / Apache-2.0)
+!backend/sharkyclips/assets/vision/*.onnx

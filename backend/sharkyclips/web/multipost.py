@@ -233,7 +233,7 @@ def social_caption(project: Project, cand: dict, platform: str, meta: dict | Non
     def build(title: str) -> str:
         return PF.caption(platform, title, meta.get("description") or "", tags,
                           ai["line"] if ai["note"] else None, socials=socials, lang=_lang(project, cand, meta),
-                          natural=True)
+                          natural=cand.get("kind") != "slideshow")  # (a photo video: its one or two sentences stay whole)
 
     text = build(meta.get("title") or "")
     if last is not None and igpace.norm(text) == igpace.norm(last["caption"]):
@@ -749,7 +749,7 @@ def cover_ms(cand: dict) -> int:
     return int(max(0.0, min(dur - 0.2, float(peak) - start)) * 1000)
 
 
-def view(project: Project, cid: str, want: list[str] | None = None, fresh: bool = False) -> dict:
+def view(project: Project, cid: str, want: list[str] | None = None, fresh: bool = False, by_hand=()) -> dict:
     """Everything the publish preview shows for one clip."""
     A = _app()
     review = state.load_review(project)
@@ -758,7 +758,7 @@ def view(project: Project, cid: str, want: list[str] | None = None, fresh: bool 
     d = drafts(project, cand)
     acc = accounts()
     store = clip_store(project, cid)
-    modes = modes_now()
+    modes = {**modes_now(), **dict.fromkeys(by_hand, "semi")}  # 1.2.117: you finish these yourself this time
     tt = _tiktok_view(store["tiktok"], fresh) if modes["tiktok"] == "api" and "tiktok" in want else None
     q = quotas(fetch="reels" in want)  # 1.2.116: YouTube alone never waits for an answer from Meta
     states = clip_states(project, cid)
@@ -810,7 +810,9 @@ def _youtube_start(project: Project, cand: dict, when: datetime | None, d: dict,
         return {"status": "uploading"}
     item = P.get(key)
     if item is None:
-        easy = E.load(project)["easy"] and _source_info(project, cand["id"])["kind"] != "export"
+        # a photo slideshow's one video is always sent as it is (it has no recording to cut it from again)
+        ready = E.load(project)["easy"] or project.load_meta().get("kind") == "slideshow"
+        easy = ready and _source_info(project, cand["id"])["kind"] != "export"
         item = WE._plan_meta(project, cand, E.clip_prefs(E.load(project), cand["id"])) if easy \
             else pub._item_for(project, cand["id"])
     meta = {**item["meta"], "title": youtube.clean_text(d["youtube"]["title"], 100),
@@ -872,8 +874,9 @@ def start(project: Project, cid: str, body: dict) -> dict:
         raise SharkyClipsError("Pick a date and time for the plan.")
     if when is not None and when < _now() + timedelta(seconds=LEAD_S - 5):
         raise SharkyClipsError("The planned time has to be a few minutes ahead.", "Pick a later time, or post now.")
+    hands = [p for p in (body.get("by_hand") or []) if p in SOCIAL]
     with _start_lock:
-        v = view(project, cid, want)
+        v = view(project, cid, want, by_hand=hands)
         todo = [p for p in want if v["states"][p]["status"] in ("idle", "failed", "cancelled")]
         if "tiktok" in todo and v["modes"]["tiktok"] == "api" and not body.get("consent"):
             raise SharkyClipsError("Confirm TikTok's Music Usage Confirmation first.")
@@ -898,7 +901,7 @@ def start(project: Project, cid: str, body: dict) -> dict:
                 held_back[x["platform"]] = {"status": "failed", "error": {"message": problem_text(x), "hint": None}}
         if held_back or any(x["platform"] in hand for x in v["problems"]):
             todo = [p for p in todo if p not in held_back]
-            v = view(project, cid, want)
+            v = view(project, cid, want, by_hand=hands)
         if not v["ready"] and any(p in todo for p in SOCIAL):
             pass  # still rendering: the post job waits for the clip (status "preparing")
         cand = state.effective_cand(A._cand(project, cid), state.load_review(project))

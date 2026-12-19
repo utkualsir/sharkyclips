@@ -248,13 +248,13 @@ def build(root: Path) -> str:
 
 
 SLIDESHOW = "slideshow_layout-check-0001"
+SLIDESHOW_SHARE = "slideshow_layout-check-0002"
 
 
 def _slideshow(home: Path, ws: Path) -> None:
     """1.2.72: a photo slideshow (10 generated pictures, labels, an export) for the slideshow screens."""
     import os
     import sys
-    import time
 
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
     old_home = os.environ.get("SHARKYCLIPS_HOME")
@@ -265,7 +265,7 @@ def _slideshow(home: Path, ws: Path) -> None:
 
         from PIL import Image, ImageDraw
 
-        from sharkyclips import slideshow as S
+        from sharkyclips import slideframes as F, slideshow as S
         from sharkyclips.project import Project
 
         d = ws / SLIDESHOW
@@ -285,7 +285,7 @@ def _slideshow(home: Path, ws: Path) -> None:
             exif = Image.Exif()
             exif.get_ifd(0x8769)[36867] = f"2026:05:{i + 1:02d} 09:00:00"
             img.save(buf, "JPEG", quality=80, exif=exif.tobytes())
-            S.add_photo(project, f"IMG_{2040 + i}.jpg", buf.getvalue())
+            S.add_photo(project, f"IMG_{2040 + i}.jpg", buf.getvalue(), twice=True)
         data = S.load(project)
         data.update(labels=True, subject="Mutfak tadilatı")
         S.active(data)[4]["text"] = "Day 3"
@@ -293,15 +293,20 @@ def _slideshow(home: Path, ws: Path) -> None:
         (d / "clips").mkdir(exist_ok=True)
         _video(d / "clips" / "slideshow.mp4", "270x480", 3.0, vp9=True)
         lang = S.language_of(project, data)
-        S.write_clip(project, {"file": "slideshow.mp4", "duration": S.duration(10, 3.0, True), "width": S.W,
+        S.write_clip(project, {"file": "slideshow.mp4", "duration": S.length_of(data), "width": S.W,
                                "height": S.H, "encoder": "CPU (x264)", "photos": 10,
-                               "fingerprint": S.fingerprint(data, lang, S.W)})
-        (d / "cache").mkdir(exist_ok=True)
-        _video(d / "cache" / "slideshow_preview.mp4", "180x320", 3.0, vp9=True)
-        meta = project.load_meta()
-        fp = S.fingerprint(data, lang, S.W // S.PREVIEW_SCALE)
-        meta["preview"] = {"stamp": f"{fp}{int(time.time())}", "fingerprint": fp}
-        project.save_meta(meta)
+                               "fingerprint": F.fingerprint(data, lang, S.W)})
+        # 1.2.117: the same one at step 3 (titles, music, the share button); its texts are there, so no AI starts
+        import shutil
+
+        shutil.copytree(d, ws / SLIDESHOW_SHARE)
+        second = Project(SLIDESHOW_SHARE, ws / SLIDESHOW_SHARE)
+        second.save_meta({**second.load_meta(), "created_at": "2026-10-01T00:00:00+00:00"})
+        data.update(step="share", words={
+            "titles": ["Mutfağımız yenilendi", "On fotoğrafta yeni mutfağımız", "Eski mutfağa uzun ve sıcak bir veda, adım adım"],
+            "description": "Haftalarca uğraştık, sonunda bitti.", "hashtags": ["mutfak", "tadilat"], "tags": ["mutfak tadilatı"],
+            "for": S.set_digest(data), "lang": lang, "subject": "Mutfak tadilatı"})
+        S.save(second, data)
     finally:
         if old_home is None:
             os.environ.pop("SHARKYCLIPS_HOME", None)

@@ -16,6 +16,7 @@ import { useI18n } from "../i18n";
 import { useJobs } from "../jobs";
 import { useMeta } from "../meta";
 import { go, href } from "../router";
+import { mayBePhotos } from "../slideshow";
 import { rememberOpened } from "../vt";
 
 const PENDING = "sc-easy-pending"; // the import job this browser is waiting for (survives a reload)
@@ -213,6 +214,7 @@ export default function EasyHome() {
         </div>
       </div>
 
+      <div className="sl-home-row">
       {working ? (
         <div className="ez-working">
           {importBefore && <AlreadyShared h={importBefore} />}
@@ -244,9 +246,10 @@ export default function EasyHome() {
             }}
             onDragLeave={() => setDrag(false)}
             onDrop={(e) => {
+              setDrag(false);
+              if (mayBePhotos(e.dataTransfer)) return; // 1.2.117 photos or a folder: the app-wide guard (CoreFlowGuard)
               e.preventDefault();
               e.stopPropagation();
-              setDrag(false);
               pick(e.dataTransfer.files?.[0]);
             }}
           >
@@ -327,6 +330,19 @@ export default function EasyHome() {
           )}
         </form>
       )}
+
+      {/* 1.2.117: photos instead of a video */}
+      <a className="sl-home" href={href.slideshows} data-testid="sl-home">
+        <span className="sl-home-icon" aria-hidden="true">
+          <Icon name="image" size={34} />
+        </span>
+        <span>
+          <b>{t("slideshow.home_title")}</b>
+          <span>{t("slideshow.home_text")}</span>
+        </span>
+        <Icon name="chevron-right" size={26} className="flip-rtl" />
+      </a>
+      </div>
 
       <ConnectChannelCard />
 

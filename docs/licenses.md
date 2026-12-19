@@ -2,7 +2,7 @@
 
 SharkyClips itself is [MIT-licensed](../LICENSE). It is built on the open-source projects below.
 The AI models are downloaded on the first start (or when you switch on the feature that needs them),
-never shipped inside the repository. The app shows the same list in **Settings → About & licenses**.
+never shipped inside the repository (except the two small ones that find faces and things in photos). The app shows the same list in **Settings → About & licenses**.
 
 ## AI models
 
@@ -13,6 +13,8 @@ never shipped inside the repository. The app shows the same list in **Settings �
 | [Omnilingual ASR 300M CTC v2](https://github.com/facebookresearch/omnilingual-asr) | Meta | [Apache-2.0](https://github.com/facebookresearch/omnilingual-asr/blob/main/LICENSE) | Exact word timing for bleeps |
 | [Silero VAD](https://github.com/snakers4/silero-vad) | Silero Team | [MIT](https://github.com/snakers4/silero-vad/blob/master/LICENSE) | Hearing when you speak ("Say clip it") |
 | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) models | k2-fsa | [Apache-2.0](https://github.com/k2-fsa/sherpa-onnx/blob/master/LICENSE) | Laughter and shouting, voices |
+| [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) (shipped, 0.2 MB) | Shiqi Yu, OpenCV Zoo | [MIT](https://github.com/opencv/opencv_zoo/blob/main/models/face_detection_yunet/LICENSE) | Finding faces in photos |
+| [NanoDet](https://github.com/opencv/opencv_zoo/tree/main/models/object_detection_nanodet) (shipped, 3.8 MB) | RangiLyu, OpenCV Zoo | [Apache-2.0](https://github.com/opencv/opencv_zoo/blob/main/models/object_detection_nanodet/LICENSE) | Finding people, animals and things in photos |
 | [RapidOCR](https://github.com/RapidAI/RapidOCR) / [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) models | RapidAI / PaddlePaddle | Apache-2.0 | Reading the game screen |
 | [Pocket TTS](https://huggingface.co/kyutai/pocket-tts) (optional) | Kyutai | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | AI voice-over |
 | [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo), [Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507), [FLUX.1 VAE](https://huggingface.co/black-forest-labs/FLUX.1-schnell) (optional) | Tongyi-MAI, Qwen, Black Forest Labs | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | AI covers, run with [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) (MIT) |

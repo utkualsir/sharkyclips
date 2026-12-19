@@ -1,9 +1,12 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { clientLog, fileInfo, handOverDrop, hasFiles } from "../importFlow";
 import { useI18n } from "../i18n";
 import { useJobs } from "../jobs";
 import { go, href, useRoute } from "../router";
+import { mayBePhotos, MIXED, sortDrop, startSlideshow, type Dropped } from "../slideshow";
 import { useToast } from "../toast";
+import { Modal } from "./ui";
+import "../slideshow.css";
 
 /** Steps of "video in -> clips out": when one fails, the user sees it wherever they are. */
 const CORE_KINDS = new Set(["import", "transcribe", "highlights", "analyze"]);
@@ -22,6 +25,23 @@ export function CoreFlowGuard() {
   const { lastFinished } = useJobs();
   const routeRef = useRef(route.name);
   routeRef.current = route.name;
+  const [mixed, setMixed] = useState<Dropped | null>(null); // 1.2.117: photos and a video in one drop
+
+  const toVideo = (f: File) => {
+    handOverDrop(f);
+    if (routeRef.current !== "library") go(href.library);
+  };
+  const toPhotos = (files: File[]) =>
+    startSlideshow(files)
+      .then((id) => go(href.slideshow(id)))
+      .catch(() => toast({ kind: "err", text: t("slideshow.try_again_text") }));
+  const photosRef = useRef(toPhotos);
+  photosRef.current = toPhotos;
+  useEffect(() => {
+    const on = (e: Event) => setMixed((e as CustomEvent<Dropped>).detail);
+    window.addEventListener(MIXED, on);
+    return () => window.removeEventListener(MIXED, on);
+  }, []);
 
   useEffect(() => {
     const over = (e: DragEvent) => {
@@ -31,11 +51,18 @@ export function CoreFlowGuard() {
       if (!hasFiles(e)) return;
       if (e.defaultPrevented) return; // a drop zone took it
       e.preventDefault();
+      if (e.dataTransfer && mayBePhotos(e.dataTransfer)) {
+        void sortDrop(e.dataTransfer).then((d) => {
+          if (d.photos.length && d.videos.length) setMixed(d);
+          else if (d.photos.length) void photosRef.current([...d.photos, ...d.other]);
+          else if (d.videos.length) toVideo(d.videos[0]);
+        });
+        return;
+      }
       const f = e.dataTransfer?.files?.[0];
       if (!f) return;
       clientLog("import.dropped_outside_zone", { ...fileInfo(f), page: routeRef.current });
-      handOverDrop(f);
-      if (routeRef.current !== "library") go(href.library);
+      toVideo(f);
     };
     window.addEventListener("dragover", over);
     window.addEventListener("drop", drop);
@@ -73,5 +100,32 @@ export function CoreFlowGuard() {
     });
   }, [lastFinished, toast, t]);
 
-  return null;
+  if (!mixed) return null;
+  return (
+    <Modal title={t("slideshow.mixed_title")} onClose={() => setMixed(null)}>
+      <div className="sl-ask" data-testid="sl-mixed">
+        <p>{t("slideshow.mixed")}</p>
+        <button
+          type="button"
+          className="btn btn-primary sl-btn"
+          onClick={() => {
+            setMixed(null);
+            void toPhotos(mixed.photos);
+          }}
+        >
+          {t("slideshow.mixed_photos")}
+        </button>
+        <button
+          type="button"
+          className="btn sl-btn"
+          onClick={() => {
+            setMixed(null);
+            toVideo(mixed.videos[0]);
+          }}
+        >
+          {t("slideshow.mixed_video")}
+        </button>
+      </div>
+    </Modal>
+  );
 }

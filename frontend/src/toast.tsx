@@ -24,6 +24,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const push = useCallback((t: Omit<Toast, "id">) => {
     const id = Date.now() + Math.random();
     setToasts((ts) => [...ts.slice(-3), { ...t, id }]);
+    // 1.2.117: on the photo slideshow's screens no message goes away by itself (no time pressure)
+    if (location.hash.startsWith("#/slideshow")) return;
     window.setTimeout(() => setToasts((ts) => ts.filter((x) => x.id !== id)), t.ms ?? (t.kind === "err" ? 9000 : 4500));
   }, []);
   return (
@@ -56,6 +58,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 }}
               >
                 {t.action.label}
+              </button>
+            )}
+            {location.hash.startsWith("#/slideshow") && (
+              <button className="btn btn-sm" onClick={() => setToasts((ts) => ts.filter((x) => x.id !== t.id))}>
+                {tr("slideshow.ok")}
               </button>
             )}
           </div>

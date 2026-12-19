@@ -25,14 +25,14 @@
 <p align="center"><b>Suelta un video y recibe Shorts listos para publicar. Gratis, en tu PC, sin suscripciones.</b></p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/versi%C3%B3n-1.2.116-0E1A33" alt="Versión 1.2.116"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/versi%C3%B3n-1.2.117-0E1A33" alt="Versión 1.2.117"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-0E1A33" alt="Licencia MIT"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0E1A33" alt="Windows 10 y 11">
   <img src="https://img.shields.io/badge/idiomas-12-D9B56A" alt="12 idiomas">
 </p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.116/SharkyClips-Setup-1.2.116.exe"><img src="https://img.shields.io/badge/Descargar%20para%20Windows-gratis-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Descargar para Windows" height="44"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.117/SharkyClips-Setup-1.2.117.exe"><img src="https://img.shields.io/badge/Descargar%20para%20Windows-gratis-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Descargar para Windows" height="44"></a>
 </p>
 <p align="center"><sub>Windows 10 / 11, 64 bits · unos 390 MB · <a href="#instalación">macOS y otras formas de instalar</a> · <a href="https://github.com/utkualsir/sharkyclips/releases/latest">todas las descargas</a></sub></p>
 
@@ -128,7 +128,7 @@ versión anterior. Tus proyectos y ajustes se conservan.
   Kick, Twitch o YouTube.
 - Aprueba clips desde el móvil con tu propio bot de Telegram gratuito.
 - Repetición en cámara lenta de un gran momento, activada por clip.
-- Presentación de fotos: de 2 a 20 fotos convertidas en un video vertical.
+- Presentación de fotos: de 1 a 30 fotos convertidas en un video vertical.
 - Una tarjeta de espacio en disco que muestra qué ocupa sitio y lo libera solo con tu permiso.
 - Temas oscuro y claro, y una pausa mientras juegas para que tu juego tenga la tarjeta gráfica.
 
@@ -138,7 +138,7 @@ versión anterior. Tus proyectos y ajustes se conservan.
 
 ### Windows 10 / 11
 
-1. Descarga **SharkyClips-Setup-1.2.116.exe** con el botón de arriba (unos 390 MB).
+1. Descarga **SharkyClips-Setup-1.2.117.exe** con el botón de arriba (unos 390 MB).
 2. Ábrelo y haz clic en **Siguiente** y luego en **Instalar**. No hacen falta permisos de administrador.
 3. SharkyClips se abre en su propia ventana. Te pregunta el idioma, revisa tu PC y descarga una vez
    las partes de IA que le van bien. Después funciona sin conexión.
@@ -146,7 +146,7 @@ versión anterior. Tus proyectos y ajustes se conservan.
 **¿"Windows protegió su PC"?** SharkyClips todavía no está firmado con un certificado de firma de
 código de pago, así que Microsoft SmartScreen puede avisar de una descarga nueva. Haz clic en **Más
 información** y luego en **Ejecutar de todas formas**. Para comprobar el archivo, ejecuta
-`Get-FileHash SharkyClips-Setup-1.2.116.exe` en PowerShell y compáralo con el archivo `.sha256` de la
+`Get-FileHash SharkyClips-Setup-1.2.117.exe` en PowerShell y compáralo con el archivo `.sha256` de la
 [página de la versión](https://github.com/utkualsir/sharkyclips/releases/latest).
 
 <p align="center"><img src="docs/screenshots/smartscreen.png" width="560" alt="SmartScreen: haz clic en Más información y luego en Ejecutar de todas formas"></p>

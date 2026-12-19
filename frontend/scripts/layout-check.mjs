@@ -99,6 +99,7 @@ const SCREENS = [
   { name: "slideshows", mode: "pro", hash: "#/slideshow", ready: ".ss-recent" },
   { name: "slideshow", mode: "pro", hash: "#/slideshow/slideshow_layout-check-0001", ready: ".ss-grid" },
   { name: "easy-slideshow", mode: "easy", hash: "#/slideshow/slideshow_layout-check-0001", ready: ".ss-grid" },
+  { name: "slideshow-share", mode: "easy", hash: "#/slideshow/slideshow_layout-check-0002", ready: '[data-testid="sl-share"]' },
 ];
 // LAYOUT_SCREENS=slideshow,easy-home: only those screens (local use; CI checks all of them)
 if (process.env.LAYOUT_SCREENS) {

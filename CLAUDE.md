@@ -160,13 +160,15 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   (`test_assisted_upload.py` checks the extension code). Tests: fake extension reports + real headless Edge
   against `fake_tiktok_studio.py` / `fake_instagram.py`; `SHARKYCLIPS_ASSIST_DEFAULT=semi` in conftest.
   Decisions: `docs/assisted-upload.md`.
-- Photo slideshow (1.2.72) = `slideshow.py` + `web/slideshow_api.py` + `pages/Slideshow.tsx`: a project of
-  meta `kind: "slideshow"` whose export is its one clip `c01` (so Share / publishing / trash reuse the normal
-  code); the stream lists and "Render all accepted" skip it. ffmpeg graph: composed stills -> `perspective`
-  Ken Burns (max 1.06) -> `xfade` -> libass labels (`assets/fonts/ArchivoSC-ExtraBold.ttf`, libass can't
-  read WOFF2) -> PIL-drawn logo outro (same geometry as `make_icons.py`, tested). HEIC via `pi-heif`
-  (decode-only, no GPL x265). Decisions: `docs/phase-d3.md`. Sample: `docs/demo/make_slideshow_sample.py`.
-  A fixture server must set `SHARKYCLIPS_DOWNLOADS` too, or "Save" writes into the real Downloads.
+- Photo slideshow (1.2.72, rebuilt 1.2.117 "Video from photos", for users over 50) = `slideshow.py` (data, undo history, timeline, logo
+  outro with the geometry of `make_icons.py`) + `photovision.py` (faces / things, the crop: no face is ever cut) + `slideframes.py` (the
+  video, drawn in Python frame by frame) + `slidewords.py` (local vision model, plain texts as fallback) + `web/slideshow_api.py`; UI
+  `pages/Slideshow.tsx`, `components/Slide*.tsx`. The live preview `frontend/src/slideplay.ts` is a copy of `slideframes.moment` / `Painter`:
+  change both together. A project of meta `kind: "slideshow"` whose export is its one clip `c01` (Share / publishing / trash reuse the normal
+  code); the stream lists and "Render all accepted" skip it. Rules of its screens (>= 16 px, buttons >= 48 px, one main button, no technical
+  word, messages stay) and the whole flow: `backend/tests/e2e/slideshow_check.py` (golden path step 8; `--lang tr --ai --photos <dir>`,
+  `SLIDES_VIEW=390x800`). HEIC via `pi-heif` (decode-only, no GPL x265). Decisions: `docs/slideshow-2.md`. Sample:
+  `docs/demo/make_slideshow_sample.py`. A fixture server must set `SHARKYCLIPS_DOWNLOADS` too, or "Save" writes into the real Downloads.
 - Non-kill moments (1.2.77) = `highlights/signals/voice.py` (CPU pitch + loudness vs the speaker's own
   baseline: `voice_excited`, `scream`, `silence_break`), the `funny` / `fail` trigger lists (11 languages,
   `funny_line` / `fail_line`), the "talk" profile inside Gaming mode (`modes.detect_profile`: Just Chatting /

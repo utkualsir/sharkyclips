@@ -26,6 +26,7 @@ ALLOWED = {
     "components/Flags.tsx": "national flags of the language switcher",
     "components/PlatformIcons.tsx": "YouTube / TikTok / Instagram / Google logos (their brand rules)",
     "exportLook.ts": "the colours burnt into the video, which the 9:16 preview must match",
+    "slideplay.ts": "the pixels of the photo video itself: its live preview must match the finished file",
     "themeMath.ts": "colour maths: builds rgba() strings from colours read from the theme",
 }
 

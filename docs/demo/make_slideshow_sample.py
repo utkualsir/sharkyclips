@@ -108,16 +108,16 @@ def main(dest: Path) -> None:
     os.environ["SHARKYCLIPS_NO_MIGRATE"] = "1"
     sys.path.insert(0, str(ROOT / "backend"))
     try:
-        from sharkyclips import slideshow as S
+        from sharkyclips import slideframes as F, slideshow as S
 
         project = S.create("Wall tiling: before and after")
         for name, data in photos():
             S.add_photo(project, name, data)
         data = S.load(project)
-        data.update(labels=True, seconds=3.0, transition="crossfade", outro=True, subject="Wall tiling")
+        data.update(labels=True, transition="crossfade", outro=True, subject="Wall tiling")
         S.active(data)[3]["text"] = "Day 10"
         S.save(project, data)
-        res = S.render(project, project.dir / "clips" / "slideshow.mp4")
+        res = F.render(project, project.dir / "clips" / "slideshow.mp4")
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(res["path"], dest)
         print(f"{dest}  {res['duration']} s, {res['size_bytes'] / 1e6:.1f} MB, {res['encoder']}")

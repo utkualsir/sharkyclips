@@ -157,7 +157,7 @@ def slot(job: "Job") -> str:
     stats, the app update). Other lanes: one slot."""
     if job.lane != "net":
         return job.lane
-    if job.kind in ("full_upload", "manual"):
+    if job.kind in ("full_upload", "manual", "slideshow_texts"):
         return job.kind
     if job.kind in ("yt_stats", "channel_style"):
         return "yt_stats"

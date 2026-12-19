@@ -34,7 +34,7 @@ LINGER_S = 2.0  # several shares in a row: the analysis doesn't come back for th
 ENCODE_MB = 1100.0  # graphics memory one 1080x1920 decode + encode needs (measured ~700 MB), with some air
 ROOM_WAIT_S = 20.0  # an encode waits this long at most for room (a full GPU falls back to the CPU encoder)
 SHARE_KINDS = frozenset({"export", "cover_burn", "render", "swearscan", "voices", "platform_export", "post", "manual",
-                         "upload"})
+                         "upload", "slideshow_export", "slideshow_texts"})
 
 _cv = threading.Condition(threading.Lock())
 _main: Any = None  # the running job of the gpu lane
