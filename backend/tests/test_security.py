@@ -718,6 +718,8 @@ def test_no_secrets_or_personal_data_in_tracked_files():
                 if ("FAKE" in m.group(0).upper() or m.group(0).lower() in ("you@gmail.com", "name@gmail.com")
                         or name == "backend/tests/test_security.py"):
                     continue  # test placeholders
+                if (name, m.group(0)) == ("backend/sharkyclips/assets/vision/LICENSE-yunet.txt", "shiqi.yu@gmail.com"):
+                    continue  # the author's own copyright line: a licence text is never changed
                 hits.append(f"{name}: {pat.pattern}")
     assert not hits, hits
     assert "backend/sharkyclips/google_client.json" not in files
