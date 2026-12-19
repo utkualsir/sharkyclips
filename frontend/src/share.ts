@@ -177,6 +177,16 @@ export interface SharePlatform {
   pill: string;
   auto_note: "assist" | "tiktok_beta" | "tiktok_manual" | "ig_manual" | null;
   assist?: boolean;
+  /** Facebook without a connected Page: goes by hand */
+  no_page?: boolean;
+}
+
+/** 1.2.116 "Share everywhere": why a platform was left out (the others go). */
+export interface LeftOut {
+  code: string;
+  message?: string | null;
+  hint?: string | null;
+  params?: Record<string, string | number>;
 }
 
 export interface BatchRow {
@@ -186,6 +196,7 @@ export interface BatchRow {
   state: "queued" | "starting" | "done" | "failed";
   platforms: Target[];
   error: PostError | null;
+  left?: Partial<Record<Target, LeftOut>>;
 }
 
 export interface Batch {
@@ -253,6 +264,7 @@ export interface PlanRow {
   /** platforms this clip can't go to (too long / too short there): left out with the reason */
   dropped?: PlanProblem[];
   warnings?: ({ code: "ig_pace"; hours: number; last_at: string | null } | { code: "hand_fix"; platform: Target; problem: string })[];
+  left?: Partial<Record<Target, LeftOut>>;
   day?: string;
   when?: string;
   rolled?: boolean;
@@ -284,6 +296,8 @@ export interface ShareBody {
   clips: string[];
   platforms: Target[];
   per_clip?: Record<string, { platforms: Target[] }>;
+  /** 1.2.116: every platform at once, nothing is asked */
+  everywhere?: boolean;
   consent?: boolean;
   overflow?: Overflow;
   overflow_date?: string;

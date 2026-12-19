@@ -139,7 +139,7 @@ def test_shared_clip_counts_as_shared_on_the_board(monkeypatch, tmp_path):
     monkeypatch.setattr(history, "shared_clips", lambda project: {"c02": {"youtube": {"url": "https://youtu.be/x",
                                                                                      "at": "2026-11-22T20:00:00+00:00"}}})
     states = {"youtube": {"platform": "youtube", "status": "idle"}, "tiktok": {"platform": "tiktok", "status": "idle"},
-              "reels": {"platform": "reels", "status": "idle"}}
+              "reels": {"platform": "reels", "status": "idle"}, "facebook": {"platform": "facebook", "status": "idle"}}
     out = M._history_overlay(object(), "c02", states)
     assert out["youtube"]["status"] == "published" and out["youtube"]["url"] == "https://youtu.be/x"
     assert out["tiktok"]["status"] == "idle"

@@ -79,8 +79,9 @@ def test_stats_today_week_total_per_platform(posts):
     posts(now - timedelta(days=6), "reels", n=5)  # last Saturday: not this week
     posts(datetime(2026, 11, 26, 23, 30, tzinfo=UTC), "youtube", n=6)  # 00:30 Friday in Hungary: today
     s = uploadstats.stats(now, tz)
-    assert s["groups"] == ["youtube", "reels", "tiktok", "manual"]
-    assert s["today"]["total"] == 4 and s["today"]["by"] == {"youtube": 2, "reels": 0, "tiktok": 1, "manual": 1}
+    assert s["groups"] == ["youtube", "reels", "tiktok", "facebook", "manual"]
+    assert s["today"]["total"] == 4 and s["today"]["by"] == {"youtube": 2, "reels": 0, "tiktok": 1, "facebook": 0,
+                                                              "manual": 1}
     assert s["week"]["from"] == "2026-11-23" and s["week"]["total"] == 5
     assert s["total"]["total"] == 6 and sum(s["total"]["by"].values()) == 6
     assert len(s["days"]) == uploadstats.DAYS and s["days"][-1]["date"] == "2026-11-27"

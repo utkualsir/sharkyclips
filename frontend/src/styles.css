@@ -4268,6 +4268,7 @@ a.edit-note:hover { text-decoration: underline; }
 /* ================================================================ 1.2.36 multi-platform publishing */
 .pf-accent-youtube { --pf: var(--pf-youtube); }
 .pf-accent-tiktok { --pf: var(--pf-tiktok); }
+.pf-accent-facebook { --pf: var(--pf-facebook); }
 .pf-accent-reels { --pf: var(--pf-reels); }
 .pf-icon { flex: none; display: inline-block; vertical-align: -3px; }
 .pf-icon-tt { --pf-tt-ink: var(--strong); }
@@ -4397,7 +4398,7 @@ a.edit-note:hover { text-decoration: underline; }
 .acc-avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; flex: none; background: var(--surface-2); }
 .acc-avatar-sm { width: 24px; height: 24px; font-size: var(--fs-xs); }
 .acc-avatar-ph { display: grid; place-items: center; font-weight: 700; color: var(--on-media); background: var(--pf, var(--pf-other-bg)); }
-.pf-bg-youtube { --pf: var(--pf-youtube-bg); } .pf-bg-tiktok { --pf: var(--pf-tiktok-bg); } .pf-bg-reels { --pf: var(--pf-reels-bg); }
+.pf-bg-youtube { --pf: var(--pf-youtube-bg); } .pf-bg-tiktok { --pf: var(--pf-tiktok-bg); } .pf-bg-reels { --pf: var(--pf-reels-bg); } .pf-bg-facebook { --pf: var(--pf-facebook-bg); }
 .acc-meta, .acc-quota { font-size: var(--fs-xs); color: var(--muted); display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .acc-note { margin: 0; font-size: var(--fs-sm); display: flex; gap: 6px; align-items: flex-start; color: var(--muted); }
 .acc-note-warn { color: var(--warn); }

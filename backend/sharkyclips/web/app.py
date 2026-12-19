@@ -3033,6 +3033,7 @@ from .covers_api import router as _covers_router  # noqa: E402 - cover studio (1
 from .platforms_api import router as _platforms_router  # noqa: E402 - TikTok / Reels (1.2.18)
 from .dub_api import router as _dub_router  # noqa: E402 - my-voice dubbing (1.2.18)
 from .multipost import router as _multipost_router  # noqa: E402 - one Publish button, 3 platforms (1.2.36)
+from .helped import router as _helped_router  # noqa: E402 - text copied, video shown, upload page open (1.2.116)
 from .assist_api import router as _assist_router  # noqa: E402 - assisted upload in your browser (1.2.70)
 from .trash_api import router as _trash_router  # noqa: E402 - delete + trash + disk usage (1.2.41)
 from .storage_api import router as _storage_router  # noqa: E402 - where your videos are saved (1.2.79)
@@ -3071,6 +3072,7 @@ app.include_router(_multipost_router)
 app.include_router(_trash_router)
 app.include_router(_storage_router)
 app.include_router(_assist_router)
+app.include_router(_helped_router)
 app.include_router(_platforms_router)
 app.include_router(_dub_router)
 app.include_router(_fullvideo_router)
@@ -3178,6 +3180,9 @@ def _restore_queue() -> None:
     threading.Thread(target=ytdlp_tool.auto_update, kwargs={"busy": lambda: any(
         j.get("kind") == "import" and j.get("status") in ("queued", "running") for j in jobs.list())},
         name="sharkyclips-ytdlp-update", daemon=True).start()
+    from .. import platforms
+
+    threading.Thread(target=platforms.adopt_official, name="sharkyclips-meta-access", daemon=True).start()  # 1.2.116
     try:  # 1.2.109: a long video that was in the middle of its swear check
         from .longedit_api import go_on
 

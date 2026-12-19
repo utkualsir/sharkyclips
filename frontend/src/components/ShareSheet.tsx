@@ -10,14 +10,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, urls } from "../api";
 import { fmtTime } from "../format";
 import { UI_LANGUAGES, useI18n } from "../i18n";
-import { openHandoff, publishApi, TARGET_NAME, type PublishView, type Target, type TikTokSettings } from "../multipost";
+import { publishApi, TARGET_NAME, type HandoffPlatform, type PublishView, type Social, type Target, type TikTokSettings } from "../multipost";
 import { assistApi } from "../assist";
 import { longApi, type LongView } from "../long";
 import { useSpell } from "./LongVideo";
-import { shareApi, shareChanged, whenText, type Overflow, type ShareBoard, type ShareBody, type ShareCard, type SharePlan, type SharePlatform } from "../share";
+import { shareApi, shareChanged, whenText, type LeftOut, type Overflow, type ShareBoard, type ShareBody, type ShareCard, type SharePlan, type SharePlatform } from "../share";
 import { useToast } from "../toast";
 import { AccountPicture, ConnectDialog, accountsChanged } from "./Accounts";
 import { CaptionFixer } from "./EasyCut";
+import { HelpSteps } from "./Handoff";
 import { ClipEditor, splitTags, tagsLength } from "./ClipEditor";
 import { Icon } from "./Icons";
 import { TitleOptions } from "./TitleOptions";
@@ -26,7 +27,9 @@ import { ScoreBadge } from "./ScoreWhy";
 import { PlatformIcon } from "./PlatformIcons";
 import { problemText, TikTokDeclaration, TikTokPanel } from "./PublishAll";
 
-const ORDER: Target[] = ["youtube", "tiktok", "reels"];
+const ORDER: Target[] = ["youtube", "tiktok", "reels", "facebook"];
+// the result of "Share everywhere": what goes by itself first, the by-hand steps under it
+const EVERY: Target[] = ["youtube", "reels", "facebook", "tiktok"];
 const UNDO_S = 10;
 const AUTO_FIX = ["shorten_title", "shorten_description", "shorten_caption", "trim_hashtags", "vary_caption"];
 
@@ -59,6 +62,7 @@ export function ShareSheet({
   pid,
   clipIds,
   long = null,
+  everywhere = false,
   onClose,
   onChanged,
 }: {
@@ -66,6 +70,8 @@ export function ShareSheet({
   clipIds: string[];
   /** 1.2.109: the ticked long video goes to YouTube with this Share */
   long?: LongView | null;
+  /** 1.2.116 "Share everywhere": no questions, straight to the 10 seconds and the one result screen */
+  everywhere?: boolean;
   onClose: () => void;
   onChanged?: () => void;
 }) {
@@ -85,6 +91,9 @@ export function ShareSheet({
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [phase, setPhase] = useState<Phase>("compose");
+  const [every, setEvery] = useState(everywhere);
+  const [left, setLeft] = useState<Record<string, Partial<Record<Target, LeftOut>>>>({});
+  const everyBusy = useRef(false);
   const [batch, setBatch] = useState<{ id: string; goAt: number; ids: string[]; plats: Target[] } | null>(null);
   const [nowMs, setNowMs] = useState(Date.now());
   const [connect, setConnect] = useState<Target | null>(null);
@@ -145,19 +154,22 @@ export function ShareSheet({
     ...extra,
   });
   const planKey = `${cards.map((c) => c.id).join(",")}|${tgKey}|${when}|${overflow}`;
+  const planNo = useRef(0);
   const replan = useCallback(() => {
     if (!cards.length || !tg.length) {
       setPlan(null);
       setPlanErr(null);
       return;
     }
+    const mine = ++planNo.current; // a slower answer to an older question never replaces a newer one
     shareApi
       .plan(pid, { clips: cards.map((c) => c.id), platforms: tg, when, overflow })
       .then((p) => {
+        if (mine !== planNo.current) return;
         setPlan(p);
         setPlanErr(null);
       })
-      .catch((e) => setPlanErr(e instanceof ApiError ? e.message : String(e)));
+      .catch((e) => mine === planNo.current && setPlanErr(e instanceof ApiError ? e.message : String(e)));
   }, [planKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (phase !== "compose") return;
@@ -188,7 +200,8 @@ export function ShareSheet({
       .then(() => {
         if (sentLong.current) longApi.unshare(pid).catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
         sentLong.current = false;
-        setPhase("compose");
+        if (every) onClose();
+        else setPhase("compose");
         setBatch(null);
         toast({ kind: "info", text: t("ss.undone") });
         shareChanged();
@@ -197,7 +210,7 @@ export function ShareSheet({
         toast({ kind: "err", text: e.message, hint: e.hint });
         setPhase("progress");
       });
-  }, [batch, pid, t, toast]);
+  }, [batch, pid, t, toast, every]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // keyboard: Ctrl+Enter shares; Esc while counting down = Undo (nothing goes out by surprise)
   const close = () => (phase === "countdown" ? undo() : onClose());
@@ -306,8 +319,46 @@ export function ShareSheet({
     }
   };
   goRef.current = () => {
-    if (phase === "compose") go();
+    if (phase === "compose" && !every) go();
   };
+
+  // 1.2.116: one press. The server fixes what it can and leaves out what can't go, with the reason
+  const goEverywhere = async () => {
+    if (everyBusy.current) return;
+    everyBusy.current = true;
+    const ask: ShareBody = { clips: cards.map((c) => c.id), platforms: ORDER, everywhere: true, overflow: "tomorrow" };
+    try {
+      const p = await shareApi.plan(pid, ask);
+      setLeft(Object.fromEntries(p.rows.map((r) => [r.clip_id, r.left ?? {}])));
+      if (p.count === 0) {
+        setPhase("progress");
+        return;
+      }
+      const r = await shareApi.publish(pid, { ...ask, undo_s: UNDO_S });
+      if (long) {
+        sentLong.current = true;
+        longApi.share(pid, UNDO_S).catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
+      }
+      setLeft(Object.fromEntries(r.plan.rows.map((x) => [x.clip_id, x.left ?? {}])));
+      const plats = ORDER.filter((x) => r.plan.rows.some((row) => row.platforms.some((y) => y.platform === x)));
+      setBatch({ id: r.batch.id, goAt: (r.batch.go_at ?? Date.now() / 1000) * 1000, ids: cards.map((c) => c.id), plats });
+      setNowMs(Date.now());
+      setPhase(r.batch.state === "waiting" ? "countdown" : "progress");
+      shareChanged();
+      onChanged?.();
+    } catch (e) {
+      toast({ kind: "err", text: e instanceof ApiError ? e.message : String(e), hint: e instanceof ApiError ? e.hint : null });
+      onClose();
+    } finally {
+      everyBusy.current = false;
+    }
+  };
+  const everyAsked = useRef(false);
+  useEffect(() => {
+    if (!every || everyAsked.current || !cards.length) return;
+    everyAsked.current = true;
+    goEverywhere();
+  }, [every, cards.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const saveTexts = async (drafts: Record<string, unknown>) => {
     if (!card) return;
@@ -343,7 +394,7 @@ export function ShareSheet({
           )}
         </div>
         <div className="modal-body shs-body">
-          {!board || !card || !targets ? (
+          {!board || !card || !targets || (every && phase === "compose") ? (
             <div className="empty" style={{ padding: 32 }}>
               <span className="spinner" />
             </div>
@@ -604,7 +655,7 @@ export function ShareSheet({
                     )}
 
                     {view && (
-                      <Texts key={`${card.id}-${view.drafts.youtube.description.length}-${view.drafts.tiktok.caption.length}-${view.drafts.reels.caption.length}`} view={view} targets={tg} title={many ? card.title : null} onSave={saveTexts} />
+                      <Texts key={`${card.id}-${view.drafts.youtube.description.length}-${view.drafts.tiktok.caption.length}-${view.drafts.reels.caption.length}-${view.drafts.facebook.caption.length}`} view={view} targets={tg} title={many ? card.title : null} onSave={saveTexts} />
                     )}
 
                     <fieldset className="shs-field">
@@ -623,7 +674,26 @@ export function ShareSheet({
           ) : phase === "countdown" && batch ? (
             <Countdown left={Math.max(0, batch.goAt - nowMs) / 1000} where={listNames(batch.plats.map((p) => TARGET_NAME[p]), lang)} n={batch.ids.length} onUndo={undo} onNow={() => shareApi.go(pid, batch.id).then(() => setPhase("progress")).catch(() => setPhase("progress"))} />
           ) : (
-            <Result pid={pid} board={board} ids={batch?.ids ?? cards.map((c) => c.id)} plats={batch?.plats ?? tg} onChanged={loadBoard} />
+            <Result
+              pid={pid}
+              board={board}
+              ids={batch?.ids ?? cards.map((c) => c.id)}
+              plats={every ? EVERY : batch?.plats ?? tg}
+              left={every ? left : {}}
+              auto={every}
+              onChanged={loadBoard}
+              onConnect={setConnect}
+              onAgain={() => {
+                setPhase("compose");
+                goEverywhere();
+              }}
+              onChoose={(p) => {
+                setTargets([p]);
+                setBatch(null);
+                setEvery(false);
+                setPhase("compose");
+              }}
+            />
           )}
         </div>
         {phase === "progress" && (
@@ -774,7 +844,7 @@ function Texts({ view, targets, title, onSave }: { view: PublishView; targets: T
   const [ytTags, setYtTags] = useState(d.youtube.tags.join(", ")); // 1.2.85: YouTube tags, editable too
   const ytTagsMax = view.limits.youtube.tags ?? 500;
   const ytTagsLen = tagsLength(splitTags(ytTags));
-  const [cap, setCap] = useState({ tiktok: d.tiktok.caption, reels: d.reels.caption });
+  const [cap, setCap] = useState({ tiktok: d.tiktok.caption, reels: d.reels.caption, facebook: d.facebook.caption });
   return (
     <fieldset className="shs-field">
       <legend>
@@ -828,7 +898,7 @@ function Texts({ view, targets, title, onSave }: { view: PublishView; targets: T
           </label>
         </>
       )}
-      {(["tiktok", "reels"] as const)
+      {(["tiktok", "reels", "facebook"] as const)
         .filter((p) => targets.includes(p))
         .map((p) => (
           <label key={p} className="field">
@@ -915,18 +985,25 @@ function Countdown({ left, where, n, onUndo, onNow }: { left: number; where: str
 
 // ---------------------------------------------------------------- after Share: one line per platform
 
-type Row = { kind: "out" | "busy" | "wait" | "planned" | "hand" | "assist" | "confirm" | "failed"; url?: string | null; when?: string | null; msg?: string | null; pct?: number | null; assistId?: string };
+type Row = { kind: "out" | "busy" | "wait" | "held" | "left" | "planned" | "hand" | "assist" | "confirm" | "failed"; url?: string | null; when?: string | null; msg?: string | null; hint?: string | null; code?: string; pct?: number | null; assistId?: string };
 
-function rowOf(c: ShareCard, p: Target): Row {
+function rowOf(c: ShareCard, p: Target, left: LeftOut | undefined, t: T): Row {
   const s = c.posts?.[p];
   const a = (c.status.assist ?? []).find((x) => x.platform === p);
   if (s?.status === "published") return { kind: "out", url: s.url };
-  if (s?.status === "failed") return { kind: "failed", msg: s.error?.message ?? null };
+  if (s?.status === "failed") return { kind: "failed", msg: s.error?.message ?? null, hint: s.error?.hint ?? null };
   if (a && (a.state === "confirm" || a.state === "tab_closed")) return { kind: "confirm", assistId: a.id };
   if (a) return { kind: "assist" };
+  const held = c.status.waits.find((x) => x.platform === p && (x.code === "reconnect" || x.code === "bleep_check"));
+  if (held) return { kind: "held", code: held.code, msg: held.code === "reconnect" ? t("ss.yt_waits") : held.message, hint: held.code === "reconnect" ? null : held.hint ?? null };
   if (s && ["preparing", "uploading", "processing"].includes(s.status)) return { kind: "busy", pct: s.progress };
   if (s?.status === "ready") return { kind: "hand" };
   if (s?.status === "scheduled") return { kind: "planned", when: s.publish_at ?? s.remind_at ?? null };
+  if (left) {
+    const code = left.code === "consent" ? "privacy_missing" : left.code;
+    const msg = code === "failed" ? left.message ?? null : problemText({ platform: p, code, fix: null, params: left.params ?? {} }, t);
+    return { kind: "left", code, msg, hint: code === "failed" ? left.hint ?? null : null };
+  }
   return { kind: "wait" };
 }
 
@@ -945,32 +1022,68 @@ function rowText(r: Row, p: Target, t: T, lang: string, num: (n: number) => stri
     case "confirm":
       return t("ss.st_confirm");
     case "failed":
-      return r.msg ? `${t("ss.st_failed")}: ${r.msg}` : t("ss.st_failed");
+      return [r.msg ? `${t("ss.st_failed")}: ${r.msg}` : t("ss.st_failed"), r.hint].filter(Boolean).join(" ");
+    case "held":
+    case "left":
+      return [r.msg, r.hint].filter(Boolean).join(" ");
     default:
       return t("ss.st_wait");
   }
 }
 
-function Result({ pid, board, ids, plats, onChanged }: { pid: string; board: ShareBoard; ids: string[]; plats: Target[]; onChanged: () => void }) {
+function Result({
+  pid,
+  board,
+  ids,
+  plats,
+  left,
+  auto,
+  onChanged,
+  onConnect,
+  onAgain,
+  onChoose,
+}: {
+  pid: string;
+  board: ShareBoard;
+  ids: string[];
+  plats: Target[];
+  /** "Share everywhere": what stayed back, per clip and platform */
+  left: Record<string, Partial<Record<Target, LeftOut>>>;
+  /** the by-hand platforms open by themselves, one after the other */
+  auto: boolean;
+  onChanged: () => void;
+  onConnect: (p: Target) => void;
+  onAgain: () => void;
+  onChoose: (p: Target) => void;
+}) {
   const { t, lang, num } = useI18n();
   const toast = useToast();
+  const [later, setLater] = useState<string[]>([]);
+  const [opened, setOpened] = useState<string | null>(null);
   const by = new Map(board.clips.map((c) => [c.id, c]));
   const cs = ids.map((id) => by.get(id)).filter((c): c is ShareCard => !!c);
-  const rows = cs.flatMap((c) => plats.map((p) => rowOf(c, p)));
-  const settled = rows.every((r) => ["out", "planned", "hand", "failed"].includes(r.kind));
+  // what the batch met on its way counts too (a platform that said no at the start)
+  const reason = (cid: string, p: Target) => board.batch?.rows.find((r) => r.clip_id === cid)?.left?.[p] ?? left[cid]?.[p];
+  const all = cs.flatMap((c) => plats.map((p) => ({ key: `${c.id}/${p}`, c, p, r: rowOf(c, p, reason(c.id, p), t) })));
+  const rows = all.map((x) => x.r);
+  const settled = rows.every((r) => ["out", "planned", "hand", "failed", "left", "held"].includes(r.kind));
   const allOut = rows.length > 0 && rows.every((r) => r.kind === "out" || r.kind === "planned");
+  const yours = rows.some((r) => r.kind === "hand");
   const act = (fn: Promise<unknown>) => fn.then(onChanged).catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
+  // one clipboard: the by-hand platforms go one after the other, in this order
+  const hands = all.filter((x) => x.r.kind === "hand");
+  const now = opened ? hands.find((x) => x.key === opened) : auto ? hands.find((x) => !later.includes(x.key)) : undefined;
   // TikTok's rule: say that its processing takes a moment (posted by the app, not by hand)
   const ttApi = plats.includes("tiktok") && board.platforms.tiktok.connected && !board.platforms.tiktok.by_hand && !board.platforms.tiktok.assist;
   return (
-    <div className="shs-result">
+    <div className="shs-result" data-testid="shs-result" data-share-result="">
       <div className={`shs-result-head${allOut ? " is-happy" : ""}`}>
         <span className="shs-result-icon" aria-hidden="true">
-          {allOut ? <Icon name="check" size={26} /> : settled ? <Icon name="check" size={26} /> : <span className="spinner" />}
+          {settled ? <Icon name={allOut || yours ? "check" : "alert"} size={26} /> : <span className="spinner" />}
         </span>
         <div>
           <p className="shs-result-title" aria-live="polite">
-            {allOut ? t("ss.all_set") : settled ? t("ss.almost") : t("ss.sharing")}
+            {allOut ? t("ss.all_set") : settled ? t(yours ? "ss.almost" : "ev.partly") : t("ss.sharing")}
           </p>
           {cs.length > 1 && <p className="muted" style={{ margin: 0 }}>{t("ss.result_count", { n: num(cs.length) })}</p>}
         </div>
@@ -984,46 +1097,77 @@ function Result({ pid, board, ids, plats, onChanged }: { pid: string; board: Sha
               </span>
             )}
             <ul>
-              {plats.map((p) => {
-                const r = rowOf(c, p);
-                return (
-                  <li key={p} className={`shs-st shs-st-${r.kind}`}>
-                    <PlatformIcon p={p} size={20} />
-                    <b className="shs-st-name">{TARGET_NAME[p]}</b>
-                    <span className="shs-st-mark" aria-hidden="true">
-                      {r.kind === "out" ? <Icon name="check" size={16} /> : r.kind === "failed" ? <Icon name="alert" size={16} /> : r.kind === "busy" || r.kind === "wait" ? <span className="spinner spinner-xs" /> : null}
-                    </span>
-                    <span className="shs-st-text" dir="auto">
-                      {rowText(r, p, t, lang, num)}
-                    </span>
-                    {r.kind === "out" && r.url && (
-                      <a className="btn btn-sm" href={r.url} target="_blank" rel="noreferrer">
-                        <Icon name="link" size={13} /> {t("ss.open_post")}
-                      </a>
-                    )}
-                    {r.kind === "hand" && (
-                      <button type="button" className="btn btn-sm btn-primary" onClick={() => openHandoff({ pid, cid: c.id, title: c.title, platforms: [p] })}>
-                        {t("ss.post_it")}
-                      </button>
-                    )}
-                    {r.kind === "confirm" && r.assistId && (
-                      <span className="shs-st-btns">
-                        <button type="button" className="btn btn-sm btn-primary" onClick={() => act(assistApi.act(r.assistId!, "posted"))}>
-                          {t("assist.yes")}
-                        </button>
-                        <button type="button" className="btn btn-sm" onClick={() => act(assistApi.act(r.assistId!, "not_posted"))}>
-                          {t("assist.no")}
-                        </button>
+              {all
+                .filter((x) => x.c.id === c.id)
+                .map(({ key, p, r }) => {
+                  const bad = r.kind === "failed" || r.kind === "left" || r.kind === "held";
+                  const again = r.kind === "failed" || (r.kind === "left" && r.code === "failed");
+                  return (
+                    <li key={p} className={`shs-st shs-st-${r.kind}`} data-testid={`shs-st-${p}`} data-kind={r.kind}>
+                      <PlatformIcon p={p} size={20} />
+                      <b className="shs-st-name">{TARGET_NAME[p]}</b>
+                      <span className="shs-st-mark" aria-hidden="true">
+                        {r.kind === "out" ? <Icon name="check" size={16} /> : bad ? <Icon name="alert" size={16} /> : r.kind === "busy" || r.kind === "wait" ? <span className="spinner spinner-xs" /> : null}
                       </span>
-                    )}
-                    {r.kind === "failed" && (
-                      <button type="button" className="btn btn-sm" onClick={() => act(shareApi.retry(pid, [c.id]))}>
-                        <Icon name="refresh" size={13} /> {t("ss.retry")}
-                      </button>
-                    )}
-                  </li>
-                );
-              })}
+                      <span className="shs-st-text" dir="auto">
+                        {rowText(r, p, t, lang, num)}
+                        {p === "facebook" && r.kind === "hand" && board.platforms.facebook.no_page && <span className="muted"> {t("ev.fb_no_page")}</span>}
+                      </span>
+                      {r.kind === "out" && r.url && (
+                        <a className="btn btn-sm" href={r.url} target="_blank" rel="noreferrer">
+                          <Icon name="link" size={13} /> {t("ss.open_post")}
+                        </a>
+                      )}
+                      {r.kind === "hand" && now?.key !== key && (
+                        <button type="button" className="btn btn-sm btn-primary" onClick={() => setOpened(key)}>
+                          {t("ss.post_it")}
+                        </button>
+                      )}
+                      {r.kind === "confirm" && r.assistId && (
+                        <span className="shs-st-btns">
+                          <button type="button" className="btn btn-sm btn-primary" onClick={() => act(assistApi.act(r.assistId!, "posted"))}>
+                            {t("assist.yes")}
+                          </button>
+                          <button type="button" className="btn btn-sm" onClick={() => act(assistApi.act(r.assistId!, "not_posted"))}>
+                            {t("assist.no")}
+                          </button>
+                        </span>
+                      )}
+                      {again && (
+                        <button type="button" className="btn btn-sm" onClick={() => (r.kind === "left" ? onAgain() : act(shareApi.retry(pid, [c.id])))}>
+                          <Icon name="refresh" size={13} /> {t("ss.retry")}
+                        </button>
+                      )}
+                      {(r.code === "not_connected" || r.code === "reconnect") && (
+                        <button type="button" className="btn btn-sm btn-primary" onClick={() => onConnect(p)}>
+                          {t(r.code === "reconnect" ? "acc.simple_reconnect" : "ss.connect")}
+                        </button>
+                      )}
+                      {r.kind === "left" && r.code && [...TT_QUESTIONS].includes(r.code) && (
+                        <button type="button" className="btn btn-sm btn-primary" onClick={() => onChoose(p)}>
+                          {t("ev.choose")}
+                        </button>
+                      )}
+                      {now?.key === key && (
+                        <HandStep
+                          pid={pid}
+                          cid={c.id}
+                          p={p as Social}
+                          auto={auto || opened === key}
+                          next={hands.find((x) => x.key !== key && !later.includes(x.key))?.p ?? null}
+                          onShared={() => {
+                            setOpened(null);
+                            onChanged();
+                          }}
+                          onLater={() => {
+                            setOpened(null);
+                            setLater((l) => [...l, key]);
+                          }}
+                        />
+                      )}
+                    </li>
+                  );
+                })}
             </ul>
           </li>
         ))}
@@ -1033,6 +1177,46 @@ function Result({ pid, board, ids, plats, onChanged }: { pid: string; board: Sha
           {t("mp.tt_after")}
         </p>
       )}
+    </div>
+  );
+}
+
+/** 1.2.116: the two steps of a platform SharkyClips can't post to by itself, right in the result list. */
+function HandStep({ pid, cid, p, auto, next, onShared, onLater }: { pid: string; cid: string; p: Social; auto: boolean; next: Target | null; onShared: () => void; onLater: () => void }) {
+  const { t } = useI18n();
+  const toast = useToast();
+  const [s, setS] = useState<HandoffPlatform | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    publishApi
+      .handoff(pid, cid, [p])
+      .then((h) => setS(h.platforms[p] ?? null))
+      .catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
+  }, [pid, cid, p]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!s) return <span className="spinner" />;
+  return (
+    <div className="ho-ready shs-hand">
+      <HelpSteps
+        pid={pid}
+        cid={cid}
+        p={p}
+        s={s}
+        auto={auto}
+        busy={busy}
+        doneLabel={next ? t("mp.ho_next", { name: TARGET_NAME[next] }) : t("mp.ho_done_btn")}
+        onShared={() => {
+          setBusy(true);
+          publishApi
+            .shared(pid, cid, p)
+            .then(() => window.dispatchEvent(new CustomEvent("sc-posts-changed")))
+            .then(onShared)
+            .catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }))
+            .finally(() => setBusy(false));
+        }}
+      />
+      <button type="button" className="link-btn" onClick={onLater}>
+        {t("mp.ho_skip")}
+      </button>
     </div>
   );
 }

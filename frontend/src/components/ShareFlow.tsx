@@ -13,7 +13,7 @@ import { PlatformIcon } from "./PlatformIcons";
 import { Modal } from "./ui";
 import { problemText } from "./PublishAll";
 
-const ORDER: Target[] = ["youtube", "reels", "tiktok"];
+const ORDER: Target[] = ["youtube", "reels", "facebook", "tiktok"];
 type Step = "where" | "edit" | "summary";
 
 export function ShareFlow({
@@ -266,7 +266,7 @@ function EditRow({
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<PublishView | null>(null);
   const [yt, setYt] = useState({ title: "", description: "", hashtags: "" });
-  const [cap, setCap] = useState<{ tiktok: string; reels: string }>({ tiktok: "", reels: "" });
+  const [cap, setCap] = useState({ tiktok: "", reels: "", facebook: "" });
   const [saved, setSaved] = useState(false);
   useEffect(() => {
     if (!open || view) return;
@@ -275,7 +275,7 @@ function EditRow({
       .then((v) => {
         setView(v);
         setYt({ title: v.drafts.youtube.title, description: v.drafts.youtube.description, hashtags: v.drafts.youtube.hashtags.map((h) => `#${h}`).join(" ") });
-        setCap({ tiktok: v.drafts.tiktok.caption, reels: v.drafts.reels.caption });
+        setCap({ tiktok: v.drafts.tiktok.caption, reels: v.drafts.reels.caption, facebook: v.drafts.facebook.caption });
       })
       .catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -286,6 +286,7 @@ function EditRow({
           youtube: { title: yt.title, description: yt.description, hashtags: yt.hashtags.split(/\s+/).map((h) => h.replace(/^#+/, "")).filter(Boolean) },
           tiktok: { caption: cap.tiktok },
           reels: { caption: cap.reels },
+          facebook: { caption: cap.facebook },
         },
       })
       .then((v) => {
@@ -355,7 +356,7 @@ function EditRow({
                   </label>
                 </fieldset>
               )}
-              {(["tiktok", "reels"] as const)
+              {(["tiktok", "reels", "facebook"] as const)
                 .filter((p) => value.includes(p))
                 .map((p) => (
                   <label key={p} className="field">

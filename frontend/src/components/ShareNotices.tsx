@@ -38,6 +38,8 @@ export function ShareNotices() {
           for (const n of d.items) {
             seen.current.last = Math.max(seen.current.last, n.id);
             if (!KINDS.includes(n.kind)) continue;
+            // 1.2.116: the open result screen says the same, per platform: no pop-ups on top of it
+            if (["shared", "manual_ready", "share_failed"].includes(n.kind) && document.querySelector("[data-share-result]")) continue;
             changed = true;
             const url = n.url;
             toast({

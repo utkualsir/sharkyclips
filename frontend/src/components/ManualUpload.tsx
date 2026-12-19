@@ -11,7 +11,7 @@ import { Icon } from "./Icons";
 import { PlatformIcon } from "./PlatformIcons";
 import { Modal, ProgressBar } from "./ui";
 
-const ORDER: Target[] = ["youtube", "tiktok", "reels"];
+const ORDER: Target[] = ["youtube", "tiktok", "reels", "facebook"];
 
 function CopyField({ label, value, rows }: { label: string; value: string; rows?: number }) {
   const { t } = useI18n();

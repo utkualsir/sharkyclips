@@ -2474,7 +2474,7 @@ const en: Record<string, string> = {
   "mp.mode_api_hint": "Posted to {name} by itself (automatic posting is on in Settings).",
   "mp.r_by_hand": "file coming, post it yourself",
   "mp.ho_title": "Post it yourself",
-  "mp.ho_intro": "YouTube posts by itself. For Instagram and TikTok, SharkyClips makes the right file and copies the caption and hashtags: you drop the file in, paste and share. One platform after the other.",
+  "mp.ho_intro": "YouTube posts by itself. For the other platforms SharkyClips makes the right file and copies the caption and hashtags: you drop the file in, paste and share. One platform after the other.",
   "mp.ho_preparing": "Making the {name} file…",
   "mp.ho_failed": "The {name} file couldn't be made.",
   "mp.ho_retry": "Try again",
@@ -4055,6 +4055,19 @@ const en: Record<string, string> = {
   "stage.long_looking": "Looking through the recording",
   "stage.long_render": "Making the video",
   "stage.long_chapters": "Writing the chapters",
+  "ev.btn": "Share everywhere",
+  "ev.partly": "Done, except for what is marked below",
+  "ev.choose": "Choose",
+  "ev.fb_no_page": "No Facebook Page is connected, so you post this one yourself.",
+  "help.ready": "The text is copied, the video is selected and the upload page is open",
+  "help.drag": "Drag the video from the folder onto the page:",
+  "help.drag_ig": "Press “Create” on Instagram, then drag the video from the folder into it:",
+  "help.paste": "Click the text box, press {keys}, then press Share.",
+  "help.stalls": "{name} may stay an empty page: your internet connection (IPv6) gets stuck on it. Try another network, or turn IPv6 off in the settings of your Wi-Fi or modem.",
+  "help.again": "Copy and open again",
+  "acc.simple_helped": "When you share, SharkyClips copies the text, shows the video and opens the upload page. You drop the video in and press Share.",
+  "mp.filter_facebook": "Facebook",
+  "ups.g_facebook": "Facebook",
 };
 
 export default en;

@@ -104,7 +104,7 @@ function StepLine({ row }: { row: LibraryRow }) {
 }
 
 type PfFilter = "all" | Target | "everywhere" | "missing";
-const PF_FILTERS: PfFilter[] = ["all", "youtube", "reels", "tiktok", "everywhere", "missing"];
+const PF_FILTERS: PfFilter[] = ["all", "youtube", "reels", "facebook", "tiktok", "everywhere", "missing"];
 
 function pfMatch(r: LibraryRow, f: PfFilter): boolean {
   const p = r.platforms;

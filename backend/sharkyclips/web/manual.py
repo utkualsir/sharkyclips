@@ -26,7 +26,7 @@ from . import multipost as M, shareevents, state
 
 router = APIRouter()
 
-PLATFORMS = ("youtube", "tiktok", "reels")
+PLATFORMS = ("youtube", "tiktok", "reels", "facebook")
 UPLOAD_PAGE = {"youtube": "https://www.youtube.com/upload", **PF.UPLOAD_PAGE}
 _lock = threading.RLock()
 

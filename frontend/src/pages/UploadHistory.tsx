@@ -14,7 +14,7 @@ import { UploadStats } from "../components/UploadStats";
 import { LibrarySwitch } from "../components/LibrarySwitch";
 import "../clipedit.css";
 
-const ORDER: Target[] = ["youtube", "tiktok", "reels"];
+const ORDER: Target[] = ["youtube", "tiktok", "reels", "facebook"];
 
 type Tab = "list" | "stats";
 

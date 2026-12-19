@@ -2469,7 +2469,7 @@ const de: Record<string, string> = {
   "mp.mode_api_hint": "Wird automatisch auf {name} gepostet (automatisches Posten ist in den Einstellungen an).",
   "mp.r_by_hand": "Datei kommt, selbst posten",
   "mp.ho_title": "Selbst posten",
-  "mp.ho_intro": "YouTube postet von allein. Für Instagram und TikTok erstellt SharkyClips die passende Datei und kopiert Beschreibung und Hashtags: Datei reinziehen, einfügen, teilen. Eine Plattform nach der anderen.",
+  "mp.ho_intro": "YouTube postet von selbst. Für die anderen Plattformen macht SharkyClips die richtige Datei und kopiert Text und Hashtags: Du ziehst die Datei hinein, fügst den Text ein und teilst. Eine Plattform nach der anderen.",
   "mp.ho_preparing": "Die {name}-Datei wird erstellt…",
   "mp.ho_failed": "Die {name}-Datei konnte nicht erstellt werden.",
   "mp.ho_retry": "Nochmal versuchen",
@@ -4043,6 +4043,19 @@ const de: Record<string, string> = {
   "stage.long_looking": "Die Aufnahme wird durchgesehen",
   "stage.long_render": "Das Video wird erstellt",
   "stage.long_chapters": "Die Kapitel werden geschrieben",
+  "ev.btn": "Überall teilen",
+  "ev.partly": "Fertig, bis auf das unten Markierte",
+  "ev.choose": "Auswählen",
+  "ev.fb_no_page": "Es ist keine Facebook-Seite verbunden, deshalb postest du das selbst.",
+  "help.ready": "Der Text ist kopiert, das Video markiert und die Upload-Seite offen",
+  "help.drag": "Zieh das Video aus dem Ordner auf die Seite:",
+  "help.drag_ig": "Klick auf Instagram auf „Erstellen“ und zieh das Video aus dem Ordner hinein:",
+  "help.paste": "Klick in das Textfeld, drück {keys} und dann auf Teilen.",
+  "help.stalls": "Die Seite von {name} bleibt vielleicht leer: Deine Internetverbindung (IPv6) hängt dort. Probier ein anderes Netz oder schalte IPv6 in den Einstellungen von WLAN oder Router aus.",
+  "help.again": "Noch einmal kopieren und öffnen",
+  "acc.simple_helped": "Beim Teilen kopiert SharkyClips den Text, zeigt das Video und öffnet die Upload-Seite. Du ziehst das Video hinein und klickst auf Teilen.",
+  "mp.filter_facebook": "Facebook",
+  "ups.g_facebook": "Facebook",
 };
 
 export default de;

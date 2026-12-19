@@ -35,7 +35,7 @@ def test_semi_is_the_default_and_needs_no_account(semi):
     _rendered(project, "c01")
     c = _client()
     v = c.get(f"/api/publish/{project.id}/c01?platforms=tiktok,reels").json()
-    assert v["modes"] == {"youtube": "api", "tiktok": "semi", "reels": "semi"}
+    assert v["modes"] == {"youtube": "api", "tiktok": "semi", "reels": "semi", "facebook": "semi"}
     assert not [p for p in v["problems"] if p["code"] in ("not_connected", "signed_out", "quota_full")]
     assert v["tiktok"] is None  # no API post screen by hand
     assert v["accounts"]["reels"]["mode"] == "semi"

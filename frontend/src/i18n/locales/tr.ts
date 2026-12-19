@@ -2441,7 +2441,7 @@ const tr: Record<string, string> = {
   "mp.mode_api_hint": "{name} kendiliğinden paylaşılır (Ayarlar'da otomatik paylaşım açık).",
   "mp.r_by_hand": "dosya hazırlanıyor, sen paylaş",
   "mp.ho_title": "Kendin paylaş",
-  "mp.ho_intro": "YouTube kendiliğinden yüklenir. Instagram ve TikTok için SharkyClips doğru dosyayı hazırlar, açıklamayı ve etiketleri kopyalar: dosyayı bırak, yapıştır ve paylaş. Platformlar sırayla.",
+  "mp.ho_intro": "YouTube kendisi paylaşır. Diğer platformlar için SharkyClips doğru dosyayı hazırlar, açıklamayı ve etiketleri kopyalar: sen dosyayı bırakır, yapıştırır ve paylaşırsın. Sırayla, birer birer.",
   "mp.ho_preparing": "{name} dosyası hazırlanıyor…",
   "mp.ho_failed": "{name} dosyası hazırlanamadı.",
   "mp.ho_retry": "Tekrar dene",
@@ -3998,6 +3998,19 @@ const tr: Record<string, string> = {
   "stage.long_looking": "Kayıt inceleniyor",
   "stage.long_render": "Video hazırlanıyor",
   "stage.long_chapters": "Bölümler yazılıyor",
+  "ev.btn": "Her yere paylaş",
+  "ev.partly": "Bitti, aşağıda işaretli olanlar hariç",
+  "ev.choose": "Seç",
+  "ev.fb_no_page": "Bağlı bir Facebook Sayfası yok, bunu sen paylaşıyorsun.",
+  "help.ready": "Metin kopyalandı, video seçili, yükleme sayfası açık",
+  "help.drag": "Videoyu klasörden sayfaya sürükle:",
+  "help.drag_ig": "Instagram'da “Oluştur”a bas, sonra videoyu klasörden içine sürükle:",
+  "help.paste": "Metin kutusuna tıkla, {keys} yap, sonra Paylaş'a bas.",
+  "help.stalls": "{name} sayfası boş kalabilir: internet bağlantın (IPv6) bu sayfada takılıyor. Başka bir ağ dene ya da Wi-Fi veya modem ayarlarından IPv6'yı kapat.",
+  "help.again": "Yeniden kopyala ve aç",
+  "acc.simple_helped": "Paylaştığında SharkyClips metni kopyalar, videoyu gösterir ve yükleme sayfasını açar. Sen videoyu sürükleyip Paylaş'a basarsın.",
+  "mp.filter_facebook": "Facebook",
+  "ups.g_facebook": "Facebook",
 };
 
 export default tr;

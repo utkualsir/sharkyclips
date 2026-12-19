@@ -42,9 +42,7 @@ NAMES = {"tiktok": "TikTok", "reels": "Instagram"}
 ACTIVE = ("new", "pause", "opening", "claimed", "uploading", "filling", "login", "captcha", "ready",
           "post_clicked", "tab_closed")
 FINAL = ("posted", "failed", "fallback", "confirm", "cancelled", "not_posted")
-EXT_WAIT_S = 25.0  # the page must answer this soon after it opened, else the one-time setup guide
-SETUP_WAIT_S = 15 * 60.0  # ... which waits this long for you
-NO_PAGE_S = 120.0  # the extension works, but the page never asked for its post
+NO_PAGE_S = 45.0  # the extension works, but the page never asked for its post
 STALL_S = 180.0  # filling in with no word from the page
 USER_WAIT_S = 30 * 60.0  # a login / CAPTCHA you finish in the browser
 READY_WAIT_S = 2 * 3600.0  # waiting for your click on Post
@@ -345,6 +343,9 @@ def run(project, cid: str, platform: str, file: Path, folder: Path, rec: dict, j
         return fallback(project, cid, platform, t, "firefox",
                         f"{name} can't be filled in by SharkyClips: the upload page is open, post it by hand.",
                         "Chrome, Edge, Opera GX and Brave can be filled in (Settings > Publishing > Browser).")
+    if not assist.has_helper(key):  # 1.2.116: no Helper in that browser: never open a page nobody fills in
+        return fallback(project, cid, platform, t, "no_helper", "SharkyClips can't fill in the page in this browser.",
+                        "The text, the video and the upload page are ready for you.")
     if t["state"] in ("new", "pause", "opening") or not t.get("tab"):
         try:
             assist.open_url(upload_url(platform), key)
@@ -390,9 +391,7 @@ def _step(project, cid: str, platform: str, t: dict) -> dict | None:
                         "Press Retry to open it again, or post it by hand.")
     if st == "opening":
         age = now - float(t.get("opened_at") or now)
-        if age > EXT_WAIT_S and not t.get("setup") and assist.seen(t.get("browser")) <= 0:
-            _set(t, setup=True)  # the extension never spoke from this browser: the one-time guide
-        limit = SETUP_WAIT_S if t.get("setup") else NO_PAGE_S
+        limit = NO_PAGE_S
         if age > limit:
             return fallback(project, cid, platform, t, "no_page", "The upload page didn't answer SharkyClips.",
                             "Check that the SharkyClips Helper extension is on (the guide in SharkyClips). If the browser "

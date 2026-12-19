@@ -9,6 +9,240 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.116] - 2026-12-19
+One press now shares a clip everywhere: YouTube, Instagram, Facebook and TikTok. What is connected posts by itself, and for the rest everything is ready in front of you.
+
+### New
+- “Share everywhere”: tick your clips and press once. No questions, and 10 seconds to undo.
+- One result screen: a link for every platform that worked, and for the others the reason and what to do.
+- Facebook: if your Facebook Page is connected, the clip goes there too.
+
+### Improved
+- YouTube never waits for the others. If one platform says no, the rest still go. The same clip never goes out twice.
+- For a platform that isn't connected, SharkyClips copies your text, selects the video and opens the upload page. You drag the video in and paste.
+- Connect now shows for Instagram and Facebook. Until Meta approves SharkyClips, Meta may say no; sharing with help is used then.
+
+### Fixed
+- Sharing to Instagram could open an empty Chrome tab without the video and the text. Now both are always ready, and if the page itself can't load because of your internet, SharkyClips tells you.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Artık tek basışla bir klip her yere gidiyor: YouTube, Instagram, Facebook ve TikTok. Bağlı olanlar kendisi paylaşır, kalanlar için her şey önünde hazır olur.
+
+### Yeni
+- “Her yere paylaş”: kliplerini işaretle ve bir kez bas. Soru yok, geri almak için 10 saniyen var.
+- Tek sonuç ekranı: paylaşılan her platform için bağlantı, diğerleri için nedeni ve ne yapacağın yazar.
+- Facebook: Facebook Sayfan bağlıysa klip oraya da gider.
+
+### İyileştirmeler
+- YouTube diğerlerini hiç beklemez. Bir platform hata verirse kalanlar yine paylaşılır. Aynı klip iki kez gitmez.
+- Bağlı olmayan platformda SharkyClips metni kopyalar, videoyu seçili gösterir ve yükleme sayfasını açar. Sen videoyu sürükler ve yapıştırırsın.
+- Instagram ve Facebook için Bağlan düğmesi artık görünüyor. Meta, SharkyClips'i onaylayana kadar izin vermeyebilir; o zaman yardımlı paylaşım kullanılır.
+
+### Düzeltmeler
+- Instagram'a paylaşırken video ve metin olmadan boş bir Chrome sekmesi açılabiliyordu. Artık ikisi de hep hazır; sayfa internetin yüzünden açılamıyorsa SharkyClips bunu söylüyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Ahora, con una sola pulsación, un clip va a todas partes: YouTube, Instagram, Facebook y TikTok. Lo que está conectado se publica solo y para lo demás lo tienes todo preparado.
+
+### Nuevo
+- “Compartir en todas partes”: marca tus clips y pulsa una vez. Sin preguntas y con 10 segundos para deshacer.
+- Una sola pantalla de resultado: un enlace por cada plataforma que funcionó y, para las demás, el motivo y qué hacer.
+- Facebook: si tu página de Facebook está conectada, el clip también va allí.
+
+### Mejoras
+- YouTube nunca espera a las demás. Si una plataforma falla, el resto sigue. El mismo clip nunca se publica dos veces.
+- Si una plataforma no está conectada, SharkyClips copia tu texto, selecciona el video y abre la página de subida. Tú arrastras el video y pegas.
+- El botón Conectar ya aparece para Instagram y Facebook. Hasta que Meta apruebe SharkyClips, Meta puede decir que no; entonces se usa el envío con ayuda.
+
+### Correcciones
+- Al compartir en Instagram podía abrirse una pestaña vacía de Chrome sin el video ni el texto. Ahora ambos están siempre listos, y si la página no carga por tu internet, SharkyClips te lo dice.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Agora, com um só toque, um clipe vai para todo lugar: YouTube, Instagram, Facebook e TikTok. O que está conectado publica sozinho, e para o resto tudo fica pronto na sua frente.
+
+### Novo
+- “Compartilhar em todo lugar”: marque seus clipes e toque uma vez. Sem perguntas e com 10 segundos para desfazer.
+- Uma única tela de resultado: um link para cada plataforma que deu certo e, para as outras, o motivo e o que fazer.
+- Facebook: se a sua Página do Facebook estiver conectada, o clipe também vai para lá.
+
+### Melhorias
+- O YouTube nunca espera pelas outras. Se uma plataforma falhar, o resto continua. O mesmo clipe nunca sai duas vezes.
+- Se uma plataforma não está conectada, o SharkyClips copia o texto, seleciona o vídeo e abre a página de envio. Você arrasta o vídeo e cola.
+- O botão Conectar agora aparece para Instagram e Facebook. Até a Meta aprovar o SharkyClips, ela pode dizer não; nesse caso o compartilhamento com ajuda é usado.
+
+### Correções
+- Ao compartilhar no Instagram, podia abrir uma aba vazia do Chrome sem o vídeo e o texto. Agora os dois estão sempre prontos, e se a página não carregar por causa da sua internet, o SharkyClips avisa.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Ein Klick teilt einen Clip jetzt überall: YouTube, Instagram, Facebook und TikTok. Was verbunden ist, postet von selbst, und für den Rest liegt alles fertig vor dir.
+
+### Neu
+- „Überall teilen“: Clips ankreuzen und einmal klicken. Keine Fragen, und 10 Sekunden zum Rückgängigmachen.
+- Ein einziger Ergebnisbildschirm: ein Link für jede Plattform, die geklappt hat, und sonst der Grund und was zu tun ist.
+- Facebook: Ist deine Facebook-Seite verbunden, geht der Clip auch dorthin.
+
+### Verbessert
+- YouTube wartet nie auf die anderen. Sagt eine Plattform nein, gehen die übrigen trotzdem raus. Derselbe Clip geht nie zweimal raus.
+- Ist eine Plattform nicht verbunden, kopiert SharkyClips deinen Text, markiert das Video und öffnet die Upload-Seite. Du ziehst das Video hinein und fügst den Text ein.
+- Verbinden erscheint jetzt für Instagram und Facebook. Bis Meta SharkyClips freigibt, kann Meta ablehnen; dann wird mit Hilfe geteilt.
+
+### Behoben
+- Beim Teilen auf Instagram konnte sich ein leerer Chrome-Tab ohne Video und Text öffnen. Jetzt liegt beides immer bereit, und wenn die Seite wegen deines Internets nicht lädt, sagt SharkyClips es dir.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Un seul clic partage maintenant un clip partout : YouTube, Instagram, Facebook et TikTok. Ce qui est connecté publie tout seul et, pour le reste, tout est prêt devant toi.
+
+### Nouveau
+- « Partager partout » : coche tes clips et clique une fois. Aucune question, et 10 secondes pour annuler.
+- Un seul écran de résultat : un lien pour chaque plateforme qui a marché et, pour les autres, la raison et quoi faire.
+- Facebook : si ta Page Facebook est connectée, le clip y va aussi.
+
+### Améliorations
+- YouTube n'attend jamais les autres. Si une plateforme refuse, le reste part quand même. Le même clip ne part jamais deux fois.
+- Si une plateforme n'est pas connectée, SharkyClips copie ton texte, sélectionne la vidéo et ouvre la page d'envoi. Tu fais glisser la vidéo et tu colles.
+- Le bouton Connecter apparaît maintenant pour Instagram et Facebook. Tant que Meta n'a pas approuvé SharkyClips, Meta peut refuser ; le partage guidé est alors utilisé.
+
+### Corrections
+- Le partage sur Instagram pouvait ouvrir un onglet Chrome vide, sans la vidéo ni le texte. Maintenant, les deux sont toujours prêts, et si la page ne charge pas à cause de ta connexion, SharkyClips te le dit.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Mostantól egyetlen kattintás mindenhova megosztja a klipet: YouTube, Instagram, Facebook és TikTok. Ami csatlakoztatva van, magától megy, a többihez minden készen vár.
+
+### Új
+- „Megosztás mindenhol”: jelöld be a klipeket, és kattints egyszer. Nincs kérdés, és 10 másodperced van visszavonni.
+- Egyetlen eredményképernyő: link minden sikeres platformhoz, a többinél az ok és a teendő.
+- Facebook: ha a Facebook-oldalad csatlakoztatva van, a klip oda is kikerül.
+
+### Fejlesztések
+- A YouTube soha nem vár a többire. Ha egy platform nemet mond, a többi akkor is megy. Ugyanaz a klip soha nem megy ki kétszer.
+- Ha egy platform nincs csatlakoztatva, a SharkyClips kimásolja a szöveget, kijelöli a videót és megnyitja a feltöltő oldalt. Te behúzod a videót és beillesztesz.
+- A Csatlakozás gomb már látszik az Instagramnál és a Facebooknál. Amíg a Meta nem hagyja jóvá a SharkyClipset, nemet mondhat; ilyenkor segített megosztás működik.
+
+### Javítások
+- Instagram-megosztáskor üres Chrome-lap nyílhatott meg videó és szöveg nélkül. Most mindkettő mindig kéznél van, és ha az oldal az interneted miatt nem tölt be, a SharkyClips szól.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Jedno kliknięcie udostępnia teraz klip wszędzie: YouTube, Instagram, Facebook i TikTok. To, co połączone, publikuje się samo, a do reszty wszystko jest już przygotowane.
+
+### Nowości
+- „Udostępnij wszędzie”: zaznacz klipy i kliknij raz. Bez pytań i z 10 sekundami na cofnięcie.
+- Jeden ekran wyniku: link do każdej platformy, która zadziałała, a przy innych powód i co zrobić.
+- Facebook: jeśli twoja strona na Facebooku jest połączona, klip trafia też tam.
+
+### Ulepszenia
+- YouTube nigdy nie czeka na pozostałe. Gdy jedna platforma odmówi, reszta i tak idzie. Ten sam klip nigdy nie wychodzi dwa razy.
+- Jeśli platforma nie jest połączona, SharkyClips kopiuje tekst, zaznacza film i otwiera stronę wysyłania. Ty przeciągasz film i wklejasz tekst.
+- Przycisk Połącz widać teraz przy Instagramie i Facebooku. Dopóki Meta nie zatwierdzi SharkyClips, może odmówić; wtedy działa udostępnianie z pomocą.
+
+### Poprawki
+- Przy udostępnianiu na Instagramie mogła otworzyć się pusta karta Chrome bez filmu i tekstu. Teraz jedno i drugie jest zawsze gotowe, a jeśli strona nie ładuje się przez twój internet, SharkyClips o tym mówi.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Теперь одно нажатие отправляет клип везде: YouTube, Instagram, Facebook и TikTok. Подключённые платформы публикуют сами, а для остальных всё уже готово.
+
+### Новое
+- «Поделиться везде»: отметьте клипы и нажмите один раз. Без вопросов, и есть 10 секунд на отмену.
+- Один экран результата: ссылка для каждой платформы, где всё получилось, а для остальных причина и что делать.
+- Facebook: если подключена ваша Страница Facebook, клип уходит и туда.
+
+### Улучшения
+- YouTube никогда не ждёт остальных. Если одна платформа отказала, остальные всё равно публикуются. Один и тот же клип не уходит дважды.
+- Если платформа не подключена, SharkyClips копирует текст, выделяет видео и открывает страницу загрузки. Вы перетаскиваете видео и вставляете текст.
+- Кнопка «Подключить» теперь видна для Instagram и Facebook. Пока Meta не одобрила SharkyClips, она может отказать; тогда используется публикация с помощью.
+
+### Исправления
+- При публикации в Instagram могла открыться пустая вкладка Chrome без видео и текста. Теперь и то и другое всегда готово, а если страница не загружается из-за вашего интернета, SharkyClips сообщит об этом.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+ضغطة واحدة تشارك الآن المقطع في كل مكان: YouTube وInstagram وFacebook وTikTok. ما هو مرتبط ينشر وحده، وللبقية يكون كل شيء جاهزًا أمامك.
+
+### جديد
+- «شارك في كل مكان»: حدد مقاطعك واضغط مرة واحدة. بلا أسئلة، ولديك 10 ثوانٍ للتراجع.
+- شاشة نتيجة واحدة: رابط لكل منصة نجحت، وللبقية السبب وما عليك فعله.
+- Facebook: إذا كانت صفحتك على Facebook مرتبطة فالمقطع يذهب إليها أيضًا.
+
+### تحسينات
+- لا ينتظر YouTube المنصات الأخرى أبدًا. إذا رفضت منصة واحدة تستمر البقية. ولا يُنشر المقطع نفسه مرتين أبدًا.
+- إذا لم تكن المنصة مرتبطة ينسخ SharkyClips النص ويحدد الفيديو ويفتح صفحة الرفع. أنت تسحب الفيديو وتلصق النص.
+- يظهر زر الربط الآن لـ Instagram وFacebook. إلى أن توافق Meta على SharkyClips قد ترفض؛ وعندها تُستخدم المشاركة بمساعدة.
+
+### إصلاحات
+- كانت المشاركة على Instagram قد تفتح علامة تبويب فارغة في Chrome بلا فيديو ولا نص. الآن كلاهما جاهز دائمًا، وإذا لم تُحمَّل الصفحة بسبب الإنترنت لديك فسيخبرك SharkyClips بذلك.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+现在只需按一次，就能把片段分享到所有平台：YouTube、Instagram、Facebook 和 TikTok。已连接的平台会自动发布，其余平台所需的一切都已为你准备好，放在眼前。
+
+### 新功能
+- “分享到所有平台”：勾选片段，按一次即可。不会提问，并且有 10 秒钟可以撤销。
+- 只有一个结果页面：成功的平台显示链接，其他平台显示原因和该怎么做。
+- Facebook：如果已连接你的 Facebook 主页，片段也会发布到那里。
+
+### 改进
+- YouTube 从不等待其他平台。某个平台失败时，其余平台照常发布。同一个片段绝不会发布两次。
+- 对于未连接的平台，SharkyClips 会复制文字、选中视频并打开上传页面。你只需把视频拖进去，然后粘贴。
+- Instagram 和 Facebook 现在会显示“连接”按钮。在 Meta 批准 SharkyClips 之前，Meta 可能会拒绝，这时会使用辅助分享。
+
+### 修复
+- 分享到 Instagram 时，可能会打开一个没有视频和文字的空白 Chrome 标签页。现在两者都会准备好；如果页面因你的网络而打不开，SharkyClips 会告诉你。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+ワンクリックで、クリップをすべてのサービスに共有できるようになりました：YouTube、Instagram、Facebook、TikTok。接続済みのサービスには自動で投稿され、それ以外も準備がすべて整います。
+
+### 新機能
+- 「すべてに共有」：クリップにチェックを付けて、一度押すだけです。質問はなく、10 秒以内なら取り消せます。
+- 結果は一つの画面に表示されます。成功したサービスにはリンク、それ以外には理由と次にすることが出ます。
+- Facebook：Facebook ページを接続していれば、クリップはそこにも投稿されます。
+
+### 改善
+- YouTube がほかのサービスを待つことはありません。一つが失敗しても、残りは投稿されます。同じクリップが二度投稿されることもありません。
+- 接続していないサービスでは、SharkyClips が文章をコピーし、動画を選択し、アップロードページを開きます。動画をドラッグして貼り付けるだけです。
+- Instagram と Facebook に「接続」ボタンが表示されるようになりました。Meta が SharkyClips を承認するまでは断られることがあり、そのときはサポート付きの共有を使います。
+
+### 修正
+- Instagram に共有すると、動画も文章もない空の Chrome タブが開くことがありました。今は両方とも必ず用意され、インターネットが原因でページが開けないときは SharkyClips がお知らせします。
+
+</details>
+
 ## [1.2.115] - 2026-12-19
 The profile picture of your connected account now also appears on internet connections where it was missing before.
 

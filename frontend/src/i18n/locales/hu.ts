@@ -2444,7 +2444,7 @@ const hu: Record<string, string> = {
   "mp.mode_api_hint": "Magától kerül ki a(z) {name} oldalra (a Beállításokban be van kapcsolva az automatikus közzététel).",
   "mp.r_by_hand": "fájl készül, oszd meg te",
   "mp.ho_title": "Oszd meg te",
-  "mp.ho_intro": "A YouTube magától töltődik fel. Instagramhoz és TikTokhoz a SharkyClips elkészíti a megfelelő fájlt, és kimásolja a leírást és a hashtageket: húzd be a fájlt, illeszd be, oszd meg. Egymás után.",
+  "mp.ho_intro": "A YouTube magától megy. A többi platformhoz a SharkyClips elkészíti a megfelelő fájlt, és kimásolja a szöveget a hashtagekkel: te behúzod a fájlt, beillesztesz és megosztasz. Egyik platform a másik után.",
   "mp.ho_preparing": "A(z) {name} fájl készül…",
   "mp.ho_failed": "A(z) {name} fájlt nem sikerült elkészíteni.",
   "mp.ho_retry": "Újra",
@@ -4001,6 +4001,19 @@ const hu: Record<string, string> = {
   "stage.long_looking": "A felvétel átnézése",
   "stage.long_render": "Készül a videó",
   "stage.long_chapters": "Fejezetek írása",
+  "ev.btn": "Megosztás mindenhol",
+  "ev.partly": "Kész, kivéve amit lent megjelöltünk",
+  "ev.choose": "Kiválasztás",
+  "ev.fb_no_page": "Nincs csatlakoztatott Facebook-oldal, ezért ezt te teszed közzé.",
+  "help.ready": "A szöveg kimásolva, a videó kijelölve, a feltöltő oldal nyitva",
+  "help.drag": "Húzd a videót a mappából az oldalra:",
+  "help.drag_ig": "Nyomd meg az Instagramon a „Létrehozás” gombot, majd húzd bele a videót a mappából:",
+  "help.paste": "Kattints a szövegmezőbe, nyomj {keys}-t, majd a Megosztást.",
+  "help.stalls": "A(z) {name} oldala üres maradhat: az internetkapcsolatod (IPv6) elakad rajta. Próbálj másik hálózatot, vagy kapcsold ki az IPv6-ot a Wi-Fi vagy a modem beállításaiban.",
+  "help.again": "Másolás és megnyitás újra",
+  "acc.simple_helped": "Megosztáskor a SharkyClips kimásolja a szöveget, megmutatja a videót és megnyitja a feltöltő oldalt. Te behúzod a videót, és megosztod.",
+  "mp.filter_facebook": "Facebook",
+  "ups.g_facebook": "Facebook",
 };
 
 export default hu;

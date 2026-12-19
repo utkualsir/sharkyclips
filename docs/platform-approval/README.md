@@ -47,7 +47,7 @@ platform reviews once, and every user then just presses **Connect** (the platfor
 
 ## What is already built (and tested against fake servers)
 
-* `backend/sharkyclips/official.py`: one switch per platform (`SWITCH = {"tiktok": False, "reels": False}`)
+* `backend/sharkyclips/official.py`: one switch per platform (`SWITCH = {"tiktok": False, "reels": False, "facebook": False}`)
   and the app keys, read from the CI secret `SHARKYCLIPS_OFFICIAL_APPS_JSON` (written into the
   installer by `installer/windows/build_installer.py`; never in the repo).
 * Connect: TikTok Login Kit for Desktop with PKCE and the loopback redirect
@@ -58,8 +58,9 @@ platform reviews once, and every user then just presses **Connect** (the platfor
   in the background, one-click "Reconnect" when a sign-in really ends.
 * Settings shows per platform "Connected" (with the account's name and picture) or "Not connected". Nothing about reviews or apps is
   shown to users.
-* Until the switch is on: Share uploads to YouTube by itself and opens the TikTok / Instagram upload
-  pages filled in (the person presses Post). TikTok / Instagram never hold YouTube up.
+* Until the switch is on: Share uploads to YouTube by itself. Instagram and Facebook already post by themselves for
+  people with a role on the Meta app (1.2.116). For everybody else the upload page opens filled in (with the Helper) or
+  together with the copied text and the selected video. No platform ever holds YouTube up.
 * Tests: `backend/tests/test_one_click_publish.py`.
 
 ## When a platform approves

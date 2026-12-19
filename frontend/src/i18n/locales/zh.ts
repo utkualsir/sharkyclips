@@ -2414,7 +2414,7 @@ const zh: Record<string, string> = {
   "mp.mode_api_hint": "会自动发布到 {name}（设置中已开启自动发布）。",
   "mp.r_by_hand": "文件生成中，请自己发布",
   "mp.ho_title": "自己发布",
-  "mp.ho_intro": "YouTube 会自动发布。Instagram 和 TikTok 由 SharkyClips 生成合适的文件并复制文案和话题标签：拖入文件、粘贴、发布。一个平台接一个平台。",
+  "mp.ho_intro": "YouTube 会自动发布。对于其他平台，SharkyClips 会准备好文件并复制文字和标签：你拖入文件、粘贴、分享。一个平台接一个平台。",
   "mp.ho_preparing": "正在生成 {name} 文件…",
   "mp.ho_failed": "{name} 文件生成失败。",
   "mp.ho_retry": "重试",
@@ -3948,6 +3948,19 @@ const zh: Record<string, string> = {
   "stage.long_looking": "正在查看录像",
   "stage.long_render": "正在制作视频",
   "stage.long_chapters": "正在写章节",
+  "ev.btn": "分享到所有平台",
+  "ev.partly": "已完成，下面标出的除外",
+  "ev.choose": "选择",
+  "ev.fb_no_page": "没有连接 Facebook 主页，所以这条由你自己发布。",
+  "help.ready": "文字已复制，视频已选中，上传页面已打开",
+  "help.drag": "把视频从文件夹拖到页面上：",
+  "help.drag_ig": "在 Instagram 点击“创建”，再把视频从文件夹拖进去：",
+  "help.paste": "点击文字框，按 {keys}，然后点击分享。",
+  "help.stalls": "{name} 页面可能一直空白：你的网络连接（IPv6）在这里卡住了。请换一个网络，或在 Wi-Fi 或路由器设置中关闭 IPv6。",
+  "help.again": "重新复制并打开",
+  "acc.simple_helped": "分享时，SharkyClips 会复制文字、显示视频并打开上传页面。你把视频拖进去，然后点击分享。",
+  "mp.filter_facebook": "Facebook",
+  "ups.g_facebook": "Facebook",
 };
 
 export default zh;

@@ -35,12 +35,13 @@ from urllib.parse import urlencode, urlparse
 from . import config, secretstore
 from .errors import SharkyClipsError
 
-PLATFORMS = ("youtube", "tiktok", "reels")
-PRESET = {"tiktok": "tiktok", "reels": "instagram_reels", "youtube": "youtube_shorts"}
+PLATFORMS = ("youtube", "tiktok", "reels", "facebook")
+PRESET = {"tiktok": "tiktok", "reels": "instagram_reels", "facebook": "instagram_reels", "youtube": "youtube_shorts"}
 UPLOAD_PAGE = {"tiktok": "https://www.tiktok.com/tiktokstudio/upload",
-               "reels": "https://www.instagram.com/"}
-CAPTION_MAX = {"tiktok": 2200, "reels": 2200}
-HASHTAG_MAX = {"tiktok": 10, "reels": 30}
+               "reels": "https://www.instagram.com/",  # Instagram has no address for its upload window
+               "facebook": "https://www.facebook.com/reels/create"}
+CAPTION_MAX = {"tiktok": 2200, "reels": 2200, "facebook": 2200}
+HASHTAG_MAX = {"tiktok": 10, "reels": 30, "facebook": 30}
 # 1.2.106: no video.list any more: SharkyClips reads no views / likes from TikTok (and shows none)
 TIKTOK_SCOPES = "user.info.basic,video.upload,video.publish"
 CHUNK = 10 * 1024 * 1024
@@ -58,11 +59,15 @@ AUTO_RETRY_MAX = 1
 
 
 def meta_on() -> bool:
-    """Phase 3 (1.2.103): Meta's API may be used: the old switch (tests) or SharkyClips' own approved
-    Instagram app (official.py). Off in the product until Meta approves the app."""
+    """Phase 3 (1.2.103): Instagram's API may be used: the old switch (tests), SharkyClips' own app once Meta
+    approved it, or (1.2.116) an account that is already connected through that app."""
     from . import official
 
-    return META_AUTOMATION or official.enabled("reels")
+    if META_AUTOMATION:
+        return True
+    if not official.enabled("reels"):
+        return False
+    return official.switched_on("reels") or bool((load_token("reels") or {}).get("official"))
 
 
 def _endpoint(env: str, default: str) -> str:
@@ -158,8 +163,8 @@ def forget(name: str, everything: bool = True) -> None:
     Reconnect is one click."""
     if name == "tiktok":
         _tiktok_revoke()
-    if name == "reels":
-        _meta_revoke()
+    if name in META:
+        _meta_revoke(name)
     _token_path(name).unlink(missing_ok=True)
     try:  # 1.2.103: the numbers read from the platform go too (privacy policy)
         purge_stats(name, everything=True)
@@ -172,13 +177,22 @@ def forget(name: str, everything: bool = True) -> None:
         (folder(name) / "app.enc").unlink(missing_ok=True)
 
 
-def _meta_revoke() -> None:
-    """1.2.114: Disconnect also ends the access at Meta (SharkyClips' own app only). Offline: best effort."""
-    tok = load_token("reels") or {}
-    if not (tok.get("official") and tok.get("graph") == "facebook" and tok.get("access_token")) or not meta_on():
+META = ("reels", "facebook")  # one sign-in at Meta serves both
+
+
+def _meta_revoke(name: str = "reels") -> None:
+    """1.2.114: Disconnect also ends the access at Meta (SharkyClips' own app only). Offline: best effort.
+    Instagram and Facebook share that access: it ends with the last of the two."""
+    from . import official
+
+    tok = load_token(name) or {}
+    token = tok.get("user_token") or tok.get("access_token")
+    other = load_token("facebook" if name == "reels" else "reels") or {}
+    if not (tok.get("official") and tok.get("graph") == "facebook" and token) or not official.enabled(name) \
+            or (other.get("official") and other.get("access_token")):
         return
     try:
-        _http().delete(f"{fb_api()}/{FB_VERSION}/me/permissions", timeout=10, params={"access_token": tok["access_token"]})
+        _http().delete(f"{fb_api()}/{FB_VERSION}/me/permissions", timeout=10, params={"access_token": token})
     except Exception:  # noqa: BLE001 - forget it locally anyway
         pass
 
@@ -241,6 +255,15 @@ def assist_available() -> bool:
     return bool(_assist_cache["ok"])
 
 
+def helper_ready() -> bool:
+    """The browser the assisted upload would open really has the SharkyClips Helper: it loads it by itself
+    (Edge, Opera, Brave) or the Helper has already spoken from it (Chrome, once loaded by hand)."""
+    from . import assist
+
+    p = assist.pick()
+    return bool(p) and assist.has_helper(p[0])
+
+
 def mode(name: str) -> str:
     """'api' only when automatic posting is on AND the token works (connected, not signed out);
     1.2.70 'assist' (the default for TikTok, an option for Instagram): SharkyClips fills in the
@@ -249,11 +272,15 @@ def mode(name: str) -> str:
         return "api"
     if official_connected(name):  # 1.2.103: connected through SharkyClips' own approved app: automatic
         return "api"
+    if name == "facebook":
+        return "semi"
     want = (config.get("platform_modes") or {}).get(name)
     if want is None:  # 1.2.70 TikTok, 1.2.103 Instagram too: nothing picked yet: the page opens filled in
         want = "assist"
     if want == "assist":
-        return "assist" if assist_available() else "semi"
+        # 1.2.116: only with a Helper that really answered from that browser. Without it the page opened empty
+        # and nobody filled it in: then the helped way (file + texts + page, web/helped.py) is used
+        return "assist" if assist_available() and helper_ready() else "semi"
     if name == "reels" and not meta_on():
         return "semi"  # 1.2.50: Manual mode, always
     if name == "tiktok" and want == "browser":  # 1.2.42: TikTok Studio in SharkyClips' own browser
@@ -292,15 +319,68 @@ def official_start(name: str, port: int) -> str:
     save_app(name, {**app, **keys, "official": True, "audited": True})
     if name == "tiktok":
         return tiktok_start("", "", port, official=True)
+    if name == "facebook":  # app.enc of "reels" holds the Meta app for both
+        save_app("reels", {**(load_app("reels") or {}), **keys, "official": True, "audited": True})
     state = f"{int(port)}.{secrets.token_urlsafe(16)}"  # the relay page reads the port from the state
     redirect = official.relay()
     save_app("reels", {**(load_app("reels") or {}), "redirect": redirect})
     with _plock:
-        _pending["ig"] = {"state": state, "redirect": redirect, "at": time.time(), "official": True}
+        _pending["ig"] = {"state": state, "redirect": redirect, "at": time.time(), "official": True, "for": name}
+        _connect_note.pop(name, None)
     # 1.2.114 Unified Login: the permissions live in the configuration (config_id), never in a scope
     q = {"client_id": keys["app_id"], "config_id": keys["config_id"], "redirect_uri": redirect,
          "response_type": "code", "state": state}
     return f"{fb_login_host()}/dialog/oauth?{urlencode(q)}"
+
+
+# 1.2.116: how the last Connect at Meta ended, for the waiting Settings page: {platform: {"code", "message", "hint"}}
+_connect_note: dict[str, dict] = {}
+_APPROVAL = {
+    "en": ("Waiting for Meta's approval: helped sharing is used until then.",
+           "SharkyClips copies the text, shows the video and opens the upload page. You drop the video in and press Share."),
+    "tr": ("Meta onayı bekleniyor, yardımlı paylaşım kullanılıyor.",
+           "SharkyClips metni kopyalar, videoyu gösterir ve yükleme sayfasını açar. Sen videoyu sürükleyip Paylaş'a basarsın."),
+    "es": ("Esperando la aprobación de Meta: mientras tanto se usa el envío con ayuda.",
+           "SharkyClips copia el texto, muestra el video y abre la página de subida. Tú arrastras el video y pulsas Compartir."),
+    "pt": ("Aguardando a aprovação da Meta: até lá, o compartilhamento com ajuda é usado.",
+           "O SharkyClips copia o texto, mostra o vídeo e abre a página de envio. Você arrasta o vídeo e toca em Compartilhar."),
+    "de": ("Wartet auf die Freigabe von Meta: bis dahin wird mit Hilfe geteilt.",
+           "SharkyClips kopiert den Text, zeigt das Video und öffnet die Upload-Seite. Du ziehst das Video hinein und klickst auf Teilen."),
+    "fr": ("En attente de l'accord de Meta : en attendant, le partage guidé est utilisé.",
+           "SharkyClips copie le texte, montre la vidéo et ouvre la page d'envoi. Tu fais glisser la vidéo et tu cliques sur Partager."),
+    "hu": ("A Meta jóváhagyására várunk: addig segített megosztás működik.",
+           "A SharkyClips kimásolja a szöveget, megmutatja a videót és megnyitja a feltöltő oldalt. Te behúzod a videót, és megosztod."),
+    "ru": ("Ждём одобрения Meta: пока используется публикация с помощью.",
+           "SharkyClips копирует текст, показывает видео и открывает страницу загрузки. Вы перетаскиваете видео и нажимаете «Поделиться»."),
+    "ar": ("بانتظار موافقة Meta: تُستخدم المشاركة بمساعدة حتى ذلك الحين.",
+           "ينسخ SharkyClips النص ويعرض الفيديو ويفتح صفحة الرفع. اسحب الفيديو إليها ثم اضغط على مشاركة."),
+    "zh": ("正在等待 Meta 批准：在此之前使用辅助分享。",
+           "SharkyClips 会复制文字、显示视频并打开上传页面。你把视频拖进去，然后点击分享。"),
+    "ja": ("Meta の承認待ちです。それまではサポート付きの共有を使います。",
+           "SharkyClips が文章をコピーし、動画を表示して、アップロードページを開きます。動画をドラッグして「シェア」を押してください。"),
+    "pl": ("Czekamy na zgodę Meta: do tego czasu działa udostępnianie z pomocą.",
+           "SharkyClips kopiuje tekst, pokazuje film i otwiera stronę wysyłania. Przeciągasz film i klikasz Udostępnij."),
+}
+
+
+def approval_error() -> SharkyClipsError:
+    lang = str(config.get("ui_language") or "en")
+    return SharkyClipsError(*(_APPROVAL.get(lang) or _APPROVAL["en"]), code="approval")
+
+
+def connect_failed(exc: SharkyClipsError | None = None, denied: bool = False) -> SharkyClipsError | None:
+    """A Connect at Meta ended without an account: remembered for the waiting Settings page. Before the approval
+    Meta refuses everybody without a role on the app; that refusal is told as what it is."""
+    from . import official
+
+    with _plock:
+        name = (_pending.get("ig") or {}).get("for") or _last_for.get("name") or "reels"
+    refused = exc is None or getattr(exc, "kind", None) in ("auth", "account", "fatal")
+    if not denied and refused and not official.switched_on(name):
+        exc = approval_error()
+    _connect_note[name] = {"code": "denied" if denied else getattr(exc, "code", None) or "error",
+                           "message": exc.message if exc else None, "hint": exc.hint if exc else None}
+    return exc
 
 
 def simple(name: str) -> dict:
@@ -322,13 +402,14 @@ def simple(name: str) -> dict:
     tok = load_token(name) or {}
     lost = on and bool(tok.get("official")) and not conn
     return {"platform": name, "connected": conn, "reconnect": lost, "can_connect": on,
-            "filled_page": not conn, **(_who(name, tok) if conn else {"account": None, "avatar": False,
+            "approved": official.switched_on(name), "note": None if conn else _connect_note.get(name),
+            "filled_page": not conn and mode(name) == "assist", **(_who(name, tok) if conn else {"account": None, "avatar": False,
                                                                        "connected_at": None})}
 
 
 def _who(name: str, tok: dict) -> dict:
     """Which account is connected (name + picture): shown in Settings and before sharing (1.2.105)."""
-    handle = tok.get("handle") or (tok.get("account") if name == "reels" else None)
+    handle = None if name == "facebook" else tok.get("handle") or (tok.get("account") if name == "reels" else None)
     return {"account": f"@{str(handle).lstrip('@')}" if handle else tok.get("account"),
             "avatar": avatar_path(name).is_file(), "connected_at": tok.get("connected_at") or tok.get("saved_at")}
 
@@ -918,11 +999,39 @@ def _fb_ig_accounts(token: str) -> list[dict]:
     return list(found.values())
 
 
+def adopt_official() -> bool:
+    """1.2.116: an Instagram access that was pasted in by hand, but belongs to SharkyClips' own Meta app, is the same
+    thing as a one-click sign-in: it counts as connected, nobody has to sign in again. Asked at Meta once."""
+    from . import official
+
+    tok, keys = load_token("reels") or {}, official.app("reels")
+    if not keys or not official.enabled("reels") or tok.get("official") or tok.get("graph") != "facebook" \
+            or not tok.get("access_token") or tok.get("adopt_asked"):
+        return False
+    try:
+        info = _fb_get("debug_token", f"{keys['app_id']}|{keys['app_secret']}", "check",
+                       input_token=tok["access_token"]).get("data") or {}
+    except PlatformError as exc:
+        if exc.kind in ("transient", "rate_limit"):
+            return False
+        info = {}
+    except Exception:  # noqa: BLE001 - offline: asked again later (never with the address: it holds the secret)
+        return False
+    ours = str(info.get("app_id")) == keys["app_id"] and bool(info.get("is_valid")) \
+        and "instagram_content_publish" in (info.get("scopes") or [])
+    save_token("reels", {**tok, "adopt_asked": True, "official": ours})
+    if ours:
+        save_app("reels", {**(load_app("reels") or {}), **keys, "official": True, "audited": True})
+        note_problem("reels", None)
+    return ours
+
+
 def _fb_connect(token: str, account: str | None = None, official: bool = False, expires_in: float = 0) -> dict:
     """A Facebook-side token (EAA...): find its Instagram account, check it may post there, keep it.
     System-user tokens never expire (nothing to refresh); a revoked one shows up as signed out.
     official: the token of the one-click sign-in; `expires_in` as Meta sent it (0: it doesn't expire)."""
-    meta_guard()
+    if not official:
+        meta_guard()
     try:
         _fb_get("me", token, "connection", fields="id")
     except PlatformError as exc:
@@ -1269,6 +1378,8 @@ def keep_fresh() -> list[str]:
     """Background (publish loop): refresh tokens before they run out. Returns what it did."""
     acts = []
     now = time.time()
+    if adopt_official():
+        acts.append("adopted:reels")
     tok = load_token("tiktok") or {}
     if tok.get("access_token") and float(tok.get("expires_at") or 0) - now < 2 * 3600 and \
             (problem("tiktok") or {}).get("kind") != "signed_out":
@@ -1439,10 +1550,24 @@ def _unified_finish(code: str, p: dict) -> dict:
                             "reels", "network", "transient", 60.0) from None
     d = _ig_json(r, "sign-in")
     with _plock:
+        _last_for["name"] = p.get("for") or "reels"
         _pending.pop("ig", None)
     if not d.get("access_token"):
         raise SharkyClipsError("Instagram didn't send a token.", "Start the connection again.")
-    return _fb_connect(str(d["access_token"]), official=True, expires_in=float(d.get("expires_in") or 0))
+    from . import fbpage
+
+    token, ends = str(d["access_token"]), float(d.get("expires_in") or 0)
+    if p.get("for") == "facebook":
+        return fbpage.connect(token, ends)
+    out = _fb_connect(token, official=True, expires_in=ends)
+    try:  # the same sign-in shared a Facebook Page too: both are connected
+        fbpage.connect(token, ends)
+    except SharkyClipsError:
+        pass
+    return out
+
+
+_last_for: dict[str, str] = {}
 
 
 # ===================================================================== 1.2.36: Instagram Login (OAuth)
@@ -1492,8 +1617,6 @@ def ig_finish(code: str, state: str | None = None, require_state: bool = False) 
     browser ended on (the https://localhost page that doesn't load)."""
     from urllib.parse import parse_qs
 
-    meta_guard()
-
     code = (code or "").strip()
     if "code=" in code:
         q = {k: v[0] for k, v in parse_qs(urlparse(code).query or code.split("?", 1)[-1]).items()}
@@ -1509,6 +1632,7 @@ def ig_finish(code: str, state: str | None = None, require_state: bool = False) 
                                "Copy the whole address from the browser's address bar after you allowed access.")
     if p.get("official"):
         return _unified_finish(code, p)
+    meta_guard()
     app = load_app("reels") or {}
     r = _http().post(f"{ig_token_host()}/oauth/access_token", timeout=30, data={
         "client_id": app.get("app_id"), "client_secret": app.get("app_secret"), "grant_type": "authorization_code",

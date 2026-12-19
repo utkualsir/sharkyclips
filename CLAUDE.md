@@ -282,6 +282,15 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   texts and the policy name), relay -> callback -> `_unified_finish` (code exchange on graph.facebook.com with the META app id + secret) ->
   `me/assigned_instagram_accounts` -> a `graph: "facebook"` token. The keys in the CI secret are the Meta app's, not the Instagram app's.
   The old Instagram Login (`ig_start`, own developer app) stays. Facts and links: `docs/platform-approval/meta.md`, section 3.
+- Share everywhere (1.2.116): board button `share-everywhere` -> `ShareSheet everywhere` (no compose; undo -> one result screen) ->
+  `/api/share/{p}/publish {"everywhere": true}`: `share._fix_all`, a platform that can't go is left out (`left`: code + params), each
+  platform starts in its own try (YouTube first). Facebook = platform `facebook` (`fbpage.py`, Pages only, the Meta sign-in of `reels`:
+  `_pending["ig"]["for"]`, access revoked with the last of the two). Owner mode: `official.BEFORE_APPROVAL` (Meta: keys present =
+  Connect shows, no switch); `adopt_official` takes over a pasted token of our own app; `connect_failed` / `giveup` = "waiting for
+  Meta's approval". No official connection = `web/helped.py` (clipboard + upload page + Explorer in ONE call, only with a ready file;
+  `SHARKYCLIPS_HELP_LOG` in tests writes instead of acting) + `HelpSteps` (Handoff.tsx). "assist" only where the Helper really is
+  (`assist.has_helper`: Edge / Opera / Brave load it, Chrome only once it has spoken), never open a page nobody fills in. E2E: golden
+  path step 6 (`frontend/scripts/share-everywhere-check.mjs`). Tests: `test_share_everywhere.py`.
 - Browser checks on a shared fixture server set up their own state and put it back (`frontend/scripts/fixture-state.mjs`:
   mode checked after setting, settings / review / clips made by hand restored, also on a crash); prove order
   independence with `node frontend/scripts/run-shuffled.mjs <url> <pid> [rounds] [seed]`.

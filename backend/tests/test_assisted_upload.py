@@ -328,23 +328,34 @@ def test_a_batch_opens_the_next_clip_only_after_the_previous_one_is_posted(fake_
     assert rec["mode"] == "semi" and rec["status"] == "ready" and rec["fallback"]["reason"] == "by_choice"
 
 
-def test_no_answer_from_the_page_shows_the_one_time_extension_guide(fake_browser, monkeypatch):
+def test_no_answer_from_the_page_goes_the_helped_way(fake_browser, monkeypatch):
     from sharkyclips.web import assist_api as AA
 
-    monkeypatch.setattr(AA, "EXT_WAIT_S", 0.3)
+    monkeypatch.setattr(AA, "NO_PAGE_S", 0.3)
     project = _setup("pub-assist-setup")
     c = _client()
     c.post(f"/api/publish/{project.id}/c01", json={"platforms": ["tiktok"], "when": "now"})
-    t = _task(project, "c01")
-    _until(lambda: AA.find(project.id, "c01", "tiktok").get("setup") is True, 10)
-    v = c.get("/api/assist").json()
-    row = next(x for x in v["tasks"] if x["id"] == t["id"])
-    assert row["setup"] and v["ext"]["dir"] == str(assist.ext_dir()) and v["ext"]["page"] == "edge://extensions"
-    # the extension shows up (Load unpacked done): the page takes the post, the guide goes away
-    c.post("/api/assist/ext/task", headers=_key(), json={"platform": "tiktok", "tab": 7,
-                                                         "url": "https://www.tiktok.com/tiktokstudio/upload"})
-    _until(lambda: AA.find(project.id, "c01", "tiktok").get("setup") is False, 5)
-    c.post(f"/api/assist/task/{t['id']}/skip")
+    _wait(_idle, 30)
+    rec = _rec(project, "c01", "tiktok")
+    assert rec["mode"] == "semi" and rec["status"] == "ready" and rec["fallback"]["reason"] == "no_page"
+    assert len(fake_browser) == 1  # never a second page by itself
+
+
+def test_chrome_without_the_helper_never_opens_an_empty_page(fake_browser, monkeypatch):
+    """1.2.116: Chrome ignores --load-extension. Until the Helper has spoken from it, nothing can fill a page in:
+    no tab opens, the clip goes the helped way (text copied, video shown, upload page: web/helped.py)."""
+    monkeypatch.setenv("SHARKYCLIPS_ASSIST_BROWSER", f"chrome={sys.executable}")
+    PF._assist_cache.update(at=0.0)
+    for p in ("tiktok", "reels", "facebook"):
+        assert PF.mode(p) == "semi"
+    project = _setup("pub-assist-chrome")
+    _client().post(f"/api/publish/{project.id}/c01", json={"platforms": ["tiktok", "reels", "facebook"], "when": "now"})
+    _wait(_idle, 60)
+    for p in ("tiktok", "reels", "facebook"):
+        assert _rec(project, "c01", p)["status"] == "ready", p
+    assert fake_browser == []
+    assist.save_state(seen={"chrome": time.time()})  # the Helper was loaded there: pages are filled in again
+    assert PF.mode("tiktok") == "assist"
 
 
 def test_a_login_or_captcha_waits_for_you(fake_browser):
@@ -384,7 +395,7 @@ def test_a_planned_assisted_post_opens_at_its_time(fake_browser):
     c.post(f"/api/assist/task/{t['id']}/skip")
 
 
-def test_firefox_opens_the_page_and_goes_by_hand_with_a_clear_note(fake_browser, monkeypatch):
+def test_firefox_goes_by_hand_and_no_page_opens_by_itself(fake_browser, monkeypatch):
     project = _setup("pub-assist-ff")
     c = _client()
     assert PF.mode("tiktok") == "assist"  # chosen while a fillable browser was the one in use
@@ -392,8 +403,8 @@ def test_firefox_opens_the_page_and_goes_by_hand_with_a_clear_note(fake_browser,
     c.post(f"/api/publish/{project.id}/c01", json={"platforms": ["tiktok"], "when": "now"})
     _wait(_idle, 30)
     rec = _rec(project, "c01", "tiktok")
-    assert fake_browser == ["https://www.tiktok.com/tiktokstudio/upload"]  # opened in Firefox anyway
-    assert rec["mode"] == "semi" and rec["fallback"]["reason"] == "firefox" and "Firefox" in rec["fallback"]["message"]
+    assert fake_browser == []  # 1.2.116: the page opens together with the text and the file (web/helped.py)
+    assert rec["mode"] == "semi" and rec["status"] == "ready"
 
 
 # ===================================================================== the real extension in Edge

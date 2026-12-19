@@ -42,9 +42,11 @@
   --pf-youtube: #ff0033;
   --pf-tiktok: #fe2c55;
   --pf-reels: #d62976;
+  --pf-facebook: #0866ff;
   --pf-youtube-bg: #b8002a;
   --pf-tiktok-bg: #b51b3d;
   --pf-reels-bg: #a8195b;
+  --pf-facebook-bg: #0a4fc4;
   --pf-kick-bg: #1d6b2c;
   --pf-twitch-bg: #6a3fc4;
   --pf-other-bg: #5b7fd1;
@@ -128,6 +130,7 @@
   --chart-2: #a77cf0;
   --chart-3: #13a6b0;
   --chart-4: #bd8e2e;
+  --chart-5: #5b8def;
   --link: #9ec2ff;
   --primary-bg: #ffffff;
   --primary-text: #0a1020;
@@ -207,6 +210,7 @@
   --chart-2: #7f3fd1;
   --chart-3: #00869e;
   --chart-4: #946500;
+  --chart-5: #2a62c8;
   --link: #1650c8;
   --primary-bg: #0e1a33;
   --primary-text: #ffffff;

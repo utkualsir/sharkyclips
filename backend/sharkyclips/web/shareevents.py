@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from .. import config, easy as E, history
 
-NAMES = {"youtube": "YouTube", "tiktok": "TikTok", "reels": "Instagram"}
+NAMES = {"youtube": "YouTube", "tiktok": "TikTok", "reels": "Instagram", "facebook": "Facebook"}
 
 TEXT: dict[str, dict[str, str]] = {
     "en": {"shared": "Shared to {p} ✓", "private": "Uploaded as private on {p}",

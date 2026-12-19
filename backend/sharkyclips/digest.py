@@ -78,14 +78,14 @@ def social(now: datetime, days: int = WEEK) -> dict:
     from .project import list_projects
 
     since = now - timedelta(days=days)
-    out = {"tiktok": 0, "reels": 0, "views": None}
+    out = {"tiktok": 0, "reels": 0, "facebook": 0, "views": None}
     for project in list_projects():
         try:
             recs = PF.records(project)
         except Exception:  # noqa: BLE001
             continue
         for plats in recs.values():
-            for p in ("tiktok", "reels"):
+            for p in ("tiktok", "reels", "facebook"):
                 r = (plats or {}).get(p) or {}
                 if r.get("status") != "published":
                     continue

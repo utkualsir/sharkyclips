@@ -10,7 +10,7 @@ import { trashApi, type DeleteInfo, type TrashItem, type TrashSummary } from "..
 import { Icon } from "./Icons";
 import { Modal, Sep } from "./ui";
 
-const PLATFORM: Record<string, string> = { youtube: "YouTube", tiktok: "TikTok", reels: "Instagram" };
+const PLATFORM: Record<string, string> = { youtube: "YouTube", tiktok: "TikTok", reels: "Instagram", facebook: "Facebook" };
 
 /** The toast after a delete: "Moved to the trash" + Undo (or "deleted for good" with 0 keep days). */
 export function useUndoToast() {

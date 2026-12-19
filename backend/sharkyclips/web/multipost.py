@@ -55,14 +55,15 @@ from .jobs import ACTIVE, Job, JobCancelled
 
 router = APIRouter()
 
-PLATFORMS = ("youtube", "tiktok", "reels")
-SOCIAL = ("tiktok", "reels")
-NAMES = {"youtube": "YouTube", "tiktok": "TikTok", "reels": "Instagram"}
+PLATFORMS = ("youtube", "tiktok", "reels", "facebook")
+SOCIAL = ("tiktok", "reels", "facebook")
+NAMES = {"youtube": "YouTube", "tiktok": "TikTok", "reels": "Instagram", "facebook": "Facebook"}
 LIMITS = {
     "youtube": {"title": 100, "description": 5000, "tags": 500, "max_seconds": 180, "min_seconds": 1},
     "tiktok": {"caption": PF.CAPTION_MAX["tiktok"], "max_seconds": 600, "min_seconds": 3},
     # 1.2.68: at most 5 hashtags on Instagram (its own advice; more look like spam)
     "reels": {"caption": PF.CAPTION_MAX["reels"], "hashtags": igpace.HASHTAGS, "max_seconds": 900, "min_seconds": 3},
+    "facebook": {"caption": PF.CAPTION_MAX["facebook"], "max_seconds": 1200, "min_seconds": 3},
 }
 LEAD_S = 120  # a planned TikTok / Instagram time must be at least this far ahead
 POLL_S = 3.0
@@ -279,7 +280,7 @@ def drafts(project: Project, cand: dict) -> dict:
     for p in SOCIAL:
         mine = (saved.get(p) or {}).get("caption")
         out[p] = {"caption": youtube.censor_text(mine, lang) if mine is not None
-                  else social_caption(project, cand, p, {**meta, "title": social_title, "description": desc, "hashtags": tags}),
+                  else social_caption(project, cand, "reels" if p == "facebook" else p, {**meta, "title": social_title, "description": desc, "hashtags": tags}),
                   "edited": mine is not None}
     return out
 
@@ -508,7 +509,8 @@ def accounts() -> dict:
           "encrypted": True, "stats": st["connected"], "mode": "api"}
     # 1.2.82: the Instagram card hides Meta's development-mode note / App Review box / post counter while
     # Meta automation is off (Instagram is posted by hand or assisted)
-    return {"youtube": yt, "tiktok": PF.account("tiktok"), "reels": {**PF.account("reels"), "meta_off": not PF.meta_on()}}
+    return {"youtube": yt, "tiktok": PF.account("tiktok"), "reels": {**PF.account("reels"), "meta_off": not PF.meta_on()},
+            "facebook": PF.account("facebook")}
 
 
 def _posts_last_day(platform: str) -> int:
@@ -530,6 +532,7 @@ def quotas(fetch: bool = True) -> dict:
     return {"youtube": {"used": q["used"], "total": q["limit"], "uploads_left": q["uploads_left"],
                         "resets_at": q["resets_at"], "mode": q["mode"], "exact": q["exact"],
                         "mine_today": q["mine_today"], "exhausted": q["exhausted"]},
+            "facebook": None,
             "tiktok": None,  # polish-1: no daily cap of our own for TikTok
             "reels": ig and {"used": ig["used"], "total": ig["total"]} or {"used": _posts_last_day("reels"),
                                                                            "total": 50, "approx": True}}
@@ -637,6 +640,11 @@ def problem_text(x: dict) -> str:
     pr = x.get("params") or {}
     return {"too_long": f"This clip is too long for {name} (at most {pr.get('max')} s).",
             "too_short": f"This clip is too short for {name} (at least {pr.get('min')} s).",
+            "bleep_hold": "A swear in this clip is still heard: listen to it once and press \"I checked it\".",
+            "title_empty": "This clip has no title yet.", "consent": "TikTok wants you to choose who can see the video: use \"Choose\" for it.",
+            "privacy_missing": "TikTok wants you to choose who can see the video: use \"Choose\" for it.",
+            "not_connected": f"{name} isn't connected.", "signed_out": f"{name} needs you to connect again.",
+            "quota_full": f"{name} takes no more posts today.", "cannot_post": str(pr.get("message") or f"{name} can't take posts now."),
             }.get(x["code"], f"{name}: fix the marked problem first.")
 
 
@@ -751,8 +759,8 @@ def view(project: Project, cid: str, want: list[str] | None = None, fresh: bool 
     acc = accounts()
     store = clip_store(project, cid)
     modes = modes_now()
-    tt = _tiktok_view(store["tiktok"], fresh) if modes["tiktok"] == "api" else None
-    q = quotas()
+    tt = _tiktok_view(store["tiktok"], fresh) if modes["tiktok"] == "api" and "tiktok" in want else None
+    q = quotas(fetch="reels" in want)  # 1.2.116: YouTube alone never waits for an answer from Meta
     states = clip_states(project, cid)
     todo = [p for p in want if states[p]["status"] in ("idle", "failed", "cancelled")]
     probs = problems(project, cand, todo, d, tt, acc, float(cand["duration"]), q, modes)
@@ -780,7 +788,7 @@ def _title_choice(project: Project, cand: dict) -> dict:
 def modes_now() -> dict:
     """semi (default): SharkyClips makes the file, copies the caption and opens the upload page,
     you paste and post; api: posted by itself (automatic posting on + a working token)."""
-    return {"youtube": "api", "tiktok": PF.mode("tiktok"), "reels": PF.mode("reels")}
+    return {"youtube": "api", **{p: PF.mode(p) for p in SOCIAL}}
 
 
 # ===================================================================== start
@@ -919,7 +927,7 @@ def start(project: Project, cid: str, body: dict) -> dict:
 def _social_start(project: Project, cand: dict, platform: str, when: datetime | None, v: dict) -> dict:
     cid = cand["id"]
     rec = _rec(project, cid, platform)
-    if rec.get("status") in ("published", "processing") or rec.get("media_id") or \
+    if rec.get("status") in ("published", "processing") or rec.get("media_id") or rec.get("publish_sent") or \
             (rec.get("publish_id") and rec.get("status") not in ("failed", "cancelled")):
         return {"status": rec.get("status") or "processing", "skipped": True}  # never twice
     if rec.get("status") == "scheduled" and (rec.get("via") == "chrome" or rec.get("remote")):
@@ -1072,7 +1080,7 @@ def run_post(project_id: str, cid: str, platform: str, job: Job | None = None) -
         if rec.get("mode") == "browser" and (rec.get("remote") or rec.get("submitted_at")):
             return _browser_verify(project, cid, rec)  # sent before: look it up, never post twice
         file = _file_for(project, cid, platform, rec, job)
-        if not (rec.get("publish_id") or rec.get("container_id") or rec.get("submitted_at")):
+        if not (rec.get("publish_id") or rec.get("container_id") or rec.get("submitted_at") or rec.get("video_id")):
             from .. import shortsfmt  # 1.2.68: 9:16, length, H.264 + AAC, size - fixed before it goes out
 
             file, _fixed = shortsfmt.ensure(file, platform, project.cache_dir / "shortsfix")
@@ -1091,7 +1099,7 @@ def run_post(project_id: str, cid: str, platform: str, job: Job | None = None) -
         rec = PF.record(project, cid, platform, status="uploading", file=str(file), error=None)
         if job is not None:
             A.jobs.update(job, stage="uploading", progress=0.0)
-        res = (_run_tiktok if platform == "tiktok" else _run_reels)(project, cid, file, rec, job)
+        res = {"tiktok": _run_tiktok, "reels": _run_reels, "facebook": _run_facebook}[platform](project, cid, file, rec, job)
         return res
     except JobCancelled:
         PF.record(project, cid, platform, status="cancelled", error=None)
@@ -1185,7 +1193,7 @@ def handoff(project: Project, cid: str, platforms: list[str] | None = None) -> d
                   "ai_label": bool(ai["dub"]) and bool(ai["label"])}
         if p == "reels":  # 1.2.50 Manual mode: title, description and hashtags to copy one by one
             out[p]["parts"] = caption_parts(caption)
-            out[p]["manual_mode"] = not PF.meta_on()
+            out[p]["manual_mode"] = False  # 1.2.116: the same helped steps as every other platform
     return {"project_id": project.id, "clip_id": cid, "platforms": out}
 
 
@@ -1207,7 +1215,7 @@ def _failed(project: Project, cid: str, platform: str, exc: SharkyClipsError) ->
             igpace.pause_after_block(_app())
         return
     if kind == "auth":  # Meta's 190: the token was revoked (or the password changed): connect again
-        revoked = platform == "reels" and str(getattr(exc, "code", "")).split(":")[0] == "190"
+        revoked = platform in PF.META and str(getattr(exc, "code", "")).split(":")[0] == "190"
         PF.note_problem(platform, "signed_out" if revoked else "attention", exc.message)
     PF.record(project, cid, platform, status="failed", attempts=tries, next_try_at=nxt,
               error={"message": exc.message, "hint": exc.hint, "code": getattr(exc, "code", None), "kind": kind})
@@ -1366,6 +1374,67 @@ def _run_reels(project: Project, cid: str, file: Path, rec: dict, job: Job | Non
     rec = PF.record(project, cid, "reels", publish_sent=True)
     media = PF.ig_publish(container)
     return _reels_done(project, cid, rec, media, None)
+
+
+def _run_facebook(project: Project, cid: str, file: Path, rec: dict, job: Job | None) -> dict:
+    """1.2.116: a Reel on the connected Facebook Page (over 90 s: a video), each step written down first."""
+    from .. import fbpage
+
+    A = _app()
+    vid = rec.get("video_id")
+    if rec.get("publish_sent") and not vid:  # a long one whose answer got lost: is it on the Page?
+        since = float(rec.get("init_at") or 0) - 120
+        for v in fbpage.recent():
+            at = P.parse(str(v.get("created_time") or "").replace("+0000", "+00:00"))
+            if at is not None and at.timestamp() >= since and _norm(v.get("description") or "") == _norm(rec.get("caption") or ""):
+                vid = str(v["id"])
+                rec = PF.record(project, cid, "facebook", video_id=vid)
+                break
+        else:
+            PF.record(project, cid, "facebook", publish_sent=False)
+            raise SharkyClipsError("Facebook didn't answer, and the clip isn't on your Page.", "Press Retry to share it again.")
+    if vid and not rec.get("publish_sent") and fbpage.state(vid)["failed"]:
+        vid, rec = None, PF.record(project, cid, "facebook", video_id=None, bytes_sent=False)
+    if not vid:
+        _check_cancel(job)
+        from .. import shortsfmt
+
+        if float(shortsfmt.probe(file).get("duration") or 0) > fbpage.REEL_MAX_S:
+            rec = PF.record(project, cid, "facebook", publish_sent=True, init_at=time.time())
+            try:
+                vid = fbpage.post_video(file, rec.get("caption") or "")
+            except PF.PlatformError:  # Facebook said no: nothing is out
+                PF.record(project, cid, "facebook", publish_sent=False)
+                raise
+            rec = PF.record(project, cid, "facebook", video_id=vid)
+        else:
+            vid = fbpage.start_reel()
+            rec = PF.record(project, cid, "facebook", video_id=vid, init_at=time.time(), bytes_sent=False, publish_sent=False)
+    if not rec.get("publish_sent"):
+        _progress(job, 0, 1)(0.1)
+        if not rec.get("bytes_sent"):
+            fbpage.send_reel(file, vid)
+            rec = PF.record(project, cid, "facebook", bytes_sent=True)
+        _check_cancel(job)
+        fbpage.finish_reel(vid, rec.get("caption") or "", bool(rec.get("ai_label")))  # the same id again is no second post
+        rec = PF.record(project, cid, "facebook", publish_sent=True)
+    if job is not None:
+        A.jobs.update(job, stage="processing", progress=0.9)
+    end = time.time() + PROCESS_WAIT_S
+    while True:
+        st = fbpage.state(vid)
+        if st["out"]:
+            PF.record(project, cid, "facebook", status="published", post_id=vid, url=st["url"], privacy="public",
+                      posted_at=rec.get("posted_at") or _iso(_now()), error=None, next_try_at=None)
+            return {"status": "published", "url": st["url"]}
+        if st["failed"]:
+            PF.record(project, cid, "facebook", video_id=None, bytes_sent=False, publish_sent=False)
+            raise PF.PlatformError(f"Facebook couldn't process the video: {st['failed']}.", "Press Retry to send it again.",
+                                   "facebook", "processing", "fatal")
+        if time.time() > end:
+            PF.record(project, cid, "facebook", status="processing", checked_at=time.time())
+            return {"status": "processing"}
+        _wait(job, POLL_S)
 
 
 def _reels_done(project: Project, cid: str, rec: dict, media: str, url: str | None) -> dict:
@@ -1779,6 +1848,7 @@ def tick(now: datetime | None = None) -> list[str]:
             except Exception:  # noqa: BLE001
                 pass
     t = now.timestamp()
+    meta = PF.meta_on()
     for project in A.list_projects():
         recs = PF.records(project)
         for cid, plats in recs.items():
@@ -1792,7 +1862,7 @@ def tick(now: datetime | None = None) -> list[str]:
                                                               "Press Retry to make it again."))
                     acts.append(f"watchdog:{p}:{project.id}:{cid}")
                     continue
-                if p == "reels" and st and not PF.meta_on() and r.get("mode") != "assist":  # 1.2.50
+                if p == "reels" and st and (r.get("mode") == "semi" or (not meta and r.get("mode") != "assist")):  # 1.2.50
                     if r.get("mode") == "semi":
                         if manual_tick(project, cid, r, now):
                             acts.append(f"remind:reels:{project.id}:{cid}")
@@ -2113,16 +2183,20 @@ def api_ig_redirect(request: Request) -> dict:
 def api_ig_callback(code: str = "", state: str = "", error: str = "", error_description: str = "") -> HTMLResponse:
     """Only reached when the redirect address is plain http (Meta usually wants https)."""
     if error == "access_denied":  # Cancel on Meta's page (it says "Permissions error")
-        msg, ok = "Instagram isn't connected: access wasn't allowed. Press Connect again to try once more.", False
+        PF.connect_failed(denied=True)
+        msg, ok = "Not connected: access wasn't allowed. Press Connect again to try once more.", False
     elif error or not code:
-        msg, ok = (error_description or error or "Instagram didn't connect."), False
+        exc = PF.connect_failed()
+        msg, ok = f"{exc.message} {exc.hint or ''}" if exc else (error_description or error or "Instagram didn't connect."), False
     elif not state:  # 1.2.52: a redirect from anywhere else (login CSRF) has no / a wrong state
         msg, ok = "This Instagram sign-in expired. Start the connection again.", False
     else:
         try:
             PF.ig_finish(code, state, require_state=True)
-            msg, ok = "Instagram is connected. You can close this tab.", True
+            both = [NAMES[p] for p in PF.META if PF.official_connected(p)] or [NAMES["reels"]]
+            msg, ok = f"{' and '.join(both)} {'are' if len(both) > 1 else 'is'} connected. You can close this tab.", True
         except SharkyClipsError as exc:
+            exc = PF.connect_failed(exc) or exc
             msg, ok = f"{exc.message} {exc.hint or ''}", False
     from .. import welcome as W
 

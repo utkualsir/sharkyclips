@@ -105,6 +105,14 @@ Where: **Use cases > Manage messaging & content on Instagram > Customize > API s
   The page still shows an optional, empty "Ad Accounts" field; leave it empty.
   `instagram_manage_messages` can't be taken out: Meta's guide names it, with `instagram_basic`, as required. SharkyClips
   doesn't use it. What to tell the reviewer: section 4.
+* **Facebook Pages (1.2.116).** The same sign-in can also serve a Facebook Page. To switch that on in the configuration:
+  add the permissions `pages_show_list`, `pages_read_engagement`, `pages_manage_posts` and the asset **Facebook Pages**
+  (the app needs the use case **Manage everything on your Page** for them). Without them nothing breaks: Facebook goes
+  the helped way. Source: Meta, "Video API > Reels Publishing API" (Reels up to 90 s through
+  `/{page-id}/video_reels`, 30 a day; longer clips go up as a video through `/{page-id}/videos`).
+* **Before the approval (1.2.116).** Connect shows in every build that has the Meta keys, without a switch: Meta itself
+  lets only people with a role on the app (owner, testers) through. Anybody else sees Meta's refusal; SharkyClips then
+  says "Waiting for Meta's approval" and shares with help (text copied, video shown, upload page open).
 * Deauthorize callback URL and Data deletion request URL: leave empty if the form allows it (no
   server stores anything); otherwise use the privacy page URL above. No webhooks are needed.
 * The keys for the CI secret are the **Meta app ID and Meta app secret** (App settings > Basic), not the Instagram
@@ -152,6 +160,24 @@ What the app calls (all on `graph.facebook.com`, uploads on `rupload.facebook.co
 > the user posted with SharkyClips. The numbers stay on the user's computer and are deleted after 30
 > days without a refresh and at once when the user disconnects.
 
+Only when the Page permissions are in the configuration:
+
+**pages_show_list**
+
+> If the user also picks a Facebook Page in Meta's sign-in, pages_show_list finds that Page and
+> shows its name and picture in Settings, so the user knows where a clip goes.
+
+**pages_read_engagement**
+
+> SharkyClips reads the state and the link of the video it posted to the user's Page, and, only
+> when a post ended with an unclear error, the Page's latest videos to make sure a clip is not
+> posted twice. It reads no comments, messages or followers.
+
+**pages_manage_posts**
+
+> When the user presses Share, SharkyClips uploads that clip with the text the user sees and
+> publishes it as a Reel on the user's own Facebook Page.
+
 **instagram_manage_messages: not used, not wanted, forced by Meta**
 
 Meta's consent page shows this permission, so the reviewer will see it in the screencast. Say it openly, at the top of
@@ -178,11 +204,8 @@ the test instructions (and in this permission's own field, if the form insists o
 
 **Platform / test instructions for the reviewer:**
 
-> SharkyClips is a desktop app for Windows. Until this review is done, the Instagram Connect button
-> is hidden in the public version, so please start it once with the review switch: 0) Install
-> SharkyClips from https://utkualsir.github.io/sharkyclips-site/download.html, close it (also its
-> icon next to the clock), open Command Prompt and run: set SHARKYCLIPS_OFFICIAL_API=reels and then,
-> in the same window, "%LOCALAPPDATA%\Programs\SharkyClips\SharkyClips.exe". 1) Open Settings >
+> SharkyClips is a desktop app for Windows. 0) Install SharkyClips from
+> https://utkualsir.github.io/sharkyclips-site/download.html and start it. 1) Open Settings >
 > Accounts and press Connect next to Instagram. Meta's login page opens in your browser: log in with
 > the test Instagram professional account or with Facebook (no Facebook Page is needed), choose the
 > business portfolio, choose the Instagram professional account and confirm. The browser then shows
@@ -195,8 +218,8 @@ the test instructions (and in this permission's own field, if the form insists o
 > screencast shows the same steps.
 
 Before sending the form: put the app's keys into the CI secret (`README.md`, "When a platform approves",
-step 1) and release a version, with the switch still off. Without the keys in the installer the review
-switch above shows no Connect button.
+step 1) and release a version, with the switch still off. Without the keys in the installer there is no
+Connect button.
 
 ## 5. Business Verification and access level
 

@@ -2558,7 +2558,7 @@ const pl: Record<string, string> = {
   "mp.mode_api_hint": "Publikowane na {name} samo (automatyczne publikowanie jest włączone w Ustawieniach).",
   "mp.r_by_hand": "plik w drodze, opublikuj sam",
   "mp.ho_title": "Opublikuj sam",
-  "mp.ho_intro": "YouTube publikuje sam. Dla Instagrama i TikToka SharkyClips tworzy właściwy plik i kopiuje opis oraz hashtagi: ty wrzucasz plik, wklejasz i udostępniasz. Jedna platforma po drugiej.",
+  "mp.ho_intro": "YouTube publikuje sam. Dla pozostałych platform SharkyClips przygotowuje właściwy plik i kopiuje opis z hashtagami: przeciągasz plik, wklejasz i udostępniasz. Platforma po platformie.",
   "mp.ho_preparing": "Tworzę plik dla {name}…",
   "mp.ho_failed": "Nie udało się utworzyć pliku dla {name}.",
   "mp.ho_retry": "Spróbuj ponownie",
@@ -4213,6 +4213,19 @@ const pl: Record<string, string> = {
   "stage.long_looking": "Przeglądanie nagrania",
   "stage.long_render": "Tworzenie filmu",
   "stage.long_chapters": "Pisanie rozdziałów",
+  "ev.btn": "Udostępnij wszędzie",
+  "ev.partly": "Gotowe, oprócz tego, co zaznaczono poniżej",
+  "ev.choose": "Wybierz",
+  "ev.fb_no_page": "Żadna strona na Facebooku nie jest połączona, więc ten film publikujesz samodzielnie.",
+  "help.ready": "Tekst skopiowany, film zaznaczony, strona wysyłania otwarta",
+  "help.drag": "Przeciągnij film z folderu na stronę:",
+  "help.drag_ig": "Kliknij „Utwórz” na Instagramie, a potem przeciągnij tam film z folderu:",
+  "help.paste": "Kliknij pole tekstowe, naciśnij {keys}, a potem Udostępnij.",
+  "help.stalls": "Strona {name} może pozostać pusta: twoje połączenie (IPv6) się na niej zacina. Spróbuj innej sieci albo wyłącz IPv6 w ustawieniach Wi-Fi lub modemu.",
+  "help.again": "Skopiuj i otwórz ponownie",
+  "acc.simple_helped": "Gdy udostępniasz, SharkyClips kopiuje tekst, pokazuje film i otwiera stronę wysyłania. Przeciągasz film i klikasz Udostępnij.",
+  "mp.filter_facebook": "Facebook",
+  "ups.g_facebook": "Facebook",
 };
 
 export default pl;

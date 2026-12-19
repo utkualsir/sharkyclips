@@ -162,7 +162,7 @@ def slot(job: "Job") -> str:
     if job.kind in ("yt_stats", "channel_style"):
         return "yt_stats"
     p = job.params.get("platform")
-    return p if p in ("tiktok", "reels", "stats", "setup", "update") else "youtube"
+    return p if p in ("tiktok", "reels", "facebook", "stats", "setup", "update") else "youtube"
 
 
 UNGOVERNED_KINDS = frozenset({"update"})  # never paused by the governor (1.2.97)

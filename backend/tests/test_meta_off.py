@@ -101,9 +101,7 @@ def test_prepare_by_hand_then_one_reminder_at_the_time(manual):
     assert rec["mode"] == "semi" and rec["status"] == "ready" and rec["file"].startswith(str(manual))
     assert rec["remind_at"] and not rec.get("notified_at")
     h = c.get(f"/api/publish/{project.id}/c01/handoff?platforms=reels").json()["platforms"]["reels"]
-    assert h["parts"] == {"title": "Big play", "description": "What a round", "hashtags": "#clip #game",
-                          "caption": "Big play\n\nWhat a round\n\n#clip #game"}
-    assert h["manual_mode"] and h["folder"] and h["file"]
+    assert h["caption"] == "Big play\n\nWhat a round\n\n#clip #game" and h["folder"] and h["file"]
     seen = E.notices()["last"]
     assert not M.manual_tick(project, "c01", _rec(project, "c01", "reels"), datetime.now(timezone.utc))
     assert M.manual_list()["upcoming"][0]["clip_id"] == "c01"

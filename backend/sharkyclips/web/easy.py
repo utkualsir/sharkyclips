@@ -844,7 +844,7 @@ def _platform_state(project: Project, cid: str, recs: dict) -> dict:
     from . import platforms_api
 
     out = {}
-    for p in ("tiktok", "reels"):
+    for p in ("tiktok", "reels", "facebook"):
         j = platforms_api.active_job(project.id, cid, p)
         rec = recs.get(p) or {}
         out[p] = {"status": ("exporting" if j.kind == "platform_export" else "uploading") if j is not None
@@ -1316,7 +1316,7 @@ def api_new_clip(project_id: str, body: dict) -> dict:
 
 # 1.2.85: "I'll write it myself": the texts start empty (saved as your edit, so no AI text replaces them)
 EMPTY_DRAFTS = {"youtube": {"title": "", "description": "", "hashtags": [], "tags": []},
-                "tiktok": {"caption": ""}, "reels": {"caption": ""}}
+                "tiktok": {"caption": ""}, "reels": {"caption": ""}, "facebook": {"caption": ""}}
 
 
 @router.post("/api/easy/clips/{project_id}/{cid}/write")
@@ -1663,7 +1663,7 @@ def api_digest() -> dict:
 @router.get("/api/easy/library")
 def api_library() -> dict:
     """Three tabs: ready (rendered, not planned), planned, live (with views)."""
-    from . import publishing as pub
+    from . import multipost as M, publishing as pub
 
     lib = pub.library_view()
     tabs: dict[str, list] = {"ready": [], "planned": [], "live": []}
@@ -1675,7 +1675,7 @@ def api_library() -> dict:
         row["job"] = r.get("job")
         posts = r.get("platforms") or {}
         row["posts"] = posts or None
-        st = {(posts.get(p) or {}).get("status") for p in ("youtube", "tiktok", "reels")} if posts else set()
+        st = {(posts.get(p) or {}).get("status") for p in M.PLATFORMS} if posts else set()
         if r["status"] in ("published", "locked") or "published" in st:  # 1.2.36: out on any platform
             if "published" in st and not row["views"]:
                 row["views"] = posts.get("total_views")

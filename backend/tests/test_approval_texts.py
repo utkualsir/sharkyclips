@@ -56,6 +56,10 @@ def asked() -> dict[str, set[str]]:
 def test_policy_forms_and_app_name_the_same_permissions(who, anchor, doc):
     want = asked()[who]
     table = set(re.findall(r"<tr><td><code>([\w.]+)</code></td>", section(anchor)))
+    if who == "instagram":  # 1.2.116: the Facebook Page permissions stand in the same section, in their own table
+        from sharkyclips import fbpage
+
+        want = want | set(fbpage.SCOPES)
     assert table == want, (who, "policy table", table, want)
     text = (FORMS / doc).read_text(encoding="utf-8")
     for scope in want:

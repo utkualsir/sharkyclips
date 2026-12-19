@@ -2664,7 +2664,7 @@ const ja: Record<string, string> = {
   "mp.mode_api_hint": "{name} に自動投稿されます（設定で自動投稿がオンです）。",
   "mp.r_by_hand": "ファイルが届きました。自分で投稿してください。",
   "mp.ho_title": "自分で投稿してください。",
-  "mp.ho_intro": "YouTube は自動投稿されます。Instagram と TikTok では、SharkyClips が適切なファイルとキャプション、ハッシュタグを作成します。ファイルをドロップして貼り付け、共有します。プラットフォームを順番に。",
+  "mp.ho_intro": "YouTube は自動で投稿されます。ほかのサービスでは、SharkyClips がファイルを用意し、文章とハッシュタグをコピーします。ファイルをドラッグし、貼り付けて共有してください。一つずつ順番に進みます。",
   "mp.ho_preparing": "{name} ファイルの作成中…",
   "mp.ho_failed": "{name} ファイルの作成ができませんでした。",
   "mp.ho_retry": "もう一度お試しください。",
@@ -4207,6 +4207,19 @@ const ja: Record<string, string> = {
   "stage.long_looking": "録画を確認しています",
   "stage.long_render": "動画を作成しています",
   "stage.long_chapters": "チャプターを書いています",
+  "ev.btn": "すべてに共有",
+  "ev.partly": "完了しました（下に印のあるものを除く）",
+  "ev.choose": "選ぶ",
+  "ev.fb_no_page": "Facebook ページが接続されていないので、これは自分で投稿します。",
+  "help.ready": "文章をコピーし、動画を選択し、アップロードページを開きました",
+  "help.drag": "フォルダーの動画をページにドラッグします：",
+  "help.drag_ig": "Instagram で「作成」を押し、フォルダーの動画をそこにドラッグします：",
+  "help.paste": "文章の欄をクリックして {keys} を押し、「シェア」を押します。",
+  "help.stalls": "{name} のページが空のままになることがあります：インターネット接続（IPv6）がそこで止まっています。別のネットワークを試すか、Wi-Fi またはルーターの設定で IPv6 をオフにしてください。",
+  "help.again": "もう一度コピーして開く",
+  "acc.simple_helped": "共有すると、SharkyClips が文章をコピーし、動画を表示して、アップロードページを開きます。動画をドラッグして「シェア」を押してください。",
+  "mp.filter_facebook": "Facebook",
+  "ups.g_facebook": "Facebook",
 };
 
 export default ja;

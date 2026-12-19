@@ -2,8 +2,8 @@
 import { req, type YoutubeQuota } from "./api";
 import type { Target } from "./multipost";
 
-/** The four groups of the stats, in their fixed order (the chart colours follow it). */
-export const GROUPS = ["youtube", "reels", "tiktok", "manual"] as const;
+/** The five groups of the stats, in their fixed order (the chart colours follow it). */
+export const GROUPS = ["youtube", "reels", "tiktok", "facebook", "manual"] as const;
 export type Group = (typeof GROUPS)[number];
 
 export interface StatItem {

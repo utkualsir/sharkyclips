@@ -1,11 +1,12 @@
 """1.2.75 Uploads stats: my uploads today / this week / in total, per platform.
 
 Built from the upload history (history.py), so it counts what SharkyClips shared plus what the
-user marked "I posted it". Four groups, in this fixed order (the chart colours follow it):
+user marked "I posted it". Five groups, in this fixed order (the chart colours follow it):
 
   youtube  uploaded to YouTube by SharkyClips
   reels    posted to Instagram by SharkyClips
   tiktok   posted to TikTok by SharkyClips
+  facebook posted to a Facebook Page by SharkyClips
   manual   posted by hand on any platform (the row still says which one)
 
 A manual post counts ONLY under "manual", so the groups add up to the total. Days and weeks are
@@ -19,7 +20,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from . import history
 
-GROUPS = ("youtube", "reels", "tiktok", "manual")
+GROUPS = ("youtube", "reels", "tiktok", "facebook", "manual")
 DAYS = 14  # bars in the chart
 DETAIL_MAX = 200  # posts listed for one number (the newest)
 

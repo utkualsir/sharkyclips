@@ -718,7 +718,7 @@ def finish_rests() -> int:
             if any(not r["on_platform"] for r in pending_posts(project)):
                 continue
             cids = [c["id"] for c in _candidates(project)]
-            if any(M.active_job(project.id, cid, p) is not None for cid in cids for p in ("tiktok", "reels")):
+            if any(M.active_job(project.id, cid, p) is not None for cid in cids for p in M.SOCIAL):
                 continue
             _join_rest(project)
             n += 1

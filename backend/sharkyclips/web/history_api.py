@@ -29,7 +29,7 @@ def _app():
 
 @router.get("/api/history")
 def api_history(q: str = "", platform: str | None = None, limit: int = 500) -> dict:
-    return history.search(q, platform if platform in ("youtube", "tiktok", "reels") else None, limit)
+    return history.search(q, platform if platform in history.PLATFORM_NAMES else None, limit)
 
 
 @router.get("/api/history/project/{project_id}")

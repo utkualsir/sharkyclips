@@ -427,7 +427,8 @@
 .share-bar-text .muted {
   font-size: var(--fs-sm);
 }
-.share-go {
+.share-go,
+.share-everywhere {
   height: 52px;
   padding: 0 26px;
   font-size: var(--fs-lg);
@@ -509,7 +510,8 @@
   .share-bar .btn-ghost {
     display: none;
   }
-  .share-go {
+  .share-go,
+  .share-everywhere {
     flex: 1 1 100%;
   }
 }

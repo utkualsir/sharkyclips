@@ -32,7 +32,7 @@ from .project import read_json, write_json_atomic
 VERSION = 1
 SAMPLE = 1024 * 1024
 MAX_POSTS = 20_000
-PLATFORM_NAMES = {"youtube": "YouTube", "tiktok": "TikTok", "reels": "Instagram"}
+PLATFORM_NAMES = {"youtube": "YouTube", "tiktok": "TikTok", "reels": "Instagram", "facebook": "Facebook"}
 _lock = threading.RLock()
 
 
@@ -392,7 +392,7 @@ def backfill(projects) -> int:
                                   private=e.get("privacy") == "private" and not e.get("publish_at"))
                         n += 1
             for cid, plats in (PF.records(project) or {}).items():
-                for p in ("tiktok", "reels"):
+                for p in ("tiktok", "reels", "facebook"):
                     r = (plats or {}).get(p) or {}
                     if r.get("status") == "published":
                         note_post(project, cid, p, url=r.get("url"), manual=bool(r.get("manual")),
@@ -421,7 +421,7 @@ def queue_calendar_path() -> Path:
     return (Path(custom).expanduser() if custom else Path.home() / "SharkyClips") / "takvim.json"
 
 
-QUEUE_PLATFORM = {"tiktok": "tiktok", "instagram": "reels", "reels": "reels", "youtube": "youtube"}
+QUEUE_PLATFORM = {"tiktok": "tiktok", "instagram": "reels", "reels": "reels", "youtube": "youtube", "facebook": "facebook"}
 
 
 def import_publish_queue() -> int:

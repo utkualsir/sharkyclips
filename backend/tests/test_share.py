@@ -190,14 +190,14 @@ def test_status_badge_of_every_clip(share):
     assert card["title"] == "Huge play 1" and card["viral_score"] == 80 and card["duration"] == 5.0
     assert card["video"] == {"kind": "source"}
     assert [c["id"] for c in b["clips"]] == ["c01", "c02", "c03", "c04", "c05"]  # best first, all of them
-    assert set(b["platforms"]) == {"youtube", "tiktok", "reels"} and b["limit"]["limit"] == 100
+    assert set(b["platforms"]) == {"youtube", "tiktok", "reels", "facebook"} and b["limit"]["limit"] == 100
 
 
 def test_status_kinds_from_platform_states():
     from sharkyclips.web import share as S
 
     def posts(**st):
-        base = {p: {"platform": p, "status": "idle"} for p in ("youtube", "tiktok", "reels")}
+        base = {p: {"platform": p, "status": "idle"} for p in S.PLATFORMS}
         for p, s in st.items():
             base[p] = {"platform": p, **s}
         return base

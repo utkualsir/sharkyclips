@@ -30,7 +30,7 @@ import { PlatformIcon } from "./PlatformIcons";
 import { ShareSheet } from "./ShareSheet";
 import { Modal, ProgressBar, Segmented, Toggle, Sep } from "./ui";
 
-const ORDER: Target[] = ["youtube", "reels", "tiktok"];
+const ORDER: Target[] = ["youtube", "reels", "facebook", "tiktok"];
 const PRIVACY_KEYS: Record<string, string> = {
   PUBLIC_TO_EVERYONE: "mp.tt_privacy_public",
   MUTUAL_FOLLOW_FRIENDS: "mp.tt_privacy_friends",

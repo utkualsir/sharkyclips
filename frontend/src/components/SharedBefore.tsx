@@ -8,7 +8,7 @@ import { shareApi, type HistorySummary } from "../share";
 import { fingerprintFile } from "../fingerprint";
 import { Icon } from "./Icons";
 
-const ORDER: Target[] = ["youtube", "reels", "tiktok"];
+const ORDER: Target[] = ["youtube", "reels", "facebook", "tiktok"];
 
 export function AlreadyShared({ h }: { h: HistorySummary }) {
   const { t, lang, num } = useI18n();

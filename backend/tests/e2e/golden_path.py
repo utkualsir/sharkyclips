@@ -16,7 +16,10 @@ already holds a finished job (as every real install's does: that is what broke t
      (fake) YouTube in one go, each once; the unticked one stays back
   -> that clip is shared to (fake) YouTube through the share sheet's API and arrives there
   -> (1.2.85) a manual clip: "Manual clip" -> keys pick the range -> Preview -> AI (off here: empty
-     fields) -> texts typed -> share sheet -> (fake) YouTube once -> Upload history.
+     fields) -> texts typed -> share sheet
+  -> (1.2.116) that clip with one press of "Share everywhere": (fake) YouTube, Instagram and Facebook by themselves,
+     Facebook's first no stops nobody, TikTok (not connected) gets text + file + upload page together, never an
+     empty tab; pressed again nothing goes out twice -> Upload history.
   -> (1.2.109) the long video: made, a part taken out, undo, ticked, Share -> (fake) YouTube as a normal video.
 
 Every step has a time limit; any failure exits non-zero with the server log. CI job "Golden path"
@@ -52,8 +55,16 @@ def log(msg: str) -> None:
     print(f"[golden {time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
-def env_for(home: Path, google: str) -> dict:
-    return {**os.environ, "SHARKYCLIPS_HOME": str(home), "SHARKYCLIPS_NO_MIGRATE": "1",
+def env_for(home: Path, google: str, meta: str = "") -> dict:
+    """`meta` = the fake Instagram / Facebook (only the golden path connects them)."""
+    if meta:
+        (home / "official_apps.json").write_text(json.dumps({"reels": {"app_id": "sc-official-ig", "app_secret": "sc-official-igs"}}),
+                                                 encoding="utf-8")
+    env = {k: v for k, v in os.environ.items() if not k.startswith("SHARKYCLIPS_OFFICIAL")}  # owner mode needs no switch
+    fake = {"SHARKYCLIPS_TIKTOK_ENDPOINT": meta, "SHARKYCLIPS_IG_ENDPOINT": meta, "SHARKYCLIPS_FB_ENDPOINT": meta,
+            "SHARKYCLIPS_OFFICIAL_RELAY": f"{meta}/relay/instagram"} if meta else {}
+    return {**env, **fake, "SHARKYCLIPS_HELP_LOG": str(home / "helped.jsonl"),
+            "SHARKYCLIPS_HOME": str(home), "SHARKYCLIPS_NO_MIGRATE": "1",
             "SHARKYCLIPS_DOWNLOADS": str(home / "downloads"), "SHARKYCLIPS_QUEUE_HOME": str(home / "queue"),
             "SHARKYCLIPS_YT_ENDPOINT": google, "SHARKYCLIPS_NO_BROWSER": "1", "SHARKYCLIPS_NO_KEYCHAIN": "1",
             "SHARKYCLIPS_NO_GOVERNOR": "1", "SHARKYCLIPS_SUPERVISED": "1", "PYTHONUNBUFFERED": "1",
@@ -74,6 +85,14 @@ def connect_channel() -> None:
     st = youtube.finish_auth(q["code"], q["state"])
     assert st["connected"], st
     print("connected", st["channel"]["title"], flush=True)
+    if not os.environ.get("SHARKYCLIPS_OFFICIAL_RELAY"):
+        return
+    from sharkyclips import platforms as PF
+
+    state = dict(__import__("urllib.parse").parse.parse_qsl(PF.official_start("reels", 8123).split("?", 1)[1]))["state"]
+    PF.ig_finish("GOLDEN", state, require_state=True)
+    assert PF.mode("reels") == PF.mode("facebook") == "api", (PF.simple("reels"), PF.simple("facebook"))
+    print("connected", PF.simple("reels")["account"], "and", PF.simple("facebook")["account"], flush=True)
 
 
 def get(app: str, path: str, token: str | None = None, body: dict | None = None, method: str | None = None):
@@ -126,6 +145,7 @@ def main() -> int:
     if game_guard.check("the golden path (Whisper + renders)") != 0:
         return 3
 
+    from fake_platforms import FakePlatforms
     from fake_youtube import FakeYouTube
     from safe_delete import safe_rmtree
 
@@ -139,7 +159,7 @@ def main() -> int:
     (home / "config.json").write_text(json.dumps({
         "workspace_dir": str(ws), "onboarding_done": True, "llm_enabled": False, "ui_mode": "easy",
         "ui_language": "en", "seen_version": version, "updates_seen": [version], "easy_tour_done": True,
-        "transcribe_model": args.model, "performance_mode": "balanced",
+        "transcribe_model": args.model, "performance_mode": "balanced", "platform_modes": {"tiktok": "semi"},
         # the extra "strict" swear pass (a second, bigger Whisper) takes many minutes on a CPU-only CI
         # runner; the normal bleep check at render time still runs and is checked below
         "easy_swear_strict": os.environ.get("GOLDEN_STRICT_SWEARS", "1") != "0"}), encoding="utf-8")
@@ -153,7 +173,9 @@ def main() -> int:
 
     fake = FakeYouTube()
     google = fake.start()
-    env = env_for(home, google)
+    meta = FakePlatforms()
+    meta.state.update(fb_pages="pages", fb_page_post=True, fb_codes={"GOLDEN": True}, fb_fail_post=1)
+    env = env_for(home, google, meta.url)
     proc = None
     server_log = root / "server.log"
     ok = False
@@ -240,9 +262,15 @@ def main() -> int:
         # and is in Upload history
         mc = result.get("manual") or {}
         assert mc.get("id"), f"no manual clip: {result}"
-        get(app, f"/api/share/{pid}/publish", token, {"clips": [mc["id"]], "platforms": ["youtube"], "undo_s": 0})
-        try:  # a double press: refused or nothing left to send, never a second upload
-            get(app, f"/api/share/{pid}/publish", token, {"clips": [mc["id"]], "platforms": ["youtube"], "undo_s": 0})
+        node = subprocess.run(["node", str(REPO / "frontend/scripts/share-everywhere-check.mjs"), app, pid, mc["id"],
+                               str(shots), str(int(min(400, budget() - 30)))], cwd=str(REPO / "frontend"),
+                              capture_output=True, text=True, encoding="utf-8", timeout=budget())
+        print(node.stdout[-3000:], flush=True)
+        if node.returncode != 0:
+            print(node.stderr[-3000:], flush=True)
+            raise RuntimeError("Share everywhere failed (see above)")
+        try:  # pressed again: refused or nothing left to send, never a second post
+            get(app, f"/api/share/{pid}/publish", token, {"clips": [mc["id"]], "platforms": [], "everywhere": True, "undo_s": 0})
         except urllib.error.HTTPError:
             pass
 
@@ -261,6 +289,15 @@ def main() -> int:
         assert titles.count(mc["title"]) == 1, f"the manual clip went up {titles.count(mc['title'])} times"
         hist = get(app, "/api/history?platform=youtube")
         assert any(r.get("clip_id") == mc["id"] and r.get("project_id") == pid for r in hist["rows"]), hist["rows"][:3]
+        st = meta.state
+        assert len(st["ig_posts"]) == 1 and len(st["fb_posts"]) == 1, (st["ig_posts"], st["fb_posts"])
+        form = next(u["form"] for u in st["ig_uploads"].values() if u.get("published"))
+        assert mc["title"] in form["caption"] and "thumb_offset" in form, form["caption"]
+        assert mc["title"] in st["fb_posts"][0]["description"], st["fb_posts"]
+        helped = [json.loads(x) for x in (home / "helped.jsonl").read_text(encoding="utf-8").splitlines()]
+        assert len(helped) == 1 and helped[0]["file_there"] and mc["title"] in helped[0]["text"], helped
+        assert helped[0]["page"] == "https://www.tiktok.com/tiktokstudio/upload", helped
+        log("Share everywhere: YouTube, Instagram, Facebook once each, TikTok with text + file + page")
         log(f"manual clip {mc['id']} on fake YouTube as {mc['title']!r} and in Upload history")
 
         # 7 (1.2.109): the long video: made, a part taken out and put back, ticked alone, shared with one click; it
@@ -284,7 +321,9 @@ def main() -> int:
 
         # no step failed anywhere along the way
         jobs = get(app, "/api/jobs")
-        failed = [f"{j['kind']} {j['id']}: {(j.get('error') or {}).get('message')}" for j in jobs if j["status"] == "error"]
+        failed = [f"{j['kind']} {j['id']}: {(j.get('error') or {}).get('message')}" for j in jobs if j["status"] == "error"
+                  # step 6 makes Facebook refuse once on purpose (the others must go on)
+                  and "action attempted has been deemed abusive" not in str((j.get("error") or {}).get("message"))]
         assert not failed, f"failed jobs: {failed}"
         text = server_log.read_text(encoding="utf-8", errors="replace")
         for line in ("Import: received", "Import: job", "ready (", "Job done: transcribe", "Job done: highlights"):
@@ -305,6 +344,7 @@ def main() -> int:
                     proc.kill()
             proc.wait(timeout=30)
         fake.stop()
+        meta.close()
         if not ok:
             try:
                 print("----- server log (tail) -----\n" + server_log.read_text(encoding="utf-8", errors="replace")[-8000:])

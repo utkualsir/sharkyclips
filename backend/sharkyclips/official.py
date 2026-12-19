@@ -36,8 +36,11 @@ from pathlib import Path
 from . import config
 
 # Flip to True when the platform has approved SharkyClips' app (see docs/platform-approval/).
-SWITCH = {"tiktok": False, "reels": False}
-PLATFORMS = ("tiktok", "reels")
+SWITCH = {"tiktok": False, "reels": False, "facebook": False}
+PLATFORMS = ("tiktok", "reels", "facebook")
+# 1.2.116: Meta lets the people with a role on its app (owner, testers) use it before the approval, so Connect shows
+# as soon as this build has the keys; anybody else gets Meta's refusal and the helped way (web/helped.py)
+BEFORE_APPROVAL = ("reels", "facebook")
 RELAY = "https://utkualsir.github.io/sharkyclips-site/connect/instagram.html"
 # The Facebook Login for Business configuration of SharkyClips' Meta app. Meta: "The config_id isn't a secret."
 REELS_CONFIG = "2405857586618657"
@@ -59,7 +62,7 @@ def switched_on(platform: str) -> bool:
 
 
 def _candidates() -> list[Path]:
-    out = []
+    out: list[Path] = []
     env = os.environ.get("SHARKYCLIPS_OFFICIAL_APPS")
     if env:
         out.append(Path(env))
@@ -70,6 +73,8 @@ def _candidates() -> list[Path]:
 
 def app(platform: str) -> dict | None:
     """SharkyClips' own app keys for the platform, or None when this build has none."""
+    if platform == "facebook":  # the same Meta app and sign-in as Instagram
+        platform = "reels"
     need = ("client_key", "client_secret") if platform == "tiktok" else ("app_id", "app_secret")
     for path in _candidates():
         try:
@@ -86,8 +91,12 @@ def app(platform: str) -> dict | None:
 
 
 def enabled(platform: str) -> bool:
-    """Automatic posting through SharkyClips' own app: switched on AND the keys are in this build."""
-    return platform in PLATFORMS and switched_on(platform) and app(platform) is not None
+    """SharkyClips' own app can be used: the keys are in this build AND it is approved, or (Meta) people with a
+    role on the app may use it already."""
+    if platform not in PLATFORMS:
+        return False
+    open_now = switched_on(platform) or (_forced() is None and platform in BEFORE_APPROVAL)
+    return open_now and app(platform) is not None
 
 
 def relay() -> str:

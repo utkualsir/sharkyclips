@@ -33,7 +33,7 @@ import { LongCard, useShareLong } from "../components/LongVideo";
 import { useLong } from "../long";
 
 type Filter = "all" | "not_shared" | "shared";
-const ORDER: Target[] = ["youtube", "reels", "tiktok"];
+const ORDER: Target[] = ["youtube", "reels", "facebook", "tiktok"];
 const UNDO_MS = 8000;
 
 /** Cards that count as "shared" for the filter and the dimming: out on at least one platform. */
@@ -84,6 +84,7 @@ export function ShareBoardView({
   const shownSeq = useRef(0);
   const storedSeq = useRef<Record<string, number>>({}); // cid -> number of its last tick (Infinity: not stored yet)
   const [sheet, setSheet] = useState<string[] | null>(null);
+  const [every, setEvery] = useState(false); // 1.2.116: the sheet was opened by "Share everywhere"
   const [card, setCard] = useState<string | null>(null); // the Edit sheet
   const [manual, setManual] = useState<{ cid: string; title: string; platform: Target } | null>(null);
   const [freeOpen, setFreeOpen] = useState(false);
@@ -321,14 +322,18 @@ export function ShareBoardView({
                   : t("pick.none")}
           </p>
         </div>
+        {/* 1.2.116: one press, every platform, no question; the button next to it opens the share screen first */}
+        <button type="button" className="btn btn-primary btn-lg share-everywhere" onClick={() => (setEvery(true), setSheet(sel))} disabled={!sel.length} data-testid="share-everywhere">
+          <Icon name="upload" /> {t("ev.btn")}
+        </button>
         <button
           type="button"
-          className="btn btn-primary btn-lg share-go"
-          onClick={() => (sel.length ? setSheet(sel) : shareLong())}
+          className="btn btn-lg share-go"
+          onClick={() => (setEvery(false), sel.length ? setSheet(sel) : shareLong())}
           disabled={!nShare}
           data-testid="share-go"
         >
-          <Icon name="upload" /> {nShare ? t("share.share_selected", { n: num(nShare) }) : t("share.share")}
+          {nShare ? t("share.share_selected", { n: num(nShare) }) : t("share.share")}
         </button>
       </div>
 
@@ -399,6 +404,7 @@ export function ShareBoardView({
         <ShareSheet
           pid={id}
           clipIds={sheet}
+          everywhere={every}
           long={longOn && sheet.length === sel.length && sheet.every((c) => sel.includes(c)) ? long : null}
           onClose={() => {
             setSheet(null);

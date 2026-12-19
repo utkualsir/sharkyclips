@@ -13,7 +13,7 @@ from . import state
 from .jobs import ACTIVE
 
 router = APIRouter()
-POSTABLE = ("tiktok", "reels")
+POSTABLE = ("tiktok", "reels", "facebook")
 
 
 def _app():
@@ -235,7 +235,7 @@ def api_forget(platform: str) -> dict:
 @router.get("/api/accounts/simple")
 def api_simple_accounts() -> dict:
     """Settings: per platform only "Connected" / "Not connected" (+ whether Connect makes sense)."""
-    return {p: PF.simple(p) for p in ("youtube", "tiktok", "reels")}
+    return {p: PF.simple(p) for p in ("youtube", "tiktok", "reels", "facebook")}
 
 
 @router.post("/api/platforms/{platform}/official/connect")
@@ -253,6 +253,16 @@ def api_official_connect(platform: str, request: Request, body: dict | None = Bo
         except Exception:  # noqa: BLE001 - the UI opens the link itself then
             opened = False
     return {"url": url, "opened": opened}
+
+
+@router.post("/api/platforms/{platform}/official/giveup")
+def api_official_give_up(platform: str) -> dict:
+    """1.2.116: Cancel while the Connect waits. Before Meta's approval that is nearly always Meta's own "you can't
+    use this app" page, which never sends anybody back here: say so, the helped way is used."""
+    name = _check(platform)
+    if name in PF.META and not PF.official_connected(name):
+        PF.connect_failed(None)
+    return PF.simple(name)
 
 
 @router.post("/api/platforms/tiktok/connect")

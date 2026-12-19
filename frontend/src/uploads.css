@@ -1,7 +1,8 @@
-/* 1.2.75 Uploads stats + YouTube quota. Colours only from themes.css (--chart-1..4 in a fixed order). */
+/* 1.2.75 Uploads stats + YouTube quota. Colours only from themes.css (--chart-1..5 in a fixed order). */
 [data-g="youtube"] { --g: var(--chart-1); }
 [data-g="reels"] { --g: var(--chart-2); }
 [data-g="tiktok"] { --g: var(--chart-3); }
+[data-g="facebook"] { --g: var(--chart-5); }
 [data-g="manual"] { --g: var(--chart-4); }
 
 .ups { display: grid; gap: 16px; min-width: 0; }

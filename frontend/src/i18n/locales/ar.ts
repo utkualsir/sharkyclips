@@ -2420,7 +2420,7 @@ const ar: Record<string, string> = {
   "mp.mode_api_hint": "يُنشر على {name} تلقائيًا (النشر التلقائي مفعّل في الإعدادات).",
   "mp.r_by_hand": "الملف قيد التجهيز، انشره بنفسك",
   "mp.ho_title": "انشره بنفسك",
-  "mp.ho_intro": "يُنشر YouTube تلقائيًا. أما Instagram وTikTok فيجهّز SharkyClips الملف المناسب وينسخ الوصف والوسوم: اسحب الملف، الصق وانشر. منصة تلو الأخرى.",
+  "mp.ho_intro": "ينشر YouTube وحده. للمنصات الأخرى يجهز SharkyClips الملف المناسب وينسخ النص والوسوم: أنت تسحب الملف وتلصق النص وتشارك. منصة بعد أخرى.",
   "mp.ho_preparing": "جارٍ تجهيز ملف {name}…",
   "mp.ho_failed": "تعذّر تجهيز ملف {name}.",
   "mp.ho_retry": "حاول مجددًا",
@@ -3977,6 +3977,19 @@ const ar: Record<string, string> = {
   "stage.long_looking": "جارٍ فحص التسجيل",
   "stage.long_render": "جارٍ إنشاء الفيديو",
   "stage.long_chapters": "جارٍ كتابة الفصول",
+  "ev.btn": "شارك في كل مكان",
+  "ev.partly": "تم، ما عدا المحدد أدناه",
+  "ev.choose": "اختر",
+  "ev.fb_no_page": "لا توجد صفحة Facebook مرتبطة، لذلك تنشر هذا بنفسك.",
+  "help.ready": "تم نسخ النص، والفيديو محدد، وصفحة الرفع مفتوحة",
+  "help.drag": "اسحب الفيديو من المجلد إلى الصفحة:",
+  "help.drag_ig": "اضغط على «إنشاء» في Instagram ثم اسحب الفيديو من المجلد إليه:",
+  "help.paste": "انقر على مربع النص، اضغط {keys}، ثم اضغط على مشاركة.",
+  "help.stalls": "قد تبقى صفحة {name} فارغة: اتصالك بالإنترنت (IPv6) يتوقف عندها. جرّب شبكة أخرى أو أوقف IPv6 من إعدادات Wi-Fi أو المودم.",
+  "help.again": "انسخ وافتح مرة أخرى",
+  "acc.simple_helped": "عند المشاركة ينسخ SharkyClips النص ويعرض الفيديو ويفتح صفحة الرفع. اسحب الفيديو إليها ثم اضغط على مشاركة.",
+  "mp.filter_facebook": "Facebook",
+  "ups.g_facebook": "Facebook",
 };
 
 export default ar;

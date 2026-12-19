@@ -24,7 +24,7 @@ export interface TrashItem {
 
 /** 1.2.47: a planned post that hasn't gone out yet */
 export interface PendingPost {
-  platform: "youtube" | "tiktok" | "reels";
+  platform: "youtube" | "tiktok" | "reels" | "facebook";
   clip_id: string;
   title: string;
   publish_at: string | null;
@@ -34,7 +34,7 @@ export interface PendingPost {
 }
 
 export interface Post {
-  platform: "youtube" | "tiktok" | "reels";
+  platform: "youtube" | "tiktok" | "reels" | "facebook";
   clip_id: string;
   id: string | null;
   url: string | null;

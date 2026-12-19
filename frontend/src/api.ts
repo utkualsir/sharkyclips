@@ -2234,7 +2234,7 @@ export interface EasySettings {
   /** 1.2.59: the mini game button while a project is processing */
   auto_clip: boolean;
   /** 1.2.18: the upload button's platform, remembered */
-  platform: "youtube" | "tiktok" | "reels";
+  platform: "youtube" | "tiktok" | "reels" | "facebook";
   study_cards: "off" | "auto";
   visualizer: "off" | "auto";
   /** 1.2.21 "Check swears strictly": auto (= Strict for vertical clips) or normal */
@@ -2633,7 +2633,7 @@ export interface WeeklyDigest {
   /** 1.2.35: the Easy clip length target set by the channel's views (null = built-in targets). */
   length_target: { mode: string; min: number; max: number; source: "channel" | "learned"; ratio?: number; n?: number } | null;
   /** 1.2.41: TikTok / Instagram posts this week (SharkyClips, by hand or in the browser). */
-  elsewhere?: { tiktok: number; reels: number; views: number | null };
+  elsewhere?: { tiktok: number; reels: number; facebook?: number; views: number | null };
 }
 
 export interface CaptionWord {

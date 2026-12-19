@@ -23,6 +23,8 @@ end), duration, viral score, title and one status per clip:
 Plan (POST .../plan) and Publish (POST .../publish) take the same body:
   {"clips": [cid, ...], "platforms": [...], "per_clip": {cid: {"platforms": [...]}},
    "overflow": "manual" | "tomorrow" | "date", "overflow_date": "YYYY-MM-DD",
+   "everywhere": bool (1.2.116 "Share everywhere": all platforms, no question: what can be fixed is fixed, a
+                 platform that can't take the clip is left out with the reason ("left"), the others go),
    "consent": bool (TikTok's own post screen, only when TikTok posts through its API),
    "when": "now" | ISO time (1.2.79: every picked platform goes at that time instead of now),
    "undo_s": 0-30 (1.2.79, publish only: the batch waits that long first; POST .../batch/undo
@@ -169,6 +171,7 @@ def _platforms_view() -> dict:
                   "connected_at": a.get("connected_at"), "pill": a["health"]["pill"], "waits_reconnect": waits,
                   # 1.2.68, said honestly: automatic TikTok drives TikTok Studio and can stop at a
                   # TikTok check (CAPTCHA, login); Instagram has no automatic posting at all
+                  "no_page": p == "facebook" and not a["connected"],
                   "auto_note": "assist" if assisted else "tiktok_beta" if p == "tiktok" and modes[p] == "browser" else
                   "tiktok_manual" if p == "tiktok" else "ig_manual" if p == "reels" and not PF.meta_on() else None}
     return out
@@ -310,6 +313,9 @@ def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
     """What goes where (nothing is changed): now, as far as today's YouTube uploads go."""
 
     A = _app()
+    every = bool(body.get("everywhere"))
+    if every:
+        body = {**body, "platforms": list(PLATFORMS), "overflow": body.get("overflow") or "tomorrow"}
     now = now or _now()
     cids = [str(c) for c in (body.get("clips") or []) if isinstance(c, str | int)][:MAX_CLIPS]
     if not cids:
@@ -344,7 +350,10 @@ def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
         todo = [p for p in todo if p not in blocked]
         row = {"clip_id": cid, "title": _title(project, cand, data, items),
                "duration": float(cand["duration"]), "already": already, "not_connected": blocked,
-               "platforms": [], "skipped": None, "problems": [], "dropped": [], "warnings": []}
+               "platforms": [], "skipped": None, "problems": [], "dropped": [], "warnings": [], "left": {}}
+        if every:
+            row["left"] = {p: {"message": f"{M.NAMES[p]} isn't connected.", "hint": "Settings > Accounts > Connect.",
+                               "code": "not_connected", "params": {}} for p in blocked}
         if todo:
             d = M.drafts(project, cand)
             tt = M._tiktok_view(M.clip_store(project, cid)["tiktok"]) if "tiktok" in todo and modes["tiktok"] == "api" \
@@ -361,8 +370,17 @@ def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
             hand = [x for x in row["problems"] if modes.get(x["platform"]) in M.HAND_MODES]
             row["problems"] = [x for x in row["problems"] if x not in hand]
             row["warnings"] += [{"code": "hand_fix", "platform": x["platform"], "problem": x["code"]} for x in hand]
+            if every:  # nobody is asked: what still can't go stays back alone
+                if "tiktok" in todo and modes["tiktok"] == "api" and not body.get("consent"):
+                    row["problems"].append({"platform": "tiktok", "code": "consent", "fix": None, "params": {}})
+                for x in row["dropped"] + [x for x in row["problems"] if x["fix"] not in M.AUTO_FIXES + TITLE_FIXES]:
+                    for p in (todo if x["platform"] == "all" else [x["platform"]]):
+                        row["left"].setdefault(p, {"message": M.problem_text(x), "hint": None, "code": x["code"],
+                                                   "params": x.get("params") or {}})
+                row["problems"] = []
+                todo = [p for p in todo if p not in row["left"]]
         if not todo:
-            row["skipped"] = "already" if already else "cant" if row["dropped"] else "no_platform"
+            row["skipped"] = "already" if already else "cant" if row["dropped"] or row["left"] else "no_platform"
             row["problems"] = []
             rows.append(row)
             continue
@@ -448,6 +466,23 @@ def _let_go(project: Project, body: dict, timeout: float = 20.0) -> None:
     t.join(timeout)
 
 
+TITLE_FIXES = ("shorten_title", "shorten_description")
+
+
+def _fix_all(project: Project, body: dict) -> None:
+    """1.2.116 "Share everywhere": the one-tap fixes (too long texts, too many hashtags) without asking."""
+    review, acc, modes = state.load_review(project), M.accounts(), M.modes_now()
+    for cid in _cids(body)[:MAX_CLIPS]:
+        try:
+            cand = state.effective_cand(_app()._cand(project, cid), review)
+            for x in M.problems(project, cand, list(PLATFORMS), M.drafts(project, cand), None, acc,
+                                float(cand["duration"]), None, modes):
+                if x["fix"] in M.AUTO_FIXES + TITLE_FIXES:
+                    M.apply_fix(project, cid, x["platform"], x["fix"])
+        except SharkyClipsError:
+            continue  # the plan says what is wrong with this clip
+
+
 def publish(project: Project, body: dict) -> dict:
     """Start a batch: the plan is made again here, then each clip goes through multipost.start."""
     _let_go(project, body)
@@ -463,9 +498,14 @@ def publish(project: Project, body: dict) -> dict:
             undo_s = max(0.0, min(float(UNDO_MAX_S), float(body.get("undo_s") or 0)))
         except (TypeError, ValueError):
             undo_s = 0.0
+        if body.get("everywhere"):
+            _fix_all(project, body)
         p = plan(project, body)
         going = [r for r in p["rows"] if r["platforms"]]
         if not going:
+            why = next((x for r in p["rows"] for x in r.get("left", {}).values()), None)
+            if why:
+                raise SharkyClipsError(why["message"], why.get("hint"))
             raise SharkyClipsError("Nothing to share: these clips are already shared or planned there.")
         if p["problems"]:
             e = SharkyClipsError("Some clips need a fix first.", "Open \"Edit per clip\" to fix them.")
@@ -476,16 +516,16 @@ def publish(project: Project, body: dict) -> dict:
                                  "Choose: upload them by hand now, or put them on tomorrow.")
             e.code = "over_limit"  # type: ignore[attr-defined]
             raise e
-        if p["needs_consent"] and not body.get("consent"):
+        if p["needs_consent"] and not body.get("everywhere") and not body.get("consent"):
             raise SharkyClipsError("Confirm TikTok's Music Usage Confirmation first.")
         chosen = [x for x in PLATFORMS if x in (body.get("platforms") or [])]
-        if chosen:
+        if chosen and not body.get("everywhere"):
             M.set_targets(chosen)  # remembered for the next time
         b = {"id": uuid.uuid4().hex[:12], "started_at": time.time(), "finished_at": None,
              "state": "waiting" if undo_s else "running", "go_at": time.time() + undo_s if undo_s else None,
              "rows": [{"clip_id": r["clip_id"], "title": r["title"], "when": r["when"], "state": "queued",
                        "platforms": [x["platform"] for x in r["platforms"]], "plan": r["platforms"],
-                       "error": None, "results": {}} for r in going],
+                       "error": None, "results": {}, "left": r.get("left") or {}} for r in going],
              "skipped": [{"clip_id": r["clip_id"], "reason": r["skipped"]} for r in p["rows"] if not r["platforms"]]}
         _save_batch(project, b)
         th = threading.Thread(target=_run_batch, args=(project.id, b["id"], bool(body.get("consent"))),
@@ -527,10 +567,18 @@ def _run_batch_inner(project_id: str, batch_id: str, consent: bool) -> None:
             sched = [x for x in row["plan"] if x.get("scheduled")]  # 1.2.79: a time the user picked
             later = [x for x in row["plan"] if x["platform"] == "youtube" and x["when"] != "now"
                      and not x.get("scheduled")]
-            if now_plats:
-                res = M.start(project, row["clip_id"], {"platforms": now_plats, "when": "now", "consent": consent,
-                                                        "remember": False})
-                row["results"].update(res.get("results") or {})
+            for plat in now_plats:  # one by one (YouTube first): what stops one never stops the others
+                try:
+                    res = M.start(project, row["clip_id"], {"platforms": [plat], "when": "now", "consent": consent,
+                                                            "remember": False})
+                    row["results"].update(res.get("results") or {})
+                except SharkyClipsError as exc:
+                    err = {"message": exc.message, "hint": exc.hint}
+                    if getattr(exc, "problems", None):
+                        err["message"] = M.problem_text(exc.problems[0])  # type: ignore[attr-defined]
+                    row["results"][plat] = {"status": "failed", "error": err}
+                except Exception as exc:  # noqa: BLE001
+                    row["results"][plat] = {"status": "failed", "error": {"message": str(exc) or type(exc).__name__, "hint": None}}
             if sched:
                 res = M.start(project, row["clip_id"], {"platforms": [x["platform"] for x in sched],
                                                         "when": sched[0]["when"], "consent": consent,
@@ -549,6 +597,8 @@ def _run_batch_inner(project_id: str, batch_id: str, consent: bool) -> None:
                 except SharkyClipsError as exc:
                     row["results"][plat] = {"status": "failed", "error": {"message": exc.message, "hint": exc.hint}}
             bad = {k: v for k, v in row["results"].items() if v.get("status") == "failed"}
+            for k, v in bad.items():  # told per platform on the result screen
+                row["left"][k] = {**(v.get("error") or {}), "code": "failed"}
             row["state"] = "failed" if bad and len(bad) == len(row["results"]) else "done"
             if bad:
                 row["error"] = next(iter(bad.values())).get("error")

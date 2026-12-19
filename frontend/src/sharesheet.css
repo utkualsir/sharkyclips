@@ -571,7 +571,7 @@
   gap: 8px;
 }
 .shs-result-list {
-  max-height: 52vh;
+  max-height: 62vh;
   overflow-y: auto;
 }
 .shs-result-clip {
@@ -612,6 +612,17 @@
   flex: 1 1 160px;
   min-width: 0;
   font-size: var(--fs-sm);
+}
+.shs-st-left .shs-st-mark,
+.shs-st-held .shs-st-mark {
+  color: var(--warn);
+}
+.shs-hand {
+  flex: 1 0 100%;
+  padding-top: 4px;
+}
+.shs-hand > .link-btn {
+  justify-self: start;
 }
 .shs-bg-note {
   font-size: var(--fs-sm);

@@ -35,6 +35,7 @@ RULES = {
     "youtube": {"max_s": 180.0, "max_bytes": 256 * 1024**3, "name": "YouTube Shorts"},
     "tiktok": {"max_s": 600.0, "max_bytes": 4 * 1024**3, "name": "TikTok"},
     "reels": {"max_s": 900.0, "max_bytes": 1024**3, "name": "Instagram Reels"},
+    "facebook": {"max_s": 1200.0, "max_bytes": 1024**3, "name": "Facebook"},
 }
 OK_VIDEO = ("h264",)
 OK_AUDIO = ("aac",)

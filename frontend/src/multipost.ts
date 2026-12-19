@@ -1,9 +1,10 @@
 // 1.2.36: one Publish button, three platforms (YouTube + Instagram Reels + TikTok) and the accounts.
 import { req } from "./api";
 
-export type Target = "youtube" | "tiktok" | "reels";
-export const TARGETS: Target[] = ["youtube", "tiktok", "reels"];
-export const TARGET_NAME: Record<Target, string> = { youtube: "YouTube", tiktok: "TikTok", reels: "Instagram" };
+export type Target = "youtube" | "tiktok" | "reels" | "facebook";
+export type Social = Exclude<Target, "youtube">;
+export const TARGETS: Target[] = ["youtube", "tiktok", "reels", "facebook"];
+export const TARGET_NAME: Record<Target, string> = { youtube: "YouTube", tiktok: "TikTok", reels: "Instagram", facebook: "Facebook" };
 
 export type PostStatus = "idle" | "scheduled" | "preparing" | "uploading" | "processing" | "ready" | "published" | "failed" | "cancelled" | "paused";
 
@@ -159,6 +160,7 @@ export interface PublishView {
     youtube: { title: string; description: string; full_description: string; hashtags: string[]; tags: string[]; edited: boolean };
     tiktok: { caption: string; edited: boolean };
     reels: { caption: string; edited: boolean };
+    facebook: { caption: string; edited: boolean };
   };
   accounts: Accounts;
   states: ClipPosts;
@@ -169,6 +171,7 @@ export interface PublishView {
     youtube: { title: number; description: number; tags?: number; max_seconds: number; min_seconds: number };
     tiktok: { caption: number; max_seconds: number; min_seconds: number };
     reels: { caption: number; hashtags: number; max_seconds: number; min_seconds: number };
+    facebook: { caption: number; hashtags: number; max_seconds: number; min_seconds: number };
   };
   duration: number;
   cover_ms: number;
@@ -195,9 +198,6 @@ export interface HandoffPlatform extends PostState {
   caption: string;
   upload_page: string;
   ai_label: boolean;
-  /** 1.2.50 Instagram Manual mode: the caption cut into what the Instagram app asks for */
-  parts?: { title: string; description: string; hashtags: string; caption: string };
-  manual_mode?: boolean;
 }
 
 /** 1.2.50: Instagram posts waiting for you (Manual mode) and the paused automatic ones. */
@@ -230,7 +230,7 @@ export const igManualApi = {
 export interface Handoff {
   project_id: string;
   clip_id: string;
-  platforms: Partial<Record<"tiktok" | "reels", HandoffPlatform>>;
+  platforms: Partial<Record<Social, HandoffPlatform>>;
 }
 
 export interface StartResult {
@@ -255,6 +255,9 @@ export const publishApi = {
   unplan: (pid: string, cid: string, p: Target) => req<PublishView>("POST", `${B(pid, cid)}/unplan/${p}`),
   handoff: (pid: string, cid: string, targets?: Target[]) => req<Handoff>("GET", `${B(pid, cid)}/handoff${q(targets)}`),
   shared: (pid: string, cid: string, p: Target, url?: string) => req<Handoff>("POST", `${B(pid, cid)}/shared/${p}`, { url: url ?? "" }),
+  /** 1.2.116 helped sharing, on this computer: text copied, upload page open, video selected in its folder */
+  help: (pid: string, cid: string, p: Target) =>
+    req<{ copied: boolean; opened: boolean; shown: boolean; stalls?: boolean; file: string; page: string; caption: string }>("POST", `${B(pid, cid)}/help/${p}`),
   targets: () => req<{ targets: Target[] }>("GET", "/api/publish/targets"),
   setTargets: (targets: Target[]) => req<{ targets: Target[] }>("PUT", "/api/publish/targets", { targets }),
 };
@@ -266,6 +269,9 @@ export type SimpleAccount = {
   reconnect: boolean;
   can_connect: boolean;
   filled_page?: boolean;
+  /** 1.2.116 Meta: the app is approved for everybody; note = how the last Connect ended */
+  approved?: boolean;
+  note?: { code: string; message: string | null; hint: string | null } | null;
   account?: string | null; // 1.2.105: which account is connected, with its picture
   avatar?: boolean;
   connected_at?: string | number | null;
@@ -275,10 +281,11 @@ export type SimpleAccounts = Record<Target, SimpleAccount>;
 export const accountsApi = {
   list: () => req<Accounts>("GET", "/api/accounts"),
   simple: () => req<SimpleAccounts>("GET", "/api/accounts/simple"),
-  officialConnect: (p: "tiktok" | "reels") =>
+  officialConnect: (p: Social) =>
     req<{ url: string; opened: boolean }>("POST", `/api/platforms/${p}/official/connect`, { open: true }),
+  officialGiveUp: (p: Social) => req<SimpleAccount>("POST", `/api/platforms/${p}/official/giveup`),
   check: (p: Target) => req<Accounts>("POST", `/api/accounts/${p}/check`),
-  disconnect: (p: "tiktok" | "reels") => req<Accounts>("DELETE", `/api/accounts/${p}`),
+  disconnect: (p: Social) => req<Accounts>("DELETE", `/api/accounts/${p}`),
   avatar: (p: Target, stamp: string | number = "") => `/api/accounts/${p}/avatar?v=${encodeURIComponent(String(stamp))}`,
   tiktokRedirect: () => req<{ redirect_uri: string }>("GET", "/api/platforms/tiktok/redirect"),
   tiktokConnect: (client_key: string, client_secret: string) =>
@@ -307,7 +314,7 @@ export function todo(posts: ClipPosts | undefined | null, targets: Target[]): Ta
 
 /** The platforms that go "by hand" after Publish: semi mode and not out yet. */
 export function byHand(targets: Target[], modes: Partial<Record<Target, PostMode>> | null | undefined, posts?: ClipPosts | null): Target[] {
-  return (["reels", "tiktok"] as Target[]).filter(
+  return (["reels", "facebook", "tiktok"] as Target[]).filter(
     (p) => targets.includes(p) && (modes?.[p] ?? "semi") === "semi" && posts?.[p]?.status !== "published",
   );
 }

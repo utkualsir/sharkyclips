@@ -224,6 +224,7 @@ def platforms_fake(monkeypatch, tmp_path, cfg):  # noqa: F811
     for p in ("tiktok", "reels"):
         PF.forget(p)
     PF._creator_cache.clear()
+    PF._connect_note.clear()
     config.update(platform_modes={}, publish_targets=None, ig_paused_at=1.0)
     _clean_projects()
     yield f
@@ -232,18 +233,21 @@ def platforms_fake(monkeypatch, tmp_path, cfg):  # noqa: F811
     for p in ("tiktok", "reels"):
         PF.forget(p)
     PF._creator_cache.clear()
+    PF._connect_note.clear()
     config.update(platform_modes={}, publish_targets=None)
     _clean_projects()
 
 
 def test_switch_off_nothing_talks_to_tiktok_or_instagram(platforms_fake, monkeypatch):
     monkeypatch.delenv("SHARKYCLIPS_OFFICIAL_API", raising=False)
-    assert official.SWITCH == {"tiktok": False, "reels": False}  # until the platforms approve the app
+    assert official.SWITCH == {"tiktok": False, "reels": False, "facebook": False}  # until the platforms approve the app
+    monkeypatch.setenv("SHARKYCLIPS_OFFICIAL_APPS", "none.json")  # an installation without the keys
+    monkeypatch.setattr(official, "FILE", "no_such_official_apps.json")
     assert not official.enabled("tiktok") and not official.enabled("reels") and not PF.meta_on()
     c = _client()
     simple = c.get("/api/accounts/simple").json()
     for p in ("tiktok", "reels"):
-        assert simple[p]["connected"] is False and simple[p]["can_connect"] is False and simple[p]["filled_page"]
+        assert simple[p]["connected"] is False and simple[p]["can_connect"] is False and not simple[p]["note"]
         r = c.post(f"/api/platforms/{p}/official/connect", json={"open": False})
         assert r.status_code == 400
     with pytest.raises(SharkyClipsError):

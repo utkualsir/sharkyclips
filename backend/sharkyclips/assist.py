@@ -532,6 +532,11 @@ def open_folder(path: Path) -> None:
 # ===================================================================== extension seen?
 
 
+def has_helper(key: str) -> bool:
+    """1.2.116: this browser can be trusted to fill the page in (else the page would just stay empty)."""
+    return can_fill(key) and (bool(BROWSERS[key].get("autoload")) or seen(key) > 0)
+
+
 def seen(key: str | None = None) -> float:
     """When the extension last spoke to SharkyClips (from this browser, when given)."""
     d = load_state()

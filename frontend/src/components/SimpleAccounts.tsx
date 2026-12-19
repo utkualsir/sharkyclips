@@ -6,13 +6,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type YoutubeStatus } from "../api";
 import { useI18n } from "../i18n";
 import { useMeta } from "../meta";
-import { accountsApi, TARGET_NAME, type SimpleAccount, type SimpleAccounts as Simple, type Target } from "../multipost";
+import { accountsApi, TARGET_NAME, type SimpleAccount, type SimpleAccounts as Simple, type Social, type Target } from "../multipost";
 import { useToast } from "../toast";
 import { AccountPicture, accountsChanged } from "./Accounts";
 import { PlatformIcon } from "./PlatformIcons";
 import { ConnectYoutube, setTipSeen, useYoutubeConnect, WarningTip } from "./YoutubeConnect";
 
-const ORDER: Target[] = ["youtube", "tiktok", "reels"];
+const ORDER: Target[] = ["youtube", "reels", "facebook", "tiktok"];
 
 function Pill({ on }: { on: boolean }) {
   const { t } = useI18n();
@@ -70,7 +70,12 @@ function SocialButton({ a, onDone }: { a: SimpleAccount; onDone: () => void }) {
   const { t } = useI18n();
   const toast = useToast();
   const [waiting, setWaiting] = useState(false);
-  const p = a.platform as "tiktok" | "reels";
+  const p = a.platform as Social;
+  // Meta's own "you can't use this app" page never comes back here: Cancel (or 10 minutes) ends the wait
+  const giveUp = () => {
+    setWaiting(false);
+    accountsApi.officialGiveUp(p).catch(() => {}).finally(onDone);
+  };
   useEffect(() => {
     if (!waiting) return;
     const iv = window.setInterval(async () => {
@@ -80,9 +85,12 @@ function SocialButton({ a, onDone }: { a: SimpleAccount; onDone: () => void }) {
         toast({ kind: "ok", text: t("acc.simple_connected", { name: TARGET_NAME[p] }) });
         accountsChanged();
         onDone();
+      } else if (x?.[p].note) {
+        setWaiting(false); // Meta said no: the row says what happens instead
+        onDone();
       }
     }, 2000);
-    const stop = window.setTimeout(() => setWaiting(false), 10 * 60 * 1000);
+    const stop = window.setTimeout(giveUp, 10 * 60 * 1000);
     return () => {
       window.clearInterval(iv);
       window.clearTimeout(stop);
@@ -93,7 +101,7 @@ function SocialButton({ a, onDone }: { a: SimpleAccount; onDone: () => void }) {
     return (
       <span className="sacc-wait" role="status">
         <span className="spinner" aria-hidden="true" /> {t("acc.simple_waiting")}
-        <button type="button" className="link-btn" onClick={() => setWaiting(false)}>
+        <button type="button" className="link-btn" onClick={giveUp}>
           {t("common.cancel")}
         </button>
       </span>
@@ -177,8 +185,10 @@ export function SimpleAccounts() {
                     <bdi>{x.account}</bdi>
                   </span>
                 )}
-                {x && !x.connected && p !== "youtube" && !x.can_connect && (
-                  <span className="muted sacc-note">{t("acc.simple_filled")}</span>
+                {x && !x.connected && p !== "youtube" && (
+                  <span className="muted sacc-note" data-testid={`sacc-note-${p}`}>
+                    {x.note?.message ? [x.note.message, x.note.hint].filter(Boolean).join(" ") : t(x.filled_page ? "acc.simple_filled" : "acc.simple_helped")}
+                  </span>
                 )}
               </div>
               {x ? <Pill on={x.connected} /> : <span className="sacc-pill-ph" aria-hidden="true" />}

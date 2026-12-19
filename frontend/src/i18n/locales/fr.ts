@@ -2664,7 +2664,7 @@ const fr: Record<string, string> = {
   "mp.mode_api_hint": "Partagé sur {name} tout seul (le partage automatique est activé dans les Paramètres).",
   "mp.r_by_hand": "fichier en cours, tu le postes toi-même",
   "mp.ho_title": "Tu le postes toi-même",
-  "mp.ho_intro": "YouTube poste tout seul. Pour Instagram et TikTok, SharkyClips crée le bon fichier, copie la légende et les hashtags : tu glisses le fichier dedans, colles et partages. Une plateforme après l'autre.",
+  "mp.ho_intro": "YouTube publie tout seul. Pour les autres plateformes, SharkyClips prépare le bon fichier et copie le texte et les hashtags : tu déposes le fichier, tu colles et tu partages. Une plateforme après l'autre.",
   "mp.ho_preparing": "Création du fichier {name}…",
   "mp.ho_failed": "Le fichier {name} n'a pas pu être créé.",
   "mp.ho_retry": "Réessayer",
@@ -4243,6 +4243,19 @@ const fr: Record<string, string> = {
   "stage.long_looking": "Lecture de l'enregistrement",
   "stage.long_render": "Création de la vidéo",
   "stage.long_chapters": "Rédaction des chapitres",
+  "ev.btn": "Partager partout",
+  "ev.partly": "C'est fait, sauf ce qui est signalé ci-dessous",
+  "ev.choose": "Choisir",
+  "ev.fb_no_page": "Aucune Page Facebook n'est connectée : celle-ci, tu la publies toi-même.",
+  "help.ready": "Le texte est copié, la vidéo est sélectionnée et la page d'envoi est ouverte",
+  "help.drag": "Fais glisser la vidéo du dossier vers la page :",
+  "help.drag_ig": "Appuie sur « Créer » dans Instagram, puis fais glisser la vidéo du dossier dedans :",
+  "help.paste": "Clique dans la zone de texte, appuie sur {keys}, puis sur Partager.",
+  "help.stalls": "La page {name} peut rester vide : ta connexion internet (IPv6) y reste bloquée. Essaie un autre réseau ou désactive l'IPv6 dans les réglages du Wi-Fi ou de la box.",
+  "help.again": "Copier et ouvrir à nouveau",
+  "acc.simple_helped": "Quand tu partages, SharkyClips copie le texte, montre la vidéo et ouvre la page d'envoi. Tu fais glisser la vidéo et tu cliques sur Partager.",
+  "mp.filter_facebook": "Facebook",
+  "ups.g_facebook": "Facebook",
 };
 
 export default fr;

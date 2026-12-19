@@ -18,6 +18,8 @@ Instagram account sits behind FB_IG_ID; the Reels routes are shared with the Ins
                   "assigned" (1.2.114): shared in the Unified Login, /me/assigned_instagram_accounts
   fb_codes        Unified Login codes the token exchange takes; fb_expires_in: what it answers
   fb_no_publish   the token sees the account but may not post (content_publishing_limit: code 10)
+  fb_page_post    1.2.116: a Facebook Page was shared and the app may post there (PAGE_TOKEN);
+                  posts land in fb_posts, fb_fail_post: the next N posts are refused
   fb_revoked      every Facebook Graph call answers 190 (the token was revoked)
 """
 
@@ -27,6 +29,7 @@ import base64
 import hashlib
 import http.server
 import json
+import re
 import threading
 import time
 from datetime import datetime, timezone
@@ -35,6 +38,7 @@ from urllib.parse import parse_qs, urlparse
 IG_TOKEN = "IGTOKEN-0123456789abcdef"
 FB_TOKEN = "EAAFAKE0123456789abcdefSYSTEMUSER"
 FB_IG_ID = "17841400000000001"
+PAGE_ID, PAGE_TOKEN = "1001", "EAAPAGE0123456789abcdef"  # 1.2.116: the Facebook Page the person shared
 FB_IG = {"id": FB_IG_ID, "username": "democreator48", "profile_picture_url": ""}
 
 
@@ -48,7 +52,8 @@ class FakePlatforms:
                       "ig_processing_polls": 0, "ig_rate_limit": 0, "ig_fail_publish": 0, "ig_media": [],
                       "ig_codes": {}, "ig_deleted": [], "ig_container_polls": {}, "calls": [],
                       "fb_pages": "pages", "fb_no_publish": False, "fb_revoked": False, "fb_calls": [],
-                      "fb_codes": {}, "fb_expires_in": None, "fb_revokes": 0,
+                      "fb_codes": {}, "fb_page_post": False, "fb_posts": [], "fb_reels": {}, "fb_fail_post": 0,
+                      "fb_app_id": "sc-official-ig", "fb_expires_in": None, "fb_revokes": 0,
                       "upload_auth": []}
         self.lock = threading.Lock()
         fake = self
@@ -91,6 +96,10 @@ class FakePlatforms:
                         self._json(200, {"access_token": FB_TOKEN, "token_type": "bearer",
                                          **({"expires_in": st["fb_expires_in"]} if st["fb_expires_in"] else {})})
                     return None
+                if token == PAGE_TOKEN and not st["fb_revoked"]:
+                    return self._page(method, path.removeprefix("/v27.0/"), q)
+                if path == "/v27.0/debug_token" and token == "sc-official-ig|sc-official-igs":
+                    token = FB_TOKEN
                 if st["fb_revoked"] or token != FB_TOKEN:
                     msg = "Error validating access token: The session has been invalidated" if st["fb_revoked"] \
                         else "Invalid OAuth access token - Cannot parse access token"
@@ -101,6 +110,14 @@ class FakePlatforms:
                     st["fb_revokes"] += 1
                     self._json(200, {"success": True})
                     return None
+                if rest == "me/permissions":
+                    perms = ["pages_show_list", "instagram_basic", "instagram_content_publish"] \
+                        + (["pages_read_engagement", "pages_manage_posts"] if st["fb_page_post"] else [])
+                    self._json(200, {"data": [{"permission": x, "status": "granted"} for x in perms]})
+                    return None
+                if rest == "me/assigned_pages":
+                    self._json(200, {"data": []})
+                    return None
                 if rest == "me/assigned_instagram_accounts":
                     shared = [{"id": FB_IG_ID, "username": FB_IG["username"]}] if st["fb_pages"] == "assigned" else []
                     self._json(200, {"data": shared})
@@ -109,13 +126,16 @@ class FakePlatforms:
                     self._json(200, {"id": "61550000000001", "name": "SharkyClips system user"})
                     return None
                 if rest == "debug_token":
-                    self._json(200, {"data": {"type": "SYSTEM_USER", "is_valid": True, "expires_at": 0,
+                    self._json(200, {"data": {"type": "SYSTEM_USER", "is_valid": True, "expires_at": 0, "app_id": st["fb_app_id"],
                                               "scopes": ["instagram_basic", "instagram_content_publish",
                                                          "instagram_manage_insights", "pages_show_list"]}})
                     return None
                 ig = {"instagram_business_account": FB_IG}
                 if rest == "me/accounts":
-                    pages = [{"id": "1001", "name": "Demo", **ig}] if st["fb_pages"] == "pages" else []
+                    pages = [{"id": PAGE_ID, "name": "Demo", **ig}] if st["fb_pages"] == "pages" else []
+                    if st["fb_page_post"]:
+                        pages = [{"id": PAGE_ID, "name": "Demo Page", "access_token": PAGE_TOKEN,
+                                  "tasks": ["CREATE_CONTENT", "MANAGE"], **(ig if st["fb_pages"] == "pages" else {})}]
                     self._json(200, {"data": pages})
                     return None
                 if rest == "me/businesses":
@@ -132,6 +152,30 @@ class FakePlatforms:
                     return "/v21.0/" + rest.replace(FB_IG_ID, "1784", 1)
                 self._json(400, {"error": {"code": 100, "message": "Unsupported get request. Object does not exist"}})
                 return None
+
+            def _page(self, method: str, rest: str, q: dict) -> None:
+                """The Page's own calls (Reels Publishing API, /videos, the state of one video)."""
+                st = fake.state
+                if method == "POST" and rest in (f"{PAGE_ID}/video_reels", f"{PAGE_ID}/videos"):
+                    phase = q.get("upload_phase")
+                    if phase == "start":
+                        vid = f"77{len(st['fb_reels']) + 1}"
+                        st["fb_reels"][vid] = {"bytes": 0}
+                        return self._json(200, {"video_id": vid, "upload_url": f"https://rupload.facebook.com/video-upload/v27.0/{vid}"})
+                    if st["fb_fail_post"] > 0:
+                        st["fb_fail_post"] -= 1
+                        return self._json(400, {"error": {"code": 368, "message": "The action attempted has been deemed abusive"}})
+                    vid = q.get("video_id") or f"88{len(st['fb_posts']) + 1}"
+                    st["fb_posts"].append({"id": vid, "description": q.get("description"), "state": q.get("video_state"),
+                                           "bytes": (st["fb_reels"].get(vid) or {}).get("bytes")})
+                    return self._json(200, {"success": True, "id": vid, "post_id": vid})
+                if rest == f"{PAGE_ID}/videos":
+                    return self._json(200, {"data": [{"id": p["id"], "description": p["description"]} for p in st["fb_posts"]]})
+                out = any(p["id"] == rest for p in st["fb_posts"])
+                return self._json(200, {"id": rest, "permalink_url": f"/reel/{rest}/", "status": {
+                    "video_status": "ready" if out else "upload_complete",
+                    "publishing_phase": {"status": "complete" if out else "not_started",
+                                         **({"publish_status": "published"} if out else {})}}})
 
             def do_GET(self):  # noqa: N802
                 u = urlparse(self.path)
@@ -211,11 +255,17 @@ class FakePlatforms:
                 ctype = self.headers.get("Content-Type") or ""
                 form = {k: v[0] for k, v in parse_qs(raw.decode(errors="replace")).items()} \
                     if "x-www-form-urlencoded" in ctype else {}
+                if ctype.startswith("multipart/form-data"):  # a Page's /videos: the fields next to the file
+                    form = {m[0].decode(): m[1].decode() for m in
+                            re.findall(rb'name="(\w+)"\r\n\r\n(.*?)\r\n--', raw, re.S)}
                 if u.path.startswith("/v27.0/"):
-                    path = self._fb("POST", u.path, form.get("access_token"), {"fields": "status_code"})
+                    path = self._fb("POST", u.path, form.get("access_token"), {**form, "fields": "status_code"})
                     if path is None:
                         return
                     u = u._replace(path=path)
+                if u.path.startswith("/video-upload/"):  # a Facebook Reel's bytes
+                    st["fb_reels"][u.path.split("/")[-1]]["bytes"] = len(raw)
+                    return self._json(200, {"success": True})
                 if u.path == "/v2/oauth/revoke/":
                     st.setdefault("tt_revoked", []).append(form.get("token"))
                     return self._json(200, {})

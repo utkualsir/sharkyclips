@@ -23,6 +23,14 @@ export function PlatformIcon({ p, size = 18 }: { p: Target; size?: number }) {
       </svg>
     );
   }
+  if (p === "facebook") {
+    return (
+      <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="pf-icon">
+        <circle cx="12" cy="12" r="10.5" fill="#0866FF" />
+        <path d="M13.3 22.4v-7.6h2.6l.5-3.2h-3.1V9.5c0-.9.4-1.7 1.8-1.7h1.4V5.1s-1.2-.2-2.4-.2c-2.5 0-4.1 1.5-4.1 4.2v2.5H7.2v3.2H10v7.6z" fill="#fff" />
+      </svg>
+    );
+  }
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="pf-icon">
       <defs>

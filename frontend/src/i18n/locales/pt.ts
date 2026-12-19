@@ -2664,7 +2664,7 @@ const pt: Record<string, string> = {
   "mp.mode_api_hint": "Postado no {name} sozinho (o post automático está ligado nas Configurações).",
   "mp.r_by_hand": "arquivo chegando, poste ele mesmo",
   "mp.ho_title": "Poste ele mesmo",
-  "mp.ho_intro": "O YouTube posta sozinho. Para Instagram e TikTok, o SharkyClips cria o arquivo certo, copia a legenda e as hashtags: você joga o arquivo lá, cola e compartilha. Uma plataforma de cada vez.",
+  "mp.ho_intro": "O YouTube publica sozinho. Para as outras plataformas, o SharkyClips prepara o arquivo certo e copia o texto e as hashtags: você solta o arquivo, cola e compartilha. Uma plataforma de cada vez.",
   "mp.ho_preparing": "Criando o arquivo {name}…",
   "mp.ho_failed": "O arquivo {name} não pôde ser criado.",
   "mp.ho_retry": "Tentar novamente",
@@ -4243,6 +4243,19 @@ const pt: Record<string, string> = {
   "stage.long_looking": "Analisando a gravação",
   "stage.long_render": "Criando o vídeo",
   "stage.long_chapters": "Escrevendo os capítulos",
+  "ev.btn": "Compartilhar em todo lugar",
+  "ev.partly": "Pronto, menos o que está marcado abaixo",
+  "ev.choose": "Escolher",
+  "ev.fb_no_page": "Nenhuma Página do Facebook está conectada, então este você mesmo publica.",
+  "help.ready": "O texto está copiado, o vídeo selecionado e a página de envio aberta",
+  "help.drag": "Arraste o vídeo da pasta para a página:",
+  "help.drag_ig": "Toque em “Criar” no Instagram e arraste o vídeo da pasta para lá:",
+  "help.paste": "Clique na caixa de texto, aperte {keys} e depois Compartilhar.",
+  "help.stalls": "A página do {name} pode ficar vazia: sua conexão com a internet (IPv6) trava nela. Tente outra rede ou desative o IPv6 nas configurações do Wi-Fi ou do modem.",
+  "help.again": "Copiar e abrir de novo",
+  "acc.simple_helped": "Ao compartilhar, o SharkyClips copia o texto, mostra o vídeo e abre a página de envio. Você arrasta o vídeo e toca em Compartilhar.",
+  "mp.filter_facebook": "Facebook",
+  "ups.g_facebook": "Facebook",
 };
 
 export default pt;

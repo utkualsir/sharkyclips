@@ -2528,7 +2528,7 @@ const es: Record<string, string> = {
   "mp.mode_api_hint": "Publicado en {name} por sí mismo (la publicación automática está activada en Configuración).",
   "mp.r_by_hand": "archivo llegando, publícalo tú mismo",
   "mp.ho_title": "Públicalo tú mismo",
-  "mp.ho_intro": "YouTube lo publica por sí mismo. Para Instagram y TikTok, SharkyClips genera el archivo correcto, copia la descripción y las etiquetas: solo arrastra el archivo, pega y comparte. Una plataforma a la vez.",
+  "mp.ho_intro": "YouTube se publica solo. Para las otras plataformas, SharkyClips prepara el archivo y copia el texto y los hashtags: tú sueltas el archivo, pegas y compartes. Una plataforma tras otra.",
   "mp.ho_preparing": "Creando el archivo {name}…",
   "mp.ho_failed": "No se pudo crear el archivo {name}.",
   "mp.ho_retry": "Inténtalo de nuevo",
@@ -4107,6 +4107,19 @@ const es: Record<string, string> = {
   "stage.long_looking": "Revisando la grabación",
   "stage.long_render": "Creando el video",
   "stage.long_chapters": "Escribiendo los capítulos",
+  "ev.btn": "Compartir en todas partes",
+  "ev.partly": "Listo, menos lo marcado abajo",
+  "ev.choose": "Elegir",
+  "ev.fb_no_page": "No hay ninguna página de Facebook conectada, así que este lo publicas tú.",
+  "help.ready": "El texto está copiado, el video seleccionado y la página de subida abierta",
+  "help.drag": "Arrastra el video de la carpeta a la página:",
+  "help.drag_ig": "Pulsa “Crear” en Instagram y arrastra el video de la carpeta ahí dentro:",
+  "help.paste": "Haz clic en el cuadro de texto, pulsa {keys} y luego Compartir.",
+  "help.stalls": "La página de {name} puede quedarse vacía: tu conexión a internet (IPv6) se atasca en ella. Prueba otra red o desactiva IPv6 en los ajustes del Wi-Fi o del módem.",
+  "help.again": "Copiar y abrir otra vez",
+  "acc.simple_helped": "Al compartir, SharkyClips copia el texto, muestra el video y abre la página de subida. Tú arrastras el video y pulsas Compartir.",
+  "mp.filter_facebook": "Facebook",
+  "ups.g_facebook": "Facebook",
 };
 
 export default es;
