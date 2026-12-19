@@ -64,6 +64,7 @@ def env_for(home: Path, google: str, meta: str = "") -> dict:
     fake = {"SHARKYCLIPS_TIKTOK_ENDPOINT": meta, "SHARKYCLIPS_IG_ENDPOINT": meta, "SHARKYCLIPS_FB_ENDPOINT": meta,
             "SHARKYCLIPS_OFFICIAL_RELAY": f"{meta}/relay/instagram"} if meta else {}
     return {**env, **fake, "SHARKYCLIPS_HELP_LOG": str(home / "helped.jsonl"),
+            "SHARKYCLIPS_ASSIST_DEFAULT": "semi",  # never the real TikTok / Instagram page in this computer's browser
             "SHARKYCLIPS_HOME": str(home), "SHARKYCLIPS_NO_MIGRATE": "1",
             "SHARKYCLIPS_DOWNLOADS": str(home / "downloads"), "SHARKYCLIPS_QUEUE_HOME": str(home / "queue"),
             "SHARKYCLIPS_YT_ENDPOINT": google, "SHARKYCLIPS_NO_BROWSER": "1", "SHARKYCLIPS_NO_KEYCHAIN": "1",
@@ -295,7 +296,8 @@ def main() -> int:
         assert mc["title"] in form["caption"] and "thumb_offset" in form, form["caption"]
         assert mc["title"] in st["fb_posts"][0]["description"], st["fb_posts"]
         helped = [json.loads(x) for x in (home / "helped.jsonl").read_text(encoding="utf-8").splitlines()]
-        assert len(helped) == 1 and helped[0]["file_there"] and mc["title"] in helped[0]["text"], helped
+        # once by itself, once more after the check let the filled-in page give up
+        assert len(helped) == 2 and helped[0] == helped[1] and helped[0]["file_there"] and mc["title"] in helped[0]["text"], helped
         assert helped[0]["page"] == "https://www.tiktok.com/tiktokstudio/upload", helped
         log("Share everywhere: YouTube, Instagram, Facebook once each, TikTok with text + file + page")
         log(f"manual clip {mc['id']} on fake YouTube as {mc['title']!r} and in Upload history")

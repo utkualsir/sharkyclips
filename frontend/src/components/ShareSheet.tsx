@@ -993,7 +993,7 @@ function rowOf(c: ShareCard, p: Target, left: LeftOut | undefined, t: T): Row {
   if (s?.status === "published") return { kind: "out", url: s.url };
   if (s?.status === "failed") return { kind: "failed", msg: s.error?.message ?? null, hint: s.error?.hint ?? null };
   if (a && (a.state === "confirm" || a.state === "tab_closed")) return { kind: "confirm", assistId: a.id };
-  if (a) return { kind: "assist" };
+  if (a && a.state !== "fallback") return { kind: "assist", code: a.state }; // given up on the page: the two steps by hand
   const held = c.status.waits.find((x) => x.platform === p && (x.code === "reconnect" || x.code === "bleep_check"));
   if (held) return { kind: "held", code: held.code, msg: held.code === "reconnect" ? t("ss.yt_waits") : held.message, hint: held.code === "reconnect" ? null : held.hint ?? null };
   if (s && ["preparing", "uploading", "processing"].includes(s.status)) return { kind: "busy", pct: s.progress };
@@ -1018,6 +1018,7 @@ function rowText(r: Row, p: Target, t: T, lang: string, num: (n: number) => stri
     case "hand":
       return t("ss.st_hand");
     case "assist":
+      if (r.code === "login" || r.code === "captcha") return t(`assist.st_${r.code}`, { p: TARGET_NAME[p] });
       return t("ss.st_assist", { p: TARGET_NAME[p] });
     case "confirm":
       return t("ss.st_confirm");

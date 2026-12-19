@@ -21,6 +21,15 @@ const errors = [];
 const tabs = [];
 page.on("pageerror", (e) => errors.push(e.message));
 context.on("page", (p) => tabs.push(p.url()));
+// what the server says about TikTok's page in the browser (Edge, Opera and Brave are filled in there); null = as it is
+let assist = null;
+await page.route(new RegExp(`/api/share/${encodeURIComponent(pid)}(\\?|$)`), async (route) => {
+  if (!assist || route.request().method() !== "GET") return route.continue();
+  const r = await route.fetch();
+  const board = await r.json();
+  for (const c of board.clips ?? []) if (c.id === cid) c.status.assist = [{ platform: "tiktok", id: "x", state: assist }];
+  return route.fulfill({ response: r, json: board });
+});
 const shot = (n) => page.screenshot({ path: `${shots}/everywhere-${n}.png` });
 const kinds = () => page.locator('[data-testid^="shs-st-"]').evaluateAll((els) => Object.fromEntries(els.map((e) => [e.dataset.testid.slice(7), e.dataset.kind])));
 const until = async (what, fn) => {
@@ -56,6 +65,14 @@ try {
   const why = (await page.locator('[data-testid="shs-st-facebook"] .shs-st-text').textContent()) || "";
   if (!/Facebook/.test(why)) fail(`Facebook's line doesn't say why: "${why}"`);
   await shot("result");
+  const line = page.locator('[data-testid="shs-st-tiktok"]');
+  assist = "login"; // the page wants a login: the line says so
+  await until("TikTok wants a login", (x) => x.tiktok === "assist");
+  if (!/log in/i.test((await line.textContent()) || "")) fail(`the login isn't asked for: "${await line.textContent()}"`);
+  assist = "fallback"; // the browser could not fill the page in: the two steps come back, never "press Post there"
+  await until("TikTok after the page gave up", (x) => x.tiktok === "hand");
+  await page.locator('[data-testid="help-tiktok"]').waitFor({ timeout: 20000 }).catch(() => fail("no steps after the page gave up"));
+  assist = null;
   await page.locator('[data-testid="shs-st-facebook"] button').first().click(); // Try again
   await until("Facebook after Try again", (x) => x.facebook === "out");
   await page.locator('[data-testid="help-done-tiktok"]').click();
