@@ -60,9 +60,9 @@ def ready_file(project: Project, d: dict | None = None) -> Path | None:
 
 
 def job_of(project_id: str) -> Job | None:
-    """The job that works on the long video now (its swear check counts)."""
+    """The job that works on the long video now (its swear check and its chapter names count)."""
     jobs = [j for j in _app().jobs.for_project(project_id) if j.status in ACTIVE
-            and (j.kind == "long_video" or (j.kind == "swearscan" and j.params.get("long")))]
+            and (j.kind in ("long_video", "long_chapters") or (j.kind == "swearscan" and j.params.get("long")))]
     return min(jobs, key=lambda j: (j.status != "running", j.created), default=None)
 
 
@@ -124,6 +124,19 @@ def on_job_finished(job: Job) -> None:
         if job.status != "done":
             patch(p, checked=True)  # (a check that can't run never blocks the video: the transcript's bleeps stay)
         submit_long(job.project_id)
+
+
+def submit_chapters(project_id: str) -> Job:
+    """"Write the names again": every chapter stays where it is, only names you typed yourself stay too."""
+    A = _app()
+
+    def run(job: Job):
+        A.jobs.update(job, stage="long_chapters", progress=None)
+        chap = fullvideo.rename_chapters(A.get_project(project_id))
+        return {"chapters": len(chap)}
+
+    return A.jobs.submit("long_chapters", "gpu", project_id, {}, run, lambda job: upload_when_ready(A.get_project(project_id)),
+                         key=f"long_chapters:{project_id}")
 
 
 def go_on() -> list[str]:
@@ -305,9 +318,9 @@ def after_clips(project: Project) -> Job | None:
 
 def upload_when_ready(project: Project) -> bool:
     """"Share" was pressed: up it goes once it is made, its 10 seconds of Undo are over and YouTube is signed in
-    (the publish loop asks again: fullvideo_api.tick)."""
+    (the publish loop asks again: fullvideo_api.tick). Your clips come first: it never takes the day's last uploads."""
     from .. import youtube
-    from .fullvideo_api import submit_upload
+    from .fullvideo_api import clips_waiting, submit_upload
 
     with _share_lock:
         d = fullvideo.load(project) or {}
@@ -316,6 +329,8 @@ def upload_when_ready(project: Project) -> bool:
         if time.time() < float(d.get("share_at") or 0) or job_of(project.id) is not None and not _finishing(project.id):
             return False
         if longfacts.mode() != "raw" and ready_file(project) is None:
+            return False
+        if 0 < youtube.uploads_left() <= clips_waiting():
             return False
         try:
             fullvideo.refresh_time(project)
@@ -411,7 +426,7 @@ def view(project: Project) -> dict:
             "open": plan["open"], "cold_open": (d.get("user") or {}).get("cold_open") is not False and bool((d.get("auto") or {}).get("open")),
             "can_open": bool((d.get("auto") or {}).get("open")), "edits": len((d.get("user") or {}).get("edits") or []),
             "deaths": (d.get("auto") or {}).get("deaths", 0), "match_data": bool((d.get("auto") or {}).get("match_data"))}
-        out["chapters"] = [{"t": c["t"], "label": c["label"]} for c in d.get("chapters") or []]
+        out["chapters"] = [{"t": c["t"], "label": c["label"], "mine": bool(c.get("mine"))} for c in d.get("chapters") or []]
         out["file"] = None if f is None else {
             "url": f"/api/projects/{project.id}/long/video.mp4?v={d['digest']}", "size": d["file"].get("size"),
             "width": d["file"].get("width"), "height": d["file"].get("height"), "lufs": d["file"].get("lufs"),
@@ -420,15 +435,23 @@ def view(project: Project) -> dict:
     up = next((j for j in _app().jobs.for_project(project.id) if j.kind == "full_upload" and j.status in ACTIVE), None)
     from .. import youtube
 
+    when = (full.get("upload") or draft or {}).get("publish_at")
+    if draft and not is_out(project) and ((x := fullvideo._parse(when)) is None or x - fullvideo._now() < fullvideo.MIN_LEAD):
+        when = fullvideo._iso(fullvideo.next_free_evening(skip_project=project.id))  # (what Share would really pick)
     out["connected"] = youtube.connected()
-    out["picked"] = out["possible"] and mode != "off" and not is_out(project) and picked(project, full, bool(plan))
+    again = None if is_out(project) or full.get("again_ok") else fullvideo.out_before(project)
+    out["picked"] = (out["possible"] and mode != "off" and not is_out(project) and again is None
+                     and picked(project, full, bool(plan)))
     status = full.get("status")
+    if up is not None and status == "review":
+        status = "uploading"  # (asked just now: the upload starts in a moment)
     if status == "wanted" and job is None and not plan and not full.get("share") and not long_enough(project):
         status = None  # nothing comes by itself: the card offers "Make it", not "after the clips"
     out["upload"] = {"status": status, "share": bool(full.get("share")), "error": full.get("error"),
-                     "progress": None if up is None else up.progress, "studio_url": (full.get("upload") or {}).get("studio_url"),
+                     "progress": None if up is None else up.progress, "again": again,
+                     "waits": up is not None and up.stage == "clips_first", "studio_url": (full.get("upload") or {}).get("studio_url"),
                      "locked": bool((full.get("upload") or {}).get("locked")),
-                     "url": (full.get("upload") or {}).get("url"), "publish_at": (full.get("upload") or draft or {}).get("publish_at")}
+                     "url": (full.get("upload") or {}).get("url"), "publish_at": when}
     if draft:
         thumb = draft.get("thumbnail")
         stamp = int(Path(thumb).stat().st_mtime) if thumb and Path(thumb).is_file() else 0
@@ -535,11 +558,45 @@ def api_long_share(project_id: str, body: dict | None = None) -> dict:
         raise SharkyClipsError("This long video is already on YouTube.")
     if not youtube.connected():
         raise SharkyClipsError("Connect YouTube first (Settings > YouTube).")
+    if (body or {}).get("again"):  # "Share it a second time?" - yes
+        fullvideo.patch(project, again_ok=True)
+    elif not (fullvideo.load(project) or {}).get("again_ok"):
+        before = fullvideo.out_before(project)
+        if before:
+            raise SharkyClipsError("This recording is already on YouTube.", before["url"])
     if (fullvideo.load(project) or {}).get("status") in (None, "skipped", "failed"):
         d = fullvideo.load(project) or {}
         fullvideo.patch(project, status="review" if d.get("draft") and d.get("made_for") == longfacts.mode() else "wanted")
     with explicit():
         share(project, float((body or {}).get("undo_s") or 0))
+    return view(project)
+
+
+@router.post("/api/projects/{project_id}/long/chapters")
+def api_long_chapters(project_id: str, body: dict) -> dict:
+    """{"t": a chapter's time, "label": your name for it} | {"rewrite": true} (the others; yours stay)."""
+    from .jobs import explicit
+
+    project = _app()._project(project_id)
+    if is_out(project):
+        raise SharkyClipsError("This long video is already on YouTube: change it in YouTube Studio.")
+    if not longedit.load(project).get("chapters"):
+        raise SharkyClipsError("This long video has no chapters yet.")
+    if body.get("rewrite"):
+        with explicit():
+            submit_chapters(project_id)
+        return view(project)
+    label = " ".join(str(body.get("label") or "").replace("<", "").replace(">", "").split())[:60]
+    if not label:
+        raise SharkyClipsError("A chapter needs a name.")
+    with _lock:
+        chaps = [dict(c) for c in longedit.load(project).get("chapters") or []]
+        hit = next((c for c in chaps if abs(float(c["t"]) - float(body.get("t") or 0)) < 0.05), None)
+        if hit is None:
+            raise SharkyClipsError("This chapter has moved. Try again.")
+        hit.update(label=label, mine=True)
+        patch(project, chapters=chaps)
+    fullvideo.refresh_chapters(project)
     return view(project)
 
 

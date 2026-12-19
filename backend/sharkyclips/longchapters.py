@@ -4,9 +4,9 @@ Where: the big moments of the match (first blood, multikills, ace, dragon, baron
 best clips, and where the talk changes its subject. A chapter starts with the lead-in of its moment, never in the
 middle of a kept part's sentence. YouTube's rules: the first one at 0:00, at least three, each at least 10 s.
 
-Names: the local AI writes them in one go from what is said and what happens there (checked: right language, no
-clickbait, no swearing, no copies); without it, plain names from a fixed list. Everything is kept in source time,
-so taking a cut back only moves the numbers.
+Names (1.2.113, titles/chapternames.py): hand-written ones (titles/chapterbook.py) that are true for what certainly
+happened there; the local AI feels which of them fits what was said, and writes one itself only where nothing is certain. A name you typed ("mine") is never written over. Everything is kept in source time, so
+taking a cut back only moves the numbers.
 """
 
 from __future__ import annotations
@@ -29,40 +29,40 @@ KEYS = ("intro", "start", "first_blood", "kill", "multi2", "multi3", "multi4", "
         "steal", "fight", "win", "loss", "end", "part")
 NAMES = {
     "en": ("Intro", "The match starts", "First blood", "A good kill", "Double kill", "Triple kill", "Quadra kill",
-           "Penta kill", "Ace", "Dragon fight", "Baron", "Stolen objective", "Team fight", "Victory", "Defeat",
+           "Penta kill", "Ace", "Dragon fight", "Baron", "Stolen objective", "Team fight", "The win is ours", "Not this time",
            "The end", "Part {n}"),
     "tr": ("Giriş", "Maç başlıyor", "İlk kan", "Güzel bir skor", "Double kill", "Triple kill", "Quadra kill",
-           "Penta kill", "Ace", "Ejderha mücadelesi", "Baron", "Çalınan hedef", "Takım savaşı", "Zafer", "Bozgun",
+           "Penta kill", "Ace", "Ejderha mücadelesi", "Baron", "Çalınan hedef", "Takım savaşı", "Zafer bizim", "Bu sefer olmadı",
            "Maç sonu", "{n}. kısım"),
     "es": ("Intro", "Empieza la partida", "Primera sangre", "Una buena baja", "Doble baja", "Triple baja",
            "Cuádruple baja", "Pentakill", "Ace", "Pelea por el dragón", "Barón", "Objetivo robado",
-           "Pelea de equipo", "Victoria", "Derrota", "El final", "Parte {n}"),
+           "Pelea de equipo", "La victoria es nuestra", "Esta vez no pudo ser", "El final", "Parte {n}"),
     "pt": ("Introdução", "A partida começa", "Primeiro abate", "Um bom abate", "Abate duplo", "Abate triplo",
            "Abate quádruplo", "Pentakill", "Ace", "Luta pelo dragão", "Barão", "Objetivo roubado",
-           "Luta de equipe", "Vitória", "Derrota", "O final", "Parte {n}"),
+           "Luta de equipe", "A vitória é nossa", "Dessa vez não deu", "O final", "Parte {n}"),
     "de": ("Intro", "Das Match beginnt", "First Blood", "Ein guter Kill", "Doppelkill", "Dreifachkill",
            "Vierfachkill", "Pentakill", "Ace", "Kampf um den Drachen", "Baron", "Gestohlenes Ziel", "Teamkampf",
-           "Sieg", "Niederlage", "Das Ende", "Teil {n}"),
+           "Der Sieg gehört uns", "Diesmal nicht", "Das Ende", "Teil {n}"),
     "fr": ("Intro", "La partie commence", "Premier sang", "Un beau kill", "Doublé", "Triplé", "Quadruplé",
-           "Pentakill", "Ace", "Combat pour le dragon", "Baron", "Objectif volé", "Combat d'équipe", "Victoire",
-           "Défaite", "La fin", "Partie {n}"),
+           "Pentakill", "Ace", "Combat pour le dragon", "Baron", "Objectif volé", "Combat d'équipe", "La victoire est à nous",
+           "Pas cette fois", "La fin", "Partie {n}"),
     "hu": ("Bevezető", "Kezdődik a meccs", "Első vér", "Egy jó ölés", "Dupla ölés", "Tripla ölés", "Négyes ölés",
-           "Pentakill", "Ace", "Harc a sárkányért", "Báró", "Ellopott célpont", "Csapatharc", "Győzelem", "Vereség",
+           "Pentakill", "Ace", "Harc a sárkányért", "Báró", "Ellopott célpont", "Csapatharc", "Miénk a győzelem", "Ezúttal nem jött össze",
            "A vége", "{n}. rész"),
     "ru": ("Вступление", "Матч начинается", "Первая кровь", "Хорошее убийство", "Двойное убийство",
            "Тройное убийство", "Квадра-килл", "Пентакилл", "Эйс", "Битва за дракона", "Барон", "Украденная цель",
-           "Командный бой", "Победа", "Поражение", "Финал", "Часть {n}"),
+           "Командный бой", "Победа наша", "В этот раз не вышло", "Финал", "Часть {n}"),
     "ar": ("المقدمة", "بداية المباراة", "أول قتل", "قتل جميل", "قتل ثنائي", "قتل ثلاثي", "قتل رباعي",
-           "قتل خماسي", "إبادة الفريق", "معركة التنين", "البارون", "هدف مسروق", "معركة جماعية", "الفوز",
-           "الخسارة", "النهاية", "الجزء {n}"),
+           "قتل خماسي", "إبادة الفريق", "معركة التنين", "البارون", "هدف مسروق", "معركة جماعية", "الفوز لنا",
+           "ليس هذه المرة", "النهاية", "الجزء {n}"),
     "zh": ("开场", "比赛开始", "第一滴血", "漂亮的击杀", "双杀", "三杀", "四杀", "五杀", "团灭", "争夺小龙", "大龙",
-           "抢龙", "团战", "胜利", "失败", "结尾", "第{n}部分"),
+           "抢龙", "团战", "我们赢了", "这次差一点", "结尾", "第{n}部分"),
     "ja": ("オープニング", "試合開始", "ファーストブラッド", "ナイスキル", "ダブルキル", "トリプルキル",
            "クアドラキル", "ペンタキル", "エース", "ドラゴン争奪戦", "バロン", "オブジェクトスティール", "集団戦",
-           "勝利", "敗北", "エンディング", "パート{n}"),
+           "勝利は私たちのもの", "今回は届かず", "エンディング", "パート{n}"),
     "pl": ("Wstęp", "Mecz się zaczyna", "Pierwsza krew", "Dobre zabójstwo", "Podwójne zabójstwo",
            "Potrójne zabójstwo", "Poczwórne zabójstwo", "Pentakill", "As", "Walka o smoka", "Baron",
-           "Skradziony cel", "Walka drużynowa", "Zwycięstwo", "Porażka", "Koniec", "Część {n}"),
+           "Skradziony cel", "Walka drużynowa", "Zwycięstwo jest nasze", "Tym razem się nie udało", "Koniec", "Część {n}"),
 }
 
 
@@ -208,21 +208,31 @@ def moved(plan: dict, saved: list[dict]) -> list[dict]:
 # ===================================================================== names
 
 
-def _excerpt(plan: dict, words: list[dict], a: float, b: float, limit: int = 420) -> str:
-    """What is said in the long video between a and b."""
-    from .analyze import scrub_profanity
-
+def parts(plan: dict, a: float, b: float) -> list[tuple[float, float]]:
+    """The pieces of the recording (source time) the long video shows between a and b."""
     fps = plan["fps"][0] / plan["fps"][1]
     out = []
     for s in plan["segments"]:
         if s.get("open"):
             continue
         o, n = s["out"] / fps, (s["fb"] - s["fa"]) / fps
-        if o + n <= a or o >= b:
-            continue
-        x, y = s["fa"] / fps + max(0.0, a - o), s["fa"] / fps + min(n, b - o)
-        out += [str(w["word"]).strip() for w in words if x <= w["start"] < y]
-    return scrub_profanity(" ".join(out))[:limit]
+        if o + n > a and o < b:
+            out.append((s["fa"] / fps + max(0.0, a - o), s["fa"] / fps + min(n, b - o)))
+    return out
+
+
+def _excerpt(plan: dict, words: list[dict], a: float, b: float, limit: int = 420) -> str:
+    """What is said in the long video between a and b: all of a short chapter, else its start, middle and end."""
+    from .analyze import scrub_profanity
+
+    got = [str(w["word"]).strip() for x, y in parts(plan, a, b) for w in words if x <= w["start"] < y]
+    text = scrub_profanity(" ".join(got))
+    if len(text) <= limit:
+        return text
+    third = limit // 3
+    mid = len(text) // 2
+    return " ... ".join(x.split(" ", 1)[-1].rsplit(" ", 1)[0] for x in (" " + text[:third], text[mid - third // 2:mid + third // 2],
+                                                                         text[-third:] + " "))
 
 
 def check_name(text: str, lang: str, used: set[str]) -> str | None:
@@ -248,71 +258,113 @@ def check_name(text: str, lang: str, used: set[str]) -> str | None:
     return None
 
 
-def plain_names(chaps: list[dict], lang: str) -> list[str]:
-    """Names without the AI: the event, the clip's title, or "Part n"."""
-    used: set[str] = set()
-    out = []
+def _facts_of(c: dict) -> dict:
+    """The chapter's certain facts (a caller without them: from its event alone)."""
+    key = c.get("key")
+    return c.get("h") or {"claims": {key} if key else set(), "lines": [], "champions": set(), "mood": ""}
+
+
+def names_for(chaps: list[dict], lang: str, champion: str | None = None, avoid=()) -> list[list[str]]:
+    """Per chapter every hand-written name that is true for it, the best first (titles/chapterbook.py)."""
+    from .titles import chapternames
+
+    old = {x.casefold() for x in avoid}
+    out: list[list[str]] = []
+    seen: set[str] = set()
     for i, c in enumerate(chaps):
-        picks = [name("intro", lang)] if i == 0 else []
-        if c.get("key"):
-            picks.append(name(c["key"], lang))
-        if c.get("name"):
-            picks.append(str(c["name"]))
-        good = next((p for p in picks if check_name(p, lang, used) is None), None) or name("part", lang, i + 1)
-        used.add(good.casefold())
-        out.append(good)
+        h = _facts_of(c)
+        got = chapternames.options(c, h, lang, first=i == 0, champion=champion, base=lambda k: name(k, lang), seen=seen)
+        seen |= {k for k, on in (("kill", h.get("kills")), ("fight", h.get("fights"))) if on}
+        got = [x for x in got if check_name(x, lang, set()) is None]
+        out.append([x for x in got if x.casefold() not in old] or got)
     return out
 
 
-def write_names(model, chaps: list[dict], plan: dict, words: list[dict], lang: str, about: str = "") -> list[str]:
-    """One question to the local AI for all names; a name that breaks a rule is asked again once, then replaced."""
-    from .analyze import lang_name
+def settle(chaps: list[dict], wishes: list[list[str]], lang: str) -> list[str]:
+    """One name per chapter, every name once: the first free one of its wishes; yours ("mine") always stays."""
+    used = {str(c["mine"]).casefold() for c in chaps if c.get("mine")}
+    # a chapter with one name only gets it before one that has a choice
+    out: dict[int, str] = {i: str(c["mine"]) for i, c in enumerate(chaps) if c.get("mine")}
+    for i in sorted((i for i in range(len(chaps)) if i not in out), key=lambda i: (len(wishes[i]) > 1, i)):
+        x = next((x for x in wishes[i] if x.casefold() not in used), None) or name("part", lang, i + 1)
+        out[i] = x
+        used.add(x.casefold())
+    return [out[i] for i in range(len(chaps))]
 
-    plain = plain_names(chaps, lang)
+
+def plain_names(chaps: list[dict], lang: str, champion: str | None = None, avoid=()) -> list[str]:
+    """Names without the AI: the event and how it felt, the clip's title, or "Part n"."""
+    wishes = [got or ([str(c["name"])] if c.get("name") and check_name(str(c["name"]), lang, set()) is None else [])
+              for c, got in zip(chaps, names_for(chaps, lang, champion, avoid))]
+    return settle(chaps, wishes, lang)
+
+
+def write_names(model, chaps: list[dict], plan: dict, words: list[dict], lang: str, about: str = "", gid: str | None = None,
+                champion: str | None = None, avoid: list[str] | None = None) -> list[str]:
+    """The AI feels which of the true names fits each chapter; where nothing is certain it writes one (checked)."""
+    from .titles import chapternames
+
+    avoid = avoid or []
     total = float(plan["duration"])
-    rows = []
-    for i, c in enumerate(chaps):
-        end = chaps[i + 1]["t"] if i + 1 < len(chaps) else total
-        happens = name(c["key"], "en") + (f" ({c['side']})" if c.get("side") in ("enemy", "ally") else "") if c.get("key") else ""
-        rows.append(f"{i + 1}. event: {happens or '-'} | said: {_excerpt(plan, words, c['t'], end) or '-'}")
-    schema = {"type": "object", "properties": {"names": {"type": "array", "items": {"type": "string"},
-                                                         "minItems": len(chaps), "maxItems": len(chaps)}},
-              "required": ["names"]}
-    system = ("You name the chapters of a YouTube video for its creator. Short, plain, concrete names, the way a person "
-              "would jot them down. Use only what is in the list. Answer only with JSON that matches the schema.")
-    out: list[str | None] = [None] * len(chaps)
+    said = [_excerpt(plan, words, c["t"], chaps[i + 1]["t"] if i + 1 < len(chaps) else total) for i, c in enumerate(chaps)]
+    wishes = names_for(chaps, lang, champion, avoid)
+    rows = [(i + 1, chapternames.fact_line(_facts_of(c)), said[i], wishes[i][:9]) for i, c in enumerate(chaps)
+            if len(wishes[i]) > 1 and not c.get("mine")]
+    if rows:
+        try:
+            for n, k in chapternames.pick(model, rows, about, 0.7 if avoid else 0.2).items():
+                w = wishes[n - 1]
+                wishes[n - 1] = [w[k], *w[:k], *w[k + 1:]]
+        except Exception:  # noqa: BLE001 - the order by the facts is fine too
+            pass
+    unknown = [i for i, c in enumerate(chaps) if not c.get("mine") and not _facts_of(c)["lines"] and not c.get("key")]
+    if unknown:
+        for i, xs in _free_names(model, unknown, said, lang, about, gid, avoid).items():
+            wishes[i] = [*xs, *wishes[i]]
+    for i in unknown:
+        c = chaps[i]
+        if c.get("name") and check_name(str(c["name"]), lang, set()) is None:
+            wishes[i] = [*wishes[i], str(c["name"])]
+    return settle(chaps, wishes, lang)
+
+
+def _free_names(model, which: list[int], said: list[str], lang: str, about: str, gid: str | None, avoid: list[str]) -> dict[int, list[str]]:
+    """The AI's own names for parts nothing is certain about: asked twice, only what passes every check."""
+    from .analyze import lang_name
+    from .titles import chapternames, quality
+
+    which = [i for i in which if len(said[i]) >= 60]
+    out: dict[int, list[str]] = {}
     notes = ""
+    allowed = quality.project_allowed(gid, lang)
     for attempt in range(2):
-        prompt = (f"{about}\n\nChapters, in order (what happens on screen | what is said):\n" + "\n".join(rows) +
-                  f"\n\nWrite exactly {len(chaps)} chapter names in {lang_name(lang)}, 2 to 5 words each. "
-                  f"Chapter 1 is the opening: \"{plain[0]}\" is fine. Say what the chapter is about. The speech is a raw "
-                  "transcript with mistakes: never copy a sentence, use no name you are not sure of, and when the speech says "
-                  "nothing clear, name the event. No numbers of the chapter, no emoji, no quotes, no questions, no "
-                  f"clickbait, every name different.{notes}")
+        todo = [i for i in which if i not in out]
+        if not todo:
+            break
+        schema = {"type": "object", "required": ["names"], "properties": {"names": {
+            "type": "array", "items": {"type": "string"}, "minItems": len(todo), "maxItems": len(todo)}}}
+        system, prompt = chapternames.free_task([f"{k + 1}. {said[i]}" for k, i in enumerate(todo)], lang_name(lang), about, avoid, notes)
         try:
             got = model.json(system, prompt, schema, temperature=0.4 + 0.2 * attempt, num_predict=600)
         except Exception:  # noqa: BLE001 - the plain names are always there
             break
-        bad = []
-        used = {x.casefold() for x in out if x}
-        for i, raw in enumerate((got.get("names") or [])[: len(chaps)]):
-            if out[i] is not None:
-                continue
-            t = re.sub(r"^\s*\d+\s*[.):]\s*", "", " ".join(str(raw).split())).strip(" .,:;-")
-            err = check_name(t, lang, used)
+        bad, fresh = [], []
+        for k, (i, raw) in enumerate(zip(todo, got.get("names") or [])):
+            t = re.sub(r"^\s*\d+\s*[.):]\s*", "", " ".join(str(raw).split())).strip(" .,:;-!")
+            err = "the old name again" if t.casefold() in {x.casefold() for x in avoid} else check_name(t, lang, set())
+            err = err or chapternames.untrue(t, said[i], lambda x: quality.champion_in(x, gid))
+            err = err or next(iter(quality.problems(t, lang=lang, allowed=allowed, reliable=None)), None)
             if err is None:
-                out[i] = t
-                used.add(t.casefold())
+                fresh.append((k, i, t))
             else:
-                bad.append(f"{i + 1} ({err})")
-        if not bad:
-            break
-        notes = "\nLast time these were wrong: " + ", ".join(bad) + "."
-    final: list[str] = []
-    for i, x in enumerate(out):
-        x = x or plain[i]
-        final.append(x if x.casefold() not in {y.casefold() for y in final} else name("part", lang, i + 1))
-    return final
+                bad.append(f"{k + 1} ({err})")
+        for (k, i, t), x in zip(fresh, quality.score(model, [t for _k, _i, t in fresh], lang)):
+            if x >= quality.SCORE_MIN:
+                out[i] = [t]
+            else:
+                bad.append(f"{k + 1} (not how people say it)")
+        notes = "\nLast time these were wrong: " + ", ".join(bad[:8]) + "." if bad else ""
+    return out
 
 
 # ===================================================================== text
@@ -327,9 +379,11 @@ def text(items: list[dict], lang: str) -> str:
     return f"⏱️ {HEAD.get(lang, HEAD['en'])}:\n" + "\n".join(f"{fmt_ts(x['t'])} {x['label']}" for x in items)
 
 
-def make(project: Project, f: Facts, plan: dict, lang: str, model=None, about: str = "") -> list[dict]:
-    """[{t, label, src, at}] for this plan (at = the chapter's start in source time)."""
+def make(project: Project, f: Facts, plan: dict, lang: str, model=None, about: str = "", saved: list[dict] | None = None) -> list[dict]:
+    """[{t, label, src, at}] for this plan (at = the chapter's start in source time). saved: the chapters stay where they
+    are and only get new names (never the old ones again, never over one you typed)."""
     from .game import lolmatch
+    from .titles import banks, chapternames
     from .web import state
 
     words = [w for s in (project.load_transcript().get("segments") or []) for w in s.get("words") or []] \
@@ -344,10 +398,32 @@ def make(project: Project, f: Facts, plan: dict, lang: str, model=None, about: s
             names[c["id"]] = _short_label(t, 44).rstrip("…")
     frame = lolmatch.match_frame(project) or {}
     result = next((r.get("result") for r in reversed(frame.get("results") or [])), None)
-    chaps = place(f, plan, points(f, plan, names, words, result))
+    if saved is None:
+        chaps = place(f, plan, points(f, plan, names, words, result))
+    else:
+        chaps = [{**c, "side": c.get("side") or _side(f, c), "name": names.get(str(c.get("clip"))),
+                  "mine": c["label"] if c.get("mine") else None} for c in saved]
     if not chaps:
         return []
-    labels = write_names(model, chaps, plan, words, lang, about) if model is not None else plain_names(chaps, lang)
-    return [{"t": c["t"], "label": lb, "src": round(c["src"], 2), "at": round(_source(plan, c["t"] + 0.001), 3),
-             **({"key": c["key"]} if c.get("key") else {}), **({"clip": c["clip"]} if c.get("clip") else {})}
+    total, fs = float(plan["duration"]), fights(f.events)
+    for i, c in enumerate(chaps):
+        end = chaps[i + 1]["t"] if i + 1 < len(chaps) else total
+        c["h"] = chapternames.happened(f.events, f.peaks, fs, parts(plan, c["t"], end), result, f.results)
+        if c.get("key"):
+            c["h"]["claims"].add(c["key"])
+    old = [str(c["label"]) for c in saved or [] if not c.get("mine")]
+    hero = (lolmatch.load(project) or {}).get("champion")
+    if model is not None:
+        about += f"\nThe player plays {hero}." if hero else ""
+        labels = write_names(model, chaps, plan, words, lang, about, banks.project_game(project)["id"], hero, old)
+    else:
+        labels = plain_names(chaps, lang, hero, old)
+    return [{"t": c["t"], "label": lb, "src": round(c["src"], 2), "at": c.get("at", round(_source(plan, c["t"] + 0.001), 3)),
+             **{k: c[k] for k in ("key", "clip", "side") if c.get(k)}, **({"mine": True} if c.get("mine") else {})}
             for c, lb in zip(chaps, labels, strict=True)]
+
+
+def _side(f: Facts, c: dict) -> str | None:
+    """Whose event it was (chapters saved before 1.2.113 don't say it)."""
+    e = next((e for e in f.events if c.get("key") and event_key(e) == c["key"] and abs(float(e["t"]) - float(c["src"])) < 2), None)
+    return None if e is None else str(e.get("side") or "me")

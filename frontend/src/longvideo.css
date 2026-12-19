@@ -104,6 +104,21 @@
   gap: 10px;
   justify-items: stretch;
 }
+/* 1.2.113: "Share to YouTube" asks in one line, under the card */
+.lv-ask {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.lv-ask p {
+  flex: 1 1 260px;
+  margin: 0;
+  color: var(--strong);
+}
 .lv-tick {
   display: flex;
   align-items: center;
@@ -266,6 +281,26 @@
 }
 .lvs-chapters .lvs-row {
   width: 100%;
+}
+.lvs-chapters li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lvs-chapters li:has(.input) .lvs-row {
+  flex: none;
+  width: auto;
+}
+.lvs-chapters .input {
+  flex: 1;
+  min-width: 0;
+}
+.lvs-sec > p.ez-hint {
+  margin: 4px 0 0;
+}
+.lvs-rewrite {
+  justify-self: start;
+  margin-top: 10px;
 }
 .lvs-row:hover:not(:disabled),
 .lvs-row[aria-pressed="true"] {

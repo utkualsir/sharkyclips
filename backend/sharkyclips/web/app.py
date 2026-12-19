@@ -918,12 +918,9 @@ def rebuild_job(saved: dict, attempt: int | None = None) -> Job | None:
     if kind == "upload":
         return submit_upload(pid, p["clip_id"], p.get("body") or {}, job_id=keep_id, attempt=attempt)
     if kind == "full_upload":  # 1.2.51: the full video continues where it stopped
-        from .fullvideo_api import submit_upload as submit_full
+        from .fullvideo_api import resume_upload
 
-        try:
-            return submit_full(pid, job_id=keep_id, attempt=attempt)
-        except SharkyClipsError:
-            return None
+        return resume_upload(pid, keep_id, attempt)
     if kind == "long_video":  # 1.2.109: goes on with the parts it has
         from .longedit_api import submit_long
 

@@ -39,7 +39,8 @@ export interface LongView {
   source_duration: number;
   settings: LongSettings;
   plan?: LongPlan;
-  chapters?: { t: number; label: string }[];
+  /** mine = the name you typed: writing them again leaves it alone */
+  chapters?: { t: number; label: string; mine?: boolean }[];
   file?: { url: string; size: number; width: number; height: number; duration: number } | null;
   upload: {
     status: string | null;
@@ -50,6 +51,10 @@ export interface LongView {
     studio_url: string | null;
     locked: boolean;
     publish_at: string | null;
+    /** it waits for your clips' uploads */
+    waits: boolean;
+    /** the same recording already went up from another project */
+    again: { title: string | null; url: string } | null;
   };
   texts?: { title: string; titles: string[]; description: string; cover: string | null; cover_text: string };
 }
@@ -62,7 +67,9 @@ export const longApi = {
     req<LongView>("POST", `${L(pid)}/edit`, body),
   cover: (pid: string, body: { text?: string; t?: number }) => req<LongView>("POST", `${L(pid)}/cover`, body),
   pick: (pid: string, on: boolean) => req<LongView>("POST", `${L(pid)}/pick`, { on }),
-  share: (pid: string, undo_s = 0) => req<LongView>("POST", `${L(pid)}/share`, { undo_s }),
+  share: (pid: string, undo_s = 0, again = false) => req<LongView>("POST", `${L(pid)}/share`, { undo_s, again }),
+  chapter: (pid: string, t: number, label: string) => req<LongView>("POST", `${L(pid)}/chapters`, { t, label }),
+  rewriteChapters: (pid: string) => req<LongView>("POST", `${L(pid)}/chapters`, { rewrite: true }),
   unshare: (pid: string) => req<LongView>("POST", `${L(pid)}/unshare`),
   settings: () => req<LongSettings & { mode: LongMode }>("GET", "/api/settings/long-video"),
   saveSettings: (body: Partial<LongSettings & { mode: LongMode }>) =>

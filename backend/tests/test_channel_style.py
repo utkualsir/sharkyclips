@@ -329,6 +329,8 @@ def test_upload_is_scheduled_once_a_day_and_links_the_shorts(yt):
     assert yt.videos[vid]["snippet"]["categoryId"] == "20" and st["selfDeclaredMadeForKids"] is False
     # a second full video the same day: fine (polish-1: no daily rule of our own)
     p2 = make_project("full-up2")
+    with open(p2.source_path, "ab") as f:  # (another recording: the same one is asked about first, 1.2.113)
+        f.write(b"2")
     _draft(p2)
     assert c.post(f"/api/projects/{p2.id}/full-upload", json={}).json()["kind"] == "full_upload"
     _wait_idle()

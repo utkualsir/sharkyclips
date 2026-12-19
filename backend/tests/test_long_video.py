@@ -250,29 +250,83 @@ def test_chapters_move_with_a_cut_and_short_ones_join():
     assert all(y["t"] - x["t"] >= 10 for x, y in zip(new, new[1:]))
 
 
-class _Model:
-    def __init__(self, *answers):
-        self.answers, self.prompts = list(answers), []
+def _lol(events, peaks=(), parts=((0.0, 600.0),), result=None, results=()):
+    from sharkyclips.titles import chapternames
 
-    def json(self, system, prompt, schema, **kw):
-        self.prompts.append(prompt)
-        return {"names": self.answers.pop(0)}
+    return chapternames.happened([{"w": 20, **e} for e in events], list(peaks), longedit.fights(events), list(parts), result, list(results))
 
 
-def test_ai_chapter_names_are_checked():
+@pytest.mark.parametrize("lang", sorted(longchapters.HEAD))
+def test_every_hand_written_name_is_a_good_name(lang):
+    from sharkyclips.titles import chapterbook
+
+    book = chapterbook.BOOK[lang]
+    names = [x for row in book.values() for x in row]
+    assert tuple(book) == chapterbook.SITUATIONS and len({x.casefold() for x in names}) == len(names), lang
+    for t in (chapterbook.WITH, chapterbook.OURS, chapterbook.THEIRS):
+        names += [chapterbook.event(t, lang, longchapters.name(k, lang), "Aurelion Sol") for k in ("multi2", "multi5")]
+    assert [(x, why) for x in names if (why := longchapters.check_name(x, lang, set()))] == []
+
+
+def test_a_chapter_is_only_called_what_happened():
+    kill, death = {"kind": "kill", "side": "me"}, {"kind": "death", "side": "me"}
+    laugh = [{"t": 5.0 + 4 * i, "kind": "laugh", "score": 0.8} for i in range(9)]
+    chaps = [
+        {"t": 0.0, "key": "intro", "h": _lol([])},
+        {"t": 60.0, "h": _lol([{"t": 10, "kind": "first_blood", "side": "me"}, {**kill, "t": 10}], laugh)},
+        {"t": 120.0, "key": "multi3", "side": "enemy", "h": _lol([{"t": 9, "kind": "multikill", "n": 3, "side": "enemy"}, {**death, "t": 9}])},
+        {"t": 180.0, "key": "multi2", "side": "me", "h": _lol([{"t": 9, "kind": "multikill", "n": 2, "side": "me"}, {**death, "t": 50}])},
+        {"t": 240.0, "h": _lol([{"t": 30, "kind": "dragon", "side": "enemy"}])},
+        {"t": 300.0, "key": "kill", "side": "me", "h": _lol([{**kill, "t": 5}])},
+        {"t": 360.0, "key": "win", "h": _lol([], result="Win", results=[599.0])},
+    ]
+    got = longchapters.names_for(chaps, "tr", "Viktor")
+    assert got[0][0] == "Giriş"
+    assert got[1][0] == "İlk kan ve kahkahalar" and "İlk kan bizden" in got[1]
+    assert got[2][0] == "Rakipten triple kill" and "Zor dakikalar" in got[2]
+    assert got[3] == ["Viktor ile double kill", "Double kill"]  # a big moment is what it is called
+    assert got[4] == ["Ejderhayı kaptırıyoruz", "Ejderha onlara gidiyor"]
+    assert "Bir skor daha" in got[5] and "Güzel bir skor" in got[5]  # (a kill before it: "another" is true)
+    assert got[6][0] == "Zafer bizim"
+    names = longchapters.plain_names(chaps, "tr", "Viktor")
+    assert len({n.casefold() for n in names}) == len(names)
+    # no kill before: nobody says "another one"
+    assert "Bir skor daha" not in longchapters.names_for([chaps[0], chaps[5]], "tr")[1]
+
+
+def test_the_ai_feels_which_true_name_fits_and_writes_only_where_nothing_is_known():
     f = _facts()
     _auto, plan = _plan(f)
-    chaps = longchapters.place(f, plan, longchapters.points(f, plan, result="Win"))
-    n = len(chaps)
-    good = [f"Koridorda {w} dakikalar" for w in ("sakin", "zor", "güzel", "garip", "uzun", "kısa", "son", "ilk", "orta", "boş", "dolu", "yeni")][:n]
-    bad = ["🔥 İNANILMAZ ANLAR 🔥", "siktir git", good[2], *good[3:]]
-    m = _Model(bad[:n], good)
-    names = longchapters.write_names(m, chaps, plan, [], "tr")
-    assert len(m.prompts) == 2 and "were wrong" in m.prompts[1]
-    assert len(set(names)) == n and not any("🔥" in x or "siktir" in x for x in names)
-    assert names[0] == good[0] and names[1] == good[1]
-    broken = _Model()  # no answer at all: the plain names
-    assert longchapters.write_names(broken, chaps, plan, [], "tr") == longchapters.plain_names(chaps, "tr")
+    fight = [{"t": 1 + i, "kind": "kill", "side": "ally"} for i in range(3)]
+    chaps = [{"t": 0.0, "src": 0.0, "key": "intro"}, {"t": 100.0, "src": 100.0, "h": _lol(fight)}, {"t": 200.0, "src": 200.0},
+             {"t": 300.0, "src": 300.0, "mine": "Benim adım"}]
+
+    class M:
+        def __init__(self, pick, free):
+            self.pick, self.free, self.asked = pick, list(free), []
+
+        def json(self, system, prompt, schema, **kw):
+            if "chapters" in schema["properties"]:
+                if self.pick is None:
+                    raise RuntimeError("no answer")
+                self.asked.append(prompt)
+                return {"chapters": [{"chapter": n, "feeling": "tense", "name": k} for n, k in self.pick.items()]}
+            return {"names": [self.free.pop(0)]}
+
+        def yes_prob(self, *a):
+            return 0.9
+
+    words = [{"start": s + i * 0.3, "end": s + i * 0.3 + 0.2, "word": "bugün okulda neler oldu"} for s in range(0, 2400, 20) for i in range(20)]
+    m = M({1: 1, 2: 2, 4: 1, 9: 1}, ["🔥 ŞOK OLACAKSIN 🔥", "Okulda bir gün"])
+    got = longchapters.write_names(m, chaps, plan, words, "tr")
+    assert got == ["Giriş", longchapters.names_for(chaps, "tr")[1][1], "Okulda bir gün", "Benim adım"]
+    assert "CHAPTER 4" not in m.asked[0]  # your own name is not up for a vote
+    # a claim nobody talked about never gets in; no answer at all: the plain names
+    got = longchapters.write_names(M(None, ["Pentakill geldi", "Baron bizim"]), chaps, plan, words, "tr")
+    assert got == longchapters.plain_names(chaps, "tr")
+    # written again: not the old names
+    old = longchapters.write_names(M(None, ["Pentakill", "Pentakill"]), chaps, plan, words, "tr", avoid=got[:2])
+    assert not {x for x in old} & set(got[:2]) and old[3] == "Benim adım"
 
 
 # ===================================================================== the file
@@ -660,3 +714,74 @@ def test_its_swear_check_steps_back_too(app_project, monkeypatch):
     c.post(f"/api/projects/{p.id}/long/make", json={})
     _ready(c, p)
     assert order[:4] == ["check", "clip", "check", "heard"], order
+
+
+def test_chapter_names_can_be_changed_and_written_again(app_project, yt):  # noqa: F811
+    from sharkyclips import fullvideo
+
+    p, c, A = app_project
+    c.post(f"/api/projects/{p.id}/long/make", json={})
+    v = _ready(c, p)
+    ch = v["chapters"]
+    assert len(ch) >= 3 and ch[0]["t"] == 0
+    url = f"/api/projects/{p.id}/long/chapters"
+    v = c.post(url, json={"t": ch[1]["t"], "label": "  Benim   <b>adım "}).json()
+    assert v["chapters"][1]["label"] == "Benim badım" and v["chapters"][1]["mine"]
+    assert "Benim badım" in fullvideo.load(p)["draft"]["description"]
+    assert c.post(url, json={"t": ch[1]["t"], "label": " "}).status_code >= 400
+    assert c.post(url, json={"t": 9999, "label": "x"}).status_code >= 400
+    assert c.post(url, json={"rewrite": True}).status_code == 200
+    v = _ready(c, p)
+    assert [x["t"] for x in v["chapters"]] == [x["t"] for x in ch] and v["chapters"][1]["label"] == "Benim badım"
+    text = fullvideo.load(p)["draft"]["description"]
+    assert all(x["label"] in text for x in v["chapters"]) and len({x["label"] for x in v["chapters"]}) == len(ch)
+
+
+def test_the_same_recording_never_goes_up_twice_unasked(app_project, yt):  # noqa: F811
+    from sharkyclips import fullvideo
+
+    p, c, A = app_project
+    c.post(f"/api/projects/{p.id}/long/make", json={})
+    assert _ready(c, p)["upload"]["again"] is None
+    fullvideo._register({"project_id": "another-project", "source": fullvideo.source_key(p), "video_id": "abc", "title": "T",
+                         "url": "https://youtu.be/abc", "uploaded_at": "2026-12-01T10:00:00Z"})
+    before = len(yt.videos)
+    try:
+        v = _view(c, p)
+        assert v["upload"]["again"]["url"] == "https://youtu.be/abc" and not v["picked"]
+        r = c.post(f"/api/projects/{p.id}/long/share", json={})
+        assert r.status_code >= 400 and "already on YouTube" in r.text
+        with pytest.raises(Exception, match="already on YouTube"):
+            from sharkyclips.web.fullvideo_api import submit_upload
+
+            submit_upload(p.id)
+        assert len(yt.videos) == before
+        assert c.post(f"/api/projects/{p.id}/long/share", json={"again": True}).status_code == 200  # you said yes
+        _until(lambda: _view(c, p)["upload"]["status"] == "scheduled")
+        assert len(yt.videos) == before + 1
+        assert c.post(f"/api/projects/{p.id}/long/share", json={"again": True}).status_code >= 400  # never this one twice
+    finally:
+        fullvideo._register({"project_id": "another-project"})
+
+
+def test_clips_go_up_before_the_long_video(app_project, yt, monkeypatch):  # noqa: F811
+    from sharkyclips import fullvideo
+    from sharkyclips.web import fullvideo_api
+
+    p, c, A = app_project
+    c.post(f"/api/projects/{p.id}/long/make", json={})
+    _ready(c, p)
+    busy = [1]
+    monkeypatch.setattr(fullvideo_api, "clips_waiting", lambda: busy[0])
+    monkeypatch.setattr(fullvideo_api, "CLIPS_POLL_S", 0.05)
+    c.post(f"/api/projects/{p.id}/long/share", json={})
+    _until(lambda: _view(c, p)["upload"]["waits"])
+    assert _view(c, p)["upload"]["status"] == "uploading"
+    busy[0] = 0
+    _until(lambda: _view(c, p)["upload"]["status"] == "scheduled")
+    # a restart that can't go on with it asks again later, instead of "uploading" for ever
+    fullvideo.patch(p, status="uploading", upload=None, draft={**fullvideo.load(p)["draft"], "publish_at": "2020-01-01T10:00:00Z"})
+    assert fullvideo_api.resume_upload(p.id, None, 2) is None
+    d = fullvideo.load(p)
+    assert d["status"] == "review" and d["share"]
+    fullvideo.patch(p, share=False)

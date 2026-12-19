@@ -248,21 +248,75 @@ export function LongSheet({ pid, view: v, setView, onClose }: { pid: string; vie
             <h3 className="lvs-h" id="lvs-chap-h">
               {t("long.chapters")}
             </h3>
+            {!out && <p className="muted ez-hint">{t("long.ch_hint")}</p>}
             <ol className="lvs-chapters">
               {v.chapters.map((c) => (
                 <li key={c.t}>
-                  <button type="button" className="lvs-row" onClick={() => goOut(c.t)} disabled={!v.file}>
-                    <span className="mono">{fmtTime(c.t)}</span> <span dir="auto">{c.label}</span>
+                  <button
+                    type="button"
+                    className="lvs-row lvs-at"
+                    onClick={() => goOut(c.t)}
+                    disabled={!v.file}
+                    aria-label={`${fmtTime(c.t)} ${c.label}`}
+                  >
+                    <span className="mono">{fmtTime(c.t)}</span> {out && <span dir="auto">{c.label}</span>}
                   </button>
+                  {!out && (
+                    <ChapterName
+                      at={fmtTime(c.t)}
+                      name={c.label}
+                      disabled={v.job?.stage === "long_chapters"}
+                      onSave={(label) => run(longApi.chapter(pid, c.t, label))}
+                    />
+                  )}
                 </li>
               ))}
             </ol>
+            {!out && (
+              <button
+                type="button"
+                className="btn btn-sm lvs-rewrite"
+                disabled={busy || !!v.job}
+                onClick={() => run(longApi.rewriteChapters(pid))}
+                data-testid="lvs-rewrite"
+              >
+                <Icon name="refresh" size={14} /> {v.job?.stage === "long_chapters" ? t("long.ch_writing") : t("long.ch_rewrite")}
+              </button>
+            )}
           </section>
         )}
 
         {v.texts && !out && <Texts pid={pid} v={v} saver={saver} setView={setView} frame={src && !looking ? () => video.current?.currentTime ?? 0 : null} run={run} busy={busy} />}
       </div>
     </Modal>
+  );
+}
+
+/** A chapter's name: saved when you leave the field or press Enter, an empty one keeps the old name. */
+function ChapterName({ at, name, disabled, onSave }: { at: string; name: string; disabled: boolean; onSave: (name: string) => Promise<boolean> }) {
+  const { t } = useI18n();
+  const [text, setText] = useState(name);
+  useEffect(() => setText(name), [name]);
+  const save = async () => {
+    const next = text.trim().replace(/\s+/g, " ");
+    if (!next || next === name) return setText(name);
+    if (!(await onSave(next))) setText(name);
+  };
+  return (
+    <input
+      className="input"
+      dir="auto"
+      maxLength={60}
+      value={text}
+      disabled={disabled}
+      aria-label={t("long.ch_name", { time: at })}
+      data-testid="lvs-chapter"
+      onChange={(e) => setText(e.target.value)}
+      onBlur={save}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") e.currentTarget.blur();
+      }}
+    />
   );
 }
 

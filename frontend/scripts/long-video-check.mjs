@@ -1,6 +1,7 @@
 // 1.2.109 the long video on the project page, on a real server with a connected (fake) YouTube (golden_path.py):
 //   card -> "Make it" -> made -> the sheet plays exactly the planned length -> a part taken out -> undo brings it
-//   back -> taken out again -> ticked alone -> Share (one click, 10 s of Undo) -> on YouTube.
+//   back -> taken out again -> a chapter renamed, the others written again (yours stays) -> ticked alone, counted by the
+//   big Share -> "Share to YouTube" on the card: one line asks, Cancel, again, yes -> on YouTube, with its link.
 //   node frontend/scripts/long-video-check.mjs <app> <project-id> <shots dir> <budget s>
 // Last stdout line: {"duration": s, "publish_at": ...}.
 import { createRequire } from "node:module";
@@ -68,6 +69,22 @@ try {
   if (!near(back.file.duration, first.file.duration)) fail(`undo gave ${back.file.duration} s, not ${first.file.duration} s`);
   const last = await take();
   say(`taken out: ${first.file.duration.toFixed(1)} -> ${cut.file.duration.toFixed(1)} s, undo, again ${last.file.duration.toFixed(1)} s`);
+  // 1.2.113 the chapters: a name of your own, the others written again
+  const chapters = async () => (await view()).chapters ?? [];
+  const had = await chapters();
+  if (had.length < 3 || had[0].t !== 0) fail(`YouTube needs 3 chapters from 0:00: ${JSON.stringify(had)}`);
+  const names = page.locator('[data-testid="lvs-chapter"]');
+  await names.nth(1).fill("Benim bölümüm ĞÜŞİ");
+  await names.nth(1).press("Enter");
+  await until("the chapter's name", (v) => v.chapters[1].label === "Benim bölümüm ĞÜŞİ" && v.texts.description.includes("Benim bölümüm ĞÜŞİ"));
+  await page.locator('[data-testid="lvs-rewrite"]:not([disabled])').click();
+  await page.waitForTimeout(300);
+  await until("the names written again", (v) => !v.job);
+  const now = await chapters();
+  if (now[1].label !== "Benim bölümüm ĞÜŞİ") fail(`my own chapter name is gone: ${now[1].label}`);
+  if (now.some((c, i) => c.t !== had[i].t)) fail("writing the names again moved a chapter");
+  await page.screenshot({ path: `${shots}/long-chapters.png` });
+  say(`chapters: ${now.map((c) => c.label).join(" | ")}`);
   await page.keyboard.press("Escape");
   await page.locator('[data-testid="long-sheet"]').waitFor({ state: "detached", timeout: 20000 });
 
@@ -76,7 +93,15 @@ try {
   await page.locator('[data-testid="lv-tick"]').check();
   await page.waitForFunction(() => /\b1\b/.test(document.querySelector('[data-testid="share-go"]')?.textContent ?? ""), null, { timeout: 15000 }).catch(() => fail("Share does not count the long video"));
   await page.screenshot({ path: `${shots}/long-ticked.png` });
-  await page.locator('[data-testid="share-go"]').click();
+  // the card's own button: one line asks first
+  await page.locator('[data-testid="lv-share"]').click();
+  await page.locator('[data-testid="lv-ask"]').waitFor({ timeout: 5000 });
+  await page.screenshot({ path: `${shots}/long-ask.png` });
+  await page.keyboard.press("Escape");
+  await page.locator('[data-testid="lv-ask"]').waitFor({ state: "detached", timeout: 5000 });
+  if ((await view()).upload.share) fail("Cancel still shares");
+  await page.locator('[data-testid="lv-share"]').click();
+  await page.locator('[data-testid="lv-ask-yes"]').click();
   const up = await until("the upload", (v) => v.upload.status === "scheduled");
   await page.waitForFunction(() => document.querySelector('[data-testid="long-card"] a[href*="youtu"]'), null, { timeout: 30000 }).catch(() => fail("the card has no link to the video"));
   if (!/watch|youtu\.be|studio/.test(up.upload.url) || /shorts/.test(up.upload.url)) fail(`a strange link: ${up.upload.url}`);

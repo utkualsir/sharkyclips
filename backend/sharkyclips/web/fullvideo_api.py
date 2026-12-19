@@ -3,12 +3,14 @@ profile (see channelstyle.py). Included by app.py (before its /api 404)."""
 
 from __future__ import annotations
 
+import time
+
 from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse
 
 from .. import channelstyle, fullvideo, longrender
 from ..errors import SharkyClipsError
-from .jobs import Job, JobCancelled
+from .jobs import ACTIVE, Job, JobCancelled
 
 router = APIRouter()
 
@@ -50,9 +52,48 @@ def after_analysis(project_id: str) -> None:
         after_clips(project)
 
 
+def clips_waiting() -> int:
+    """Shorts on their way to YouTube right now."""
+    return sum(j.kind == "upload" and j.status in ACTIVE and not j.paused for j in _app().jobs.jobs())
+
+
+def _clips_first(job: Job) -> None:
+    """1.2.113: the long video never takes the line away from a clip: between two pieces it waits until no clip is
+    going up, then goes on where it stopped."""
+    from .. import governor
+
+    governor.checkpoint()
+    if not clips_waiting():
+        return
+    jobs = _app().jobs
+    jobs.update(job, stage="clips_first")
+    while clips_waiting():
+        time.sleep(CLIPS_POLL_S)
+        governor.checkpoint()  # (stops here when you cancel it)
+    jobs.update(job, stage="uploading")
+
+
+CLIPS_POLL_S = 1.0
+
+
+def resume_upload(project_id: str, job_id: str | None, attempt: int) -> Job | None:
+    """After a restart: the upload goes on; when it can't right now (signed out, its evening has passed) it is asked
+    again by the publish loop instead of staying on "uploading" for ever."""
+    try:
+        return submit_upload(project_id, job_id=job_id, attempt=attempt)
+    except SharkyClipsError:
+        try:
+            p = _app().get_project(project_id)
+        except SharkyClipsError:
+            return None
+        if (fullvideo.load(p) or {}).get("status") == "uploading":
+            fullvideo.patch(p, status="review", share=True, share_at=0)
+        return None
+
+
 def submit_upload(project_id: str, job_id: str | None = None, attempt: int = 1) -> Job:
     """Resumable upload of the original file, private + publishAt (never at once)."""
-    from .. import governor, youtube
+    from .. import youtube
 
     A = _app()
     project = A.get_project(project_id)
@@ -62,6 +103,9 @@ def submit_upload(project_id: str, job_id: str | None = None, attempt: int = 1) 
         raise SharkyClipsError("Prepare the full video first.")
     if d.get("status") in ("scheduled", "published") and (d.get("upload") or {}).get("video_id"):
         raise SharkyClipsError("This full video is already on YouTube.", (d.get("upload") or {}).get("url"))
+    before = None if d.get("again_ok") else fullvideo.out_before(project)
+    if before:
+        raise SharkyClipsError("This recording is already on YouTube.", before["url"])
     if not youtube.connected():
         raise SharkyClipsError("Connect YouTube first (Settings > YouTube).")
     path = fullvideo.source_file(project)
@@ -79,7 +123,7 @@ def submit_upload(project_id: str, job_id: str | None = None, attempt: int = 1) 
         while True:
             try:
                 video = youtube.upload(path, body, key, on_progress=lambda f: A.jobs.update(job, progress=f),
-                                       checkpoint=governor.checkpoint)
+                                       checkpoint=lambda: _clips_first(job))
                 break
             except SharkyClipsError as exc:
                 reason = getattr(exc, "reason", None)

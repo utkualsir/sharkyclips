@@ -14,7 +14,7 @@ import { openedTitle } from "../vt";
 import { shareChanged } from "../share";
 import { ShareBoardView } from "./ShareClips";
 import MatchTimeline from "../components/MatchTimeline";
-import { LongCard, useShareLong } from "../components/LongVideo";
+import { LongCard } from "../components/LongVideo";
 import { useLong } from "../long";
 
 export default function EasyProject({ id, fromLibrary = false }: { id: string; fromLibrary?: boolean }) {
@@ -180,8 +180,7 @@ export default function EasyProject({ id, fromLibrary = false }: { id: string; f
 /** 1.2.109: no clip was found: the long video can still be made and shared. */
 function LongOnly({ pid }: { pid: string }) {
   const { view, setView } = useLong(pid);
-  const share = useShareLong(pid, setView);
-  return view && <LongCard pid={pid} view={view} setView={setView} onShare={share} />;
+  return view && <LongCard pid={pid} view={view} setView={setView} />;
 }
 
 /** 1.2.93: the full video with the match timeline under it (find a missed moment, clip it). */

@@ -9,6 +9,228 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.113] - 2026-12-19
+Share your long video to YouTube straight from its card, with chapter names that say what really happened.
+
+### New
+- The long video card has a “Share to YouTube” button. One line asks you first, then you see the progress, and at the end the link.
+- You can type your own chapter names. “Write the names again” gives the others new names and leaves yours alone.
+
+### Improved
+- Chapter names are now true, warm and written in good language: they come from what happened in the match and from how the moment felt.
+- Your clips always go first: while a clip is going up, the long video waits and then goes on where it stopped.
+
+### Fixed
+- The same recording no longer goes up twice by mistake, even when you imported it a second time. SharkyClips asks you first.
+- An upload that was cut off by a restart could stay on “Going up to YouTube” forever. Now it goes on by itself.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Uzun videonu doğrudan kartından YouTube'a paylaş. Bölüm adları da artık gerçekten ne olduğunu söylüyor.
+
+### Yeni
+- Uzun video kartında “YouTube'a paylaş” düğmesi var. Önce tek satırla sorar, sonra ilerlemeyi, bitince de bağlantıyı görürsün.
+- Bölüm adlarını kendin yazabilirsin. “Bölümleri yeniden yaz” diğerlerine yeni ad verir, seninkilere dokunmaz.
+
+### İyileştirmeler
+- Bölüm adları artık doğru, sıcak ve düzgün bir dille yazılıyor: maçta olanlardan ve o anın duygusundan geliyor.
+- Kliplerin her zaman önce gider: bir klip yüklenirken uzun video bekler, sonra kaldığı yerden devam eder.
+
+### Düzeltmeler
+- Aynı kayıt artık yanlışlıkla iki kez yüklenmez, ikinci kez içe aktarmış olsan bile. SharkyClips önce sana sorar.
+- Yeniden başlatmayla yarıda kalan bir yükleme sonsuza kadar “YouTube'a yükleniyor” diye kalabiliyordu. Artık kendi kendine devam ediyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Comparte tu vídeo largo en YouTube desde su tarjeta, con nombres de capítulos que dicen lo que pasó de verdad.
+
+### Nuevo
+- La tarjeta del vídeo largo tiene el botón “Compartir en YouTube”. Primero te pregunta en una línea, luego ves el progreso y al final el enlace.
+- Puedes escribir tus propios nombres de capítulos. “Escribir los nombres otra vez” cambia los demás y deja los tuyos.
+
+### Mejoras
+- Los nombres de los capítulos ahora son verdaderos, cálidos y bien escritos: salen de lo que pasó en la partida y de cómo se sintió el momento.
+- Tus clips siempre van primero: mientras sube un clip, el vídeo largo espera y luego sigue donde se quedó.
+
+### Correcciones
+- La misma grabación ya no se sube dos veces por error, aunque la hayas importado otra vez. SharkyClips te pregunta antes.
+- Una subida cortada por un reinicio podía quedarse en “Subiendo a YouTube” para siempre. Ahora sigue sola.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Compartilhe seu vídeo longo no YouTube direto do cartão, com nomes de capítulos que dizem o que aconteceu de verdade.
+
+### Novo
+- O cartão do vídeo longo tem o botão “Compartilhar no YouTube”. Primeiro ele pergunta em uma linha, depois você vê o progresso e no fim o link.
+- Você pode digitar seus próprios nomes de capítulos. “Escrever os nomes de novo” muda os outros e deixa os seus.
+
+### Melhorias
+- Os nomes dos capítulos agora são verdadeiros, acolhedores e bem escritos: vêm do que aconteceu na partida e de como o momento foi sentido.
+- Seus clipes sempre vão primeiro: enquanto um clipe sobe, o vídeo longo espera e depois continua de onde parou.
+
+### Correções
+- A mesma gravação não sobe mais duas vezes por engano, mesmo que você a tenha importado de novo. O SharkyClips pergunta antes.
+- Um envio interrompido por uma reinicialização podia ficar em andamento para sempre. Agora ele continua sozinho.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Teile dein langes Video direkt von seiner Karte auf YouTube, mit Kapitelnamen, die sagen, was wirklich passiert ist.
+
+### Neu
+- Die Karte des langen Videos hat den Knopf “Auf YouTube teilen”. Eine Zeile fragt zuerst, dann siehst du den Fortschritt und am Ende den Link.
+- Du kannst eigene Kapitelnamen eintippen. “Namen neu schreiben” gibt den anderen neue Namen und lässt deine in Ruhe.
+
+### Verbessert
+- Kapitelnamen sind jetzt wahr, warm und gut geschrieben: Sie kommen aus dem, was im Match passiert ist, und aus dem Gefühl des Moments.
+- Deine Clips gehen immer zuerst: Während ein Clip hochlädt, wartet das lange Video und macht dann dort weiter, wo es war.
+
+### Behoben
+- Dieselbe Aufnahme geht nicht mehr aus Versehen zweimal hoch, auch wenn du sie noch einmal importiert hast. SharkyClips fragt dich zuerst.
+- Ein Upload, den ein Neustart unterbrochen hat, konnte für immer hängen bleiben. Jetzt geht er von selbst weiter.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Partagez votre longue vidéo sur YouTube depuis sa carte, avec des noms de chapitres qui disent ce qui s'est vraiment passé.
+
+### Nouveau
+- La carte de la longue vidéo a un bouton “Partager sur YouTube”. Une ligne vous demande d'abord, puis vous voyez la progression et à la fin le lien.
+- Vous pouvez écrire vos propres noms de chapitres. “Réécrire les noms” change les autres et garde les vôtres.
+
+### Améliorations
+- Les noms de chapitres sont maintenant vrais, chaleureux et bien écrits : ils viennent de ce qui s'est passé dans la partie et de l'émotion du moment.
+- Vos clips passent toujours d'abord : pendant qu'un clip part, la longue vidéo attend, puis reprend là où elle était.
+
+### Corrections
+- Le même enregistrement ne part plus deux fois par erreur, même si vous l'avez importé une deuxième fois. SharkyClips vous demande d'abord.
+- Un envoi coupé par un redémarrage pouvait rester bloqué pour toujours. Maintenant il continue tout seul.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Oszd meg a hosszú videódat a YouTube-on közvetlenül a kártyájáról, olyan fejezetnevekkel, amelyek azt mondják, ami tényleg történt.
+
+### Új
+- A hosszú videó kártyáján van egy “Megosztás a YouTube-on” gomb. Előbb egy sorban megkérdez, utána látod a haladást, a végén pedig a linket.
+- Saját fejezetneveket is beírhatsz. A “Nevek újraírása” a többinek új nevet ad, a tieidet békén hagyja.
+
+### Fejlesztések
+- A fejezetnevek most már igazak, barátságosak és szépen megírtak: abból készülnek, ami a meccsen történt, és abból, milyen volt a pillanat.
+- A klipjeid mindig előre mennek: amíg egy klip feltöltődik, a hosszú videó vár, aztán onnan folytatja, ahol abbahagyta.
+
+### Javítások
+- Ugyanaz a felvétel már nem megy fel véletlenül kétszer, akkor sem, ha újra importáltad. A SharkyClips előbb megkérdez.
+- Egy újraindítás miatt félbeszakadt feltöltés örökre beragadhatott. Most magától folytatódik.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Udostępnij długi film na YouTube prosto z jego karty, z nazwami rozdziałów, które mówią, co naprawdę się stało.
+
+### Nowości
+- Karta długiego filmu ma przycisk „Udostępnij na YouTube”. Najpierw pyta w jednym zdaniu, potem widzisz postęp, a na końcu link.
+- Możesz wpisać własne nazwy rozdziałów. „Napisz nazwy od nowa” zmienia pozostałe, a twoich nie rusza.
+
+### Ulepszenia
+- Nazwy rozdziałów są teraz prawdziwe, ciepłe i dobrze napisane: biorą się z tego, co działo się w meczu, i z nastroju chwili.
+- Twoje klipy zawsze idą pierwsze: gdy klip się wysyła, długi film czeka, a potem rusza od miejsca, w którym stanął.
+
+### Poprawki
+- To samo nagranie nie trafi już dwa razy na YouTube przez pomyłkę, nawet jeśli je ponownie zaimportujesz. SharkyClips najpierw zapyta.
+- Wysyłanie przerwane przez ponowne uruchomienie mogło utknąć na zawsze. Teraz samo rusza dalej.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Публикуйте длинное видео на YouTube прямо с его карточки, с названиями глав о том, что было на самом деле.
+
+### Новое
+- На карточке длинного видео есть кнопка «Опубликовать на YouTube». Сначала она спрашивает одной строкой, потом вы видите ход загрузки, а в конце ссылку.
+- Названия глав можно писать самому. «Написать названия заново» меняет остальные, а ваши не трогает.
+
+### Улучшения
+- Названия глав теперь правдивые, тёплые и хорошо написаны: они берутся из того, что было в матче, и из настроения момента.
+- Клипы всегда идут первыми: пока клип загружается, длинное видео ждёт, а потом продолжает с того же места.
+
+### Исправления
+- Одна и та же запись больше не загрузится дважды по ошибке, даже если вы импортировали её ещё раз. SharkyClips сначала спросит.
+- Загрузка, прерванная перезапуском, могла зависнуть навсегда. Теперь она продолжается сама.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+شارك الفيديو الطويل على YouTube من بطاقته مباشرة، مع أسماء فصول تقول ما حدث فعلاً.
+
+### جديد
+- في بطاقة الفيديو الطويل زر «المشاركة على YouTube». يسألك أولاً بسطر واحد، ثم ترى التقدم، وفي النهاية الرابط.
+- يمكنك كتابة أسماء الفصول بنفسك. «كتابة الأسماء من جديد» تعطي الفصول الأخرى أسماء جديدة وتترك أسماءك كما هي.
+
+### تحسينات
+- أسماء الفصول الآن صحيحة ودافئة ومكتوبة بلغة سليمة: تأتي مما حدث في المباراة ومن شعور اللحظة.
+- مقاطعك تذهب أولاً دائماً: أثناء رفع مقطع ينتظر الفيديو الطويل، ثم يكمل من حيث توقف.
+
+### إصلاحات
+- لم يعد التسجيل نفسه يُرفع مرتين بالخطأ، حتى لو استوردته مرة ثانية. يسألك SharkyClips أولاً.
+- كان الرفع الذي يقطعه إعادة التشغيل قد يبقى عالقاً إلى الأبد. الآن يكمل وحده.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+直接从卡片把长视频分享到 YouTube，章节名也会说出真正发生的事。
+
+### 新功能
+- 长视频卡片上有了“分享到 YouTube”按钮。先用一行字问你，然后显示进度，最后给出链接。
+- 你可以自己输入章节名。“重新写章节名”会给其他章节换名字，不动你写的。
+
+### 改进
+- 章节名现在真实、温暖、语句通顺：来自比赛里发生的事和当时的感受。
+- 你的片段总是优先：片段上传时，长视频会等待，然后从停下的地方继续。
+
+### 修复
+- 同一段录像不会再误传两次，即使你又导入了一遍。SharkyClips 会先问你。
+- 被重启打断的上传可能会一直卡住。现在它会自己继续。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+長い動画をカードからそのまま YouTube に共有できます。チャプター名も、本当に起きたことを伝えます。
+
+### 新機能
+- 長い動画のカードに「YouTube に共有」ボタンが付きました。まず1行で確認し、進み具合が見えて、最後にリンクが出ます。
+- チャプター名を自分で入力できます。「名前を書き直す」はほかの名前だけを新しくし、あなたの名前はそのままです。
+
+### 改善
+- チャプター名が正しく、温かく、自然な言葉になりました。試合で起きたことと、その瞬間の気持ちから付けます。
+- クリップがいつも先です。クリップのアップロード中は長い動画が待ち、そのあと止まった所から続けます。
+
+### 修正
+- 同じ録画をもう一度取り込んでも、間違って2回アップロードされなくなりました。SharkyClips が先に確認します。
+- 再起動で途切れたアップロードがずっと止まったままになることがありました。今は自動で続きます。
+
+</details>
+
 ## [1.2.112] - 2026-12-19
 A fresh look: frosted glass, smooth page changes and buttons that feel alive. And the ticks on the Share page are now always right.
 

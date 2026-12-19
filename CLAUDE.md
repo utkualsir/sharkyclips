@@ -271,6 +271,12 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   looks in `ui2.css` (loaded last). Glass = prefs `glass` (default on), `html[data-glass]`, colours `--glass-*` in themes.css, blur only
   on pseudo elements. Windows' "reduce motion" always wins (`motion.tsx`, `data-calm`). Checks: `ui2-check.mjs` (contrast from pixels),
   `tick-race-check.mjs` (board answers that arrive late and out of order must never undo a newer tick).
+- Chapter names + long video share (1.2.113): `titles/chapterbook.py` = hand-written names per situation (12 languages), `titles/chapternames.py`
+  = which of them are TRUE for a chapter (`happened` -> `options`), the local AI only picks by feeling; free AI names (checked) only where
+  nothing is certain. Never let the small model write game chapters itself (it made nonsense). Your names: `mine`, kept by "write again"
+  (`long_chapters` job, `fullvideo.rename_chapters`). The card's "Share to YouTube" asks in one line (`lv-ask`). One recording goes up once:
+  `fullvideo.source_key` / `out_before` (registry), `again` = you said yes. The full upload waits between chunks while a clip uploads
+  (`fullvideo_api._clips_first`); after a restart `resume_upload` hands it back to the publish loop when it can't go on.
 - Browser checks on a shared fixture server set up their own state and put it back (`frontend/scripts/fixture-state.mjs`:
   mode checked after setting, settings / review / clips made by hand restored, also on a crash); prove order
   independence with `node frontend/scripts/run-shuffled.mjs <url> <pid> [rounds] [seed]`.

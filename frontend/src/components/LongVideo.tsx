@@ -1,6 +1,6 @@
 // 1.2.109 the long video on the project page. The card: cover, "42 min -> 12 min 30 s", what was kept / cut on one
-// strip, its own tick (part of the next Share) and Edit (LongSheet.tsx).
-import { useCallback, useState, type ReactNode } from "react";
+// strip, its own tick (part of the next Share), "Share to YouTube" (one line asks, 1.2.113) and Edit (LongSheet.tsx).
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { urls } from "../api";
 import { useI18n } from "../i18n";
 import { isMade, isOut, longApi, type LongPlan, type LongView } from "../long";
@@ -8,6 +8,7 @@ import { shareChanged, whenText } from "../share";
 import { useToast } from "../toast";
 import { Icon } from "./Icons";
 import { LongSheet } from "./LongSheet";
+import { PlatformIcon } from "./PlatformIcons";
 import { ProgressBar } from "./ui";
 import "../longvideo.css";
 
@@ -30,7 +31,7 @@ export function useSpell() {
 export function useLongStatus(v: LongView): { text: string; progress?: number | null; tone?: "ok" | "bad" } {
   const { t, lang } = useI18n();
   const up = v.upload;
-  if (up.status === "uploading") return { text: t("long.s_uploading"), progress: up.progress };
+  if (up.status === "uploading") return { text: up.waits ? t("long.s_clips_first") : t("long.s_uploading"), progress: up.progress };
   if (up.status === "published") return { text: t("long.s_published"), tone: "ok" };
   if (up.status === "scheduled")
     return up.locked ? { text: t("full.studio_note") } : { text: t("long.s_scheduled", { when: whenText(up.publish_at, lang) }), tone: "ok" };
@@ -44,7 +45,9 @@ export function useLongStatus(v: LongView): { text: string; progress?: number | 
           ? t("long.s_looking")
           : st === "long_render"
             ? t("long.s_render")
-            : t("long.s_writing");
+            : st === "long_chapters"
+              ? t("long.ch_writing")
+              : t("long.s_writing");
     return { text, progress: v.job.progress };
   }
   const err = up.error ?? v.error;
@@ -110,20 +113,23 @@ export function LongCard({
   pid,
   view: v,
   setView,
-  onShare,
 }: {
   pid: string;
   view: LongView;
   setView: (v: LongView) => void;
-  /** only on a page without clips: its own Share button */
-  onShare?: () => void;
 }) {
-  const { t, num } = useI18n();
+  const { t, num, lang } = useI18n();
   const toast = useToast();
   const spell = useSpell();
   const status = useLongStatus(v);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const yes = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (asking) yes.current?.focus();
+  }, [asking]);
   const run = (p: Promise<LongView>) => {
     setBusy(true);
     return p
@@ -135,7 +141,17 @@ export function LongCard({
   if (!v.possible || (v.mode === "off" && !v.plan && !out)) return null;
   const made = isMade(v);
   const edited = v.mode === "edited" ? v.plan : undefined;
-  const canTick = v.connected && !out && v.mode !== "off";
+  const again = v.upload.again;
+  const canTick = v.connected && !out && v.mode !== "off" && !again;
+  const canShare = !out && v.mode !== "off" && !v.upload.share;
+  const stopAsking = () => {
+    setAsking(false);
+    window.setTimeout(() => opener.current?.focus());
+  };
+  const share = () => {
+    setAsking(false);
+    run(longApi.share(pid, 0, !!again)).then(shareChanged);
+  };
   const failed = !v.job && !!v.error;
   const canMake = !v.job && !made && !out && (failed || (!v.plan && v.upload.status !== "wanted" && !v.upload.share));
   return (
@@ -192,7 +208,7 @@ export function LongCard({
             <span>{t("long.tick")}</span>
           </label>
         )}
-        {v.upload.share && !out && (
+        {(v.upload.status === "uploading" || (v.upload.share && !out)) && (
           <button type="button" className="btn btn-sm btn-ghost" disabled={busy} onClick={() => run(longApi.unshare(pid))}>
             {t("common.cancel")}
           </button>
@@ -207,12 +223,55 @@ export function LongCard({
             <Icon name={failed ? "refresh" : "sparkles"} size={15} /> {failed ? t("common.retry") : t("long.make")}
           </button>
         )}
-        {onShare && canTick && v.picked && !v.upload.share && (
-          <button type="button" className="btn btn-primary btn-sm" onClick={onShare} data-testid="lv-share">
+        {canShare &&
+          (v.connected ? (
+            <button
+              type="button"
+              ref={opener}
+              className="btn btn-sm lv-yt"
+              disabled={busy}
+              aria-expanded={asking}
+              onClick={() => setAsking(!asking)}
+              data-testid="lv-share"
+            >
+              <PlatformIcon p="youtube" size={15} /> {t("long.yt")}
+            </button>
+          ) : (
+            <a className="btn btn-sm" href="#/settings" data-testid="lv-connect">
+              <PlatformIcon p="youtube" size={15} /> {t("yt.connect")}
+            </a>
+          ))}
+      </div>
+      {asking && canShare && (
+        <div
+          className="lv-ask"
+          role="group"
+          aria-labelledby="lv-ask-t"
+          data-testid="lv-ask"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") stopAsking();
+          }}
+        >
+          <p id="lv-ask-t">
+            {again
+              ? t("long.ask_again")
+              : made
+                ? t("long.ask", { length: spell(edited?.duration ?? v.source_duration), when: whenText(v.upload.publish_at, lang) })
+                : t("long.ask_wait")}{" "}
+            {again && (
+              <a href={again.url} target="_blank" rel="noreferrer">
+                {t("long.open_yt")}
+              </a>
+            )}
+          </p>
+          <button type="button" ref={yes} className="btn btn-primary btn-sm" disabled={busy} onClick={share} data-testid="lv-ask-yes">
             <Icon name="upload" size={15} /> {t("share.share")}
           </button>
-        )}
-      </div>
+          <button type="button" className="btn btn-sm btn-ghost" onClick={stopAsking}>
+            {t("common.cancel")}
+          </button>
+        </div>
+      )}
       {open && <LongSheet pid={pid} view={v} setView={setView} onClose={() => setOpen(false)} />}
     </section>
   );

@@ -134,6 +134,40 @@ def _register(item: dict) -> None:
         tmp.replace(p)
 
 
+def source_key(project: Project) -> str | None:
+    """1.2.113: which recording this is (its link, or the size and both ends of its file): the same one imported twice
+    is recognised."""
+    import hashlib
+
+    meta = project.load_meta()
+    if meta.get("url"):
+        return "url:" + str(meta["url"]).split("#")[0].strip()
+    src = project.source_path
+    try:
+        st = Path(src).stat()  # type: ignore[arg-type]
+        size, stamp = st.st_size, (str(src), st.st_size, st.st_mtime_ns)
+        if stamp not in _source_keys:  # (the card asks every two seconds)
+            with open(src, "rb") as f:  # type: ignore[arg-type]
+                h = hashlib.sha1(f.read(1 << 20))
+                f.seek(max(0, size - (1 << 20)))
+                h.update(f.read(1 << 20))
+            _source_keys[stamp] = f"file:{size}:{h.hexdigest()}"
+        return _source_keys[stamp]
+    except (OSError, TypeError):
+        return None
+
+
+_source_keys: dict[tuple, str] = {}
+
+
+def out_before(project: Project) -> dict | None:
+    """The long video of the same recording that already went up from another project ({title, url}), or None."""
+    others = [x for x in registry() if x.get("project_id") != project.id and x.get("video_id") and x.get("source")]
+    key = source_key(project) if others else None
+    hit = next((x for x in reversed(others) if x["source"] == key), None) if key else None
+    return None if hit is None else {"title": hit.get("title"), "url": hit.get("url")}
+
+
 # ------------------------------------------------------------------ request (import) + rules
 
 
@@ -336,6 +370,32 @@ def _texts(project: Project, lang: str, force: bool, on_stage) -> dict:
             "hashtags": [f"#{''.join(x for x in game['name'].title() if x.isalnum())}"] if game.get("known") else []}
 
 
+def rename_chapters(project: Project) -> list[dict]:
+    """"Write the names again": the same chapters, other names (a name you typed stays), in the description too."""
+    from . import llm, longchapters, longedit, longfacts
+    from .titles import banks
+
+    d = longedit.load(project)
+    if not d.get("plan") or not d.get("chapters"):
+        return []
+    draft = (load(project) or {}).get("draft") or {}
+    lang = draft.get("language") or languages.content_language(None, project)
+    f = longfacts.gather(project)
+    about = f"The video: {draft.get('title') or ''}\nGame: {banks.project_game(project).get('name') or '-'}"
+    if _llm_ready():
+        with llm.lazy_session() as model:
+            chap = longchapters.make(project, f, d["plan"], lang, model, about, saved=d["chapters"])
+    else:
+        chap = longchapters.make(project, f, d["plan"], lang, saved=d["chapters"])
+    with longedit.LOCK:  # (what you changed while it was writing wins)
+        now = longedit.load(project)
+        new = {round(float(c["at"]), 2): c["label"] for c in chap}
+        out = [c if c.get("mine") else {**c, "label": new.get(round(float(c["at"]), 2), c["label"])} for c in now.get("chapters") or []]
+        longedit.patch(project, chapters=out)
+    refresh_chapters(project)
+    return out
+
+
 def _long_chapters(project: Project, lang: str, meta: dict, on_stage=None) -> list[dict]:
     """The edited video's chapters (in ITS time, kept in long_edit.json); raw: from the clips, in the original's time."""
     from . import llm, longchapters, longedit, longfacts
@@ -521,7 +581,7 @@ def after_upload(project: Project, video: dict, body: dict, draft: dict) -> dict
     entry = {"video_id": vid, "url": f"https://youtu.be/{vid}", "studio_url": STUDIO_URL.format(id=vid),
              "title": body["snippet"]["title"], "publish_at": body["status"].get("publishAt"),
              "uploaded_at": _iso(_now()), "locked": bool(locked)}
-    _register({"project_id": project.id, **entry})
+    _register({"project_id": project.id, "source": source_key(project), **entry})
     return patch(project, status="scheduled", upload=entry, error=None, retries=draft.get("retries", 0))
 
 
