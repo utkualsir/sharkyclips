@@ -44,7 +44,7 @@ def test_every_language_has_every_text():
 def test_all_pages_are_written_with_alternates(site):
     mod, out = site
     pages = sorted(p.relative_to(out).as_posix() for p in out.rglob("*.html"))
-    assert len(pages) == 12 * 8 + 2  # 8 pages per language + 404 + the Instagram sign-in relay (1.2.103)
+    assert len(pages) == 12 * 8 + 3  # 8 pages per language + 404 + the Instagram sign-in relay (1.2.103) + Google's ownership file
     assert "connect/instagram.html" in pages
     sitemap = (out / "sitemap.xml").read_text(encoding="utf-8")
     assert sitemap.count("<loc>") == 96 and 'hreflang="x-default"' in sitemap
@@ -54,6 +54,16 @@ def test_all_pages_are_written_with_alternates(site):
         assert f'hreflang="{lang}"' in home
     assert '<html lang="ar" dir="rtl">' in (out / "ar" / "index.html").read_text(encoding="utf-8")
     assert '"@type":"SoftwareApplication"' in home and '"@type":"FAQPage"' in (out / "faq.html").read_text(encoding="utf-8")
+
+
+def test_google_site_ownership_proof_stays(site):
+    _, out = site
+    name = "google182e06ea924d62bd.html"
+    assert (out / name).read_bytes() == b"google-site-verification: google182e06ea924d62bd.html"
+    tag = '<meta name="google-site-verification" content="iOInMi9T_bFTHisYL5jzp2Wgl0TOkQDsVzai_t736vk" />'
+    home = (out / "index.html").read_text(encoding="utf-8")
+    assert home.split("</head>")[0].count(tag) == 1
+    assert "google-site-verification" not in (out / "tr" / "index.html").read_text(encoding="utf-8")
 
 
 def test_privacy_and_terms_keep_the_reviewed_text_and_urls(site):

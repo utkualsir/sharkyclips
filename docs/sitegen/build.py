@@ -338,6 +338,11 @@ def md_block(md: str) -> str:
 # ===================================================================== shell
 
 
+# Google's proof that we own the site (branding check): the file and the home page's meta tag must both stay
+GOOGLE_FILE = "google182e06ea924d62bd.html"
+GOOGLE_META = '\n<meta name="google-site-verification" content="iOInMi9T_bFTHisYL5jzp2Wgl0TOkQDsVzai_t736vk" />'
+
+
 def head(code: str, page: str, t: dict, title: str, desc: str, extra_ld: list[dict]) -> str:
     _, _, hl, og_loc, _ = next(x for x in LANGS if x[0] == code)
     root = "" if code == "en" else "../"
@@ -348,7 +353,7 @@ def head(code: str, page: str, t: dict, title: str, desc: str, extra_ld: list[di
                  for d in extra_ld)
     return f"""<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">{GOOGLE_META if (code, page) == ("en", "index") else ""}
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{url(code, page)}">
@@ -1028,6 +1033,7 @@ def main(argv: list[str]) -> int:
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n", encoding="utf-8", newline="\n")
     # TikTok for Developers URL-prefix verification: written by the build because the site repo's update keeps only what the release zip has
     (OUT / "tiktokJut78feHROUj3TPM3EDCQXug5TQNChq9.txt").write_text("tiktok-developers-site-verification=Jut78feHROUj3TPM3EDCQXug5TQNChq9", encoding="utf-8", newline="\n")
+    (OUT / GOOGLE_FILE).write_text(f"google-site-verification: {GOOGLE_FILE}", encoding="utf-8", newline="\n")
     print(f"{n} pages written to {OUT}")
     return 0
 
