@@ -117,7 +117,7 @@ const changed = async (what, before) => {
 };
 const ready = async (what) => {
   const at = Date.now();
-  await until(`${what}: the video is ready`, async () => (await id("sl-share").count()) && (await id("sl-share").isEnabled()), 300000);
+  await until(`${what}: the video is ready`, () => id("sl-share").evaluateAll((b) => b.some((x) => !x.disabled)), 300000); // one look: the button may go away between two
   return Date.now() - at;
 };
 const press = async (x, n = 0) => {
