@@ -111,6 +111,22 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   LLM workers or its browsers, no cancelling its jobs. The only allowed action is rule 3's
   `POST /api/update/restart`, and only when `/api/jobs` shows nothing queued or running.
 
+## Tools
+
+Installed for the user (`--scope user`), not part of the repo. The permanent rules above always win over
+what a skill or agent says (safe deletes, no long jobs, no commit / push / tag outside the release steps).
+
+- **Context7** (MCP): look up the current docs before writing code against an outside API or library.
+- **Playwright** (MCP; headless Edge, only `127.0.0.1` / `localhost`): proof of UI changes on a fixture
+  server. It does not replace the layout / axe / golden path checks. `webapp-testing` (skill) = the same
+  idea as a Python script.
+- **superpowers** (plugin): multi-step phases: plan -> test first -> build -> review. Not for small fixes.
+- **planning-with-files** (plugin): long tasks, the plan stays on disk across context resets.
+- **code-reviewer** (agent): before every release, next to `product-supervisor` and `security-auditor`.
+  `test-automator`: new or flaky tests. `accessibility-tester`: new screens and dialogs (after axe).
+- Never commit their working files: `task_plan.md`, `findings.md`, `progress.md`, `.planning/`,
+  `.playwright-mcp/`, `docs/superpowers/`.
+
 ## Working here
 
 - Tests: `.venv/Scripts/python -m pytest -q` (from the repo root; tests use a throwaway
