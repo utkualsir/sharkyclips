@@ -1,6 +1,7 @@
-// Photo slideshow (1.2.72, rebuilt in 1.2.117): photos -> one 9:16 video (backend/sharkyclips/slideshow.py).
+// Photo slideshow (1.2.72, rebuilt in 1.2.117, for small businesses in 1.2.118): photos -> a video (backend/sharkyclips/slideshow.py).
 import { ApiError, req, type Job } from "./api";
-import type { SlideOverlay, SlideTimeline, SlideTransition, SlideZoom } from "./slideplay";
+import type { ShareStatus } from "./share";
+import type { SlideOverlay, SlideShape, SlideTimeline, SlideTransition, SlideZoom } from "./slideplay";
 
 export interface SlidePhoto {
   id: string;
@@ -8,25 +9,28 @@ export interface SlidePhoto {
   width: number | null;
   height: number | null;
   taken_at: string | null;
-  /** the user's own text ("" = none) */
+  /** the user's own words on it ("" = none) */
   text: string;
-  /** the Before / Progress / Result word for this place */
-  label: string;
+  /** the whole photo stays in sight (over its blurred copy), nothing is cut */
+  whole: boolean;
   /** small photo: may look soft */
   low: boolean;
-  zoom: SlideZoom;
 }
 
-export type SlideMusic = "none" | "self" | "song";
+export type SlideKind = "steps" | "beforeafter" | "progress" | "product" | "memory";
+export type SlideFormat = "tall" | "wide" | "both";
 
 export interface SlideSettings {
-  transition: SlideTransition;
-  labels: boolean;
+  /** null = the one that fits the kind */
+  transition: SlideTransition | null;
+  /** what is used now */
+  style: SlideTransition;
+  xfade: number;
   outro: boolean;
   hook: boolean;
   order_mode: "date" | "manual";
   subject: string;
-  music: SlideMusic;
+  format: SlideFormat;
   step: "edit" | "share";
 }
 
@@ -43,28 +47,63 @@ export interface SlideWords {
   fresh: boolean;
 }
 
+export interface SlideBusiness {
+  name: string;
+  phone: string;
+  instagram: string;
+  city: string;
+  logo: string | null;
+  /** the logo in the corner */
+  mark: boolean;
+  /** the closing card */
+  card: boolean;
+}
+
+export interface SlideFrames {
+  w: number;
+  h: number;
+  overlays: SlideOverlay[];
+  sprite: { w: number; h: number; cols: number };
+  card: string | null;
+  photos: { sig: string; zoom: SlideZoom; low: boolean }[];
+}
+
+export interface SlideExport {
+  stamp: number | null;
+  size_bytes: number;
+  duration: number;
+  fresh: boolean;
+}
+
 export interface SlideshowView {
   id: string;
   title: string;
   created_at: string | null;
   language: string;
   settings: SlideSettings;
+  kind: { value: SlideKind; own: SlideKind | null; suggested: SlideKind; sure: boolean };
+  before: string | null;
+  after: string | null;
   hook_text: string;
   photos: SlidePhoto[];
   timeline: SlideTimeline;
-  overlays: SlideOverlay[];
+  shapes: SlideShape[];
+  frames: Partial<Record<SlideShape, SlideFrames>>;
   length: { total: number; auto: number; own: boolean; min: number; max: number; per_photo: number };
   limits: { min_photos: number; max_photos: number; text_max: number; hook_max: number; max_bytes: number };
+  tidy: { similar: string[]; blurry: string[]; dark: string[]; ask: boolean };
+  many: { ask: boolean; best: number; advice: "all" | "best"; how: "all" | "best" | null };
   transitions: SlideTransition[];
-  labels_words: [string, string, string];
   undo: number;
   redo: number;
-  sprite: { w: number; h: number; cols: number };
   words: SlideWords;
-  song: { name: string; seconds: number; digest: string } | null;
-  export: { stamp: number | null; size_bytes: number; duration: number; fresh: boolean; folder: string | null } | null;
-  share: { kind: string; shared: { platform: string; url: string | null }[] } | null;
-  jobs: Partial<Record<"slideshow_texts" | "slideshow_export", Job>>;
+  business: SlideBusiness;
+  exports: Partial<Record<SlideShape, SlideExport>>;
+  export: (SlideExport & { folder: string | null }) | null;
+  share: Partial<Record<SlideShape, ShareStatus>> | null;
+  jobs: Partial<Record<"slideshow_texts" | "slideshow_captions" | "slideshow_export", Job>>;
+  /** when the finished video went to the phone */
+  phone_sent: string | null;
 }
 
 export interface SlideshowRow {
@@ -78,20 +117,44 @@ export interface SlideshowRow {
   share: { kind: string } | null;
 }
 
-export type SlideChange = Partial<SlideSettings> & {
+export interface SlidePhone {
+  open: boolean;
+  what?: "photos" | "video";
+  url?: string;
+  qr?: { size: number; path: string };
+  left?: number;
+  seen?: boolean;
+  received?: number;
+  expected?: number;
+  failed?: { name: string; code: string }[];
+  finished?: boolean;
+  saved?: boolean;
+  copied?: boolean;
+  opened?: string[];
+}
+
+export type SlideChange = Partial<Pick<SlideSettings, "transition" | "outro" | "hook" | "subject" | "format" | "step">> & {
   order?: string[];
   sort?: "date";
+  kind?: SlideKind | null;
+  before?: string;
+  after?: string;
   length?: number | null;
-  per_photo?: number;
   hook_text?: string | null;
   title?: string;
   texts?: Record<string, string>;
+  whole?: Record<string, boolean>;
   cover?: string;
   pick?: string;
   own?: { title?: string | null; description?: string | null; hashtags?: string[] | null; tags?: string[] | null };
 };
 
+/** The clips of a slideshow: the upright video and the wide one. */
+export const SLIDE_CID: Record<SlideShape, string> = { tall: "c01", wide: "c02" };
+export const KINDS: SlideKind[] = ["steps", "beforeafter", "progress", "product", "memory"];
+
 const base = (id: string) => `/api/slideshow/${encodeURIComponent(id)}`;
+const BIZ = "/api/slideshow-business";
 
 export const slideshowApi = {
   list: () => req<{ rows: SlideshowRow[]; guide: boolean }>("GET", "/api/slideshow"),
@@ -100,20 +163,28 @@ export const slideshowApi = {
   get: (id: string) => req<SlideshowView>("GET", base(id)),
   update: (id: string, body: SlideChange) => req<SlideshowView>("PUT", base(id), body),
   remove: (id: string, photo: string) => req<SlideshowView>("POST", `${base(id)}/photos/${photo}/remove`),
+  tidy: (id: string, yes: boolean) => req<SlideshowView>("POST", `${base(id)}/tidy`, { yes }),
+  many: (id: string, how: "all" | "best") => req<SlideshowView>("POST", `${base(id)}/many`, { how }),
   undo: (id: string) => req<SlideshowView>("POST", `${base(id)}/undo`),
   redo: (id: string) => req<SlideshowView>("POST", `${base(id)}/redo`),
   words: (id: string, again = false) => req<{ job: Job | null; view: SlideshowView }>("POST", `${base(id)}/words`, { again }),
+  captions: (id: string) => req<Job>("POST", `${base(id)}/captions`),
   export: (id: string) => req<Job>("POST", `${base(id)}/export`),
   save: (id: string) => req<{ folder: string; files: string[] }>("POST", `${base(id)}/save`),
   openFolder: (id: string) => req<{ folder: string; opened: boolean }>("POST", `${base(id)}/open-folder`),
+  phone: (id: string, what: "photos" | "video") => req<SlidePhone>("POST", `${base(id)}/phone`, { what }),
+  phoneState: (id: string) => req<SlidePhone>("GET", `${base(id)}/phone`),
+  phoneStop: (id: string) => req<SlidePhone>("DELETE", `${base(id)}/phone`),
+  business: (body: Partial<SlideBusiness>) => req<SlideBusiness>("PUT", BIZ, body),
 };
 
 export const slideUrls = {
   thumb: (id: string, photo: string) => `${base(id)}/photos/${photo}/thumb`,
-  view: (id: string, photo: string) => `${base(id)}/photos/${photo}/view`,
+  view: (id: string, photo: string, shape: SlideShape, sig: string) => `${base(id)}/photos/${photo}/view?shape=${shape}&s=${sig}`,
   text: (id: string, key: string) => `${base(id)}/text/${key}.png`,
-  outro: (id: string) => `${base(id)}/outro.jpg`,
-  song: (id: string, digest: string, total: number) => `${base(id)}/song.m4a?v=${digest}-${total}`,
+  outro: (id: string, shape: SlideShape) => `${base(id)}/outro.jpg?shape=${shape}`,
+  card: (id: string, shape: SlideShape, key: string) => `${base(id)}/card.jpg?shape=${shape}&k=${key}`,
+  logo: (digest: string) => `${BIZ}/logo.png?v=${digest}`,
 };
 
 function put<R>(url: string, file: File): Promise<R> {
@@ -143,13 +214,12 @@ export const uploadPhoto = (id: string, file: File, batch: string, twice = false
     file,
   );
 
-export const uploadSong = (id: string, file: File) => put<SlideshowView>(`${base(id)}/song?${new URLSearchParams({ filename: file.name })}`, file);
+export const uploadLogo = (file: File) => put<SlideBusiness>(`${BIZ}/logo`, file);
 
 // ------------------------------------------------------------------ choosing files
 
 const PHOTO_EXT = [".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp", ".avif"];
 export const PHOTO_ACCEPT = ["image/*", ...PHOTO_EXT].join(",");
-export const SONG_ACCEPT = ".mp3,.wav,.m4a,audio/mpeg,audio/wav,audio/mp4";
 const VIDEO_EXT = /\.(mp4|mov|mkv|avi|webm|flv|ts|m4v|wmv|mpe?g)$/i;
 
 export const isPhoto = (f: File) => /\.(jpe?g|png|webp|hei[cf]|avif)$/i.test(f.name) || /^image\/(jpeg|png|webp|hei[cf]|avif)$/.test(f.type);
@@ -225,6 +295,18 @@ export function takeFiles(id: string): File[] {
   const f = handoff.files;
   handoff = null;
   return f;
+}
+
+/** A new one whose photos come from the phone: its page shows the code at once. */
+let byPhone = "";
+export async function startWithPhone(): Promise<string> {
+  byPhone = (await slideshowApi.create()).id;
+  return byPhone;
+}
+export function takePhone(id: string): boolean {
+  const yes = byPhone === id;
+  if (yes) byPhone = "";
+  return yes;
 }
 
 /** Photos and a video in one drop: CoreFlowGuard asks one question. */

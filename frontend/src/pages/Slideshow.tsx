@@ -1,11 +1,12 @@
-// Photo slideshow (1.2.72, rebuilt in 1.2.117), made for somebody who can copy photos to the computer and nothing more:
+// Photo slideshow (1.2.72, rebuilt in 1.2.117 and 1.2.118), made for somebody with photos on a phone and no computer skills:
 // 1 choose the photos, 2 watch the video, 3 share it everywhere. One big button with words on every screen, everything
 // works with clicks alone, everything can be undone, and no message goes away before it was read.
 import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
 import { ApiError } from "../api";
 import { Icon } from "../components/Icons";
 import { SlideEdit } from "../components/SlideEdit";
-import { ChoosePhotos, Guide, Notes, Steps, type Note } from "../components/SlideParts";
+import { ManyQuestion, PhoneDialog, TidyDialog, usePhone } from "../components/SlideDialogs";
+import { ChoosePhotos, FromPhone, Guide, Notes, Steps, type Note } from "../components/SlideParts";
 import { SlideShare } from "../components/SlideShare";
 import { DeleteDialog, useUndoToast } from "../components/Trash";
 import { ProgressBar } from "../components/ui";
@@ -20,13 +21,17 @@ import {
   slideUrls,
   sortDrop,
   startSlideshow,
+  startWithPhone,
   takeFiles,
+  takePhone,
   uploadPhoto,
   type SlideChange,
   type SlideshowRow,
   type SlideshowView,
 } from "../slideshow";
 import "../slideshow.css";
+
+const MAX_PHOTOS = 100; // slideshow.MAX_PHOTOS
 
 /** Dropping photos or a folder anywhere on these screens (an extra: every step works with clicks). */
 function usePhotoDrop(onPhotos: (f: File[]) => void) {
@@ -86,6 +91,16 @@ export function SlideshowList() {
       setNotes([{ id: "oops", kind: "warn", text: t("slideshow.try_again_text"), action: { label: t("slideshow.try_again"), run: () => void start(files) } }]);
     }
   };
+  const phone = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      go(href.slideshow(await startWithPhone()));
+    } catch {
+      setBusy(false);
+      setNotes([{ id: "oops", kind: "warn", text: t("slideshow.try_again_text"), action: { label: t("slideshow.try_again"), run: () => void phone() } }]);
+    }
+  };
   const { drag, on } = usePhotoDrop((f) => void start(f));
   const last = rows.find((r) => r.photos > 0 && !["shared", "working", "scheduled"].includes(r.share?.kind ?? ""));
   const others = rows.filter((r) => r.id !== last?.id);
@@ -107,8 +122,11 @@ export function SlideshowList() {
       )}
       <Notes notes={notes} close={() => setNotes([])} />
       <section className={`sl-choose${drag ? " drag" : ""}`}>
-        <ChoosePhotos onFiles={start} label={t("slideshow.choose")} primary busy={busy} />
-        <p>{t("slideshow.choose_hint")}</p>
+        <div className="sl-ways">
+          <ChoosePhotos onFiles={start} label={t("slideshow.choose")} primary busy={busy} />
+          <FromPhone onClick={() => void phone()} big />
+        </div>
+        <p>{t("slideshow.choose_hint", { max: num(MAX_PHOTOS) })}</p>
       </section>
 
       {last && (
@@ -213,7 +231,7 @@ export function SlideshowEditor({ id }: { id: string }) {
       const skipped = files.filter((f) => !isPhoto(f)).map((f) => f.name);
       setAdding({ done: 0, total: good.length || 1 });
       const now = await slideshowApi.get(id).catch(() => null);
-      const max = now?.limits.max_photos ?? 30;
+      const max = now?.limits.max_photos ?? MAX_PHOTOS;
       const room = Math.max(0, max - (now?.photos.length ?? 0));
       const todo = good.slice(0, room);
       const out = good.slice(room);
@@ -268,16 +286,36 @@ export function SlideshowEditor({ id }: { id: string }) {
           action: { label: t("slideshow.twice_add"), run: () => void add(same, true) },
         });
       if (lost.length) oops(() => void add(lost, twice));
-      if (added) slideshowApi.words(id).catch(() => {}); // it looks at the photos while the video is being watched
     },
     [id, show, note, oops, t, num],
   );
   const addRef = useRef(add);
   addRef.current = add;
+  const phone = usePhone(
+    id,
+    () => void show(() => slideshowApi.get(id)).catch(() => {}),
+    (s) => {
+      load();
+      const failed = s.failed ?? [];
+      const bad = failed.filter((x) => x.code !== "photo_twice" && x.code !== "photo_full").map((x) => x.name);
+      const full = failed.filter((x) => x.code === "photo_full").length;
+      const got = s.received ?? 0;
+      if (got) note({ id: "phone", kind: "info", text: t("slideshow.ph_got", { n: got }) });
+      if (bad.length)
+        note({
+          id: "skipped",
+          kind: "warn",
+          text: bad.length === 1 ? t("slideshow.skipped_1", { name: bad[0] }) : t("slideshow.skipped_n", { count: num(bad.length), names: bad.slice(0, 5).join(", ") }),
+        });
+      if (full) note({ id: "full", kind: "info", text: t("slideshow.full", { max: num(MAX_PHOTOS), count: num(full) }) });
+    },
+  );
+  const startPhone = phone.start;
   useEffect(() => {
     const files = takeFiles(id);
     if (files.length) void addRef.current(files);
-  }, [id]);
+    if (takePhone(id)) startPhone("photos");
+  }, [id, startPhone]);
   const { drag, on } = usePhotoDrop((f) => void add(f));
 
   const back = useCallback((redo: boolean) => void show(() => (redo ? slideshowApi.redo(id) : slideshowApi.undo(id))).catch(() => oops()), [id, show, oops]);
@@ -294,6 +332,42 @@ export function SlideshowEditor({ id }: { id: string }) {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [back]);
+
+  // one question at a time, and only when all photos are here
+  const phoneBusy = phone.what === "photos" && (phone.shown || (!!phone.state?.open && !!phone.state.seen && !phone.state.finished && (phone.state.expected ?? 0) > 0));
+  const all = !!v && v.photos.length > 0 && !adding && !phoneBusy;
+  const tidy = all && mode === "edit" && v.tidy.ask;
+  const [answering, setAnswering] = useState(false);
+  const answer = (ask: () => Promise<SlideshowView>) => {
+    setAnswering(true);
+    return show(ask)
+      .catch(() => void oops())
+      .finally(() => setAnswering(false));
+  };
+
+  const job = (kind: "slideshow_texts" | "slideshow_captions" | "slideshow_export") =>
+    jobs
+      .filter((j) => j.project_id === id && (j.params?.captions ? "slideshow_captions" : j.kind) === kind)
+      .sort((a, b) => b.created - a.created)[0] ?? v?.jobs[kind];
+
+  // it looks at the photos while the video is being watched, and again when the photos, the kind or the subject change
+  const wanted = all && !tidy && !v.words.fresh ? JSON.stringify([v.photos.map((p) => p.id).sort(), v.kind.value, v.settings.subject]) : "";
+  const tried = useRef("");
+  const texts = job("slideshow_texts");
+  const looking = texts?.status === "queued" || texts?.status === "running";
+  const many = all && mode === "edit" && !tidy && v.many.ask && (v.kind.sure || (!looking && tried.current !== "")); // the advice needs to know what they show
+  const stage = looking ? texts?.stage : "";
+  useEffect(() => {
+    if (stage === "slideshow_writing") load(); // what kind of video it is, is known now
+  }, [stage, load]);
+  useEffect(() => {
+    if (!wanted || tried.current === wanted) return;
+    const tm = window.setTimeout(() => {
+      tried.current = wanted;
+      slideshowApi.words(id).catch(() => {});
+    }, 800);
+    return () => window.clearTimeout(tm);
+  }, [wanted, id]);
 
   const step = (s: "edit" | "share") => {
     setMode(s);
@@ -318,8 +392,6 @@ export function SlideshowEditor({ id }: { id: string }) {
       </main>
     );
 
-  const job = (kind: "slideshow_texts" | "slideshow_export") =>
-    jobs.filter((j) => j.project_id === id && j.kind === kind).sort((a, b) => b.created - a.created)[0] ?? v.jobs[kind];
   return (
     <main className="page sl-page" {...on}>
       <Steps at={mode === "edit" ? 2 : 3} />
@@ -344,13 +416,38 @@ export function SlideshowEditor({ id }: { id: string }) {
           <ProgressBar value={adding.done / adding.total} label={t("slideshow.adding", { i: num(adding.done), total: num(adding.total) })} />
         </div>
       )}
+      {many && (
+        <ManyQuestion
+          v={v}
+          busy={answering}
+          answer={(how) =>
+            void answer(() => slideshowApi.many(id, how)).then(() => {
+              if (how === "best")
+                note({
+                  id: "best",
+                  kind: "info",
+                  text: t("slideshow.best_done", { n: num(v.many.best) }),
+                  action: { label: t("slideshow.bring_back_all"), run: () => void answer(() => slideshowApi.many(id, "all")) },
+                });
+            })
+          }
+        />
+      )}
       {mode === "edit" || !v.photos.length ? (
         <SlideEdit
           v={v}
           setV={setV}
           drag={drag}
           busy={!!adding}
+          captions={job("slideshow_captions")}
           add={(f) => void add(f)}
+          fromPhone={() => phone.start("photos")}
+          writeCaptions={() =>
+            void slideshowApi
+              .captions(id)
+              .catch((e) => note({ id: "cap", kind: "warn", text: t(e instanceof ApiError && e.code === "no_ai" ? "slideshow.cap_no_ai" : "slideshow.try_again_text") }))
+          }
+          reload={load}
           change={change}
           remove={(p) =>
             show(() => slideshowApi.remove(id, p)).catch((e) => {
@@ -363,8 +460,21 @@ export function SlideshowEditor({ id }: { id: string }) {
           onNext={() => step("share")}
         />
       ) : (
-        <SlideShare v={v} show={show} change={change} note={note} oops={oops} words={job("slideshow_texts")} video={job("slideshow_export")} />
+        <SlideShare v={v} show={show} change={change} note={note} oops={oops} phone={phone} words={job("slideshow_texts")} video={job("slideshow_export")} />
       )}
+      {tidy && (
+        <TidyDialog
+          v={v}
+          busy={answering}
+          answer={(yes) =>
+            void answer(() => slideshowApi.tidy(id, yes)).then((nv) => {
+              const out = nv ? v.photos.length - nv.photos.length : 0;
+              if (out > 0) note({ id: "tidy", kind: "info", text: t("slideshow.tidied", { n: out }), action: { label: t("slideshow.bring_back_all"), run: () => back(false) } });
+            })
+          }
+        />
+      )}
+      <PhoneDialog link={phone} />
     </main>
   );
 }

@@ -1,24 +1,25 @@
-"""Photo slideshow (1.2.72, rebuilt in 1.2.117 "2.0"): 1-30 photos -> one 9:16 1080x1920 MP4 for Shorts / Reels / TikTok.
-Made for somebody who can copy photos to the computer and nothing more: pick photos, watch, share.
+"""Video from photos (1.2.72, rebuilt in 1.2.117, for small businesses in 1.2.118): 1-100 photos -> one upright 1080x1920
+MP4 for Shorts / Reels / TikTok, a wide 1920x1080 one for YouTube and Facebook, or both.
+Made for somebody who can take photos with the phone and nothing more: pick photos, watch, share.
 
 A slideshow is a small project of kind "slideshow" (workspace/<id>/):
 
   meta.json        title, kind "slideshow", duration of the last video
-  slideshow.json   the photos (order, date, text, what must stay in the picture), length, transition, texts, music
+  slideshow.json   the photos (order, date, text, what is in them), the kind of video, length, style, shape, texts
   history.json     Undo / Redo (what the user could have changed, newest last)
-  photos/          the photos as they are used (<pid>.<ext>), a thumbnail (<pid>.thumb.jpg) and the 9:16 picture of the
-                   live preview (<pid>.view.jpg); a removed photo stays (Undo), the whole project goes to the trash
-  music/           the song from the user's computer
-  clips/           the finished MP4 (one "clip", c01: the normal Share flow posts it)
-  highlights.json  that one clip as a candidate (its title / description / hashtags)
+  photos/          the photos as they are used (<pid>.<ext>) and a thumbnail (<pid>.thumb.jpg); a removed photo stays
+                   (Undo), the whole project goes to the trash
+  clips/           the finished MP4s: c01 the upright one, c02 the wide one (the normal Share flow posts them)
+  highlights.json  those clips as candidates (title / description / hashtags)
 
-Time: the whole video has ONE length (2 s per photo by itself, the user may change it), never longer than the strictest
-platform allows (shortsfmt.clip_max_s). The photos share it evenly; the last OUTRO_S are the animated logo. Everything is
-counted in frames (timeline()), and the browser's live preview (frontend/src/slideplay.ts) uses the same numbers.
+The kind (slidekinds.py) decides about labels, pace and style by itself. Time: the whole video has ONE length (15-60 s by
+itself, the user may change it), never longer than the strictest platform allows (shortsfmt.clip_max_s). The end is the
+closing card of the user's business (slidebiz.py), else the animated logo. Everything is counted in frames (timeline()),
+and the browser's live preview (frontend/src/slideplay.ts) uses the same numbers.
 
-The picture (slideframes.py): photovision.py finds faces, people and things, an upright photo fills the frame only as far as
-nobody is cut, any other photo is shown whole over a blurred, darker copy of itself; a slow zoom of at most 6 %.
-The words (slidewords.py): a free local model looks at the photos. The sound: none, or the user's own song.
+The picture (slideframes.py): photovision.py finds faces, people and things; the photo covers at least about two thirds of
+the frame and nobody is cut. The words (slidewords.py): a free local model looks at the photos. The video has no sound:
+the user picks the music on Instagram or TikTok while posting.
 """
 
 from __future__ import annotations
@@ -33,21 +34,28 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterator
 
+import numpy as np
+
 from . import config, shortsfmt
 from .errors import SharkyClipsError
 from .project import Project, read_json, replace_retry, slugify, write_json_atomic
 
 W, H, FPS = 1080, 1920, 30
-VIEW_W, VIEW_H = 720, 1280  # the pictures of the live preview
-MIN_PHOTOS, MAX_PHOTOS = 1, 30
-PER_PHOTO_S = 2.0  # by itself: 10 photos = 20 s, the logo at the end included
+SHAPES = ("tall", "wide")  # 9:16 for phones, 16:9 for computers and TVs
+FORMATS = ("tall", "wide", "both")
+MIN_PHOTOS, MAX_PHOTOS = 1, 100
 SHORTEST_S = 5.0
-MIN_PER_PHOTO_S = 1.0  # shorter and nobody sees the photo
+AIM_S = (15.0, 60.0)  # by itself a video is this long (a few photos: at most MOST_PER_PHOTO_S each)
+MOST_PER_PHOTO_S = 4.0
+MIN_PER_PHOTO_S = 0.5  # shorter and nobody sees the photo
+MANY = 30  # more photos than this: all of them fast, or the best BEST?
+BEST = 20
 TRANSITIONS = ("crossfade", "slide", "zoom", "dip")
 XFADE_S = 0.6
 OUTRO_S = 1.5
+CARD_S = 3.0  # the closing card of the business
 OUTRO_XFADE_S = 0.4
-TEXT_MAX = 40
+TEXT_MAX = 60
 HOOK_MAX = 60
 EXTS = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif", ".avif"}
 MAX_PHOTO_BYTES = 200 * 1024 * 1024
@@ -58,14 +66,16 @@ THUMB = 480
 LOW_SCALE = 1.8  # a photo blown up more than this looks soft: a friendly note
 BLOW_UP_MAX = 3.0  # and never more than this: a tiny photo stays smaller, over its blurred copy
 CID = "c01"
+CIDS = {"tall": "c01", "wide": "c02"}
+FILES = {"tall": "slideshow.mp4", "wide": "slideshow-wide.mp4"}
 ID_PREFIX = "slideshow_"  # the UI routes these ids to the slideshow editor (router.ts)
-VERSION = 2
+VERSION = 3
 HISTORY_MAX = 60
-MUSIC = ("none", "self", "song")
 
 # Shorts / Reels / TikTok cover these parts of a 1080 x 1920 video with their own buttons, the
-# caption and the title: the text stays inside (left, top, right, bottom margins).
+# caption and the title: the text stays inside (left, top, right, bottom margins). A wide one: YouTube's bar below.
 SAFE = {"left": 70, "top": 250, "right": 170, "bottom": 520}
+SAFE_WIDE = {"left": 80, "top": 60, "right": 80, "bottom": 120}
 
 FONT_FILE = Path(__file__).resolve().parent / "assets" / "fonts" / "ArchivoSC-ExtraBold.ttf"
 FONT_NAME = "Archivo SC"  # Archivo (the UI font, OFL) as a static ExtraBold TTF: libass can't read WOFF2
@@ -87,21 +97,7 @@ PLAY = [(25.5, 30.0), (25.5, 40.5), (35.0, 35.25)]
 WAVE_Y, WAVE_W = 50.0, 3.4
 WAVE = [(8.0, WAVE_Y), (20.0, WAVE_Y), (32.0, WAVE_Y), (44.0, WAVE_Y), (56.0, WAVE_Y)]
 
-# "Before / Progress / Result" in every language of the app (ALL CAPS where the script has them).
-LABELS: dict[str, tuple[str, str, str]] = {
-    "en": ("Before", "Progress", "Result"),
-    "tr": ("Önce", "Süreç", "Sonuç"),
-    "es": ("Antes", "Proceso", "Resultado"),
-    "pt": ("Antes", "Processo", "Resultado"),
-    "de": ("Vorher", "Fortschritt", "Ergebnis"),
-    "fr": ("Avant", "En cours", "Résultat"),
-    "hu": ("Előtte", "Folyamat", "Eredmény"), "pl": ("Przed", "W trakcie", "Efekt"),
-    "ru": ("До", "Процесс", "Результат"),
-    "ar": ("قبل", "أثناء العمل", "النتيجة"),
-    "zh": ("之前", "进行中", "完成"),
-    "ja": ("ビフォー", "作業中", "アフター"),
-}
-
+LANGS = ("en", "tr", "es", "pt", "de", "fr", "hu", "pl", "ru", "ar", "zh", "ja")
 NO_CAPS = ("ar", "zh", "ja")
 
 
@@ -124,9 +120,57 @@ def photos_dir(project: Project) -> Path:
 
 
 def defaults() -> dict:
-    return {"version": VERSION, "photos": [], "order_mode": "date", "length": None, "transition": "crossfade",
-            "labels": False, "outro": True, "hook": True, "hook_text": None, "subject": "", "language": None,
-            "cover": None, "music": "none", "song": None, "step": "edit", "words": None, "pick": 0, "own": {}}
+    return {"version": VERSION, "photos": [], "order_mode": "date", "kind": None, "pair": [None, None], "format": "tall", "length": None,
+            "transition": None, "outro": True, "hook": True, "hook_text": None, "subject": "", "language": None,
+            "cover": None, "step": "edit", "words": None, "guess": None, "pick": 0, "own": {}, "asked": [], "many": None}
+
+
+def kind_of(data: dict) -> str:
+    """The kind the user picked, else the one that fits."""
+    from . import slidekinds
+
+    return data["kind"] if data.get("kind") in slidekinds.KINDS else slidekinds.guess(data)
+
+
+def look_of(data: dict) -> dict:
+    """Pace, style, zoom and colours of this kind; the user's own style wins."""
+    from . import slidekinds
+
+    out = dict(slidekinds.LOOKS[kind_of(data)])
+    if data.get("transition") in TRANSITIONS:
+        out["style"] = data["transition"]
+    return out
+
+
+def shapes(data: dict) -> tuple[str, ...]:
+    """The videos that are made: upright, wide, or both."""
+    return SHAPES if data.get("format") == "both" else ("wide",) if data.get("format") == "wide" else ("tall",)
+
+
+def size(shape: str) -> tuple[int, int]:
+    return (H, W) if shape == "wide" else (W, H)
+
+
+def pair_of(data: dict) -> tuple[int, int]:
+    """The places of "before" and "after": the photos the user picked, else the first and the last one."""
+    ids = [p["id"] for p in active(data)]
+    a, b = (list(data.get("pair") or []) + [None, None])[:2]
+    i = ids.index(a) if a in ids else 0
+    j = ids.index(b) if b in ids else len(ids) - 1
+    if i == j:
+        i, j = (0, j) if j else (i, len(ids) - 1)
+    return i, j
+
+
+def end_of(data: dict) -> str | None:
+    """How the video ends: "card" (the business), "logo" (SharkyClips) or nothing."""
+    from . import slidebiz
+
+    return "card" if slidebiz.card_on() else "logo" if data.get("outro") else None
+
+
+def end_s(end: str | None) -> float:
+    return CARD_S if end == "card" else OUTRO_S if end else 0.0
 
 
 def max_length() -> float:
@@ -134,15 +178,21 @@ def max_length() -> float:
     return float(shortsfmt.clip_max_s())
 
 
-def min_length(n: int, outro: bool) -> float:
-    return min(max_length(), max(SHORTEST_S, math.ceil(n * MIN_PER_PHOTO_S + (OUTRO_S if outro else 0.0))))
+def min_length(n: int, end: str | None) -> float:
+    return min(max_length(), max(SHORTEST_S, math.ceil(n * MIN_PER_PHOTO_S + end_s(end))))
 
 
-def auto_length(n: int) -> float:
-    return min(max_length(), max(SHORTEST_S, n * PER_PHOTO_S))
+def auto_length(n: int, kind: str, end: str | None) -> float:
+    """15 to 60 seconds, as this kind needs it; three photos are not stretched to 15."""
+    from . import slidekinds
+
+    per = slidekinds.LOOKS[kind]["per"]
+    s = n * per + max(0.0, end_s(end) - OUTRO_S) + (5.0 if kind == "beforeafter" and n > 1 else 0.0)
+    s = max(s, min(AIM_S[0], n * MOST_PER_PHOTO_S))
+    return float(round(min(AIM_S[1], max_length(), max(SHORTEST_S, s))))
 
 
-def clean_length(v, n: int, outro: bool) -> float | None:
+def clean_length(v, n: int, end: str | None) -> float | None:
     """The user's length inside the limits (half seconds); None = by itself."""
     try:
         s = float(v)
@@ -150,13 +200,13 @@ def clean_length(v, n: int, outro: bool) -> float | None:
         return None
     if not math.isfinite(s):
         return None
-    return round(min(max_length(), max(min_length(n, outro), s)) * 2) / 2
+    return round(min(max_length(), max(min_length(n, end), s)) * 2) / 2
 
 
 def length_of(data: dict) -> float:
-    n, outro = len(active(data)), bool(data.get("outro"))
-    own = clean_length(data.get("length"), n, outro) if data.get("length") is not None else None
-    return own if own is not None else max(auto_length(n), min_length(n, outro))
+    n, end = len(active(data)), end_of(data)
+    own = clean_length(data.get("length"), n, end) if data.get("length") is not None else None
+    return own if own is not None else max(auto_length(n, kind_of(data), end), min_length(n, end))
 
 
 def clean_text(v, limit: int = TEXT_MAX) -> str:
@@ -172,12 +222,18 @@ def load(project: Project) -> dict:
     if raw and int(raw.get("version") or 1) < 2:  # made before 1.2.117: it keeps its length, gets no new text by itself
         old = float(raw.get("seconds") or 3.0)
         data["length"] = old * len(active(data)) + (OUTRO_S if data.get("outro") else 0.0)
-        data.update(version=VERSION, hook=False)
+        data["hook"] = False
         data.pop("seconds", None)
+    if raw and int(raw.get("version") or 1) < 3:  # made before 1.2.118: the kind it was, no music any more
+        data["kind"] = "beforeafter" if raw.get("labels") and len(active(data)) > 1 else "memory"
+        data["many"] = "all"
+        for k in ("labels", "music", "song"):
+            data.pop(k, None)
+    data["version"] = VERSION
     if data.get("transition") not in TRANSITIONS:
-        data["transition"] = "crossfade"
-    if data.get("music") not in MUSIC:
-        data["music"] = "none"
+        data["transition"] = None
+    if data.get("format") not in FORMATS:
+        data["format"] = "tall"
     if not isinstance(data.get("own"), dict):
         data["own"] = {}
     return data
@@ -200,24 +256,26 @@ def lock(project: Project) -> threading.RLock:
 
 # ===================================================================== undo / redo
 
-UNDO_KEYS = ("order_mode", "length", "transition", "labels", "outro", "hook", "hook_text", "subject", "cover")
+UNDO_KEYS = ("order_mode", "kind", "pair", "format", "length", "transition", "outro", "hook", "hook_text", "subject", "cover", "many")
 
 
 def _shot(data: dict) -> dict:
     return {**{k: data.get(k) for k in UNDO_KEYS},
-            "photos": [[p["id"], bool(p.get("removed")), p.get("text") or ""] for p in data["photos"]]}
+            "photos": [[p["id"], bool(p.get("removed")), p.get("text") or "", bool(p.get("whole"))] for p in data["photos"]]}
 
 
 def _put_back(data: dict, shot: dict) -> None:
     by = {p["id"]: p for p in data["photos"]}
     for k in UNDO_KEYS:
-        data[k] = shot.get(k)
+        if k in shot:
+            data[k] = shot[k]
     out = []
-    for pid, removed, text in shot.get("photos") or []:
+    for pid, removed, text, *more in shot.get("photos") or []:
         p = by.pop(pid, None)
         if p is None:
             continue
         p["text"] = text
+        p["whole"] = bool(more and more[0])
         if removed:
             p.setdefault("removed", _now())
         else:
@@ -307,16 +365,6 @@ def sort_by_date(data: dict) -> dict:
     return data
 
 
-def label_texts(n: int, lang: str) -> list[str]:
-    """Before / Progress ... / Result for n photos (2 photos: Before, Result)."""
-    before, progress, result = LABELS.get(lang) or LABELS["en"]
-    if n <= 0:
-        return []
-    if n == 1:
-        return [before]
-    return [before] + [progress] * (n - 2) + [result]
-
-
 def upper(text: str, lang: str) -> str:
     if lang in NO_CAPS:
         return text
@@ -325,11 +373,35 @@ def upper(text: str, lang: str) -> str:
     return text.upper()
 
 
-def texts(data: dict, lang: str) -> list[str]:
-    """The text on every photo in order: the photo's own text, else its label when Labels is on."""
-    live = active(data)
-    auto = label_texts(len(live), lang) if data.get("labels") else [""] * len(live)
-    return [upper(clean_text(p.get("text")) or auto[i], lang) for i, p in enumerate(live)]
+_seats: dict[str, dict] = {}
+
+
+def seats(live: list[dict], data: dict, shape: str) -> list[dict]:
+    """How every photo sits in the frame of this shape (photovision.seat). "Before" and "after" of the same shape get the
+    same cut, so that the divider moves over one place, not over two."""
+    from . import photovision as V
+
+    def mean(a: dict, b: dict, key: str) -> list[float] | None:
+        return [(x + y) / 2 for x, y in zip(a.get(key) or [], b.get(key) or [], strict=False)] or None
+
+    zoom, (fw, fh) = look_of(data)["zoom"], size(shape)
+    two = pair_of(data) if kind_of(data) == "beforeafter" and len(live) > 1 else ()
+    out = []
+    for k, p in enumerate(live):
+        look, whole = p.get("look") or {}, bool(p.get("whole"))
+        mate = live[two[1 - two.index(k)]] if k in two else None
+        if mate and abs(p["width"] / p["height"] / (mate["width"] / mate["height"]) - 1) < 0.04:
+            other = mate.get("look") or {}
+            look = {"raw": [*(look.get("raw") or []), *(other.get("raw") or [])], "cols": mean(look, other, "cols"), "rows": mean(look, other, "rows")}
+            whole = whole or bool(mate.get("whole"))
+        key = repr((p["width"], p["height"], look.get("raw"), look.get("cols"), look.get("rows"), fw, fh, whole, zoom))
+        seat = _seats.get(key)
+        if seat is None:
+            if len(_seats) > 2000:
+                _seats.clear()
+            seat = _seats[key] = V.seat(look, p["width"], p["height"], fw, fh, whole=whole, zoom=zoom)
+        out.append(seat)
+    return out
 
 
 def hook_of(data: dict) -> str:
@@ -348,39 +420,68 @@ def hook_key(data: dict) -> str:
     return f"{set_digest(data)}|{data.get('language') or ''}|{clean_text(data.get('subject'), 60)}"
 
 
-def keep_hook(project: Project, plain: str) -> None:
-    """The video is being made: its first text stays as it is now (`plain` when nothing is written yet). Texts that are
-    written later change the titles, never a video that is ready. Other photos, another subject: a new text."""
+def keep_hook(project: Project) -> None:
+    """The video is being made: its first text stays as it is now (nothing written yet: no text). Texts that are written
+    later change the titles, never a video that is ready. Other photos, another subject: a new text."""
     with lock(project):
         data = load(project)
         if data.get("hook") and data.get("hook_text") is None:
-            data["hook_kept"] = {"for": hook_key(data), "text": hook_of(data) or clean_text(plain, HOOK_MAX)}
+            data["hook_kept"] = {"for": hook_key(data), "text": hook_of(data)}
             save(project, data)
 
 
 # ===================================================================== timing
 
 
-def timeline(n: int, total: float, outro: bool) -> dict:
-    """Where every photo is in the video, in frames. Photo k starts at `start` (its transition begins there) and stays
-    for `len` frames + the next transition `tail`, while the next one comes in."""
+def timeline(n: int, total: float, end: str | None, *, xfade: float = XFADE_S, pair: tuple[int, int] | None = None) -> dict:
+    """Where every photo is in the video, in frames. Part k starts at `start` (its transition begins there) and stays for
+    `len` frames + the next transition `tail`, while the next one comes in. Usually part k is photo k. With `pair`
+    (before, after) the first part is both of them with a divider that moves ("photo" = after, "from" = before), then the
+    other photos run by, and "after" is the last part once more."""
     frames = int(round(total * FPS))
-    logo = int(round(OUTRO_S * FPS)) if outro else 0
+    logo = int(round(end_s(end) * FPS))
     pics = frames - logo
-    starts = [round(k * pics / n) for k in range(n + 1)] if n else [0]
-    x = int(round(min(XFADE_S * FPS, pics / n / 3))) if n else 0
-    segs = []
-    for k in range(n):
-        tail = (int(OUTRO_XFADE_S * FPS) if outro else 0) if k == n - 1 else x
-        segs.append({"start": starts[k], "len": starts[k + 1] - starts[k], "tail": tail})
-    return {"fps": FPS, "frames": frames, "total": round(frames / FPS, 3),
-            "per_photo": round(pics / n / FPS, 2) if n else 0.0,
-            "xfade": x, "segments": segs, "outro_at": pics if outro else None, "outro_frames": logo,
-            "outro_xfade": int(OUTRO_XFADE_S * FPS) if outro else 0}
+    parts: list[tuple[int, int | None, float]]  # photo, from, frames
+    if pair and n > 1:
+        a, b = pair
+        rest = [k for k in range(n) if k not in (a, b)]
+        first = min(4.4 * FPS, pics * 0.38) if rest else pics * 0.62
+        last = min(2.6 * FPS, pics * 0.24) if rest else pics - first
+        mid = (pics - first - last) / len(rest) if rest else 0.0
+        parts = [(b, a, first), *((k, None, mid) for k in rest), (b, None, last)]
+    else:
+        parts = [(k, None, pics / n) for k in range(n)]
+    starts, at = [0], 0.0
+    for p in parts:
+        at += p[2]
+        starts.append(int(round(at)))
+    if parts:
+        starts[-1] = pics
+    x = int(round(min(xfade * FPS, min(p[2] for p in parts) / 3))) if parts else 0
+    ox = int(OUTRO_XFADE_S * FPS) if end else 0
+    segs = [{"photo": p[0], "from": p[1], "start": starts[k], "len": starts[k + 1] - starts[k], "tail": ox if k == len(parts) - 1 else x}
+            for k, p in enumerate(parts)]
+    return {"fps": FPS, "frames": frames, "total": round(frames / FPS, 3), "per_photo": round(pics / n / FPS, 2) if n else 0.0,
+            "xfade": x, "segments": segs, "end": end, "outro_at": pics if end else None, "outro_frames": logo, "outro_xfade": ox}
 
 
 def timeline_of(data: dict) -> dict:
-    return timeline(len(active(data)), length_of(data), bool(data.get("outro")))
+    n = len(active(data))
+    return timeline(n, length_of(data), end_of(data), xfade=look_of(data)["xfade"],
+                    pair=pair_of(data) if kind_of(data) == "beforeafter" and n > 1 else None)
+
+
+def reveal(p: float) -> float:
+    """How much of "after" the divider shows at progress p (0..1) of the first part: it opens, goes back a little, opens all."""
+    def go(a: float, b: float, x: float, y: float) -> float:
+        q = min(1.0, max(0.0, (p - a) / (b - a)))
+        return x + (y - x) * q * q * (3 - 2 * q)
+
+    if p < 0.46:
+        return go(0.2, 0.46, 0.0, 0.62)
+    if p < 0.64:
+        return go(0.46, 0.64, 0.62, 0.4)
+    return go(0.64, 0.86, 0.4, 1.0)
 
 
 def zoom_at(k: int, p: float, z: float) -> float:
@@ -485,6 +586,23 @@ def inspect(path: Path) -> dict:
     return {"width": w, "height": h, "orientation": orient, "exif_date": date}
 
 
+# phones and WhatsApp write the day into the file's name: WhatsApp takes every other date out of a photo
+_NAMED = re.compile(r"(?<!\d)(20[0-3]\d)[-_.]?(0[1-9]|1[0-2])[-_.]?(0[1-9]|[12]\d|3[01])(?!\d)"
+                    r"(?:\D{1,9}([01]\d|2[0-3])[-_.:]?([0-5]\d)[-_.:]?([0-5]\d)(?!\d))?")
+
+
+def name_date(name: str) -> str | None:
+    """"IMG-20260915-WA0007.jpg", "20260915_101112.jpg", "WhatsApp Image 2026-09-15 at 10.11.12.jpeg" -> when it was taken."""
+    m = _NAMED.search(Path(name).stem)
+    if not m:
+        return None
+    try:
+        t = datetime(*(int(x) if x else 0 for x in m.groups()))
+    except ValueError:
+        return None
+    return t.isoformat() if t.date() <= datetime.now().date() else None
+
+
 _big = threading.Semaphore(1)  # one very big photo in memory at a time
 
 
@@ -520,7 +638,7 @@ def _room_for(data: dict, digest: str, twice: bool) -> None:
 def add_photo(project: Project, name: str, source: bytes | Path, modified_ms: float | None = None, *,
               batch: str | None = None, twice: bool = False) -> dict:
     """Store one photo (bytes, or the .part file an upload wrote) and put it into the order. A photo that is already in
-    raises code "photo_twice" unless `twice`; photo 31 raises "photo_full"."""
+    raises code "photo_twice" unless `twice`; one too many raises "photo_full"."""
     from . import photovision, slideframes
 
     suffix = check_name(name)
@@ -546,7 +664,10 @@ def add_photo(project: Project, name: str, source: bytes | Path, modified_ms: fl
         with _big if pixels > WORK_PIXELS else contextlib.nullcontext():
             img = open_image(part, WORK_SIDE if rewrite else 2600)
         dest = d / (f"{pid}.jpg" if rewrite or suffix == ".jpeg" else f"{pid}{suffix}")
-        made = [dest, d / f"{pid}.thumb.jpg", d / f"{pid}.view.jpg"]
+        askew = photovision.tilt(np.asarray(img))
+        if askew:  # held askew: stored straight
+            img, rewrite, dest = photovision.straighten(img, askew), True, d / f"{pid}.jpg"
+        made = [dest, d / f"{pid}.thumb.jpg"]
         if rewrite:
             small = d / f"{pid}.part.jpg"
             made.append(small)
@@ -555,10 +676,11 @@ def add_photo(project: Project, name: str, source: bytes | Path, modified_ms: fl
             info.update(width=img.width, height=img.height)
         else:
             replace_retry(part, dest)
-        look = photovision.look(img, info["width"], info["height"])
+        look = photovision.look(img)
         slideframes.write_small(img, made[1])
-        slideframes.write_view(img, look, made[2])
         taken, how = info["exif_date"], "exif"
+        if not taken and name_date(name):
+            taken, how = name_date(name), "name"
         if not taken and modified_ms:
             try:
                 taken = datetime.fromtimestamp(float(modified_ms) / 1000.0).replace(microsecond=0).isoformat()
@@ -570,10 +692,14 @@ def add_photo(project: Project, name: str, source: bytes | Path, modified_ms: fl
             seq = max([p.get("seq", 0) for p in data["photos"]] or [0]) + 1
             photo = {"id": pid, "file": dest.name, "name": Path(name).name[:120], "width": info["width"],
                      "height": info["height"], "taken_at": taken, "date_source": how if taken else None, "seq": seq,
-                     "text": "", "added_at": _now(), "digest": digest, "look": look}
+                     "text": "", "whole": False, "added_at": _now(), "digest": digest, "look": look}
             data["photos"].append(photo)
             if data.get("order_mode") == "date":
                 sort_by_date(data)
+            shape, warm = shapes(data)[0], look_of(data)["warm"]
+            seat = seats(active(data), data, shape)[next(i for i, p in enumerate(active(data)) if p["id"] == pid)]
+        with contextlib.suppress(OSError, SharkyClipsError):  # the picture of the live preview, at once
+            slideframes.view_file(project, photo, seat, shape, warm, img)
         return photo
     except BaseException:
         for p in made:  # only what this upload wrote itself
@@ -584,29 +710,31 @@ def add_photo(project: Project, name: str, source: bytes | Path, modified_ms: fl
 
 
 def complete(project: Project) -> dict:
-    """The slideshow with everything the screen needs: photos of one made before 1.2.117 have no look and no preview
-    picture yet, they get them once."""
+    """The slideshow with everything the screen needs: photos of one made by an older version are looked at once more."""
     from . import photovision, slideframes
 
     data = load(project)
     d = photos_dir(project)
-    missing = [p for p in data["photos"] if not p.get("look") or not p.get("digest")]
-    if not missing:
+
+    def done(p: dict) -> bool:
+        return bool((p.get("look") or {}).get("v") == photovision.LOOK and p.get("digest") and p.get("width"))
+
+    if all(done(p) for p in data["photos"]):
         return data
     with lock(project):
         data = load(project)
         for p in data["photos"]:
-            if p.get("look") and p.get("digest"):
+            if done(p):
                 continue
             try:
                 img = open_image(d / p["file"], 2600)
-                look = photovision.look(img, p.get("width") or img.width, p.get("height") or img.height)
                 slideframes.write_small(img, d / f"{p['id']}.thumb.jpg")
-                slideframes.write_view(img, look, d / f"{p['id']}.view.jpg")
-                p.update(look=look, digest=_digest(d / p["file"]))
+                p.update(look=photovision.look(img), digest=p.get("digest") or _digest(d / p["file"]),
+                         width=p.get("width") or img.width, height=p.get("height") or img.height)
             except (SharkyClipsError, OSError):
                 p.setdefault("removed", _now())  # its file is gone: never a hole in the video
-                p.update(look=p.get("look") or {}, digest=p.get("digest") or p["id"])
+                p.update(look={"v": photovision.LOOK}, digest=p.get("digest") or p["id"],
+                         width=p.get("width") or 1, height=p.get("height") or 1)
         save(project, data)
     return data
 
@@ -630,6 +758,115 @@ def remove_photo(project: Project, pid: str, removed: bool = True) -> dict:
     return data
 
 
+# ===================================================================== the same twice, blurred, dark; too many
+
+_same: dict[tuple[str, str, str], bool] = {}
+
+
+def _apart(a: dict, b: dict) -> float | None:
+    """Seconds between two photos (None = nobody knows). Only a day in the name: 0 on the same day."""
+    try:
+        x, y = (datetime.fromisoformat(p["taken_at"]) for p in (a, b) if p.get("date_source") in ("exif", "name"))
+    except (ValueError, TypeError):
+        return None
+    return abs((x - y).total_seconds())
+
+
+def _same_photo(project: Project, a: dict, b: dict) -> bool:
+    from . import photovision
+
+    apart = _apart(a, b)
+    if apart is not None and apart > 600:  # the same place later is the next step of the work, not the same photo
+        return False
+
+    key = (project.id, a["id"], b["id"])
+    if key not in _same:
+        if len(_same) > 4000:
+            _same.clear()
+        try:
+            x, y = (np.asarray(open_image(photos_dir(project) / f"{p['id']}.thumb.jpg")) for p in (a, b))
+            _same[key] = photovision.same_picture(x, y, loose=apart is not None and 0 < apart <= 6)
+        except (SharkyClipsError, OSError):
+            _same[key] = False
+    return _same[key]
+
+
+def poor(project: Project, data: dict) -> dict[str, list[str]]:
+    """{"similar", "blurry", "dark"}: photos the video is better without. Of photos of the same moment the sharpest stays."""
+    from . import photovision as V
+
+    live = active(data)
+    q = {p["id"]: (p.get("look") or {}).get("q") or {} for p in live}
+    sharp = sorted(x["sharp"] for x in q.values() if x)
+    usual = sharp[len(sharp) // 2] if sharp else 0.0
+    out: dict[str, list[str]] = {"similar": [], "blurry": [], "dark": []}
+    for p in live:
+        if V.is_dark(q[p["id"]]):
+            out["dark"].append(p["id"])
+        elif V.is_blurry(q[p["id"]], usual):
+            out["blurry"].append(p["id"])
+    bad = {*out["blurry"], *out["dark"]}
+    keep: list[dict] = []
+    for p in (p for p in live if p["id"] not in bad):
+        twin = next((x for x in keep[-6:] if V.alike(q[x["id"]], q[p["id"]]) and _same_photo(project, x, p)), None)
+        if twin is None:
+            keep.append(p)
+            continue
+        worse, better = sorted((twin, p), key=lambda x: q[x["id"]]["sharp"])
+        out["similar"].append(worse["id"])
+        keep[keep.index(twin)] = better
+    return out if keep else {k: [] for k in out}
+
+
+def tidy(project: Project, yes: bool) -> int:
+    """The answer to "take out the blurred photos and the ones you have twice?". How many are out now."""
+    with edit(project) as data:
+        bad = {x for ids in poor(project, data).values() for x in ids}
+        data["asked"] = sorted({*(data.get("asked") or []), *bad})
+        if yes:
+            for p in data["photos"]:
+                if p["id"] in bad:
+                    p["removed"], p["why"] = _now(), "poor"
+    return len(bad) if yes else 0
+
+
+def advice(data: dict) -> str:
+    """Many photos: a lesson and a building site need all of them, a party is better with its best ones."""
+    return "best" if kind_of(data) in ("memory", "product") else "all"
+
+
+def choose(project: Project, how: str) -> None:
+    """ "best": the BEST best photos, spread over the whole story; "all": all of them."""
+    with edit(project) as data:
+        data["many"] = how
+        for p in data["photos"]:
+            if p.get("why") == "best" and p.get("removed"):
+                p.pop("removed", None)
+                p.pop("why", None)
+        if data.get("order_mode") == "date":
+            sort_by_date(data)
+        live = active(data)
+        if how != "best" or len(live) <= BEST:
+            return
+        fixed = {live[0]["id"], live[-1]["id"]}
+        if kind_of(data) == "beforeafter":
+            fixed = {live[k]["id"] for k in pair_of(data)}
+
+        def good(p: dict) -> float:
+            look = p.get("look") or {}
+            q = look.get("q") or {}
+            people = any(b[4] == "face" for b in look.get("raw") or [])
+            return math.log1p(q.get("sharp") or 0.0) + (0.8 if people else 0.0) - abs((q.get("light") or 110) - 118) / 90
+
+        stay = set()
+        for k in range(BEST):
+            part = live[k * len(live) // BEST:(k + 1) * len(live) // BEST]
+            stay.add(next((p["id"] for p in part if p["id"] in fixed), max(part, key=good)["id"]))
+        for p in live:
+            if p["id"] not in stay | fixed:
+                p["removed"], p["why"] = _now(), "best"
+
+
 def set_digest(data: dict) -> str:
     """The same photos (in any order) = the same value: the texts belong to them, the same video never goes out twice."""
     ids = sorted(p.get("digest") or p["id"] for p in active(data))
@@ -637,18 +874,23 @@ def set_digest(data: dict) -> str:
 
 
 def cover_photo(data: dict) -> int:
-    """The photo of the cover (its place): the one the user picked, else the one with the clearest faces, else the first."""
+    """The photo of the cover (its place): the one the user picked, else "after", the finished work, the clearest faces."""
     live = active(data)
     for i, p in enumerate(live):
         if p["id"] == data.get("cover"):
             return i
+    kind = kind_of(data)
+    if kind == "beforeafter" and len(live) > 1:
+        return pair_of(data)[1]
+    if kind in ("steps", "progress") and live:
+        return len(live) - 1
 
     def score(p: dict) -> float:
         look = p.get("look") or {}
-        faces = [b for b in look.get("boxes") or [] if b[4] == "face"]
+        faces = [b for b in look.get("raw") or [] if b[4] == "face"]
         area = sum((b[2] - b[0]) * (b[3] - b[1]) for b in faces)
-        return ((1.0 if faces else 0.0) + min(0.5, area) + (0.15 if look.get("mode") == "fill" else 0.0)
-                - (0.6 if look.get("low") else 0.0))
+        w, h = p.get("width") or 0, p.get("height") or 0
+        return (1.0 if faces else 0.0) + min(0.5, area) + (0.15 if h > w else 0.0) - (0.6 if min(w, h) < 600 else 0.0)
 
     best = max(range(len(live)), key=lambda i: (round(score(live[i]), 2), -i), default=0)
     return best if live and score(live[best]) > 0.2 else 0
@@ -880,7 +1122,7 @@ def language_of(project: Project, data: dict | None = None) -> str:
 
     data = data or load(project)
     lang = data.get("language") or languages.content_language(None, project)
-    return lang if lang in LABELS else "en"
+    return lang if lang in LANGS else "en"
 
 
 def create(title: str = "", language: str | None = None) -> Project:
@@ -894,7 +1136,7 @@ def create(title: str = "", language: str | None = None) -> Project:
     project = Project(pid, d)
     project.save_meta({"title": title or stamp, "kind": "slideshow", "mode": "slideshow", "named": bool(title),
                        "created_at": _now(), "duration": 0.0, "width": W, "height": H, "fps": FPS})
-    save(project, {**defaults(), "language": language if language in LABELS else None})
+    save(project, {**defaults(), "language": language if language in LANGS else None})
     return project
 
 
@@ -909,64 +1151,84 @@ def package(project: Project, data: dict | None = None) -> dict:
             "cover_text": t["title"], "language": t["language"]}
 
 
-def candidate(project: Project, data: dict, total: float) -> dict:
+def cover_at(data: dict) -> float:
+    """The second of the video that shows the cover photo, fully in and without a divider."""
     tl = timeline_of(data)
-    segs = tl["segments"]
-    seg = segs[min(cover_photo(data), len(segs) - 1)] if segs else {"start": 0, "len": FPS}
-    peak = round((seg["start"] + max(tl["xfade"], seg["len"] * 0.6)) / FPS, 2)  # the cover: this photo, fully in
+    segs = [s for s in tl["segments"] if s["photo"] == cover_photo(data) and s["from"] is None] or tl["segments"][:1]
+    if not segs:
+        return 0.0
+    return round((segs[-1]["start"] + max(tl["xfade"], segs[-1]["len"] * 0.6)) / FPS, 2)
+
+
+def candidate(project: Project, data: dict, total: float, shape: str = "tall") -> dict:
     pub = package(project, data)
-    return {"id": CID, "rank": 1, "start": 0.0, "end": total, "duration": total, "peak": min(total, peak),
-            "score": 1.0, "text": pub["titles"][0], "reasons": [], "kind": "slideshow", "publish": pub}
+    if shape == "wide":
+        pub["hashtags"] = [h for h in pub["hashtags"] if h.lower() != "#shorts"]
+    return {"id": CIDS[shape], "rank": SHAPES.index(shape) + 1, "start": 0.0, "end": total, "duration": total,
+            "peak": min(total, cover_at(data)), "score": 1.0, "text": pub["titles"][0], "reasons": [], "kind": "slideshow",
+            "shape": shape, "publish": pub}
 
 
-def write_clip(project: Project, result: dict) -> None:
-    """The finished video as the project's one clip: the normal Share flow (YouTube, Instagram, TikTok,
-    by hand) and the Library work with it like with any rendered clip."""
+def write_clips(project: Project, results: dict[str, dict]) -> None:
+    """The finished videos (shape -> slideframes.render's answer) as the project's clips: the normal Share flow (YouTube,
+    Facebook, by hand) and the Library work with them like with any rendered clip."""
     from .web import state
 
     data = load(project)
-    total = float(result["duration"])
     created = _now()
     review_p = project.dir / "review.json"
-    write_json_atomic(project.dir / "highlights.json", {"created_at": created, "kind": "slideshow",
-                                                       "candidates": [candidate(project, data, total)]})
+    cands = [candidate(project, data, float(r["duration"]), shape) for shape, r in results.items()]
+    ids = {c["id"] for c in cands}
+    write_json_atomic(project.dir / "highlights.json", {"created_at": created, "kind": "slideshow", "candidates": cands})
     if not review_p.is_file():
-        write_json_atomic(review_p, {"highlights_created_at": created, "accepted": [CID]})
+        write_json_atomic(review_p, {"highlights_created_at": created, "accepted": sorted(ids)})
     else:
         rv = read_json(review_p)
         rv["highlights_created_at"] = created
-        rv["accepted"] = sorted(set(rv.get("accepted") or []) | {CID})
+        rv["accepted"] = sorted(set(rv.get("accepted") or []) | ids)
         write_json_atomic(review_p, rv)
-    state.save_clip(project, CID, {"file": result["file"], "rendered_at": datetime.now().timestamp(), "kind": "slideshow",
-                                   "width": result["width"], "height": result["height"],
-                                   "duration": total, "encoder": result.get("encoder"),
-                                   "fingerprint": result.get("fingerprint")})
+    for shape, r in results.items():
+        state.save_clip(project, CIDS[shape], {"file": r["file"], "rendered_at": datetime.now().timestamp(), "kind": "slideshow",
+                                               "shape": shape, "width": r["width"], "height": r["height"],
+                                               "duration": float(r["duration"]), "encoder": r.get("encoder"),
+                                               "fingerprint": r.get("fingerprint")})
+    first = next(iter(results.values()))
     meta = project.load_meta()
-    meta.update({"duration": total, "exported_at": created, "photos": result.get("photos")})
+    meta.update({"duration": float(first["duration"]), "exported_at": created, "photos": first.get("photos")})
     project.save_meta(meta)
     sync_texts(project, data)
 
 
+def write_clip(project: Project, result: dict) -> None:
+    write_clips(project, {"tall": result})
+
+
+def is_wide(project: Project, cid: str) -> bool:
+    """A wide video from photos: a normal video on YouTube and Facebook, never a Short."""
+    return cid == CIDS["wide"] and is_slideshow(project)
+
+
 def sync_texts(project: Project, data: dict | None = None) -> None:
-    """The finished clip gets the texts as they are on the screen now, word for word (the share step never rewrites them)."""
+    """The finished clips get the texts as they are on the screen now, word for word (the share step never rewrites them)."""
     data = data or load(project)
     hl = project.dir / "highlights.json"
-    if not hl.is_file():
+    if not hl.is_file() or not active(data):
         return
+    from . import slideframes
     from .web import multipost
 
     doc = read_json(hl)
-    total = float((doc.get("candidates") or [{}])[0].get("duration") or length_of(data))
-    cand = candidate(project, data, total)
-    write_json_atomic(hl, {**doc, "candidates": [cand]})
-    t = cand["publish"]
-    multipost.save_clip_store(project, CID, drafts={"youtube": {
-        "title": t["titles"][0], "description": t["description"], "hashtags": [h.lstrip("#") for h in t["hashtags"]],
-        "tags": t["tags"]}})
-
-
-def export_name(project: Project) -> str:
-    return "slideshow.mp4"
+    out = []
+    for c in doc.get("candidates") or []:
+        cand = candidate(project, data, float(c.get("duration") or length_of(data)), c.get("shape") or "tall")
+        out.append(cand)
+        t = cand["publish"]
+        multipost.save_clip_store(project, cand["id"], drafts={"youtube": {
+            "title": t["titles"][0], "description": t["description"], "hashtags": [h.lstrip("#") for h in t["hashtags"]],
+            "tags": t["tags"]}})
+        if cand["shape"] == "wide":
+            slideframes.wide_cover(project, data)
+    write_json_atomic(hl, {**doc, "candidates": out})
 
 
 def list_slideshows() -> list[Project]:

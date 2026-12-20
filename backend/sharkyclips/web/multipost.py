@@ -233,7 +233,7 @@ def social_caption(project: Project, cand: dict, platform: str, meta: dict | Non
     def build(title: str) -> str:
         return PF.caption(platform, title, meta.get("description") or "", tags,
                           ai["line"] if ai["note"] else None, socials=socials, lang=_lang(project, cand, meta),
-                          natural=cand.get("kind") != "slideshow")  # (a photo video: its one or two sentences stay whole)
+                          natural=cand.get("kind") != "slideshow", whole=cand.get("kind") == "slideshow")
 
     text = build(meta.get("title") or "")
     if last is not None and igpace.norm(text) == igpace.norm(last["caption"]):
@@ -1084,9 +1084,10 @@ def run_post(project_id: str, cid: str, platform: str, job: Job | None = None) -
             return _browser_verify(project, cid, rec)  # sent before: look it up, never post twice
         file = _file_for(project, cid, platform, rec, job)
         if not (rec.get("publish_id") or rec.get("container_id") or rec.get("submitted_at") or rec.get("video_id")):
-            from .. import shortsfmt  # 1.2.68: 9:16, length, H.264 + AAC, size - fixed before it goes out
+            from .. import shortsfmt, slideshow  # 1.2.68: 9:16, length, H.264 + AAC, size - fixed before it goes out
 
-            file, _fixed = shortsfmt.ensure(file, platform, project.cache_dir / "shortsfix")
+            if not slideshow.is_wide(project, cid):  # (a wide video from photos goes out as it is, 1.2.118)
+                file, _fixed = shortsfmt.ensure(file, platform, project.cache_dir / "shortsfix")
         if rec.get("mode") == "semi":
             return _run_semi(project, cid, platform, file, rec)
         if rec.get("mode") == "assist":  # 1.2.70: the by-hand file first (instant fallback), then the browser
@@ -1400,9 +1401,9 @@ def _run_facebook(project: Project, cid: str, file: Path, rec: dict, job: Job | 
         vid, rec = None, PF.record(project, cid, "facebook", video_id=None, bytes_sent=False)
     if not vid:
         _check_cancel(job)
-        from .. import shortsfmt
+        from .. import shortsfmt, slideshow
 
-        if float(shortsfmt.probe(file).get("duration") or 0) > fbpage.REEL_MAX_S:
+        if slideshow.is_wide(project, cid) or float(shortsfmt.probe(file).get("duration") or 0) > fbpage.REEL_MAX_S:
             rec = PF.record(project, cid, "facebook", publish_sent=True, init_at=time.time())
             try:
                 vid = fbpage.post_video(file, rec.get("caption") or "")

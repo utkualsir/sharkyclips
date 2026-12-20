@@ -9,6 +9,288 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.118] - 2026-12-20
+“Video from photos” is now ready for a small business: take the photos straight from your phone, choose what kind of video you want, and send the finished video back to your phone.
+
+### New
+- Photos from your phone: point the phone's camera at the square on the screen and choose your photos. They go over your own Wi-Fi, never over the internet.
+- Five kinds of video: step by step, before and after, how it grew, product, memories. SharkyClips suggests the right one.
+- Your business once, in every video: name, logo, phone number, Instagram and city, with a closing card at the end.
+- Send to the phone: the video and the text land on your phone, then three pictures show how to add music and share on Instagram or TikTok.
+- Also a wide video for computers and TVs, or both at once. Short words on the steps can be written for you.
+
+### Improved
+- Up to 100 photos. SharkyClips finds blurred, dark and double photos and asks once if it should leave them out.
+- See how your video looks on Instagram, TikTok and YouTube before you share it.
+- Things in a photo are no longer cut off, and photos are bigger in the video.
+- You choose the music on Instagram or TikTok while you share, so the song choice is gone here.
+
+### Fixed
+- The second half of your text was missing on Facebook, Instagram and TikTok. Now all of it goes out.
+- Arabic words in the video were written backwards.
+
+<!-- lang:tr -->
+**Türkçe**
+
+“Fotoğraftan video” artık küçük işletmelere hazır: fotoğrafları doğrudan telefonundan al, nasıl bir video istediğini seç, biten videoyu telefonuna geri gönder.
+
+### Yeni
+- Telefondan fotoğraf: telefonun kamerasını ekrandaki kareye tut ve fotoğraflarını seç. Kendi Wi-Fi ağından gelirler, internete hiç çıkmazlar.
+- Beş video türü: adım adım, önce ve sonra, ilerleme, ürün, anılar. SharkyClips doğru olanı önerir.
+- İşletme bilgilerin bir kez yazılır, her videoda olur: ad, logo, telefon, Instagram ve şehir; sonda da kapanış kartı.
+- Telefona gönder: video ve yazı telefonuna gelir, üç resim Instagram veya TikTok'ta müzik ekleyip paylaşmayı gösterir.
+- Bilgisayar ve televizyon için yatay video ya da ikisi birden. Adımların kısa yazıları senin için yazılabilir.
+
+### İyileştirmeler
+- 100 fotoğrafa kadar. SharkyClips bulanık, karanlık ve birbirinin aynısı fotoğrafları bulur, çıkarsın mı diye bir kez sorar.
+- Paylaşmadan önce videonun Instagram, TikTok ve YouTube'da nasıl göründüğüne bak.
+- Fotoğraftaki eşyalar artık kesilmiyor ve fotoğraflar videoda daha büyük.
+- Müziği paylaşırken Instagram veya TikTok'ta seçersin; bu yüzden buradaki şarkı seçimi kalktı.
+
+### Düzeltmeler
+- Yazının ikinci yarısı Facebook, Instagram ve TikTok'ta eksik kalıyordu. Artık tamamı gidiyor.
+- Videodaki Arapça kelimeler tersten yazılıyordu.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+“Vídeo con fotos” ya está listo para un pequeño negocio: toma las fotos directamente del móvil, elige qué tipo de vídeo quieres y envía el vídeo terminado de vuelta al móvil.
+
+### Nuevo
+- Fotos desde tu móvil: apunta la cámara del móvil al cuadrado de la pantalla y elige tus fotos. Van por tu propia Wi-Fi, nunca por internet.
+- Cinco tipos de vídeo: paso a paso, antes y después, cómo avanzó, producto, recuerdos. SharkyClips propone el adecuado.
+- Tu negocio una vez, en todos los vídeos: nombre, logo, teléfono, Instagram y ciudad, con una tarjeta de cierre al final.
+- Enviar al móvil: el vídeo y el texto llegan a tu móvil, y tres dibujos enseñan cómo poner música y compartir en Instagram o TikTok.
+- También un vídeo horizontal para ordenador y televisión, o los dos a la vez. Podemos escribir textos cortos para los pasos.
+
+### Mejoras
+- Hasta 100 fotos. SharkyClips encuentra las borrosas, oscuras y repetidas y pregunta una sola vez si debe quitarlas.
+- Mira cómo queda tu vídeo en Instagram, TikTok y YouTube antes de compartirlo.
+- Las cosas de una foto ya no se cortan, y las fotos se ven más grandes en el vídeo.
+- La música la eliges en Instagram o TikTok al compartir, por eso aquí ya no se elige canción.
+
+### Correcciones
+- En Facebook, Instagram y TikTok faltaba la segunda mitad de tu texto. Ahora sale entero.
+- Las palabras en árabe del vídeo salían al revés.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+“Vídeo com fotos” agora está pronto para um pequeno negócio: pegue as fotos direto do celular, escolha o tipo de vídeo que você quer e mande o vídeo pronto de volta para o celular.
+
+### Novo
+- Fotos do seu celular: aponte a câmera do celular para o quadrado na tela e escolha suas fotos. Elas vão pelo seu próprio Wi-Fi, nunca pela internet.
+- Cinco tipos de vídeo: passo a passo, antes e depois, como avançou, produto, lembranças. O SharkyClips sugere o certo.
+- Seu negócio uma vez, em todos os vídeos: nome, logo, telefone, Instagram e cidade, com um cartão de encerramento no fim.
+- Enviar para o celular: o vídeo e o texto chegam ao seu celular, e três desenhos mostram como pôr música e compartilhar no Instagram ou no TikTok.
+- Também um vídeo na horizontal para computador e TV, ou os dois de uma vez. Podemos escrever textos curtos para os passos.
+
+### Melhorias
+- Até 100 fotos. O SharkyClips encontra as borradas, escuras e repetidas e pergunta uma só vez se deve tirá-las.
+- Veja como seu vídeo fica no Instagram, no TikTok e no YouTube antes de compartilhar.
+- As coisas de uma foto não são mais cortadas, e as fotos aparecem maiores no vídeo.
+- Você escolhe a música no Instagram ou no TikTok ao compartilhar, por isso a escolha de música saiu daqui.
+
+### Correções
+- No Facebook, no Instagram e no TikTok faltava a segunda metade do seu texto. Agora vai inteiro.
+- As palavras em árabe no vídeo saíam ao contrário.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+„Video aus Fotos“ ist jetzt bereit für kleine Betriebe: Hol die Fotos direkt vom Handy, wähle, was für ein Video es werden soll, und schick das fertige Video zurück auf dein Handy.
+
+### Neu
+- Fotos vom Handy: Halte die Handykamera auf das Quadrat am Bildschirm und wähle deine Fotos. Sie gehen über dein eigenes WLAN, nie über das Internet.
+- Fünf Arten von Videos: Schritt für Schritt, vorher und nachher, wie es entstand, Produkt, Erinnerungen. SharkyClips schlägt die passende vor.
+- Dein Betrieb einmal, in jedem Video: Name, Logo, Telefon, Instagram und Ort, mit einer Schlusskarte am Ende.
+- Ans Handy senden: Video und Text landen auf deinem Handy, und drei Bilder zeigen, wie du bei Instagram oder TikTok Musik hinzufügst und teilst.
+- Auch ein breites Video für Computer und Fernseher, oder beide auf einmal. Kurze Texte zu den Schritten schreiben wir auf Wunsch.
+
+### Verbessert
+- Bis zu 100 Fotos. SharkyClips findet unscharfe, dunkle und doppelte Fotos und fragt einmal, ob sie weg sollen.
+- Sieh vor dem Teilen, wie dein Video bei Instagram, TikTok und YouTube aussieht.
+- Dinge auf einem Foto werden nicht mehr abgeschnitten, und Fotos sind im Video größer.
+- Die Musik wählst du beim Teilen in Instagram oder TikTok, deshalb gibt es hier keine Liedauswahl mehr.
+
+### Behoben
+- Bei Facebook, Instagram und TikTok fehlte die zweite Hälfte deines Textes. Jetzt geht alles raus.
+- Arabische Wörter im Video standen verkehrt herum.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+« Vidéo à partir de photos » est prêt pour une petite entreprise : prends les photos directement sur ton téléphone, choisis le genre de vidéo et renvoie la vidéo finie sur ton téléphone.
+
+### Nouveau
+- Photos depuis ton téléphone : vise le carré à l'écran avec l'appareil photo et choisis tes photos. Elles passent par ton propre Wi-Fi, jamais par internet.
+- Cinq genres de vidéo : étape par étape, avant et après, l'évolution, produit, souvenirs. SharkyClips propose le bon.
+- Ton entreprise une seule fois, dans chaque vidéo : nom, logo, téléphone, Instagram et ville, avec une carte de fin.
+- Envoyer au téléphone : la vidéo et le texte arrivent sur ton téléphone, et trois images montrent comment ajouter la musique et partager sur Instagram ou TikTok.
+- Aussi une vidéo large pour ordinateur et télé, ou les deux d'un coup. On peut écrire de petits textes pour les étapes.
+
+### Améliorations
+- Jusqu'à 100 photos. SharkyClips trouve les photos floues, sombres et en double et demande une seule fois s'il faut les enlever.
+- Regarde ce que donne ta vidéo sur Instagram, TikTok et YouTube avant de la partager.
+- Les objets d'une photo ne sont plus coupés, et les photos sont plus grandes dans la vidéo.
+- Tu choisis la musique sur Instagram ou TikTok en partageant, le choix d'une chanson disparaît donc ici.
+
+### Corrections
+- Il manquait la seconde moitié de ton texte sur Facebook, Instagram et TikTok. Maintenant, tout part.
+- Les mots arabes de la vidéo étaient écrits à l'envers.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A „Videó fotókból” már kisvállalkozásoknak is kész: hozd át a fotókat egyenesen a telefonodról, válaszd ki, milyen videót szeretnél, és küldd vissza a kész videót a telefonodra.
+
+### Új
+- Fotók a telefonodról: irányítsd a telefon kameráját a képernyőn lévő négyzetre, és válaszd ki a fotókat. A saját Wi-Fi-den jönnek, soha nem az interneten.
+- Ötféle videó: lépésről lépésre, előtte és utána, hogyan készült, termék, emlékek. A SharkyClips javasolja a megfelelőt.
+- A vállalkozásod egyszer megadva, minden videóban: név, logó, telefonszám, Instagram és város, a végén záró kártyával.
+- Küldés a telefonra: a videó és a szöveg a telefonodra érkezik, és három kép mutatja, hogyan adj hozzá zenét és oszd meg az Instagramon vagy a TikTokon.
+- Széles videó is számítógépre és tévére, vagy egyszerre mindkettő. A lépésekhez rövid szöveget is írunk, ha kéred.
+
+### Fejlesztések
+- Akár 100 fotó. A SharkyClips megtalálja a homályos, sötét és ismétlődő fotókat, és egyszer kérdezi meg, kihagyja-e őket.
+- Megosztás előtt megnézheted, hogyan fest a videód az Instagramon, a TikTokon és a YouTube-on.
+- A fotón lévő dolgokat már nem vágjuk le, és a fotók nagyobbak a videóban.
+- A zenét megosztáskor választod az Instagramon vagy a TikTokon, ezért itt már nincs dalválasztás.
+
+### Javítások
+- A Facebookon, az Instagramon és a TikTokon hiányzott a szöveged második fele. Most már az egész kimegy.
+- Az arab szavak fordítva jelentek meg a videóban.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+„Film ze zdjęć” jest już gotowy dla małej firmy: weź zdjęcia prosto z telefonu, wybierz rodzaj filmu i odeślij gotowy film z powrotem na telefon.
+
+### Nowości
+- Zdjęcia z telefonu: skieruj aparat telefonu na kwadrat na ekranie i wybierz zdjęcia. Idą przez twoje własne Wi-Fi, nigdy przez internet.
+- Pięć rodzajów filmu: krok po kroku, przed i po, jak powstawało, produkt, wspomnienia. SharkyClips podpowiada właściwy.
+- Twoja firma raz, w każdym filmie: nazwa, logo, telefon, Instagram i miasto, a na końcu karta z danymi.
+- Wyślij na telefon: film i tekst trafiają na telefon, a trzy obrazki pokazują, jak dodać muzykę i udostępnić na Instagramie lub TikToku.
+- Także szeroki film na komputer i telewizor albo oba naraz. Krótkie teksty do kroków możemy napisać za ciebie.
+
+### Ulepszenia
+- Do 100 zdjęć. SharkyClips znajduje zdjęcia rozmazane, ciemne i podwójne i pyta raz, czy je pominąć.
+- Zobacz przed udostępnieniem, jak film wygląda na Instagramie, TikToku i YouTube.
+- Rzeczy na zdjęciu nie są już ucinane, a zdjęcia są w filmie większe.
+- Muzykę wybierasz na Instagramie lub TikToku podczas udostępniania, dlatego tutaj nie ma już wyboru piosenki.
+
+### Poprawki
+- Na Facebooku, Instagramie i TikToku brakowało drugiej połowy tekstu. Teraz idzie cały.
+- Arabskie słowa w filmie były zapisane od tyłu.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+«Видео из фотографий» теперь готово для малого бизнеса: возьмите фотографии прямо с телефона, выберите, какое видео нужно, и отправьте готовое видео обратно на телефон.
+
+### Новое
+- Фотографии с телефона: наведите камеру телефона на квадрат на экране и выберите снимки. Они идут по вашему Wi-Fi, а не через интернет.
+- Пять видов видео: шаг за шагом, до и после, как это росло, товар, воспоминания. SharkyClips подскажет подходящий.
+- Ваше дело один раз, в каждом видео: название, логотип, телефон, Instagram и город, а в конце карточка с контактами.
+- Отправить на телефон: видео и текст приходят на телефон, а три картинки показывают, как добавить музыку и поделиться в Instagram или TikTok.
+- Ещё есть широкое видео для компьютера и телевизора или оба сразу. Короткие подписи к шагам можно написать за вас.
+
+### Улучшения
+- До 100 фотографий. SharkyClips находит размытые, тёмные и повторные снимки и один раз спрашивает, убрать ли их.
+- Посмотрите перед публикацией, как видео выглядит в Instagram, TikTok и YouTube.
+- Предметы на фотографии больше не обрезаются, а сами фотографии в видео крупнее.
+- Музыку вы выбираете в Instagram или TikTok, когда делитесь, поэтому выбора песни здесь больше нет.
+
+### Исправления
+- В Facebook, Instagram и TikTok пропадала вторая половина текста. Теперь он уходит целиком.
+- Арабские слова в видео были написаны задом наперёд.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+أصبح «فيديو من الصور» جاهزًا للمشاريع الصغيرة: خذ الصور مباشرة من هاتفك، واختر نوع الفيديو الذي تريده، ثم أرسل الفيديو الجاهز إلى هاتفك.
+
+### جديد
+- صور من هاتفك: وجّه كاميرا الهاتف نحو المربع على الشاشة واختر صورك. تنتقل عبر شبكة Wi-Fi الخاصة بك، ولا تمر بالإنترنت أبدًا.
+- خمسة أنواع من الفيديو: خطوة بخطوة، قبل وبعد، مراحل العمل، منتج، ذكريات. ويقترح SharkyClips النوع المناسب.
+- معلومات عملك مرة واحدة في كل فيديو: الاسم والشعار والهاتف وInstagram والمدينة، مع بطاقة ختامية في النهاية.
+- إرسال إلى الهاتف: يصل الفيديو والنص إلى هاتفك، وثلاث صور تشرح كيف تضيف الموسيقى وتشارك في Instagram أو TikTok.
+- وأيضًا فيديو عريض للكمبيوتر والتلفاز، أو الاثنان معًا. ويمكننا كتابة عبارات قصيرة للخطوات بدلًا منك.
+
+### تحسينات
+- حتى 100 صورة. يجد SharkyClips الصور المهزوزة والمظلمة والمكررة ويسأل مرة واحدة إن كان يزيلها.
+- شاهد كيف يبدو الفيديو في Instagram وTikTok وYouTube قبل أن تشاركه.
+- لم تعد الأشياء في الصورة تُقص، والصور أكبر داخل الفيديو.
+- تختار الموسيقى في Instagram أو TikTok أثناء المشاركة، لذلك لم يعد هنا اختيار للأغنية.
+
+### إصلاحات
+- كان النصف الثاني من النص ناقصًا في Facebook وInstagram وTikTok. الآن يُنشر كاملًا.
+- كانت الكلمات العربية في الفيديو مكتوبة بالمقلوب.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+“用照片做视频”现在也适合小生意：直接从手机取照片，选择想要的视频类型，再把做好的视频发回手机。
+
+### 新功能
+- 从手机取照片：用手机相机对准屏幕上的方块，然后选择照片。照片只走你自己的 Wi-Fi，从不经过互联网。
+- 五种视频：一步一步、前后对比、制作过程、产品、回忆。SharkyClips 会推荐合适的一种。
+- 店铺信息只填一次，每个视频都有：名称、标志、电话、Instagram 和城市，结尾还有一张名片。
+- 发送到手机：视频和文字会传到手机上，三张图教你在 Instagram 或 TikTok 上加音乐并分享。
+- 还可以做适合电脑和电视的横向视频，或者两种一起做。步骤上的短句也可以替你写好。
+
+### 改进
+- 最多 100 张照片。SharkyClips 会找出模糊、太暗和重复的照片，只问一次要不要去掉。
+- 分享前可以先看看视频在 Instagram、TikTok 和 YouTube 上的样子。
+- 照片里的东西不再被切掉，照片在视频里也更大。
+- 音乐在 Instagram 或 TikTok 上分享时再选，所以这里不再有选歌。
+
+### 修复
+- 在 Facebook、Instagram 和 TikTok 上，文字的后半部分会丢失。现在会完整发布。
+- 视频里的阿拉伯文字以前是反着写的。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+「写真から動画」が小さなお店や教室でも使えるようになりました。スマホから直接写真を取り込み、動画の種類を選び、できた動画をスマホに送れます。
+
+### 新機能
+- スマホから写真：画面の四角にスマホのカメラを向けて、写真を選ぶだけです。ご自宅の Wi-Fi だけを通り、インターネットには出ません。
+- 動画は 5 種類：ステップごと、ビフォーアフター、できるまで、商品、思い出。SharkyClips が合うものを提案します。
+- お店の情報は一度だけ入力すれば、すべての動画に入ります：名前、ロゴ、電話番号、Instagram、町の名前。最後に案内カードも出ます。
+- スマホに送る：動画と文章がスマホに届き、3 枚の絵が Instagram や TikTok で音楽を付けて共有する方法を教えます。
+- パソコンやテレビ向けの横長の動画も、両方同時にも作れます。各ステップの短い文も代わりに書けます。
+
+### 改善
+- 写真は 100 枚まで。ぼけた写真、暗い写真、同じような写真を見つけて、外すかどうかを一度だけ聞きます。
+- 共有する前に、Instagram、TikTok、YouTube でどう見えるかを確かめられます。
+- 写真の中の物が切れなくなり、動画の中の写真も大きくなりました。
+- 音楽は共有するときに Instagram や TikTok で選びます。そのため、ここでの曲選びはなくなりました。
+
+### 修正
+- Facebook、Instagram、TikTok で文章の後半が抜けていました。今は全部投稿されます。
+- 動画の中のアラビア語が逆向きに書かれていました。
+
+</details>
+
 ## [1.2.117] - 2026-12-20
 Photos become a video in three easy steps: choose your photos, watch the video, share it everywhere. It is made for people who don't like computers much: big buttons, big letters, no settings needed.
 

@@ -40,6 +40,8 @@ export function ShareNotices() {
             if (!KINDS.includes(n.kind)) continue;
             // 1.2.116: the open result screen says the same, per platform: no pop-ups on top of it
             if (["shared", "manual_ready", "share_failed"].includes(n.kind) && document.querySelector("[data-share-result]")) continue;
+            // 1.2.118: "Video from photos" has its own big result screen (the small ones would lie on its buttons)
+            if (["shared", "manual_ready"].includes(n.kind) && location.hash.startsWith("#/slideshow")) continue;
             changed = true;
             const url = n.url;
             toast({

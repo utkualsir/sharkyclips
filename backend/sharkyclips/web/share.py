@@ -44,7 +44,7 @@ from datetime import date, datetime, timedelta
 
 from fastapi import APIRouter, Body
 
-from .. import easy as E, platforms as PF, publishing as P
+from .. import easy as E, platforms as PF, publishing as P, slideshow
 from ..errors import SharkyClipsError
 from ..project import Project, read_json_shared, write_json_atomic
 from . import igpace, multipost as M, state
@@ -310,13 +310,11 @@ def when_at(body: dict, now: datetime | None = None) -> datetime | None:
     return at
 
 
-def _twin_posts(project: Project) -> dict[str, dict]:
+def _twin_posts(project: Project, cid: str) -> dict[str, dict]:
     """1.2.117: where another slideshow of exactly the same photos is out or on its way (the same video never goes twice)."""
-    from .. import slideshow as S
-
     out: dict[str, dict] = {}
-    for other in S.twins(project) if S.is_slideshow(project) else []:
-        posts = M.clip_states(other, S.CID)
+    for other in slideshow.twins(project) if slideshow.is_slideshow(project) else []:
+        posts = M.clip_states(other, cid)
         out.update({p: posts[p] for p in PLATFORMS if p not in out and posts[p]["status"] not in (*OPEN, "ready")})
     return out
 
@@ -336,7 +334,6 @@ def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
     hands = [p for p in (body.get("by_hand") or []) if p in M.SOCIAL]
     for p in hands:
         plats[p] = {**plats[p], "usable": True, "mode": "semi", "by_hand": True, "manual": True, "assist": False}
-    twin = _twin_posts(project)
     default = [p for p in PLATFORMS if p in (body.get("platforms") or [])]
     lv = limit_view(now)
     yt_left = lv["left"]
@@ -358,7 +355,10 @@ def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
             rows.append({"clip_id": cid, "skipped": "missing", "platforms": [], "already": []})
             continue
         posts = M.clip_states(project, cid)
+        twin = _twin_posts(project, cid)
         want = _wanted(body, cid, default)
+        if slideshow.is_wide(project, cid):  # 1.2.118: a wide video belongs on YouTube and Facebook
+            want = [p for p in want if p in ("youtube", "facebook")]
         already = [{"platform": p, "status": posts[p]["status"], "url": posts[p].get("url"),
                     "at": posts[p].get("publish_at")} for p in want if posts[p]["status"] not in OPEN]
         already += [{"platform": p, "status": twin[p]["status"], "url": twin[p].get("url"), "at": twin[p].get("publish_at"),

@@ -170,6 +170,16 @@ const SCREENS = [
   // 1.2.72 Photo slideshow
   ["slideshows", "pro", "#/slideshow", ".ss-recent"],
   ["slideshow", "easy", "#/slideshow/slideshow_layout-check-0001", ".ss-grid"],
+  // 1.2.118: one photo chosen + all the other settings, and the business
+  ["slideshow-picked", "easy", "#/slideshow/slideshow_layout-check-0001", ".ss-grid", async (page) => {
+    await page.locator('[data-testid="sl-more"] summary').first().click();
+    await page.locator('[data-testid="sl-pick"]').nth(2).click();
+    await page.waitForSelector('[data-testid="sl-picked"]');
+  }],
+  ["slideshow-business", "easy", "#/slideshow/slideshow_layout-check-0001", ".ss-grid", async (page) => {
+    await page.locator('[data-testid="sl-biz-open"]').click();
+    await page.waitForSelector('[data-testid="sl-biz"]');
+  }],
   ["slideshow-share", "easy", "#/slideshow/slideshow_layout-check-0002", '[data-testid="sl-share"]'],
 ];
 

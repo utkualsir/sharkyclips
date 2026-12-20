@@ -114,7 +114,7 @@ def main(dest: Path) -> None:
         for name, data in photos():
             S.add_photo(project, name, data)
         data = S.load(project)
-        data.update(labels=True, transition="crossfade", outro=True, subject="Wall tiling")
+        data.update(kind="beforeafter", subject="Wall tiling")
         S.active(data)[3]["text"] = "Day 10"
         S.save(project, data)
         res = F.render(project, project.dir / "clips" / "slideshow.mp4")

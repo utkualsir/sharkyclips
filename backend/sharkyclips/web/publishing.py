@@ -590,7 +590,7 @@ def _file_error(msg: str) -> SharkyClipsError:
 
 def upload_body(project: Project, cand: dict, item: dict, source: str, ab: dict | None) -> dict:
     """The upload job's body for a scheduled / publish-now clip."""
-    from .. import export
+    from .. import export, slideshow
 
     meta = item["meta"]
     credit = None
@@ -600,7 +600,7 @@ def upload_body(project: Project, cand: dict, item: dict, source: str, ab: dict 
     body = {"source": source, "title": meta["title"],
             "description": P.compose_description(meta.get("description") or "", meta.get("hashtags") or [], credit,
                                                  lang=meta.get("language") or (cand.get("publish") or {}).get("language"),
-                                                 short=_app().is_short_source(project, source)),
+                                                 short=_app().is_short_source(project, source, cand["id"])),
             "tags": meta.get("tags") or [], "made_for_kids": bool(meta.get("made_for_kids")),
             "language": meta.get("language"), "category": meta.get("category") or "20",
             "plan_key": P.key_of(project.id, cand["id"]),
@@ -621,6 +621,8 @@ def upload_body(project: Project, cand: dict, item: dict, source: str, ab: dict 
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(img, dest)
         body["thumbnail"] = "custom"
+    elif source == "clip" and slideshow.is_wide(project, cand["id"]):  # 1.2.118: its own small picture is ready
+        body["thumbnail"] = "custom" if (project.cache_dir / "thumbnails" / f"{cand['id']}.jpg").is_file() else "none"
     elif source == "clip" and cv.get("kind") not in (None, "none"):
         body["thumbnail"] = "cover"  # Easy mode: the 9:16 cover, made in the upload job
     else:

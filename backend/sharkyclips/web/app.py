@@ -563,9 +563,12 @@ def submit_export(project_id: str, cid: str, request: dict, batch: dict | None =
                        attempt=attempt)
 
 
-def is_short_source(project: Project, source: str) -> bool:
+def is_short_source(project: Project, source: str, cid: str | None = None) -> bool:
     """A 9:16 upload (the rendered clip, an A/B variant or a vertical export) = a Short."""
-    from .. import export
+    from .. import export, slideshow
+
+    if cid and slideshow.is_wide(project, cid):  # 1.2.118: the wide video from photos
+        return False
 
     if source == "clip" or source.startswith("ab:"):
         return True
@@ -610,8 +613,8 @@ def submit_upload(project_id: str, cid: str, body: dict, job_id: str | None = No
 
     lang = body.get("language") or (cand.get("publish") or {}).get("language")
     desc = brand.with_socials(str(body.get("description") or ""), lang, limit=4800,  # Brand kit socials, once
-                              short=is_short_source(project, source))
-    if is_short_source(project, source):  # 1.2.51: the full video of this stream, when it is up
+                              short=is_short_source(project, source, cid))
+    if is_short_source(project, source, cid):  # 1.2.51: the full video of this stream, when it is up
         from .. import fullvideo
 
         desc = fullvideo.with_link(desc, project, lang)
@@ -652,7 +655,7 @@ def submit_upload(project_id: str, cid: str, body: dict, job_id: str | None = No
 
         send = path
         fixed: list[str] = []
-        if is_short_source(project, source):  # 1.2.68: 9:16, <= 3 min, H.264 + AAC before it goes out
+        if is_short_source(project, source, cid):  # 1.2.68: 9:16, <= 3 min, H.264 + AAC before it goes out
             jobs.update(job, stage="checking_format", progress=None)
             send, fixed = shortsfmt.ensure(path, "youtube", project.cache_dir / "shortsfix")
         jobs.update(job, stage="uploading", progress=0.0)
@@ -681,7 +684,7 @@ def submit_upload(project_id: str, cid: str, body: dict, job_id: str | None = No
             else:
                 youtube.mark_unlocked(vid)
         # 1.2.108: a Short's own link (youtu.be opens it in the normal player: it looked like a normal video)
-        short = is_short_source(project, source)
+        short = is_short_source(project, source, cid)
         link = shortscheck.short_url(vid) if short else f"https://youtu.be/{vid}"
         entry = {"video_id": vid, "url": link, "short": short, "title": yt["snippet"]["title"],
                  "privacy": got, "requested_privacy": requested,
@@ -2817,7 +2820,8 @@ def _frame(project: Project, t: float, width: int, dest: Path) -> Path:
     src = project.source_path
     stale = False
     if src is None and project.load_meta().get("kind") == "slideshow":  # 1.2.72: its video is the export
-        clip = state.load_clips(project).get("c01")
+        clips = state.load_clips(project)
+        clip = clips.get("c01") or clips.get("c02")
         src = project.dir / "clips" / clip["file"] if clip else None
         # a frame cached from an older export is made again (and overwritten below)
         stale = src is not None and dest.is_file() and dest.stat().st_mtime < src.stat().st_mtime

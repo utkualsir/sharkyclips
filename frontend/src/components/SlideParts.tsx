@@ -49,6 +49,16 @@ export function ChoosePhotos({ onFiles, label, primary, busy }: { onFiles: (f: F
   );
 }
 
+/** "Photos from the phone": the other big button. */
+export function FromPhone({ onClick, big }: { onClick: () => void; big?: boolean }) {
+  const { t } = useI18n();
+  return (
+    <button type="button" className={`btn sl-btn${big ? " sl-main-btn" : ""}`} onClick={onClick} data-testid="sl-from-phone">
+      <Icon name="phone" size={big ? 28 : 22} /> {t("slideshow.from_phone")}
+    </button>
+  );
+}
+
 export interface Note {
   id: string;
   kind: "info" | "warn";
@@ -115,9 +125,9 @@ export function Guide({ onClose }: { onClose: (forever: boolean) => void }) {
   );
 }
 
-export function Switch({ on, set, name, hint, children }: { on: boolean; set: (x: boolean) => void; name: string; hint: string; children?: ReactNode }) {
+export function Switch({ on, set, name, hint, children, testId }: { on: boolean; set: (x: boolean) => void; name: string; hint: string; children?: ReactNode; testId?: string }) {
   return (
-    <div className="sl-switch">
+    <div className="sl-switch" data-testid={testId}>
       <div>
         <b>{name}</b>
         <p dir="auto">{hint}</p>
@@ -129,14 +139,15 @@ export function Switch({ on, set, name, hint, children }: { on: boolean; set: (x
 }
 
 /** A text that saves itself when you are done with it. */
-export function SaveText({ value, max, label, onSave, rows }: { value: string; max: number; label: string; onSave: (x: string) => unknown; rows?: number }) {
+export function SaveText({ value, max, label, hint, onSave, rows, testId }: { value: string; max: number; label: string; hint?: string; onSave: (x: string) => unknown; rows?: number; testId?: string }) {
   const [x, setX] = useState(value);
   useEffect(() => setX(value), [value]);
   const save = () => x.trim() !== value.trim() && onSave(x.trim());
-  const same = { dir: "auto" as const, className: "input sl-input", value: x, maxLength: max, onBlur: save };
+  const same = { dir: "auto" as const, className: "input sl-input", value: x, maxLength: max, onBlur: save, "data-testid": testId };
   return (
     <label className="sl-text">
       <span>{label}</span>
+      {hint && <span className="sl-text-hint">{hint}</span>}
       {rows ? (
         <textarea {...same} rows={rows} onChange={(e) => setX(e.target.value)} />
       ) : (

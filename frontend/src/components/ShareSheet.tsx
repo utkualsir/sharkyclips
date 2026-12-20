@@ -71,6 +71,7 @@ export function ShareSheet({
   everywhere = false,
   calm = false,
   byHand,
+  only,
   onClose,
   onChanged,
 }: {
@@ -84,6 +85,8 @@ export function ShareSheet({
   calm?: boolean;
   /** these platforms are finished by the user this time */
   byHand?: Target[];
+  /** 1.2.118: these platforms and no other */
+  only?: Target[];
   onClose: () => void;
   onChanged?: () => void;
 }) {
@@ -338,7 +341,7 @@ export function ShareSheet({
   const goEverywhere = async () => {
     if (everyBusy.current) return;
     everyBusy.current = true;
-    const ask: ShareBody = { clips: cards.map((c) => c.id), platforms: ORDER, everywhere: true, overflow: "tomorrow", ...(byHand?.length ? { by_hand: byHand } : {}) };
+    const ask: ShareBody = { clips: cards.map((c) => c.id), platforms: ORDER, everywhere: true, overflow: "tomorrow", ...(byHand?.length ? { by_hand: byHand } : {}), ...(only ? { per_clip: Object.fromEntries(cards.map((c) => [c.id, { platforms: only }])) } : {}) };
     try {
       const p = await shareApi.plan(pid, ask);
       setLeft(Object.fromEntries(p.rows.map((r) => [r.clip_id, r.left ?? {}])));
@@ -690,7 +693,7 @@ export function ShareSheet({
               pid={pid}
               board={board}
               ids={batch?.ids ?? cards.map((c) => c.id)}
-              plats={every ? EVERY : batch?.plats ?? tg}
+              plats={only ?? (every ? EVERY : batch?.plats ?? tg)}
               left={every ? left : {}}
               auto={every && !calm}
               calm={calm}

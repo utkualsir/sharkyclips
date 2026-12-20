@@ -35,6 +35,20 @@
   --danger-fill-hover: #9c2019;
   /* drawn phone mock-ups */
   --mock-phone: #0b0f19;
+  /* 1.2.118: the phone around the photo video, the QR code and the signs in the video: the same in every theme */
+  --phone-body: #14161c;
+  --phone-edge: #4a4f5c;
+  --phone-disc: #222;
+  --phone-disc-edge: #333;
+  --phone-face: #3a6ea5;
+  --video-sign-ink: #0e2a30;
+  --video-sign: #ffd23f;
+  --phone-black: #000;
+  --phone-white: #fff;
+  --phone-shade-35: rgb(0 0 0 / 0.35);
+  --phone-shade-55: rgb(0 0 0 / 0.55);
+  --phone-shade-60: rgb(0 0 0 / 0.6);
+  --phone-shade-80: rgb(0 0 0 / 0.8);
   --mock-screen: #111111;
   --mock-screen-a: #1d2944;
   --mock-sub-text: #0f0f0f;

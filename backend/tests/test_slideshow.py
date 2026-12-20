@@ -1,24 +1,27 @@
-"""Photo slideshow (1.2.72, rebuilt in 1.2.117): order, undo / redo, EXIF rotation, HEIC / AVIF / huge photos, nobody
-is cut off, the length and its limit, the words without any AI, the song, the render (1080x1920 H.264 + AAC), the
-editor API down to the Share flow, and that the same photos never go out twice. The browser part (and the live
-preview against the video) is e2e/slideshow_check.py."""
+"""Video from photos (1.2.72, 1.2.117, 1.2.118): order, undo / redo, EXIF rotation, HEIC / AVIF / huge photos, nobody is
+cut off, blurred / dark / double photos, the five kinds, the length and its limit, the words without any AI, the business
+and its closing card, upright and wide, the link to the phone and who can't use it, the render, the editor API down to
+the Share flow, and that the same photos never go out twice. The browser part (and the live preview against the video)
+is e2e/slideshow_check.py."""
 
 from __future__ import annotations
 
+import http.client
 import importlib.util
 import io
 import itertools
 import json
 import shutil
 import subprocess
+import threading
 from datetime import datetime
 from pathlib import Path
 
 import numpy as np
 import pytest
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
-from sharkyclips import config, photovision as V, slideframes as F, slideshow as S, slidewords as W
+from sharkyclips import config, phonelink as L, photovision as V, slidebiz as B, slideframes as F, slidekinds as K, slideshow as S, slidewords as W
 from test_multipost import _client
 from test_publishing import _idle, _wait, cfg  # noqa: F401 - fixture
 
@@ -56,6 +59,7 @@ def _jpeg(w: int, h: int, color=None, *, orient: int | None = None, date: str | 
 def show():
     p = S.create("Test slideshow")
     yield p
+    config.update(**{B.KEY: None})
     shutil.rmtree(p.dir, ignore_errors=True)  # under the throwaway test workspace (conftest checks)
 
 
@@ -119,16 +123,67 @@ def test_undo_and_redo_bring_everything_back(show):
     assert S.active(S.load(show)) == [] and not S.step_back(show)
 
 
-def test_thirty_photos_and_not_one_more(show):
-    ids = [S.add_photo(show, f"p{i}.jpg", _jpeg(20, 20))["id"] for i in range(S.MAX_PHOTOS)]
-    assert S.MAX_PHOTOS == 30
+def test_a_hundred_photos_and_not_one_more(show):
+    assert S.MAX_PHOTOS == 100
+    first = S.add_photo(show, "p.jpg", _jpeg(20, 20))
+    data = S.load(show)
+    data["photos"] += [{**first, "id": f"{i:010x}", "digest": f"d{i}"} for i in range(S.MAX_PHOTOS - 1)]
+    S.save(show, data)
     with pytest.raises(S.SharkyClipsError) as e:
         S.add_photo(show, "x.jpg", _jpeg(20, 20))
     assert e.value.code == "photo_full"
-    S.remove_photo(show, ids[0])
+    S.remove_photo(show, first["id"])
     S.add_photo(show, "x.jpg", _jpeg(20, 20))
     with pytest.raises(S.SharkyClipsError):  # Undo can't go over the limit either
-        S.remove_photo(show, ids[0], removed=False)
+        S.remove_photo(show, first["id"], removed=False)
+
+
+def test_the_date_in_the_name_of_a_phone_photo():
+    """WhatsApp and many phones take the date out of the photo: it is only in the name."""
+    for name, want in (("IMG-20260812-WA0007.jpg", "2026-08-12"), ("20260405_181503.jpg", "2026-04-05"), ("Screenshot_2026-01-31-10-20-30.png", "2026-01-31"),
+                       ("IMG_1234.jpg", None), ("99999999.jpg", None), ("20261345.jpg", None)):
+        got = S.name_date(name)
+        assert (got or "")[:10] == (want or ""), (name, got)
+
+
+def _scene(i: int, w=640, h=480) -> Image.Image:
+    rng = np.random.default_rng(i)
+    img = Image.fromarray(rng.integers(0, 255, (6, 8, 3), np.uint8)).resize((w, h), Image.Resampling.BICUBIC)
+    d = ImageDraw.Draw(img)
+    for _ in range(60):
+        x, y = int(rng.integers(0, w)), int(rng.integers(0, h))
+        d.rectangle([x, y, x + 50, y + 34], fill=tuple(int(v) for v in rng.integers(0, 255, 3)))
+    return img
+
+
+def _put(show, name: str, img: Image.Image, at: str):
+    exif = Image.Exif()
+    exif.get_ifd(0x8769)[36867] = at
+    buf = io.BytesIO()
+    img.save(buf, "JPEG", quality=92, exif=exif.tobytes())
+    return S.add_photo(show, name, buf.getvalue())["id"]
+
+
+def test_blurred_dark_and_double_photos_are_found_and_come_back(show):
+    ids = [_put(show, f"{i}.jpg", _scene(i), f"2026:05:01 10:{i:02d}:00") for i in range(8)]
+    twin = _put(show, "twin.jpg", _scene(2).crop((4, 3, 637, 478)).resize((640, 480)), "2026:05:01 10:02:02")
+    soft = _put(show, "soft.jpg", _scene(20).filter(ImageFilter.GaussianBlur(9)), "2026:05:01 10:20:00")
+    dark = _put(show, "dark.jpg", _scene(21).point(lambda v: v // 14), "2026:05:01 10:21:00")
+    p = S.poor(show, S.load(show))
+    assert p["blurry"] == [soft] and p["dark"] == [dark] and len(p["similar"]) == 1 and p["similar"][0] in (twin, ids[2]), p
+    assert S.tidy(show, True) == 3 and len(S.active(S.load(show))) == 8
+    assert S.step_back(show) and len(S.active(S.load(show))) == 11  # one step brings all of them back
+
+
+def test_the_best_twenty_keep_their_order_and_come_back(show):
+    for i in range(34):
+        _put(show, f"{i:02d}.jpg", _scene(i), f"2026:05:01 10:{i:02d}:00")
+    before = [p["id"] for p in S.active(S.load(show))]
+    S.choose(show, "best")
+    got = [p["id"] for p in S.active(S.load(show))]
+    assert len(got) == S.BEST == 20 and got == [x for x in before if x in got]
+    assert before[0] in got and before[-1] in got  # the first and the last day stay
+    assert S.step_back(show) and [p["id"] for p in S.active(S.load(show))] == before
 
 
 def test_bad_files_and_twins_are_refused_clearly(show):
@@ -148,8 +203,13 @@ def test_bad_files_and_twins_are_refused_clearly(show):
 # ===================================================================== picture
 
 
-def _frame(show, photo, w=270, h=480):
-    return F.compose(S.open_image(S.photos_dir(show) / photo["file"]), photo["look"], w, h)
+def _seat(show, photo, shape="tall", **more):
+    w, h = S.size(shape)
+    return V.seat(photo["look"], photo["width"], photo["height"], w, h, **more)
+
+
+def _frame(show, photo, w=270, h=480, shape="tall"):
+    return F.compose(S.open_image(S.photos_dir(show) / photo["file"]), _seat(show, photo, shape), w, h)
 
 
 def test_exif_rotation_is_fixed(show):
@@ -167,37 +227,62 @@ def test_exif_rotation_is_fixed(show):
 def test_every_shape_fits_without_stretching_or_black_bars(show, size):
     w, h = size
     photo = S.add_photo(show, f"p{w}x{h}.png", _jpeg(w, h, color=(250, 60, 60), fmt="PNG"))
-    look = photo["look"]
-    (x0, y0, x1, y1), (_, _, pw, ph) = look["crop"], look["place"]
-    if min(w, h) > 30:  # same shape: the cut part of the photo has the shape of its place in the frame
-        assert ((x1 - x0) * w) / ((y1 - y0) * h) == pytest.approx(pw * S.W / (ph * S.H), rel=0.02)
-    frame = _frame(show, photo, 360, 640)
-    assert frame.shape == (640, 360, 3)
-    for y, x in ((8, 180), (631, 180), (320, 4), (320, 355)):
-        assert frame[y, x].max() > 15, (y, x, frame[y, x])  # never a black bar
-    assert look["low"] is (max(w, 1) < 600) or min(w, h) < 30
+    for shape, fw, fh in (("tall", 360, 640), ("wide", 640, 360)):
+        seat = _seat(show, photo, shape)
+        (x0, y0, x1, y1), (_, _, pw, ph) = seat["crop"], seat["place"]
+        if min(w, h) > 30:  # same shape: the cut part of the photo has the shape of its place in the frame
+            assert ((x1 - x0) * w) / ((y1 - y0) * h) == pytest.approx(pw * fw / (ph * fh), rel=0.02)
+        frame = _frame(show, photo, fw, fh, shape)
+        assert frame.shape == (fh, fw, 3)
+        for y, x in ((8, fw // 2), (fh - 9, fw // 2), (fh // 2, 4), (fh // 2, fw - 5)):
+            assert frame[y, x].max() > 15, (shape, y, x, frame[y, x])  # never a black bar
+
+
+def test_a_photo_of_another_shape_is_still_big(show):
+    """A wide photo in the upright video (and the other way round) covers at least about 65% of it; "show it whole" cuts nothing."""
+    for (w, h), shape in (((1600, 1067), "tall"), ((1920, 1080), "tall"), ((1600, 1200), "tall"), ((1080, 1920), "wide"), ((1200, 1600), "wide")):
+        photo = S.add_photo(show, f"{w}x{h}.jpg", _jpeg(w, h))
+        _, _, pw, ph = _seat(show, photo, shape)["place"]
+        assert pw * ph >= 0.6, (w, h, shape, pw * ph)
+        assert _seat(show, photo, shape, whole=True)["crop"] == [0.0, 0.0, 1.0, 1.0]
 
 
 def test_nobody_is_cut_off():
     """Faces anywhere in the photo, in every shape: they are whole in the frame, also at the end of the zoom."""
     rng = np.random.default_rng(7)
-    for _ in range(400):
+    for k in range(600):
         w, h = (int(rng.integers(600, 4000)) for _ in range(2))
         boxes = []
         for _ in range(int(rng.integers(1, 6))):
             fw, fh = rng.uniform(0.04, 0.3, 2)
             x, y = rng.uniform(0, 1 - fw), rng.uniform(0, 1 - fh)
             boxes.append([x, y, x + fw, y + fh, "face"])
-        lay = V.layout(w, h, boxes, None)
+        lay = V.layout(w, h, boxes, None, ratio=9 / 16 if k % 2 else 16 / 9)
         x0, y0, x1, y1 = lay["crop"]
         for b in boxes:
             assert b[0] >= x0 - 1e-4 and b[2] <= x1 + 1e-4 and b[1] >= y0 - 1e-4 and b[3] <= y1 + 1e-4, (w, h, b, lay)
         framed = V.in_frame(boxes, lay)
         m = V.motion(framed)
-        assert 1.0 <= m["z"] <= 1.061
+        assert 1.0 <= m["z"] <= V.ZOOM + 0.001
         for b in framed:
             for lo, hi, f in ((b[0], b[2], m["fx"]), (b[1], b[3], m["fy"])):
                 assert f + (lo - f) * m["z"] >= -0.002 and f + (hi - f) * m["z"] <= 1.002, (b, m)
+
+
+def test_the_thing_on_the_table_is_not_cut_off():
+    """Knitting, a cake, a vase: no model knows it by name, but it stands out from the table (1.2.118)."""
+    rng = np.random.default_rng(3)
+    for x in (0.02, 0.25, 0.42):
+        img = Image.fromarray((np.array([176, 128, 82]) + rng.integers(-9, 10, (800, 600, 1))).astype(np.uint8))
+        ImageDraw.Draw(img).rectangle([int(x * 600), 300, int((x + 0.56) * 600), 620], fill=(150, 24, 44))
+        look = V.look(img)
+        box = next(b for b in look["raw"] if b[4] == "subject")
+        assert abs(box[0] - x) < 0.04 and abs(box[2] - x - 0.56) < 0.04, (x, box)
+        crop = V.seat(look, 600, 800, 1080, 1920)["crop"]
+        assert crop[0] <= x + 0.005 and crop[2] >= x + 0.555, (x, crop)
+    wall = Image.new("RGB", (800, 600), (70, 120, 40))
+    ImageDraw.Draw(wall).rectangle([0, 0, 800, 170], fill=(200, 205, 215))  # the sky is no thing
+    assert V.subject(np.asarray(wall)) is None
 
 
 def test_heic_photos_open(show):
@@ -209,7 +294,7 @@ def test_heic_photos_open(show):
     # stored 300 x 200 with "rotate 90": shown upright as 200 x 300, the red left half on top
     assert (photo["width"], photo["height"]) == (200, 300) and photo["file"].endswith(".jpg")
     assert photo["taken_at"] == "2026-04-05T06:07:08" and photo["date_source"] == "exif"
-    assert photo["look"]["low"] is True
+    assert _seat(show, photo)["low"] is True
     frame = _frame(show, photo, 180, 320)
     assert frame[110, 90][0] > 150 and frame[110, 90][1] < 110, frame[110, 90]
     assert frame[210, 90][1] > 130 and frame[210, 90][0] < 110, frame[210, 90]
@@ -225,67 +310,134 @@ def test_a_huge_photo_is_made_smaller_once(show):
 # ===================================================================== length, texts
 
 
-def test_two_seconds_a_photo_and_never_over_the_limit():
-    assert S.auto_length(10) == 20.0 and S.max_length() <= 180
-    for n in (1, 2, 3, 10, 29, 30):
-        for outro in (True, False):
-            for total in (S.min_length(n, outro), S.auto_length(n), 33.5, S.max_length()):
-                tl = S.timeline(n, total, outro)
+def test_by_itself_15_to_60_seconds_and_never_over_the_limit():
+    assert S.max_length() <= 180
+    for kind in K.KINDS:
+        for end in (None, "logo", "card"):
+            for n in (4, 5, 10, 20, 50, 100):
+                assert 15 <= S.auto_length(n, kind, end) <= 60, (kind, end, n, S.auto_length(n, kind, end))
+    for n in (1, 2, 3, 10, 29, 100):
+        for end in (None, "logo", "card"):
+            for total in (S.min_length(n, end), S.auto_length(n, "memory", end), 73.5, S.max_length()):
+                tl = S.timeline(n, total, end)
                 segs = tl["segments"]
                 assert tl["frames"] == round(total * S.FPS) and len(segs) == n
                 assert segs[0]["start"] == 0 and segs[-1]["start"] + segs[-1]["len"] + tl["outro_frames"] == tl["frames"]
                 assert all(a["start"] + a["len"] == b["start"] for a, b in zip(segs, segs[1:], strict=False))
                 assert max(s["len"] for s in segs) - min(s["len"] for s in segs) <= 1  # shared evenly
-    assert S.clean_length(9999, 10, True) == S.max_length() and S.clean_length(0, 10, True) == S.min_length(10, True) == 12
-    assert S.clean_length("x", 3, True) is None and S.clean_length(float("nan"), 3, True) is None
+    assert S.clean_length(9999, 10, "logo") == S.max_length() and S.clean_length(0, 10, "logo") == S.min_length(10, "logo")
+    assert S.clean_length("x", 3, None) is None and S.clean_length(float("nan"), 3, None) is None
+
+
+def test_before_and_after_open_together_and_after_is_the_end():
+    tl = S.timeline(20, 29.0, "card", pair=(0, 19))
+    segs = tl["segments"]
+    assert (segs[0]["photo"], segs[0]["from"]) == (19, 0) and segs[-1]["photo"] == 19 and segs[-1]["from"] is None
+    assert [s["photo"] for s in segs[1:-1]] == list(range(1, 19)) and len(segs) == 20
+    assert segs[0]["len"] > 3 * S.FPS and segs[-1]["len"] > 2 * S.FPS > segs[5]["len"]  # the ones in between are fast
+    assert segs[-1]["start"] + segs[-1]["len"] == tl["outro_at"] == tl["frames"] - 3 * S.FPS
+    assert S.reveal(0.0) < 0.5 < S.reveal(0.5) or S.reveal(0.0) != S.reveal(0.5)  # the divider moves
+    two = S.timeline(2, 10.0, None, pair=(0, 1))["segments"]
+    assert len(two) == 2 and two[0]["from"] == 0
 
 
 def test_the_preview_and_the_video_agree_on_every_moment():
-    tl = S.timeline(5, 14.0, True)
-    for i in range(tl["frames"]):
-        assert F.moment(tl, i) is not None
-    starts = [s["start"] for s in tl["segments"]]
-    assert F.moment(tl, 0)["a"] == 0 and F.moment(tl, starts[3] + tl["xfade"] + 1)["a"] == 3
+    for tl in (S.timeline(5, 14.0, "logo"), S.timeline(5, 14.0, None, pair=(1, 3))):
+        for i in range(tl["frames"]):
+            assert F.moment(tl, i) is not None
+        starts = [s["start"] for s in tl["segments"]]
+        assert F.moment(tl, 0)["a"] == 0 and F.moment(tl, starts[3] + tl["xfade"] + 1)["a"] == 3
 
 
-def test_labels_and_fonts_in_every_language(show):
-    assert set(S.LABELS) == {"en", "tr", "es", "pt", "de", "fr", "hu", "pl", "ru", "ar", "zh", "ja"}
-    for lang in S.LABELS:
-        b, d, a = S.label_texts(3, lang)
-        assert b and d and a and len({b, d, a}) == 3 and S.label_texts(2, lang) == [b, a]
+def test_the_numbers_of_the_preview_are_the_numbers_of_the_video():
+    """slideplay.ts is a copy of the Python side: the constants in it are the same (the frames: slideshow_check.py)."""
+    ts = (ROOT / "frontend" / "src" / "slideplay.ts").read_text(encoding="utf-8")
+    for want in ("0.38", "0.24", "0.62", "4.4", "2.6", str(F.ZOOM_OUT)):
+        assert want in ts, want
+
+
+def test_five_kinds_with_their_signs_in_every_language(show):
+    for i in range(4):
+        S.add_photo(show, f"{i}.jpg", _jpeg(30, 40, date=f"2026:05:0{i + 1} 10:00:00"))
+    data = S.load(show)
+    assert K.KINDS == ("steps", "beforeafter", "progress", "product", "memory") and set(K.LOOKS) == set(K.KINDS)
+    assert set(K.STEP) == set(K.SIDES) == set(K.DAY) == set(S.LANGS)
+    for lang in S.LANGS:
+        steps = K.tags(data, "steps", lang)
+        assert len(set(steps)) == 4 and "1" in steps[0] and "4" in steps[3], (lang, steps)
+        b, *work, a = K.tags(data, "beforeafter", lang)
+        assert b and a and len({b, a, *work}) == 3, (lang, b, work, a)
+        assert len(set(K.tags(data, "progress", lang))) == 4
+        assert not any(K.tags(data, "product", lang)) and not any(K.tags(data, "memory", lang))
         assert F.font_for(lang)
-    assert [S.upper(x, "tr") for x in ("Önce", "Sonuç", "ilk")] == ["ÖNCE", "SONUÇ", "İLK"] and S.FONT_FILE.is_file()
+    assert K.tags(data, "steps", "tr")[2] == "Adım 3" and K.SIDES["tr"][0::2] == ("Önce", "Sonra")
+    assert [S.upper(x, "tr") for x in ("Önce", "Sonra", "ilk")] == ["ÖNCE", "SONRA", "İLK"] and S.FONT_FILE.is_file()
 
 
 def test_own_text_wins_and_is_cleaned(show):
-    ids = [S.add_photo(show, f"{i}.jpg", _jpeg(20, 20))["id"] for i in range(2)]
+    for i in range(2):
+        S.add_photo(show, f"{i}.jpg", _jpeg(20, 20))
     with S.edit(show) as data:
-        data["labels"] = True
+        data["kind"] = "steps"
         data["photos"][0]["text"] = S.clean_text("  day {\\an8} 1\n ")
     data = S.load(show)
-    assert S.texts(data, "en")[1] == "RESULT" and "{" not in S.texts(data, "en")[0] and "\\" not in S.texts(data, "en")[0]
-    assert len(ids) == 2
+    out = F.overlays(data, S.timeline_of(data), "en")
+    assert [o["text"] for o in out if o["kind"] == "tag"] == ["STEP 1", "STEP 2"]
+    note = next(o["text"] for o in out if o["kind"] == "note")
+    assert note and "{" not in note and "\\" not in note
+
+
+def test_no_empty_words_at_the_start(show):
+    """"Lovely memories" on everybody's video: without a real text there is none."""
+    S.add_photo(show, "a.jpg", _jpeg(40, 30))
+    assert S.hook_of(S.load(show)) == ""
+    for text, lang in (("Güzel anılar", "tr"), ("Beautiful memories", "en"), ("Schöne Erinnerungen", "de")):
+        assert W.generic_hook(text, lang), text
+    assert not W.generic_hook("Çukurdan havuza 3 ayda", "tr")
 
 
 def test_the_text_at_the_start_keeps_off_the_faces():
-    tl = S.timeline(1, 5.0, False)
+    tl = S.timeline(1, 5.0, None)
 
     def place(box):
-        data = {**S.defaults(), "hook_text": "A lovely day out", "photos": [{"id": "a", "look": {"boxes": [[*box, "face"]]}}]}
+        data = {**S.defaults(), "kind": "memory", "hook_text": "A lovely day out",
+                "photos": [{"id": "a", "width": 1080, "height": 1920, "look": {"raw": [[*box, "face"]], "cols": None, "rows": None}}]}
         return next(o["place"] for o in F.overlays(data, tl, "en") if o["kind"] == "hook")
 
     assert place([0.3, 0.1, 0.6, 0.3]) == "low"
     assert place([0.3, 0.55, 0.7, 0.75]) == "top"
 
 
+def _ink(show, o, lang, shape="tall"):
+    o = {"place": "top", "y": 0, "side": None, "start": 0, "end": 60, **o}
+    o["key"] = f"t{abs(hash((o['kind'], o['text'], o['place'], o['side'], lang, shape)))}"
+    return Image.open(F.overlay_png(show, o, lang, shape)).convert("RGBA").getchannel("A").point(lambda a: 255 if a > 90 else 0)
+
+
 @needs_ffmpeg
 def test_text_stays_between_the_buttons_of_the_platforms(show):
     for lang, text in (("en", "The longest words that somebody could write at the very start"), ("ja", "家族みんなで過ごした楽しい夏の一日の思い出です"), ("ar", "يوم جميل مع العائلة")):
         for place in ("top", "low"):
-            o = {"kind": "hook", "text": text[:S.HOOK_MAX], "place": place, "start": 0, "end": 60, "key": f"t{lang}{place}"}
-            box = Image.open(F.overlay_png(show, o, lang)).convert("RGBA").getchannel("A").point(lambda a: 255 if a > 90 else 0).getbbox()
+            box = _ink(show, {"kind": "hook", "text": text[:S.HOOK_MAX], "place": place}, lang).getbbox()
             assert box and box[0] >= S.SAFE["left"] and box[2] <= S.W - S.SAFE["right"] + 30, (lang, place, box)
             assert box[1] >= S.SAFE["top"] and box[3] <= S.H - S.SAFE["bottom"] + 30, (lang, place, box)
+    for lang in S.LANGS:
+        for kind, text, side in (("tag", K.STEP[lang].format(n=100), None), ("side", K.SIDES[lang][0], "before"), ("side", K.SIDES[lang][2], "after")):
+            for shape in S.SHAPES:
+                w, h = S.size(shape)
+                box = _ink(show, {"kind": kind, "text": S.upper(text, lang), "side": side}, lang, shape).getbbox()
+                right = w - (S.SAFE["right"] - 30 if shape == "tall" else 0)
+                assert box and box[0] >= 10 and box[2] <= right and box[1] >= 40 and box[3] < h * 0.6, (lang, kind, shape, box)
+
+
+@needs_ffmpeg
+def test_arabic_letters_join_and_go_from_right_to_left(show):
+    """A gap between the letters took the words apart and turned them around (1.2.118): the sign is one joined word."""
+    ass = F._text_ass({"kind": "side", "text": "قبل", "place": "top", "y": 0, "side": "before"}, "ar", "tall")
+    assert F.SIGN.format(gap=0) in ass and ",-1\n" in ass
+    white = _ink(show, {"kind": "note", "text": "قبل"}, "ar")
+    cols = np.asarray(white).max(axis=0) > 0
+    assert int(np.diff(cols.astype(int)).clip(0).sum()) == 1, "the letters are apart"
 
 
 def test_words_without_any_ai_in_every_language(show):
@@ -293,11 +445,38 @@ def test_words_without_any_ai_in_every_language(show):
 
     for i in range(3):
         S.add_photo(show, f"IMG_{i}.jpg", _jpeg(40, 30, date=f"2026:07:0{i + 1} 10:00:00"))
-    for lang in S.LABELS:
-        t = W.plain(S.load(show), lang)
-        assert len(set(t["titles"])) >= 3 and t["description"] and t["hashtags"] and t["tags"], (lang, t)
-        assert not any(locales.wrong_language(x, lang) for x in t["titles"]), (lang, t["titles"])
+    for lang, kind in itertools.product(S.LANGS, K.KINDS):
+        t = W.plain({**S.load(show), "kind": kind}, lang)
+        assert len(set(t["titles"])) >= 3 and t["description"] and t["hashtags"] and t["tags"], (lang, kind, t)
+        assert not any(locales.wrong_language(x, lang) for x in t["titles"]), (lang, kind, t["titles"])
         assert not any("IMG" in x for x in t["titles"])
+
+
+def test_the_words_of_the_two_crafts_and_who_did_the_work():
+    """The small model says "sewing" for knitting and "you knitted it" about the user's own work (1.2.118)."""
+    for table in (W.CRAFTS, W.CRAFT_TAGS):
+        for _, words in table:
+            assert set(words) == set(S.LANGS) and all(v.strip() for v in words.values())
+    assert "ilmek atmak" in W.craft_words("red knitted pants", "tr") and W.craft_words("a birthday cake", "tr") == ""
+    assert W.craft_tags("building a swimming pool", "tr") == ["havuz", "havuzinşaatı"] and W.craft_tags("a cake", "en") == []
+    assert W.craft_title("building a swimming pool", "tr", "beforeafter") == "Havuz yapımı: önce ve sonra"
+    assert W.craft_title("red knitted pants", "tr", "steps") == "Adım adım örgü" and W.craft_title("a cake", "tr", "steps") == ""
+    for lang, kind in itertools.product(S.LANGS, ("steps", "beforeafter", "progress")):
+        assert W.craft_title("knitting a scarf", lang, kind) and W.craft_title("concrete work", lang, kind)
+    assert W.title_problem("Kırmızı pantolonu adım adım ördün", "tr") and W.title_problem("Havuzu nasıl yaptınız", "tr")
+    for good in ("Kırmızı pantolonu ilmek ilmek ördüm", "Bahçede havuz yaptık", "Bu işi yapan bir kadın"):
+        assert not W.title_problem(good, "tr"), good
+
+
+def test_the_users_words_stay_long_enough_to_read_them(show):
+    for i in range(40):
+        S.add_photo(show, f"{i}.jpg", _jpeg(30, 40))
+    with S.edit(show) as data:
+        data["kind"], data["length"] = "steps", 40.0
+        S.active(data)[3]["text"], S.active(data)[20]["text"], S.active(data)[21]["text"] = "Beton döktük", "Sıva", "Seramik"
+    data = S.load(show)
+    a, b, c = (o for o in F.overlays(data, S.timeline_of(data), "tr") if o["kind"] == "note")
+    assert a["end"] - a["start"] >= 2 * S.FPS and b["end"] < c["start"] and c["end"] - c["start"] >= 2 * S.FPS
 
 
 def test_words_fall_back_when_the_model_fails(show, monkeypatch):
@@ -333,39 +512,157 @@ def test_outro_animates_and_ends_on_a_clean_logo():
     assert first.getpixel((5, 5)) == last.getpixel((5, 5))  # same deep-water background
 
 
-# ===================================================================== render, song
+# ===================================================================== the business
 
 
-def _song(path: Path, seconds: float, codec: str) -> Path:
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"sine=f=330:d={seconds}:r=44100", "-af", "volume=0.1",
-                    "-c:a", codec, str(path)], check=True)
-    return path
+def _logo(color=(20, 110, 190, 255)) -> Path:
+    img = Image.new("RGBA", (500, 500), (0, 0, 0, 0))
+    ImageDraw.Draw(img).ellipse((100, 100, 400, 400), fill=color)
+    B.folder().mkdir(parents=True, exist_ok=True)
+    part = B.folder() / f"upload_{next(_shade)}.part"
+    img.save(part, "PNG")
+    return part
+
+
+def test_the_business_is_typed_once_and_cleaned(show):
+    assert not B.card_on() and not B.mark_on() and B.line("tr") == ""
+    b = B.save({"name": " Mavi  Havuz ", "phone": "0532 000 00 00 <b>", "instagram": "https://www.instagram.com/mavi.havuz/?igsh=x", "city": "Antalya"})
+    assert (b["name"], b["phone"], b["instagram"], b["city"]) == ("Mavi Havuz", "0532 000 00 00", "mavi.havuz", "Antalya")
+    assert B.card_on() and not B.mark_on()  # no logo yet
+    B.set_logo(_logo())
+    with Image.open(B.logo_file(B.load())) as im:
+        assert im.size == (301, 301) and im.mode == "RGBA"  # the empty edges are gone
+    S.add_photo(show, "a.jpg", _jpeg(40, 30))
+    data = S.load(show)
+    assert B.mark_on() and S.end_of(data) == "card" and S.timeline_of(data)["outro_frames"] == 3 * S.FPS
+    assert any(o["kind"] == "mark" for o in F.overlays(data, S.timeline_of(data), "tr"))
+    t = W.final(show, {**data, "language": "tr"})
+    assert "arayın: 0532 000 00 00" in t["description"] and "@mavi.havuz" in t["description"] and "#antalya" in [h.lower() for h in t["hashtags"]]
+    B.save({"card": False, "mark": False})
+    assert S.end_of(data) == "logo" and not any(o["kind"] == "mark" for o in F.overlays(data, S.timeline_of(data), "tr"))
+    B.save({"logo": None})
+    assert B.load()["logo"] is None and B.load()["phone"] == "0532 000 00 00"
+
+
+def test_a_field_and_the_logo_saved_at_the_same_moment_both_stay(show):
+    """1.2.118: the answer with the last field came after the logo and took it away."""
+    for k in range(12):
+        B.save({"logo": None, "city": ""})
+        part = _logo((k * 20, 90, 200, 255))
+        jobs = [threading.Thread(target=B.set_logo, args=(part,)), *(threading.Thread(target=B.save, args=({"city": f"City {k}"},)) for _ in range(3))]
+        [j.start() for j in jobs]
+        [j.join() for j in jobs]
+        part.unlink(missing_ok=True)
+        assert B.load()["logo"] and B.load()["city"] == f"City {k}"
 
 
 @needs_ffmpeg
-@pytest.mark.parametrize(("ext", "codec", "seconds"), [(".mp3", "libmp3lame", 40), (".wav", "pcm_s16le", 4), (".m4a", "aac", 12)])
-def test_the_song_fits_the_video(show, tmp_path, ext, codec, seconds):
-    from sharkyclips.edit import music
-
-    S.add_photo(show, "a.jpg", _jpeg(40, 30))
-    with S.edit(show) as data:
-        data["length"] = 10.0
-    F.song_dir(show).mkdir(parents=True, exist_ok=True)
-    F.set_song(show, f"tune{ext}", _song(tmp_path / f"t{ext}", seconds, codec))
-    track = F.song_track(show, S.load(show))
-    x = music.decode(track, 0.0, None, 48000, 1)
-    assert len(x) / 48000 == pytest.approx(10.0, abs=0.08)  # cut, or played again when it is short
-    rms = [float(np.sqrt((x[int(a * 48000):int((a + 0.2) * 48000)] ** 2).mean())) for a in (0.0, 5.0, 9.7)]
-    assert rms[1] > 0.08 and rms[0] < rms[1] * 0.7 and rms[2] < rms[1] * 0.5  # loud enough, soft start and end
+def test_the_closing_card_is_readable(show):
+    S.add_photo(show, "a.jpg", _jpeg(1200, 900, color=(255, 255, 255)))  # the worst photo behind white letters
+    B.save({"name": "Örgü Atölyesi", "phone": "0532 000 00 00", "city": "İzmir"})
+    B.set_logo(_logo())
+    for shape in S.SHAPES:
+        with Image.open(F.card_file(show, S.load(show), "tr", shape)) as im:
+            assert im.size == S.size(shape)
+            a = np.asarray(im.convert("L"), float)
+        assert np.median(a) < 95 and (a > 225).mean() > 0.004, shape  # dark behind, white letters on it
 
 
-def test_a_file_that_is_no_song_is_refused(show, tmp_path):
-    F.song_dir(show).mkdir(parents=True, exist_ok=True)
-    bad = tmp_path / "x.mp3"
-    bad.write_bytes(b"nothing to hear")
+# ===================================================================== the phone
+
+
+def _ask(url: str, method="GET", path="", body=None, headers=None):
+    host, _, rest = url.removeprefix("http://").partition("/")
+    c = http.client.HTTPConnection(host, timeout=10)
+    c.request(method, "/" + rest + path, body=body, headers=headers or {})
+    r = c.getresponse()
+    out = (r.status, r.read(), dict(r.getheaders()))
+    c.close()
+    return out
+
+
+def _key(url: str) -> tuple[str, dict]:
+    code, page, heads = _ask(url)
+    assert code == 200
+    cookie = heads["Set-Cookie"].split(";")[0]
+    assert "HttpOnly" in heads["Set-Cookie"] and "SameSite=Strict" in heads["Set-Cookie"] and b"sharkyclips" in page.lower()
+    return "/" + cookie.split("=", 1)[1], {"Cookie": cookie}
+
+
+@pytest.fixture
+def lan(monkeypatch):
+    monkeypatch.setenv("SHARKYCLIPS_PHONE_LINK_IP", "127.0.0.1")
+
+
+def test_the_phone_sends_photos_and_nobody_else(show, lan):
+    v = L.start(show, "photos")
+    try:
+        assert v["open"] and v["qr"]["size"] > 25 and not v["seen"]
+        assert _ask(v["url"][:-1] + "x")[0] == 404  # a guessed code
+        assert _ask(v["url"], headers={"Host": "evil.example"})[0] == 403  # a page in the browser that points here
+        base = v["url"].rsplit("/t/", 1)[0]
+        for path in ("/", "/api/projects", "/t", "/api/config"):  # nothing of the app itself can be reached
+            assert _ask(base + path)[0] == 404, path
+        key, _ = _key(v["url"])
+        csp = _ask(v["url"])[2]["Content-Security-Policy"]
+        assert "default-src 'none'" in csp and "connect-src 'self'" in csp
+        assert L.status(show)["seen"]
+        good = _jpeg(60, 80, date="2026:02:01 10:00:00")
+        code, body, _ = _ask(v["url"], "PUT", f"{key}/photo?name=IMG_1.jpg", good)
+        assert code == 200 and json.loads(body)["ok"] and len(S.active(S.load(show))) == 1
+        assert json.loads(_ask(v["url"], "PUT", f"{key}/photo?name=IMG_1.jpg", good)[1])["ok"]  # sent twice: one photo
+        bad = json.loads(_ask(v["url"], "PUT", f"{key}/photo?name=../../x.jpg", b"no photo")[1])
+        assert not bad["ok"] and L.status(show)["failed"][0]["name"] == "x.jpg" and len(S.active(S.load(show))) == 1
+        assert _ask(v["url"], "PUT", "/another-key/photo?name=a.jpg", good)[0] == 410
+        assert _ask(v["url"])[0] == 410  # a second phone with the same code
+        assert _ask(v["url"], path=f"{key}/video.mp4")[0] == 404  # this link only takes photos
+        assert not list(S.photos_dir(show).glob("*.part*"))
+        again = L.start(show, "photos")
+        with pytest.raises(OSError):  # a new code: the old one is over
+            _ask(v["url"])
+        assert again["url"] != v["url"] and L.status(show)["open"]
+    finally:
+        L.stop(show)
+    assert L.status(show) == {"open": False}
+
+
+def test_the_phone_gets_the_video_whole_or_in_parts(show, lan, tmp_path):
+    video, cover = tmp_path / "v.mp4", tmp_path / "c.jpg"
+    video.write_bytes(bytes(range(256)) * 900)
+    cover.write_bytes(_jpeg(20, 20))
+    v = L.start(show, "video", {"video": video, "cover": cover, "text": "Önce ve sonra </textarea><script>x</script>", "name": "Önce.mp4"})
+    try:
+        page = _ask(v["url"])[1].decode()
+        assert "<script>x" not in page and "instagram" in page.lower() and "tiktok" in page.lower()
+    finally:
+        L.stop(show)
+    v = L.start(show, "video", {"video": video, "cover": cover, "text": "x", "name": "Önce.mp4"})
+    try:
+        key, _ = _key(v["url"])
+        code, body, heads = _ask(v["url"], path=f"{key}/video.mp4", headers={"Range": "bytes=100-199"})
+        assert code == 206 and body == video.read_bytes()[100:200] and heads["Content-Range"] == f"bytes 100-199/{video.stat().st_size}"
+        assert _ask(v["url"], path=f"{key}/video.mp4", headers={"Range": "bytes=99999999-"})[0] == 416 and not L.status(show)["saved"]
+        code, body, heads = _ask(v["url"], path=f"{key}/video.mp4?save=1")
+        assert code == 200 and body == video.read_bytes() and heads["Content-Disposition"].startswith("attachment") and L.status(show)["saved"]
+        assert _ask(v["url"], "PUT", f"{key}/photo?name=a.jpg", _jpeg(20, 20))[0] == 413  # and takes nothing
+    finally:
+        L.stop(show)
+
+
+def test_no_home_network_is_said_clearly(show, monkeypatch):
+    monkeypatch.setenv("SHARKYCLIPS_PHONE_LINK_IP", "")
     with pytest.raises(S.SharkyClipsError) as e:
-        F.set_song(show, "x.mp3", bad)
-    assert e.value.code == "song_bad" and S.load(show)["music"] == "none"
+        L.start(show, "photos")
+    assert e.value.code == "no_network" and L.status(show) == {"open": False}
+
+
+def test_the_phone_pages_speak_every_language():
+    for lang in S.LANGS:
+        t = L.words(lang)
+        assert set(t) >= set(L.KEYS) and all(str(t[k]).strip() for k in L.KEYS), lang
+
+
+# ===================================================================== render
 
 
 @needs_ffmpeg
@@ -374,12 +671,13 @@ def test_render_every_transition(show, tmp_path, transition):
     for i, size in enumerate(((600, 900), (900, 600), (700, 700))):
         S.add_photo(show, f"{i}.jpg", _jpeg(*size, color=[(230, 60, 60), (60, 200, 60), (60, 60, 230)][i], date=f"2026:01:0{i + 1} 10:00:00"))
     with S.edit(show) as data:
-        data.update(transition=transition, hook_text="Hello")
+        data.update(transition=transition, hook_text="Hello", kind="memory")
     r = F.render(show, tmp_path / "out.mp4", preview=True)
     info = _probe(tmp_path / "out.mp4")
     v = next(s for s in info["streams"] if s["codec_type"] == "video")
     assert v["codec_name"] == "h264" and v["r_frame_rate"] == "30/1" and v["pix_fmt"] == "yuv420p"
-    assert r["duration"] == 6.0 and float(info["format"]["duration"]) == pytest.approx(6.0, abs=0.06)
+    want = S.length_of(S.load(show))
+    assert r["duration"] == want and float(info["format"]["duration"]) == pytest.approx(want, abs=0.06)
 
 
 @needs_ffmpeg
@@ -388,11 +686,12 @@ def test_full_size_video_is_what_the_platforms_want(show, monkeypatch, tmp_path)
 
     monkeypatch.setattr(R, "pick_encoder", lambda: (R.ENCODERS["libx264"], []))
     S.add_photo(show, "a.jpg", _jpeg(1200, 1600))
-    out = tmp_path / "out.mp4"
-    F.render(show, out)
-    info = {s["codec_type"]: s for s in _probe(out)["streams"]}
-    assert (info["video"]["codec_name"], info["video"]["width"], info["video"]["height"]) == ("h264", 1080, 1920)
-    assert info["audio"]["codec_name"] == "aac" and shortsfmt.probe(out)
+    for shape in S.SHAPES:
+        out = tmp_path / f"{shape}.mp4"
+        F.render(show, out, shape=shape)
+        info = {s["codec_type"]: s for s in _probe(out)["streams"]}
+        assert (info["video"]["codec_name"], info["video"]["width"], info["video"]["height"]) == ("h264", *S.size(shape))
+        assert info["audio"]["codec_name"] == "aac" and shortsfmt.probe(out)  # (silent: the music comes in the app)
 
 
 def test_no_photo_is_a_clear_error(show, tmp_path):
@@ -433,17 +732,22 @@ def test_api_from_photos_to_the_share_board(cfg, monkeypatch):  # noqa: F811
         assert _up(c, pid, "again.jpg", photos[0]).json()["code"] == "photo_twice"
         v = c.get(f"/api/slideshow/{pid}").json()
         assert [p["name"] for p in v["photos"]] == ["p2.jpg", "p1.jpg", "p0.jpg"]  # by date
-        assert v["length"]["total"] == 6.0 and v["timeline"]["frames"] == 180 and len(v["words"]["titles"]) >= 3
+        usual = v["length"]["total"]
+        assert v["timeline"]["frames"] == usual * S.FPS and len(v["words"]["titles"]) >= 3 and "music" not in v
+        assert c.put(f"/api/slideshow/{pid}/song?filename=a.mp3", content=b"x").status_code in (404, 405)  # no music to choose
         ids = [p["id"] for p in v["photos"]]
         for what in ("thumb", "view"):
             assert c.get(f"/api/slideshow/{pid}/photos/{ids[0]}/{what}").status_code == 200
-        v = c.put(f"/api/slideshow/{pid}", json={"order": ids[::-1], "length": 500, "transition": "slide", "labels": True,
+        v = c.put(f"/api/slideshow/{pid}", json={"order": ids[::-1], "length": 500, "transition": "slide", "kind": "steps", "format": "both",
                                                   "texts": {ids[1]: "Day 3"}, "hook_text": "Our kitchen"}).json()
         assert [p["id"] for p in v["photos"]] == ids[::-1] and v["length"]["total"] == v["length"]["max"] <= 180
-        assert "DAY 3" in [o["text"] for o in v["overlays"]] and v["hook_text"] == "Our kitchen"
-        assert all(c.get(f"/api/slideshow/{pid}/text/{o['key']}.png").status_code == 200 for o in v["overlays"])
+        assert set(v["frames"]) == {"tall", "wide"} and v["kind"]["value"] == "steps" and v["hook_text"] == "Our kitchen"
+        for shape in v["frames"]:
+            seen = v["frames"][shape]["overlays"]
+            assert {"Day 3", "STEP 1"} <= {o["text"] for o in seen}
+            assert all(c.get(f"/api/slideshow/{pid}/text/{o['key']}.png?shape={shape}").status_code == 200 for o in seen)
         v = c.post(f"/api/slideshow/{pid}/undo").json()
-        assert v["length"]["total"] == 6.0 and v["redo"] == 1 and [p["id"] for p in v["photos"]] == ids
+        assert v["length"]["total"] == usual and v["redo"] == 1 and [p["id"] for p in v["photos"]] == ids
         v = c.post(f"/api/slideshow/{pid}/photos/{ids[0]}/remove").json()
         assert len(v["photos"]) == 2
         v = c.post(f"/api/slideshow/{pid}/photos/{ids[0]}/restore").json()
@@ -458,9 +762,8 @@ def test_api_from_photos_to_the_share_board(cfg, monkeypatch):  # noqa: F811
         assert j["kind"] == "slideshow_export" and j["lane"] == "share"
         _wait(_idle, 200)
         v = c.get(f"/api/slideshow/{pid}").json()
-        assert v["export"]["fresh"] and v["export"]["duration"] == 6.0, v["jobs"]
-        assert v["hook_text"]  # nothing written: the plain text starts the video
-        started = v["hook_text"]
+        assert v["exports"]["tall"]["fresh"] and v["exports"]["tall"]["duration"] == usual, v["jobs"]
+        assert v["hook_text"] == ""  # nothing real to say: no empty words at the start
         whole = "We walked by the sea until the sun went down, and then we all sat together on the sand and talked until late. A lovely day."
         c.put(f"/api/slideshow/{pid}", json={"own": {"description": whole}})
         cand = S.read_json(get_project(pid).dir / "highlights.json")["candidates"][0]
@@ -470,11 +773,11 @@ def test_api_from_photos_to_the_share_board(cfg, monkeypatch):  # noqa: F811
         late = S.load(get_project(pid))  # texts that come after the video was made: new titles, the same video
         S.save(get_project(pid), {**late, "words": {"titles": ["A", "B", "C"], "hook": "Something else", "lang": "en"}})
         v = c.get(f"/api/slideshow/{pid}").json()
-        assert v["hook_text"] == started and v["export"]["fresh"]
+        assert v["hook_text"] == "" and v["exports"]["tall"]["fresh"]
         S.save(get_project(pid), late)
         title = v["words"]["titles"][1]
         v = c.put(f"/api/slideshow/{pid}", json={"pick": title}).json()
-        assert v["words"]["title"] == title and v["export"]["fresh"]  # a title never makes the video again
+        assert v["words"]["title"] == title and v["exports"]["tall"]["fresh"]  # a title never makes the video again
         assert c.get(f"/api/slideshow/{pid}/video.mp4").status_code == 200
         # the normal Share board: one clip, the finished video, nothing shared yet
         b = c.get(f"/api/share/{pid}").json()
@@ -503,7 +806,7 @@ def test_api_from_photos_to_the_share_board(cfg, monkeypatch):  # noqa: F811
         assert pid not in [o["project_id"] for o in c.get("/api/queue/accepted").json()]  # never in "Render all accepted"
         # changing the video makes it "not up to date" until it's made again
         v = c.put(f"/api/slideshow/{pid}", json={"outro": False}).json()
-        assert v["export"]["fresh"] is False and v["timeline"]["outro_at"] is None
+        assert v["exports"]["tall"]["fresh"] is False and v["timeline"]["outro_at"] is None
         # Save + Open folder: into Downloads/SharkyClips/<title>/ (the test home's)
         folder = Path(c.post(f"/api/slideshow/{pid}/save").json()["folder"])
         assert folder.is_dir() and str(folder).startswith(str(config.config_dir()))
@@ -530,12 +833,12 @@ def test_api_refuses_unknown_and_non_slideshow_projects(cfg):  # noqa: F811
 
 
 def test_a_slideshow_made_before_this_version_still_opens(show):
-    """1.2.72-1.2.116 stored seconds per photo and no "look": it opens, with its photos, its order and its length."""
+    """1.2.72-1.2.116 stored seconds per photo and no "look", 1.2.117 a song: it opens, with its photos, its order and its length."""
     ids = [S.add_photo(show, f"p{i}.jpg", _jpeg(60, 80))["id"] for i in range(4)]
     old = S.load(show)
     photos = [{k: v for k, v in p.items() if k not in ("look", "digest")} for p in old["photos"]]
     S.path_of(show).write_text(json.dumps({"version": 1, "photos": photos, "order_mode": "manual", "seconds": 3.0, "transition": "crossfade",
                                            "labels": True, "outro": True}), encoding="utf-8")
     data = S.complete(show)
-    assert [p["id"] for p in S.active(data)] == ids and all(p["look"]["place"] for p in data["photos"])
-    assert S.length_of(data) == pytest.approx(13.5) and data["labels"] is True
+    assert [p["id"] for p in S.active(data)] == ids and all("raw" in p["look"] for p in data["photos"]) and data["format"] == "tall"
+    assert S.length_of(data) == pytest.approx(13.5)

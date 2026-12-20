@@ -1,4 +1,4 @@
-"""Photo slideshow, end to end (1.2.117): frontend/scripts/slideshow-check.mjs on a real server with a fake YouTube /
+"""Video from photos, end to end (1.2.117, 1.2.118): frontend/scripts/slideshow-check.mjs on a real server with a fake YouTube /
 Instagram / Facebook, then the checks that need the files.
 
     python backend/tests/e2e/slideshow_check.py [--port 8193] [--lang tr] [--photos folder] [--shots folder] [--ai] [--keep]
@@ -13,14 +13,12 @@ import argparse
 import base64
 import io
 import json
-import math
 import os
 import subprocess
 import sys
 import tempfile
 import time
 import urllib.request
-import wave
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -46,20 +44,38 @@ def _photo(i: int, w: int, h: int):
     return img
 
 
+def _grain(img, seed: int):
+    """Fine detail, as every real photo has it (else a sharp drawing looks like a blurred photo)."""
+    import numpy as np
+    from PIL import Image
+
+    rng = np.random.default_rng(seed)
+    a = np.asarray(img, np.int16)
+    small = rng.integers(-26, 27, (a.shape[0] // 2 + 1, a.shape[1] // 2 + 1, 1), np.int16)
+    return Image.fromarray(np.clip(a + small.repeat(2, 0).repeat(2, 1)[:a.shape[0], :a.shape[1]], 0, 255).astype(np.uint8))
+
+
 def make_photos(root: Path, own: Path | None = None) -> None:
-    """good/ (10: upright, wide, square, small, turned by the camera, PNG, WebP, AVIF), bad/, few/, song/."""
-    for n in ("good", "bad", "few", "song"):
+    """good/ (10: upright, wide, square, small, turned by the camera, PNG, WebP, AVIF), bad/, phone/, many/ (100), logo/."""
+    from datetime import datetime, timedelta
+
+    from PIL import Image, ImageDraw, ImageFilter
+
+    for n in ("good", "bad", "phone", "many", "logo"):
         (root / n).mkdir(parents=True, exist_ok=True)
+
+    def taken(at: datetime) -> Image.Exif:
+        exif = Image.Exif()
+        exif.get_ifd(0x8769)[36867] = at.strftime("%Y:%m:%d %H:%M:%S")
+        return exif
+
     shapes = [(1200, 1600), (1600, 1067), (1200, 1200), (320, 240), (1080, 1920), (2400, 1600), (1500, 1125), (900, 1600), (4000, 3000), (1600, 900)]
     for i, (w, h) in enumerate(shapes):
         if own:
             break
         img = _photo(i, w, h)
         name = f"holiday {i + 1:02d}"
-        from PIL import Image
-
-        exif = Image.Exif()
-        exif.get_ifd(0x8769)[36867] = f"2026:08:{i + 1:02d} 10:00:00"
+        exif = taken(datetime(2026, 8, i + 1, 10))
         if i == 6:  # the camera was held sideways
             exif[274] = 6
             img = img.transpose(Image.Transpose.ROTATE_90)
@@ -67,35 +83,43 @@ def make_photos(root: Path, own: Path | None = None) -> None:
             img.save(root / "good" / f"{name}.png", exif=exif.tobytes())
         elif i == 5:
             img.save(root / "good" / f"{name}.webp", quality=88, exif=exif.tobytes())
+        elif i == 7:
+            img.save(root / "good" / f"{name}.avif", quality=80, exif=exif.tobytes())
         else:
             img.save(root / "good" / f"{name}.jpg", quality=90, exif=exif.tobytes())
     if own:
         for f in sorted(own.iterdir())[:10]:
             (root / "good" / f.name).write_bytes(f.read_bytes())
-    for i in range(3):
-        _photo(20 + i, 1200, 1500).save(root / "few" / f"garden {i + 1}.jpg", quality=90)
+    for i in range(3):  # WhatsApp takes the date out of the photo: it is only in the name
+        _photo(20 + i, 1200, 1500).save(root / "phone" / f"IMG-2026090{i + 1}-WA000{3 - i}.jpg", quality=90)
     (root / "bad" / "broken.jpg").write_bytes(b"this is not a photo")
-    sr = 44100
-    wav = io.BytesIO()
-    with wave.open(wav, "wb") as f:  # 40 s, louder in its second half
-        f.setnchannels(1)
-        f.setsampwidth(2)
-        f.setframerate(sr)
-        import numpy as np
+    n, at, last = 0, datetime(2026, 5, 1, 9), None
+    for k in range(100):
+        if k in (12, 25, 38, 51, 64, 77):  # the same moment once more
+            img, at = last.crop((6, 4, last.width - 3, last.height - 5)).resize(last.size), at + timedelta(seconds=2)
+        else:
+            n, at = n + 1, at + timedelta(hours=1)
+            img = _grain(_photo(n, 1000 if k % 3 else 750, 750 if k % 3 else 1000), k)
+            last = img
+        if k in (8, 45, 90):
+            img = img.filter(ImageFilter.GaussianBlur(9))
+        if k == 70:
+            img = img.point(lambda v: v // 14)
+        img.save(root / "many" / f"photo {k + 1:03d}.jpg", quality=88, exif=taken(at).tobytes())
+    logo = Image.new("RGBA", (600, 600), (0, 0, 0, 0))
+    d = ImageDraw.Draw(logo)
+    d.ellipse((40, 40, 560, 560), fill=(20, 110, 190, 255))
+    d.ellipse((190, 190, 410, 410), fill=(255, 255, 255, 255))
+    logo.save(root / "logo" / "logo.png")
 
-        t = np.arange(sr * 40) / sr
-        x = np.sin(2 * math.pi * 220 * t) * (0.15 + 0.45 * (t > 20)) * (0.6 + 0.4 * np.sign(np.sin(2 * math.pi * 2 * t)))
-        f.writeframes((x * 32000).astype("<i2").tobytes())
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", "pipe:0", str(root / "song" / "my song.mp3")], input=wav.getvalue(), check=True)
 
-
-def _frames(video: Path, at: list[int]) -> list:
+def _frames(video: Path, at: list[int], w: int, h: int) -> list:
     import numpy as np
 
     expr = "+".join(f"eq(n\\,{i})" for i in at)
-    out = subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-vf", f"select='{expr}',scale=180:320:flags=area", "-fps_mode", "passthrough",
+    out = subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-vf", f"select='{expr}',scale={w}:{h}:flags=area", "-fps_mode", "passthrough",
                           "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"], capture_output=True, check=True).stdout
-    return list(np.frombuffer(out, np.uint8).reshape(-1, 320, 180, 3).astype(float))
+    return list(np.frombuffer(out, np.uint8).reshape(-1, h, w, 3).astype(float))
 
 
 def run(app: str, ws: Path, home: Path, fake, meta, work: Path, shots: Path, budget: float, *, lang: str = "en",
@@ -115,32 +139,38 @@ def run(app: str, ws: Path, home: Path, fake, meta, work: Path, shots: Path, bud
     print("\n".join(lines[:-1]), flush=True)
     r = json.loads(lines[-1])
     project = ws / r["id"]
-    video = project / "clips" / "slideshow.mp4"
-    info = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name,width,height,avg_frame_rate,nb_frames:format=duration",
-                                      "-of", "json", str(video)], capture_output=True, text=True, check=True).stdout)
-    v, a = info["streams"]
-    assert (v["codec_name"], v["width"], v["height"], v["avg_frame_rate"], v["nb_frames"]) == ("h264", 1080, 1920, "30/1", "600"), v
-    assert a["codec_name"] == "aac" and 19.9 <= float(info["format"]["duration"]) <= 20.0, info
+    diffs: dict[str, float] = {}
+    for shape, name, w, h in (("tall", "slideshow.mp4", 1080, 1920), ("wide", "slideshow-wide.mp4", 1920, 1080)):
+        video = project / "clips" / name
+        info = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name,width,height,avg_frame_rate,nb_frames:format=duration",
+                                          "-of", "json", str(video)], capture_output=True, text=True, check=True).stdout)
+        v, a = info["streams"]
+        assert (v["codec_name"], v["width"], v["height"], v["avg_frame_rate"], v["nb_frames"]) == ("h264", w, h, "30/1", str(round(r["seconds"] * 30))), v
+        assert a["codec_name"] == "aac" and abs(float(info["format"]["duration"]) - r["seconds"]) < 0.1, info
+        # what was seen before is what was made: the live preview and the video, frame by frame (and so in the new order)
+        seen = [f for f in r["frames"] if f["shape"] == shape]
+        for f, frame in zip(seen, _frames(video, [f["frame"] for f in seen], w // 6, h // 6), strict=True):
+            img = Image.open(io.BytesIO(base64.b64decode(f["png"]))).convert("RGB").resize((w // 6, h // 6), Image.Resampling.BOX)
+            diffs[f"{shape} {f['frame']}"] = round(float(np.abs(np.asarray(img, float) - frame).mean()), 2)
+    assert max(diffs.values()) < 6, f"the preview and the video differ: {diffs}"
     assert r["max"] <= 180
-    # what was seen before is what was made: the live preview and the video, frame by frame (and so in the new order)
-    made = _frames(video, [f["frame"] for f in r["frames"]])
-    diffs = []
-    for f, frame in zip(r["frames"], made, strict=True):
-        seen = np.asarray(Image.open(io.BytesIO(base64.b64decode(f["png"]))).convert("RGB").resize((180, 320), Image.Resampling.BOX), float)
-        diffs.append(round(float(np.abs(seen - frame).mean()), 2))
-    assert max(diffs) < 6, f"the preview and the video differ: {diffs}"
-    # YouTube once for the first one, once for the few; Instagram once (the second by hand)
+    # the phone has the same video, byte by byte
+    assert Path(r["on_phone"]).read_bytes() == (project / "clips" / "slideshow.mp4").read_bytes()
+    Path(r["on_phone"]).unlink()
+    # YouTube: the upright and the wide one, once each; Instagram nothing by itself; by hand once, on this computer
     ups = list(fake.videos.values())[before:]
     titles = [u["snippet"]["title"] for u in ups]
-    assert len(ups) == 2 and titles[0].startswith(r["title"]), (titles, r["title"])
-    assert r["words"]["description"].split("\n")[0] in ups[0]["snippet"]["description"], ups[0]["snippet"]
-    assert len(meta.state["ig_posts"]) == ig0 + 1, meta.state["ig_posts"]
+    assert len(ups) == 2 and all(t.startswith(r["title"]) for t in titles), (titles, r["title"])
+    assert all(r["words"]["description"].split("\n")[0] in u["snippet"]["description"] for u in ups), ups[0]["snippet"]
+    shorts = ["#shorts" in (u["snippet"]["title"] + u["snippet"]["description"]).lower() for u in ups]
+    assert shorts.count(False) >= 1, f"the wide video is called a Short: {[u['snippet'] for u in ups]}"
+    assert len(meta.state["ig_posts"]) == ig0, meta.state["ig_posts"]
     helped = (home / "helped.jsonl").read_text(encoding="utf-8").splitlines()[helped0:]
     assert len(helped) == 1 and "instagram" in json.loads(helped[0])["page"], helped
     from sharkyclips.titles import locales
 
     assert r["language"] == lang and not any(locales.wrong_language(t, lang) for t in r["titles"]), (r["language"], r["titles"])
-    G.log(f"slideshow: preview = video (difference {max(diffs)} of 255), {titles}, times in ms {r['times']}")
+    G.log(f"slideshow: preview = video (difference {max(diffs.values())} of 255), {titles}, times in ms {r['times']}")
     r.pop("frames")
     return r
 

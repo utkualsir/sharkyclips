@@ -67,6 +67,7 @@ def env_for(home: Path, google: str, meta: str = "") -> dict:
     return {**env, **fake, "SHARKYCLIPS_HELP_LOG": str(home / "helped.jsonl"),
             "SHARKYCLIPS_ASSIST_DEFAULT": "semi",  # never the real TikTok / Instagram page in this computer's browser
             "SHARKYCLIPS_HOME": str(home), "SHARKYCLIPS_NO_MIGRATE": "1",
+            "SHARKYCLIPS_PHONE_LINK_IP": "127.0.0.1",  # the phone of the check is on this computer
             "SHARKYCLIPS_DOWNLOADS": str(home / "downloads"), "SHARKYCLIPS_QUEUE_HOME": str(home / "queue"),
             "SHARKYCLIPS_YT_ENDPOINT": google, "SHARKYCLIPS_NO_BROWSER": "1", "SHARKYCLIPS_NO_KEYCHAIN": "1",
             "SHARKYCLIPS_NO_GOVERNOR": "1", "SHARKYCLIPS_SUPERVISED": "1", "PYTHONUNBUFFERED": "1",

@@ -467,10 +467,11 @@ SHORTS_TAG = re.compile(r"\s*#(?:youtube)?shorts?(?![\w])", re.I)
 
 
 def caption(platform: str, title: str, description: str, hashtags: list[str], note: str | None = None,
-            socials: str = "", lang: str | None = None, natural: bool = False) -> str:
+            socials: str = "", lang: str | None = None, natural: bool = False, whole: bool = False) -> str:
     """Title + the first line of the description (+ `note`, e.g. the AI-voice line) + hashtags
     + the channel's socials block, within the platform's limits. The note is never cut off; a
-    tight caption drops socials lines from the bottom (a link is never cut), then shortens the body."""
+    tight caption drops socials lines from the bottom (a link is never cut), then shortens the body.
+    `whole` (1.2.118, videos from photos): the whole description, the business' phone number is in its last lines."""
     from .youtube import _has_swear, censor_text
 
     title, description = censor_text(title, None), censor_text(description, None)
@@ -487,6 +488,8 @@ def caption(platform: str, title: str, description: str, hashtags: list[str], no
     tags = tags[: HASHTAG_MAX.get(platform, 10)]
     first = next((ln.strip() for ln in (description or "").splitlines()
                   if ln.strip() and not ln.strip().startswith("#")), "")
+    if whole:
+        first = "\n".join(ln.strip() for ln in (description or "").splitlines() if not ln.strip().startswith("#")).strip()
     if natural and platform in ("tiktok", "reels"):
         # 1.2.104: hook first line, ~100-150 characters, 3-5 specific hashtags (titles.platformtext)
         from .titles import platformtext
