@@ -379,6 +379,7 @@ def test_switch_on_instagram_unified_login_through_the_relay_post_and_disconnect
 
 def test_instagram_unified_login_that_ends_or_goes_wrong(platforms_fake, monkeypatch):
     fake = platforms_fake
+    config.update(ui_language="en")  # the error pages speak the UI language: another test may leave one set
     monkeypatch.setenv("SHARKYCLIPS_OFFICIAL_API", "reels")
     c = _client()
     # Cancel on Meta's page
