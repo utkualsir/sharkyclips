@@ -139,7 +139,7 @@ ASSIST_TEXT: dict[str, dict[str, str]] = {
     "en": {"assist_ready": "{p}: ready, check and click Post", "assist_action": "{p}: the browser needs you",
            "assist_action_body": "{t} - log in or finish the check in the browser. SharkyClips waits.",
            "assist_confirm": "{p}: did you post it?", "assist_confirm_body": "{t} - answer Yes or No in SharkyClips."},
-    "tr": {"assist_ready": "{p}: hazır, kontrol et ve Paylaş'a tıkla", "assist_action": "{p}: tarayıcı seni bekliyor",
+    "tr": {"assist_ready": "{p}: hazır, kontrol edin ve Paylaş'a tıklayın", "assist_action": "{p}: tarayıcı sizi bekliyor",
            "assist_action_body": "{t} - tarayıcıda giriş yap ya da doğrulamayı bitir. SharkyClips bekliyor.",
            "assist_confirm": "{p}: paylaştın mı?", "assist_confirm_body": "{t} - SharkyClips'te Evet ya da Hayır de."},
     "es": {"assist_ready": "{p}: listo, revisa y haz clic en Publicar", "assist_action": "{p}: el navegador te necesita",

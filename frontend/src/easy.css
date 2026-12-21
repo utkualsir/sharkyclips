@@ -482,7 +482,7 @@
 .ez-toggles .toggle-line,
 .ez-set-card .toggle-line { justify-content: space-between; min-height: 44px; }
 .ez-toggles .toggle-line > span,
-.ez-set-card .toggle-line > span { display: grid; gap: 2px; min-width: 0; }
+.ez-set-card .toggle-line > span, .ez-set-big .toggle-line > div { display: grid; gap: 2px; min-width: 0; }
 .ez-hint { font-size: var(--fs-sm); overflow-wrap: anywhere; }
 
 /* library */

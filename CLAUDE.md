@@ -310,6 +310,17 @@ what a skill or agent says (safe deletes, no long jobs, no commit / push / tag o
   `SHARKYCLIPS_HELP_LOG` in tests writes instead of acting) + `HelpSteps` (Handoff.tsx). "assist" only where the Helper really is
   (`assist.has_helper`: Edge / Opera / Brave load it, Chrome only once it has spoken), never open a page nobody fills in. E2E: golden
   path step 6 (`frontend/scripts/share-everywhere-check.mjs`). Tests: `test_share_everywhere.py`.
+- Own free key (1.2.119) = `services.py` (the user's OWN Zernio key: Instagram + TikTok; Upload-Post: Facebook; API v2 only, endpoints in
+  `findings`-checked docs, key via `secretstore`, never in logs / answers / job params; `keep_fresh_soon` in its own thread) + `web/servicepost.py`
+  (post mode "service": every step on disk before the next, one Idempotency-Key, `sent` = only followed, never by hand while unsure;
+  `check_first` = "look at your account": only that platform's own Retry posts again, never "Retry all" / Share) + `components/OwnKeys.tsx`.
+  Order: official connection > own developer app > service > `hand_mode()`. TikTok via Zernio is public only ("only me" impossible, draft =
+  inbox). Fake server `backend/tests/fake_services.py`; E2E `own_keys_check.py`. Never embed the owner's key.
+- Easy mode + first start (1.2.119): config `ui_big` -> `html[data-big="on"]`, `big.css` loaded last (16 px / 48 px; off = identical);
+  `components/Welcome.tsx` (one question, two cards, `EmptyScreen`), `plainerror.ts` (server errors in plain words, 12 languages; the original
+  goes into the report). Turkish texts use "siz" everywhere (app, site, README). E2E `first_start_check.py` (+ `big-check.mjs`). Promise text
+  for platforms: "YouTube: one click. TikTok, Instagram, Facebook: ready, last step yours; with your own free Zernio account IG + TikTok go
+  by themselves" (never an unconditional "one click everywhere").
 - Browser checks on a shared fixture server set up their own state and put it back (`frontend/scripts/fixture-state.mjs`:
   mode checked after setting, settings / review / clips made by hand restored, also on a crash); prove order
   independence with `node frontend/scripts/run-shuffled.mjs <url> <pid> [rounds] [seed]`.

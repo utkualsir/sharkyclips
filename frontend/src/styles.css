@@ -3270,7 +3270,7 @@ h3.section-title {
 .preset-shape.vertical { width: 8px; height: 14px; }
 .preset-shape.wide { width: 14px; height: 8px; }
 .format .format-hw {
-  position: absolute; top: 9px; inset-inline-end: 9px; font-size: 10px; font-weight: 600; letter-spacing: 0.04em;
+  position: absolute; top: 9px; inset-inline-end: 9px; font-size: max(10px, var(--fs-min, 0px)); font-weight: 600; letter-spacing: 0.04em;
   padding: 1px 6px; border-radius: var(--r-xs); background: var(--success-soft); color: var(--success);
 }
 .format .format-hw.off { background: var(--surface-3); color: var(--muted); }
@@ -4727,7 +4727,7 @@ a.edit-note:hover { text-decoration: underline; }
 .chan-vod { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--r-sm); min-width: 0; }
 .chan-vod-main { display: grid; gap: 2px; flex: 1 1 200px; min-width: 0; }
 .chan-vod-title { font-weight: 600; font-size: var(--fs-md); overflow-wrap: anywhere; }
-.chan-vod-meta { display: flex; gap: 4px 10px; flex-wrap: wrap; font-size: var(--fs-xs); }
+.chan-vod-meta { overflow-wrap: anywhere; display: flex; gap: 4px 10px; flex-wrap: wrap; font-size: var(--fs-xs); }
 .chan-vod-side { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .chan-global { display: grid; gap: 10px; border-top: 1px solid var(--border); padding-top: 12px; }
 .chan-ph-kick { --pf: var(--pf-kick-bg); } .chan-ph-twitch { --pf: var(--pf-twitch-bg); } .chan-ph-youtube { --pf: var(--pf-youtube-bg); }
@@ -4936,7 +4936,7 @@ body { background-image: var(--page-glow); background-repeat: no-repeat; }
 .import-fix { display: grid; gap: 8px; margin-top: 10px; justify-items: start; }
 .import-fix-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .import-fix-row .select { max-width: 260px; }
-.vod-browsers { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.vod-browsers { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: max(13px, var(--fs-min, 0px)); }
 .vod-browsers li { display: flex; align-items: center; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
 
 /* 1.2.78 "No video at hand? Try the sample" under the drop zone */
@@ -4971,8 +4971,8 @@ body { background-image: var(--page-glow); background-repeat: no-repeat; }
 
 /* 1.2.95 bug report preview (components/BugReport.tsx) */
 .bugrep { display: grid; gap: 6px; min-width: 0; }
-.bugrep h3 { font-size: 13px; margin: 8px 0 0; }
-.bugrep pre { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 160px; overflow: auto; }
+.bugrep h3 { font-size: max(13px, var(--fs-min, 0px)); margin: 8px 0 0; }
+.bugrep pre { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); font-size: max(12px, var(--fs-min, 0px)); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 160px; overflow: auto; }
 .bugrep .bugrep-log { max-height: 200px; }
 .bugrep-log-toggle { justify-content: flex-start; gap: 8px; }
 

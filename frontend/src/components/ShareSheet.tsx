@@ -5,6 +5,7 @@
 // caption words, title language) lives behind "More options". Share waits 10 seconds on the server
 // (Undo stops it before anything is sent), then the sheet shows a simple result per platform.
 // docs/phase-d10.md has the decisions.
+import { plainError } from "../plainerror";
 import "../sharesheet.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, urls } from "../api";
@@ -15,6 +16,7 @@ import { assistApi } from "../assist";
 import { longApi, type LongView } from "../long";
 import { useSpell } from "./LongVideo";
 import { shareApi, shareChanged, whenText, type LeftOut, type Overflow, type ShareBoard, type ShareBody, type ShareCard, type SharePlan, type SharePlatform } from "../share";
+import { whyText } from "../services";
 import { useToast } from "../toast";
 import { AccountPicture, ConnectDialog, accountsChanged } from "./Accounts";
 import { CaptionFixer } from "./EasyCut";
@@ -24,6 +26,7 @@ import { Icon } from "./Icons";
 import { TitleOptions } from "./TitleOptions";
 import LiveClip from "./LiveClip";
 import { ScoreBadge } from "./ScoreWhy";
+import { TikTokLine } from "./OwnKeys";
 import { PlatformIcon } from "./PlatformIcons";
 import { problemText, TikTokDeclaration, TikTokPanel } from "./PublishAll";
 
@@ -45,8 +48,8 @@ function localInput(d: Date) {
 
 /** The connected account a platform posts to by itself ("" = by hand, or not connected). */
 function whoOf(p: SharePlatform): string {
-  if (!p.connected || p.by_hand || p.assist || !p.handle) return "";
-  return p.platform === "youtube" ? p.handle : `@${p.handle.replace(/^@/, "")}`;
+  if ((!p.connected && !p.service) || p.by_hand || p.assist || !p.handle) return "";
+  return p.platform === "youtube" || (p.service && p.platform === "facebook") ? p.handle : `@${p.handle.replace(/^@/, "")}`;
 }
 
 /** "YouTube and TikTok" in the reader's language. */
@@ -131,6 +134,7 @@ export function ShareSheet({
             const remembered = b.targets.filter((p) => b.platforms[p].usable);
             return remembered.length ? remembered : ORDER.filter((p) => b.platforms[p].usable);
           });
+          return b;
         })
         .catch((e) => toast({ kind: "err", text: e.message, hint: e.hint })),
     [pid, toast],
@@ -163,7 +167,7 @@ export function ShareSheet({
   const body = (extra?: Partial<ShareBody>): ShareBody => ({
     clips: cards.map((c) => c.id),
     platforms: tg,
-    consent,
+    consent: consent || !!plan?.tiktok_line,
     when,
     ...(plan && plan.over > 0 && !later ? { overflow } : {}),
     ...extra,
@@ -338,23 +342,29 @@ export function ShareSheet({
   };
 
   // 1.2.116: one press. The server fixes what it can and leaves out what can't go, with the reason
-  const goEverywhere = async () => {
+  const goEverywhere = async (to: Target[] = ORDER) => {
     if (everyBusy.current) return;
     everyBusy.current = true;
-    const ask: ShareBody = { clips: cards.map((c) => c.id), platforms: ORDER, everywhere: true, overflow: "tomorrow", ...(byHand?.length ? { by_hand: byHand } : {}), ...(only ? { per_clip: Object.fromEntries(cards.map((c) => [c.id, { platforms: only }])) } : {}) };
+    // a second go to one platform (just connected) keeps what is known of the others
+    const noteLeft = (rows: SharePlan["rows"]) =>
+      setLeft((was) =>
+        Object.fromEntries(rows.map((r) => [r.clip_id, { ...Object.fromEntries(Object.entries(was[r.clip_id] ?? {}).filter(([p]) => !to.includes(p as Target))), ...(r.left ?? {}) }])),
+      );
+    const ask: ShareBody = { clips: cards.map((c) => c.id), platforms: to, everywhere: true, overflow: "tomorrow", ...(byHand?.length ? { by_hand: byHand } : {}), ...(only ? { per_clip: Object.fromEntries(cards.map((c) => [c.id, { platforms: only }])) } : {}) };
     try {
       const p = await shareApi.plan(pid, ask);
-      setLeft(Object.fromEntries(p.rows.map((r) => [r.clip_id, r.left ?? {}])));
+      noteLeft(p.rows);
       if (p.count === 0) {
         setPhase("progress");
         return;
       }
-      const r = await shareApi.publish(pid, { ...ask, undo_s: calm ? 0 : UNDO_S });
-      if (long) {
+      // TikTok's one line stands next to the button that started this, and in the countdown
+      const r = await shareApi.publish(pid, { ...ask, consent: !!p.tiktok_line, undo_s: calm ? 0 : UNDO_S });
+      if (long && to.length === ORDER.length) {
         sentLong.current = true;
         longApi.share(pid, UNDO_S).catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
       }
-      setLeft(Object.fromEntries(r.plan.rows.map((x) => [x.clip_id, x.left ?? {}])));
+      noteLeft(r.plan.rows);
       const plats = ORDER.filter((x) => r.plan.rows.some((row) => row.platforms.some((y) => y.platform === x)));
       setBatch({ id: r.batch.id, goAt: (r.batch.go_at ?? Date.now() / 1000) * 1000, ids: cards.map((c) => c.id), plats });
       setNowMs(Date.now());
@@ -524,10 +534,10 @@ export function ShareSheet({
                 </div>
 
                 {/* 1.2.105: which account a clip goes to (TikTok has its own line in its panel) */}
-                {tg.some((p) => p !== "tiktok" && whoOf(board.platforms[p])) && (
+                {tg.some((p) => (p !== "tiktok" || board.platforms[p].service) && whoOf(board.platforms[p])) && (
                   <ul className="shs-who" aria-label={t("mp.tt_posting_as")}>
                     {tg
-                      .filter((p) => p !== "tiktok" && whoOf(board.platforms[p]))
+                      .filter((p) => (p !== "tiktok" || board.platforms[p].service) && whoOf(board.platforms[p]))
                       .map((p) => (
                         <li key={p} data-testid={`shs-who-${p}`}>
                           <AccountPicture platform={p} name={board.platforms[p].handle} has={board.platforms[p].avatar} stamp={board.platforms[p].connected_at} small />
@@ -604,6 +614,8 @@ export function ShareSheet({
                     <TikTokDeclaration view={view} branded={!!view?.tiktok?.settings?.disclose && !!view?.tiktok?.settings?.brand_content} />
                   </label>
                 )}
+
+                {plan?.tiktok_line && <TikTokLine />}
 
                 {/* 1.2.102: one line says what happens before you confirm: how many clips, which platforms */}
                 {plan && plan.count > 0 && goingPlats.length > 0 && (
@@ -687,7 +699,7 @@ export function ShareSheet({
               </div>
             </div>
           ) : phase === "countdown" && batch ? (
-            <Countdown left={Math.max(0, batch.goAt - nowMs) / 1000} where={listNames(batch.plats.map((p) => TARGET_NAME[p]), lang)} n={batch.ids.length} onUndo={undo} onNow={() => shareApi.go(pid, batch.id).then(() => setPhase("progress")).catch(() => setPhase("progress"))} />
+            <Countdown tiktok={!!board.platforms.tiktok.service && batch.plats.includes("tiktok")} left={Math.max(0, batch.goAt - nowMs) / 1000} where={listNames(batch.plats.map((p) => TARGET_NAME[p]), lang)} n={batch.ids.length} onUndo={undo} onNow={() => shareApi.go(pid, batch.id).then(() => setPhase("progress")).catch(() => setPhase("progress"))} />
           ) : (
             <Result
               pid={pid}
@@ -728,7 +740,11 @@ export function ShareSheet({
           onClose={() => {
             setConnect(null);
             accountsChanged();
-            loadBoard();
+            // 1.2.119: connected from the result screen: the video goes there by itself, nothing to press again
+            loadBoard().then((b) => {
+              const now = b?.platforms[connect];
+              if (every && phase === "progress" && now && (now.connected || now.service) && !now.by_hand && !now.assist) goEverywhere([connect]);
+            });
           }}
         />
       )}
@@ -970,7 +986,7 @@ function LanguagePick({ pid, value, onChanged }: { pid: string; value: string; o
 
 // ---------------------------------------------------------------- the 10 seconds
 
-function Countdown({ left, where, n, onUndo, onNow }: { left: number; where: string; n: number; onUndo: () => void; onNow: () => void }) {
+function Countdown({ left, where, n, tiktok, onUndo, onNow }: { tiktok: boolean; left: number; where: string; n: number; onUndo: () => void; onNow: () => void }) {
   const { t, num } = useI18n();
   const s = Math.ceil(left);
   const frac = Math.max(0, Math.min(1, left / UNDO_S));
@@ -987,6 +1003,7 @@ function Countdown({ left, where, n, onUndo, onNow }: { left: number; where: str
       <p className="muted" style={{ margin: 0 }}>
         {t("ss.undo_note", { s: num(UNDO_S) })}
       </p>
+      {tiktok && <TikTokLine />}
       <div className="shs-count-btns">
         <button type="button" className="btn btn-lg shs-undo-btn" onClick={onUndo}>
           <Icon name="refresh" /> {t("ss.undo")}
@@ -1007,7 +1024,7 @@ function rowOf(c: ShareCard, p: Target, left: LeftOut | undefined, t: T): Row {
   const s = c.posts?.[p];
   const a = (c.status.assist ?? []).find((x) => x.platform === p);
   if (s?.status === "published") return { kind: "out", url: s.url };
-  if (s?.status === "failed") return { kind: "failed", msg: s.error?.message ?? null, hint: s.error?.hint ?? null };
+  if (s?.status === "failed") return { kind: "failed", msg: plainError(s?.error?.message, s?.error?.hint).message || null, hint: plainError(s?.error?.message, s?.error?.hint).hint ?? null };
   if (a && (a.state === "confirm" || a.state === "tab_closed")) return { kind: "confirm", assistId: a.id };
   if (a && a.state !== "fallback") return { kind: "assist", code: a.state }; // given up on the page: the two steps by hand
   const held = c.status.waits.find((x) => x.platform === p && (x.code === "reconnect" || x.code === "bleep_check"));
@@ -1094,7 +1111,7 @@ function Result({
   const hands = all.filter((x) => x.r.kind === "hand");
   const now = opened ? hands.find((x) => x.key === opened) : auto ? hands.find((x) => !later.includes(x.key)) : undefined;
   // TikTok's rule: say that its processing takes a moment (posted by the app, not by hand)
-  const ttApi = plats.includes("tiktok") && board.platforms.tiktok.connected && !board.platforms.tiktok.by_hand && !board.platforms.tiktok.assist;
+  const ttApi = plats.includes("tiktok") && board.platforms.tiktok.connected && !board.platforms.tiktok.by_hand && !board.platforms.tiktok.assist && !board.platforms.tiktok.service;
   return (
     <div className="shs-result" data-testid="shs-result" data-share-result="">
       <div className={`shs-result-head${allOut ? " is-happy" : ""}`}>
@@ -1133,6 +1150,11 @@ function Result({
                         {calm && r.kind === "out" ? t("slideshow.res_out", { where: whereText([TARGET_NAME[p]], lang) }) : calm && r.kind === "hand" ? t("slideshow.res_hand", { name: TARGET_NAME[p] }) : rowText(r, p, t, lang, num)}
                         {p === "facebook" && r.kind === "hand" && board.platforms.facebook.no_page && <span className="muted"> {t("ev.fb_no_page")}</span>}
                       </span>
+                      {c.posts?.[p]?.service_note && ["hand", "assist", "confirm", "failed", "busy"].includes(r.kind) && (
+                        <span className="shs-st-why" data-testid={`shs-why-${p}`}>
+                          {whyText(t, c.posts[p].service_note!.code, c.posts[p].service_note!.service, p as Social)}
+                        </span>
+                      )}
                       {r.kind === "out" && r.url && (
                         <a className="btn btn-sm" href={r.url} target="_blank" rel="noreferrer">
                           <Icon name="link" size={13} /> {calm ? t("slideshow.see") : t("ss.open_post")}

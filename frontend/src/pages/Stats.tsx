@@ -121,7 +121,7 @@ function Groups({ title, groups, label, note }: { title: string; groups: Calibra
     <section className="card stat-group">
       <h3>{title}</h3>
       {groups.length === 0 ? (
-        <p className="muted" style={{ fontSize: 12.5, margin: 0 }}>
+        <p className="muted" style={{ fontSize: "max(12.5px, var(--fs-min, 0px))", margin: 0 }}>
           {t("stats.no_data")}
         </p>
       ) : (
@@ -144,7 +144,7 @@ function Groups({ title, groups, label, note }: { title: string; groups: Calibra
           ))}
         </ul>
       )}
-      {note && <p className="muted" style={{ fontSize: 12, margin: "10px 0 0" }}>{note}</p>}
+      {note && <p className="muted" style={{ fontSize: "max(12px, var(--fs-min, 0px))", margin: "10px 0 0" }}>{note}</p>}
     </section>
   );
 }
@@ -220,7 +220,7 @@ export default function Stats() {
                 <div>
                   <div className="field-label">{t("stats.accuracy")}</div>
                   <div className="cal-big mono">{st!.r2_loo != null ? `${num(Math.max(0, Math.round(st!.r2_loo * 100)))}%` : "–"}</div>
-                  <div className="muted" style={{ fontSize: 12 }}>{t("stats.accuracy_note")}</div>
+                  <div className="muted" style={{ fontSize: "max(12px, var(--fs-min, 0px))" }}>{t("stats.accuracy_note")}</div>
                 </div>
                 <div>
                   <div className="field-label">{t("stats.drivers")}</div>
@@ -256,7 +256,7 @@ export default function Stats() {
                 <h2 className="section-title" id="chart-title">
                   {t("stats.chart_title")}
                 </h2>
-                <span className="muted" style={{ fontSize: 12.5 }}>
+                <span className="muted" style={{ fontSize: "max(12.5px, var(--fs-min, 0px))" }}>
                   {t("stats.chart_note")}
                 </span>
               </div>

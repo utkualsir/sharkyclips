@@ -196,7 +196,7 @@ export function WeeklyDigestCard() {
   useEffect(() => {
     easyApi.digest().then(setD).catch(() => {});
   }, []);
-  if (!d) return null;
+  if (!d || d.nothing) return null;
   const compact = (n: number) => new Intl.NumberFormat(`${lang}-u-nu-latn`, { notation: "compact", maximumFractionDigits: 1 }).format(n);
   const value = (dim: string, v: string) => (dim === "game" ? v : t(`easy2.dg_${dim}_${v}`));
   const s = d.suggestion;

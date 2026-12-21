@@ -3,6 +3,7 @@
 redact(text) masks:
   * Google access / refresh tokens (ya29..., 1//...), client secrets (GOCSPX-...), API keys (AIza...)
   * Telegram bot tokens (123456789:AA...), Meta / Instagram tokens (EAA..., IGQV..., IGAA...)
+  * the user's own Zernio / Upload-Post key (sk_..., "Apikey ..." headers)
   * GitHub tokens (ghp_..., github_pat_...), "Bearer ..." headers, JWTs
   * key=value / "key": "value" pairs whose key names a secret (access_token, refresh_token,
     client_secret, password, api_key, sessionid, ...), in URLs, JSON and plain text alike.
@@ -36,7 +37,8 @@ _PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\b(?:EAA|IGQV|IGAA)[0-9A-Za-z_\-]{20,}"), MASK),
     (re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[0-9A-Za-z]{30,}|\bgithub_pat_[0-9A-Za-z_]{30,}"), MASK),
     (re.compile(r"\beyJ[0-9A-Za-z_\-]{10,}\.[0-9A-Za-z_\-]{10,}\.[0-9A-Za-z_\-]{10,}"), MASK),  # JWT
-    (re.compile(r"(?i)\b(bearer|basic)\s+[0-9A-Za-z._~+/\-]{12,}=*"), r"\1 " + MASK),
+    (re.compile(r"\bsk_[0-9A-Za-z_\-]{16,}"), MASK),  # 1.2.119: the user's own Zernio key
+    (re.compile(r"(?i)\b(bearer|basic|apikey)\s+[0-9A-Za-z._~+/\-]{12,}=*"), r"\1 " + MASK),
     # "access_token": "...", 'client_secret': '...'
     (re.compile(rf"(?i)([\"'](?:{_SECRET_KEYS})[\"']\s*:\s*[\"'])[^\"']+([\"'])"), r"\1" + MASK + r"\2"),
     # access_token=... in URLs / form bodies / text; also "Authorization: ..."

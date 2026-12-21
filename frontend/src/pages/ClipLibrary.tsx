@@ -1,3 +1,4 @@
+import { plainError } from "../plainerror";
 import { LibrarySwitch } from "../components/LibrarySwitch";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, urls, type LibraryRow, type LibraryView, type LibStatus } from "../api";
@@ -94,9 +95,9 @@ function StepLine({ row }: { row: LibraryRow }) {
     return (
       <div className="lib-step">
         <span className="err-text" dir="auto">
-          <Icon name="alert" size={12} /> {row.error.message}
+          <Icon name="alert" size={12} /> {plainError(row?.error?.message, row?.error?.hint).message}
         </span>
-        {row.error.hint && <span className="muted" dir="auto">{row.error.hint}</span>}
+        {plainError(row?.error?.message, row?.error?.hint).hint && <span className="muted" dir="auto">{plainError(row?.error?.message, row?.error?.hint).hint}</span>}
       </div>
     );
   }

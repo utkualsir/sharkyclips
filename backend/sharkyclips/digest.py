@@ -159,8 +159,10 @@ def weekly(now: datetime | None = None) -> dict:
         sug = {"code": "game", "value": w["value"], "ratio": w["ratio"]}
     else:
         sug = {"code": "keep_going"}
+    # 1.2.119: nothing has ever gone out: no numbers to show yet, and nothing to connect "again"
+    nothing = not allshorts and not youtube.signed_out() and not any(v for v in social(now, 3650).values())
     return {
-        "from": (now - timedelta(days=WEEK)).isoformat(timespec="seconds"), "to": now.isoformat(timespec="seconds"),
+        "nothing": nothing, "from": (now - timedelta(days=WEEK)).isoformat(timespec="seconds"), "to": now.isoformat(timespec="seconds"),
         "published": len(week), "private": sum(1 for s in week if s["private"]),
         "views": sum(int(s["views"] or 0) for s in with_views), "views_known": len(with_views),
         "likes": sum(int(s["likes"] or 0) for s in with_views if s.get("likes") is not None),

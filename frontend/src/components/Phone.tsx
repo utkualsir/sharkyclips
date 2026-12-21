@@ -121,7 +121,7 @@ export function PhoneConnect({ status, onStatus, compact }: { status: PhoneStatu
               </a>
               <CopyButton text={status.link} />
             </div>
-            <span className="muted" style={{ fontSize: 12.5 }}>
+            <span className="muted" style={{ fontSize: "max(12.5px, var(--fs-min, 0px))" }}>
               {t("phone.code_alt", { code: status.link.split("=").pop() ?? "" })}
             </span>
             <span className="muted phone-wait"><span className="dot" /> {t("phone.waiting")}</span>

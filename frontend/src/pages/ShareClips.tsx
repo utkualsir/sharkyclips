@@ -4,6 +4,8 @@
 // up to what YouTube really allows today; for more, a choice: by hand now, or tomorrow / a day you
 // pick. Every card can also be uploaded by hand. Already-shared warning, video language and
 // "Free up space" live on the same screen.
+import { EmptyScreen } from "../components/Welcome";
+import { plainError } from "../plainerror";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, urls } from "../api";
 import { fmtTime } from "../format";
@@ -14,6 +16,7 @@ import { gb, shareApi, shareChanged, whenText, type Batch, type ShareBoard, type
 import { useToast } from "../toast";
 import { useMeta } from "../meta";
 import { Icon } from "../components/Icons";
+import { TikTokLine } from "../components/OwnKeys";
 import { PlatformIcon } from "../components/PlatformIcons";
 import { Modal, ProgressBar } from "../components/ui";
 import { ShareSheet } from "../components/ShareSheet";
@@ -337,6 +340,7 @@ export function ShareBoardView({
         </button>
       </div>
 
+      {board.platforms.tiktok.service && sel.length > 0 && <TikTokLine className="share-tiktok" />}
       {board.history?.before && <AlreadyShared h={board.history.before} />}
       {batch && <BatchPanel pid={id} batch={batch} clips={clips} onChanged={load} onUnschedule={unschedule} />}
 
@@ -369,10 +373,12 @@ export function ShareBoardView({
         />
       </div>
 
-      {shown.length === 0 ? (
+      {!clips.length ? (
+        <EmptyScreen title={t("share.no_clips")} body={t("empty.no_clips_do")} label={t("easy.new_video")} to={href.library} />
+      ) : shown.length === 0 ? (
         <div className="empty share-empty">
           <Icon name="film" size={28} />
-          <p style={{ margin: 0 }}>{clips.length ? t("share.none_here") : t("share.no_clips")}</p>
+          <p style={{ margin: 0 }}>{t("share.none_here")}</p>
         </div>
       ) : (
         <ul className="share-grid" aria-label={t("share.title")}>
@@ -984,9 +990,9 @@ function BatchPanel({
                     );
                   })}
                 </span>
-                {r.state === "failed" && r.error?.message && (
+                {r.state === "failed" && plainError(r?.error?.message, r?.error?.hint).message && (
                   <span className="br-error" dir="auto">
-                    {r.error.message}
+                    {plainError(r?.error?.message, r?.error?.hint).message}
                   </span>
                 )}
               </li>

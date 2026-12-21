@@ -430,6 +430,96 @@ def test_text_stays_between_the_buttons_of_the_platforms(show):
                 assert box and box[0] >= 10 and box[2] <= right and box[1] >= 40 and box[3] < h * 0.6, (lang, kind, shape, box)
 
 
+def test_no_letters_are_smaller_than_54_px():
+    """1.2.119: people read the video on a phone. An ASS size is the whole line, the letters (em) are smaller."""
+    TTFont = pytest.importorskip("fontTools.ttLib").TTFont
+    f = TTFont(str(next(Path(S.__file__).parent.rglob("ArchivoSC-ExtraBold.ttf"))))
+    part = f["head"].unitsPerEm / (f["OS/2"].usWinAscent + f["OS/2"].usWinDescent)
+    for lang, shape in itertools.product(S.LANGS, S.SHAPES):
+        g, k = F.geo(shape), part if F.font_for(lang) == S.FONT_NAME else F.LETTERS / F._px(F.LETTERS, lang)
+        for text in ("Kol", "Ribbing in the round", "x" * S.TEXT_MAX):
+            for size in (F._note_size(text, lang, g)[0], F._hook_size(text, lang, g)[0], F._sign_size(text, 300, lang)):
+                assert size * k >= F.LETTERS - 1, (lang, shape, text, size * k)
+
+
+@needs_ffmpeg
+def test_the_longest_words_stay_in_the_safe_area(show):
+    for lang, text in (("en", "Pick up the stitches around the collar and knit the last row"), ("de", "Die Maschen am Halsausschnitt aufnehmen und ringsum stricken"),
+                       ("ru", "Набираем петли по вырезу горловины и вяжем последний ряд"), ("zh", "沿着领口挑针并完成最后一行的编织工作")):
+        for place, y in (("top", F.TAG_H), ("low", 0)):
+            box = _ink(show, {"kind": "note", "text": text, "place": place, "y": y}, lang).getbbox()
+            assert box and box[0] >= S.SAFE["left"] and box[2] <= S.W - S.SAFE["right"] + 30, (lang, place, box)
+            assert box[1] >= S.SAFE["top"] and box[3] <= S.H - S.SAFE["bottom"] + 30, (lang, place, box)
+
+
+@needs_ffmpeg
+def test_the_sign_stays_over_long_words_further_down(show):
+    data = {**S.defaults(), "kind": "steps", "hook": False, "photos": [
+        {"id": k, "width": 1080, "height": 1920, "text": "Pick up the stitches around the collar and knit the last row",
+         "look": {"raw": [[0.2, 0.1, 0.8, 0.4, "face"]], "cols": None, "rows": None}} for k in "ab"]}
+    two = [o for o in F.overlays(data, S.timeline(2, 8.0, None), "en") if o["start"] < 60 and o["kind"] in ("tag", "note")][:2]
+    assert {o["place"] for o in two} == {"low"}
+    tag, words = (_ink(show, next(o for o in two if o["kind"] == k), "en").getbbox() for k in ("tag", "note"))
+    assert tag[3] <= words[1] and tag[1] >= S.SAFE["top"], (tag, words)
+
+
+def test_a_lesson_takes_its_best_steps_by_itself(show):
+    for i in range(26):
+        S.add_photo(show, f"IMG_{i}.jpg", _jpeg(40, 30, date=f"2026:07:01 10:{i:02d}:00"))
+    with S.edit(show) as data:
+        data["kind"] = "steps"
+    assert S.many(S.load(show)) == {"ask": False, "auto": True, "best": 20, "advice": "best", "how": None}
+    first, last = (S.active(S.load(show))[k]["id"] for k in (0, -1))
+    S.choose(show, "best")
+    live = S.active(S.load(show))
+    assert len(live) == 20 and live[0]["id"] == first and live[-1]["id"] == last and not S.many(S.load(show))["auto"]
+    S.choose(show, "all")  # the way back stays, and nothing is taken out again
+    assert len(S.active(S.load(show))) == 26 and not S.many(S.load(show))["auto"]
+    assert S.step_back(show) and S.step_back(show)  # undo goes past it, and it is not done a second time
+    assert len(S.active(S.load(show))) == 26 and not S.many(S.load(show))["auto"]
+    with S.edit(show) as data:
+        data["kind"], data["many"] = "beforeafter", None
+    assert not S.many(S.load(show))["auto"] and S.advice(S.load(show)) == "all"
+
+
+@pytest.mark.parametrize("gap", [False, True])
+def test_words_on_every_step_or_on_none(show, monkeypatch, gap):
+    """1.2.119: words on some steps only, or the same words twice, look like a mistake."""
+    from contextlib import nullcontext
+
+    from sharkyclips import llm
+
+    said = ["Cast on the stitches", "Knit the ribbing", "Start the pattern band", "Shape the sleeves", "Sew the buttons on"]
+    for i in range(len(said)):
+        S.add_photo(show, f"IMG_{i}.jpg", _jpeg(40, 30, date=f"2026:07:01 10:{i:02d}:00"))
+    with S.edit(show) as data:
+        data["kind"] = "steps"
+
+    class Model:
+        asked = 0
+
+        def json(self, system, ask, schema, **kw):
+            if "photos" in schema["properties"]:
+                return {"photos": [{"new": x} for x in said]}
+            Model.asked += 1
+            n = schema["properties"]["steps"]["minItems"]
+            if Model.asked == 1:  # the third step gets the words of the second one
+                return {"steps": [[x] * 3 for x in [said[0], said[1], said[1], said[3], said[4]]]}
+            assert n == 1
+            return {"steps": [[said[0] if gap else said[2]] * 3]}
+
+        def yes_prob(self, *a):
+            return 0.9
+
+    monkeypatch.setattr(W, "_eyes_ready", lambda stage: "m")
+    monkeypatch.setattr(W, "writer", lambda eye: "m")
+    monkeypatch.setattr(llm, "session", lambda *a, **kw: nullcontext(Model()))
+    monkeypatch.setattr(S, "language_of", lambda *a: "en")
+    assert W.captions(show) == (0 if gap else 5)
+    texts = [p.get("text") or "" for p in S.active(S.load(show))]
+    assert texts == ([""] * 5 if gap else said)
+
+
 @needs_ffmpeg
 def test_arabic_letters_join_and_go_from_right_to_left(show):
     """A gap between the letters took the words apart and turned them around (1.2.118): the sign is one joined word."""
@@ -803,6 +893,10 @@ def test_api_from_photos_to_the_share_board(cfg, monkeypatch):  # noqa: F811
         row = c.post(f"/api/share/{twin}/plan", json=body).json()["rows"][0]
         assert [x["platform"] for x in row["already"] if x.get("twin")] == ["tiktok"]
         assert "tiktok" not in [x["platform"] for x in row["platforms"]]
+        # 1.2.119: the first one went to the phone = the twin never goes to Instagram / TikTok by itself either
+        assert c.get(f"/api/slideshow/{twin}").json()["phone_sent"] is None
+        S.save(get_project(pid), {**S.load(get_project(pid)), "phone_sent": "2026-12-21T00:00:00+00:00"})
+        assert c.get(f"/api/slideshow/{twin}").json()["phone_sent"] == "2026-12-21T00:00:00+00:00"
         assert pid not in [o["project_id"] for o in c.get("/api/queue/accepted").json()]  # never in "Render all accepted"
         # changing the video makes it "not up to date" until it's made again
         v = c.put(f"/api/slideshow/{pid}", json={"outro": False}).json()

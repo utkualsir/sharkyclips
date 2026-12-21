@@ -93,7 +93,7 @@
       "Izquierda: el directo. Derecha: el clip terminado, en 9:16 y con subtítulos.",
       "El clip empieza y termina con las palabras: ninguna frase queda cortada.",
       "Cada clip recibe un título y una puntuación, y los mejores quedan arriba.",
-      "Un solo botón Compartir para YouTube Shorts, TikTok e Instagram Reels."
+      "YouTube con un clic. TikTok e Instagram: listos para publicar."
     ],
     "gallery": [
       {
@@ -104,7 +104,7 @@
       {
         "img": "share",
         "alt": "La ventana Compartir con YouTube, TikTok e Instagram y un texto para cada uno",
-        "cap": "Un solo Compartir para cada plataforma."
+        "cap": "Un clic para YouTube, todo listo para el resto."
       },
       {
         "img": "quick-pick",
@@ -127,7 +127,7 @@
       {
         "icon": "share",
         "h": "Un botón Compartir",
-        "p": "YouTube Shorts, TikTok e Instagram Reels, con el texto y los límites correctos para cada uno."
+        "p": "YouTube: un clic. TikTok, Instagram, Facebook: el video, la portada y el texto están listos, y el último paso es tuyo. Si conectas tu propia cuenta gratuita de Zernio, Instagram y TikTok también se publican automáticamente."
       },
       {
         "icon": "puzzle",
@@ -333,8 +333,8 @@
       {
         "id": "share",
         "eyebrow": "Compartir",
-        "h": "Un solo Compartir para cada plataforma",
-        "p": "YouTube Shorts, TikTok e Instagram Reels desde una ventana.",
+        "h": "Un clic para YouTube, todo listo para el resto",
+        "p": "YouTube: un clic. TikTok, Instagram, Facebook: el video, la portada y el texto están listos, y el último paso es tuyo. Si conectas tu propia cuenta gratuita de Zernio, Instagram y TikTok también se publican automáticamente.",
         "items": [
           "Un texto para cada plataforma, con sus límites comprobados",
           "Comparte ahora o elige una hora",
@@ -603,7 +603,7 @@
       {
         "id": "posting",
         "q": "¿Publica en TikTok e Instagram por mí?",
-        "a": "<p>SharkyClips lo prepara todo y el Ayudante rellena la página de subida de TikTok e Instagram, pero quien pulsa Publicar eres <b>tú</b>. La publicación totalmente automática en TikTok e Instagram todavía no está disponible. YouTube sube solo cuando lo conectas.</p>"
+        "a": "<p>YouTube: un clic. TikTok, Instagram, Facebook: el video, la portada y el texto están listos, y el último paso es tuyo. Si conectas tu propia cuenta gratuita de Zernio, Instagram y TikTok también se publican automáticamente.</p><p>Zernio es un servicio de otra empresa y es opcional: allí tus dos primeras cuentas son gratis, y el video pasa por su servidor.</p>"
       },
       {
         "id": "mac",
@@ -679,7 +679,9 @@
     "summary_h": "En resumen",
     "summary": "<ul><li>SharkyClips funciona en tu ordenador. No tiene servidor, ni cuenta, ni rastreo.</li><li>Tus vídeos, transcripciones, clips y datos de YouTube se quedan en tu ordenador. Quienes hacen SharkyClips nunca reciben nada de eso.</li><li>La app solo se conecta para lo que tú inicias: descargas, actualizaciones y compartir en YouTube, TikTok o Instagram.</li><li>YouTube es opcional. Desconéctalo en Ajustes, o quita el acceso en tu cuenta de Google.</li><li>No se comparte nada hasta que pulsas <b>Compartir</b> o activas tú mismo <b>Autopilot</b>. Autopilot está desactivado por defecto y solo comparte en YouTube.</li></ul>",
     "channel_h": "Estilo del canal: qué lee de tu canal de YouTube",
-    "channel": "<ul><li><b>Qué:</b> los títulos, descripciones, etiquetas, visualizaciones, duración, categoría, fecha de publicación y visibilidad de los vídeos de tu propio canal (también los que no subiste con SharkyClips), además del nombre, el identificador y el número de vídeos del canal. No lee tus comentarios, suscriptores, historial ni canales de otras personas, y no cambia nada.</li><li><b>Por qué:</b> para aprender cómo escribes, de modo que los títulos, descripciones y etiquetas que sugiere SharkyClips suenen como tú. Para nada más.</li><li><b>Cuándo:</b> solo después de que inicies el análisis en Estudio → Kit de marca → Estilo del canal. Después se actualiza una vez por semana mientras YouTube esté conectado.</li><li><b>Permiso:</b> <code>youtube</code>, el único permiso que SharkyClips pide a Google.</li><li><b>Dónde se guarda:</b> solo en tu ordenador, en la carpeta de ajustes de SharkyClips. Nosotros nunca lo recibimos.</li><li><b>Cuándo se borra:</b> al instante cuando desconectas YouTube; a los 7 días si Google cierra la sesión y no vuelves a conectar; y siempre que pasen 30 días sin actualizarse. También se borra todo lo creado a partir de ello (el análisis, el resumen y los títulos de ejemplo). Solo quedan las notas y reglas que escribiste tú.</li></ul>"
+    "channel": "<ul><li><b>Qué:</b> los títulos, descripciones, etiquetas, visualizaciones, duración, categoría, fecha de publicación y visibilidad de los vídeos de tu propio canal (también los que no subiste con SharkyClips), además del nombre, el identificador y el número de vídeos del canal. No lee tus comentarios, suscriptores, historial ni canales de otras personas, y no cambia nada.</li><li><b>Por qué:</b> para aprender cómo escribes, de modo que los títulos, descripciones y etiquetas que sugiere SharkyClips suenen como tú. Para nada más.</li><li><b>Cuándo:</b> solo después de que inicies el análisis en Estudio → Kit de marca → Estilo del canal. Después se actualiza una vez por semana mientras YouTube esté conectado.</li><li><b>Permiso:</b> <code>youtube</code>, el único permiso que SharkyClips pide a Google.</li><li><b>Dónde se guarda:</b> solo en tu ordenador, en la carpeta de ajustes de SharkyClips. Nosotros nunca lo recibimos.</li><li><b>Cuándo se borra:</b> al instante cuando desconectas YouTube; a los 7 días si Google cierra la sesión y no vuelves a conectar; y siempre que pasen 30 días sin actualizarse. También se borra todo lo creado a partir de ello (el análisis, el resumen y los títulos de ejemplo). Solo quedan las notas y reglas que escribiste tú.</li></ul>",
+    "own_h": "Su propia clave de Zernio o Upload-Post (opcional)",
+    "own": "<p>Puede dejar que SharkyClips publique en Instagram y TikTok a través de Zernio, y en una página de Facebook a través de Upload-Post. Está apagado hasta que abra una cuenta allí y pegue su propia clave en Ajustes → Cuentas.</p><ul><li><b>Qué se envía:</b> solo cuando comparte allí: el video, su portada, el texto con sus hashtags, lo que eligió para esa publicación y la cuenta a la que va.</li><li><b>Qué se lee:</b> qué cuentas conectó allí, cuántas publicaciones gratis quedan y si su publicación está en línea.</li><li><b>Sus datos de YouTube nunca pasan por aquí.</b></li><li><b>La clave</b> se guarda cifrada en su ordenador y solo se envía a su propio servicio.</li><li><b>Cómo apagarlo:</b> pulse Desconectar en la tarjeta de Ajustes → Cuentas. La clave se borra de su ordenador al instante.</li><li><b>Sus políticas de privacidad:</b> <a href=\"https://zernio.com/privacy-policy\">Zernio</a>, <a href=\"https://www.upload-post.com/data-and-privacy-policy/\">Upload-Post</a></li></ul>"
   },
   "terms": {
     "title": "Términos de uso: SharkyClips",

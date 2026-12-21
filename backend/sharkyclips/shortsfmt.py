@@ -273,6 +273,52 @@ def ensure(path: Path, platform: str, folder: Path, on_progress=None) -> tuple[P
     raise SharkyClipsError(f"Couldn't fix the video for {rule['name']}: {err}", "Make the clip again, then share it.")
 
 
+SHRINK_MIN_BPS = 4_000_000  # below this a 1080p picture gets visibly worse: not sent smaller
+SHRINK_MAX_BPS = 20_000_000
+
+
+def shrink(path: Path, max_bytes: int, folder: Path, on_progress=None, check=None) -> Path | None:
+    """1.2.119: the same video small enough for a service's file limit, with no loss the eye sees: quality 18, and a
+    bitrate as high as the limit allows (a 3-minute clip under 300 MB still gets about 12 Mbit/s). The file itself when
+    it already fits, None when it could only fit by looking worse. Kept, so a retry doesn't make it again."""
+    st = path.stat()
+    if st.st_size <= max_bytes:
+        return path
+    info = probe(path)
+    dur = float(info.get("duration") or 0)
+    rate = int(min(SHRINK_MAX_BPS, max_bytes * 8 * 0.94 / max(1.0, dur) - 192_000))
+    if not dur or rate < SHRINK_MIN_BPS:
+        return None
+    out = folder / f"{path.stem[:60]}-small{max_bytes // 1_000_000}-{st.st_size}-{int(st.st_mtime)}.mp4"
+    if out.is_file() and out.stat().st_size <= max_bytes:
+        return out
+    folder.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_name(out.stem + ".partial.mp4")
+    ffmpeg = require_tool("ffmpeg", "ffmpeg")
+    for r in (rate, int(rate * 0.85)):
+        cmd = [ffmpeg, "-y", "-v", "error", "-progress", "pipe:1", "-nostats", "-i", str(path), "-map", "0:v:0", "-map", "0:a:0?",
+               "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-maxrate", str(r), "-bufsize", str(r * 2),
+               "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", str(tmp)]
+        p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8",
+                             errors="replace", **no_window())
+        try:
+            for line in p.stdout or []:
+                if check:
+                    check()
+                if on_progress and line.startswith("out_time_us=") and line[12:].strip().isdigit():
+                    on_progress(min(1.0, int(line[12:]) / 1e6 / dur))
+            p.wait()
+        finally:
+            if p.poll() is None:
+                p.kill()
+                p.wait()
+        if p.returncode == 0 and tmp.is_file() and tmp.stat().st_size <= max_bytes:
+            tmp.replace(out)
+            return out
+    tmp.unlink(missing_ok=True)
+    return None
+
+
 def _fits(path: Path, platform: str) -> bool:
     """The fixed file is checked like any other one."""
     try:

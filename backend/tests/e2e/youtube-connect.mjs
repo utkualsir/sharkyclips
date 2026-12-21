@@ -50,26 +50,23 @@ async function signIn(page, ctx, trigger, choice = "allow") {
   return popup;
 }
 
-// ------------------------------------------------------------------ 1. onboarding
+// ------------------------------------------------------------------ 1. first start: one question, two cards, no account asked (1.2.119)
 {
   const { ctx, page } = await newPage("light");
   await page.goto(`${base}/#/`);
-  await page.waitForSelector(".welcome", { timeout: 20000 });
-  for (let i = 0; i < 3; i++) await page.click(".welcome-btn-primary");
-  await page.waitForSelector("text=Connect YouTube (optional)");
-  await page.screenshot({ path: join(shots, "01-onboarding-step.png") });
-  await page.click(".welcome .gbtn");
-  await page.waitForSelector("text=Google will show a warning");
-  await page.screenshot({ path: join(shots, "02-warning-tip.png") });
-  const popup = await signIn(page, ctx, () => page.click("text=Got it, open Google"));
-  const title = await popup.textContent("main h1");
-  check(title === "Connected!", "result page says Connected!");
+  await page.waitForSelector('[data-testid="first-start"]', { timeout: 20000 });
+  await page.screenshot({ path: join(shots, "01-first-question.png") });
+  await page.click('[data-testid="first-normal"]');
+  await page.waitForSelector('[data-testid="first-choice"]');
+  check(!(await page.textContent("body")).includes("Connect YouTube"), "nobody is asked for an account at the first start");
+  await page.screenshot({ path: join(shots, "02-two-cards.png") });
+  await page.goto(`${base}/#/settings`);
+  await page.waitForSelector("#youtube .gbtn-big", { timeout: 20000 });
+  const popup = await signIn(page, ctx, () => page.click("#youtube .gbtn-big"));
+  check((await popup.textContent("main h1")) === "Connected!", "result page says Connected!");
   await popup.screenshot({ path: join(shots, "03-result-page.png") });
-  await page.waitForSelector("text=Connected: Fake Channel", { timeout: 10000 });
-  check(true, "onboarding shows the channel");
-  await page.screenshot({ path: join(shots, "04-onboarding-connected.png") });
-  await page.click(".welcome-btn-primary"); // Finish
-  await page.waitForSelector(".welcome", { state: "detached" });
+  await page.waitForSelector("#youtube .ytc-name:has-text('Fake Channel')", { timeout: 10000 });
+  check(true, "settings shows the channel");
   await ctx.close();
 }
 

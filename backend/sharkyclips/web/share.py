@@ -44,7 +44,7 @@ from datetime import date, datetime, timedelta
 
 from fastapi import APIRouter, Body
 
-from .. import easy as E, platforms as PF, publishing as P, slideshow
+from .. import easy as E, platforms as PF, publishing as P, services, slideshow
 from ..errors import SharkyClipsError
 from ..project import Project, read_json_shared, write_json_atomic
 from . import igpace, multipost as M, state
@@ -124,6 +124,8 @@ def _status(posts: dict) -> dict:
     # 1.2.70: the assisted upload of a platform (filled in in your browser; you click Post)
     assist = [{"platform": s["platform"], **(s.get("assist") or {})} for s in rows
               if (s.get("assist") or {}).get("state") in ASSIST_SHOWN and s["status"] != "published"]
+    notes = [{"platform": s["platform"], "code": s["service_note"]["code"], "service": s["service_note"]["service"]}
+             for s in rows if s.get("service_note") and s["status"] != "published"]  # 1.2.119
     if failed:
         kind = "failed"
     elif busy:
@@ -136,7 +138,7 @@ def _status(posts: dict) -> dict:
         kind = "not_shared"
     times = sorted(x["at"] for x in planned if x["at"])
     return {"kind": kind, "shared": shared, "planned": planned, "failed": failed, "busy": busy,
-            "waits": waits, "private": private, "assist": assist,
+            "waits": waits, "private": private, "assist": assist, "notes": notes,
             "next_at": times[0] if times else None,
             "progress": next((s.get("progress") for s in rows if s.get("progress") is not None), None)}
 
@@ -165,15 +167,17 @@ def _platforms_view() -> dict:
         # 1.2.103: YouTube signed out by Google still counts: the clip waits in the queue and goes
         # by itself after the one-click reconnect (a share never fails because of the sign-in)
         waits = p == "youtube" and not a["connected"] and a["health"].get("reason") == "signed_out"
-        usable = by_hand or assisted or waits or (a["connected"] and a["health"]["pill"] != "signed_out")
+        service = services.account(p) if modes[p] == "service" else None  # 1.2.119: your own Zernio / Upload-Post key
+        usable = by_hand or assisted or waits or bool(service) or (a["connected"] and a["health"]["pill"] != "signed_out")
         out[p] = {"platform": p, "name": M.NAMES[p], "usable": bool(usable), "connected": bool(a["connected"]),
                   "mode": modes[p], "by_hand": by_hand, "manual": by_hand, "assist": assisted,
-                  "handle": a.get("handle"), "avatar": bool(a["connected"] and a.get("avatar")),
-                  "connected_at": a.get("connected_at"), "pill": a["health"]["pill"], "waits_reconnect": waits,
+                  "service": services.SERVICES[services.OF[p]]["name"] if service else None,
+                  "handle": service["name"] if service else a.get("handle"), "avatar": bool(a["connected"] and a.get("avatar")),
+                  "connected_at": a.get("connected_at"), "pill": "ok" if service else a["health"]["pill"], "waits_reconnect": waits,
                   # 1.2.68, said honestly: automatic TikTok drives TikTok Studio and can stop at a
                   # TikTok check (CAPTCHA, login); Instagram has no automatic posting at all
-                  "no_page": p == "facebook" and not a["connected"],
-                  "auto_note": "assist" if assisted else "tiktok_beta" if p == "tiktok" and modes[p] == "browser" else
+                  "no_page": p == "facebook" and not a["connected"] and not service,
+                  "auto_note": None if service else "assist" if assisted else "tiktok_beta" if p == "tiktok" and modes[p] == "browser" else
                   "tiktok_manual" if p == "tiktok" else "ig_manual" if p == "reels" and not PF.meta_on() else None}
     return out
 
@@ -385,7 +389,7 @@ def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
             row["problems"] = [x for x in probs if x not in row["dropped"] and (x["platform"] in todo or x["platform"] == "all")]
             # 1.2.70: a platform you finish by hand never holds up the others: its problems are
             # fixed when it starts (shorter caption, fewer hashtags) and shown as notes only
-            hand = [x for x in row["problems"] if modes.get(x["platform"]) in M.HAND_MODES]
+            hand = [x for x in row["problems"] if modes.get(x["platform"]) in M.OWN_WAY]
             row["problems"] = [x for x in row["problems"] if x not in hand]
             row["warnings"] += [{"code": "hand_fix", "platform": x["platform"], "problem": x["code"]} for x in hand]
             if every:  # nobody is asked: what still can't go stays back alone
@@ -434,7 +438,9 @@ def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
         rows.append(row)
     going = [r for r in rows if r["platforms"]]
     needs_consent = any(p["platform"] == "tiktok" and p["mode"] == "api" for r in going for p in r["platforms"])
-    return {"rows": rows, "limit": lv, "uses_today": used_today, "left_after": max(0, lv["left"] - used_today),
+    # 1.2.119: TikTok through your own key: one line next to the button instead of TikTok's post screen
+    line = any(p["platform"] == "tiktok" and p["mode"] == "service" for r in going for p in r["platforms"])
+    return {"rows": rows, "tiktok_line": line, "limit": lv, "uses_today": used_today, "left_after": max(0, lv["left"] - used_today),
             "over": over, "overflow": over_how, "overflow_at": P.iso(over_at) if over_at else None,
             "days": [{"day": P.local_day(now).isoformat(), "count": len(going)}],
             "count": len(going), "skipped": len(rows) - len(going),
@@ -720,8 +726,8 @@ def retry(project: Project, cids: list[str]) -> dict:
     for cid in cids[:MAX_CLIPS]:
         posts = M.clip_states(project, cid)
         for p in PLATFORMS:
-            if posts[p]["status"] != "failed":
-                continue
+            if posts[p]["status"] != "failed" or (posts[p].get("error") or {}).get("code") == "check_first":
+                continue  # 1.2.119: "look at your account first": only that platform's own Retry posts it again
             try:
                 M.retry(project, cid, p)
                 done.append({"clip_id": cid, "platform": p})

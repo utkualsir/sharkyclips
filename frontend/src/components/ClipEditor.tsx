@@ -13,6 +13,7 @@
 // a warning before an unsaved range is lost, and after saving a second step for the texts: the AI
 // writes them (the 1.2.84 title system) or you do; every field stays editable, "Write again" asks
 // the AI once more, and Share opens the one share sheet.
+import { plainError } from "../plainerror";
 import "../clipedit.css";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { ApiError, api, easyApi, urls, type Candidate, type ClipAiState, type ClipEdit, type ClipOptions, type HypeCurve, type ProjectDetail } from "../api";
@@ -700,7 +701,7 @@ function ClipTexts({
             shareChanged();
           } else if (j.status === "error" || j.status === "cancelled") {
             setAi(null);
-            setAiErr(j.error?.message || t("mc.ai_failed"));
+            setAiErr(plainError(j?.error?.message, j?.error?.hint).message || t("mc.ai_failed"));
           }
         })
         .catch(() => {});

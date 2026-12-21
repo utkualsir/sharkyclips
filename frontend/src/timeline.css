@@ -54,7 +54,7 @@
   background: var(--surface-2);
   color: var(--text);
   font: inherit;
-  font-size: 12.5px;
+  font-size: max(12.5px, var(--fs-min, 0px));
   line-height: 1.4;
   cursor: pointer;
 }
@@ -74,7 +74,7 @@
   place-items: center;
   background: var(--k, var(--muted));
   color: var(--on-k, var(--on-mark));
-  font-size: 11px;
+  font-size: max(11px, var(--fs-min, 0px));
   font-weight: 800;
 }
 .mtl-chip.k-clips .mtl-chip-dot {
@@ -107,7 +107,7 @@
   position: absolute;
   top: 2px;
   left: 0;
-  font-size: 10.5px;
+  font-size: max(10.5px, var(--fs-min, 0px));
   font-variant-numeric: tabular-nums;
   color: var(--muted);
   padding-inline-start: 3px;
@@ -190,7 +190,7 @@
   content: attr(data-n);
 }
 .mtl-n {
-  font-size: 11px;
+  font-size: max(11px, var(--fs-min, 0px));
   font-weight: 800;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -287,7 +287,7 @@
   line-height: 16px;
   background: var(--tip-bg);
   color: var(--on-media);
-  font-size: 12px;
+  font-size: max(12px, var(--fs-min, 0px));
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -316,11 +316,11 @@
   min-width: 0;
 }
 .mtl-hint {
-  font-size: 12px;
+  font-size: max(12px, var(--fs-min, 0px));
 }
 .mtl-empty {
   margin: 6px 0 0;
-  font-size: 12.5px;
+  font-size: max(12.5px, var(--fs-min, 0px));
 }
 @media (max-width: 640px) {
   .mtl-hint {

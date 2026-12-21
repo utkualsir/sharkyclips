@@ -272,6 +272,15 @@ def mode(name: str) -> str:
         return "api"
     if official_connected(name):  # 1.2.103: connected through SharkyClips' own approved app: automatic
         return "api"
+    from . import services
+
+    if services.ready(name):  # 1.2.119: your own free key at Zernio / Upload-Post (a working own developer app goes first)
+        return "api" if hand_mode(name) == "api" else "service"
+    return hand_mode(name)
+
+
+def hand_mode(name: str) -> str:
+    """The way without SharkyClips' own connection and without a service key: what mode() falls back to."""
     if name == "facebook":
         return "semi"
     want = (config.get("platform_modes") or {}).get(name)
@@ -339,7 +348,7 @@ _APPROVAL = {
     "en": ("Waiting for Meta's approval: helped sharing is used until then.",
            "SharkyClips copies the text, shows the video and opens the upload page. You drop the video in and press Share."),
     "tr": ("Meta onayı bekleniyor, yardımlı paylaşım kullanılıyor.",
-           "SharkyClips metni kopyalar, videoyu gösterir ve yükleme sayfasını açar. Sen videoyu sürükleyip Paylaş'a basarsın."),
+           "SharkyClips metni kopyalar, videoyu gösterir ve yükleme sayfasını açar. Siz videoyu sürükleyip Paylaş'a basarsınız."),
     "es": ("Esperando la aprobación de Meta: mientras tanto se usa el envío con ayuda.",
            "SharkyClips copia el texto, muestra el video y abre la página de subida. Tú arrastras el video y pulsas Compartir."),
     "pt": ("Aguardando a aprovação da Meta: até lá, o compartilhamento com ajuda é usado.",
@@ -385,7 +394,7 @@ def connect_failed(exc: SharkyClipsError | None = None, denied: bool = False) ->
 
 def simple(name: str) -> dict:
     """1.2.103 Settings: just "Connected" / "Not connected" and whether a Connect button makes sense."""
-    from . import official
+    from . import official, services
 
     if name == "youtube":
         from . import youtube
@@ -401,8 +410,10 @@ def simple(name: str) -> dict:
     conn = official_connected(name)
     tok = load_token(name) or {}
     lost = on and bool(tok.get("official")) and not conn
+    own = services.account(name) if not conn and mode(name) == "service" else None  # 1.2.119: your own key
     return {"platform": name, "connected": conn, "reconnect": lost, "can_connect": on,
             "approved": official.switched_on(name), "note": None if conn else _connect_note.get(name),
+            "service": services.SERVICES[services.OF[name]]["name"] if own else None, "service_account": own["name"] if own else None,
             "filled_page": not conn and mode(name) == "assist", **(_who(name, tok) if conn else {"account": None, "avatar": False,
                                                                        "connected_at": None})}
 
@@ -737,16 +748,16 @@ _IG_TEXT = {
                           "Generate the token again with instagram_content_publish (and instagram_manage_insights "
                           "for views).")},
     "tr": {"bad_token": ("Meta bu erişim token'ını kabul etmedi.",
-                         "Token'ı baştan sona yeniden kopyala (EAA veya IGAA ile başlar) ve olduğu gibi yapıştır."),
+                         "Token'ı baştan sona yeniden kopyalayın (EAA veya IGAA ile başlar) ve olduğu gibi yapıştırın."),
            "no_account": ("Bu token hiçbir Instagram profesyonel hesabına erişemiyor.",
-                          "İşletme ayarları → Sistem kullanıcıları → Instagram hesabını ata (tam kontrol), sonra "
-                          "token'ı instagram_basic ve instagram_content_publish izinleriyle yeniden oluştur."),
+                          "İşletme ayarları → Sistem kullanıcıları → Instagram hesabını atayın (tam kontrol), sonra "
+                          "token'ı instagram_basic ve instagram_content_publish izinleriyle yeniden oluşturun."),
            "wrong_account": ("Bu token başka bir hesaba ait: {account} hesabına paylaşım yapamaz.",
-                             "Token'ı {account} için oluştur (işletme portföyü → sistem kullanıcısı → atanan "
-                             "varlıklar) ya da hesap alanını boş bırak, token'ın kendi hesabı bağlansın."),
+                             "Token'ı {account} için oluşturun (işletme portföyü → sistem kullanıcısı → atanan "
+                             "varlıklar) ya da hesap alanını boş bırakın, token'ın kendi hesabı bağlansın."),
            "no_publish": ("Bu token {account} hesabını görüyor ama paylaşım iznine sahip değil.",
-                          "Token'ı instagram_content_publish izniyle yeniden oluştur (görüntülenmeler için "
-                          "instagram_manage_insights da ekle).")},
+                          "Token'ı instagram_content_publish izniyle yeniden oluşturun (görüntülenmeler için "
+                          "instagram_manage_insights da ekleyin).")},
     "de": {"bad_token": ("Meta hat dieses Zugriffstoken nicht angenommen.",
                          "Kopiere es noch einmal vollständig (es beginnt mit EAA oder IGAA) und füge es unverändert ein."),
            "no_account": ("Dieses Token erreicht kein professionelles Instagram-Konto.",
@@ -821,9 +832,9 @@ _IG_OFFICIAL = {
            "no_publish": ("Instagram didn't allow SharkyClips to post to {account}.",
                           'Press Connect again and leave every permission switched on.')},
     "tr": {"no_account": ('SharkyClips ile paylaşılan bir Instagram profesyonel hesabı yok.',
-                          "Instagram uygulamasında İçerik Üretici veya İşletme hesabına geç (ücretsiz), sonra yeniden Bağlan'a bas ve o hesabı işaretle."),
+                          "Instagram uygulamasında İçerik Üretici veya İşletme hesabına geçin (ücretsiz), sonra yeniden Bağlan'a basın ve o hesabı işaretleyin."),
            "no_publish": ("Instagram, SharkyClips'in {account} hesabında paylaşım yapmasına izin vermedi.",
-                          "Yeniden Bağlan'a bas ve bütün izinleri açık bırak.")},
+                          "Yeniden Bağlan'a basın ve bütün izinleri açık bırakın.")},
     "es": {"no_account": ('No se compartió ninguna cuenta profesional de Instagram con SharkyClips.',
                           'En la app de Instagram, cambia a una cuenta de creador o de empresa (gratis), pulsa Conectar otra vez y marca esa cuenta.'),
            "no_publish": ('Instagram no permitió que SharkyClips publique en {account}.',

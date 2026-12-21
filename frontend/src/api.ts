@@ -1,4 +1,5 @@
 // Typed client for the SharkyClips REST API (backend/sharkyclips/web/app.py).
+import { plainError, rawError } from "./plainerror";
 import type { Headline } from "./headline";
 import { onCsrfRefused } from "./csrf";
 
@@ -1547,7 +1548,8 @@ export function markUserFix(message: string | null | undefined) {
   if (message) userFix.add(message);
   if (userFix.size > 200) userFix.delete(userFix.values().next().value as string);
 }
-export const isUserFix = (message: string | null | undefined) => !!message && userFix.has(message);
+export const isUserFix = (message: string | null | undefined) =>
+  !!message && (userFix.has(message) || [...userFix].some((m) => rawError(message).startsWith(m)));
 
 export class ApiError extends Error {
   hint: string | null;
@@ -1556,9 +1558,13 @@ export class ApiError extends Error {
   code: string | null;
   /** 1.2.36: the publish checks that failed (code "problems") */
   problems: unknown[] | null;
+  /** 1.2.119: the server's own sentence (message / hint are the plain ones, see plainerror.ts) */
+  raw: string;
   constructor(message: string, hint: string | null, status: number, code: string | null = null, problems: unknown[] | null = null) {
-    super(message);
-    this.hint = hint;
+    const p = plainError(message, hint);
+    super(p.message);
+    this.raw = message;
+    this.hint = p.hint;
     this.status = status;
     this.code = code;
     this.problems = problems;
@@ -2221,6 +2227,8 @@ export type UploadWhen = "now" | "auto";
 
 export interface EasySettings {
   mode: UiMode;
+  /** 1.2.119 Easy mode: big letters and buttons */
+  big: boolean;
   tour_done: boolean;
   upload_when: UploadWhen;
   open_folder: boolean;
@@ -2618,6 +2626,8 @@ export interface EasyView {
 }
 
 export interface WeeklyDigest {
+  /** 1.2.119: nothing was ever shared: the card stays away */
+  nothing: boolean;
   from: string;
   to: string;
   published: number;

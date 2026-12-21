@@ -40,7 +40,7 @@ TEXT = {
     "tr": {"upload": "⬆ Yükle", "plan": "📅 Planla", "skip": "✖ Atla", "watch": "▶ İzle",
            "viral": "Viral", "hello": "SharkyClips bağlandı. Hazır klipler buraya gelecek.",
            "uploading": "⬆ Yükleniyor…", "planned": "📅 Planlandı: {when}", "skipped": "✖ Atlandı",
-           "done": "Bu klip zaten işlendi.", "too_big": "Video Telegram için çok büyük: bilgisayarında izle.",
+           "done": "Bu klip zaten işlendi.", "too_big": "Video Telegram için çok büyük: bilgisayarınızda izleyin.",
            "test": "SharkyClips'ten deneme 🦈 Her şey çalışıyor."},
     "de": {"upload": "⬆ Hochladen", "plan": "📅 Planen", "skip": "✖ Überspringen", "watch": "▶ Ansehen",
            "viral": "Viral", "hello": "SharkyClips ist verbunden. Fertige Clips erscheinen hier.",

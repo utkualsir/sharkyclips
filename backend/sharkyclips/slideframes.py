@@ -256,6 +256,15 @@ READ = int(2.2 * S.FPS)  # frames the user's own words stay at least, when nothi
 TAG_H = 172  # the sign with "Step 3" and the space under it
 
 
+LETTERS = 54  # px: no text in the video is smaller (people read it on a phone)
+
+
+def _px(size: float, lang: str) -> int:
+    """The ASS font size whose letters are `size` px high (an ASS size counts the whole line: Archivo's letters are 2/3 of it)."""
+    part = {S.FONT_NAME: 0.662, "Arial": 0.895, "Helvetica Neue": 0.86, "DejaVu Sans": 0.86}.get(font_for(lang), 0.76)
+    return math.ceil(size / part)
+
+
 def _units(text: str, lang: str) -> float:
     return len(text) * (1.7 if lang in ("zh", "ja") else 1.0)
 
@@ -270,8 +279,8 @@ def _hook_size(text: str, lang: str, g: dict) -> tuple[int, int]:
 def _note_size(text: str, lang: str, g: dict) -> tuple[int, int]:
     """The user's own words on a photo: big, two lines at most as a rule."""
     n = _units(text, lang)
-    size = int((92 if n <= 16 else 80 if n <= 36 else 68) * g["big"])
-    return size, max(1, math.ceil(n * size * 0.47 / (g["w"] - 2 * g["side"])))
+    px = max(LETTERS, (76 if n <= 16 else 68 if n <= 36 else 60) * g["big"])
+    return _px(px, lang), max(1, math.ceil(n * px * 0.71 / (g["w"] - 2 * g["side"])))
 
 
 def _covers(seat: dict, g: dict, y0: float, y1: float) -> float:
@@ -336,7 +345,7 @@ def overlays(data: dict, tl: dict, lang: str, shape: str = "tall", seats: list[d
         tall = (TAG_H if tag else 0) + max(a * 1.2 * b for a, b in under)
         where = place([segs[j]["photo"] for j in run], tall, bool(hook) and k == 0) if tall else "top"
         if tag:
-            out.append({"kind": "tag", "text": tag, "place": where, "y": 0, **span(k, e)})
+            out.append({"kind": "tag", "text": tag, "place": where, "y": max(a * b for a, b in under) if where == "low" else 0, **span(k, e)})
         out += [{"kind": "note", "text": t, "place": where, "y": TAG_H if tag else 0, **span(j, j)}
                 for j, t in zip(run, words, strict=True) if t]
         first_text = first_text or k == 0 and bool(tag or words[0])
@@ -358,7 +367,7 @@ def overlays(data: dict, tl: dict, lang: str, shape: str = "tall", seats: list[d
         o.setdefault("side", None)
         o["fade"] = max(1, min(FADE, (o["end"] - o["start"]) // 4)) if o["kind"] not in ("mark", "side") else 1
         extra = slidebiz.load()["logo"] if o["kind"] == "mark" else slidebiz.mark_on()
-        o["key"] = hashlib.sha1(json.dumps([9, o["kind"], o["text"], o["place"], o["y"], o["side"], lang, shape, g, extra]).encode()).hexdigest()[:16]
+        o["key"] = hashlib.sha1(json.dumps([10, o["kind"], o["text"], o["place"], o["y"], o["side"], lang, shape, g, extra]).encode()).hexdigest()[:16]
     return out
 
 
@@ -386,7 +395,7 @@ def _glow(style: str, text: str, tags: str = "") -> list[str]:
 
 
 def _sign_size(text: str, room: float, lang: str, most: int = 92) -> int:
-    return min(most, max(40, int(room / max(1, len(text) * (1.0 if lang in ("zh", "ja") else 0.62)))))
+    return min(most, max(_px(LETTERS, lang), int(room / max(1, len(text) * (1.0 if lang in ("zh", "ja") else 0.62)))))
 
 
 def _text_ass(o: dict, lang: str, shape: str) -> str:
@@ -409,7 +418,7 @@ def _text_ass(o: dict, lang: str, shape: str) -> str:
             y += 150 if slidebiz.mark_on() else 0
         size = _sign_size(o["text"], room * 1.1, lang, int((108 if o["kind"] == "tag" else 92) * g["big"]))
         sign = SIGN.format(gap=0 if lang == "ar" else 2)
-        align, at = (8, y) if o["place"] == "top" else (2, h - g["low"] + 20 + (0 if o["kind"] == "side" else LOW_TAG))
+        align, at = (8, y) if o["place"] == "top" else (2, h - g["low"] + 20 + (0 if o["kind"] == "side" else max(LOW_TAG, o["y"] + 30)))
         return _ass([f"Style: T,{font},{size},{sign},{align},{left},{right},{at},-1"], [_event("T", text)], w, h)
     size = (_hook_size if o["kind"] == "hook" else _note_size)(o["text"], lang, g)[0]
     if lang in ("zh", "ja"):  # no spaces to break a line at: every line gets as many signs as fit

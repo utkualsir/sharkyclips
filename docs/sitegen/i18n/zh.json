@@ -93,7 +93,7 @@
       "左边是直播，右边是做好的短视频：9:16 画面，带字幕。",
       "短视频跟着说话开始和结束，不会把一句话切成两半。",
       "每个短视频都有标题和评分，最好的排在最上面。",
-      "一个分享按钮，发布到 YouTube Shorts、TikTok 和 Instagram Reels。"
+      "YouTube 一键发布。TikTok 和 Instagram：已备好，可直接发布。"
     ],
     "gallery": [
       {
@@ -104,7 +104,7 @@
       {
         "img": "share",
         "alt": "分享窗口，含 YouTube、TikTok 和 Instagram，每个平台都有文案",
-        "cap": "一个分享按钮，适用于所有平台。"
+        "cap": "YouTube 一键发布，其他平台都已备好。"
       },
       {
         "img": "quick-pick",
@@ -127,7 +127,7 @@
       {
         "icon": "share",
         "h": "一个分享按钮",
-        "p": "YouTube Shorts、TikTok 和 Instagram Reels，每个平台都有合适的文案和限制。"
+        "p": "YouTube：一键发布。TikTok、Instagram、Facebook：视频、封面和文案都已备好，最后一步由你完成。如果连接你自己的免费 Zernio 账号，Instagram 和 TikTok 也会自动发布。"
       },
       {
         "icon": "puzzle",
@@ -270,7 +270,7 @@
   },
   "features": {
     "title": "功能：SharkyClips，免费的直播剪辑工具",
-    "desc": "SharkyClips 的全部功能：找出精彩时刻、英雄联盟对局数据、快速挑选、对局时间轴、脏话哔声、字幕、一键分享到 YouTube、TikTok 和 Reels、自然的标题以及 12 种语言。",
+    "desc": "SharkyClips 的全部功能：找出精彩时刻、英雄联盟对局数据、快速挑选、对局时间轴、脏话哔声、字幕、YouTube 一键发布、TikTok 和 Reels 备好待发、自然的标题以及 12 种语言。",
     "h1": "SharkyClips 能做的一切",
     "lead": "把一场长直播变成观众愿意看完的片段，全部在一个简洁的界面里完成。",
     "sections": [
@@ -333,8 +333,8 @@
       {
         "id": "share",
         "eyebrow": "分享",
-        "h": "一个分享按钮，适用于所有平台",
-        "p": "在一个窗口里分享到 YouTube Shorts、TikTok 和 Instagram Reels。",
+        "h": "YouTube 一键发布，其他平台都已备好",
+        "p": "YouTube：一键发布。TikTok、Instagram、Facebook：视频、封面和文案都已备好，最后一步由你完成。如果连接你自己的免费 Zernio 账号，Instagram 和 TikTok 也会自动发布。",
         "items": [
           "每个平台一份文案，并检查其限制",
           "立即分享或选择时间",
@@ -603,7 +603,7 @@
       {
         "id": "posting",
         "q": "它会替我发布到 TikTok 和 Instagram 吗？",
-        "a": "<p>SharkyClips 会准备好一切，助手会填好 TikTok 和 Instagram 的上传页面，但点击“发布”的是<b>你</b>。目前还不能全自动发布到 TikTok 和 Instagram。YouTube 在连接一次后会自动上传。</p>"
+        "a": "<p>YouTube：一键发布。TikTok、Instagram、Facebook：视频、封面和文案都已备好，最后一步由你完成。如果连接你自己的免费 Zernio 账号，Instagram 和 TikTok 也会自动发布。</p><p>Zernio 是另一家公司的服务，可用可不用：前两个账号免费，视频会经过它的服务器。</p>"
       },
       {
         "id": "mac",
@@ -679,7 +679,9 @@
     "summary_h": "简而言之",
     "summary": "<ul><li>SharkyClips 在你的电脑上运行。没有服务器、没有账号、没有追踪。</li><li>你的视频、文字稿、短片和 YouTube 数据都留在你的电脑上。SharkyClips 的开发者不会收到任何这些内容。</li><li>应用只在你发起的操作时联网：下载、更新，以及分享到 YouTube、TikTok 或 Instagram。</li><li>YouTube 是可选的。可在设置中断开连接，或在 Google 账号中移除访问权限。</li><li>在你点击<b>分享</b>或自己开启<b>自动驾驶</b>之前，不会分享任何内容。自动驾驶默认关闭，并且只分享到 YouTube。</li></ul>",
     "channel_h": "频道风格：会从你的 YouTube 频道读取什么",
-    "channel": "<ul><li><b>读取什么：</b>你自己频道上视频的标题、说明、标签、观看次数、时长、类别、发布日期和公开范围（包括不是通过 SharkyClips 上传的视频），以及频道的名称、ID 和视频数量。不会读取你的评论、订阅者、观看记录或他人的频道，也不会更改任何内容。</li><li><b>为什么：</b>了解你的写作方式，让 SharkyClips 建议的标题、说明和标签更像你写的。没有其他用途。</li><li><b>什么时候：</b>只有在你自己于工作室 → 品牌套件 → 频道风格中开始分析之后。之后在 YouTube 保持连接期间每周更新一次。</li><li><b>权限：</b><code>youtube</code>，这是 SharkyClips 向 Google 申请的唯一权限。</li><li><b>保存在哪里：</b>只保存在你的电脑上的 SharkyClips 设置文件夹里。我们从不接收这些数据。</li><li><b>什么时候删除：</b>你断开 YouTube 连接时立即删除；如果 Google 结束了登录而你没有重新连接，7 天后删除；只要 30 天没有更新，也会删除。由它生成的一切（分析、摘要和示例标题）会一起删除。只保留你自己输入的备注和规则。</li></ul>"
+    "channel": "<ul><li><b>读取什么：</b>你自己频道上视频的标题、说明、标签、观看次数、时长、类别、发布日期和公开范围（包括不是通过 SharkyClips 上传的视频），以及频道的名称、ID 和视频数量。不会读取你的评论、订阅者、观看记录或他人的频道，也不会更改任何内容。</li><li><b>为什么：</b>了解你的写作方式，让 SharkyClips 建议的标题、说明和标签更像你写的。没有其他用途。</li><li><b>什么时候：</b>只有在你自己于工作室 → 品牌套件 → 频道风格中开始分析之后。之后在 YouTube 保持连接期间每周更新一次。</li><li><b>权限：</b><code>youtube</code>，这是 SharkyClips 向 Google 申请的唯一权限。</li><li><b>保存在哪里：</b>只保存在你的电脑上的 SharkyClips 设置文件夹里。我们从不接收这些数据。</li><li><b>什么时候删除：</b>你断开 YouTube 连接时立即删除；如果 Google 结束了登录而你没有重新连接，7 天后删除；只要 30 天没有更新，也会删除。由它生成的一切（分析、摘要和示例标题）会一起删除。只保留你自己输入的备注和规则。</li></ul>",
+    "own_h": "您自己的 Zernio 或 Upload-Post 密钥（可选）",
+    "own": "<p>如果您愿意，SharkyClips 可以通过 Zernio 发布到 Instagram 和 TikTok，通过 Upload-Post 发布到 Facebook 主页。在您自己开通账号并把密钥粘贴到“设置 → 账号”之前，此功能是关闭的。</p><ul><li><b>发送什么：</b>仅在您分享到那里时：视频、封面图片、带话题标签的文字、您为该帖子所做的选择以及目标账号。</li><li><b>读取什么：</b>您在那里连接了哪些账号、还剩多少次免费发布，以及您的帖子是否已上线。</li><li><b>您的 YouTube 数据绝不会经过这条路径。</b></li><li><b>密钥</b>加密保存在您的电脑上，只会发送给它自己的服务。</li><li><b>如何关闭：</b>在“设置 → 账号”的卡片上点击“断开连接”。密钥会立即从您的电脑上删除。</li><li><b>它们的隐私政策：</b> <a href=\"https://zernio.com/privacy-policy\">Zernio</a>, <a href=\"https://www.upload-post.com/data-and-privacy-policy/\">Upload-Post</a></li></ul>"
   },
   "terms": {
     "title": "使用条款：SharkyClips",

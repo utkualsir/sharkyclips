@@ -345,6 +345,17 @@ export function SlideshowEditor({ id }: { id: string }) {
       .finally(() => setAnswering(false));
   };
 
+  const pickBest = (how: "all" | "best") =>
+    answer(() => slideshowApi.many(id, how)).then((nv) => {
+      if (nv && how === "best")
+        note({
+          id: "best",
+          kind: "info",
+          text: t("slideshow.best_done", { n: num(v?.many.best ?? 20) }),
+          action: { label: t("slideshow.bring_back_all"), run: () => void answer(() => slideshowApi.many(id, "all")) },
+        });
+    });
+
   const job = (kind: "slideshow_texts" | "slideshow_captions" | "slideshow_export") =>
     jobs
       .filter((j) => j.project_id === id && (j.params?.captions ? "slideshow_captions" : j.kind) === kind)
@@ -356,6 +367,23 @@ export function SlideshowEditor({ id }: { id: string }) {
   const texts = job("slideshow_texts");
   const looking = texts?.status === "queued" || texts?.status === "running";
   const many = all && mode === "edit" && !tidy && v.many.ask && (v.kind.sure || (!looking && tried.current !== "")); // the advice needs to know what they show
+  // "Write the words for us" found words for every step, or it says that it did not
+  const caps = job("slideshow_captions");
+  const capsAsked = useRef(false);
+  const capsDone = caps?.status === "done" ? caps.id : "";
+  useEffect(() => {
+    if (!capsDone || !capsAsked.current) return;
+    capsAsked.current = false;
+    if (caps?.result?.written === 0) note({ id: "cap", kind: "info", text: t("slideshow.cap_none") });
+  }, [capsDone]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 1.2.119: a lesson with many photos gets its best ones by itself; one tap brings all of them back
+  const auto = all && mode === "edit" && !tidy && v.many.auto && (v.kind.sure || !!v.kind.own || (!looking && tried.current !== ""));
+  const picking = useRef(false);
+  useEffect(() => {
+    if (!auto || picking.current) return;
+    picking.current = true;
+    void pickBest("best").finally(() => (picking.current = false));
+  }, [auto]); // eslint-disable-line react-hooks/exhaustive-deps
   const stage = looking ? texts?.stage : "";
   useEffect(() => {
     if (stage === "slideshow_writing") load(); // what kind of video it is, is known now
@@ -420,17 +448,7 @@ export function SlideshowEditor({ id }: { id: string }) {
         <ManyQuestion
           v={v}
           busy={answering}
-          answer={(how) =>
-            void answer(() => slideshowApi.many(id, how)).then(() => {
-              if (how === "best")
-                note({
-                  id: "best",
-                  kind: "info",
-                  text: t("slideshow.best_done", { n: num(v.many.best) }),
-                  action: { label: t("slideshow.bring_back_all"), run: () => void answer(() => slideshowApi.many(id, "all")) },
-                });
-            })
-          }
+          answer={(how) => void pickBest(how)}
         />
       )}
       {mode === "edit" || !v.photos.length ? (
@@ -439,14 +457,15 @@ export function SlideshowEditor({ id }: { id: string }) {
           setV={setV}
           drag={drag}
           busy={!!adding}
-          captions={job("slideshow_captions")}
+          captions={caps}
           add={(f) => void add(f)}
           fromPhone={() => phone.start("photos")}
-          writeCaptions={() =>
+          writeCaptions={() => {
+            capsAsked.current = true;
             void slideshowApi
               .captions(id)
-              .catch((e) => note({ id: "cap", kind: "warn", text: t(e instanceof ApiError && e.code === "no_ai" ? "slideshow.cap_no_ai" : "slideshow.try_again_text") }))
-          }
+              .catch((e) => note({ id: "cap", kind: "warn", text: t(e instanceof ApiError && e.code === "no_ai" ? "slideshow.cap_no_ai" : "slideshow.try_again_text") }));
+          }}
           reload={load}
           change={change}
           remove={(p) =>

@@ -129,7 +129,7 @@ html[data-motion="reduced"] .scw-panel {
 .scw-hint {
   grid-area: hint;
   color: var(--muted);
-  font-size: 12px;
+  font-size: max(12px, var(--fs-min, 0px));
   overflow-wrap: anywhere;
 }
 
@@ -140,7 +140,7 @@ html[data-motion="reduced"] .scw-panel {
 .scw-src,
 .scw-foot {
   margin: 0;
-  font-size: 12px;
+  font-size: max(12px, var(--fs-min, 0px));
 }
 .scw-sug {
   justify-self: stretch;

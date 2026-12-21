@@ -1,3 +1,4 @@
+import { plainError } from "../plainerror";
 import { useCallback, useEffect, useRef, useState, type JSX } from "react";
 import { api, ApiError, uploadFile, urls, type Job, type Mode, type ProjectSummary } from "../api";
 import { clientLog, fileInfo, onDroppedVideo } from "../importFlow";
@@ -31,7 +32,7 @@ function ProjectCard({ p, job, size, onDelete }: { p: ProjectSummary; job: Job |
     );
   } else if (p.state === "error") {
     status = (
-      <span className="status status-error" title={p.last_error?.message}>
+      <span className="status status-error" title={plainError(p?.last_error?.message, p?.last_error?.hint).message}>
         <span className="dot" />
         {t("job.failed", { kind: t(`kind.${p.last_error_kind}`) })}
       </span>
@@ -261,7 +262,7 @@ export function NewProjectModal({ onClose, initialFile = null }: { onClose: () =
             <>
               <strong>{t("new.drop_title")}</strong>
               <span>{t("new.drop_or")}</span>
-              <span style={{ fontSize: 12 }}>{t("new.drop_types")}</span>
+              <span style={{ fontSize: "max(12px, var(--fs-min, 0px))" }}>{t("new.drop_types")}</span>
             </>
           )}
           {upload != null && (

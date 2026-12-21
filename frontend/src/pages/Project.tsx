@@ -1,3 +1,4 @@
+import { plainError } from "../plainerror";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   api,
@@ -1481,9 +1482,9 @@ export default function ProjectPage({ id }: { id: string }) {
           <Icon name="alert" />
           <div style={{ flex: 1 }}>
             <div className="notice-title">{t("project.error_title")}</div>
-            <div>{project.last_error.message}</div>
-            {project.last_error.hint && (
-              <div className="muted">{project.last_error.hint}</div>
+            <div>{plainError(project?.last_error?.message, project?.last_error?.hint).message}</div>
+            {plainError(project?.last_error?.message, project?.last_error?.hint).hint && (
+              <div className="muted">{plainError(project?.last_error?.message, project?.last_error?.hint).hint}</div>
             )}
           </div>
           <button className="btn btn-sm" onClick={retry}>
@@ -2069,7 +2070,7 @@ export default function ProjectPage({ id }: { id: string }) {
                         <input
                           id="hook-text"
                           className="input"
-                          style={{ height: 32, fontSize: 13 }}
+                          style={{ height: 32, fontSize: "max(13px, var(--fs-min, 0px))" }}
                           dir="auto"
                           disabled={!selected}
                           value={hookText}
@@ -2320,7 +2321,7 @@ export default function ProjectPage({ id }: { id: string }) {
                             </span>
                             <span
                               className="muted"
-                              style={{ fontSize: 11 }}
+                              style={{ fontSize: "max(11px, var(--fs-min, 0px))" }}
                               title={`${c.encoder}, ${fmtBytes(c.size_bytes)}`}
                             >
                               {t("clips.rendered", {

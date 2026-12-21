@@ -31,7 +31,7 @@ TEXT = {
            "idle": "Hazır, çalışan iş yok", "jobs": "Çalışan iş: {n}", "lol": "LoL maçı kaydediliyor",
            "voice": "\"Klip al\" dinleniyor",
            "hint_title": "SharkyClips çalışmaya devam ediyor",
-           "hint": "LoL maçlarını kaydetmeye ve kliplerini bitirmeye burada devam ediyor. Kapatmak için simgeye sağ tıkla."},
+           "hint": "LoL maçlarını kaydetmeye ve kliplerinizi bitirmeye burada devam ediyor. Kapatmak için simgeye sağ tıklayın."},
     "es": {"open": "Abrir SharkyClips", "quit": "Cerrar SharkyClips por completo", "mode": "Rendimiento",
            "silent": "Silencioso", "balanced": "Equilibrado", "turbo": "Turbo", "tip": "SharkyClips está en marcha",
            "idle": "Listo, nada en curso", "jobs": "Tareas en curso: {n}", "lol": "Grabando una partida de LoL",

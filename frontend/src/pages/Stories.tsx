@@ -178,7 +178,7 @@ function StoryCard({
         <div className="story-result">
           <video src={urls.story(projectId, story.id, story.render.rendered_at)} controls playsInline preload="metadata" />
           <div className="story-result-body">
-            <div className="muted" style={{ fontSize: 12.5 }}>
+            <div className="muted" style={{ fontSize: "max(12.5px, var(--fs-min, 0px))" }}>
               {t("story.rendered", { when: relTime(story.render.rendered_at) })}<Sep />{fmtTime(story.render.info.duration)}<Sep />
               {fmtBytes(story.render.size_bytes)}<Sep />{num(story.render.info.lufs, 1)} LUFS
             </div>
@@ -192,7 +192,7 @@ function StoryCard({
 
       <details className="story-details">
         <summary>{t("story.cut_text")}</summary>
-        <p className="muted" style={{ fontSize: 12.5, margin: "6px 0" }}>
+        <p className="muted" style={{ fontSize: "max(12.5px, var(--fs-min, 0px))", margin: "6px 0" }}>
           {t("story.cut_text_hint")}
         </p>
         <ol className="story-transcript">
@@ -230,7 +230,7 @@ function StoryCard({
               </>
             )}
             {pub.hashtags.length > 0 && (
-              <p className="mono" style={{ fontSize: 12.5 }} dir="auto">
+              <p className="mono" style={{ fontSize: "max(12.5px, var(--fs-min, 0px))" }} dir="auto">
                 {pub.hashtags.join(" ")}
               </p>
             )}

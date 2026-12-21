@@ -1,6 +1,7 @@
 // 1.2.68 Upload history: every clip shared from SharkyClips (and the ones you marked "I posted
 // it"), newest first: date, game, clip, platform, link. Searchable. Kept after a project is
 // deleted or its files are freed. 1.2.75: an "Uploads" tab with the stats (UploadStats.tsx).
+import { EmptyScreen } from "../components/Welcome";
 import { useCallback, useEffect, useState } from "react";
 import { ApiError, api, type StuckUpload } from "../api";
 import { href } from "../router";
@@ -175,10 +176,12 @@ function HistoryList() {
         <div className="empty">
           <span className="spinner" />
         </div>
+      ) : rows.length === 0 && !all ? (
+        <EmptyScreen title={t("easy.lib_empty_live")} body={t("empty.live_do")} label={t("empty.go_library")} to={href.library} />
       ) : rows.length === 0 ? (
         <div className="empty">
           <Icon name="clock" size={28} />
-          <p style={{ margin: 0 }}>{all ? t("history.none_found") : t("history.empty")}</p>
+          <p style={{ margin: 0 }}>{t("history.none_found")}</p>
         </div>
       ) : (
         <>

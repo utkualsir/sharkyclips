@@ -25,14 +25,14 @@
 <p align="center"><b>Húzz be egy videót, és kész Shortsokat kapsz. Ingyenes, a saját gépeden fut, előfizetés nélkül.</b></p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/verzi%C3%B3-1.2.118-0E1A33" alt="1.2.118-es verzió"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/verzi%C3%B3-1.2.119-0E1A33" alt="1.2.119-es verzió"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licenc-MIT-0E1A33" alt="MIT-licenc"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0E1A33" alt="Windows 10 és 11">
   <img src="https://img.shields.io/badge/nyelv-12-D9B56A" alt="12 nyelv">
 </p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.118/SharkyClips-Setup-1.2.118.exe"><img src="https://img.shields.io/badge/Let%C3%B6lt%C3%A9s%20Windowsra-ingyenes-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Letöltés Windowsra" height="44"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.119/SharkyClips-Setup-1.2.119.exe"><img src="https://img.shields.io/badge/Let%C3%B6lt%C3%A9s%20Windowsra-ingyenes-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Letöltés Windowsra" height="44"></a>
 </p>
 <p align="center"><sub>Windows 10 / 11, 64 bites · kb. 390 MB · <a href="#telepítés">macOS és más telepítési módok</a> · <a href="https://github.com/utkualsir/sharkyclips/releases/latest">minden letöltés</a></sub></p>
 
@@ -55,10 +55,10 @@ Nincs fiók, nincs előfizetés, nincs vízjel és nincs klipkorlát. A beszédf
 és a videószerkesztés a saját gépeden fut. A videóid ott maradnak.
 
 ### Megosztás: egy kattintás a YouTube-ra, kitöltve a TikTokra és az Instagramra
-Kösd be egyszer a YouTube-ot, és a Megosztás feltölti a klipjeidet a címükkel, leírásukkal és
-hashtagjeikkel. A TikTokhoz és az Instagramhoz a SharkyClips megnyitja a feltöltőoldalt a
-böngésződben, a videó és a szöveg már ki van töltve, a Közzétételt pedig te nyomod meg. Teljesen
-automatikus közzététel a TikTokra és az Instagramra még nincs.
+YouTube: egy kattintás. TikTok, Instagram, Facebook: a videó, a borító és a szöveg készen áll, az
+utolsó lépés a tiéd. Ha bekötöd a saját ingyenes Zernio-fiókodat, az Instagramra és a TikTokra is
+automatikusan megy ki. A Zernio egy másik cég szolgáltatása, és nem kötelező: ott az első két fiók
+ingyenes, a videó pedig az ő szerverükön halad át.
 
 ### Kick-, Twitch- és YouTube-linkek
 Illeszd be egy korábbi stream linkjét. A SharkyClips ellenőrzi a valódi hosszt, kihagyja a
@@ -139,7 +139,7 @@ vissza régebbi verzióra. A projektjeid és beállításaid megmaradnak.
 
 ### Windows 10 / 11
 
-1. Töltsd le a **SharkyClips-Setup-1.2.118.exe** fájlt a fenti gombbal (kb. 390 MB).
+1. Töltsd le a **SharkyClips-Setup-1.2.119.exe** fájlt a fenti gombbal (kb. 390 MB).
 2. Nyisd meg, és kattints a **Tovább**, majd a **Telepítés** gombra. Rendszergazdai jog nem kell.
 3. A SharkyClips a saját ablakában nyílik meg. Megkérdezi a nyelvet, ellenőrzi a gépedet, és egyszer
    letölti a hozzá illő MI-részeket. Utána internet nélkül is működik.
@@ -147,7 +147,7 @@ vissza régebbi verzióra. A projektjeid és beállításaid megmaradnak.
 **„A Windows megvédte a számítógépet”?** A SharkyClips még nincs fizetős kódaláíró tanúsítvánnyal
 aláírva, ezért a Microsoft SmartScreen figyelmeztethet egy új letöltésnél. Kattints a **További
 információ**, majd a **Futtatás mindenképp** gombra. A fájl ellenőrzéséhez futtasd a
-`Get-FileHash SharkyClips-Setup-1.2.118.exe` parancsot a PowerShellben, és hasonlítsd össze a
+`Get-FileHash SharkyClips-Setup-1.2.119.exe` parancsot a PowerShellben, és hasonlítsd össze a
 [kiadás oldalán](https://github.com/utkualsir/sharkyclips/releases/latest) lévő `.sha256` fájllal.
 
 <p align="center"><img src="docs/screenshots/smartscreen.png" width="560" alt="SmartScreen: kattints a További információ, majd a Futtatás mindenképp gombra"></p>
@@ -189,12 +189,13 @@ Nem. Minden a gépeden készül. Egy klip csak akkor hagyja el a gépedet, ha me
 platformon, amelyet te magad kötöttél be.
 
 **Magától posztol a TikTokra és az Instagramra?**
-Még nem. A SharkyClips kitölti a feltöltőoldalt, a Közzétételt pedig te nyomod meg. A YouTube-ra
-egyszeri bekötés után magától tölt fel. A SharkyClips Google-alkalmazása még a Google ellenőrzésére
-vár, ezért a Google figyelmeztető képernyőt mutathat, mielőtt engedélyezed.
-Amíg az alkalmazás a Google tesztmódjában van, a Google legfeljebb 100 embert enged csatlakozni. Ha nem
-tudsz csatlakozni, használd a saját ingyenes Google-projektedet: Beállítások > YouTube > **Speciális:
-saját Google-projekt használata**. Ennek saját korlátai vannak.
+YouTube: egy kattintás. TikTok, Instagram, Facebook: a videó, a borító és a szöveg készen áll, az
+utolsó lépés a tiéd. Ha bekötöd a saját ingyenes Zernio-fiókodat, az Instagramra és a TikTokra is
+automatikusan megy ki. A SharkyClips Google-alkalmazása még a Google ellenőrzésére vár, ezért a
+Google figyelmeztető képernyőt mutathat, mielőtt engedélyezed. Amíg az alkalmazás a Google
+tesztmódjában van, a Google legfeljebb 100 embert enged csatlakozni. Ha nem tudsz csatlakozni,
+használd a saját ingyenes Google-projektedet: Beállítások > YouTube > **Speciális: saját
+Google-projekt használata**. Ennek saját korlátai vannak.
 
 **Milyen játékokat ismer?**
 A League of Legendst (meccsadatokkal) és a Delta Force-t, a játék képernyőjéről olvasva. A Valorant,

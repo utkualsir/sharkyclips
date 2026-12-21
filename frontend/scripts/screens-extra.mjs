@@ -49,15 +49,15 @@ for (const theme of THEMES) {
     const page = await ctx.newPage();
     await page.goto(`${fresh}/#/`);
     try {
-      await page.waitForSelector(".welcome", { timeout: 20000 });
+      await page.waitForSelector('[data-testid="first-start"]', { timeout: 20000 });
       await page.waitForTimeout(600);
       await shot(page, "welcome", theme);
-      const next = page.locator(".welcome-btn-primary").first();
-      if (await next.count()) {
-        await next.click();
-        await page.waitForTimeout(800);
-        await shot(page, "welcome-2", theme);
-      }
+      // a second theme meets a server that was answered already: the two cards stay until one is chosen
+      await page.click('[data-testid="first-normal"]');
+      await page.waitForSelector('[data-testid="first-choice"]');
+      await page.waitForTimeout(800);
+      await shot(page, "welcome-2", theme);
+      if (theme !== THEMES[THEMES.length - 1]) await page.request.put(`${fresh}/api/settings`, { data: { onboarding_done: false }, headers: await apiHeaders(fresh) });
     } catch (e) {
       console.log("FAILED welcome", String(e).split("\n")[0]);
     }
@@ -82,7 +82,7 @@ for (const theme of THEMES) {
     const page = await ctx.newPage();
     await page.goto(`${fresh}/#/library`);
     await page.waitForTimeout(800);
-    for (let k = 0; k < 4 && (await page.locator(".modal-backdrop, .welcome").count()); k++) {
+    for (let k = 0; k < 4 && (await page.locator('.modal-backdrop, [data-testid="first-start"]').count()); k++) {
       await page.keyboard.press("Escape");
       await page.waitForTimeout(250);
     }

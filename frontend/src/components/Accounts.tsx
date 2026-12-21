@@ -7,6 +7,7 @@ import { useI18n } from "../i18n";
 import { accountsApi, TARGET_NAME, type Account, type Accounts, type Quota, type Target } from "../multipost";
 import { useToast } from "../toast";
 import { Icon } from "./Icons";
+import { OwnKeys } from "./OwnKeys";
 import { PlatformIcon } from "./PlatformIcons";
 import { AutoSwitch, TikTokStudioBox } from "./TikTokStudio";
 import { CopyButton, Modal, Sep } from "./ui";
@@ -509,6 +510,7 @@ export function AccountsSection({ className = "card setting acc-section" }: { cl
         <p>{t("acc.lede")}</p>
       </div>
       <AccountsGrid />
+      <OwnKeys />
     </section>
   );
 }
@@ -519,6 +521,7 @@ export function ConnectDialog({ p, onClose }: { p: Target; onClose: () => void }
   return (
     <Modal title={t("acc.connect_title", { name: TARGET_NAME[p] })} onClose={onClose} top wide>
       <AccountsGrid only={p} />
+      {p !== "youtube" && <OwnKeys only={p} />}
     </Modal>
   );
 }

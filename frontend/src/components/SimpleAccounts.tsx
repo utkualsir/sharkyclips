@@ -9,6 +9,7 @@ import { useMeta } from "../meta";
 import { accountsApi, TARGET_NAME, type SimpleAccount, type SimpleAccounts as Simple, type Social, type Target } from "../multipost";
 import { useToast } from "../toast";
 import { AccountPicture, accountsChanged } from "./Accounts";
+import { OwnKeys } from "./OwnKeys";
 import { PlatformIcon } from "./PlatformIcons";
 import { ConnectYoutube, setTipSeen, useYoutubeConnect, WarningTip } from "./YoutubeConnect";
 
@@ -185,19 +186,25 @@ export function SimpleAccounts() {
                     <bdi>{x.account}</bdi>
                   </span>
                 )}
-                {x && !x.connected && p !== "youtube" && (
+                {x?.service && (
+                  <span className="sacc-note" data-testid={`sacc-service-${p}`}>
+                    <bdi>{x.service_account}</bdi> · {t("svc.via", { service: x.service })}
+                  </span>
+                )}
+                {x && !x.connected && !x.service && p !== "youtube" && (
                   <span className="muted sacc-note" data-testid={`sacc-note-${p}`}>
                     {x.note?.message ? [x.note.message, x.note.hint].filter(Boolean).join(" ") : t(x.filled_page ? "acc.simple_filled" : "acc.simple_helped")}
                   </span>
                 )}
               </div>
-              {x ? <Pill on={x.connected} /> : <span className="sacc-pill-ph" aria-hidden="true" />}
+              {x ? <Pill on={x.connected || !!x.service} /> : <span className="sacc-pill-ph" aria-hidden="true" />}
               {x && (p === "youtube" ? <YoutubeButton a={x} onDone={load} /> : <SocialButton a={x} onDone={load} />)}
               {x?.connected && <Disconnect p={p} onDone={load} />}
             </li>
           );
         })}
       </ul>
+      <OwnKeys />
     </div>
   );
 }

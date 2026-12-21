@@ -1473,7 +1473,7 @@
   align-items: center;
   gap: 6px;
   margin-top: 6px;
-  font-size: 0.85em;
+  font-size: max(0.85em, var(--fs-min, 0px));
   color: var(--muted);
   cursor: pointer;
 }

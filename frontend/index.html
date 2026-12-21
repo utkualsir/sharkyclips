@@ -42,6 +42,8 @@
           var l = localStorage.getItem("cf-lang") || "tr";
           document.documentElement.lang = l;
           document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
+          // 1.2.119 Easy mode (big letters and buttons, uimode.tsx); the full-tools view stays as it is
+          if (localStorage.getItem("sc-big") === "1" && localStorage.getItem("sc-ui-mode") !== "pro") root.setAttribute("data-big", "on");
           // Animation level (Settings > Animations); the system's "reduce motion" setting means off (motion.tsx).
           var m = localStorage.getItem("sc-motion") || "full";
           var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -191,7 +191,7 @@
   position: absolute;
   inset-block-start: 3px;
   inset-inline-start: 4px;
-  font-size: 0.72rem;
+  font-size: max(0.72rem, var(--fs-min, 0px));
   color: var(--muted);
   white-space: nowrap;
 }
@@ -379,7 +379,7 @@
 .ce-here kbd,
 .ce-keys kbd {
   font-family: var(--font-mono, monospace);
-  font-size: 0.72rem;
+  font-size: max(0.72rem, var(--fs-min, 0px));
   padding: 0 5px;
   border-radius: 4px;
   border: 1px solid var(--border-strong);
@@ -419,7 +419,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.78rem;
+  font-size: max(0.78rem, var(--fs-min, 0px));
   margin-inline-start: auto;
   margin-inline-end: 8px;
 }

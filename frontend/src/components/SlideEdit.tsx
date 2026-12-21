@@ -154,7 +154,7 @@ export function SlideEdit({
               )}
             </div>
             <p>{t("slideshow.order_hint")}</p>
-            {v.kind.value === "steps" && <Captions job={captions} write={writeCaptions} />}
+            {v.kind.value === "steps" && v.photos.length <= v.many.best && <Captions job={captions} write={writeCaptions} />}
             {chosen >= 0 && <Picked key={picked} v={v} p={v.photos[chosen]} i={chosen} move={move} change={change} close={() => setPicked(null)} />}
             <ol className="ss-grid sl-grid">
               {v.photos.map((p, i) => (

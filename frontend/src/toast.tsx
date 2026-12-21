@@ -3,6 +3,7 @@ import { Icon } from "./components/Icons";
 import { openFeedback } from "./feedback";
 import { useI18n } from "./i18n";
 import { isUserFix } from "./api";
+import { plainError, rawError } from "./plainerror";
 
 interface Toast {
   id: number;
@@ -23,7 +24,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const { t: tr } = useI18n();
   const push = useCallback((t: Omit<Toast, "id">) => {
     const id = Date.now() + Math.random();
-    setToasts((ts) => [...ts.slice(-3), { ...t, id }]);
+    const p = t.kind === "err" ? plainError(t.text, t.hint) : null;
+    setToasts((ts) => [...ts.slice(-3), { ...t, ...(p && { text: p.message, hint: p.hint }), id }]);
     // 1.2.117: on the photo slideshow's screens no message goes away by itself (no time pressure)
     if (location.hash.startsWith("#/slideshow")) return;
     window.setTimeout(() => setToasts((ts) => ts.filter((x) => x.id !== id)), t.ms ?? (t.kind === "err" ? 9000 : 4500));
@@ -37,14 +39,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <Icon name={t.kind === "err" ? "alert" : "check"} className="icon" />
             <div style={{ flex: 1, minWidth: 0 }}>
               <div>{t.text}</div>
-              {t.hint && <div className="muted" style={{ fontSize: 12.5, marginTop: 2 }}>{t.hint}</div>}
+              {t.hint && <div className="muted" style={{ fontSize: "max(12.5px, var(--fs-min, 0px))", marginTop: 2 }}>{t.hint}</div>}
             </div>
             {!t.action && t.kind === "err" && !t.noReport && !isUserFix(t.text) && (
               // 1.2.74: every error message offers "Report" (a pre-filled GitHub form, see feedback.ts)
               <button
                 className="btn btn-sm btn-ghost"
                 title={tr("fb.hint")}
-                onClick={() => openFeedback("bug", [t.text, t.hint].filter(Boolean).join(" - "))}
+                onClick={() => openFeedback("bug", rawError(t.text) !== t.text ? rawError(t.text) : [t.text, t.hint].filter(Boolean).join(" - "))}
               >
                 {tr("fb.report")}
               </button>

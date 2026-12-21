@@ -1,3 +1,4 @@
+import { plainError } from "../plainerror";
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError, type Job } from "../api";
 import { useAppState } from "../appstate";
@@ -64,7 +65,7 @@ export function UpdateBar() {
       })
       .catch((e: ApiError) => {
         if (e.code === "update_busy") {
-          setBusyN(Number(e.message.match(/\d+/)?.[0] ?? 1));
+          setBusyN(Number(e.raw.match(/\d+/)?.[0] ?? 1));
           setPhase("ask");
         } else {
           setError(e.message);
@@ -89,7 +90,7 @@ export function UpdateBar() {
         void reloadWhenNewVersion(meta?.version ?? state?.version ?? "");
       }
     } else if (job.status === "error" || job.status === "cancelled") {
-      setError(job.error?.message ?? t("update.failed"));
+      setError(plainError(job?.error?.message, job?.error?.hint).message || t("update.failed"));
       setPhase("error");
     }
   }, [job, phase, meta?.version, state?.version, t]);

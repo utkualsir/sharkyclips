@@ -1,3 +1,4 @@
+import { plainError } from "../plainerror";
 import { useEffect, useState } from "react";
 import { useCountUp } from "../motion";
 import {
@@ -84,7 +85,7 @@ export function SignalStats({
             <>
               <div className="divider" />
               <div style={{ display: "grid", gap: 8 }}>
-                <span className="muted" style={{ fontSize: 12.5 }}>
+                <span className="muted" style={{ fontSize: "max(12.5px, var(--fs-min, 0px))" }}>
                   {t("signals.keywords")}
                 </span>
                 <div className="cand-reasons">
@@ -132,7 +133,7 @@ function ChatSection({
           {t("chat.title")}
         </span>
         {chat.messages === 0 ? (
-          <span className="muted" style={{ fontSize: 12.5 }}>
+          <span className="muted" style={{ fontSize: "max(12.5px, var(--fs-min, 0px))" }}>
             {t("chat.quiet")}
           </span>
         ) : (
@@ -148,7 +149,7 @@ function ChatSection({
                 {chat.ratio != null && (
                   <span
                     className={hot ? "gold" : "muted"}
-                    style={{ fontSize: 12 }}
+                    style={{ fontSize: "max(12px, var(--fs-min, 0px))" }}
                   >
                     <Sep />
                     {t("chat.vs_usual", { x: num(chat.ratio, 1) })}
@@ -244,7 +245,7 @@ function ScoreRing({
       {label ? (
         <span className="chip chip-gold">{t(`publish.label.${label}`)}</span>
       ) : (
-        <span className="muted" style={{ fontSize: 12 }}>
+        <span className="muted" style={{ fontSize: "max(12px, var(--fs-min, 0px))" }}>
           {t("publish.viral")}
         </span>
       )}
@@ -289,8 +290,8 @@ function publishState(
   if (lastAnalyze?.status === "error" && lastAnalyze.error) {
     return {
       kind: "error",
-      message: lastAnalyze.error.message,
-      hint: lastAnalyze.error.hint,
+      message: plainError(lastAnalyze?.error?.message, lastAnalyze?.error?.hint).message,
+      hint: plainError(lastAnalyze?.error?.message, lastAnalyze?.error?.hint).hint,
       job: lastAnalyze,
     };
   }
@@ -467,7 +468,7 @@ export function PublishPanel({
               <div className="sig-list" style={{ width: "100%", gap: 8 }}>
                 {SUBS.map((k) => (
                   <div className="sig" key={k} style={{ gap: 4 }}>
-                    <div className="sig-top" style={{ fontSize: 11.5 }}>
+                    <div className="sig-top" style={{ fontSize: "max(11.5px, var(--fs-min, 0px))" }}>
                       <span className="muted">{t(`publish.sub.${k}`)}</span>
                       <span className="val">{num(pub.sub_scores![k])}</span>
                     </div>
@@ -485,7 +486,7 @@ export function PublishPanel({
             {cand?.llm?.what_happens && (
               <p
                 className="muted"
-                style={{ margin: "0 0 12px", fontSize: 12.5, lineHeight: 1.5 }}
+                style={{ margin: "0 0 12px", fontSize: "max(12.5px, var(--fs-min, 0px))", lineHeight: 1.5 }}
                 lang="en"
                 dir="ltr"
               >
@@ -625,7 +626,7 @@ export function PublishPanel({
             <Advanced label={t("publish.cover")} className="pub-block inline">
               <div className="pub-block">
                 <div className="pub-row">
-                  <span className="muted" style={{ fontSize: 12 }}>
+                  <span className="muted" style={{ fontSize: "max(12px, var(--fs-min, 0px))" }}>
                     {t("publish.cover_hint")}
                   </span>
                   {pub.cover_prompt && <CopyButton text={pub.cover_prompt} />}

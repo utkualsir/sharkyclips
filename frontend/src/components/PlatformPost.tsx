@@ -1,4 +1,5 @@
 // 1.2.18: the Easy upload button's platform picker and the TikTok / Reels post flow.
+import { plainError } from "../plainerror";
 import { useEffect, useRef, useState } from "react";
 import type { PlatformClipState } from "../api";
 import { copyText, platformsApi, type Platform, type PlatformAiVoice, type PlatformsOverview, type PostPlatform } from "../extras";
@@ -114,7 +115,7 @@ export function PlatformPost({
       toast({ kind: "ok", text: t("platform.file_ready", { name }), hint: state.file });
     }
     if ((was === "exporting" || was === "uploading") && state?.status === "error") {
-      toast({ kind: "err", text: state.error?.message ?? t("platform.failed", { name }), hint: state.error?.hint ?? undefined });
+      toast({ kind: "err", text: plainError(state?.error?.message, state?.error?.hint).message || t("platform.failed", { name }), hint: plainError(state?.error?.message, state?.error?.hint).hint ?? undefined });
     }
   }, [state?.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -176,7 +177,7 @@ export function PlatformPost({
         <>
           {st === "error" && (
             <p className="ez-up-error" role="alert">
-              <Icon name="alert" size={15} /> {state?.error?.message}
+              <Icon name="alert" size={15} /> {plainError(state?.error?.message, state?.error?.hint).message}
             </p>
           )}
           <PlatformAiSwitches sw={sw} names={name} semi={mode === "semi"} />

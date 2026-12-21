@@ -23,7 +23,7 @@ export function ShortcutSheet({ onClose }: { onClose: () => void }) {
           </div>
         ))}
       </div>
-      <p className="muted" style={{ margin: "14px 0 0", fontSize: 12.5 }}>
+      <p className="muted" style={{ margin: "14px 0 0", fontSize: "max(12.5px, var(--fs-min, 0px))" }}>
         {t("keys.note")}
       </p>
     </Modal>

@@ -45,6 +45,11 @@ export const RTL = new Set(["ar"]);
 // First launch: English, unless a language was already chosen (1.2.53).
 const DEFAULT = "en";
 
+/** 1.2.119: the text of a key in the language shown now, for code outside React (plainerror.ts) */
+let now = DEFAULT;
+export const langNow = () => now;
+export const tNow = (key: string) => loaded[now]?.[key] ?? (en as Catalog)[key] ?? key;
+
 type Vars = Record<string, string | number>;
 export type T = (key: string, vars?: Vars) => string;
 
@@ -99,6 +104,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<I18n>(() => {
     const cat = (loaded[lang] ?? en) as Catalog;
+    now = lang;
     const plural = new Intl.PluralRules(lang);
     const t: T = (key, vars) => {
       let s: string | undefined;

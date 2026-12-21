@@ -4,14 +4,16 @@ import { useCallback, useEffect, useState } from "react";
 import { api, type Job } from "../api";
 import { useI18n } from "../i18n";
 import { useMeta } from "../meta";
-import { TARGET_NAME, type Target } from "../multipost";
+import { TARGET_NAME, type Social, type Target } from "../multipost";
 import { shareApi, type Batch, type LeftOut, type ShareBody, type SharePlan } from "../share";
+import { whyText } from "../services";
 import { SLIDE_CID, slideshowApi, slideUrls, type SlideChange, type SlideshowView } from "../slideshow";
 import { useToast } from "../toast";
 import { ConnectDialog } from "./Accounts";
 import { Icon } from "./Icons";
 import { PlatformIcon } from "./PlatformIcons";
 import { problemText } from "./PublishAll";
+import { TikTokLine } from "./OwnKeys";
 import { ShareSheet, whereText } from "./ShareSheet";
 import type { PhoneLink } from "./SlideDialogs";
 import { SaveText, type Note } from "./SlideParts";
@@ -63,6 +65,8 @@ export function SlideShare({
   const [already, setAlready] = useState<SharePlan["rows"][number]["already"]>([]);
   const [where, setWhere] = useState<Target[]>(["youtube", "facebook"]);
   const [byHand, setByHand] = useState(false);
+  // 1.2.119: Instagram / TikTok that could go by themselves with the user's own key (without music)
+  const [selfToo, setSelfToo] = useState<Target[]>([]);
   const [connect, setConnect] = useState<Target | null>(null);
 
   const fresh = !!v.export?.fresh;
@@ -106,20 +110,24 @@ export function SlideShare({
         // only what goes by itself: without a connected Facebook Page there is nothing to do by hand here
         const hand = p.rows.some((r) => r.platforms.some((x) => x.platform === "facebook" && x.by_hand));
         const to: Target[] = hand ? ["youtube"] : ["youtube", "facebook"];
+        // sent to the phone = Instagram / TikTok are posted from the phone by the person: never also by themselves (double post)
+        const self = v.shapes.includes("tall") && !v.phone_sent ? (["reels", "tiktok"] as Target[]).filter((x) => p.platforms[x].service || (p.platforms[x].connected && p.platforms[x].mode === "api" && x === "reels")) : [];
         setWhere(to);
-        if (hand) p = await shareApi.plan(v.id, shareBody(v, to));
+        if (hand || self.length) p = await shareApi.plan(v.id, shareBody(v, [...to, ...self]));
+        setSelfToo(self.filter((x) => p.rows.some((r) => r.platforms.some((y) => y.platform === x))));
         setLeft(leftOf(p));
         setAlready(p.rows.flatMap((r) => r.already ?? []));
         if (p.count) setPlan(p);
         else setResult(true);
       })
       .catch(() => oops(ask));
-  const publish = () => {
+  const publish = (to: Target[] = where) => {
     setPlan(null);
+    setWhere(to);
     setResult(true);
     setSending(true);
     shareApi
-      .publish(v.id, shareBody(v, where))
+      .publish(v.id, { ...shareBody(v, to), consent: to.includes("tiktok") })
       .then((r) => setLeft(leftOf(r.plan)))
       .then(reload)
       .catch(() => {
@@ -127,6 +135,16 @@ export function SlideShare({
         oops(ask);
       })
       .finally(() => setSending(false));
+  };
+  const withMusic = () => {
+    const rest = (plan?.rows ?? []).some((r) => r.platforms.some((x) => where.includes(x.platform)));
+    setSelfToo([]);
+    if (rest) publish();
+    else {
+      setPlan(null);
+      setResult(true);
+    }
+    phone.start("video");
   };
   const going = [...new Set((plan?.rows ?? []).flatMap((r) => r.platforms.map((p) => p.platform)))].map((p) => TARGET_NAME[p]);
   const titles = v.words.titles.includes(v.words.title) ? v.words.titles : [v.words.title, ...v.words.titles];
@@ -240,7 +258,31 @@ export function SlideShare({
         )}
       </div>
 
-      {plan && (
+      {plan && selfToo.length > 0 && (
+        <Modal title={t("slideshow.music_ask")} onClose={() => setPlan(null)}>
+          <div className="sl-ask sl-choice" data-testid="sl-ask">
+            <button type="button" className="sl-card" onClick={withMusic} data-testid="sl-music-own">
+              <Icon name="music" size={34} />
+              <span>
+                <b>{t("slideshow.music_own")}</b>
+                <span>{t("slideshow.music_own_d")}</span>
+              </span>
+            </button>
+            <button type="button" className="sl-card" onClick={() => publish([...where, ...selfToo])} data-testid="sl-music-none">
+              <Icon name="upload" size={34} />
+              <span>
+                <b>{t("slideshow.music_none")}</b>
+                <span>{t("slideshow.music_none_d", { where: whereText(going, lang) })}</span>
+              </span>
+            </button>
+            {selfToo.includes("tiktok") && <TikTokLine />}
+            <button type="button" className="btn sl-btn" onClick={() => setPlan(null)} data-testid="sl-no">
+              {t("slideshow.ask_no")}
+            </button>
+          </div>
+        </Modal>
+      )}
+      {plan && !selfToo.length && (
         <Modal title={t("slideshow.ask_title")} onClose={() => setPlan(null)}>
           <div className="sl-ask" data-testid="sl-ask">
             <p>{t("slideshow.ask", { where: whereText(going, lang) })}</p>
@@ -249,7 +291,7 @@ export function SlideShare({
               <button type="button" className="btn sl-btn" onClick={() => setPlan(null)} data-testid="sl-no">
                 {t("slideshow.ask_no")}
               </button>
-              <button type="button" className="btn btn-primary sl-btn sl-main-btn" data-testid="sl-yes" onClick={publish}>
+              <button type="button" className="btn btn-primary sl-btn sl-main-btn" data-testid="sl-yes" onClick={() => publish()}>
                 {t("slideshow.ask_yes")}
               </button>
             </div>
@@ -259,13 +301,14 @@ export function SlideShare({
       {result && !phone.shown && !byHand && !connect && (
         <Result
           v={v}
+          where={where}
           left={left}
           batch={batch}
           already={already}
           sending={sending}
           onClose={() => setResult(false)}
           onConnect={setConnect}
-          onAgain={publish}
+          onAgain={() => publish()}
           onPhone={() => phone.start("video")}
           onHere={() => setByHand(true)}
         />
@@ -304,6 +347,7 @@ function leftOf(p: SharePlan): Partial<Record<Target, LeftOut>> {
 /** One line per place: what is live, what is on its way, and the two that are shared from the phone. */
 function Result({
   v,
+  where: sentTo,
   left,
   batch,
   already,
@@ -315,6 +359,8 @@ function Result({
   onHere,
 }: {
   v: SlideshowView;
+  /** where this video was sent by itself */
+  where: Target[];
   left: Partial<Record<Target, LeftOut>>;
   batch: Batch | null;
   already: SharePlan["rows"][number]["already"];
@@ -338,6 +384,8 @@ function Result({
     const later = states.flatMap((s) => s.planned.filter((x) => x.platform === p && !x.by_hand))[0];
     const tried = (batch?.rows ?? []).filter((r) => r.platforms?.includes(p));
     const why = tried.map((r) => r.left?.[p]).find((x) => !!x) ?? left[p]; // also one that stopped before it began
+    const note = states.flatMap((s) => (s.notes ?? []).filter((x) => x.platform === p))[0]; // 1.2.119: the user's own key couldn't do it
+    if (note && !out.length && !bad.length) return { kind: "hand", text: t("slideshow.res_hand", { name }), more: whyText(t, note.code, note.service, p as Social) };
     if (busy || (sending && !out.length)) {
       const pct = states.find((s) => s.busy.includes(p))?.progress;
       return { kind: "busy", text: pct != null ? t("slideshow.res_busy_pct", { name, p: num(Math.round(pct * 100)) }) : t("slideshow.res_busy", { name }) };
@@ -384,6 +432,8 @@ function Result({
     </li>
   );
   const tall = v.shapes.includes("tall");
+  const self = (["reels", "tiktok"] as Target[]).filter((p) => sentTo.includes(p)).map((p) => [p, row(p)] as const);
+  const phoneToo = tall && !(self.length === 2 && self.every(([, r]) => ["out", "busy", "wait"].includes(r.kind)));
   return (
     <Modal title={t("slideshow.res_title")} onClose={onClose}>
       <div className="sl-ask" data-testid="sl-result" data-share-result>
@@ -392,7 +442,9 @@ function Result({
           {fb.kind !== "off" && line("facebook", fb)}
           {tall &&
             (["reels", "tiktok"] as Target[]).map((p) =>
-              shared(p) || sent ? (
+              self.some(([x, r]) => x === p && r.kind !== "off" && !(sent && r.kind === "hand")) ? (
+                line(p, self.find(([x]) => x === p)![1])
+              ) : shared(p) || sent ? (
                 <li key={p} data-testid={`sl-res-${p}`} data-kind={shared(p) ? "out" : "phone"}>
                   <PlatformIcon p={p} size={32} />
                   <div>
@@ -405,7 +457,7 @@ function Result({
               ) : null,
             )}
         </ul>
-        {tall && (
+        {phoneToo && (
           <section className="sl-hand" aria-labelledby="sl-hand-h">
             <h3 id="sl-hand-h">{t(sent ? "slideshow.hand_again" : "slideshow.hand_title")}</h3>
             <p>{t("slideshow.music_line")}</p>
@@ -419,7 +471,7 @@ function Result({
             </div>
           </section>
         )}
-        <button type="button" className={`btn sl-btn${tall && !sent ? "" : " btn-primary"}`} onClick={onClose} data-testid="sl-res-done">
+        <button type="button" className={`btn sl-btn${phoneToo && !sent ? "" : " btn-primary"}`} onClick={onClose} data-testid="sl-res-done">
           {t("slideshow.res_done")}
         </button>
       </div>

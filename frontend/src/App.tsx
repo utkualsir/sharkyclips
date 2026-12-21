@@ -15,14 +15,14 @@ import { IgManualBar } from "./components/IgManual";
 import { YoutubeSignedOutBanner } from "./components/YoutubeConnect";
 import { SetupBanner } from "./components/SetupDownloads";
 import Launch from "./components/Launch";
-import { Onboarding } from "./components/Welcome";
+import { FirstStart } from "./components/Welcome";
 import { jobLabel, Sep } from "./components/ui";
 import { useI18n } from "./i18n";
 import { isActive, useJobs } from "./jobs";
 import Library from "./pages/Library";
 import ProjectPage from "./pages/Project";
 import EasyHome from "./pages/EasyHome";
-import { EasyTour, SimpleViewButton } from "./components/Easy";
+import { EasyTour, SimpleViewButton, tourAsked, tourOver } from "./components/Easy";
 import { useUiMode } from "./uimode";
 import { HandoffHost } from "./components/Handoff";
 import { CoreFlowGuard } from "./components/CoreFlowGuard";
@@ -281,7 +281,7 @@ function ShutdownBanner() {
 export default function App() {
   const route = useRoute();
   const { state, set } = useAppState();
-  const { mode, settings: ui, update: updateUi } = useUiMode();
+  const { mode, update: updateUi } = useUiMode();
   const easy = mode === "easy";
   useScrolled();
   useEffect(() => setPreloader((r) => ((easy ? EASY_CODE : PRO_CODE)[r.name] ?? CODE[r.name])?.preload() ?? Promise.resolve()), [easy]);
@@ -298,8 +298,7 @@ export default function App() {
     !showOnboarding &&
     !autoWhatsNew &&
     !manualWhatsNew &&
-    !!ui &&
-    !ui.tour_done &&
+    tourAsked() &&
     route.name === "library";
   const closeWhatsNew = () => {
     if (autoWhatsNew && state?.whats_new)
@@ -374,8 +373,8 @@ export default function App() {
           onClose={closeWhatsNew}
         />
       )}
-      {showOnboarding && <Onboarding onDone={() => setOnboarded(true)} />}
-      {showTour && <EasyTour onDone={() => updateUi({ tour_done: true })} />}
+      {showOnboarding && <FirstStart onDone={() => setOnboarded(true)} />}
+      {showTour && <EasyTour onDone={() => (tourOver(), updateUi({ tour_done: true }))} />}
       {!splashDone && <Launch ready={!!state} onDone={() => setSplashDone(true)} />}
     </>
   );

@@ -776,7 +776,7 @@ export function YoutubeCard({ isLocal, quota, onQuota }: { isLocal: boolean; quo
               onStatus={setYt}
               onDisconnect={isLocal ? () => window.confirm(t("acc.disconnect_yt_q")) && run(api.youtubeDisconnect) : undefined}
               meta={
-                <div className="muted" style={{ fontSize: 12 }}>
+                <div className="muted" style={{ fontSize: "max(12px, var(--fs-min, 0px))" }}>
                   {t("yt.connected_since", { when: relTime(yt.connected_at ?? "") })}
                 </div>
               }
@@ -793,12 +793,12 @@ export function YoutubeCard({ isLocal, quota, onQuota }: { isLocal: boolean; quo
             {/* 1.2.75: honest quota (exact with an own client, "shared daily pool" with the built-in one) */}
             <YouTubeQuota compact />
             {yt.token_protection && (
-              <span className="muted" style={{ fontSize: 12 }}>
+              <span className="muted" style={{ fontSize: "max(12px, var(--fs-min, 0px))" }}>
                 <Icon name="lock" size={12} /> {t(`yt.token_${yt.token_protection}`)}
               </span>
             )}
             {yt.last_synced && (
-              <span className="muted" style={{ fontSize: 12 }}>
+              <span className="muted" style={{ fontSize: "max(12px, var(--fs-min, 0px))" }}>
                 {t("yt.synced", { when: relTime(new Date(yt.last_synced * 1000).toISOString()) })}
               </span>
             )}

@@ -88,6 +88,14 @@ def _clip(project: Project, shape: str | None = None) -> dict | None:
     return None
 
 
+def _phone_sent(project: Project, data: dict) -> str | None:
+    """1.2.119: a video of exactly the same photos already went to the phone = Instagram / TikTok are posted from the phone
+    by the person: this one never goes there by itself either (the same video never goes out twice)."""
+    if data.get("phone_sent"):
+        return data["phone_sent"]
+    return next((t for o in S.twins(project, data) if (t := S.load(o).get("phone_sent"))), None)
+
+
 def _share_status(project: Project) -> dict | None:
     try:
         from . import multipost as M, share
@@ -160,13 +168,13 @@ def view(project: Project) -> dict:
         "limits": {"min_photos": S.MIN_PHOTOS, "max_photos": S.MAX_PHOTOS, "text_max": S.TEXT_MAX, "hook_max": S.HOOK_MAX,
                    "max_bytes": S.MAX_PHOTO_BYTES},
         "tidy": {**poor, "ask": ask},
-        "many": {"ask": n > S.MANY and data.get("many") is None and not ask, "best": S.BEST, "advice": S.advice(data), "how": data.get("many")},
+        "many": {**(m := S.many(data)), "ask": m["ask"] and not ask, "auto": m["auto"] and not ask},
         "transitions": list(S.TRANSITIONS), "undo": len(h["undo"]), "redo": len(h["redo"]),
         "words": {**W.final(project, data), "cover": S.cover_photo(data), "fresh": W.fresh(project, data)},
         "business": B.load(), "exports": exports,
         "export": {**first, "fresh": len(exports) == len(shapes) and all(x["fresh"] for x in exports.values()),
                    "folder": meta.get("saved_folder")} if first else None,
-        "share": _share_status(project) if first else None, "jobs": _jobs(project), "phone_sent": data.get("phone_sent"),
+        "share": _share_status(project) if first else None, "jobs": _jobs(project), "phone_sent": _phone_sent(project, data) if first else data.get("phone_sent"),
     }
 
 

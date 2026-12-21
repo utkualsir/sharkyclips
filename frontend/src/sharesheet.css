@@ -833,6 +833,6 @@
   overflow: hidden;
   overflow-wrap: anywhere;
   min-width: 0;
-  font-size: 0.85em;
+  font-size: max(0.85em, var(--fs-min, 0px));
   color: var(--muted);
 }

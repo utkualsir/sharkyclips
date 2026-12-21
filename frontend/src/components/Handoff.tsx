@@ -4,6 +4,7 @@
 // hashtags on the clipboard, shows the file and opens the upload page; then two steps (drag the video in,
 // paste) and "I shared it" moves on to the next platform. 1.2.116: HelpSteps is also the part of the share
 // sheet's result screen that does this by itself.
+import { plainError } from "../plainerror";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { copyText, platformsApi } from "../extras";
 import { useI18n } from "../i18n";
@@ -219,7 +220,7 @@ function HandoffDialog({ req, onClose }: { req: HandoffRequest; onClose: () => v
           </p>
           {s.error && (
             <p className="field-hint">
-              {s.error.message} {s.error.hint}
+              {plainError(s?.error?.message, s?.error?.hint).message} {plainError(s?.error?.message, s?.error?.hint).hint}
             </p>
           )}
           <button type="button" className="btn" onClick={() => retry(p)}>

@@ -203,6 +203,7 @@ def main() -> int:
     version = (G.REPO / "VERSION").read_text(encoding="utf-8").strip()
     (home / "config.json").write_text(json.dumps({
         "workspace_dir": str(ws), "onboarding_done": True, "llm_enabled": args.ai, "ui_mode": "easy", "ui_language": args.lang,
+        "ui_big": os.environ.get("GOLDEN_BIG") == "1",
         "seen_version": version, "updates_seen": [version], "easy_tour_done": True, "platform_modes": {"tiktok": "semi"}}), encoding="utf-8")
     fake, meta = FakeYouTube(), FakePlatforms()
     google = fake.start()

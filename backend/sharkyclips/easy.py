@@ -80,7 +80,7 @@ def ui_mode() -> str:
 
 def settings() -> dict:
     # 1.2.82: no planning: uploads go out now (an old "auto" in config.json is kept but ignored)
-    return {"mode": ui_mode(), "tour_done": bool(config.get("easy_tour_done")),
+    return {"mode": ui_mode(), "big": config.get("ui_big") is True, "tour_done": bool(config.get("easy_tour_done")),
             "upload_when": "now",
             "open_folder": config.get("easy_open_folder") is not False,
             "downloads": str(downloads_root()), **fx_settings(),
@@ -94,6 +94,10 @@ def save_settings(body: dict) -> dict:
     changes: dict = {}
     if body.get("mode") in MODES_UI:
         changes["ui_mode"] = body["mode"]
+    if "big" in body:  # 1.2.119 "Easy mode": big letters and buttons; it belongs to the simple view
+        changes["ui_big"] = bool(body["big"])
+        if body["big"]:
+            changes["ui_mode"] = "easy"
     if "tour_done" in body:
         changes["easy_tour_done"] = bool(body["tour_done"])
     if "open_folder" in body:
@@ -419,7 +423,7 @@ def reveal_file(path: Path) -> bool:
 
 NOTICE_TEXT = {
     "en": ("Your clips are ready", "{n} clips from “{title}” are ready to post."),
-    "tr": ("Kliplerin hazır", "“{title}” videosundan {n} klip paylaşıma hazır."),
+    "tr": ("Klipleriniz hazır", "“{title}” videosundan {n} klip paylaşıma hazır."),
     "de": ("Deine Clips sind fertig", "{n} Clips aus „{title}“ sind bereit zum Posten."),
     "hu": ("Elkészültek a klipjeid", "{n} klip készült a(z) „{title}” videóból."), "pl": ("Twoje klipy są gotowe", "Klipy z „{title}”: {n}."),
     "ru": ("Клипы готовы", "{n} клипов из «{title}» готовы к публикации."),

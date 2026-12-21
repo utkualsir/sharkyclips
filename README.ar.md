@@ -27,14 +27,14 @@
 <p align="center"><b>أفلِت فيديو واحصل على مقاطع Shorts جاهزة للنشر. مجاني، على جهازك، بلا اشتراكات.</b></p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/version-1.2.118-0E1A33" alt="الإصدار 1.2.118"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/version-1.2.119-0E1A33" alt="الإصدار 1.2.119"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0E1A33" alt="رخصة MIT"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0E1A33" alt="Windows 10 و 11">
   <img src="https://img.shields.io/badge/languages-12-D9B56A" alt="12 لغة">
 </p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.118/SharkyClips-Setup-1.2.118.exe"><img src="https://img.shields.io/badge/%D9%86%D8%B2%D9%91%D9%84%20%D9%84%D9%80%20Windows-%D9%85%D8%AC%D8%A7%D9%86%D9%8A-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="نزّل لـ Windows" height="44"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.119/SharkyClips-Setup-1.2.119.exe"><img src="https://img.shields.io/badge/%D9%86%D8%B2%D9%91%D9%84%20%D9%84%D9%80%20Windows-%D9%85%D8%AC%D8%A7%D9%86%D9%8A-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="نزّل لـ Windows" height="44"></a>
 </p>
 <p align="center"><sub>Windows 10 / 11 بنظام 64 بت · نحو 390 ميغابايت · <a href="#التثبيت">macOS وطرق تثبيت أخرى</a> · <a href="https://github.com/utkualsir/sharkyclips/releases/latest">كل التنزيلات</a></sub></p>
 
@@ -57,9 +57,9 @@
 الذي يكتب العناوين وتحرير الفيديو كلها تعمل على جهازك. فيديوهاتك تبقى عندك.
 
 ### المشاركة: نقرة واحدة لـ YouTube، وصفحة مملوءة لـ TikTok و Instagram
-اربط YouTube مرة واحدة، فيرفع زر المشاركة مقاطعك مع عنوانها ووصفها ووسومها. أما TikTok و Instagram
-فيفتح SharkyClips صفحة الرفع في متصفحك وقد وُضع فيها الفيديو والنص، وأنت من يضغط نشر. النشر
-التلقائي الكامل على TikTok و Instagram غير متاح بعد.
+YouTube: نقرة واحدة. TikTok و Instagram و Facebook: الفيديو والغلاف والنص جاهزة، والخطوة الأخيرة لك.
+وإذا ربطت حسابك المجاني في Zernio، يُنشر على Instagram و TikTok تلقائيًا أيضًا. Zernio خدمة من شركة
+أخرى وهي اختيارية: أول حسابين فيها مجانيان، ويمر الفيديو عبر خادمها.
 
 ### روابط Kick و Twitch و YouTube
 الصق رابط بث سابق. يتحقق SharkyClips من الطول الحقيقي، ويتخطى الإعلانات، ويكمل تنزيلًا توقف. وللفيديوهات
@@ -134,14 +134,14 @@ Português (Brasil) و Deutsch و Français و Magyar و Polski و Русски�
 
 ### Windows 10 / 11
 
-1. نزّل **SharkyClips-Setup-1.2.118.exe** بالزر أعلاه (نحو 390 ميغابايت).
+1. نزّل **SharkyClips-Setup-1.2.119.exe** بالزر أعلاه (نحو 390 ميغابايت).
 2. افتحه واضغط **التالي** ثم **تثبيت**. لا حاجة إلى صلاحيات المسؤول.
 3. يفتح SharkyClips في نافذته الخاصة. يسألك عن لغتك، ويفحص جهازك، وينزّل مرة واحدة أجزاء الذكاء
    الاصطناعي المناسبة له. بعد ذلك يعمل دون إنترنت.
 
 **"قام Windows بحماية جهاز الكمبيوتر"؟** SharkyClips غير موقّع بعد بشهادة توقيع شيفرة مدفوعة، لذا قد
 يحذّر Microsoft SmartScreen من تنزيل جديد. اضغط **مزيد من المعلومات** ثم **تشغيل على أي حال**. وللتحقق
-من الملف، شغّل `Get-FileHash SharkyClips-Setup-1.2.118.exe` في PowerShell وقارن النتيجة بملف `.sha256`
+من الملف، شغّل `Get-FileHash SharkyClips-Setup-1.2.119.exe` في PowerShell وقارن النتيجة بملف `.sha256`
 في [صفحة الإصدار](https://github.com/utkualsir/sharkyclips/releases/latest).
 
 <p align="center"><img src="docs/screenshots/smartscreen.png" width="560" alt="SmartScreen: اضغط مزيد من المعلومات ثم تشغيل على أي حال"></p>
@@ -181,11 +181,11 @@ macOS 13 أو أحدث. نسخة Mac مختبرة أقل من نسخة Windows.
 لا. كل شيء يُصنع على جهازك. لا يغادر المقطع جهازك إلا عندما تشاركه على منصة ربطتها بنفسك.
 
 **هل ينشر على TikTok و Instagram وحده؟**
-ليس بعد. يملأ SharkyClips صفحة الرفع، وأنت تضغط نشر. أما على YouTube فيرفع وحده بعد ربطه مرة واحدة.
-ما زال تطبيق Google الخاص بـ SharkyClips ينتظر تحقق Google، لذا قد تعرض Google شاشة تحذير قبل أن
-تمنح الإذن.
-وما دام التطبيق في وضع الاختبار لدى Google، تسمح Google لـ 100 شخص على الأكثر بالربط به. إذا لم تستطع
-الربط، فاستخدم مشروعك المجاني الخاص على Google: الإعدادات > YouTube > **متقدم: استخدم مشروعك الخاص على
+YouTube: نقرة واحدة. TikTok و Instagram و Facebook: الفيديو والغلاف والنص جاهزة، والخطوة الأخيرة لك.
+وإذا ربطت حسابك المجاني في Zernio، يُنشر على Instagram و TikTok تلقائيًا أيضًا. ما زال تطبيق Google
+الخاص بـ SharkyClips ينتظر تحقق Google، لذا قد تعرض Google شاشة تحذير قبل أن تمنح الإذن. وما دام
+التطبيق في وضع الاختبار لدى Google، تسمح Google لـ 100 شخص على الأكثر بالربط به. إذا لم تستطع الربط،
+فاستخدم مشروعك المجاني الخاص على Google: الإعدادات > YouTube > **متقدم: استخدم مشروعك الخاص على
 Google**. وله حدوده الخاصة.
 
 **ما الألعاب التي يعرفها؟**

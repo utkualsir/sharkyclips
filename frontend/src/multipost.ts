@@ -10,7 +10,7 @@ export type PostStatus = "idle" | "scheduled" | "preparing" | "uploading" | "pro
 
 /** 1.2.39: semi (default for TikTok / Instagram) = SharkyClips makes the file + copies the caption,
  *  you paste and share; api = posted by itself (automatic posting on + a working token). */
-export type PostMode = "semi" | "api" | "browser" | "assist"; // 1.2.42 browser: TikTok Studio in SharkyClips' own browser; 1.2.70 assist: filled in in your browser, you click Post
+export type PostMode = "semi" | "api" | "browser" | "assist" | "service"; // 1.2.119 service: your own Zernio / Upload-Post key; 1.2.42 browser: TikTok Studio in SharkyClips' own browser; 1.2.70 assist: filled in in your browser, you click Post
 
 /** 1.2.42: why an automatic TikTok post stopped (it then went "by hand"). */
 export interface AutoStop {
@@ -74,6 +74,8 @@ export interface PostState {
   shot?: string | null;
   /** 1.2.70: the assisted upload of this post */
   assist?: import("./assist").AssistSnap | null;
+  /** 1.2.119: it was meant to go by itself with your own key; why it goes the helped way now */
+  service_note?: { code: string; service: string } | null;
 }
 
 export type ClipPosts = Record<Target, PostState> & { total_views: number | null; everywhere: boolean };
@@ -269,6 +271,9 @@ export type SimpleAccount = {
   reconnect: boolean;
   can_connect: boolean;
   filled_page?: boolean;
+  /** 1.2.119: shared by itself with your own key at this service */
+  service?: string | null;
+  service_account?: string | null;
   /** 1.2.116 Meta: the app is approved for everybody; note = how the last Connect ended */
   approved?: boolean;
   note?: { code: string; message: string | null; hint: string | null } | null;

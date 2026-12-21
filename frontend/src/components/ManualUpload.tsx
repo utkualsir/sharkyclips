@@ -1,6 +1,7 @@
 // 1.2.68 "Upload manually": for every platform and every clip. SharkyClips saves the video that
 // fits the platform, shows each text with its own copy button, opens the upload page and the
 // file's folder. "I posted it" marks the clip shared there (and in the upload history).
+import { plainError } from "../plainerror";
 import { useCallback, useEffect, useState } from "react";
 import { useI18n } from "../i18n";
 import { TARGET_NAME, type Target } from "../multipost";
@@ -142,8 +143,8 @@ export function ManualUpload({
         <div className="notice notice-danger" role="alert">
           <Icon name="alert" />
           <div style={{ flex: 1 }}>
-            <div className="notice-title">{v.error?.message ?? t("common.error")}</div>
-            {v.error?.hint && <div className="muted">{v.error.hint}</div>}
+            <div className="notice-title">{plainError(v?.error?.message, v?.error?.hint).message || t("common.error")}</div>
+            {plainError(v?.error?.message, v?.error?.hint).hint && <div className="muted">{plainError(v?.error?.message, v?.error?.hint).hint}</div>}
           </div>
           <button type="button" className="btn" onClick={() => load(true)}>
             <Icon name="refresh" /> {t("common.retry")}

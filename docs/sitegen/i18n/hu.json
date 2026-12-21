@@ -93,7 +93,7 @@
       "Balra a stream, jobbra a kész klip: 9:16-os, felirattal.",
       "A klip a szavakkal kezdődik és ér véget, egy mondat sem marad félbe.",
       "Minden klip címet és pontszámot kap, a legjobbak kerülnek felülre.",
-      "Egy Megosztás gomb a YouTube Shortshoz, a TikTokhoz és az Instagram Reelshez."
+      "YouTube egy kattintással. TikTok és Instagram: posztolásra kész."
     ],
     "gallery": [
       {
@@ -104,7 +104,7 @@
       {
         "img": "share",
         "alt": "A Megosztás ablak YouTube-bal, TikTokkal és Instagrammal, mindegyikhez szöveggel",
-        "cap": "Egy Megosztás minden platformra."
+        "cap": "Egy kattintás a YouTube-ra, a többi posztolásra kész."
       },
       {
         "img": "quick-pick",
@@ -127,7 +127,7 @@
       {
         "icon": "share",
         "h": "Egy Megosztás gomb",
-        "p": "YouTube Shorts, TikTok és Instagram Reels, mindegyikhez a megfelelő szöveggel és korlátokkal."
+        "p": "YouTube: egy kattintás. TikTok, Instagram, Facebook: a videó, a borító és a szöveg készen áll, az utolsó lépés a tiéd. Ha bekötöd a saját ingyenes Zernio-fiókodat, az Instagramra és a TikTokra is automatikusan megy ki."
       },
       {
         "icon": "puzzle",
@@ -333,8 +333,8 @@
       {
         "id": "share",
         "eyebrow": "Megosztás",
-        "h": "Egy Megosztás minden platformra",
-        "p": "YouTube Shorts, TikTok és Instagram Reels egyetlen ablakból.",
+        "h": "Egy kattintás a YouTube-ra, a többi posztolásra kész",
+        "p": "YouTube: egy kattintás. TikTok, Instagram, Facebook: a videó, a borító és a szöveg készen áll, az utolsó lépés a tiéd. Ha bekötöd a saját ingyenes Zernio-fiókodat, az Instagramra és a TikTokra is automatikusan megy ki.",
         "items": [
           "Szöveg minden platformhoz, ellenőrzött korlátokkal",
           "Megosztás most, vagy válassz időpontot",
@@ -603,7 +603,7 @@
       {
         "id": "posting",
         "q": "Helyettem posztol TikTokra és Instagramra?",
-        "a": "<p>A SharkyClips mindent előkészít, a Segéd kitölti a TikTok és az Instagram feltöltőoldalát, de a Közzétételre <b>te</b> kattintasz. Teljesen automatikus közzététel a TikTokra és az Instagramra még nincs. A YouTube-ra magától feltölt, miután bekötötted.</p>"
+        "a": "<p>YouTube: egy kattintás. TikTok, Instagram, Facebook: a videó, a borító és a szöveg készen áll, az utolsó lépés a tiéd. Ha bekötöd a saját ingyenes Zernio-fiókodat, az Instagramra és a TikTokra is automatikusan megy ki.</p><p>A Zernio egy másik cég szolgáltatása, és nem kötelező: ott az első két fiók ingyenes, a videó pedig az ő szerverükön halad át.</p>"
       },
       {
         "id": "mac",
@@ -679,7 +679,9 @@
     "summary_h": "Röviden",
     "summary": "<ul><li>A SharkyClips a gépeden fut. Nincs szervere, fiókja és követése.</li><li>A videóid, átirataid, klipjeid és YouTube-adataid a gépeden maradnak. A SharkyClips készítői semmit sem kapnak meg ezekből.</li><li>Az app csak az általad indított dolgokhoz megy online: letöltések, frissítések és megosztás YouTube-ra, TikTokra vagy Instagramra.</li><li>A YouTube nem kötelező. Bontsd a kapcsolatot a Beállításokban, vagy vond vissza a hozzáférést a Google-fiókodban.</li><li>Semmi nem kerül megosztásra, amíg meg nem nyomod a <b>Megosztás</b> gombot, vagy te magad be nem kapcsolod a <b>Robotpilótát</b>. A Robotpilóta alapból ki van kapcsolva, és csak a YouTube-ra oszt meg.</li></ul>",
     "channel_h": "Csatornastílus: mit olvas a YouTube-csatornádról",
-    "channel": "<ul><li><b>Mit:</b> a saját csatornádon lévő videók címét, leírását, címkéit, megtekintésszámát, hosszát, kategóriáját, közzétételi dátumát és láthatóságát (azokét is, amelyeket nem a SharkyClipsszel töltöttél fel), valamint a csatornád nevét, azonosítóját és videóinak számát. Nem olvassa a hozzászólásaidat, a feliratkozóidat, az előzményeidet és mások csatornáit, és semmit nem változtat meg.</li><li><b>Miért:</b> hogy megtanulja, hogyan írsz, és a SharkyClips által javasolt címek, leírások és címkék rád hasonlítsanak. Semmi másra.</li><li><b>Mikor:</b> csak miután te magad elindítottad az elemzést a Stúdió → Márkacsomag → Csatornastílus alatt. Utána hetente egyszer frissül, amíg a YouTube csatlakoztatva van.</li><li><b>Engedély:</b> <code>youtube</code>, ez az egyetlen engedély, amelyet a SharkyClips a Google-tól kér.</li><li><b>Hol tárolódik:</b> csak a te gépeden, a SharkyClips beállítási mappájában. Mi soha nem kapjuk meg.</li><li><b>Mikor törlődik:</b> azonnal, amikor bontod a YouTube-kapcsolatot; 7 nappal azután, hogy a Google megszüntette a bejelentkezést, ha nem csatlakozol újra; és mindig, ha 30 napig nem frissült. Minden, ami belőle készült (az elemzés, az összefoglaló és a példacímek), vele együtt törlődik. Csak a saját kezűleg beírt jegyzeteid és szabályaid maradnak meg.</li></ul>"
+    "channel": "<ul><li><b>Mit:</b> a saját csatornádon lévő videók címét, leírását, címkéit, megtekintésszámát, hosszát, kategóriáját, közzétételi dátumát és láthatóságát (azokét is, amelyeket nem a SharkyClipsszel töltöttél fel), valamint a csatornád nevét, azonosítóját és videóinak számát. Nem olvassa a hozzászólásaidat, a feliratkozóidat, az előzményeidet és mások csatornáit, és semmit nem változtat meg.</li><li><b>Miért:</b> hogy megtanulja, hogyan írsz, és a SharkyClips által javasolt címek, leírások és címkék rád hasonlítsanak. Semmi másra.</li><li><b>Mikor:</b> csak miután te magad elindítottad az elemzést a Stúdió → Márkacsomag → Csatornastílus alatt. Utána hetente egyszer frissül, amíg a YouTube csatlakoztatva van.</li><li><b>Engedély:</b> <code>youtube</code>, ez az egyetlen engedély, amelyet a SharkyClips a Google-tól kér.</li><li><b>Hol tárolódik:</b> csak a te gépeden, a SharkyClips beállítási mappájában. Mi soha nem kapjuk meg.</li><li><b>Mikor törlődik:</b> azonnal, amikor bontod a YouTube-kapcsolatot; 7 nappal azután, hogy a Google megszüntette a bejelentkezést, ha nem csatlakozol újra; és mindig, ha 30 napig nem frissült. Minden, ami belőle készült (az elemzés, az összefoglaló és a példacímek), vele együtt törlődik. Csak a saját kezűleg beírt jegyzeteid és szabályaid maradnak meg.</li></ul>",
+    "own_h": "Saját Zernio- vagy Upload-Post-kulcs (nem kötelező)",
+    "own": "<p>Ha szeretné, a SharkyClips a Zernión át tesz közzé Instagramon és TikTokon, az Upload-Poston át pedig egy Facebook-oldalon. Ez ki van kapcsolva, amíg Ön fiókot nem nyit ott, és be nem illeszti a saját kulcsát itt: Beállítások → Fiókok.</p><ul><li><b>Mit küld el:</b> csak akkor, amikor oda oszt meg: a videót, a borítóképét, a szöveget a hashtagekkel, az adott bejegyzéshez választott beállításokat és azt, hogy melyik fiókra megy.</li><li><b>Mit olvas:</b> mely fiókokat kötötte össze ott, hány ingyenes közzététel maradt, és hogy fent van-e a bejegyzése.</li><li><b>A YouTube-adatai soha nem mennek ezen az úton.</b></li><li><b>A kulcs</b> titkosítva marad a számítógépén, és csak a saját szolgáltatásához jut el.</li><li><b>Kikapcsolás:</b> kattintson a Leválasztás gombra a Beállítások → Fiókok kártyáján. A kulcs azonnal törlődik a számítógépéről.</li><li><b>A szolgáltatások adatvédelmi szabályzatai:</b> <a href=\"https://zernio.com/privacy-policy\">Zernio</a>, <a href=\"https://www.upload-post.com/data-and-privacy-policy/\">Upload-Post</a></li></ul>"
   },
   "terms": {
     "title": "Felhasználási feltételek: SharkyClips",

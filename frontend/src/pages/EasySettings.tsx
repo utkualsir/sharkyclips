@@ -9,6 +9,7 @@ import { useToast } from "../toast";
 import { Toggle } from "../components/ui";
 import { LongSettings } from "../components/LongSettings";
 import { AutopilotCard } from "../components/EasyAuto";
+import { showTourAgain } from "../components/Easy";
 import { SimpleAccounts } from "../components/SimpleAccounts";
 import { UI_LANGUAGES, useI18n } from "../i18n";
 import { chooseLanguage, useMeta } from "../meta";
@@ -78,6 +79,17 @@ export default function EasySettings() {
           <Icon name="trash" size={15} /> {t("trash.disk_link")}
         </a>
       </div>
+
+      {/* 1.2.119: one switch for the whole app */}
+      <section className="card ez-set-card ez-set-big" aria-labelledby="ez-set-big">
+        <div className="toggle-line">
+          <div>
+            <h2 id="ez-set-big">{t("big.title")}</h2>
+            <span className="muted ez-hint">{t("big.hint")}</span>
+          </div>
+          <Toggle checked={!!settings?.big} onChange={(v) => update({ big: v })} label={t("big.title")} />
+        </div>
+      </section>
 
       <section className="card ez-set-card ez-set-accounts" id="accounts" aria-labelledby="ez-set-acc">
         <h2 id="ez-set-acc">{t("acc.title")}</h2>
@@ -281,7 +293,7 @@ export default function EasySettings() {
 
             <section className="card ez-set-card" aria-labelledby="ez-set-tour">
               <h2 id="ez-set-tour">{t("easy.set_look")}</h2>
-              <button className="link-btn" onClick={() => update({ tour_done: false }).then(() => (window.location.hash = "#/"))}>
+              <button className="link-btn" onClick={() => (showTourAgain(), (window.location.hash = "#/"))}>
                 <Icon name="sparkles" size={14} /> {t("easy.set_tour_again")}
               </button>
             </section>

@@ -25,14 +25,14 @@
 <p align="center"><b>Drop a video, get ready-to-post Shorts. Free, local, no subscriptions.</b></p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/version-1.2.118-0E1A33" alt="Version 1.2.118"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/version-1.2.119-0E1A33" alt="Version 1.2.119"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0E1A33" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0E1A33" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/languages-12-D9B56A" alt="12 languages">
 </p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.118/SharkyClips-Setup-1.2.118.exe"><img src="https://img.shields.io/badge/Download%20for%20Windows-free-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows" height="44"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.119/SharkyClips-Setup-1.2.119.exe"><img src="https://img.shields.io/badge/Download%20for%20Windows-free-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows" height="44"></a>
 </p>
 <p align="center"><sub>Windows 10 / 11, 64-bit · about 390 MB · <a href="#install">macOS and other ways to install</a> · <a href="https://github.com/utkualsir/sharkyclips/releases/latest">all downloads</a></sub></p>
 
@@ -55,10 +55,10 @@ No account, no subscription, no watermark and no clip limits. Speech recognition
 the titles and the video editing all run on your own PC. Your videos stay there.
 
 ### Share: one click for YouTube, filled in for TikTok and Instagram
-Connect YouTube once, and Share uploads your clips with their title, description and hashtags.
-For TikTok and Instagram, SharkyClips opens the upload page in your browser with the video and the
-caption already filled in, and you press Post yourself. Fully automatic posting to TikTok and
-Instagram is not available yet.
+YouTube: one click. TikTok, Instagram, Facebook: the video, the cover and the text are ready, and
+the last step is yours. If you connect your own free Zernio account, Instagram and TikTok are posted
+automatically too. Zernio is another company's service and optional: your first two accounts are
+free there, and the video passes through its server on the way.
 
 ### Kick, Twitch and YouTube links
 Paste the link of a past stream. SharkyClips checks the real length, leaves out ads and continues a
@@ -138,14 +138,14 @@ projects and settings are kept.
 
 ### Windows 10 / 11
 
-1. Download **SharkyClips-Setup-1.2.118.exe** with the button above (about 390 MB).
+1. Download **SharkyClips-Setup-1.2.119.exe** with the button above (about 390 MB).
 2. Open it and click **Next**, then **Install**. No administrator rights are needed.
 3. SharkyClips opens in its own window. It asks for your language, checks your PC and downloads the
    AI parts that fit it, once. After that it works offline.
 
 **"Windows protected your PC"?** SharkyClips is not signed with a paid code-signing certificate yet,
 so Microsoft SmartScreen can warn about a new download. Click **More info**, then **Run anyway**.
-To check the file, run `Get-FileHash SharkyClips-Setup-1.2.118.exe` in PowerShell and compare it
+To check the file, run `Get-FileHash SharkyClips-Setup-1.2.119.exe` in PowerShell and compare it
 with the `.sha256` file on the [release page](https://github.com/utkualsir/sharkyclips/releases/latest).
 
 <p align="center"><img src="docs/screenshots/smartscreen.png" width="560" alt="SmartScreen: click More info, then Run anyway"></p>
@@ -187,12 +187,12 @@ No. Everything is made on your PC. A clip only leaves your PC when you share it 
 connected yourself.
 
 **Does it post to TikTok and Instagram by itself?**
-Not yet. SharkyClips fills in the upload page, and you press Post. YouTube uploads by itself after
-you connect it once. SharkyClips' Google app is still waiting for Google's verification, so Google
-may show a warning screen before you allow it.
-While the app is in Google's test mode, Google lets at most 100 people connect with it. If you can't
-connect, use your own free Google project instead: Settings > YouTube > **Advanced: use your own
-Google project**. It has its own limits.
+YouTube: one click. TikTok, Instagram, Facebook: the video, the cover and the text are ready, and
+the last step is yours. If you connect your own free Zernio account, Instagram and TikTok are posted
+automatically too. SharkyClips' Google app is still waiting for Google's verification, so Google may
+show a warning screen before you allow it. While the app is in Google's test mode, Google lets at
+most 100 people connect with it. If you can't connect, use your own free Google project instead:
+Settings > YouTube > **Advanced: use your own Google project**. It has its own limits.
 
 **Which games does it know?**
 League of Legends (with match data) and Delta Force, read from the game screen. Valorant, CS2,

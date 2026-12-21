@@ -23,7 +23,7 @@ SCOPES = ("pages_show_list", "pages_read_engagement", "pages_manage_posts")
 
 _NO_PAGE = {
     "en": ("No Facebook Page is connected.", "Meta lets apps post to Pages only. Create a Page (free), press Connect again and tick it. Until then helped sharing is used."),
-    "tr": ("Bağlı bir Facebook Sayfası yok.", "Meta, uygulamaların yalnızca Sayfalara paylaşmasına izin verir. Bir Sayfa oluştur (ücretsiz), yeniden Bağlan'a bas ve onu işaretle. O zamana kadar yardımlı paylaşım kullanılır."),
+    "tr": ("Bağlı bir Facebook Sayfası yok.", "Meta, uygulamaların yalnızca Sayfalara paylaşmasına izin verir. Bir Sayfa oluşturun (ücretsiz), yeniden Bağlan'a basın ve onu işaretleyin. O zamana kadar yardımlı paylaşım kullanılır."),
     "es": ("No hay ninguna página de Facebook conectada.", "Meta solo deja publicar a las apps en páginas. Crea una página (gratis), pulsa Conectar otra vez y márcala. Mientras tanto se usa el envío con ayuda."),
     "pt": ("Nenhuma Página do Facebook está conectada.", "A Meta só deixa apps publicarem em Páginas. Crie uma Página (grátis), toque em Conectar de novo e marque-a. Até lá, o compartilhamento com ajuda é usado."),
     "de": ("Es ist keine Facebook-Seite verbunden.", "Meta lässt Apps nur auf Seiten posten. Erstelle eine Seite (kostenlos), klicke wieder auf Verbinden und wähle sie aus. Bis dahin wird mit Hilfe geteilt."),

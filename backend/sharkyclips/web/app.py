@@ -3054,6 +3054,7 @@ from .history_api import router as _history_router  # noqa: E402 - Upload histor
 from .uploads_api import router as _uploads_router  # noqa: E402
 from .import_api import router as _import_router  # noqa: E402 - YouTube link import fixes (1.2.78)
 from .vocab_api import router as _vocab_router  # noqa: E402 - caption words per game (1.2.78)
+from .servicepost import router as _service_router  # noqa: E402 - the user's own Zernio / Upload-Post key (1.2.119)
 from .timeline_api import router as _timeline_router  # noqa: E402 - the match timeline (1.2.93)
 from .score_api import router as _score_router  # noqa: E402 - "Why this score?" (1.2.94)
 
@@ -3092,6 +3093,7 @@ app.include_router(_import_router)
 app.include_router(_vocab_router)
 app.include_router(_score_router)
 app.include_router(_timeline_router)
+app.include_router(_service_router)
 
 
 @app.get("/api/{rest:path}")

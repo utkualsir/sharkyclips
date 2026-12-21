@@ -4,6 +4,7 @@ import { easyApi, type EasySettings, type UiMode } from "./api";
 // Easy mode (default) or Pro mode (every tool). Remembered on the server (config ui_mode) and in
 // this browser for the first paint, so the right screen shows without a flash.
 const KEY = "sc-ui-mode";
+const BIG = "sc-big"; // 1.2.119 Easy mode: big letters and buttons, fewer things on each screen (config ui_big)
 
 function stored(): UiMode {
   try {
@@ -31,6 +32,7 @@ export function UiModeProvider({ children }: { children: ReactNode }) {
     setModeState(s.mode);
     try {
       localStorage.setItem(KEY, s.mode);
+      localStorage.setItem(BIG, s.big ? "1" : "0");
     } catch {
       /* private mode */
     }
@@ -42,7 +44,10 @@ export function UiModeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.ui = mode;
-  }, [mode]);
+    if (!settings) return; // index.html set it from the last visit
+    if (settings.big && mode === "easy") document.documentElement.dataset.big = "on";
+    else delete document.documentElement.dataset.big;
+  }, [mode, settings]);
 
   const update = useCallback(
     async (s: Partial<Omit<EasySettings, "downloads">>) => {

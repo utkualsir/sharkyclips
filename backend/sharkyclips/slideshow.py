@@ -831,14 +831,22 @@ def tidy(project: Project, yes: bool) -> int:
 
 
 def advice(data: dict) -> str:
-    """Many photos: a lesson and a building site need all of them, a party is better with its best ones."""
-    return "best" if kind_of(data) in ("memory", "product") else "all"
+    """Many photos: a building site needs all of them; a party, and a lesson (1.2.119: nobody follows 60 steps), are better with
+    the best ones."""
+    return "best" if kind_of(data) in ("memory", "product", "steps") else "all"
+
+
+def many(data: dict) -> dict:
+    """What to do with many photos: "ask", or for a lesson "auto" (the best ones by themselves; one tap brings all of them back)."""
+    n, steps = len(active(data)), kind_of(data) == "steps"
+    open_ = data.get("many") is None
+    return {"ask": open_ and not steps and n > MANY, "auto": open_ and steps and n > BEST and not data.get("many_once"), "best": BEST, "advice": advice(data), "how": data.get("many")}
 
 
 def choose(project: Project, how: str) -> None:
     """ "best": the BEST best photos, spread over the whole story; "all": all of them."""
     with edit(project) as data:
-        data["many"] = how
+        data["many"], data["many_once"] = how, True  # the second one stays after an undo: never picked by itself twice
         for p in data["photos"]:
             if p.get("why") == "best" and p.get("removed"):
                 p.pop("removed", None)

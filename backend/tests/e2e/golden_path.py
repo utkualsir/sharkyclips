@@ -161,7 +161,7 @@ def main() -> int:
     version = (REPO / "VERSION").read_text(encoding="utf-8").strip()
     (home / "config.json").write_text(json.dumps({
         "workspace_dir": str(ws), "onboarding_done": True, "llm_enabled": False, "ui_mode": "easy",
-        "ui_language": "en", "seen_version": version, "updates_seen": [version], "easy_tour_done": True,
+        "ui_language": "en", "ui_big": os.environ.get("GOLDEN_BIG") == "1", "seen_version": version, "updates_seen": [version], "easy_tour_done": True,
         "transcribe_model": args.model, "performance_mode": "balanced", "platform_modes": {"tiktok": "semi"},
         # the extra "strict" swear pass (a second, bigger Whisper) takes many minutes on a CPU-only CI
         # runner; the normal bleep check at render time still runs and is checked below

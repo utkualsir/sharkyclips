@@ -273,7 +273,7 @@ function UpdatesCard() {
           {status.changes.length > 0 && (
             <ul
               className="muted"
-              style={{ margin: 0, paddingInlineStart: 18, fontSize: 13 }}
+              style={{ margin: 0, paddingInlineStart: 18, fontSize: "max(13px, var(--fs-min, 0px))" }}
             >
               {status.changes.slice(0, 6).map((c, i) => (
                 <li key={i} dir="ltr">
@@ -1093,7 +1093,7 @@ export default function Settings() {
 
           <p
             className="muted mono"
-            style={{ textAlign: "center", fontSize: 12 }}
+            style={{ textAlign: "center", fontSize: "max(12px, var(--fs-min, 0px))" }}
           >
             {t("settings.version", { v: meta?.version ?? "" })}
           </p>

@@ -3,6 +3,7 @@
 // something does). Pro dialog + Library: the full preview per platform (phone frame), editable
 // texts with the platform limits, problems with one-tap fixes, TikTok's required post screen,
 // "Post now" or "Plan". Status badges per platform with Retry for the one that failed.
+import { plainError } from "../plainerror";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError } from "../api";
 import { fmtTime } from "../format";
@@ -162,7 +163,7 @@ export function PostBadge({ s, pid, cid, onChanged }: { s: PostState; pid: strin
     </>
   );
   return (
-    <span className={`mp-badge mp-st-${s.status} pf-accent-${p}`} title={s.error ? `${s.error.message}${s.error.hint ? ` — ${s.error.hint}` : ""}` : label}>
+    <span className={`mp-badge mp-st-${s.status} pf-accent-${p}`} title={s.error ? `${plainError(s?.error?.message, s?.error?.hint).message}${plainError(s?.error?.message, s?.error?.hint).hint ? ` — ${plainError(s?.error?.message, s?.error?.hint).hint}` : ""}` : label}>
       {s.url && s.status === "published" ? (
         <a href={s.url} target="_blank" rel="noreferrer">
           {inner}
@@ -434,7 +435,7 @@ export function TikTokPanel({ view, onSet, innerRef }: { view: PublishView; onSe
   if (!tt.ok) {
     return tt.error ? (
       <p className="mp-problem" role="alert">
-        <PlatformIcon p="tiktok" size={15} /> {tt.error.message} {tt.error.hint && <span className="muted">{tt.error.hint}</span>}
+        <PlatformIcon p="tiktok" size={15} /> {plainError(tt?.error?.message, tt?.error?.hint).message} {plainError(tt?.error?.message, tt?.error?.hint).hint && <span className="muted">{plainError(tt?.error?.message, tt?.error?.hint).hint}</span>}
       </p>
     ) : null;
   }

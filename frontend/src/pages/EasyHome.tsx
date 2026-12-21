@@ -5,6 +5,10 @@ import { clientLog, fileInfo, onDroppedVideo } from "../importFlow";
 import { EasyProgress, ModeChip } from "../components/Easy";
 import { Icon } from "../components/Icons";
 import { ChannelSource, ConnectChannelCard } from "../components/Channels";
+import { FirstChoice } from "../components/Welcome";
+import { SetupDownloads } from "../components/SetupDownloads";
+import { useAppState } from "../appstate";
+import { useUiMode } from "../uimode";
 import { DeleteDialog, useUndoToast } from "../components/Trash";
 import { ProgressBar } from "../components/ui";
 import { ImportFix } from "../components/ImportFix";
@@ -58,6 +62,13 @@ export default function EasyHome() {
   const undoDelete = useUndoToast();
   const input = useRef<HTMLInputElement>(null);
   const abortRef = useRef<(() => void) | undefined>(undefined);
+
+  // 1.2.119: an empty home asks one thing first: clips from a video, or a video from photos?
+  const { settings, update } = useUiMode();
+  const { state } = useAppState();
+  const [chosen, setChosen] = useState(false);
+  const fresh = !!settings && !settings.tour_done && !chosen;
+  const choose = () => (setChosen(true), void update({ tour_done: true }));
 
   const load = useCallback(() => {
     easyApi.projects().then(setRecent).catch(() => setRecent([]));
@@ -204,6 +215,16 @@ export default function EasyHome() {
   const can = !busy && !pending && (!!file || link.trim().length > 3);
   const working = !!pending;
 
+  if (fresh && !working && !file && !busy && !error) {
+    if (!recent) return <main className="page ez-page" aria-busy="true" />;
+    if (!recent.length)
+      return (
+        <main className="page ez-page">
+          <FirstChoice onClips={choose} onPhotos={() => (choose(), go(href.slideshows))} />
+        </main>
+      );
+  }
+
   return (
     <main className="page ez-page">
       <div className="ez-hero">
@@ -214,6 +235,8 @@ export default function EasyHome() {
         </div>
       </div>
 
+      {/* the speech and AI files, when the video path needs them (the photo path never asks) */}
+      {chosen && state?.setup_needed && <SetupDownloads />}
       <div className="sl-home-row">
       {working ? (
         <div className="ez-working">
@@ -344,7 +367,7 @@ export default function EasyHome() {
       </a>
       </div>
 
-      <ConnectChannelCard />
+      {!chosen && <ConnectChannelCard />}
 
       {recent && recent.length > 0 && (
         <section className="ez-recent" aria-labelledby="ez-recent-title">

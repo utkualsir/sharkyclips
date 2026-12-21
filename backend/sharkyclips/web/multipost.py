@@ -38,6 +38,7 @@ automatic retry after a failure.
 
 from __future__ import annotations
 
+import json
 import re
 import threading
 import time
@@ -70,6 +71,9 @@ POLL_S = 3.0
 PROCESS_WAIT_S = 600  # wait this long inside the job; after that the publish loop checks back
 # 1.2.70: posts the user finishes (semi = by hand, assist = filled in their browser, they click Post)
 HAND_MODES = ("semi", "assist")
+# 1.2.119 "service": by itself, with the user's own Zernio / Upload-Post key (servicepost.py). Like the hand modes it
+# never holds up another platform: what it can't share goes the helped way
+OWN_WAY = (*HAND_MODES, "service")
 WATCHDOG_S = 60.0  # a by-hand post "preparing" with no job behind it this long: a clear error + Retry
 MAX_TRIES = 1 + PF.AUTO_RETRY_MAX  # 1.2.50: the first try + one automatic retry (was 6)
 STATS_EVERY_S = 6 * 3600
@@ -371,6 +375,7 @@ def _social_state(project: Project, cid: str, platform: str) -> dict:
             "remind_at": rec.get("remind_at") if status == "ready" else None,
             "remote": bool(rec.get("remote")), "fallback": rec.get("fallback"),
             "assist": rec.get("assist") if rec.get("mode") == "assist" or rec.get("assist_fallback") else None,
+            "service_note": rec.get("service_note"),
             "shot": (rec.get("fallback") or {}).get("shot") or (rec.get("auto_error") or {}).get("shot")}
 
 
@@ -569,7 +574,7 @@ def problems(project: Project, cand: dict, want: list[str], d: dict, tt: dict | 
     out: list[dict] = []
     for p in want:
         a = acc[p]
-        semi = (modes or {}).get(p) in ("semi", "browser", "assist")  # by hand / browser: no API account,
+        semi = (modes or {}).get(p) in ("browser", *OWN_WAY)  # by hand / browser: no API account,
         # no API quota, no API post screen (the browser lane keeps its own daily limit)
         if semi:
             pass
@@ -876,13 +881,19 @@ def start(project: Project, cid: str, body: dict) -> dict:
         raise SharkyClipsError("The planned time has to be a few minutes ahead.", "Pick a later time, or post now.")
     hands = [p for p in (body.get("by_hand") or []) if p in SOCIAL]
     with _start_lock:
-        v = view(project, cid, want, by_hand=hands)
+        def look() -> dict:
+            got = view(project, cid, want, by_hand=hands)
+            if got["modes"]["tiktok"] == "service" and not body.get("consent"):
+                got["modes"]["tiktok"] = PF.hand_mode("tiktok")  # 1.2.119: never posted without the line about TikTok's rules
+            return got
+
+        v = look()
         todo = [p for p in want if v["states"][p]["status"] in ("idle", "failed", "cancelled")]
         if "tiktok" in todo and v["modes"]["tiktok"] == "api" and not body.get("consent"):
             raise SharkyClipsError("Confirm TikTok's Music Usage Confirmation first.")
         # 1.2.70: a platform you finish by hand (semi / assist) never holds up the automatic ones:
         # its own problems are fixed where SharkyClips can, else only that platform stays back
-        hand = {p for p in todo if v["modes"].get(p) in HAND_MODES}
+        hand = {p for p in todo if v["modes"].get(p) in OWN_WAY}
         blocking = [x for x in v["problems"] if x["platform"] not in hand]
         if blocking:
             e = SharkyClipsError("Fix the marked problems first.", None)
@@ -901,7 +912,7 @@ def start(project: Project, cid: str, body: dict) -> dict:
                 held_back[x["platform"]] = {"status": "failed", "error": {"message": problem_text(x), "hint": None}}
         if held_back or any(x["platform"] in hand for x in v["problems"]):
             todo = [p for p in todo if p not in held_back]
-            v = view(project, cid, want, by_hand=hands)
+            v = look()
         if not v["ready"] and any(p in todo for p in SOCIAL):
             pass  # still rendering: the post job waits for the clip (status "preparing")
         cand = state.effective_cand(A._cand(project, cid), state.load_review(project))
@@ -935,6 +946,14 @@ def _social_start(project: Project, cand: dict, platform: str, when: datetime | 
         return {"status": rec.get("status") or "processing", "skipped": True}  # never twice
     if rec.get("status") == "scheduled" and (rec.get("via") == "chrome" or rec.get("remote")):
         return {"status": "scheduled", "skipped": True}  # planned on the platform already
+    from . import servicepost
+
+    if (rec.get("error") or {}).get("code") == "check_first":  # 1.2.119: it may be out: only this platform's own "Retry" posts it again
+        return {"status": "failed", "skipped": True, "error": rec["error"]}
+    if servicepost.in_flight(rec):  # sent: only followed
+        PF.record(project, cid, platform, mode="service", status="processing", error=None)
+        submit(project.id, cid, platform)
+        return {"status": "processing", "skipped": True}
     if rec.get("submitted_at") and rec.get("status") not in ("cancelled",) and not rec.get("cleared"):
         return {"status": rec.get("status") or "processing", "skipped": True}  # pressed "Post" once: look it up
     try:  # polish-1: shared before (another project of this video, the old publish queue): not again
@@ -952,6 +971,20 @@ def _social_start(project: Project, cand: dict, platform: str, when: datetime | 
     paced = None
     if platform == "reels":  # 1.2.68: the 4-hour pace is only a warning now (Share shows it), never a delay
         igpace.forget_cache()
+    if rec.get("service") or rec.get("service_note"):
+        PF.record(project, cid, platform, service_note=None, service=servicepost._clean(rec.get("service") or {}))
+    if v["modes"][platform] == "service":
+        PF.record(project, cid, platform, mode="service", caption=caption, ai_voice=ai if ai["dub"] else None,
+                  ai_label=bool(ai["label"]), error=None, attempts=0, next_try_at=None, late=False, cover_ms=v["cover_ms"],
+                  settings=clip_store(project, cid)["tiktok"] if platform == "tiktok" else None,
+                  consent_at=time.time() if platform == "tiktok" else None, privacy=None,
+                  status="scheduled" if when else "preparing", publish_at=_iso(when) if when else None, remind_at=None,
+                  file=None, folder=None, shared_at=None, manual=None, url=None, assist=None, assist_fallback=None,
+                  fallback=None, publish_id=None, container_id=None, video_id=None, submitted_at=None)
+        if when:
+            return {"status": "scheduled", "publish_at": _iso(when), "mode": "service"}
+        submit(project.id, cid, platform)
+        return {"status": "preparing", "mode": "service"}
     if v["modes"][platform] == "assist":  # 1.2.70: filled in in your browser, you click Post
         PF.record(project, cid, platform, mode="assist", caption=caption, ai_voice=ai if ai["dub"] else None,
                   ai_label=bool(ai["label"]), error=None, attempts=0, next_try_at=None, late=False,
@@ -1027,6 +1060,43 @@ def _wait(job: Job | None, seconds: float) -> None:
         time.sleep(min(0.25, max(0.0, end - time.time())))
 
 
+_making_lock = threading.Lock()
+_making: set[tuple] = set()  # (project, clip, preset) being exported for a post right now
+_made: dict[tuple, tuple[str, Path, tuple]] = {}  # ... -> (what it was made from, the file, its size and time)
+
+
+def _one_export(key: tuple, what: str, job: Job | None, make) -> Path:
+    """1.2.119: Instagram and Facebook take the same export. Two posts of one clip run at the same time: both wrote
+    the same file and one of them failed. Now the first makes it, the other waits and sends the same video."""
+    def same() -> Path | None:
+        was, path, stamp = _made.get(key) or ("", None, ())
+        return path if path and was == what and path.is_file() and _stamp(path) == stamp else None
+
+    while True:
+        with _making_lock:
+            if got := same():
+                return got
+            if key not in _making:
+                _making.add(key)
+                break
+        _wait(job, 0.5)  # no lock is held here: the one that makes it may need the GPU
+    try:
+        path = make()
+        with _making_lock:
+            if len(_made) > 200:
+                _made.clear()
+            _made[key] = (what, path, _stamp(path))
+        return path
+    finally:
+        with _making_lock:
+            _making.discard(key)
+
+
+def _stamp(path: Path) -> tuple:
+    st = path.stat()
+    return st.st_size, st.st_mtime_ns
+
+
 def _file_for(project: Project, cid: str, platform: str, rec: dict, job: Job | None) -> Path:
     """The video this post sends: the one an earlier step of this post used, else the rendered
     clip, else a fresh export with the platform preset (made here, in the job)."""
@@ -1059,16 +1129,32 @@ def _file_for(project: Project, cid: str, platform: str, rec: dict, job: Job | N
     req = export.ExportRequest.from_dict({"format": "mp4_h264", "preset": PF.PRESET[platform]})
     if job is not None:
         A.jobs.update(job, stage="exporting", progress=0.0)
-    gpugate.room()
-    try:
-        entry = export.run_export(project, c, ClipOptions.from_dict({**opts, "hook_text": hook}),
-                                  Facecam.from_dict(review.get("facecam")), req,
-                                  lambda _s, f: job is not None and A.jobs.update(job, stage="exporting", progress=f))
-    finally:
-        if job is not None:  # the rest of this post (upload, the browser) needs no GPU: the analysis goes on
-            memory.release_current()
-            gpugate.done(job)
-    return export.exports_root(project) / next(f["name"] for f in entry["files"] if f.get("role") == "media")
+
+    def make() -> Path:
+        gpugate.room()
+        try:
+            entry = export.run_export(project, c, ClipOptions.from_dict({**opts, "hook_text": hook}),
+                                      Facecam.from_dict(review.get("facecam")), req,
+                                      lambda _s, f: job is not None and A.jobs.update(job, stage="exporting", progress=f))
+        finally:
+            if job is not None:  # the rest of this post (upload, the browser) needs no GPU: the analysis goes on
+                memory.release_current()
+                gpugate.done(job)
+        return export.exports_root(project) / next(f["name"] for f in entry["files"] if f.get("role") == "media")
+
+    from ..edit import bleepcheck
+
+    what = json.dumps([opts, hook, review.get("facecam"), c, bleepcheck.clip_fingerprint(project, c)], sort_keys=True, default=str)
+    return _one_export((project.id, cid, PF.PRESET[platform]), what, job, make)
+
+
+def _fit(project: Project, cid: str, platform: str, file: Path) -> Path:
+    """1.2.68: 9:16, length, H.264 + AAC, size - fixed before it goes out."""
+    from .. import shortsfmt, slideshow
+
+    if slideshow.is_wide(project, cid):  # a wide video from photos goes out as it is, 1.2.118
+        return file
+    return shortsfmt.ensure(file, platform, project.cache_dir / "shortsfix")[0]
 
 
 def run_post(project_id: str, cid: str, platform: str, job: Job | None = None) -> dict:
@@ -1077,17 +1163,18 @@ def run_post(project_id: str, cid: str, platform: str, job: Job | None = None) -
     rec = _rec(project, cid, platform)
     if rec.get("status") == "published":
         return {"status": "published", "url": rec.get("url")}
-    if platform == "reels" and rec.get("mode") not in HAND_MODES and not PF.meta_on():
+    if platform == "reels" and rec.get("mode") not in OWN_WAY and not PF.meta_on():
         return pause_meta(project, cid, rec)  # 1.2.50: an automatic Instagram post never goes out
     try:
         if rec.get("mode") == "browser" and (rec.get("remote") or rec.get("submitted_at")):
             return _browser_verify(project, cid, rec)  # sent before: look it up, never post twice
+        from . import servicepost
+
+        if rec.get("mode") == "service" and servicepost.in_flight(rec):  # 1.2.119: it may be out: only asked about, whatever the clip is doing
+            return servicepost.run(project, cid, platform, lambda: _fit(project, cid, platform, _file_for(project, cid, platform, rec, job)), rec, job)
         file = _file_for(project, cid, platform, rec, job)
         if not (rec.get("publish_id") or rec.get("container_id") or rec.get("submitted_at") or rec.get("video_id")):
-            from .. import shortsfmt, slideshow  # 1.2.68: 9:16, length, H.264 + AAC, size - fixed before it goes out
-
-            if not slideshow.is_wide(project, cid):  # (a wide video from photos goes out as it is, 1.2.118)
-                file, _fixed = shortsfmt.ensure(file, platform, project.cache_dir / "shortsfix")
+            file = _fit(project, cid, platform, file)
         if rec.get("mode") == "semi":
             return _run_semi(project, cid, platform, file, rec)
         if rec.get("mode") == "assist":  # 1.2.70: the by-hand file first (instant fallback), then the browser
@@ -1100,13 +1187,22 @@ def run_post(project_id: str, cid: str, platform: str, job: Job | None = None) -
             return assist_api.run(project, cid, platform, dest, folder, rec, job)
         if rec.get("mode") == "browser":
             return _run_browser(project, cid, file, rec, job)
+        if rec.get("mode") == "service":  # 1.2.119
+            return servicepost.run(project, cid, platform, file, rec, job)
         rec = PF.record(project, cid, platform, status="uploading", file=str(file), error=None)
         if job is not None:
             A.jobs.update(job, stage="uploading", progress=0.0)
-        res = {"tiktok": _run_tiktok, "reels": _run_reels, "facebook": _run_facebook}[platform](project, cid, file, rec, job)
-        return res
+        try:
+            return {"tiktok": _run_tiktok, "reels": _run_reels, "facebook": _run_facebook}[platform](project, cid, file, rec, job)
+        except PF.PlatformError as exc:
+            if not _service_instead(project, cid, platform, exc):
+                raise
+            return servicepost.run(project, cid, platform, file, PF.record(project, cid, platform, mode="service"), job)
     except JobCancelled:
-        PF.record(project, cid, platform, status="cancelled", error=None)
+        if servicepost.in_flight(now := _rec(project, cid, platform)) and now.get("mode") == "service":
+            servicepost._check_first(project, cid, platform)  # 1.2.119: too late to stop it: never called "cancelled"
+        else:
+            PF.record(project, cid, platform, status="cancelled", error=None)
         raise
     except SharkyClipsError as exc:
         _failed(project, cid, platform, exc)
@@ -1122,6 +1218,17 @@ def run_post(project_id: str, cid: str, platform: str, job: Job | None = None) -
         if rec.get("mode") in HAND_MODES:  # by hand: say so on the clip (Retry), never stuck "preparing"
             _failed(project, cid, platform, SharkyClipsError(f"{type(exc).__name__}: {exc}", None))
         raise
+
+
+def _service_instead(project: Project, cid: str, platform: str, exc: PF.PlatformError) -> bool:
+    """1.2.119: the platform's own connection said no (signed out, today's limit) before anything was sent, and the
+    user's own key works: the post goes that way. Never after a platform stopped the account or when something is out."""
+    from .. import services
+
+    r = _rec(project, cid, platform)
+    return exc.kind in ("auth", "quota") and services.ready(platform) and \
+        not (r.get("publish_id") or r.get("publish_sent") or r.get("media_id") or r.get("video_id")) and \
+        (platform != "tiktok" or bool(r.get("consent_at")))
 
 
 def _run_semi(project: Project, cid: str, platform: str, file: Path, rec: dict) -> dict:
@@ -1637,10 +1744,14 @@ def retry(project: Project, cid: str, platform: str) -> dict:
         return {"status": "uploading"}
     if not rec:
         raise SharkyClipsError("Nothing to try again here.", "Press Publish.")
-    if platform == "reels" and rec.get("mode") not in HAND_MODES and not PF.meta_on():
+    if platform == "reels" and rec.get("mode") not in OWN_WAY and not PF.meta_on():
         return prepare_manual(project, cid)  # 1.2.50: by hand from the Instagram app
     if rec.get("mode") == "browser":  # your Retry: post again (also after "not found")
         PF.record(project, cid, platform, submitted_at=None, remote=False, verify_tries=0, cleared=True)
+    if rec.get("mode") == "service" and (rec.get("error") or {}).get("code") == "check_first":
+        from . import servicepost  # 1.2.119: you looked, it isn't there: a new post
+
+        PF.record(project, cid, platform, service=servicepost._clean(rec.get("service") or {}))
     if rec.get("assist_fallback") and PF.mode(platform) == "assist":  # 1.2.70: fell back once: assisted again
         rec = PF.record(project, cid, platform, mode="assist", assist_fallback=None, fallback=None)
     if rec.get("mode") == "assist":  # 1.2.70: a fresh assisted upload (the old tab / answer is done)
@@ -1836,6 +1947,9 @@ def tick(now: datetime | None = None) -> list[str]:
     A = _app()
     now = now or _now()
     acts = PF.keep_fresh()
+    from .. import services
+
+    services.keep_fresh_soon()  # 1.2.119: your own keys: do they still work? In its own thread: a planned post never waits for it
     try:  # 1.2.103: the YouTube sign-in too (a sign-out is noticed before a share, not during it)
         from .. import youtube
 
@@ -1866,13 +1980,19 @@ def tick(now: datetime | None = None) -> list[str]:
                                                               "Press Retry to make it again."))
                     acts.append(f"watchdog:{p}:{project.id}:{cid}")
                     continue
-                if p == "reels" and st and (r.get("mode") == "semi" or (not meta and r.get("mode") != "assist")):  # 1.2.50
+                if p == "reels" and st and (r.get("mode") == "semi" or (not meta and r.get("mode") not in OWN_WAY)):  # 1.2.50
                     if r.get("mode") == "semi":
                         if manual_tick(project, cid, r, now):
                             acts.append(f"remind:reels:{project.id}:{cid}")
                     elif _pausable(r) and active_job(project.id, cid, p) is None:
                         pause_meta(project, cid, r)
                         acts.append(f"paused:reels:{project.id}:{cid}")
+                    continue
+                if st == "published" and r.get("mode") == "service":
+                    from . import servicepost
+
+                    if servicepost.find_link(project, cid, p, r):
+                        acts.append(f"link:{p}:{project.id}:{cid}")
                     continue
                 if r.get("mode") == "assist" and st == "scheduled" and active_job(project.id, cid, p) is None:
                     at = P.parse(r.get("publish_at"))

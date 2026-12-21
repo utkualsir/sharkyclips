@@ -17,6 +17,8 @@ export interface ShareStatus {
   waits: { platform: Target; code: string; message: string | null; hint?: string | null; next_try_at?: string | null }[];
   /** 1.2.68: YouTube kept it private although public was asked for */
   private: { platform: Target; studio_url: string | null }[];
+  /** 1.2.119: why a platform with your own key goes the helped way after all */
+  notes?: { platform: Target; code: string; service: string }[];
   /** 1.2.70: filled in in your browser, waiting for your click on Post (or "did you post it?") */
   assist?: ({ platform: Target } & import("./assist").AssistSnap)[];
 }
@@ -177,6 +179,8 @@ export interface SharePlatform {
   pill: string;
   auto_note: "assist" | "tiktok_beta" | "tiktok_manual" | "ig_manual" | null;
   assist?: boolean;
+  /** 1.2.119: goes by itself with your own key at this service ("Zernio") */
+  service?: string | null;
   /** Facebook without a connected Page: goes by hand */
   no_page?: boolean;
 }
@@ -281,6 +285,8 @@ export interface SharePlan {
   duplicates: number;
   problems: number;
   needs_consent: boolean;
+  /** 1.2.119: TikTok goes with your own key: its one line belongs next to the button */
+  tiktok_line?: boolean;
   platforms: Record<Target, SharePlatform>;
   ig_gap_hours: number;
   over: number;

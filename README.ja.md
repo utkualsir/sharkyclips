@@ -25,14 +25,14 @@
 <p align="center"><b>動画をドロップするだけで、すぐ投稿できるショート動画に。無料、自分のPCで動作、サブスクなし。</b></p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/%E3%83%90%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3-1.2.118-0E1A33" alt="バージョン 1.2.118"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/%E3%83%90%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3-1.2.119-0E1A33" alt="バージョン 1.2.119"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/%E3%83%A9%E3%82%A4%E3%82%BB%E3%83%B3%E3%82%B9-MIT-0E1A33" alt="MIT ライセンス"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0E1A33" alt="Windows 10 と 11">
   <img src="https://img.shields.io/badge/%E8%A8%80%E8%AA%9E-12-D9B56A" alt="12 言語">
 </p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.118/SharkyClips-Setup-1.2.118.exe"><img src="https://img.shields.io/badge/Windows%20%E7%89%88%E3%82%92%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-%E7%84%A1%E6%96%99-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 版をダウンロード" height="44"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.119/SharkyClips-Setup-1.2.119.exe"><img src="https://img.shields.io/badge/Windows%20%E7%89%88%E3%82%92%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-%E7%84%A1%E6%96%99-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 版をダウンロード" height="44"></a>
 </p>
 <p align="center"><sub>Windows 10 / 11、64 ビット · 約 390 MB · <a href="#インストール">macOS とほかのインストール方法</a> · <a href="https://github.com/utkualsir/sharkyclips/releases/latest">すべてのダウンロード</a></sub></p>
 
@@ -52,7 +52,7 @@
 アカウント不要、サブスクなし、透かしなし、クリップ数の制限なし。音声認識、タイトルを書く AI、動画編集はすべて自分の PC で動きます。動画は PC の中に残ります。
 
 ### 共有：YouTube はワンクリック、TikTok と Instagram は入力済み
-YouTube を一度つなげば、「共有」でクリップがタイトル・説明・ハッシュタグ付きでアップロードされます。TikTok と Instagram では、SharkyClips がブラウザでアップロード画面を開き、動画とキャプションを入力済みにします。「投稿」はあなたが押します。TikTok と Instagram への完全自動投稿はまだできません。
+YouTube：ワンクリック。TikTok、Instagram、Facebook：動画・カバー・テキストは準備済みで、最後の操作だけご自身で行います。ご自分の無料 Zernio アカウントをつなげば、Instagram と TikTok にも自動で投稿されます。Zernio は別の会社のサービスで、使うかどうかは自由です。最初の 2 アカウントは無料で、動画はそのサーバーを通ります。
 
 ### Kick、Twitch、YouTube のリンク
 過去の配信のリンクを貼り付けるだけ。SharkyClips は本当の長さを確認し、広告を除き、止まったダウンロードを続きから再開します。サブスク限定の動画では、ブラウザのログイン情報を使えます。チャットのリプレイから、チャットが盛り上がった瞬間も見つけます。
@@ -110,11 +110,11 @@ YouTube を一度つなげば、「共有」でクリップがタイトル・説
 
 ### Windows 10 / 11
 
-1. 上のボタンで **SharkyClips-Setup-1.2.118.exe** をダウンロードします（約 390 MB）。
+1. 上のボタンで **SharkyClips-Setup-1.2.119.exe** をダウンロードします（約 390 MB）。
 2. ファイルを開き、**次へ**、続いて **インストール** をクリックします。管理者権限は不要です。
 3. SharkyClips が専用ウィンドウで開きます。言語を聞き、PC をチェックし、その PC に合った AI パーツを一度だけダウンロードします。その後はオフラインで動きます。
 
-**「Windows によって PC が保護されました」と出たら？** SharkyClips はまだ有料のコード署名証明書で署名されていないため、Microsoft SmartScreen が新しいダウンロードに警告を出すことがあります。**詳細情報** をクリックし、**実行** をクリックしてください。ファイルを確認したいときは、PowerShell で `Get-FileHash SharkyClips-Setup-1.2.118.exe` を実行し、[リリースページ](https://github.com/utkualsir/sharkyclips/releases/latest)の `.sha256` ファイルと比べてください。
+**「Windows によって PC が保護されました」と出たら？** SharkyClips はまだ有料のコード署名証明書で署名されていないため、Microsoft SmartScreen が新しいダウンロードに警告を出すことがあります。**詳細情報** をクリックし、**実行** をクリックしてください。ファイルを確認したいときは、PowerShell で `Get-FileHash SharkyClips-Setup-1.2.119.exe` を実行し、[リリースページ](https://github.com/utkualsir/sharkyclips/releases/latest)の `.sha256` ファイルと比べてください。
 
 <p align="center"><img src="docs/screenshots/smartscreen.png" width="560" alt="SmartScreen：「詳細情報」、続いて「実行」をクリック"></p>
 
@@ -150,7 +150,7 @@ SharkyClips は起動のたびにハードウェアを確認し、動く中で�
 いいえ。すべて自分の PC で作られます。クリップが PC の外に出るのは、自分でつないだプラットフォームに共有したときだけです。
 
 **TikTok と Instagram に自動で投稿しますか？**
-まだです。SharkyClips がアップロード画面を入力し、「投稿」はあなたが押します。YouTube は一度つなげば自動でアップロードします。SharkyClips の Google アプリはまだ Google の審査待ちのため、許可する前に Google の警告画面が表示されることがあります。アプリが Google のテストモードにある間は、Google はこのアプリで接続できる人数を最大 100 人に制限しています。接続できない場合は、自分の無料の Google プロジェクトを使ってください：設定 > YouTube > **詳細設定：独自の Google プロジェクトを使用**。こちらには独自の上限があります。
+YouTube：ワンクリック。TikTok、Instagram、Facebook：動画・カバー・テキストは準備済みで、最後の操作だけご自身で行います。ご自分の無料 Zernio アカウントをつなげば、Instagram と TikTok にも自動で投稿されます。SharkyClips の Google アプリはまだ Google の審査待ちのため、許可する前に Google の警告画面が表示されることがあります。アプリが Google のテストモードにある間は、Google はこのアプリで接続できる人数を最大 100 人に制限しています。接続できない場合は、自分の無料の Google プロジェクトを使ってください：設定 > YouTube > **詳細設定：独自の Google プロジェクトを使用**。こちらには独自の上限があります。
 
 **どのゲームに対応していますか？**
 League of Legends（試合データ付き）と Delta Force は、ゲーム画面から読み取ります。Valorant、CS2、Fortnite、Apex Legends、Overwatch、PUBG、Warzone、Marvel Rivals、Dota 2、Minecraft、EA FC、GTA V、ARC Raiders はベータ対応です。ほかのゲームや雑談配信も、声、ゲーム音、チャットで見どころを見つけます。

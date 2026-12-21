@@ -331,7 +331,7 @@ function BatchRender({ onQueued }: { onQueued: () => void }) {
             </button>
           </div>
           {!rerender && count === 0 && picked.size > 0 && (
-            <p className="muted" style={{ margin: "8px 0 0", fontSize: 12.5 }}>
+            <p className="muted" style={{ margin: "8px 0 0", fontSize: "max(12.5px, var(--fs-min, 0px))" }}>
               {t("queue.all_current")}
             </p>
           )}
@@ -361,7 +361,7 @@ function ShutdownCard() {
         <Toggle checked={state.enabled} onChange={set} label={t("queue.shutdown")} />
         <div>
           <div style={{ fontWeight: 550 }}>{t("queue.shutdown")}</div>
-          <div className="muted" style={{ fontSize: 12.5 }}>
+          <div className="muted" style={{ fontSize: "max(12.5px, var(--fs-min, 0px))" }}>
             {state.supported ? t("queue.shutdown_desc", { s: state.seconds }) : t("queue.shutdown_unsupported")}
             {state.dry_run && <><Sep />{t("queue.shutdown_dry")}</>}
           </div>

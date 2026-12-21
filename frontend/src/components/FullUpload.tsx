@@ -1,3 +1,4 @@
+import { plainError } from "../plainerror";
 import { useEffect, useMemo, useState } from "react";
 import { fullApi, type FullDraft, type FullUploadView } from "../api";
 import { useI18n } from "../i18n";
@@ -196,8 +197,8 @@ export function FullUploadDialog({ projectId, onClose }: { projectId: string; on
             <div className="notice notice-danger" role="alert">
               <Icon name="alert" />
               <div>
-                <div className="notice-title">{v.error.message}</div>
-                {v.error.hint && <div className="muted">{v.error.hint}</div>}
+                <div className="notice-title">{plainError(v?.error?.message, v?.error?.hint).message}</div>
+                {plainError(v?.error?.message, v?.error?.hint).hint && <div className="muted">{plainError(v?.error?.message, v?.error?.hint).hint}</div>}
                 <div className="muted">{t("full.failed_hint")}</div>
               </div>
             </div>

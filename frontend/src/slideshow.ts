@@ -92,7 +92,7 @@ export interface SlideshowView {
   length: { total: number; auto: number; own: boolean; min: number; max: number; per_photo: number };
   limits: { min_photos: number; max_photos: number; text_max: number; hook_max: number; max_bytes: number };
   tidy: { similar: string[]; blurry: string[]; dark: string[]; ask: boolean };
-  many: { ask: boolean; best: number; advice: "all" | "best"; how: "all" | "best" | null };
+  many: { ask: boolean; auto: boolean; best: number; advice: "all" | "best"; how: "all" | "best" | null };
   transitions: SlideTransition[];
   undo: number;
   redo: number;

@@ -420,16 +420,24 @@ try {
   await screen("ask", ".modal");
   const askText = await id("sl-ask").innerText();
   if (!/YouTube/.test(askText) || !/Facebook/.test(askText)) fail(`the question doesn't say where: ${askText}`);
-  await id("sl-yes").click();
+  // 1.2.119: with Instagram connected by itself (the golden path's step 6) the question is "your music or right away";
+  // "I'll choose the music" = YouTube + Facebook go now and the phone opens at once (Instagram / TikTok from the phone)
+  const musicAsk = (await id("sl-music-own").count()) > 0;
+  await id(musicAsk ? "sl-music-own" : "sl-yes").click();
   const kindOf = (p) => id(`sl-res-${p}`).getAttribute("data-kind", { timeout: 2000 }).catch(() => null);
-  await until("shared", async () => (await kindOf("youtube")) === "out" && (await kindOf("facebook")) === "out", 150000);
-  if ((await id("sl-res-youtube").locator("a").count()) !== 2) fail("the upright and the wide video are not both on YouTube");
-  if ((await kindOf("reels")) || (await kindOf("tiktok"))) fail("Instagram or TikTok got the video by itself");
-  await screen("result", ".modal");
-  const link = await id("sl-res-youtube").locator("a").first().getAttribute("href");
+  let link = null;
+  const sharedNow = async () => {
+    await until("shared", async () => (await kindOf("youtube")) === "out" && (await kindOf("facebook")) === "out", 150000);
+    if ((await id("sl-res-youtube").locator("a").count()) !== 2) fail("the upright and the wide video are not both on YouTube");
+    if (!musicAsk && ((await kindOf("reels")) || (await kindOf("tiktok")))) fail("Instagram or TikTok got the video by itself");
+    if (musicAsk && [await kindOf("reels"), await kindOf("tiktok")].includes("out")) fail("Instagram or TikTok got the video by itself");
+    await screen("result", ".modal");
+    link = await id("sl-res-youtube").locator("a").first().getAttribute("href");
+  };
+  if (!musicAsk) await sharedNow();
 
   // ---------------------------------------------------------------- "Send to the phone": the video, the text, the app
-  await id("sl-to-phone").click();
+  if (!musicAsk) await id("sl-to-phone").click();
   const p2 = await phone("video");
   await until("the phone is seen", async () => await id("sl-phone-seen").count());
   await screen("phone-video-seen", ".modal");
@@ -452,6 +460,7 @@ try {
   await screen("phone-video-saved", ".modal");
   await id("sl-phone-ok").click();
   await until("sent to the phone", async () => (await kindOf("reels")) === "phone" && (await kindOf("tiktok")) === "phone");
+  if (musicAsk) await sharedNow();
   await screen("result-phone", ".modal");
 
   // ---------------------------------------------------------------- "Share from this computer": the last step by hand

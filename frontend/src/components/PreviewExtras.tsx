@@ -1,3 +1,4 @@
+import { plainError } from "../plainerror";
 import { useEffect, useRef, useState } from "react";
 import { ClipVideo } from "./ClipEnd";
 import { api, urls, type ClipOptions, type EditPlanView, type FinalPreviewState } from "../api";
@@ -94,7 +95,7 @@ export function FinalPreview({
       done.current = job.id;
       api.finalPreviewState(projectId, cid).then(setState).catch(() => setState(null));
     }
-    if (job.status === "error") setErr(job.error?.message ?? t("final.failed"));
+    if (job.status === "error") setErr(plainError(job?.error?.message, job?.error?.hint).message || t("final.failed"));
   }, [job?.status, job?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const start = () => {

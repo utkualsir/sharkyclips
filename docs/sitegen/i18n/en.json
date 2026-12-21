@@ -93,7 +93,7 @@
       "Left: the stream. Right: the finished clip, cut to 9:16, with subtitles.",
       "The clip starts and ends with the words, so no sentence is cut in half.",
       "Every clip gets a title and a score, so the best ones are on top.",
-      "One Share button for YouTube Shorts, TikTok and Instagram Reels."
+      "YouTube in one click. TikTok and Instagram: ready to post."
     ],
     "gallery": [
       {
@@ -104,7 +104,7 @@
       {
         "img": "share",
         "alt": "The Share window with YouTube, TikTok and Instagram and a caption for each",
-        "cap": "One Share for every platform."
+        "cap": "One click for YouTube, ready to post for the rest."
       },
       {
         "img": "quick-pick",
@@ -127,7 +127,7 @@
       {
         "icon": "share",
         "h": "One Share button",
-        "p": "YouTube Shorts, TikTok and Instagram Reels, with the right caption and limits for each."
+        "p": "YouTube: one click. TikTok, Instagram, Facebook: the video, the cover and the text are ready, and the last step is yours. If you connect your own free Zernio account, Instagram and TikTok are posted automatically too."
       },
       {
         "icon": "puzzle",
@@ -333,8 +333,8 @@
       {
         "id": "share",
         "eyebrow": "Sharing",
-        "h": "One Share for every platform",
-        "p": "YouTube Shorts, TikTok and Instagram Reels from one window.",
+        "h": "One click for YouTube, ready to post for the rest",
+        "p": "YouTube: one click. TikTok, Instagram, Facebook: the video, the cover and the text are ready, and the last step is yours. If you connect your own free Zernio account, Instagram and TikTok are posted automatically too.",
         "items": [
           "A caption for each platform, with its limits checked",
           "Share now or pick a time",
@@ -603,7 +603,7 @@
       {
         "id": "posting",
         "q": "Does it post to TikTok and Instagram for me?",
-        "a": "<p>SharkyClips prepares everything and the Helper fills in the TikTok and Instagram upload page, but <b>you</b> click Post. Fully automatic posting to TikTok and Instagram is not available yet. YouTube uploads by itself once you connect it.</p>"
+        "a": "<p>YouTube: one click. TikTok, Instagram, Facebook: the video, the cover and the text are ready, and the last step is yours. If you connect your own free Zernio account, Instagram and TikTok are posted automatically too.</p><p>Zernio is another company's service and optional: your first two accounts are free there, and the video passes through its server on the way.</p>"
       },
       {
         "id": "mac",
@@ -679,7 +679,9 @@
     "summary_h": "In short",
     "summary": "<ul><li>SharkyClips runs on your computer. It has no server, no account and no tracking.</li><li>Your videos, transcripts, clips and YouTube data stay on your computer. The people who make SharkyClips never receive any of it.</li><li>The app only goes online for what you start: downloads, updates, and sharing to YouTube, TikTok or Instagram.</li><li>YouTube is optional. Disconnect in Settings, or remove access in your Google account.</li><li>Nothing is shared until you press <b>Share</b> or turn on <b>Autopilot</b> yourself. Autopilot is off by default and shares to YouTube only.</li></ul>",
     "channel_h": "Channel style: what it reads from your YouTube channel",
-    "channel": "<ul><li><b>What:</b> the titles, descriptions, tags, view counts, length, category, publish date and visibility of the videos on your own channel (also videos you did not upload with SharkyClips), plus your channel's name, id and number of videos. It does not read your comments, subscribers, watch history or other people's channels, and it changes nothing.</li><li><b>Why:</b> to learn how you write, so the titles, descriptions and tags that SharkyClips suggests sound like you. Nothing else.</li><li><b>When:</b> only after you start the analysis yourself in Studio → Brand kit → Channel style. After that it is refreshed once a week while YouTube is connected.</li><li><b>Permission:</b> <code>youtube</code>, the only permission SharkyClips asks Google for.</li><li><b>Where it is stored:</b> only on your computer, in your SharkyClips settings folder. We never receive it.</li><li><b>When it is deleted:</b> at once when you disconnect YouTube; 7 days after Google ends the sign-in if you don't reconnect; and whenever it was not refreshed for 30 days. Everything made from it (the analysis, the summary and the example titles) is deleted with it. Only the notes and rules you typed yourself stay.</li></ul>"
+    "channel": "<ul><li><b>What:</b> the titles, descriptions, tags, view counts, length, category, publish date and visibility of the videos on your own channel (also videos you did not upload with SharkyClips), plus your channel's name, id and number of videos. It does not read your comments, subscribers, watch history or other people's channels, and it changes nothing.</li><li><b>Why:</b> to learn how you write, so the titles, descriptions and tags that SharkyClips suggests sound like you. Nothing else.</li><li><b>When:</b> only after you start the analysis yourself in Studio → Brand kit → Channel style. After that it is refreshed once a week while YouTube is connected.</li><li><b>Permission:</b> <code>youtube</code>, the only permission SharkyClips asks Google for.</li><li><b>Where it is stored:</b> only on your computer, in your SharkyClips settings folder. We never receive it.</li><li><b>When it is deleted:</b> at once when you disconnect YouTube; 7 days after Google ends the sign-in if you don't reconnect; and whenever it was not refreshed for 30 days. Everything made from it (the analysis, the summary and the example titles) is deleted with it. Only the notes and rules you typed yourself stay.</li></ul>",
+    "own_h": "Your own Zernio or Upload-Post key (optional)",
+    "own": "<p>You can let SharkyClips post to Instagram and TikTok through Zernio, and to a Facebook Page through Upload-Post. This is off until you open an account there and paste your own key in Settings → Accounts.</p><ul><li><b>What is sent:</b> only when you share there: the video, its cover picture, the text with its hashtags, your choices for that post and the account it goes to.</li><li><b>What is read:</b> which accounts you connected there, how many free posts are left, and whether your post is live.</li><li><b>Your YouTube data never goes this way.</b></li><li><b>The key</b> stays encrypted on your computer and goes only to its own service.</li><li><b>How to stop it:</b> press Disconnect on the card in Settings → Accounts. The key is deleted from your computer at once.</li><li><b>Their privacy policies:</b> <a href=\"https://zernio.com/privacy-policy\">Zernio</a>, <a href=\"https://www.upload-post.com/data-and-privacy-policy/\">Upload-Post</a></li></ul>"
   },
   "terms": {
     "title": "Terms of use: SharkyClips",

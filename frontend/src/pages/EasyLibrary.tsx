@@ -1,3 +1,5 @@
+import { EmptyScreen } from "../components/Welcome";
+import { plainError } from "../plainerror";
 import { LibrarySwitch } from "../components/LibrarySwitch";
 import { useCallback, useEffect, useState } from "react";
 import { easyApi, urls, type EasyLibRow } from "../api";
@@ -72,15 +74,7 @@ export default function EasyLibrary() {
             ))}
           </div>
         ) : rows.length === 0 ? (
-          <div className="empty">
-            <Icon name={tab === "live" ? "eye" : tab === "planned" ? "calendar" : "film"} size={30} />
-            <h2 className="display">{t(`easy.lib_empty_${tab}`)}</h2>
-            {tab === "ready" && (
-              <a className="btn btn-primary btn-lg" href={href.library} style={{ marginTop: 8 }}>
-                <Icon name="plus" /> {t("easy.new_video")}
-              </a>
-            )}
-          </div>
+          <EmptyScreen title={t(`easy.lib_empty_${tab}`)} body={t(`empty.${tab}_do`)} label={tab === "ready" ? t("easy.new_video") : t("empty.go_library")} to={href.library} />
         ) : (
           <ul className="ez-lib-grid">
             {rows.map((r) => (
@@ -107,7 +101,7 @@ export default function EasyLibrary() {
                     ) : tab === "planned" ? (
                       r.status === "failed" ? (
                         <span className="danger">
-                          <Icon name="alert" size={15} /> {r.error?.message ?? t("common.error")}
+                          <Icon name="alert" size={15} /> {plainError(r?.error?.message, r?.error?.hint).message || t("common.error")}
                         </span>
                       ) : (
                         <>

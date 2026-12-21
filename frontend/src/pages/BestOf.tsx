@@ -61,7 +61,7 @@ function ExportCard({ projectId, ex, onDelete }: { projectId: string; ex: Montag
         <div className="pub-block">
           <div className="pub-row">
             <span className="field-label">{t("bestof.title_options")}</span>
-            {!ex.model && <span className="muted" style={{ fontSize: 12 }}>{t("bestof.no_llm_texts")}</span>}
+            {!ex.model && <span className="muted" style={{ fontSize: "max(12px, var(--fs-min, 0px))" }}>{t("bestof.no_llm_texts")}</span>}
           </div>
           {ex.titles.map((title) => (
             <div className="sugg" key={title}>
@@ -94,7 +94,7 @@ function ExportCard({ projectId, ex, onDelete }: { projectId: string; ex: Montag
           <div className="prompt-box export-text mono" dir="auto">
             {ex.chapters_text}
           </div>
-          <p className="muted" style={{ fontSize: 12, margin: "6px 0 0" }}>
+          <p className="muted" style={{ fontSize: "max(12px, var(--fs-min, 0px))", margin: "6px 0 0" }}>
             {t("bestof.chapters_note")}
           </p>
         </div>
@@ -374,7 +374,7 @@ export default function BestOf({ id }: { id: string }) {
               <dt>{t("bestof.loudness")}</dt>
               <dd className="mono">−14 LUFS</dd>
             </dl>
-            <p className="muted" style={{ fontSize: 12.5, margin: 0 }}>
+            <p className="muted" style={{ fontSize: "max(12.5px, var(--fs-min, 0px))", margin: 0 }}>
               {meta?.llm.available ? t("bestof.llm_note") : t("bestof.no_llm_note")}
             </p>
             {montageJobs.length > 0 ? (

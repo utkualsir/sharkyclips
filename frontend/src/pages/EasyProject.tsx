@@ -1,6 +1,7 @@
 // Easy mode, 1.2.68: three steps only. 1 the video was dropped in (Home) -> 2 the Shorts appear in
 // one big grid, all at once -> 3 tick YouTube / Instagram / TikTok and press Share. Notices say per
 // clip "Shared to YouTube ✓" (with the link) or what went wrong. Everything else is in Pro mode.
+import { plainError } from "../plainerror";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api, easyApi, urls, type EasyView } from "../api";
 import { ClipEditor } from "../components/ClipEditor";
@@ -123,7 +124,7 @@ export default function EasyProject({ id, fromLibrary = false }: { id: string; f
           <Icon name="alert" />
           <div style={{ flex: 1 }}>
             <div className="notice-title">{t("easy.failed")}</div>
-            <div className="muted">{view.error.message}</div>
+            <div className="muted">{plainError(view?.error?.message, view?.error?.hint).message}</div>
           </div>
           <button
             className="btn"

@@ -162,6 +162,12 @@ export function SimpleViewButton() {
 // 1.2.78: "sample" points at "Try the sample" (a result without a video of your own); 1.2.102: no "pro" step
 const TOUR = ["drop", "find", "sample"] as const;
 
+let tourWanted = false;
+/** 1.2.119: the tour only comes when somebody asks for it (Settings, Advanced); the first start has no tour. */
+export const showTourAgain = () => void (tourWanted = true);
+export const tourAsked = () => tourWanted;
+export const tourOver = () => void (tourWanted = false);
+
 export function EasyTour({ onDone }: { onDone: () => void }) {
   const { t } = useI18n();
   const [i, setI] = useState(0);

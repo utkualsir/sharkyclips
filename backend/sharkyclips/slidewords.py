@@ -813,15 +813,16 @@ def craft_tags(about: str, lang: str) -> list[str]:
     return next((w[lang].split() for rule, w in CRAFT_TAGS if lang in w and rule.search(about)), [])
 
 
-STEPS = 10  # a video has so many different moments at most: forty nearly alike photos don't get forty sentences
+STEPS = 10  # photos the eye looks at in one go
 STEP_LOOK = {"type": "object", "required": ["photos"], "properties": {"photos": {"type": "array", "items": {"type": "object", "required": ["new"], "properties": {
     "new": {"type": "string"}}}}}}
 STEP_MIN = 0.68
 
 
 def captions(project: Project, on_stage: Callable[[str, float | None], None] | None = None) -> int:
-    """ "Write the steps for me": a few words where something new begins (the user can change or undo them). The photos are
-    looked at from start to end, every new stage gets three ways to say it, and only one the model is sure about stays."""
+    """ "Write the steps for me": a few words on every step (the user can change or undo them). The photos are looked at from
+    start to end, every step gets three ways to say it and keeps the one the model is sure about. All of them or none
+    (1.2.119): words on some steps only, or the same words twice, look like a mistake. "Step 3" stands there anyway."""
     from . import languages, llm
     from .titles import locales, natural
     from .titles.quality import SCORE_NO, SCORE_YES
@@ -829,6 +830,9 @@ def captions(project: Project, on_stage: Callable[[str, float | None], None] | N
     stage = on_stage or (lambda _s, _f: None)
     data = S.load(project)
     lang, live, kind = S.language_of(project, data), S.active(data), S.kind_of(data)
+    todo = [k for k, p in enumerate(live) if not S.clean_text(p.get("text"))]
+    if len(live) > S.BEST or not todo:
+        return 0
     name = _eyes_ready(stage)
     best = writer(name)
     label = languages.prompt_name(lang)
@@ -836,46 +840,51 @@ def captions(project: Project, on_stage: Callable[[str, float | None], None] | N
     subject = S.clean_text(data.get("subject"), 60)
     title = final(project, data)["title"] if words.get("titles") else ""
     about = "; ".join(x for x in (subject, title, (words.get("look") or {}).get("together") or "") if x) or "hand work"
-    places = _spread(len(live), STEPS)
-    moments: list[tuple[int, str]] = []
-    made: dict[str, str] = {}
+    notes: dict[int, str] = {}
+    made: dict[int, str] = {}
+    used = [S.clean_text(p.get("text")) for p in live if S.clean_text(p.get("text"))]
 
     def look(eye) -> None:
-        stage("slideshow_looking", None)
-        n = len(places)
-        ask = (f"The whole video: {about}. These {n} photos are taken from it in order, from the start to the end. 'photos': for each photo "
-               f"({n} entries) 'new' = which stage of the work it shows, in 3 to 9 plain words, as somebody who knows this work would say it "
-               "(what has been made since the photo before, not where the tools lie, nothing about the camera or the table).")
-        got = eye.json(LOOK_SYSTEM, ask, STEP_LOOK, temperature=0, retries=1, num_predict=900, images=_pictures(project, live, places)).get("photos") or []
-        moments.extend((k, str(x.get("new") or "")) for k, x in zip(places, got, strict=False)
-                       if isinstance(x, dict) and x.get("new"))
+        for at in range(0, len(live), STEPS):
+            places = list(range(at, min(len(live), at + STEPS)))
+            stage("slideshow_looking", 0.4 * at / len(live))
+            n = len(places)
+            ask = (f"The whole video: {about}. These {n} photos are steps {at + 1} to {at + n} of {len(live)}, in order. 'photos': for each photo "
+                   f"({n} entries) 'new' = which stage of the work it shows, in 3 to 9 plain words, as somebody who knows this work would say it "
+                   "(what has been made since the photo before, not where the tools lie, nothing about the camera or the table).")
+            got = eye.json(LOOK_SYSTEM, ask, STEP_LOOK, temperature=0, retries=1, num_predict=900, images=_pictures(project, live, places)).get("photos") or []
+            notes.update((k, str(x["new"])) for k, x in zip(places, got, strict=False) if isinstance(x, dict) and x.get("new"))
 
     def put(pen) -> None:
-        if not moments:
+        if any(k not in notes for k in todo):
             return
-        schema = {"type": "object", "required": ["steps"], "properties": {"steps": {
-            "type": "array", "minItems": len(moments), "maxItems": len(moments), "items": {"type": "array", "items": {"type": "string"}, "minItems": 3, "maxItems": 3}}}}
-        rows = "\n".join(f"{i + 1}. {text}" for i, (_, text) in enumerate(moments))
-        ask = (f"A step by step video: {about}. Its stages, in order:\n{rows}\n\nWrite in {label}, for each of these {len(moments)} stages, three different "
-               "captions a teacher would put on the photo: what is done in this stage, as a short complete sentence. 2 to 6 simple words, at most "
-               f"40 characters, the words people who do this work use in {label}, never the name of another craft, no number, no full stop, no emoji."
-               + craft_words(f"{about} {rows}", lang) + " Say only what the note of that stage says.")
-        got = pen.json(_system(label, kind), ask, schema, temperature=0.25, retries=1, num_predict=1100).get("steps") or []
-        used: list[str] = []
-        for at, ((k, _), three) in enumerate(zip(moments, got, strict=False)):
-            stage("slideshow_writing", 0.5 + 0.5 * at / len(moments))
-            top, top_p = "", STEP_MIN
-            for line in three if isinstance(three, list) else [three]:
-                t = S.clean_text(re.sub(r"^\W*\d+[.):]\s*", "", str(line)).strip(" ."), 48)
-                if len(t) < 3 or any(not _different(t, x) for x in used) or locales.wrong_language(t, lang) or natural.problems(t, lang, "title", _rules()):
-                    continue
-                sure = pen.yes_prob(STEP_JUDGE.format(lang=label, about=about), t, SCORE_YES, SCORE_NO)
-                sure = STEP_MIN if sure is None else sure
-                if sure >= top_p and (not top or sure > top_p):
-                    top, top_p = t, sure
-            if top:
-                used.append(top)
-                made[live[k]["id"]] = _clean_title(top, lang)
+        for turn in range(2):  # a step without good words gets a second chance
+            open_ = [k for k in todo if k not in made]
+            if not open_:
+                return
+            schema = {"type": "object", "required": ["steps"], "properties": {"steps": {
+                "type": "array", "minItems": len(open_), "maxItems": len(open_), "items": {"type": "array", "items": {"type": "string"}, "minItems": 3, "maxItems": 3}}}}
+            rows = "\n".join(f"{i + 1}. {notes[k]}" for i, k in enumerate(open_))
+            not_again = "\nThese are taken by other steps, say something else: " + "; ".join(used) if used else ""
+            ask = (f"A step by step video: {about}. Its stages, in order:\n{rows}\n\nWrite in {label}, for each of these {len(open_)} stages, three different "
+                   "captions a teacher would put on the photo: what is done in this stage, as a short complete sentence. 2 to 6 simple words, at most "
+                   f"40 characters, the words people who do this work use in {label}, never the name of another craft, no number, no full stop, no emoji."
+                   + craft_words(f"{about} {rows}", lang) + " Say only what the note of that stage says." + not_again)
+            got = pen.json(_system(label, kind), ask, schema, temperature=0.25 + 0.3 * turn, retries=1, num_predict=1800).get("steps") or []
+            for at, (k, three) in enumerate(zip(open_, got, strict=False)):
+                stage("slideshow_writing", 0.5 + 0.25 * turn + 0.25 * at / len(open_))
+                top, top_p = "", STEP_MIN
+                for line in three if isinstance(three, list) else [three]:
+                    t = S.clean_text(re.sub(r"^\W*\d+[.):]\s*", "", str(line)).strip(" ."), 48)
+                    if len(t) < 3 or any(not _different(t, x) for x in used) or locales.wrong_language(t, lang) or natural.problems(t, lang, "title", _rules()):
+                        continue
+                    sure = pen.yes_prob(STEP_JUDGE.format(lang=label, about=about), t, SCORE_YES, SCORE_NO)
+                    sure = STEP_MIN if sure is None else sure
+                    if sure >= top_p and (not top or sure > top_p):
+                        top, top_p = t, sure
+                if top:
+                    used.append(top)
+                    made[k] = _clean_title(top, lang)
 
     with llm.session(name, auto=False) as eye:
         look(eye)
@@ -884,9 +893,15 @@ def captions(project: Project, on_stage: Callable[[str, float | None], None] | N
     if best != name:
         with llm.session(best, auto=False) as pen:
             put(pen)
+    if any(k not in made for k in todo):
+        return 0
+    words_of = {live[k]["id"]: t for k, t in made.items()}
     n = 0
     with S.edit(project) as data:
-        for p in S.active(data):
-            if made.get(p["id"]) and not p.get("text"):
-                p["text"], n = made[p["id"]], n + 1
+        now = S.active(data)
+        if any(not S.clean_text(p.get("text")) and p["id"] not in words_of for p in now):
+            return 0  # photos came in meanwhile: some would stay without words
+        for p in now:
+            if words_of.get(p["id"]) and not p.get("text"):
+                p["text"], n = words_of[p["id"]], n + 1
     return n

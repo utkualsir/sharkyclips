@@ -9,6 +9,252 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.119] - 2026-12-20
+Share to Instagram and TikTok for free with your own Zernio account, and turn on Easy mode if you like bigger text and buttons.
+
+### New
+- Your own free Zernio account: connect it once in Settings > Accounts, and SharkyClips posts to Instagram and TikTok by itself. Facebook works with a free Upload-Post account. This is optional, and the video passes through that company's server.
+- Easy mode: bigger text and buttons in the whole app. One switch at the top of Settings.
+- First start: one question, then two big cards, clips from a video or a video from photos. No long tour any more.
+
+### Improved
+- If a post can't go out by itself, SharkyClips gets it ready for you to post by hand and says why.
+- Video from photos: bigger words on the steps and the signs. A long lesson picks its 20 best photos, and you can bring the others back.
+- Error messages say what happened and what to do. Empty screens show the next step.
+
+### Fixed
+- Two posts of the same clip at the same time could spoil each other's video file.
+- Words for the steps could repeat or be missing on some photos. Now every step has its own words, or none has.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Kendi Zernio hesabınızla Instagram ve TikTok'ta ücretsiz paylaşın; büyük yazı ve düğme isterseniz Kolay mod'u açın.
+
+### Yeni
+- Kendi ücretsiz Zernio hesabınız: Ayarlar > Hesaplar'da bir kez bağlayın, SharkyClips Instagram ve TikTok'a kendisi paylaşsın. Facebook, ücretsiz bir Upload-Post hesabıyla çalışır. İsteğe bağlıdır; video o şirketin sunucusundan geçer.
+- Kolay mod: tüm uygulamada daha büyük yazılar ve düğmeler. Ayarlar'ın en üstünde tek anahtar.
+- İlk açılış: tek soru, sonra iki büyük kart: videodan klip ya da fotoğraflardan video. Artık uzun tur yok.
+
+### İyileştirmeler
+- Bir paylaşım kendiliğinden gidemezse SharkyClips onu elle paylaşmanız için hazırlar ve nedenini söyler.
+- Fotoğraflardan video: adımlardaki yazılar ve etiketler daha büyük. Uzun bir ders en iyi 20 fotoğrafını seçer, diğerlerini geri getirebilirsiniz.
+- Hata mesajları ne olduğunu ve ne yapacağınızı söyler. Boş ekranlar sonraki adımı gösterir.
+
+### Düzeltmeler
+- Aynı klibin iki paylaşımı aynı anda hazırlanırken birbirinin video dosyasını bozabiliyordu.
+- Adım yazıları tekrar edebiliyor ya da bazı fotoğraflarda eksik kalabiliyordu. Artık ya her adımın kendi yazısı var ya da hiçbirinin yok.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Comparte gratis en Instagram y TikTok con tu propia cuenta de Zernio, y activa el modo fácil si te gustan los textos y botones más grandes.
+
+### Nuevo
+- Tu propia cuenta gratuita de Zernio: conéctala una vez en Configuración > Cuentas y SharkyClips publica solo en Instagram y TikTok. Facebook funciona con una cuenta gratuita de Upload-Post. Es opcional, y el vídeo pasa por el servidor de esa empresa.
+- Modo fácil: textos y botones más grandes en toda la app. Un solo interruptor arriba en Configuración.
+- Primer inicio: una pregunta y luego dos tarjetas grandes, clips de un vídeo o un vídeo con fotos. Ya no hay un recorrido largo.
+
+### Mejoras
+- Si algo no se puede publicar solo, SharkyClips lo deja listo para que lo publiques a mano y te dice por qué.
+- Vídeo con fotos: palabras más grandes en los pasos y las etiquetas. Una lección larga elige sus 20 mejores fotos, y puedes recuperar las demás.
+- Los mensajes de error dicen qué pasó y qué hacer. Las pantallas vacías muestran el siguiente paso.
+
+### Correcciones
+- Dos publicaciones del mismo clip a la vez podían estropear el archivo de vídeo de la otra.
+- Las palabras de los pasos podían repetirse o faltar en algunas fotos. Ahora cada paso tiene las suyas, o ninguno las tiene.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Compartilhe grátis no Instagram e no TikTok com sua própria conta do Zernio, e ligue o modo fácil se gostar de textos e botões maiores.
+
+### Novo
+- Sua própria conta gratuita do Zernio: conecte uma vez em Configurações > Contas e o SharkyClips publica sozinho no Instagram e no TikTok. O Facebook funciona com uma conta gratuita do Upload-Post. É opcional, e o vídeo passa pelo servidor dessa empresa.
+- Modo fácil: textos e botões maiores em todo o app. Uma só chave no topo das Configurações.
+- Primeira abertura: uma pergunta e depois dois cartões grandes, clipes de um vídeo ou um vídeo de fotos. Não há mais um tour longo.
+
+### Melhorias
+- Se algo não puder ser publicado sozinho, o SharkyClips deixa tudo pronto para você publicar à mão e diz o motivo.
+- Vídeo com fotos: palavras maiores nos passos e nas etiquetas. Uma aula longa escolhe suas 20 melhores fotos, e você pode trazer as outras de volta.
+- As mensagens de erro dizem o que aconteceu e o que fazer. As telas vazias mostram o próximo passo.
+
+### Correções
+- Duas publicações do mesmo clipe ao mesmo tempo podiam estragar o arquivo de vídeo uma da outra.
+- As palavras dos passos podiam se repetir ou faltar em algumas fotos. Agora cada passo tem as suas, ou nenhum tem.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Teilen Sie kostenlos auf Instagram und TikTok mit Ihrem eigenen Zernio-Konto, und schalten Sie den einfachen Modus ein, wenn Sie größere Schrift und Knöpfe mögen.
+
+### Neu
+- Ihr eigenes kostenloses Zernio-Konto: einmal unter Einstellungen > Konten verbinden, dann postet SharkyClips von selbst auf Instagram und TikTok. Facebook geht mit einem kostenlosen Upload-Post-Konto. Das ist freiwillig, und das Video läuft über den Server dieser Firma.
+- Einfacher Modus: größere Schrift und Knöpfe in der ganzen App. Ein Schalter ganz oben in den Einstellungen.
+- Erster Start: eine Frage, dann zwei große Karten, Clips aus einem Video oder ein Video aus Fotos. Keine lange Tour mehr.
+
+### Verbessert
+- Kann ein Beitrag nicht von selbst rausgehen, bereitet SharkyClips ihn zum Posten von Hand vor und sagt, warum.
+- Video aus Fotos: größere Wörter auf den Schritten und Schildern. Eine lange Anleitung wählt ihre 20 besten Fotos, die anderen können Sie zurückholen.
+- Fehlermeldungen sagen, was passiert ist und was zu tun ist. Leere Seiten zeigen den nächsten Schritt.
+
+### Behoben
+- Zwei Beiträge desselben Clips zur selben Zeit konnten sich gegenseitig die Videodatei verderben.
+- Texte für die Schritte konnten sich wiederholen oder auf manchen Fotos fehlen. Jetzt hat jeder Schritt seinen eigenen Text oder keiner.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Partagez gratuitement sur Instagram et TikTok avec votre propre compte Zernio, et activez le mode facile si vous aimez les textes et boutons plus grands.
+
+### Nouveau
+- Votre propre compte Zernio gratuit : connectez-le une fois dans Paramètres > Comptes, et SharkyClips publie tout seul sur Instagram et TikTok. Facebook marche avec un compte Upload-Post gratuit. C'est facultatif, et la vidéo passe par le serveur de cette entreprise.
+- Mode facile : textes et boutons plus grands dans toute l'appli. Un seul interrupteur en haut des Paramètres.
+- Premier démarrage : une question, puis deux grandes cartes, des clips d'une vidéo ou une vidéo de photos. Plus de longue visite.
+
+### Améliorations
+- Si une publication ne peut pas partir toute seule, SharkyClips la prépare pour que vous la publiiez à la main et dit pourquoi.
+- Vidéo avec des photos : mots plus grands sur les étapes et les étiquettes. Une longue leçon choisit ses 20 meilleures photos, et vous pouvez récupérer les autres.
+- Les messages d'erreur disent ce qui s'est passé et quoi faire. Les écrans vides montrent l'étape suivante.
+
+### Corrections
+- Deux publications du même clip en même temps pouvaient abîmer le fichier vidéo l'une de l'autre.
+- Les mots des étapes pouvaient se répéter ou manquer sur certaines photos. Maintenant chaque étape a les siens, ou aucune n'en a.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Osszon meg ingyen az Instagramon és a TikTokon a saját Zernio-fiókjával, és kapcsolja be a könnyű módot, ha nagyobb betűket és gombokat szeretne.
+
+### Új
+- Saját ingyenes Zernio-fiók: egyszer kösse be a Beállítások > Fiókok alatt, és a SharkyClips magától posztol az Instagramra és a TikTokra. A Facebook egy ingyenes Upload-Post-fiókkal működik. Ez nem kötelező, és a videó annak a cégnek a szerverén halad át.
+- Könnyű mód: nagyobb betűk és gombok az egész alkalmazásban. Egyetlen kapcsoló a Beállítások tetején.
+- Első indítás: egy kérdés, majd két nagy kártya, klipek videóból vagy videó fotókból. Nincs többé hosszú bemutató.
+
+### Fejlesztések
+- Ha egy poszt nem tud magától kimenni, a SharkyClips előkészíti, hogy kézzel posztolhassa, és megmondja, miért.
+- Videó fotókból: nagyobb szavak a lépéseken és a címkéken. Egy hosszú lecke kiválasztja a 20 legjobb fotóját, a többit visszahozhatja.
+- A hibaüzenetek megmondják, mi történt és mi a teendő. Az üres képernyők mutatják a következő lépést.
+
+### Javítások
+- Ugyanannak a klipnek két egyidejű posztja elronthatta egymás videófájlját.
+- A lépések szavai ismétlődhettek vagy hiányozhattak néhány fotóról. Most minden lépésnek saját szövege van, vagy egyiknek sincs.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Публикуйте бесплатно в Instagram и TikTok через свой аккаунт Zernio и включите простой режим, если любите крупный текст и кнопки.
+
+### Новое
+- Свой бесплатный аккаунт Zernio: подключите его один раз в Настройки > Аккаунты, и SharkyClips сам публикует в Instagram и TikTok. Facebook работает с бесплатным аккаунтом Upload-Post. Это необязательно, и видео проходит через сервер этой компании.
+- Простой режим: крупный текст и кнопки во всём приложении. Один переключатель вверху Настроек.
+- Первый запуск: один вопрос, потом две большие карточки: клипы из видео или видео из фотографий. Длинного тура больше нет.
+
+### Улучшения
+- Если публикация не может уйти сама, SharkyClips готовит её, чтобы вы опубликовали вручную, и объясняет почему.
+- Видео из фотографий: слова на шагах и табличках крупнее. Длинный урок выбирает 20 лучших фото, остальные можно вернуть.
+- Сообщения об ошибках говорят, что случилось и что делать. Пустые экраны показывают следующий шаг.
+
+### Исправления
+- Две публикации одного клипа одновременно могли испортить видеофайл друг друга.
+- Слова для шагов могли повторяться или пропадать на некоторых фото. Теперь свои слова есть у каждого шага или ни у одного.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+شارك مجانًا على Instagram و TikTok بحسابك الخاص في Zernio، وشغّل الوضع السهل إذا كنت تفضل خطًا وأزرارًا أكبر.
+
+### جديد
+- حسابك المجاني الخاص في Zernio: اربطه مرة واحدة من الإعدادات > الحسابات، فينشر SharkyClips وحده على Instagram و TikTok. ويعمل Facebook بحساب Upload-Post مجاني. هذا اختياري، ويمر الفيديو عبر خادم تلك الشركة.
+- الوضع السهل: خط وأزرار أكبر في التطبيق كله. مفتاح واحد أعلى الإعدادات.
+- أول تشغيل: سؤال واحد ثم بطاقتان كبيرتان: مقاطع من فيديو أو فيديو من الصور. لا جولة طويلة بعد الآن.
+
+### تحسينات
+- إذا تعذر نشر شيء تلقائيًا، يجهزه SharkyClips لتنشره بنفسك ويخبرك بالسبب.
+- فيديو من الصور: كلمات أكبر على الخطوات واللافتات. الدرس الطويل يختار أفضل 20 صورة، ويمكنك إعادة الباقي.
+- رسائل الخطأ تقول ما حدث وما عليك فعله. والشاشات الفارغة تعرض الخطوة التالية.
+
+### إصلاحات
+- كان نشر المقطع نفسه مرتين في الوقت نفسه قد يفسد ملف الفيديو.
+- كانت كلمات الخطوات تتكرر أو تنقص في بعض الصور. الآن لكل خطوة كلماتها، أو لا كلمات لأي خطوة.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+用您自己的 Zernio 账号免费分享到 Instagram 和 TikTok；如果喜欢更大的文字和按钮，可以打开简易模式。
+
+### 新功能
+- 您自己的免费 Zernio 账号：在设置 > 账号中连接一次，SharkyClips 就会自动发布到 Instagram 和 TikTok。Facebook 可用免费的 Upload-Post 账号。这是可选的，视频会经过该公司的服务器。
+- 简易模式：整个应用的文字和按钮都更大。设置顶部只有一个开关。
+- 首次启动：一个问题，然后是两张大卡片：从视频做片段，或用照片做视频。不再有冗长的导览。
+
+### 改进
+- 如果无法自动发布，SharkyClips 会备好一切让您手动发布，并说明原因。
+- 用照片制作视频：步骤和标签上的字更大。较长的教程会自动选出最好的 20 张照片，其他的可以找回。
+- 错误提示会说明发生了什么以及该怎么做。空白页面会显示下一步。
+
+### 修复
+- 同一片段同时发布两次时，可能会互相损坏视频文件。
+- 步骤文字可能重复，或在部分照片上缺失。现在要么每一步都有自己的文字，要么都没有。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+ご自分の Zernio アカウントで Instagram と TikTok に無料で共有できます。大きな文字とボタンがお好みなら、かんたんモードをオンにしてください。
+
+### 新機能
+- ご自分の無料 Zernio アカウント：設定 > アカウントで一度つなげば、SharkyClips が Instagram と TikTok に自動で投稿します。Facebook は無料の Upload-Post アカウントで使えます。使うかどうかは自由で、動画はその会社のサーバーを通ります。
+- かんたんモード：アプリ全体の文字とボタンが大きくなります。設定のいちばん上のスイッチ 1 つです。
+- 初めての起動：質問は 1 つだけ。そのあと大きなカードが 2 枚、動画からクリップか、写真から動画か。長い案内はなくなりました。
+
+### 改善
+- 自動で投稿できないときは、手で投稿できるように SharkyClips が準備し、理由もお伝えします。
+- 写真から動画：手順とラベルの文字が大きくなりました。長い手順では良い写真 20 枚を自動で選び、残りは元に戻せます。
+- エラーメッセージは、何が起きたかと何をすればよいかを伝えます。空の画面には次の一歩が表示されます。
+
+### 修正
+- 同じクリップを同時に 2 か所へ投稿すると、動画ファイルが壊れることがありました。
+- 手順の文字が重複したり、一部の写真で抜けたりしていました。今は全部の手順に入るか、どれにも入らないかのどちらかです。
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Udostępniaj za darmo na Instagramie i TikToku przez własne konto Zernio i włącz tryb łatwy, jeśli wolisz większy tekst i przyciski.
+
+### Nowości
+- Własne darmowe konto Zernio: połącz je raz w Ustawienia > Konta, a SharkyClips sam publikuje na Instagramie i TikToku. Facebook działa z darmowym kontem Upload-Post. To opcja, a film przechodzi przez serwer tej firmy.
+- Tryb łatwy: większy tekst i przyciski w całej aplikacji. Jeden przełącznik na górze Ustawień.
+- Pierwsze uruchomienie: jedno pytanie, potem dwie duże karty: klipy z filmu albo film ze zdjęć. Koniec z długim przewodnikiem.
+
+### Ulepszenia
+- Jeśli czegoś nie da się opublikować automatycznie, SharkyClips przygotuje to do ręcznej publikacji i powie dlaczego.
+- Film ze zdjęć: większe słowa na krokach i etykietach. Długa lekcja wybiera 20 najlepszych zdjęć, a pozostałe możesz przywrócić.
+- Komunikaty o błędach mówią, co się stało i co zrobić. Puste ekrany pokazują następny krok.
+
+### Poprawki
+- Dwie publikacje tego samego klipu naraz mogły zepsuć sobie nawzajem plik wideo.
+- Słowa na krokach mogły się powtarzać albo brakować na niektórych zdjęciach. Teraz każdy krok ma własne słowa albo żaden ich nie ma.
+
+</details>
+
 ## [1.2.118] - 2026-12-20
 “Video from photos” is now ready for a small business: take the photos straight from your phone, choose what kind of video you want, and send the finished video back to your phone.
 

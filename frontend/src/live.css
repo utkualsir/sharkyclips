@@ -32,7 +32,7 @@
   border-radius: 8px;
   background: var(--tip-bg);
   color: var(--on-media);
-  font-size: 11.5px;
+  font-size: max(11.5px, var(--fs-min, 0px));
   line-height: 1.35;
   text-align: center;
   pointer-events: none;
@@ -47,7 +47,7 @@
   border-radius: 999px;
   background: var(--tip-bg);
   color: var(--on-media);
-  font-size: 12px;
+  font-size: max(12px, var(--fs-min, 0px));
   font-weight: 800;
   letter-spacing: 0.08em;
   pointer-events: none;

@@ -25,14 +25,14 @@
 <p align="center"><b>Solte um vídeo e receba Shorts prontos para postar. Grátis, no seu PC, sem assinatura.</b></p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/vers%C3%A3o-1.2.118-0E1A33" alt="Versão 1.2.118"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/vers%C3%A3o-1.2.119-0E1A33" alt="Versão 1.2.119"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-MIT-0E1A33" alt="Licença MIT"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0E1A33" alt="Windows 10 e 11">
   <img src="https://img.shields.io/badge/idiomas-12-D9B56A" alt="12 idiomas">
 </p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.118/SharkyClips-Setup-1.2.118.exe"><img src="https://img.shields.io/badge/Baixar%20para%20Windows-gr%C3%A1tis-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Baixar para Windows" height="44"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.119/SharkyClips-Setup-1.2.119.exe"><img src="https://img.shields.io/badge/Baixar%20para%20Windows-gr%C3%A1tis-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Baixar para Windows" height="44"></a>
 </p>
 <p align="center"><sub>Windows 10 / 11, 64 bits · cerca de 390 MB · <a href="#instalação">macOS e outras formas de instalar</a> · <a href="https://github.com/utkualsir/sharkyclips/releases/latest">todos os downloads</a></sub></p>
 
@@ -55,10 +55,10 @@ Sem conta, sem assinatura, sem marca d'água e sem limite de clipes. O reconheci
 escreve os títulos e a edição de vídeo rodam no seu próprio PC. Seus vídeos ficam lá.
 
 ### Compartilhar: um clique para o YouTube, preenchido para TikTok e Instagram
-Conecte o YouTube uma vez e o Compartilhar envia seus clipes com título, descrição e hashtags. Para o
-TikTok e o Instagram, o SharkyClips abre a página de envio no seu navegador com o vídeo e a legenda já
-preenchidos, e você aperta Publicar. A publicação totalmente automática no TikTok e no Instagram ainda
-não está disponível.
+YouTube: um clique. TikTok, Instagram, Facebook: o vídeo, a capa e o texto ficam prontos, e o último
+passo é seu. Se você conectar sua própria conta gratuita do Zernio, o Instagram e o TikTok também
+são publicados automaticamente. O Zernio é um serviço de outra empresa e é opcional: lá, suas duas
+primeiras contas são grátis, e o vídeo passa pelo servidor dele.
 
 ### Links da Kick, da Twitch e do YouTube
 Cole o link de uma live passada. O SharkyClips confere a duração real, deixa os anúncios de fora e
@@ -138,7 +138,7 @@ Seus projetos e configurações são mantidos.
 
 ### Windows 10 / 11
 
-1. Baixe **SharkyClips-Setup-1.2.118.exe** com o botão acima (cerca de 390 MB).
+1. Baixe **SharkyClips-Setup-1.2.119.exe** com o botão acima (cerca de 390 MB).
 2. Abra e clique em **Avançar** e depois em **Instalar**. Não precisa de permissão de administrador.
 3. O SharkyClips abre na sua própria janela. Ele pergunta o idioma, confere o seu PC e baixa uma vez
    as partes de IA que combinam com ele. Depois funciona offline.
@@ -146,7 +146,7 @@ Seus projetos e configurações são mantidos.
 **"O Windows protegeu o computador"?** O SharkyClips ainda não é assinado com um certificado pago de
 assinatura de código, então o Microsoft SmartScreen pode avisar sobre um download novo. Clique em
 **Mais informações** e depois em **Executar assim mesmo**. Para conferir o arquivo, rode
-`Get-FileHash SharkyClips-Setup-1.2.118.exe` no PowerShell e compare com o arquivo `.sha256` da
+`Get-FileHash SharkyClips-Setup-1.2.119.exe` no PowerShell e compare com o arquivo `.sha256` da
 [página da versão](https://github.com/utkualsir/sharkyclips/releases/latest).
 
 <p align="center"><img src="docs/screenshots/smartscreen.png" width="560" alt="SmartScreen: clique em Mais informações e depois em Executar assim mesmo"></p>
@@ -189,12 +189,13 @@ Não. Tudo é feito no seu PC. Um clipe só sai do seu PC quando você o compart
 você mesmo conectou.
 
 **Ele publica sozinho no TikTok e no Instagram?**
-Ainda não. O SharkyClips preenche a página de envio e você aperta Publicar. No YouTube ele envia
-sozinho depois que você conecta uma vez. O app do Google do SharkyClips ainda aguarda a verificação do
-Google, então o Google pode mostrar uma tela de aviso antes de você permitir.
-Enquanto o app está no modo de teste do Google, o Google deixa no máximo 100 pessoas se conectarem.
-Se você não conseguir conectar, use seu próprio projeto Google gratuito: Configurações > YouTube >
-**Avançado: use seu próprio projeto Google**. Ele tem limites próprios.
+YouTube: um clique. TikTok, Instagram, Facebook: o vídeo, a capa e o texto ficam prontos, e o último
+passo é seu. Se você conectar sua própria conta gratuita do Zernio, o Instagram e o TikTok também
+são publicados automaticamente. O app do Google do SharkyClips ainda aguarda a verificação do
+Google, então o Google pode mostrar uma tela de aviso antes de você permitir. Enquanto o app está no
+modo de teste do Google, o Google deixa no máximo 100 pessoas se conectarem. Se você não conseguir
+conectar, use seu próprio projeto Google gratuito: Configurações > YouTube > **Avançado: use seu
+próprio projeto Google**. Ele tem limites próprios.
 
 **Quais jogos ele conhece?**
 League of Legends (com dados da partida) e Delta Force, lidos pela tela do jogo. Valorant, CS2,
