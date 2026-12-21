@@ -9,6 +9,144 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.120] - 2026-12-21
+The words on a clip's cover now always match its title, also after you change the title.
+
+### Fixed
+- The cover could still show old words after you picked another title, wrote new titles or typed your own. Now the cover is made again from the title you chose, every time it changes.
+- YouTube, Instagram, TikTok, Facebook and downloads all get the same, new cover.
+- With your own Zernio account, SharkyClips now checks that Instagram and TikTok really kept your cover.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Klibin kapağındaki yazı artık her zaman başlığıyla aynı, başlığı değiştirdikten sonra da.
+
+### Düzeltmeler
+- Başka bir başlık seçtiğinizde, başlıkları yeniden yazdırdığınızda ya da kendiniz yazdığınızda kapakta eski yazı kalabiliyordu. Artık başlık her değiştiğinde kapak seçtiğiniz başlıkla yeniden yapılıyor.
+- YouTube, Instagram, TikTok, Facebook ve indirmeler aynı, yeni kapağı alıyor.
+- Kendi Zernio hesabınızla paylaşırken SharkyClips, Instagram ve TikTok'un kapağınızı gerçekten kullandığını kontrol ediyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Las palabras de la portada de un clip ahora siempre coinciden con su título, también después de cambiarlo.
+
+### Correcciones
+- La portada podía seguir mostrando palabras antiguas después de elegir otro título, pedir títulos nuevos o escribir el tuyo. Ahora la portada se vuelve a hacer con el título que elegiste cada vez que cambia.
+- YouTube, Instagram, TikTok, Facebook y las descargas reciben la misma portada nueva.
+- Con tu propia cuenta de Zernio, SharkyClips comprueba que Instagram y TikTok de verdad usaron tu portada.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+As palavras na capa de um clipe agora sempre combinam com o título, também depois de você mudá-lo.
+
+### Correções
+- A capa podia continuar com palavras antigas depois de você escolher outro título, pedir títulos novos ou escrever o seu. Agora a capa é feita de novo com o título escolhido sempre que ele muda.
+- YouTube, Instagram, TikTok, Facebook e os downloads recebem a mesma capa nova.
+- Com sua própria conta do Zernio, o SharkyClips confere se o Instagram e o TikTok realmente usaram sua capa.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Der Text auf dem Titelbild eines Clips passt jetzt immer zu seinem Titel, auch nachdem du den Titel geändert hast.
+
+### Behoben
+- Das Titelbild konnte noch alte Wörter zeigen, nachdem du einen anderen Titel gewählt, neue Titel geschrieben oder einen eigenen getippt hattest. Jetzt wird das Titelbild bei jeder Änderung neu mit deinem Titel gemacht.
+- YouTube, Instagram, TikTok, Facebook und Downloads bekommen alle dasselbe neue Titelbild.
+- Mit deinem eigenen Zernio-Konto prüft SharkyClips jetzt, ob Instagram und TikTok dein Titelbild wirklich übernommen haben.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Le texte sur la miniature d'un clip correspond maintenant toujours à son titre, même après un changement de titre.
+
+### Corrections
+- La miniature pouvait garder d'anciens mots après le choix d'un autre titre, de nouveaux titres ou un titre écrit par vous. Maintenant, la miniature est refaite avec le titre choisi à chaque changement.
+- YouTube, Instagram, TikTok, Facebook et les téléchargements reçoivent tous la même nouvelle miniature.
+- Avec votre propre compte Zernio, SharkyClips vérifie qu'Instagram et TikTok ont vraiment gardé votre miniature.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A klip borítóján lévő szöveg mostantól mindig egyezik a címével, akkor is, ha megváltoztatod a címet.
+
+### Javítások
+- A borítón régi szöveg maradhatott, miután másik címet választottál, új címeket kértél vagy sajátot írtál. Mostantól a borító minden címváltozáskor újra elkészül a választott címmel.
+- A YouTube, az Instagram, a TikTok, a Facebook és a letöltések mind ugyanazt az új borítót kapják.
+- Saját Zernio-fiókkal a SharkyClips ellenőrzi, hogy az Instagram és a TikTok valóban a te borítódat használja.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Текст на обложке клипа теперь всегда совпадает с его названием, даже после смены названия.
+
+### Исправления
+- На обложке могли оставаться старые слова после выбора другого названия, новых названий или своего текста. Теперь обложка делается заново с выбранным названием при каждом изменении.
+- YouTube, Instagram, TikTok, Facebook и загрузки получают одну и ту же новую обложку.
+- С вашим аккаунтом Zernio SharkyClips теперь проверяет, что Instagram и TikTok действительно взяли вашу обложку.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+النص على غلاف المقطع يطابق الآن عنوانه دائمًا، حتى بعد تغيير العنوان.
+
+### إصلاحات
+- كان الغلاف قد يبقى بكلمات قديمة بعد اختيار عنوان آخر أو طلب عناوين جديدة أو كتابة عنوانك. الآن يُصنع الغلاف من جديد بالعنوان الذي اخترته في كل مرة يتغير فيها.
+- يحصل YouTube وInstagram وTikTok وFacebook والتنزيلات كلها على الغلاف الجديد نفسه.
+- مع حسابك الخاص في Zernio، يتحقق SharkyClips الآن من أن Instagram وTikTok استخدما غلافك فعلًا.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+片段封面上的文字现在总是和标题一致，改标题之后也一样。
+
+### 修复
+- 选了别的标题、重新生成标题或自己输入标题后，封面上可能还是旧文字。现在每次标题改变，封面都会用你选的标题重新制作。
+- YouTube、Instagram、TikTok、Facebook 和下载都会拿到同一张新封面。
+- 使用你自己的 Zernio 账号时，SharkyClips 会检查 Instagram 和 TikTok 是否真的用了你的封面。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+クリップのサムネイルの文字が、タイトルを変えた後も含めて、いつもタイトルと同じになりました。
+
+### 修正
+- 別のタイトルを選んだり、タイトルを書き直したり、自分で入力したりした後も、サムネイルに古い文字が残ることがありました。今はタイトルが変わるたびに、選んだタイトルでサムネイルを作り直します。
+- YouTube、Instagram、TikTok、Facebook、ダウンロードのすべてに同じ新しいサムネイルが使われます。
+- 自分の Zernio アカウントで投稿するとき、Instagram と TikTok が本当にそのサムネイルを使ったかを SharkyClips が確認します。
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Tekst na okładce klipu zawsze pasuje teraz do jego tytułu, także po zmianie tytułu.
+
+### Poprawki
+- Na okładce mogły zostać stare słowa po wybraniu innego tytułu, napisaniu nowych tytułów lub wpisaniu własnego. Teraz okładka jest robiona od nowa z wybranym tytułem przy każdej zmianie.
+- YouTube, Instagram, TikTok, Facebook i pobrane pliki dostają tę samą, nową okładkę.
+- Z własnym kontem Zernio SharkyClips sprawdza, czy Instagram i TikTok naprawdę użyły Twojej okładki.
+
+</details>
+
 ## [1.2.119] - 2026-12-20
 Share to Instagram and TikTok for free with your own Zernio account, and turn on Easy mode if you like bigger text and buttons.
 

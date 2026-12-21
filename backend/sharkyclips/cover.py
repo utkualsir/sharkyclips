@@ -43,6 +43,24 @@ def folder(project: Project) -> Path:
     return project.cache_dir / "covers"
 
 
+WORDS_MAX = 60
+
+
+def words_of(title: str, limit: int = WORDS_MAX) -> str:
+    """1.2.120: the words a cover shows for a title: no emoji, no #hashtags, at most `limit` letters,
+    cut between two words (the cover picture is cached by these words, so a new title = a new cover)."""
+    import re
+
+    from .titles import lexicon
+
+    text = lexicon.strip_emoji(re.sub(r"(?<!\w)#\w+", " ", str(title or "")))
+    text = " ".join(text.split())
+    if len(text) <= limit:
+        return text
+    cut = text[:limit + 1].rsplit(" ", 1)[0] if " " in text[:limit + 1] else text[:limit]
+    return cut.rstrip(" ,;:-–—")
+
+
 def _sig(*parts) -> str:
     from .publishing import signature
 

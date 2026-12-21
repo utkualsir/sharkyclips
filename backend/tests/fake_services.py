@@ -13,6 +13,7 @@ SHARKYCLIPS_UPLOADPOST_ENDPOINT = base. Knobs in `state` make it behave like the
   polls             status questions answered "processing" before it is out
   deferral          TikTok's 15 a day: the post stays at Zernio for later
   keep_url_null     TikTok shows the address only later
+  drop_cover        the post keeps no cover picture (GET ?include=platformOptions shows none)
   fb_pages, fb_used / fb_limit, fb_error    the Upload-Post side
 Run as a script (python fake_services.py PORT) for the browser checks.
 """
@@ -42,7 +43,7 @@ class FakeServices:
         self.state = {"zkey": ZKEY, "ukey": UKEY, "read_only": False, "z_down": False, "u_down": False,
                       "accounts": [account("instagram", "ig1", "demo.creator"), account("tiktok", "tt1", "demo.tok")],
                       "uploads": {}, "cut_puts": 0, "puts": 0, "put_auth": [], "posts": {}, "idem": {}, "post_errors": [],
-                      "lose_answers": 0, "leg_error": None, "polls": 0, "deferral": False, "keep_url_null": False,
+                      "lose_answers": 0, "leg_error": None, "polls": 0, "deferral": False, "keep_url_null": False, "drop_cover": False,
                       "deleted": [], "bodies": [], "levels": ["PUBLIC_TO_EVERYONE"], "calls": [],
                       "fb_pages": [{"id": "900", "name": "Demo Page"}], "fb_profiles": ["demo"], "fb_used": 2, "fb_limit": 10,
                       "fb_uploads": {}, "fb_error": None, "fb_reauth": False, "fb_lose": 0}
@@ -144,7 +145,7 @@ class FakeServices:
                     return self._zpost(body)
                 mm = re.fullmatch(r"/posts/([^/]+)", path)
                 if mm and mm[1] in s["posts"]:
-                    return self._zget(mm[1]) if m == "GET" else self._zdelete(mm[1])
+                    return self._zget(mm[1], q) if m == "GET" else self._zdelete(mm[1])
                 return self._zerr(404, "post_not_found", "Not found.")
 
             def _zpost(self, body: dict):
@@ -173,7 +174,7 @@ class FakeServices:
                     return None
                 return self._answer(202, {"id": pid, "status": "publishing"}, Location=f"/v2/jobs/job_post_{pid}")
 
-            def _zget(self, pid: str):
+            def _zget(self, pid: str, q: dict | None = None):
                 s, p = fake.state, fake.state["posts"][pid]
                 plat = p["body"]["platforms"][0]["platform"]
                 p["polls"] += 1
@@ -188,6 +189,11 @@ class FakeServices:
                         url = None if s["keep_url_null"] else f"https://www.{plat}.com/p/{pid}/"
                         leg.update(status="published", platformPostUrl=url)
                 p["leg"] = leg["status"]
+                if "platformOptions" in str((q or {}).get("include") or "").split(","):  # only when asked, as v2 does
+                    opt = dict(p["body"]["platforms"][0].get("platformOptions") or {})
+                    if s["drop_cover"]:
+                        opt.pop("thumbnailUrl", None)
+                    leg["platformOptions"] = opt
                 return self._answer(200, {"id": pid, "status": leg["status"], "platforms": [leg]})
 
             def _zdelete(self, pid: str):

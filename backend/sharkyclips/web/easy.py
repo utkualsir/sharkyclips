@@ -550,7 +550,13 @@ def download(project: Project, cid: str, folder: Path | None = None) -> dict:
         raise SharkyClipsError("This clip is still being prepared.", "Try again when its preview plays.")
     prefs = E.clip_prefs(E.load(project), cid)
     meta = pub.prefill(project, cand)
-    title = prefs.get("title") or meta["title"]
+    from .share import _title as share_title
+
+    # 1.2.120: the card's title (typed > tapped option > the AI's), as the cover and every share use it
+    try:
+        title = share_title(project, cand, E.load(project), P.load()) or prefs.get("title") or meta["title"]
+    except Exception:  # noqa: BLE001 - a download never fails because of the title lookup
+        title = prefs.get("title") or meta["title"]
     folder = folder or E.downloads_root() / E.safe_name(project.load_meta().get("title") or project.id, 80)
     folder.mkdir(parents=True, exist_ok=True)
     stem = f"{cand['rank']:02d} {E.safe_name(title, 60)}"
@@ -566,17 +572,20 @@ def download(project: Project, cid: str, folder: Path | None = None) -> dict:
     files.append(txt.name)
     note = None
     try:
+        from .share import cover_words
+
         review = state.load_review(project)
         kind = pub.default_cover_kind(project, cid, review)
+        words = cover_words(project, cand, title)  # 1.2.120: the title this download carries
         img = pub.make_cover_for(project, state.effective_cand(cand, review), review, kind,
-                                 (cand.get("publish") or {}).get("cover_text") or title, "tall", meta.get("language"))
+                                 words, "tall", meta.get("language"))
         png = E.to_png(img, folder / f"{stem} - cover.png")
         files.append(png.name)
         from .. import aicovers
 
         if aicovers.has_chosen(project, cid, "wide"):  # the 16:9 version of the AI cover too
             wide = pub.make_cover_for(project, state.effective_cand(cand, review), review, "ai",
-                                      (cand.get("publish") or {}).get("cover_text") or title, "wide",
+                                      words, "wide",
                                       meta.get("language"))
             files.append(E.to_png(wide, folder / f"{stem} - cover 16x9.png").name)
     except SharkyClipsError as exc:

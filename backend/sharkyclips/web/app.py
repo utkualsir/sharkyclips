@@ -671,7 +671,7 @@ def submit_upload(project_id: str, cid: str, body: dict, job_id: str | None = No
         elif thumb != "none":
             jobs.update(job, stage="thumbnail", progress=None)
             try:
-                img = _thumbnail_file(project, cid, cand, thumb)
+                img = _thumbnail_file(project, cid, cand, thumb, str(body.get("title") or "") or None)
                 youtube.set_thumbnail(vid, img)
             except SharkyClipsError as exc:  # the video is up; a missing thumbnail is only a note
                 thumb_note = exc.message + (f" {exc.hint}" if exc.hint else "")
@@ -754,17 +754,23 @@ def _never_twice(project: Project, cid: str, job_id: str | None) -> None:
             raise SharkyClipsError("This clip is already being uploaded.", "See the queue.")
 
 
-def _thumbnail_file(project: Project, cid: str, cand: dict, kind: str) -> Path:
+def _thumbnail_file(project: Project, cid: str, cand: dict, kind: str, title: str | None = None) -> Path:
     custom = project.cache_dir / "thumbnails" / f"{cid}.jpg"
     if kind == "custom" and custom.is_file():
         return custom
     if kind == "cover":  # Easy mode: the 9:16 cover (best facecam face, else the peak) with the title
         from .. import publishing as P
+        from .. import cover
         from .publishing import default_cover_kind, make_cover_for
 
         review = state.load_review(project)
         meta = (P.get(P.key_of(project.id, cid)) or {}).get("meta") or {}
-        text = (cand.get("publish") or {}).get("cover_text") or meta.get("title") or ""
+        from .share import cover_words
+
+        try:
+            text = cover_words(project, cand, title, meta)  # 1.2.120: the title sent / right now, never old cover words
+        except Exception:  # noqa: BLE001 - the cover never stops an upload / a post
+            text = cover.words_of(title or meta.get("title") or "")
         return make_cover_for(project, state.effective_cand(cand, review), review,
                               default_cover_kind(project, cid, review), text, "tall", meta.get("language"))
     t = round(float(cand.get("peak") or cand["start"]), 1)

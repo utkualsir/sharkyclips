@@ -134,7 +134,8 @@ def prefill(project: Project, cand: dict) -> dict:
     return {**d, "title": youtube.clean_text(title, 100), "description": text,
             "hashtags": [h.lstrip("#") for h in hashtags], "tags": [] if own else P.suggest_tags(pub, meta, _mode(project)),
             "category": youtube.CATEGORY.get(_mode(project), "20"), "language": pub.get("language") or spoken,
-            "cover": {**d["cover"], "kind": cover_kind, "text": pub.get("cover_text") or title}}
+            # 1.2.120: the cover shows the title (no longer the AI's first cover words); own = typed by you
+            "cover": {**d["cover"], "kind": cover_kind, "text": cover.words_of(title), "own": False}}
 
 
 def learn_corrections(cand: dict, old: dict, new: dict) -> list:
@@ -205,7 +206,7 @@ def clean_meta(m: dict, base: dict) -> dict:
         c = m["cover"]
         kind = c.get("kind") if c.get("kind") in cover.KINDS else (base.get("cover") or {}).get("kind", "peak")
         out["cover"] = {"kind": kind, "text": " ".join(str(c.get("text") or "").split())[:80],
-                        "burn": bool(c.get("burn"))}
+                        "burn": bool(c.get("burn")), "own": bool((base.get("cover") or {}).get("own"))}
     if "preset" in m:
         pr = m.get("preset") or "youtube_shorts"
         if pr not in export.PRESETS:
@@ -438,7 +439,18 @@ def _prep_sig(project: Project, cand: dict, meta: dict, source: str) -> str:
     return P.signature(opts, review["hooks"].get(cand["id"], ""), state.edit_fingerprint(cand, review, opts),
                        state.effective_cand(cand, review)["start"], state.effective_cand(cand, review)["end"],
                        meta.get("preset"), meta.get("format"), meta.get("burn_captions"), source,
-                       (meta.get("cover") or {}) if (meta.get("cover") or {}).get("burn") and not _wide(meta) else None)
+                       _burn_sig(project, cand, meta) if (meta.get("cover") or {}).get("burn") and not _wide(meta) else None)
+
+
+def _burn_sig(project: Project, cand: dict, meta: dict) -> dict:
+    """The burned cover's part of the signature: the same as before 1.2.120 while its words are the same
+    (a queued Short is not made again for nothing), its words added once the title says something else."""
+    cv = meta.get("cover") or {}
+    out = {k: cv[k] for k in ("kind", "text", "burn") if k in cv}
+    words = _cover_words(project, cand, meta)
+    if words != " ".join(str(cv.get("text") or "").split()):
+        out["words"] = words
+    return out
 
 
 def _burns(meta: dict) -> bool:
@@ -534,7 +546,7 @@ def submit_cover_burn(key: str, info: dict, job_id: str | None = None, attempt: 
             raise _file_error("The exported clip is missing.")
         A.jobs.update(job, stage="cover", progress=None)
         cv = meta.get("cover") or {}
-        img = make_cover_for(project, cnd, review, cv.get("kind") or "peak", cv.get("text") or meta.get("title") or "",
+        img = make_cover_for(project, cnd, review, cv.get("kind") or "peak", _cover_words(project, cnd, meta),
                              "tall", meta.get("language"))
         stem = f"{cand['rank']:02d}_{cid}_publish_cover"
         dest = export.exports_root(project) / f"{stem}.mp4"
@@ -559,6 +571,29 @@ def submit_cover_burn(key: str, info: dict, job_id: str | None = None, attempt: 
               "title": (item.get("meta") or {}).get("title"), "project_title": project.load_meta().get("title") or pid}
     return A.jobs.submit("cover_burn", "share", pid, params, run, key=f"cover_burn:{key}", persist=True,
                          job_id=job_id, attempt=attempt)
+
+
+def _cover_words(project: Project, cand: dict, meta: dict) -> str:
+    """1.2.120: the words on this setup's cover: its title (or your own cover text, `cover.own`)."""
+    from .share import cover_words
+
+    return cover_words(project, cand, meta.get("title") or None, meta)
+
+
+def _cover_own(project: Project, cand: dict, old: dict, new: dict) -> dict:
+    """A cover text counts as yours only when you typed something else than what the cover said:
+    the shown title (or the old AI cover words) left as it was keeps following the title."""
+    cv = dict(new.get("cover") or {})
+    text = " ".join(str(cv.get("text") or "").split())
+    shown = {_cover_words(project, cand, {**old, "cover": {**(old.get("cover") or {}), "own": False}}),
+             " ".join(str((old.get("cover") or {}).get("text") or "").split()),
+             " ".join(str((cand.get("publish") or {}).get("cover_text") or "").split()),
+             cover.words_of(new.get("title") or "")}  # the new title typed into the field too: still the title
+    if not text:
+        cv["own"] = False
+    elif text not in shown:
+        cv["own"] = True
+    return {**new, "cover": cv}
 
 
 def make_cover_for(project: Project, cand: dict, review: dict, kind: str, text: str, frame: str,
@@ -616,7 +651,7 @@ def upload_body(project: Project, cand: dict, item: dict, source: str, ab: dict 
         review = state.load_review(project)
         if cv.get("kind") != "custom":
             img = make_cover_for(project, state.effective_cand(cand, review), review, cv["kind"],
-                                 cv.get("text") or meta["title"], "wide", meta.get("language"))
+                                 _cover_words(project, cand, meta), "wide", meta.get("language"))
             dest = project.cache_dir / "thumbnails" / f"{cand['id']}.jpg"
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(img, dest)
@@ -1035,6 +1070,8 @@ def api_setup(project_id: str, cid: str) -> dict:
     project, cand, key = _key_parts(project_id, cid)
     item = P.get(key)
     meta = (item or {}).get("meta") or prefill(project, cand)
+    if not (meta.get("cover") or {}).get("own"):  # 1.2.120: the field shows what the cover says now
+        meta = {**meta, "cover": {**(meta.get("cover") or {}), "text": _cover_words(project, cand, meta)}}
     pub = cand.get("publish") or {}
     review = state.load_review(project)
     eff = state.effective_cand(cand, review)
@@ -1069,6 +1106,7 @@ def api_setup_save(project_id: str, cid: str, body: dict) -> dict:
     project, cand, key = _key_parts(project_id, cid)
     item = _item_for(project, cid)
     meta = clean_meta(body.get("meta") or {}, item["meta"])
+    meta = _cover_own(project, cand, item["meta"], meta)
     learn_corrections(cand, item["meta"], meta)
     live = state.live_upload(project, cid)
     applied = None
@@ -1089,10 +1127,12 @@ def api_setup_save(project_id: str, cid: str, body: dict) -> dict:
         if new_pl and new_pl != old_pl:
             youtube.add_to_playlist(new_pl, live["video_id"])
         cv = meta.get("cover") or {}
-        if _wide(meta) and cv != (item["meta"].get("cover") or {}) and cv.get("kind") not in (None, "none"):
+        words = _cover_words(project, cand, meta)
+        if (_wide(meta) and cv.get("kind") not in (None, "none")
+                and (cv != (item["meta"].get("cover") or {}) or words != _cover_words(project, cand, item["meta"]))):
             review = state.load_review(project)
             img = make_cover_for(project, state.effective_cand(cand, review), review, cv["kind"],
-                                 cv.get("text") or meta["title"], "wide", meta.get("language"))
+                                 words, "wide", meta.get("language"))
             youtube.set_thumbnail(live["video_id"], img)
     P.put({**item, "meta": meta})  # next_step compares signatures: a changed preset / cover re-renders
     remember(meta)

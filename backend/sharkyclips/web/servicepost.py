@@ -15,6 +15,7 @@ the result screen says why in plain words (`service_note`). That only happens wh
 
 from __future__ import annotations
 
+import logging
 import time
 import uuid
 from collections.abc import Callable
@@ -26,6 +27,8 @@ from .. import platforms as PF, services as SV, shortsfmt
 from ..errors import SharkyClipsError
 from ..project import Project
 from .jobs import Job, JobCancelled
+
+log = logging.getLogger("sharkyclips")
 
 router = APIRouter()
 
@@ -157,6 +160,18 @@ def _cover(project: Project, cid: str) -> Path | None:
         return None
 
 
+def _cover_words(project: Project, cid: str) -> str | None:
+    from . import state
+    from .share import cover_words
+
+    try:
+        if project.load_meta().get("kind") == "slideshow":
+            return None  # its cover is a photo without words
+        return cover_words(project, state.effective_cand(_m()._app()._cand(project, cid), state.load_review(project)))
+    except Exception:  # noqa: BLE001 - only a note
+        return None
+
+
 def _prepare(project: Project, cid: str, platform: str, file: Path, rec: dict, s: dict, job: Job | None) -> dict:
     """Account, limits, file, cover: everything up to the moment of posting."""
     M = _m()
@@ -181,6 +196,7 @@ def _prepare(project: Project, cid: str, platform: str, file: Path, rec: dict, s
     if send is None:
         raise SV.ServiceError("too_big")
     cover = _cover(project, cid)
+    s["cover_words"] = _cover_words(project, cid) if cover else None  # what the cover says (the title right now)
     s["idem"] = str(uuid.uuid4())
     if not zernio:
         s.update(file=str(send), cover=str(cover) if cover else None)
@@ -261,6 +277,12 @@ def _follow(project: Project, cid: str, platform: str, file: Video, rec: dict, s
             M._wait(job, min(30.0, exc.retry_after or POLL_S * fails))
             continue
         if st["state"] == "out":
+            if zernio and "cover_check" not in s:  # 1.2.120: Zernio's own answer says if our cover is on the post
+                s["cover_check"] = SV.cover_check(s.get("options"), st.get("options"))
+                _put(project, cid, platform, s)
+                if s["cover_check"] in ("missing", "unknown"):
+                    log.warning("%s: Zernio post %s: cover %s (sent %s)", platform, s.get("post"), s["cover_check"],
+                                "a picture" if (s.get("options") or {}).get("thumbnailUrl") else "a frame")
             if st["url"] is None and zernio and platform == "tiktok":
                 link_by = link_by or time.time() + LINK_WAIT_S
                 if time.time() < link_by:

@@ -156,6 +156,23 @@ def _title(project: Project, cand: dict, data: dict, items: dict) -> str:
             or (cand.get("text") or "").strip()[:90] or f"#{cand.get('rank')}")
 
 
+def cover_words(project: Project, cand: dict, title: str | None = None, meta: dict | None = None) -> str:
+    """1.2.120: the words on the clip's cover = the clip's title RIGHT NOW (typed by you, a tapped option,
+    written again), never the cover words the AI wrote once next to its first titles. Only a cover text
+    you typed yourself in the full tools' "Cover text" field (`cover.own`) wins over the title.
+    `title`: the title this share sends (else the clip's current title); `meta`: its plan setup."""
+    from .. import cover
+
+    if meta is None:
+        meta = (P.get(P.key_of(project.id, cand["id"])) or {}).get("meta") or {}
+    cv = meta.get("cover") or {}
+    if cv.get("own") and " ".join(str(cv.get("text") or "").split()):
+        return cover.words_of(cv["text"], 80)
+    if title is None or not str(title).strip():
+        title = _title(project, cand, E.load(project), P.load())
+    return cover.words_of(title)
+
+
 def _platforms_view() -> dict:
     acc = M.accounts()
     modes = M.modes_now()

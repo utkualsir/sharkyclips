@@ -403,14 +403,18 @@ def z_post(platform: str, account: str, text: str, video_url: str, options: dict
 
 
 def z_state(post: str, platform: str) -> dict:
-    """{"state": working | out | failed | held, "url", "code", "detail"} of a post at Zernio."""
-    d = _z("GET", f"/posts/{quote(post, safe='')}", _need("zernio"), sure=False)
+    """{"state": working | out | failed | held, "url", "code", "detail", "options"} of a post at Zernio.
+    1.2.120: asked with include=platformOptions, so "options" = the platform options Zernio really keeps for
+    this post (None: not sent back), e.g. the cover's thumbnailUrl."""
+    d = _z("GET", f"/posts/{quote(post, safe='')}", _need("zernio"), params={"include": "platformOptions"}, sure=False)
     legs = [x for x in d.get("platforms") or [] if isinstance(x, dict) and x.get("platform") == ZERNIO_NAME[platform]]
     leg = legs[0] if legs else {}
     st, url = leg.get("status"), leg.get("platformPostUrl")
     url = url if isinstance(url, str) and url.startswith("https://") else None
+    echo = leg.get("platformOptions", leg.get("platformSpecificData"))
+    echo = echo if isinstance(echo, dict) else None
     if st == "published":
-        return {"state": "out", "url": url, "code": None, "detail": None}
+        return {"state": "out", "url": url, "code": None, "detail": None, "options": echo}
     if st in ("failed", "cancelled"):
         err = leg.get("error") if isinstance(leg.get("error"), dict) else {}
         return {"state": "failed", "url": None, "code": why(err.get("message"), err.get("category")),
@@ -418,6 +422,18 @@ def z_state(post: str, platform: str) -> dict:
     if leg.get("deferral") or leg.get("hold"):  # TikTok's 15 a day is reached / signed out there: it would go out later
         return {"state": "held", "url": None, "code": "limit" if leg.get("deferral") else "reconnect", "detail": None}
     return {"state": "working", "url": None, "code": None, "detail": None}
+
+
+def cover_check(sent: dict | None, echo: dict | None) -> str:
+    """1.2.120: did Zernio keep the cover we sent? "applied" (its answer names our cover picture), "missing"
+    (it names another / none), "unknown" (it sent no options back), "frame" (no picture sent: a frame of the clip)."""
+    want = (sent or {}).get("thumbnailUrl")
+    if not want:
+        return "frame"
+    if echo is None:
+        return "unknown"
+    got = echo.get("thumbnailUrl") or echo.get("instagramThumbnail") or echo.get("reelCover")
+    return "applied" if got == want else "missing"
 
 
 def z_take_back(post: str) -> bool:
