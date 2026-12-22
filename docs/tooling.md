@@ -65,6 +65,13 @@ or use `/mcp` inside a Claude Code chat.
 - Quick check: `"%LOCALAPPDATA%\Programs\devtools\osv-scanner\osv-scanner.exe" scan source -L backend/requirements.txt -L backend/requirements-dev.txt -L backend/requirements-nvidia.txt -L frontend/package-lock.json`
 - CI: job "OSV-Scanner" in `.github/workflows/ci.yml` (pinned binary + SHA-256,
   `continue-on-error: true`). It runs next to the existing pip-audit / npm audit job.
+- Short-lived ignores: `osv-scanner.toml` (repo root, `[[IgnoredVulns]]` with `reason` and
+  `ignoreUntil`, at most 30 days). OSV-Scanner reads it via `--config`, pip-audit gets the same
+  entries as `--ignore-vuln` (`scripts/audit_ignores.py pip-audit-args`, expired ones left out).
+  `scripts/audit_ignores.py check` warns in the audit job, and the daily workflow
+  `audit-ignores.yml` goes red, once a fixed release is out or an ignore ran out: then raise the
+  floor in `backend/requirements*.txt` and delete the entry. Now: GHSA-rr9w-vmjp-9cg9 (Pillow
+  ImageMath, no fix yet; `test_no_imagemath.py` forbids ImageMath in the code).
 
 ### Agents (ask for them by name in Claude Code)
 | Agent | Use it | Can do | Cannot do |

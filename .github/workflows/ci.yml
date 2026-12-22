@@ -355,7 +355,13 @@ jobs:
         run: |
           python -m pip install --upgrade pip pip-audit
           grep -v nvidia backend/requirements.txt > "$RUNNER_TEMP/req.txt"
-          pip-audit -r "$RUNNER_TEMP/req.txt" -r backend/requirements-dev.txt --progress-spinner off
+          # Short-lived ignores (reason + ignoreUntil) live in osv-scanner.toml, shared with OSV-Scanner.
+          pip-audit -r "$RUNNER_TEMP/req.txt" -r backend/requirements-dev.txt --progress-spinner off \
+            $(python scripts/audit_ignores.py pip-audit-args)
+      - name: Ignored advisories - is a fix out?
+        # Warns (annotation + summary) when a fixed release of an ignored package is out, or an
+        # ignore ran out: then upgrade the package and delete the entry from osv-scanner.toml.
+        run: python scripts/audit_ignores.py check
       - name: npm audit
         working-directory: frontend
         run: npm audit --audit-level=moderate
@@ -382,6 +388,6 @@ jobs:
           chmod +x "$RUNNER_TEMP/osv-scanner"
       - name: Scan
         run: |
-          "$RUNNER_TEMP/osv-scanner" scan source \
+          "$RUNNER_TEMP/osv-scanner" scan source --config osv-scanner.toml \
             -L backend/requirements.txt -L backend/requirements-dev.txt \
             -L backend/requirements-nvidia.txt -L frontend/package-lock.json
