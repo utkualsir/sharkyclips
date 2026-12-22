@@ -1228,7 +1228,9 @@ def _service_instead(project: Project, cid: str, platform: str, exc: PF.Platform
     r = _rec(project, cid, platform)
     return exc.kind in ("auth", "quota") and services.ready(platform) and \
         not (r.get("publish_id") or r.get("publish_sent") or r.get("media_id") or r.get("video_id")) and \
-        (platform != "tiktok" or bool(r.get("consent_at")))
+        (platform != "tiktok" or (bool(r.get("consent_at")) and
+                                  # the key's TikTok connections post for everyone only: never a private post
+                                  (r.get("settings") or {}).get("privacy") == "PUBLIC_TO_EVERYONE"))
 
 
 def _run_semi(project: Project, cid: str, platform: str, file: Path, rec: dict) -> dict:

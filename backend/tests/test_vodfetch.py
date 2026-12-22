@@ -196,6 +196,24 @@ def test_broken_download_continues_where_it_stopped(segs, monkeypatch, tmp_path)
     assert vodfetch._probe_duration(tmp_path / "source.mp4") == pytest.approx(6.0, abs=0.6)
 
 
+def test_parts_with_non_aac_sound_are_joined(tmp_path):
+    """#58: the join forced the AAC-only filter, so a VOD whose sound isn't AAC failed with
+    "Error opening output files: Invalid argument" on every way. The MP4 muxer adds it itself when needed."""
+    ff = require_tool("ffmpeg")
+    d = tmp_path / "hls"
+    d.mkdir()
+    subprocess.run([ff, "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=size=160x90:rate=10", "-f", "lavfi",
+                    "-i", "sine=f=440", "-t", "6", "-c:v", "libx264", "-g", "20", "-c:a", "mp2",
+                    "-f", "hls", "-hls_time", "2", "-hls_segment_filename", str(d / "s%d.ts"),
+                    str(d / "s.m3u8")], check=True)
+    routes = {f"{CDN}/{i}.ts": Resp(200, (d / f"s{i}.ts").read_bytes()) for i in range(3)}
+    routes[f"{CDN}/index.m3u8"] = Resp(200, media(content_lines()))
+    http = FakeHTTP(routes)
+    pl = vodfetch.load(http, f"{CDN}/index.m3u8")
+    out = vodfetch.download(pl, tmp_path, tmp_path / "source.mp4", http)
+    assert vodfetch._probe_duration(out) == pytest.approx(6.0, abs=0.6)
+
+
 def test_403_429_and_network_errors_are_retried(segs, tmp_path):
     http = site(segs, media(content_lines()))
 

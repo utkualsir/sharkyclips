@@ -225,3 +225,41 @@ def test_a_slow_check_never_brings_a_key_back(fake, monkeypatch):
     monkeypatch.setattr(SV, "_z_accounts", slow)
     SV.check("zernio")
     assert not SV.load("zernio") and not SV.view("zernio")["has_key"]
+
+
+def test_a_pick_during_a_slow_check_or_a_noted_problem_is_kept(fake, monkeypatch):
+    """1.2.121: "Try the connection" and a post's noted problem wrote back a copy read before, so a pick made
+    meanwhile (another window, the keep-fresh thread) was lost."""
+    fake.state["accounts"].append(account("instagram", "ig2", "second"))
+    fake.state["accounts"].append(account("tiktok", "tt1", "tok"))
+    SV.check("zernio", ZKEY)
+    real = SV._z_accounts
+
+    def slow(k):  # the user picks while the check waits for the service
+        out = real(k)
+        SV.pick("zernio", "reels", "ig2")
+        return out
+
+    monkeypatch.setattr(SV, "_z_accounts", slow)
+    SV.check("zernio")
+    assert SV.account("reels")["id"] == "ig2"
+    monkeypatch.setattr(SV, "_z_accounts", real)
+    SV.pick("zernio", "reels", "ig1") if any(a["id"] == "ig1" for a in SV.load("zernio")["accounts"]["reels"]) else None
+    before = SV.account("reels")["id"]
+    real_account = SV.account
+
+    once = []
+
+    def account_then_pick(platform):  # a pick lands between note_problem's read and its write
+        a = real_account(platform)
+        if platform == "tiktok" and not once:
+            once.append(1)
+            SV.pick("zernio", "reels", "ig2" if before != "ig2" else "ig1")
+        return a
+
+    monkeypatch.setattr(SV, "account", account_then_pick)
+    SV.note_problem("tiktok", "reconnect")
+    monkeypatch.setattr(SV, "account", real_account)
+    d = SV.load("zernio")
+    assert d["picked"]["reels"] != before, "the pick made meanwhile is kept"
+    assert [r for r in d["accounts"]["tiktok"] if r["id"] == "tt1"][0]["ok"] is False

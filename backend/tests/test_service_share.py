@@ -361,3 +361,63 @@ def test_too_late_to_cancel_is_never_called_cancelled(fake, monkeypatch):
         MP.run_post(project.id, "c01", "reels")
     r = _rec(project, "c01", "reels")
     assert r["status"] == "failed" and r["error"]["code"] == "check_first" and SP.in_flight(r)
+
+
+@pytest.mark.parametrize("privacy,goes", [("SELF_ONLY", False), ("MUTUAL_FOLLOW_FRIENDS", False),
+                                          ("PUBLIC_TO_EVERYONE", True), (None, False)])
+def test_a_private_tiktok_never_falls_back_to_the_public_only_key(monkeypatch, privacy, goes):
+    """1.2.121: TikTok's own connection signed out -> the own key took over, but Zernio's TikTok connections
+    post for everyone only: an "only me" post went out public without the "everybody can see it" line."""
+    from sharkyclips.web import multipost as MP
+
+    rec = {"consent_at": time.time(), "settings": {"privacy": privacy} if privacy else {}}
+    monkeypatch.setattr(MP, "_rec", lambda p, c, pf: rec)
+    monkeypatch.setattr(SV, "ready", lambda pf: True)
+    exc = PF.PlatformError("Signed out.", None, "tiktok", "auth", "auth", None)
+    assert MP._service_instead(None, "c01", "tiktok", exc) is goes
+
+
+def test_a_cancel_while_the_post_is_on_its_way_never_deletes_it(fake, monkeypatch):
+    """1.2.121: a cancel during the follow step deleted the post at Zernio even while it was being published,
+    then the clip was "cancelled" and a new Share could post it a second time. Only a post that waits for
+    tomorrow ("held") is taken back."""
+    from sharkyclips.web import multipost as MP, servicepost as SP
+    from sharkyclips.web.jobs import JobCancelled
+
+    project = _clip("pub-svc-cancel2")
+    PF.record(project, "c01", "reels", mode="service", status="preparing", caption="Hi #x")
+    taken: list[str] = []
+    monkeypatch.setattr(SV, "z_take_back", lambda post: taken.append(post) or True)
+    asked = {"n": 0}
+
+    def state(*a):
+        asked["n"] += 1
+        if asked["n"] == 1:
+            raise JobCancelled()
+        return {"state": "working", "url": None, "code": None, "detail": None}
+
+    monkeypatch.setattr(SV, "z_state", state)
+    with pytest.raises(JobCancelled):
+        MP.run_post(project.id, "c01", "reels")
+    assert not taken, "never deleted while it may be on its way"
+    assert SP.in_flight(_rec(project, "c01", "reels"))
+
+
+def test_a_clear_no_after_a_lost_answer_never_goes_the_helped_way(fake, monkeypatch):
+    """1.2.121: the first send's answer was lost (it may be out), the next try got a clear "no": the clip went the
+    helped way, a possible second post. Now the user looks at the account first."""
+    from sharkyclips.web import multipost as MP
+
+    project = _clip("pub-svc-lostno")
+    PF.record(project, "c01", "reels", mode="service", status="preparing", caption="Hi #x")
+    answers = [SV.ServiceError("down", "timeout", sure=False, transient=True),
+               SV.ServiceError("refused", "400 duplicate", sure=True)]
+
+    def post(*a, **k):
+        raise answers.pop(0) if len(answers) > 1 else answers[0]
+
+    monkeypatch.setattr(SV, "z_post", post)
+    monkeypatch.setattr(MP, "_wait", lambda job, s: None)
+    MP.run_post(project.id, "c01", "reels")
+    r = _rec(project, "c01", "reels")
+    assert r["status"] == "failed" and r["error"]["code"] == "check_first", r

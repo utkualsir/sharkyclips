@@ -23,9 +23,14 @@ export function FirstStart({ onDone }: { onDone: () => void }) {
     setSaving(true);
     try {
       await update({ big });
-      set(await api.finishOnboarding({ ui_language: lang }));
     } catch {
       /* the first question never blocks the app */
+    }
+    try {
+      // 1.2.121: on its own, so a failed save of the letter size never brings the question back at every start
+      set(await api.finishOnboarding({ ui_language: lang }));
+    } catch {
+      /* as above */
     }
     onDone();
   };

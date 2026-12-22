@@ -600,8 +600,9 @@ def check(service: str, key: str | None = None) -> dict:
     if key is not None:
         with _keys:
             _save(service, new)
-    else:
-        _change(service, k, lambda _d: new)
+    else:  # 1.2.121: a pick made while the service answered is kept
+        _change(service, k, lambda d: {**new, "picked": {
+            p: v for p, v in (d.get("picked") or {}).items() if any(a["id"] == v for a in found.get(p, []))}})
     return view(service)
 
 
@@ -641,14 +642,17 @@ def note_problem(platform: str, code: str) -> None:
     d = load(service)
     if not d.get("key") or code not in ("bad_key", "payment", "reconnect", "no_account", "personal"):
         return
-    if code in ("bad_key", "payment"):
-        d["problem"] = {"code": code, "at": time.time()}
-    else:
-        a = account(platform)
-        for row in (d.get("accounts") or {}).get(platform) or []:
+    a = account(platform) if code not in ("bad_key", "payment") else None
+
+    def mark(n: dict) -> dict:  # 1.2.121: on the copy read under the lock, never an older one
+        if code in ("bad_key", "payment"):
+            n["problem"] = {"code": code, "at": time.time()}
+        for row in (n.get("accounts") or {}).get(platform) or []:
             if a and row["id"] == a["id"]:
                 row.update(ok=False, why=code)
-    _change(service, str(d["key"]), lambda _n: d)
+        return n
+
+    _change(service, str(d["key"]), mark)
 
 
 def view(service: str) -> dict:

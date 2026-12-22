@@ -5,6 +5,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { ApiError } from "../api";
 import { useI18n } from "../i18n";
 import { useMeta } from "../meta";
+import { plainError } from "../plainerror";
 import { TARGET_NAME, type Social } from "../multipost";
 import { servicesApi, whyText, type ServiceName, type ServiceView } from "../services";
 import "../ownkeys.css";
@@ -113,7 +114,7 @@ function KeyForm({ s, onDone }: { s: ServiceView; onDone: (v: ServiceView) => vo
       setKey("");
       onDone(v);
     } catch (e) {
-      setWhy(whyText(t, e instanceof ApiError ? (e.code === "bad_key" ? "wrong_key" : e.code) : "down", s.name));
+      setWhy(e instanceof ApiError && !e.code && e.message ? plainError(e.message).message : whyText(t, e instanceof ApiError ? (e.code === "bad_key" ? "wrong_key" : e.code) : "down", s.name));
       field.current?.focus();
     } finally {
       setBusy(false);
@@ -191,7 +192,7 @@ function Connected({ s, onDone, fresh }: { s: ServiceView; onDone: (v: ServiceVi
     setWhy(null);
     ask()
       .then(onDone)
-      .catch((e) => setWhy(whyText(t, e instanceof ApiError ? e.code : "down", s.name)))
+      .catch((e) => setWhy(e instanceof ApiError && !e.code && e.message ? plainError(e.message).message : whyText(t, e instanceof ApiError ? e.code : "down", s.name)))
       .finally(() => setBusy(false));
   };
   return (

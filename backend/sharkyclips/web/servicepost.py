@@ -79,7 +79,8 @@ def run(project: Project, cid: str, platform: str, file: Video, rec: dict, job: 
         return _follow(project, cid, platform, file, rec, s, job)
     except JobCancelled:
         s = dict(M._rec(project, cid, platform).get("service") or {})
-        back = bool(s.get("post")) and s.get("name") == "zernio" and SV.z_take_back(s["post"])
+        back = bool(s.get("post")) and s.get("name") == "zernio" and _waits(s["post"], platform) and \
+            SV.z_take_back(s["post"])
         # sent and too late to stop it: it stays "sent", so it is followed and never sent a second time
         _put(project, cid, platform, s if s.get("sent") and not back else _clean(s))
         raise
@@ -91,6 +92,15 @@ def run(project: Project, cid: str, platform: str, file: Video, rec: dict, job: 
             return _later(project, cid, platform, s)
         SV.note_problem(platform, exc.code)
         return by_hand(project, cid, platform, file, _clean(s), exc.code, job)
+
+
+def _waits(post: str, platform: str) -> bool:
+    """1.2.121: a cancel takes a post back only while it certainly waits at Zernio (held for later), never
+    while it may be on its way to the platform (deleting it then could still leave it out there)."""
+    try:
+        return SV.z_state(post, platform)["state"] == "held"
+    except Exception:  # noqa: BLE001 - no answer: it is followed, never deleted blind
+        return False
 
 
 def _check_first(project: Project, cid: str, platform: str, detail: str | None = None) -> dict:
@@ -271,7 +281,8 @@ def _follow(project: Project, cid: str, platform: str, file: Video, rec: dict, s
             if not s.get("post") and exc.sure and not exc.transient:
                 if exc.code in ("bad_key", "payment", "down", "offline", "reconnect", "no_account"):  # it says nothing about the earlier try
                     return _later(project, cid, platform, s, exc.code)
-                raise
+                # 1.2.121: an earlier answer was lost, so it may be out: the user looks, never the helped way too
+                return _check_first(project, cid, platform, exc.detail)
             if exc.code == "bad_key" or fails > 8 or time.time() > end:
                 return _later(project, cid, platform, s, exc.code)
             M._wait(job, min(30.0, exc.retry_after or POLL_S * fails))

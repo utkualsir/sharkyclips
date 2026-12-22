@@ -9,6 +9,180 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.121] - 2026-12-22
+A round of bug fixes: long Twitch videos download again, one bad clip no longer stops the whole analysis, and sharing with your own Zernio account is safer.
+
+### Fixed
+- Some long Twitch videos failed at the very end of the download with "the parts couldn't be joined". They now finish.
+- If the subtitles of one clip couldn't be translated, the whole analysis stopped with an error. Now only that clip keeps its original subtitles.
+- With your own Zernio account, a TikTok video set to "only me" could be shared for everyone when TikTok's own connection had signed out. A private video now never goes that way.
+- Stopping a share while the video was already on its way could remove it and later share it a second time. Now SharkyClips follows it to the end.
+- When an answer from the sharing service got lost, the clip could also be offered for sharing by hand. Now SharkyClips asks you to look at your account first, so nothing is shared twice.
+- An account you chose while "Try the connection" was running could be forgotten. The first-start question could come back every time if saving failed. A key check could show the wrong message.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Bir hata düzeltme turu: uzun Twitch videoları yeniden iniyor, tek bir sorunlu klip artık tüm analizi durdurmuyor ve kendi Zernio hesabınızla paylaşmak daha güvenli.
+
+### Düzeltmeler
+- Bazı uzun Twitch videoları indirmenin en sonunda "parçalar birleştirilemedi" hatasıyla duruyordu. Artık tamamlanıyor.
+- Bir klibin altyazıları çevrilemezse tüm analiz hatayla duruyordu. Artık yalnızca o klip kendi altyazılarıyla kalıyor.
+- Kendi Zernio hesabınızla, "yalnızca ben" olarak ayarlanmış bir TikTok videosu, TikTok'un kendi bağlantısının oturumu kapandığında herkese açık paylaşılabiliyordu. Gizli bir video artık asla bu yoldan gitmiyor.
+- Video yoldayken paylaşımı durdurmak onu silebiliyor ve sonra ikinci kez paylaşılmasına yol açabiliyordu. Artık SharkyClips onu sonuna kadar takip ediyor.
+- Paylaşım hizmetinden gelen bir yanıt kaybolduğunda klip ayrıca elle paylaşım için de sunulabiliyordu. Artık SharkyClips önce hesabınıza bakmanızı istiyor, böylece hiçbir şey iki kez paylaşılmıyor.
+- "Bağlantıyı dene" çalışırken seçtiğiniz hesap unutulabiliyordu. Kayıt başarısız olursa ilk açılış sorusu her seferinde geri gelebiliyordu. Anahtar kontrolü yanlış bir mesaj gösterebiliyordu.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Una ronda de correcciones: los videos largos de Twitch se descargan de nuevo, un clip con problemas ya no detiene todo el análisis y compartir con tu propia cuenta de Zernio es más seguro.
+
+### Correcciones
+- Algunos videos largos de Twitch fallaban al final de la descarga con "no se pudieron unir las partes". Ahora terminan.
+- Si los subtítulos de un clip no se podían traducir, todo el análisis se detenía con un error. Ahora solo ese clip conserva sus subtítulos originales.
+- Con tu propia cuenta de Zernio, un video de TikTok configurado como "solo yo" podía compartirse para todos cuando la conexión propia de TikTok se había cerrado. Un video privado ya nunca va por ese camino.
+- Detener un envío cuando el video ya estaba en camino podía borrarlo y luego compartirlo por segunda vez. Ahora SharkyClips lo sigue hasta el final.
+- Cuando se perdía una respuesta del servicio para compartir, el clip también podía ofrecerse para compartirlo a mano. Ahora SharkyClips te pide que mires tu cuenta primero, así nada se comparte dos veces.
+- Una cuenta que elegías mientras "Probar la conexión" estaba en marcha podía olvidarse. La pregunta del primer inicio podía volver cada vez si fallaba el guardado. La comprobación de una clave podía mostrar un mensaje equivocado.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Uma rodada de correções: vídeos longos da Twitch voltam a ser baixados, um clipe com problema não para mais toda a análise e compartilhar com sua própria conta do Zernio ficou mais seguro.
+
+### Correções
+- Alguns vídeos longos da Twitch falhavam no fim do download com "não foi possível juntar as partes". Agora eles terminam.
+- Se as legendas de um clipe não pudessem ser traduzidas, toda a análise parava com um erro. Agora só esse clipe fica com as legendas originais.
+- Com sua própria conta do Zernio, um vídeo do TikTok marcado como "só eu" podia ser compartilhado para todos quando a conexão própria do TikTok tinha saído. Um vídeo privado nunca mais vai por esse caminho.
+- Parar um envio quando o vídeo já estava a caminho podia apagá-lo e depois compartilhá-lo uma segunda vez. Agora o SharkyClips o acompanha até o fim.
+- Quando uma resposta do serviço de compartilhamento se perdia, o clipe também podia ser oferecido para compartilhar à mão. Agora o SharkyClips pede que você olhe sua conta primeiro, assim nada é compartilhado duas vezes.
+- Uma conta escolhida enquanto "Testar a conexão" rodava podia ser esquecida. A pergunta do primeiro início podia voltar sempre se o salvamento falhasse. A verificação de uma chave podia mostrar a mensagem errada.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Eine Runde Fehlerbehebungen: Lange Twitch-Videos laden wieder, ein einzelner fehlerhafter Clip stoppt nicht mehr die ganze Analyse, und Teilen mit deinem eigenen Zernio-Konto ist sicherer.
+
+### Behoben
+- Manche langen Twitch-Videos brachen ganz am Ende des Downloads mit „die Teile konnten nicht zusammengefügt werden“ ab. Jetzt werden sie fertig.
+- Konnten die Untertitel eines Clips nicht übersetzt werden, stoppte die ganze Analyse mit einem Fehler. Jetzt behält nur dieser Clip seine Original-Untertitel.
+- Mit deinem eigenen Zernio-Konto konnte ein TikTok-Video mit „nur ich“ für alle geteilt werden, wenn TikToks eigene Verbindung abgemeldet war. Ein privates Video geht jetzt nie diesen Weg.
+- Wer das Teilen stoppte, während das Video schon unterwegs war, konnte es löschen und später ein zweites Mal teilen. Jetzt verfolgt SharkyClips es bis zum Ende.
+- Ging eine Antwort des Teil-Dienstes verloren, konnte der Clip zusätzlich zum Teilen von Hand angeboten werden. Jetzt bittet SharkyClips dich, zuerst in dein Konto zu schauen, damit nichts doppelt geteilt wird.
+- Ein Konto, das du gewählt hast, während „Verbindung testen“ lief, konnte vergessen werden. Die Frage beim ersten Start konnte jedes Mal wiederkommen, wenn das Speichern fehlschlug. Eine Schlüsselprüfung konnte eine falsche Meldung zeigen.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Une série de corrections : les longues vidéos Twitch se téléchargent de nouveau, un clip à problème n'arrête plus toute l'analyse, et le partage avec votre propre compte Zernio est plus sûr.
+
+### Corrections
+- Certaines longues vidéos Twitch échouaient tout à la fin du téléchargement avec « les morceaux n'ont pas pu être assemblés ». Elles vont maintenant jusqu'au bout.
+- Si les sous-titres d'un clip ne pouvaient pas être traduits, toute l'analyse s'arrêtait avec une erreur. Maintenant, seul ce clip garde ses sous-titres d'origine.
+- Avec votre propre compte Zernio, une vidéo TikTok réglée sur « moi uniquement » pouvait être partagée avec tout le monde quand la connexion propre de TikTok était déconnectée. Une vidéo privée ne passe plus jamais par là.
+- Arrêter un partage alors que la vidéo était déjà en route pouvait la supprimer puis la partager une deuxième fois. Maintenant, SharkyClips la suit jusqu'au bout.
+- Quand une réponse du service de partage se perdait, le clip pouvait aussi être proposé au partage à la main. Maintenant, SharkyClips vous demande d'abord de regarder votre compte, pour que rien ne soit partagé deux fois.
+- Un compte choisi pendant « Tester la connexion » pouvait être oublié. La question du premier démarrage pouvait revenir à chaque fois si l'enregistrement échouait. La vérification d'une clé pouvait afficher un mauvais message.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Hibajavító kör: a hosszú Twitch-videók újra letöltődnek, egyetlen hibás klip már nem állítja le az egész elemzést, és a saját Zernio-fiókkal való megosztás biztonságosabb.
+
+### Javítások
+- Néhány hosszú Twitch-videó a letöltés legvégén „a részeket nem sikerült összefűzni” hibával leállt. Most végigmegy.
+- Ha egy klip feliratát nem sikerült lefordítani, az egész elemzés hibával leállt. Most csak az a klip marad az eredeti feliratával.
+- Saját Zernio-fiókkal egy „csak én” beállítású TikTok-videó mindenkinek megosztásra kerülhetett, ha a TikTok saját kapcsolata kijelentkezett. Privát videó most soha nem megy ezen az úton.
+- Ha leállítottad a megosztást, amikor a videó már úton volt, az törlődhetett, majd később másodszor is megosztásra kerülhetett. Most a SharkyClips végig követi.
+- Ha a megosztó szolgáltatás válasza elveszett, a klipet kézi megosztásra is felajánlhatta. Most a SharkyClips előbb arra kér, hogy nézd meg a fiókodat, így semmi sem kerül ki kétszer.
+- A „Kapcsolat kipróbálása” közben választott fiók elveszhetett. Az első indításkori kérdés minden alkalommal visszajöhetett, ha a mentés nem sikerült. A kulcs ellenőrzése rossz üzenetet mutathatott.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Раунд исправлений: длинные видео с Twitch снова скачиваются, один проблемный клип больше не останавливает весь анализ, а публикация через ваш аккаунт Zernio стала надёжнее.
+
+### Исправления
+- Некоторые длинные видео с Twitch падали в самом конце загрузки с ошибкой «не удалось соединить части». Теперь они загружаются до конца.
+- Если субтитры одного клипа не удавалось перевести, весь анализ останавливался с ошибкой. Теперь только этот клип остаётся с исходными субтитрами.
+- С вашим аккаунтом Zernio видео TikTok с настройкой «только я» могло опубликоваться для всех, если собственное подключение TikTok вышло из аккаунта. Личное видео теперь никогда не идёт этим путём.
+- Остановка публикации, когда видео уже было в пути, могла удалить его, а потом опубликовать второй раз. Теперь SharkyClips следит за ним до конца.
+- Если ответ сервиса публикации терялся, клип могли ещё и предложить опубликовать вручную. Теперь SharkyClips сначала просит проверить ваш аккаунт, чтобы ничего не вышло дважды.
+- Аккаунт, выбранный во время «Проверить подключение», мог забыться. Вопрос при первом запуске мог появляться каждый раз, если сохранение не удалось. Проверка ключа могла показать неверное сообщение.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+جولة من الإصلاحات: مقاطع Twitch الطويلة تُنزَّل من جديد، ومقطع واحد فيه مشكلة لم يعد يوقف التحليل كله، والمشاركة بحسابك الخاص في Zernio أصبحت أكثر أمانًا.
+
+### إصلاحات
+- كانت بعض مقاطع Twitch الطويلة تفشل في آخر التنزيل برسالة "تعذّر ضم الأجزاء". الآن يكتمل التنزيل.
+- إذا تعذّرت ترجمة ترجمات مقطع واحد، كان التحليل كله يتوقف بخطأ. الآن يحتفظ ذلك المقطع وحده بترجماته الأصلية.
+- مع حسابك الخاص في Zernio، كان فيديو TikTok المضبوط على "أنا فقط" قد يُنشر للجميع عندما يُسجَّل الخروج من اتصال TikTok نفسه. الفيديو الخاص لا يمر من هذا الطريق أبدًا الآن.
+- إيقاف المشاركة والفيديو في طريقه بالفعل كان قد يحذفه ثم يشاركه مرة ثانية لاحقًا. الآن يتابعه SharkyClips حتى النهاية.
+- عندما كان يضيع رد من خدمة المشاركة، كان المقطع قد يُعرض أيضًا للمشاركة يدويًا. الآن يطلب منك SharkyClips أن تنظر في حسابك أولًا، فلا يُنشر شيء مرتين.
+- الحساب الذي اخترته أثناء "تجربة الاتصال" كان قد يُنسى. سؤال التشغيل الأول كان قد يعود في كل مرة إذا فشل الحفظ. فحص المفتاح كان قد يعرض رسالة خاطئة.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+一轮错误修复：长的 Twitch 视频又能下载了，一个出问题的片段不再让整个分析停下，用你自己的 Zernio 账号分享也更安全了。
+
+### 修复
+- 一些长的 Twitch 视频在下载最后会失败，提示“无法合并这些部分”。现在可以下载完成。
+- 如果某个片段的字幕无法翻译，整个分析会报错停下。现在只有这个片段保留原来的字幕。
+- 使用你自己的 Zernio 账号时，设为“仅自己可见”的 TikTok 视频在 TikTok 自己的连接退出登录后，可能会被公开分享。现在私密视频绝不会走这条路。
+- 视频已经在发送途中时停止分享，可能会把它删掉，之后又分享第二次。现在 SharkyClips 会一直跟进到最后。
+- 分享服务的回复丢失时，片段还可能被同时提供手动分享。现在 SharkyClips 会先请你查看自己的账号，这样不会重复分享。
+- 在“测试连接”进行时选择的账号可能被忘掉。如果保存失败，首次启动的问题可能每次都会再出现。检查密钥时可能显示错误的消息。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+不具合修正のまとめです。長い Twitch 動画がまたダウンロードできるようになり、1 つのクリップの問題で分析全体が止まらなくなり、自分の Zernio アカウントでの共有がより安全になりました。
+
+### 修正
+- 一部の長い Twitch 動画が、ダウンロードの最後で「パーツをつなげられませんでした」と失敗していました。今は最後まで完了します。
+- 1 つのクリップの字幕を翻訳できないと、分析全体がエラーで止まっていました。今はそのクリップだけが元の字幕のままになります。
+- 自分の Zernio アカウントを使うとき、「自分のみ」に設定した TikTok 動画が、TikTok 自身の接続がログアウトしていると全員に公開されることがありました。非公開の動画がこの経路を通ることはもうありません。
+- 動画がすでに送信中のときに共有を止めると、動画が消えて、あとで 2 回目の共有が起きることがありました。今は SharkyClips が最後まで見届けます。
+- 共有サービスからの返事が失われたとき、クリップが手動での共有にも出されることがありました。今は SharkyClips がまずアカウントを確認するようお願いするので、二重に共有されません。
+- 「接続を試す」の実行中に選んだアカウントが忘れられることがありました。保存に失敗すると、初回起動の質問が毎回出ることがありました。キーの確認で間違ったメッセージが出ることがありました。
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Runda poprawek: długie filmy z Twitcha znowu się pobierają, jeden problematyczny klip nie zatrzymuje już całej analizy, a udostępnianie przez własne konto Zernio jest bezpieczniejsze.
+
+### Poprawki
+- Niektóre długie filmy z Twitcha kończyły się błędem na samym końcu pobierania: „nie udało się połączyć części”. Teraz pobierają się do końca.
+- Jeśli napisów jednego klipu nie dało się przetłumaczyć, cała analiza zatrzymywała się z błędem. Teraz tylko ten klip zostaje z oryginalnymi napisami.
+- Z własnym kontem Zernio film na TikToku ustawiony na „tylko ja” mógł zostać udostępniony wszystkim, gdy własne połączenie TikToka było wylogowane. Prywatny film nigdy już nie idzie tą drogą.
+- Zatrzymanie udostępniania, gdy film był już w drodze, mogło go usunąć, a potem udostępnić drugi raz. Teraz SharkyClips śledzi go do końca.
+- Gdy odpowiedź usługi udostępniania zaginęła, klip mógł zostać też zaproponowany do udostępnienia ręcznie. Teraz SharkyClips najpierw prosi, żebyś zajrzał na swoje konto, więc nic nie trafi tam dwa razy.
+- Konto wybrane podczas „Sprawdź połączenie” mogło zostać zapomniane. Pytanie przy pierwszym uruchomieniu mogło wracać za każdym razem, gdy zapis się nie udał. Sprawdzanie klucza mogło pokazać zły komunikat.
+
+</details>
+
 ## [1.2.120] - 2026-12-21
 The words on a clip's cover now always match its title, also after you change the title.
 

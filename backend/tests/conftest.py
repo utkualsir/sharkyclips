@@ -152,6 +152,19 @@ def _fresh_length_target():
 
 
 @pytest.fixture(autouse=True)
+def _no_leaked_targets():
+    """1.2.121 flake: a post remembers its platforms (publish "remember", Share), so a test that posted to Instagram
+    / Facebook only left the next test file of that worker without YouTube (its title checks then never ran).
+    Every test gets back the platform choice it started with."""
+    from sharkyclips import config
+
+    before = config.get("publish_targets")
+    yield
+    if config.get("publish_targets") != before:
+        config.update(publish_targets=before)
+
+
+@pytest.fixture(autouse=True)
 def _no_leaked_pause():
     """A test that ticks a real Governor reads this PC's real state: while someone plays a game or
     watches a fullscreen video it decides to pause, and procs.suspend_all() then suspends every

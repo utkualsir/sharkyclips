@@ -415,3 +415,32 @@ def test_swear_names_are_taken_out_of_the_ai_notes():
         "The streamer reacts to a teammate and welcomes another player."
     assert not analyze.has_profanity(s("Deepfuck joins, #ShitShow time"))
     assert s("He got stuck (sıkıştı) at the base.") == "He got stuck (sıkıştı) at the base."
+
+
+def test_a_failed_caption_translation_skips_only_that_clip(monkeypatch):
+    """#57: the model answered an empty subtitle line every time -> "The LLM kept giving invalid answers:
+    line 3 is empty" stopped the whole analysis. Now that clip just keeps its original captions."""
+    from sharkyclips import llm
+    from sharkyclips.errors import SharkyClipsError
+
+    class NoTranslation(FakeLLM):
+        def json(self, system, prompt, schema, check=None, soft=None, **kw):
+            if "lines" in schema.get("properties", {}):
+                raise SharkyClipsError("The LLM kept giving invalid answers: line 3 is empty")
+            return super().json(system, prompt, schema, check=check, soft=soft, **kw)
+
+    p = _project("gm-tr57", "2026-11-06 19-25-41", LOL_TALK)
+    cand = {"id": "c01", "rank": 1, "start": 0.0, "end": 30.0, "duration": 30.0, "hype_score": 80, "hype_raw": 0.4,
+            "signal_scores": {}, "text": LOL_TALK, "reasons": [{"t": 15, "code": "lol_pentakill", "value": "Yasuo"}]}
+    write_json_atomic(p.dir / "highlights.json", {"mode": "gaming", "duration": 120, "candidates": [cand]})
+    fake = NoTranslation()
+
+    @contextlib.contextmanager
+    def lazy(model=None):
+        yield fake
+
+    monkeypatch.setattr(llm, "lazy_session", lazy)
+    res = analyze.analyze_project(p, out_lang="en", translate=True)
+    assert not res["failed"]
+    c = read_json(p.dir / "highlights.json")["candidates"][0]
+    assert c["publish"]["titles"] and "en" not in (c.get("translations") or {})

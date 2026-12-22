@@ -496,6 +496,11 @@ def test_service_tick_imports_a_simulated_obs_recording(tmp_path, monkeypatch):
     rec.mkdir()
     config.update(watch_folders=[str(rec)])
     live.enable_auto(True)
+    # 1.2.121 flake: Windows stamps a file a fraction of a millisecond before the time.time() taken just
+    # before it (measured: 36 of 300), so a recording made right after switching on looked "older"
+    st = watch.load_state()
+    st["baseline"] = float(st["baseline"]) - 1.0
+    watch.save_state(st)
     submitted = []
 
     class J:

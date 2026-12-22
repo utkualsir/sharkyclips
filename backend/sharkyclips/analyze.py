@@ -996,9 +996,16 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
                 if tfile.is_file() and not force:
                     tr_lines = read_json(tfile)
                 else:
-                    tr_lines = translate_lines(model, lines, spoken, out_lang, j["what_happens"])
-                    write_json_atomic(tfile, tr_lines)
-                c.setdefault("translations", {})[out_lang] = tr_lines
+                    try:
+                        tr_lines = translate_lines(model, lines, spoken, out_lang, j["what_happens"])
+                        write_json_atomic(tfile, tr_lines)
+                    except SharkyClipsError as exc:  # #57: this clip keeps its original captions
+                        console.print(f"[yellow]#{c['rank']}: no translated captions ({exc.message[:160]})[/]")
+                        tr_lines = None
+                if tr_lines:
+                    c.setdefault("translations", {})[out_lang] = tr_lines
+                else:  # never an older translation made for other lines
+                    (c.get("translations") or {}).pop(out_lang, None)
 
             prev = hl.get("analysis") or {}
             hl["analysis"] = {**(prev if meta_only else {}), "language": out_lang, "model": model.model, "fast": fast,

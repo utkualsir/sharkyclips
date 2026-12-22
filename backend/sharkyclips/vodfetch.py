@@ -622,8 +622,10 @@ def download(pl: Playlist, project_dir: Path, dest: Path, http=None,
     tmp = dest.with_name(dest.name + ".part")
     from . import procs
 
+    # No forced "-bsf:a aac_adtstoasc": it fails on sound that isn't AAC (#58, "Invalid argument");
+    # the MP4 muxer inserts it by itself when the sound is ADTS AAC.
     cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-f", "mpegts", "-i", "pipe:0",
-           "-map", "0:v:0?", "-map", "0:a:0?", "-c", "copy", "-bsf:a", "aac_adtstoasc", "-f", "mp4", str(tmp)]
+           "-map", "0:v:0?", "-map", "0:a:0?", "-c", "copy", "-f", "mp4", str(tmp)]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
                             **procs.no_window())
     try:
