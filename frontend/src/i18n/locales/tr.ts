@@ -3782,6 +3782,10 @@ const tr: Record<string, string> = {
   "ss.yt_desc_short": "Açıklama",
   "topt.again_failed": "Yeni başlıklar yazılamadı. Eskiler duruyor.",
   "topt.own": "Kendi yazdığınız başlık kullanılıyor. Yerine kullanmak için bir seçeneğe dokunun.",
+  "topt.add_style": "Bunu tarzıma ekle",
+  "topt.style_added": "Eklendi. Bir klipte aynı şey olunca yine karşınıza çıkar.",
+  "topt.style_length": "Çok kısa ya da çok uzun: 20-55 harf en iyisi.",
+  "topt.style_no": "Bu başlık yeniden kullanılamaz: klipte ne olduğunu yazın.",
 
   // 1.2.90 Swipe to pick
   "share.filter_skipped": "Atlananlar",

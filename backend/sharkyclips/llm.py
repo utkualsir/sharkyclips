@@ -133,6 +133,15 @@ def fast_model() -> str:
     return str(config.get("llm_fallback_model") or SMALL_MODEL)
 
 
+def available() -> bool:
+    """The local AI can be used here: switched on, enough RAM, and Ollama installed or running."""
+    from . import perf
+
+    if perf.knobs()["template_titles"]:  # 1.2.53: too little RAM for any LLM -> template titles
+        return False
+    return config.get("llm_enabled") is not False and (ollama_exe() is not None or server_version(0.3) is not None)
+
+
 def choose_model(ignore_fast: bool = False) -> str:
     """config llm_model ("auto" = by hardware); "Fast analysis" always uses the small model,
     and so does Silent mode while you're using the PC (governor)."""

@@ -22,7 +22,7 @@ def _base(name) -> str:
 
 def match_events(match: dict, video_start_wall: float, duration: float) -> list[dict]:
     """All events of one match file inside the video: [{t, kind, side, mine, who, champion, n?,
-    start?, steal?}] sorted by t (video seconds)."""
+    start?, steal?, assist?, solo?}] sorted by t (video seconds)."""
     g0 = match.get("game_start_wall")
     if not g0:
         return []
@@ -86,7 +86,8 @@ def match_events(match: dict, video_start_wall: float, duration: float) -> list[
             else:
                 side = "me" if (is_me(killer) or any(is_me(a) for a in assisters)) else side_of(killer)
                 add(gt, "kill", side, _base(killer), champ_of(killer), victim=_base(victim),
-                    assist=True if (not is_me(killer) and side == "me") else None)
+                    assist=True if (not is_me(killer) and side == "me") else None,
+                    solo=True if is_me(killer) and not assisters else None)  # 1.2.124: nobody helped
         elif name == "Multikill":
             killer = e.get("KillerName")
             n = max(2, min(5, int(e.get("KillStreak") or 2)))

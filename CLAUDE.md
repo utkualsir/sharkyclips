@@ -321,6 +321,11 @@ what a skill or agent says (safe deletes, no long jobs, no commit / push / tag o
   goes into the report). Turkish texts use "siz" everywhere (app, site, README). E2E `first_start_check.py` (+ `big-check.mjs`). Promise text
   for platforms: "YouTube: one click. TikTok, Instagram, Facebook: ready, last step yours; with your own free Zernio account IG + TikTok go
   by themselves" (never an unconditional "one click everywhere").
+- Style bank (1.2.124) = with "My style" on (guide mode, Turkish) no model writes a title: `titles/stylebank.py` + `stylebank_more.py` (hand-written lines: needs / conflicts /
+  mood / shape / length) -> `bank.py` (loader) -> `bankfacts.py` (only PROVEN facts of the clip as cut now: match data, transcript, the note) -> `bankpick.py` (combined situation >
+  strong event > moment > plain; no repeat in a video or the last 100; learning + your own lines in `<settings>/style/bank.json`; the model may only tag and pick a NUMBER) ->
+  `guidewrite.py` (form). A new line: it must say what happened, true whenever its `needs` hold, no suffix on a slot; `test_style_bank.py` opens every line with 5 champions.
+  The owner's guide file is private: compare 4-grams before a commit. Off = as before.
 - Browser checks on a shared fixture server set up their own state and put it back (`frontend/scripts/fixture-state.mjs`:
   mode checked after setting, settings / review / clips made by hand restored, also on a crash); prove order
   independence with `node frontend/scripts/run-shuffled.mjs <url> <pid> [rounds] [seed]`.

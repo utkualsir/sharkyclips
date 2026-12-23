@@ -192,6 +192,8 @@ export interface PublishView {
 export interface TitleChoice {
   options: { text: string; score?: number; safe: boolean }[];
   pick: number | null;
+  /** 1.2.124: your own title can become a line of your style ("Add this to my style") */
+  add?: boolean;
 }
 
 export interface HandoffPlatform extends PostState {

@@ -1,0 +1,98 @@
+"""Opens the hand-written bank of "My style" (stylebank.py, stylebank_more.py): one Line per text, with its tags."""
+
+from __future__ import annotations
+
+import hashlib
+import re
+from dataclasses import dataclass
+from functools import lru_cache
+
+SHAPES = {"t": "twist", "p": "power", "c": "comic"}
+SLOT = re.compile(r"\{([a-z]+)\}")
+# the fact a slot stands for: a line with {e} is only used when the killer is known, and so on
+SLOT_FACTS = {"c": "champ", "e": "killer", "a": "ally_name", "x": "enemy_name", "n": "count", "v": "versus",
+              "k": "k_known", "d": "d_known", "as": "as_known", "en": "nemesis", "m": "minute", "ac": "aces_two",
+              "dr": "dragons_two"}
+# words only League of Legends has: such a line never lands on a shooter clip
+LOL_WORDS = re.compile(r"gri ekran|ekran griye|minyon|koridor|ormanc|nexus|\bfarm\b|baron|ejder|yetenek|zafer ekran|bozgun ekran",
+                       re.I)
+EMOJI_LEN = 4  # the longest pair (an emoji with its variation sign counts 2)
+
+
+@dataclass(frozen=True)
+class Line:
+    id: str
+    text: str
+    kind: str        # title | hook | question | desc | intro | story | topic
+    situation: str
+    rank: int
+    fmt: str         # short | long | any
+    shape: str       # twist | power | comic | "" (not a title)
+    needs: frozenset
+    conflicts: frozenset
+    mood: str
+    slots: tuple
+    size: int        # letters without the filled-in names
+
+    @property
+    def emojis(self) -> list[str]:
+        from . import stylebank
+
+        return stylebank.EMOJIS.get(self.mood) or stylebank.EMOJIS["power"]
+
+    def fill(self, values: dict) -> str:
+        return SLOT.sub(lambda m: str(values.get(m.group(1)) or ""), self.text).strip()
+
+
+def line_id(text: str) -> str:
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:10]
+
+
+def make_line(raw: str, block: dict) -> Line:
+    text, _bar, flags = raw.partition(" | ")
+    shape = ""
+    if block["kind"] == "title":
+        shape, text = SHAPES[text[0]], text[2:]
+    needs, conflicts, mood = set(block["needs"]), set(), block["mood"]
+    for f in flags.split():
+        if f[0] == "+":
+            needs.add(f[1:])
+        elif f[0] == "-":
+            conflicts.add(f[1:])
+        elif f[0] == "@":
+            mood = f[1:]
+        else:
+            raise ValueError(f"unknown flag {f!r} in {raw!r}")
+    slots = tuple(dict.fromkeys(SLOT.findall(text)))
+    needs |= {SLOT_FACTS[s] for s in slots}
+    if LOL_WORDS.search(text.replace("İ", "i").replace("I", "ı")):
+        needs.add("lol")
+    return Line(line_id(text), text.strip(), block["kind"], block["key"], block["rank"], block["fmt"], shape,
+                frozenset(needs), frozenset(conflicts), mood, slots, len(SLOT.sub("", text)))
+
+
+@lru_cache(maxsize=1)
+def lines() -> tuple[Line, ...]:
+    from . import stylebank, stylebank_more  # noqa: F401 - the second file adds its blocks to the first one's list
+
+    return tuple(make_line(raw, b) for b in stylebank.BLOCKS for raw in b["lines"])
+
+
+def of(kind: str, fmt: str | None = None) -> list[Line]:
+    return [ln for ln in lines() if ln.kind == kind and (fmt is None or ln.fmt in (fmt, "any"))]
+
+
+def by_id(i: str) -> Line | None:
+    return next((ln for ln in lines() if ln.id == i), None)
+
+
+def version() -> str:
+    """Changes with every edit of the bank (part of the cache keys: an old title is never served for a new bank)."""
+    return _version()
+
+
+@lru_cache(maxsize=1)
+def _version() -> str:
+    from . import stylebank
+
+    return f"{stylebank.VERSION}-" + hashlib.sha1("\n".join(ln.text for ln in lines()).encode("utf-8")).hexdigest()[:8]

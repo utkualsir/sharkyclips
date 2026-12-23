@@ -2811,6 +2811,9 @@ export const easyApi = {
   question: (pid: string, cid: string) => req<{ ai: ClipAiState; job: Job | null }>("POST", `${EZ(pid, cid)}/question`),
   /** 1.2.89: one tap on a title option / 3 new title options */
   pickTitle: (pid: string, cid: string, pick: number) => req<{ title: string; title_choice: import("./multipost").TitleChoice }>("POST", `${EZ(pid, cid)}/title-pick`, { pick }),
+  /** 1.2.124: the title you typed becomes a line of your own style (this PC only) */
+  addStyleLine: (pid: string, cid: string) =>
+    req<{ ok: boolean; reason?: "length" | "words" | "situation" }>("POST", `${EZ(pid, cid)}/style-line`),
   titlesAgain: (pid: string, cid: string, description = false) =>
     req<{ ai: ClipAiState; job: Job | null }>("POST", `${EZ(pid, cid)}/titles-again`, { description }),
   nudge: (pid: string, cid: string, action: NudgeAction) => req<EasyView>("POST", `${EZ(pid, cid)}/nudge`, { action }),

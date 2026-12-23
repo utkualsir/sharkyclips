@@ -3991,6 +3991,10 @@ const ja: Record<string, string> = {
   "ss.yt_desc_short": "説明文",
   "topt.again_failed": "新しいタイトルを作れませんでした。前のタイトルのままです。",
   "topt.own": "自分で書いたタイトルを使っています。候補をタップすると切り替わります。",
+  "topt.add_style": "マイスタイルに追加",
+  "topt.style_added": "追加しました。クリップで同じことが起きるとまた出てきます。",
+  "topt.style_length": "短すぎるか長すぎます。20〜55文字がおすすめです。",
+  "topt.style_no": "このタイトルは再利用できません。クリップで何が起きたかを書いてください。",
 
   // 1.2.90 Swipe to pick
   "share.filter_skipped": "スキップ済み",

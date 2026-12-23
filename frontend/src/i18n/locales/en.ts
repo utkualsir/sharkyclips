@@ -3837,6 +3837,10 @@ const en: Record<string, string> = {
   "ss.yt_desc_short": "Description",
   "topt.again_failed": "The new titles couldn't be written. The old ones stay.",
   "topt.own": "Your own title is used. Tap an option to use it instead.",
+  "topt.add_style": "Add this to my style",
+  "topt.style_added": "Added. It comes up again when the same thing happens in a clip.",
+  "topt.style_length": "Too short or too long: 20 to 55 letters work best.",
+  "topt.style_no": "This title can't be used again: write what happens in the clip.",
 
   // 1.2.90 Swipe to pick
   "share.filter_skipped": "Skipped",

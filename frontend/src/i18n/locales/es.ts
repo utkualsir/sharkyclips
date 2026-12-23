@@ -3889,6 +3889,10 @@ const es: Record<string, string> = {
   "ss.yt_desc_short": "Descripción",
   "topt.again_failed": "No se pudieron escribir títulos nuevos. Se mantienen los anteriores.",
   "topt.own": "Se usa tu propio título. Toca una opción para usarla en su lugar.",
+  "topt.add_style": "Añadir a mi estilo",
+  "topt.style_added": "Añadido. Volverá a aparecer cuando pase lo mismo en un clip.",
+  "topt.style_length": "Demasiado corto o largo: lo mejor son 20 a 55 letras.",
+  "topt.style_no": "Este título no se puede reutilizar: escribe qué pasa en el clip.",
 
   // 1.2.90 Swipe to pick
   "share.filter_skipped": "Saltados",

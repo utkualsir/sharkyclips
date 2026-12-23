@@ -326,6 +326,8 @@ def set_episode(project, n: int | None, series: str | None = None) -> dict | Non
 
 def for_project(p: dict | None, project, game: dict, lang: str) -> dict | None:
     """The My style profile with the project's template data (episode, game, platform)."""
+    if p is not None and p.get("guide"):
+        return {**p, "project_dir": str(project.dir)}  # 1.2.124: the guide's texts read the project's match data
     if p is None or not p.get("template"):
         return p
     gid = game.get("id") if game.get("known") else None

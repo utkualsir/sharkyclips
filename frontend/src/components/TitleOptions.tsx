@@ -92,6 +92,7 @@ export function TitleOptions({
   const [pick, setPick] = useState<number | null>(choice?.pick ?? null);
   const ch = useChangeTitles(pid, cid, onChanged);
   const [withDesc, setWithDesc] = useState(false);
+  const [adding, setAdding] = useState(false);
   const job = ch.busy;
   const opts = choice?.options ?? [];
 
@@ -114,6 +115,19 @@ export function TitleOptions({
     }
   };
   const again = () => ch.start(withDesc);
+  const addToStyle = async () => {
+    setAdding(true);
+    try {
+      const r = await easyApi.addStyleLine(pid, cid);
+      if (r.ok) toast({ kind: "ok", text: t("topt.style_added") });
+      else toast({ kind: "info", text: t(r.reason === "length" ? "topt.style_length" : "topt.style_no") });
+      if (r.ok) onChanged();
+    } catch (e) {
+      if (e instanceof ApiError) toast({ kind: "err", text: e.message, hint: e.hint });
+    } finally {
+      setAdding(false);
+    }
+  };
 
   return (
     <div className={`topt${compact ? " is-compact" : ""}`} data-testid="title-options">
@@ -151,6 +165,11 @@ export function TitleOptions({
         {t("topt.with_desc")}
       </label>
       {pick === null && <p className="field-hint topt-own">{t("topt.own")}</p>}
+      {pick === null && choice?.add && (
+        <button type="button" className="btn btn-sm" onClick={addToStyle} disabled={adding || job} data-testid="title-add-style">
+          {adding ? <span className="spinner" /> : <Icon name="plus" size={13} />} {t("topt.add_style")}
+        </button>
+      )}
     </div>
   );
 }

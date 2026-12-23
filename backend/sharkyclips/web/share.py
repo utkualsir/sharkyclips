@@ -209,7 +209,12 @@ def title_choice(project: Project, cand: dict, data: dict | None = None, items: 
         return {"options": [], "pick": None}
     cur = _title(project, cand, data if data is not None else E.load(project), items if items is not None else P.load())
     # letters only: a saved preview title ("... 🔥 #Shorts", ALL CAPS) is still that option
-    return options.view(pub, cur, norm=lambda x: options.key(youtube.clean_text(str(x or ""), 100)))
+    v = options.view(pub, cur, norm=lambda x: options.key(youtube.clean_text(str(x or ""), 100)))
+    if v["pick"] is None and cur and (pub.get("title_checks") or {}).get("bank"):  # 1.2.124: "Add this to my style"
+        from ..titles import bankpick
+
+        v["add"] = bankpick.line_of(cur) is None
+    return v
 
 
 def board(project: Project) -> dict:

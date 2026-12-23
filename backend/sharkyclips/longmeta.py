@@ -128,9 +128,9 @@ def write(project: Project, items: list[dict] | None = None, *, kind: str = "ful
 
         ctx += "\n\nCertain facts of this match:\n" + longtext.facts_lines(b["m"], b["minutes"])
         gl.allowed.update(w.casefold() for n in b["names"] for w in n.split())
-    if mine.get("guide"):  # 1.2.123: the creator's own guide (form by code, words by the AI, facts only)
-        out = _guided(project, mine["guide"], meta=meta, name=name, lang=lang, game=game, bank=bank, gl=gl, facts=facts,
-                      b=b, ctx=ctx, what=what, clip_text=clip_text, moment=moment, kind=kind, items=items, strong=strong)
+    if mine.get("guide"):  # 1.2.123: the creator's own guide (1.2.124: from the bank, facts only)
+        out = _guided(project, mine["guide"], meta=meta, name=name, lang=lang, game=game, bank=bank, facts=facts, b=b,
+                      transcript=transcript, moment=moment, kind=kind, items=items, strong=strong)
         write_json_atomic(cache, out)
         if kind == "full":
             _keep(hl_path, out)
@@ -194,36 +194,28 @@ def guide_facts(facts: dict, m: dict | None) -> dict:
     return {**facts, "events": extra + events}
 
 
-def _guided(project: Project, g: dict, *, meta: dict, name: str, lang: str, game: dict, bank: dict, gl, facts: dict,
-            b: dict, ctx: str, what: str, clip_text: str, moment: str, kind: str, items: list[dict], strong: bool) -> dict:
-    from . import llm
-    from .analyze import SYSTEM, _forbidden, story_of
-    from .titles import banks, guidewrite
+def _guided(project: Project, g: dict, *, meta: dict, name: str, lang: str, game: dict, bank: dict, facts: dict,
+            b: dict, transcript: dict, moment: str, kind: str, items: list[dict], strong: bool) -> dict:
+    """The creator's own guide: every text from the hand-written bank (1.2.124), no AI."""
+    from .analyze import _forbidden, story_of
+    from .titles import banks, bankfacts, guidewrite, mytemplate
 
     known = bool(game.get("known"))
     gid = game["id"] if known else None
     gf = guide_facts(facts, b.get("m"))
-    champion = b.get("mine") or None
-    certain = bool((b.get("m") or {}).get("champion"))
-    ev = None if certain else _events_champion(project)
-    if ev:  # the match data's champion, not the name's guess (the guess leaves the facts too)
-        from .titles import mytemplate
-
-        champion, certain = ev, True
-        gf = {**gf, "terms": [{"term": ev, "kind": mytemplate.NAME_KINDS[0], "src": "game"}]
-              + [t for t in gf.get("terms") or [] if isinstance(t, dict) and t.get("kind") not in mytemplate.NAME_KINDS]}
-    with llm.session(name) as model:
-        tw = guidewrite.write_titles(
-            model, g, system=SYSTEM, context=ctx, lang=lang, fmt="long", gid=gid, game_name=game["name"] if known else "",
-            what_happens=what, facts_text=banks.facts_text(gf), facts=gf, clip_text=clip_text, glossary=gl,
-            used_titles=[], forbidden=_forbidden(game["id"]), moment=moment, champion=champion, story=story_of(meta),
-            project_title=meta.get("title") or "")
-        title = (tw["titles"] or [{"text": meta.get("title") or ""}])[0]["text"]
-        d = guidewrite.write_description(
-            model, g, system=SYSTEM, context=ctx, lang=lang, fmt="long", gid=gid, game_name=game["name"] if known else "",
-            what_happens=what, facts_text=banks.facts_text(gf), facts=gf, clip_text=clip_text, title=title, glossary=gl,
-            forbidden=_forbidden(game["id"]), story=story_of(meta), project_title=meta.get("title") or "",
-            champion=champion, moment=moment, champion_certain=certain)
+    cf = bankfacts.of_match(
+        items, gid=gid, project_dir=project.dir, note=story_of(meta), title=meta.get("title") or "", whole=kind == "full",
+        texts=[" ".join(x["text"] for x in sentences(transcript, c["start"], c["end"])) for c in items])
+    champion = cf.values.get("c")
+    # the certain champion, not the name's guess (the guess leaves the facts too)
+    others = [t for t in gf.get("terms") or [] if isinstance(t, dict) and t.get("kind") not in mytemplate.NAME_KINDS]
+    gf = {**gf, "terms": ([{"term": champion, "kind": mytemplate.NAME_KINDS[0], "src": "game"}] if champion else []) + others}
+    old = (saved(project) or {}) if kind == "full" else {}
+    key = f"{project.id}:{kind}"
+    tw = guidewrite.write_titles(None, g, cf, fmt="long", gid=gid, facts=gf, story=story_of(meta), moment=moment, key=key,
+                                 forbidden=_forbidden(game["id"]), seen=old.get("titles") or ())
+    d = guidewrite.write_description(g, cf, fmt="long", facts=gf, story=story_of(meta), moment=moment, key=key,
+                                     title=(tw["titles"] or [{"text": ""}])[0]["text"])
     hashtags = guidewrite.hashtags(g, fmt="long", gid=gid, game_name=game["name"] if known else "", facts=gf,
                                    champion=champion, moment=moment, forbidden=_forbidden(game["id"]))
     tags = guidewrite.tags(g, gid=gid, game_name=game["name"] if known else "", facts=gf, champion=champion,
@@ -240,20 +232,6 @@ def _keep(hl_path, out: dict) -> None:
     hl = read_json(hl_path)  # re-read: other jobs may have saved meanwhile
     hl["long_metadata"] = out
     write_json_atomic(hl_path, hl)
-
-
-def _events_champion(project: Project) -> str | None:
-    """1.2.123 (guide mode only): the player's champion from the project's own match data when the recording holds
-    exactly ONE match (also one that started before the recording, which match_facts leaves out): better than a guess
-    from the project name ("liss panth kha" reads as Pantheon)."""
-    try:
-        ge = read_json(project.dir / "game_events.json")
-    except Exception:  # noqa: BLE001 - no match data
-        return None
-    if not isinstance(ge, dict) or not ge.get("used") or str(ge.get("confidence") or "") not in ("high", "medium"):
-        return None
-    matches = [x for x in ge.get("matches") or [] if isinstance(x, dict)]
-    return str(matches[0].get("champion") or "") or None if len(matches) == 1 else None
 
 
 def _basis(project: Project, meta: dict, game: dict, facts: dict, kind: str, lang: str) -> tuple[dict, dict]:

@@ -3732,6 +3732,10 @@ const zh: Record<string, string> = {
   "ss.yt_desc_short": "描述",
   "topt.again_failed": "无法写出新标题，旧标题保留。",
   "topt.own": "正在使用你自己的标题。点一个备选即可改用它。",
+  "topt.add_style": "加入我的风格",
+  "topt.style_added": "已加入。以后片段里发生同样的事时会再次出现。",
+  "topt.style_length": "太短或太长：20 到 55 个字母最合适。",
+  "topt.style_no": "这个标题无法再次使用：请写出片段里发生了什么。",
 
   // 1.2.90 Swipe to pick
   "share.filter_skipped": "已跳过",

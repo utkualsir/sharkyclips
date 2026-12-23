@@ -9,6 +9,228 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.124] - 2026-12-24
+With your own Turkish style guide and "My style" on, the local AI no longer writes your clip titles. They now come from more than 1,000 hand-written Turkish titles that fit what really happened in the clip.
+
+### New
+- More than 1,000 Turkish titles for Shorts and 160 for long videos, sorted by what happened: a penta, a stolen dragon, a death, a comeback, a joke with your team and many more. Two things at once come first, for example "I died but we took the baron".
+- **Add this to my style**: did you type your own title? One tap saves it on this computer, and it comes up again when the same thing happens in another clip.
+- SharkyClips learns from you. The titles you pick move up, and the ones you pass with "Change titles" move down.
+
+### Improved
+- The words on the picture, the question at the end, the description and the story of a long video come from the same hand-written set. Almost every description now has a question about that clip; the question on the picture uses the same set if you turned it on.
+- A title is only offered when the match data, the speech or your note proves it. The local AI may only help to choose one; it never changes a word.
+- "Change titles" is ready in about a second and also works when the AI is off.
+- Titles already used in the same video, and your last 100, are avoided. An old one only comes back when no new one fits.
+- Your clips keep their titles until you press "Change titles". A title you typed and a clip you already shared keep theirs. With "My style" off and in the other languages, everything stays as it was.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Kendi Türkçe stil rehberinizi yüklediyseniz ve "Benim tarzım" açıksa klip başlıklarınızı artık yerel yapay zekâ yazmıyor. Başlıklar, klipte gerçekten olana uyan ve elle yazılmış 1.000'den fazla Türkçe başlıktan geliyor.
+
+### Yeni
+- Shorts için 1.000'den fazla, uzun videolar için 160 Türkçe başlık. Hepsi olaya göre ayrıldı: penta, çalınan ejder, ölüm, geri dönüş, takımla şakalaşma ve daha fazlası. İki olay bir aradaysa önce o gelir; örneğin "öldüm ama baronu aldık".
+- **Bunu tarzıma ekle**: Başlığı kendiniz mi yazdınız? Tek dokunuşla bu bilgisayara kaydedilir ve başka bir klipte aynı şey olunca yine karşınıza çıkar.
+- SharkyClips sizden öğrenir. Seçtiğiniz başlıklar öne geçer, "Başlıkları değiştir" ile geçtikleriniz geriye düşer.
+
+### İyileştirmeler
+- Görüntüdeki kanca yazısı, sondaki soru, açıklama ve uzun videonun hikâyesi de aynı elle yazılmış metinlerden gelir. Artık neredeyse her açıklamada o klibe özel bir soru var; görüntüdeki son soruyu açtıysanız o da aynı metinlerden gelir.
+- Bir başlık yalnızca maç verisi, konuşma ya da notunuz bunu kanıtlıyorsa önerilir. Yerel yapay zekâ yalnızca seçmeye yardım edebilir; tek kelimeyi bile değiştirmez.
+- "Başlıkları değiştir" yaklaşık bir saniyede hazır olur ve yapay zekâ kapalıyken de çalışır.
+- Aynı videoda kullanılan başlıklardan ve son 100 başlığınızdan kaçınılır. Eski bir başlık yalnızca uygun yenisi kalmayınca geri gelir.
+- Klipleriniz siz "Başlıkları değiştir"e basana kadar başlıklarını korur. Elle yazdığınız başlık ve paylaştığınız klip kendi başlığını korur. "Benim tarzım" kapalıyken ve diğer dillerde her şey eskisi gibi kalır.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Con tu propia guía de estilo en turco y "Mi estilo" activado, la IA local ya no escribe los títulos de tus clips. Ahora salen de más de 1.000 títulos en turco escritos a mano que encajan con lo que de verdad pasó en el clip.
+
+### Nuevo
+- Más de 1.000 títulos en turco para Shorts y 160 para videos largos, ordenados por lo que pasó: una penta, un dragón robado, una muerte, una remontada, una broma con tu equipo y mucho más. Dos cosas a la vez van primero, por ejemplo "morí pero nos llevamos el barón".
+- **Añadir a mi estilo**: ¿has escrito tu propio título? Con un toque se guarda en este ordenador y vuelve a salir cuando pasa lo mismo en otro clip.
+- SharkyClips aprende de ti. Los títulos que eliges suben y los que descartas con "Cambiar títulos" bajan.
+
+### Mejoras
+- El texto sobre la imagen, la pregunta final, la descripción y la historia de un video largo salen de los mismos textos escritos a mano. Casi todas las descripciones tienen ahora una pregunta sobre ese clip; la pregunta sobre la imagen usa los mismos textos si la activaste.
+- Un título solo se ofrece cuando los datos de la partida, lo que se dice o tu nota lo demuestran. La IA local solo puede ayudar a elegir; nunca cambia una palabra.
+- "Cambiar títulos" está listo en más o menos un segundo y también funciona con la IA apagada.
+- Se evitan los títulos ya usados en el mismo video y tus últimos 100. Uno antiguo solo vuelve cuando no queda ninguno nuevo que encaje.
+- Tus clips conservan sus títulos hasta que pulses "Cambiar títulos". Un título que escribiste y un clip ya compartido conservan el suyo. Con "Mi estilo" apagado y en los demás idiomas, todo sigue como antes.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Com o seu próprio guia de estilo em turco e "Meu estilo" ligado, a IA local não escreve mais os títulos dos seus clipes. Agora eles vêm de mais de 1.000 títulos em turco escritos à mão que combinam com o que realmente aconteceu no clipe.
+
+### Novo
+- Mais de 1.000 títulos em turco para Shorts e 160 para vídeos longos, separados pelo que aconteceu: um penta, um dragão roubado, uma morte, uma virada, uma brincadeira com o time e muito mais. Duas coisas juntas vêm primeiro, por exemplo "morri, mas pegamos o barão".
+- **Adicionar ao meu estilo**: você digitou seu próprio título? Com um toque ele fica salvo neste computador e volta quando a mesma coisa acontecer em outro clipe.
+- O SharkyClips aprende com você. Os títulos que você escolhe sobem e os que você passa com "Trocar títulos" descem.
+
+### Melhorias
+- O texto sobre a imagem, a pergunta no final, a descrição e a história de um vídeo longo vêm dos mesmos textos escritos à mão. Quase toda descrição agora tem uma pergunta sobre aquele clipe; a pergunta na imagem usa os mesmos textos se você a ligou.
+- Um título só é oferecido quando os dados da partida, a fala ou a sua nota comprovam. A IA local só pode ajudar a escolher; ela nunca muda uma palavra.
+- "Trocar títulos" fica pronto em cerca de um segundo e também funciona com a IA desligada.
+- Títulos já usados no mesmo vídeo e os seus últimos 100 são evitados. Um antigo só volta quando nenhum novo combina.
+- Seus clipes mantêm os títulos até você tocar em "Trocar títulos". Um título que você digitou e um clipe já compartilhado mantêm o seu. Com "Meu estilo" desligado e nos outros idiomas, tudo fica como estava.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Mit deinem eigenen türkischen Stilleitfaden und "Mein Stil" schreibt die lokale KI deine Clip-Titel nicht mehr selbst. Sie kommen jetzt aus über 1.000 von Hand geschriebenen türkischen Titeln, die zu dem passen, was im Clip wirklich passiert ist.
+
+### Neu
+- Über 1.000 türkische Titel für Shorts und 160 für lange Videos, sortiert nach dem, was passiert ist: ein Penta, ein geklauter Drache, ein Tod, ein Comeback, ein Witz mit deinem Team und vieles mehr. Zwei Dinge auf einmal kommen zuerst, zum Beispiel "Ich bin gestorben, aber wir haben den Baron".
+- **Zu meinem Stil hinzufügen**: Hast du selbst einen Titel geschrieben? Ein Tipp speichert ihn auf diesem Computer, und er kommt wieder, wenn in einem anderen Clip dasselbe passiert.
+- SharkyClips lernt von dir. Titel, die du wählst, rücken nach oben, und die, die du mit "Titel ändern" übergehst, rücken nach unten.
+
+### Verbessert
+- Der Text auf dem Bild, die Frage am Ende, die Beschreibung und die Geschichte eines langen Videos kommen aus denselben handgeschriebenen Texten. Fast jede Beschreibung enthält jetzt eine Frage zu genau diesem Clip; die Frage im Bild nutzt dieselben Texte, wenn du sie eingeschaltet hast.
+- Ein Titel wird nur angeboten, wenn die Matchdaten, das Gesagte oder deine Notiz ihn belegen. Die lokale KI darf nur beim Auswählen helfen; sie ändert kein Wort.
+- "Titel ändern" ist in etwa einer Sekunde fertig und geht auch, wenn die KI aus ist.
+- Titel, die im selben Video schon vorkamen, und deine letzten 100 werden vermieden. Ein alter kommt nur zurück, wenn kein neuer passt.
+- Deine Clips behalten ihre Titel, bis du auf "Titel ändern" tippst. Ein selbst geschriebener Titel und ein schon geteilter Clip behalten ihren. Mit "Mein Stil" aus und in den anderen Sprachen bleibt alles wie bisher.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Avec votre propre guide de style en turc et « Mon style » activé, l'IA locale n'écrit plus les titres de vos clips. Ils viennent maintenant de plus de 1 000 titres turcs écrits à la main, qui correspondent à ce qui s'est vraiment passé dans le clip.
+
+### Nouveau
+- Plus de 1 000 titres turcs pour les Shorts et 160 pour les vidéos longues, classés selon ce qui s'est passé : un penta, un dragon volé, une mort, un retour, une blague avec votre équipe et bien plus. Deux choses à la fois passent en premier, par exemple « je suis mort mais on a pris le baron ».
+- **Ajouter à mon style** : vous avez tapé votre propre titre ? Un geste l'enregistre sur cet ordinateur, et il revient quand la même chose arrive dans un autre clip.
+- SharkyClips apprend de vous. Les titres que vous choisissez montent, et ceux que vous passez avec « Changer les titres » descendent.
+
+### Améliorations
+- Le texte sur l'image, la question à la fin, la description et l'histoire d'une vidéo longue viennent des mêmes textes écrits à la main. Presque chaque description contient maintenant une question sur ce clip ; la question sur l'image utilise les mêmes textes si vous l'avez activée.
+- Un titre n'est proposé que si les données du match, les paroles ou votre note le prouvent. L'IA locale peut seulement aider à choisir ; elle ne change jamais un mot.
+- « Changer les titres » est prêt en une seconde environ et marche aussi quand l'IA est désactivée.
+- Les titres déjà utilisés dans la même vidéo et vos 100 derniers sont évités. Un ancien ne revient que si aucun nouveau ne convient.
+- Vos clips gardent leurs titres jusqu'à ce que vous appuyiez sur « Changer les titres ». Un titre que vous avez tapé et un clip déjà partagé gardent le leur. Avec « Mon style » désactivé et dans les autres langues, tout reste comme avant.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Ha feltöltötted a saját török stílusútmutatódat, és "A stílusom" be van kapcsolva, a klipjeid címeit már nem a helyi MI írja. Több mint 1000 kézzel írt török címből jönnek, és ahhoz illenek, ami tényleg történt a klipben.
+
+### Új
+- Több mint 1000 török cím Shorts videókhoz és 160 hosszú videókhoz, aszerint rendezve, mi történt: penta, ellopott sárkány, halál, fordítás, egy vicc a csapattal és még sok más. Ha két dolog történt egyszerre, az jön előre, például "meghaltam, de elvittük a bárót".
+- **Hozzáadás a stílusomhoz**: saját címet írtál? Egy koppintással elmentjük erre a számítógépre, és újra előjön, ha egy másik klipben ugyanez történik.
+- A SharkyClips tanul tőled. A kiválasztott címek előrébb kerülnek, azok pedig, amelyeket a "Címek cseréje" gombbal átlépsz, hátrébb.
+
+### Fejlesztések
+- A képen lévő szöveg, a záró kérdés, a leírás és a hosszú videó története is ugyanezekből a kézzel írt szövegekből jön. Most már szinte minden leírásban van egy kérdés arról a klipről; a képen lévő kérdés is ezekből jön, ha bekapcsoltad.
+- Egy címet csak akkor ajánlunk fel, ha a meccsadatok, az elhangzottak vagy a jegyzeted igazolják. A helyi MI csak a választásban segíthet, egyetlen szót sem változtat meg.
+- A "Címek cseréje" körülbelül egy másodperc alatt kész, és kikapcsolt MI mellett is működik.
+- Kerüljük az ugyanabban a videóban már használt címeket és az utolsó 100-at. Régi cím csak akkor jön vissza, ha nincs hozzá illő új.
+- A klipjeid megtartják a címüket, amíg meg nem nyomod a "Címek cseréje" gombot. Az általad írt cím és a már megosztott klip megtartja a sajátját. Kikapcsolt "A stílusom" mellett és a többi nyelven minden marad a régiben.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Если вы загрузили своё руководство по стилю на турецком и «Мой стиль» включён, названия клипов больше не пишет локальный ИИ. Теперь они берутся из более чем 1000 написанных вручную турецких названий, которые подходят к тому, что действительно произошло в клипе.
+
+### Новое
+- Более 1000 турецких названий для Shorts и 160 для длинных видео, разложенных по событиям: пента, украденный дракон, смерть, камбэк, шутка с командой и многое другое. Если случилось сразу два события, они идут первыми, например «я умер, но барона мы забрали».
+- **Добавить в мой стиль**: вы сами написали название? Одно нажатие сохранит его на этом компьютере, и оно появится снова, когда в другом клипе случится то же самое.
+- SharkyClips учится у вас. Названия, которые вы выбираете, поднимаются выше, а те, что вы пропускаете кнопкой «Сменить названия», опускаются.
+
+### Улучшения
+- Надпись на картинке, вопрос в конце, описание и история длинного видео берутся из тех же написанных вручную текстов. Теперь почти в каждом описании есть вопрос именно об этом клипе; вопрос на картинке берётся оттуда же, если вы его включили.
+- Название предлагается, только если его подтверждают данные матча, речь или ваша заметка. Локальный ИИ может лишь помочь выбрать и не меняет ни слова.
+- «Сменить названия» срабатывает примерно за секунду и работает даже при выключенном ИИ.
+- Названия, уже использованные в том же видео, и последние 100 не предлагаются. Старое возвращается, только если нет подходящего нового.
+- Клипы сохраняют свои названия, пока вы не нажмёте «Сменить названия». Название, которое вы ввели сами, и уже опубликованный клип остаются как есть. Когда «Мой стиль» выключен, а также на других языках всё остаётся как раньше.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+مع دليل أسلوبك الخاص باللغة التركية وتفعيل "أسلوبي" لم يعد الذكاء الاصطناعي المحلي يكتب عناوين مقاطعك. تأتي العناوين الآن من أكثر من 1000 عنوان تركي مكتوب يدويًا يناسب ما حدث فعلًا في المقطع.
+
+### جديد
+- أكثر من 1000 عنوان تركي لمقاطع Shorts و160 للفيديوهات الطويلة، مرتبة حسب ما حدث: بنتا، تنين مسروق، موت، عودة في المباراة، مزحة مع فريقك وغير ذلك الكثير. إذا حدث أمران معًا يأتي ذلك أولًا، مثل "متُّ لكننا أخذنا البارون".
+- **أضفه إلى أسلوبي**: هل كتبت عنوانك بنفسك؟ بلمسة واحدة يُحفظ على هذا الجهاز، ويظهر مجددًا عندما يحدث الشيء نفسه في مقطع آخر.
+- يتعلم SharkyClips منك. العناوين التي تختارها تتقدم، والتي تتجاوزها بزر "غيّر العناوين" تتأخر.
+
+### تحسينات
+- النص على الصورة والسؤال الأخير والوصف وقصة الفيديو الطويل تأتي من النصوص المكتوبة يدويًا نفسها. يحتوي كل وصف تقريبًا الآن على سؤال عن ذلك المقطع، والسؤال على الصورة يأتي من النصوص نفسها إذا فعّلته.
+- لا يُقترح عنوان إلا إذا أثبتته بيانات المباراة أو الكلام أو ملاحظتك. الذكاء الاصطناعي المحلي يساعد في الاختيار فقط ولا يغيّر أي كلمة.
+- زر "غيّر العناوين" يعمل في نحو ثانية واحدة، وحتى عندما يكون الذكاء الاصطناعي متوقفًا.
+- نتجنب العناوين المستخدمة في الفيديو نفسه وآخر 100 عنوان لك. لا يعود عنوان قديم إلا إذا لم يبقَ عنوان جديد مناسب.
+- تحتفظ مقاطعك بعناوينها حتى تضغط "غيّر العناوين". العنوان الذي كتبته بنفسك والمقطع المنشور يحتفظان بعنوانهما. عند إيقاف "أسلوبي" وفي اللغات الأخرى يبقى كل شيء كما كان.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+上传了自己的土耳其语风格指南并打开"我的风格"后，片段标题不再由本地 AI 来写。它们现在来自 1000 多条手写的土耳其语标题，并且符合片段里真正发生的事。
+
+### 新功能
+- 为 Shorts 准备了 1000 多条土耳其语标题，为长视频准备了 160 条，按发生的事分类：五杀、偷龙、阵亡、翻盘、和队友开玩笑等等。两件事同时发生时会排在最前面，例如"我死了，但我们拿到了男爵"。
+- **加入我的风格**：你自己写了标题？点一下就会保存在这台电脑上，以后别的片段里发生同样的事时会再次出现。
+- SharkyClips 会向你学习。你选的标题会往前排，用"换标题"跳过的会往后排。
+
+### 改进
+- 画面上的文字、结尾的问题、简介和长视频的故事都来自同一批手写文字。现在几乎每条简介都有一个关于这个片段的问题；如果你打开了画面上的结尾问题，它也来自这些文字。
+- 只有比赛数据、说的话或你的备注能证明时，才会推荐某个标题。本地 AI 只能帮忙挑选，不会改动任何一个字。
+- "换标题"大约一秒就好，关闭 AI 时也能用。
+- 会避开同一个视频里用过的标题和你最近的 100 条。只有没有合适的新标题时，旧标题才会再出现。
+- 在你点"换标题"之前，片段会保留原来的标题。你自己输入的标题和已经分享的片段保持不变。关闭"我的风格"时，以及在其他语言里，一切照旧。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+自分のトルコ語スタイルガイドを登録して「マイスタイル」をオンにすると、クリップのタイトルをローカル AI が書くことはなくなりました。手書きのトルコ語タイトル 1,000 本以上の中から、クリップで本当に起きたことに合うものが選ばれます。
+
+### 新機能
+- Shorts 用に 1,000 本以上、長い動画用に 160 本のトルコ語タイトルを、起きたことごとに用意しました。ペンタ、盗んだドラゴン、デス、逆転、仲間との冗談などです。2 つのことが同時に起きたときはそれが先に出ます。例：「倒されたけどバロンは取った」。
+- **マイスタイルに追加**：タイトルを自分で書きましたか？ 1 回タップするとこのパソコンに保存され、別のクリップで同じことが起きたときにまた出てきます。
+- SharkyClips はあなたの好みを覚えます。選んだタイトルは上に、「タイトルを変える」で見送ったものは下に移ります。
+
+### 改善
+- 画面の文字、最後の質問、説明、長い動画のストーリーも、同じ手書きの文章から選ばれます。ほとんどの説明に、そのクリップについての質問が入るようになりました。画面の最後の質問も、オンにしていれば同じ文章から選ばれます。
+- タイトルは、試合データ、話した言葉、またはあなたのメモで確かめられるときだけ提案されます。ローカル AI は選ぶのを手伝うだけで、言葉は一切変えません。
+- 「タイトルを変える」は約 1 秒で終わり、AI がオフでも使えます。
+- 同じ動画で使ったタイトルと直近の 100 本は避けます。合う新しいものがないときだけ、前のものがまた出ます。
+- 「タイトルを変える」を押すまで、クリップのタイトルはそのままです。自分で入力したタイトルと共有済みのクリップも変わりません。「マイスタイル」がオフのときと、ほかの言語では、すべてこれまでどおりです。
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Gdy masz własny turecki przewodnik stylu i „Mój styl” jest włączony, lokalna AI nie pisze już tytułów Twoich klipów. Pochodzą teraz z ponad 1000 ręcznie napisanych tureckich tytułów, które pasują do tego, co naprawdę stało się w klipie.
+
+### Nowości
+- Ponad 1000 tureckich tytułów do Shortsów i 160 do długich filmów, ułożonych według tego, co się stało: penta, ukradziony smok, śmierć, odwrócony mecz, żart z drużyną i wiele więcej. Dwie rzeczy naraz mają pierwszeństwo, na przykład „zginąłem, ale wzięliśmy barona”.
+- **Dodaj do mojego stylu**: masz własny tytuł? Jedno dotknięcie zapisuje go na tym komputerze, a on wraca, gdy to samo wydarzy się w innym klipie.
+- SharkyClips uczy się od Ciebie. Wybrane tytuły idą w górę, a te pominięte przyciskiem „Zmień tytuły” w dół.
+
+### Ulepszenia
+- Tekst na obrazie, pytanie na końcu, opis i historia długiego filmu pochodzą z tych samych ręcznie napisanych tekstów. Prawie każdy opis ma teraz pytanie o ten właśnie klip; pytanie na obrazie bierze się z tych samych tekstów, jeśli je włączysz.
+- Tytuł pojawia się tylko wtedy, gdy potwierdzają go dane meczu, rozmowa albo Twoja notatka. Lokalna AI może jedynie pomóc w wyborze i nie zmienia ani słowa.
+- „Zmień tytuły” jest gotowe w około sekundę i działa też przy wyłączonej AI.
+- Tytuły użyte już w tym samym filmie i Twoje ostatnie 100 są pomijane. Stary wraca tylko wtedy, gdy żaden nowy nie pasuje.
+- Twoje klipy zachowują tytuły, dopóki nie naciśniesz „Zmień tytuły”. Tytuł wpisany przez Ciebie i już udostępniony klip zachowują swój. Gdy „Mój styl” jest wyłączony, a także w innych językach, wszystko zostaje jak było.
+
+</details>
+
 ## [1.2.123] - 2026-12-23
 You can now give SharkyClips your own written style guide. With "My style" on, titles, descriptions, hashtags, tags, the hook and the end question follow it, and they still only say what really happened.
 

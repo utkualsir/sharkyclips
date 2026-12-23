@@ -108,8 +108,10 @@ def digest() -> str:
     g = load()
     if not g or not g.get("enabled"):
         return "-"
+    from . import bank  # 1.2.124: the lines the texts are made of
+
     keep = {k: v for k, v in g.items() if k not in ("saved_at", "enabled")}
-    return hashlib.sha1(json.dumps([VERSION, keep], ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:10]
+    return hashlib.sha1(json.dumps([VERSION, bank.version(), keep], ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:10]
 
 
 def backup() -> Path | None:

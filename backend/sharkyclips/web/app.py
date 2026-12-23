@@ -189,12 +189,7 @@ def _has_source(project) -> bool:
 def llm_available() -> bool:
     from .. import llm
 
-    from .. import perf
-
-    if perf.knobs()["template_titles"]:  # 1.2.53: too little RAM for any LLM -> template titles
-        return False
-    return config.get("llm_enabled") is not False and (llm.ollama_exe() is not None
-                                                        or llm.server_version(0.3) is not None)
+    return llm.available()
 
 
 def submit_analyze(project_id: str, lang: str | None = None, force: bool = False,

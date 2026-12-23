@@ -67,6 +67,14 @@ def test_every_event_in_video_time_with_its_side():
     assert all(0 <= e["t"] <= 2400 for e in evs)
 
 
+def test_a_kill_nobody_helped_with_is_marked():
+    ev = timeline_events(_match(), START, 2400.0)
+    mine = [e for e in ev if e["kind"] == "kill" and e["side"] == "me"]
+    solo = [e for e in mine if e.get("solo")]
+    assert solo and len(solo) < len(mine)  # some of them had an assist
+    assert not any(e.get("solo") for e in ev if e["side"] != "me" or e.get("assist"))
+
+
 def test_enemy_events_and_an_old_match_file_without_roster():
     m = _match()
     m["events"] = [*m["events"], {"EventID": 99, "EventName": "ChampionKill", "EventTime": 1400.0,

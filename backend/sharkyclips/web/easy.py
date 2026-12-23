@@ -7,6 +7,7 @@ new state is <project>/easy.json (easy.py). Included by app.py (before its /api 
 
 from __future__ import annotations
 
+import contextlib
 import shutil
 import threading
 import time
@@ -1418,9 +1419,10 @@ def api_write_texts(project_id: str, cid: str) -> dict:
             raise SharkyClipsError("The sample project has its own texts.")
     except ImportError:
         pass
-    if not A.llm_available():
+    if not A.llm_available() and not _guided(project):
         return {"ai": {"state": "unavailable", "message": "The AI isn't available right now.",
                        "hint": "Check that the AI is switched on in Settings, or type the texts yourself."}, "job": None}
+    _passed(project, cand)
     with M._slock:  # forget your typed texts: the AI's new ones show when they are ready
         allp = M._store(project)
         cur = allp.get(cid) or {}
@@ -1445,7 +1447,8 @@ def api_question(project_id: str, cid: str) -> dict:
     project = _project(project_id)
     state.refuse_first_look(project)
     A._cand(project, cid)
-    if not A.llm_available():
+    guided = _guided(project)
+    if not guided and not A.llm_available():
         return {"ai": {"state": "unavailable", "message": "The AI isn't available right now.",
                        "hint": "Check that the AI is switched on in Settings, or type the question yourself."}, "job": None}
 
@@ -1454,7 +1457,7 @@ def api_question(project_id: str, cid: str) -> dict:
 
         A.jobs.update(job, stage="writing_titles", progress=None)
         p = A.get_project(project_id)
-        with llm.session() as model:
+        with contextlib.nullcontext() if guided else llm.session() as model:  # 1.2.124: your guide needs no AI
             text = question.write(p, A._cand(p, cid), model)
         if text:
             E.set_clip_prefs(p, cid, question_text="")
@@ -1491,11 +1494,59 @@ def api_title_pick(project_id: str, cid: str, body: dict) -> dict:
         raise SharkyClipsError("This title option isn't there any more.", "Close the clip and open it again.")
     text = youtube.clean_text(str(opts[k].get("text") or ""), 100)
     E.set_clip_prefs(project, cid, title=text)
+    if _bank_made(cand):  # 1.2.124: the builds you pick come first next time (this PC only)
+        from ..titles import bankpick
+
+        bankpick.liked(text)
     item = P.get(P.key_of(project.id, cid))
     if item:
         P.put({**item, "meta": {**item["meta"], "title": text}})
     M.save_clip_store(project, cid, drafts={"youtube": {"title": None}})  # the tapped option, not the old typed one
     return {"title": text, "title_choice": title_choice(project, A._cand(project, cid))}
+
+
+def _guided(project: Project) -> bool:
+    """1.2.124: the creator's own guide writes this project's texts (from the bank, no AI needed)."""
+    from .. import question
+
+    return question.guided_here(project)
+
+
+def _bank_made(cand: dict) -> bool:
+    return bool((((cand.get("publish") or {}).get("title_checks")) or {}).get("bank"))
+
+
+def _passed(project: Project, cand: dict) -> None:
+    """1.2.124: new titles are wanted, so the ones on show (but not one you tapped) move down in the bank."""
+    if not _bank_made(cand):
+        return
+    from ..titles import bankpick, options
+
+    mine = options.key(str(E.clip_prefs(E.load(project), cand["id"]).get("title") or ""))
+    bankpick.skipped([o["text"] for o in (cand["publish"].get("title_options") or [])
+                      if o.get("text") and options.key(o["text"]) != mine])
+
+
+@router.post("/api/easy/clips/{project_id}/{cid}/style-line")
+def api_style_line(project_id: str, cid: str) -> dict:
+    """1.2.124 "Add this to my style": the title you typed for this clip becomes a line of your own bank (this PC
+    only), used again where the same thing happened. {"ok": false, "reason"} when it can't be one."""
+    from ..titles import bankfacts, bankpick
+    from . import share as SH
+
+    A = _app()
+    project = _project(project_id)
+    state.refuse_first_look(project)
+    cand = A._cand(project, cid)
+    title = SH._title(project, cand, E.load(project), P.load())
+    if not _guided(project) or not SH.title_choice(project, cand).get("add"):
+        return {"ok": False, "reason": "situation"}
+    f = bankfacts.for_clip(project, cand)
+    try:
+        bankpick.add_own(bankpick.own_line(title, f, f.values.get("c")))
+    except ValueError as exc:
+        return {"ok": False, "reason": str(exc)}
+    return {"ok": True, "title_choice": SH.title_choice(project, cand)}
 
 
 @router.post("/api/easy/clips/{project_id}/{cid}/titles-again")
@@ -1510,9 +1561,10 @@ def api_titles_again(project_id: str, cid: str, body: dict | None = None) -> dic
     pub = cand.get("publish") or {}
     if not pub.get("available"):
         raise SharkyClipsError("This clip has no AI titles yet.", "Wait until its texts are written.")
-    if not A.llm_available():
+    if not A.llm_available() and not _guided(project):
         return {"ai": {"state": "unavailable", "message": "The AI isn't available right now.",
                        "hint": "Check that the AI is switched on in Settings, or type the title yourself."}, "job": None}
+    _passed(project, cand)
     opts = {" ".join(str(o.get("text") or "").split()) for o in pub.get("title_options") or []}
     prefs = E.clip_prefs(E.load(project), cid)
     if is_shared(project, cid):

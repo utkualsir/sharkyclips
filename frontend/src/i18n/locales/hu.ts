@@ -3785,6 +3785,10 @@ const hu: Record<string, string> = {
   "ss.yt_desc_short": "Leírás",
   "topt.again_failed": "Az új címeket nem sikerült megírni. A régiek maradnak.",
   "topt.own": "A saját címed van használatban. Koppints egy javaslatra, ha azt szeretnéd.",
+  "topt.add_style": "Hozzáadás a stílusomhoz",
+  "topt.style_added": "Hozzáadva. Újra megjelenik, ha egy klipben ugyanez történik.",
+  "topt.style_length": "Túl rövid vagy túl hosszú: 20–55 betű a legjobb.",
+  "topt.style_no": "Ez a cím nem használható újra: írd le, mi történik a klipben.",
 
   // 1.2.90 Swipe to pick
   "share.filter_skipped": "Kihagyottak",

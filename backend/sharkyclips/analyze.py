@@ -19,6 +19,7 @@ start/end are refined (+-10 s, snapped to word boundaries) unless --no-refine.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import re
@@ -799,6 +800,7 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
     timings = []
     failed: list[dict] = []
     used_titles: list[str] = []
+    other_titles = [t for o in cands if all(o is not x for x in todo) for t in (o.get("publish") or {}).get("titles") or []]
     first_titles: list[str] = []  # 1.2.84: the uploaded (first) title of each clip, for varied safe titles
     glossaries: dict = {}
 
@@ -834,6 +836,8 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
             # always judge the original cut, so results don't drift between runs
             # (meta_only: on a copy, the clip keeps its refined cut)
             w = dict(c) if meta_only else c
+            if meta_only:
+                w["cut"] = (c["start"], c["end"])  # 1.2.124: facts come from what the clip shows now
             w["start"], w["end"] = orig["start"], orig["end"]
             w["duration"] = round(w["end"] - w["start"], 2)
             facts = banks.clip_facts(bank, w, transcript) if mode == "gaming" else {}
@@ -871,14 +875,17 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
                 tkey = _cache_key(model.model, out_lang, w, mode, transcript,
                                   extra=f"titles:{style}:{gdig}:{gtag}" + (":fast" if fast else "")
                                   + (f":my{sdig}" if mine else "")
-                                  + _story_key(meta))
+                                  + _story_key(meta) + _cut_key(mine, w, j))
                 tfile = cache_dir / f"titles_{tkey}.json"
                 if tfile.is_file() and not force:
                     tw = read_json(tfile)
                 else:
-                    tw = _safe_write_titles(model, meta, mode, w, transcript, out_lang, j, gl, used_titles, fast=fast,
+                    guided = bool(mine and mine.get("guide"))  # 1.2.124: no line twice in one video
+                    tw = _safe_write_titles(model, meta, mode, w, transcript, out_lang, j, gl,
+                                            other_titles + used_titles if guided else used_titles, fast=fast,
                                             game=game, facts=facts, bank=bank, mine=mine, strong=strong,
-                                            used_first=first_titles)
+                                            used_first=first_titles,
+                                            **({"avoid": _shown(c.get("publish") or {})} if guided and meta_only else {}))
                     write_json_atomic(tfile, tw)
                     cached = False
                 if not cached:
@@ -938,6 +945,8 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
             cover_text = tw["cover_text"] or (j.get("cover_text") or "").strip()
             if meta_only:
                 pub = c["publish"]
+                if mine and mine.get("guide") and not tw["titles"]:  # nothing new came out: the clip keeps the texts it has
+                    continue
                 # the titles from before the first rewrite: a later top-up can still use them
                 pub.setdefault("titles_original", list(pub.get("titles") or []))
                 # 1.2.84: no top-up with the old titles any more: they were the misheard / censored ones
@@ -976,7 +985,7 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
                             "funny": j["funny"], "exciting": j["exciting"], "useful": j["useful"],
                             "start_shift_s": j["start_shift_s"], "end_shift_s": j["end_shift_s"],
                             "original": orig, "refined": (start, end) != (orig["start"], orig["end"])}
-            if my_desc and my_desc.get("question") and not my_desc.get("question_fallback"):
+            if my_desc and my_desc.get("question"):
                 c["publish"]["guide_question"] = my_desc["question"]  # 1.2.123: the end question may reuse it
             question.after_texts(project, c, model)  # 1.2.109: only when the switch for all clips is on
             pub = c["publish"]
@@ -1082,6 +1091,12 @@ def _neutral_judgement(c: dict, game: dict | None, mode: str) -> dict:
             "hook_score": 50, "retention_score": 50, "trend_fit_score": 50, "start_shift_s": 0.0,
             "end_shift_s": 0.0, "hashtags": [], "hook_text": "", "cover_scene": "", "cover_text": "",
             "fallback": True}
+
+
+def _shown(pub: dict) -> list[str]:
+    """Every title this clip shows or ever showed (1.2.124: a new one is really new)."""
+    return [*titles_options_mod.seen_of(pub), *[str(o.get("text") or "") for o in pub.get("title_options") or []],
+            *[str(t) for t in pub.get("titles") or []]]
 
 
 def _safe_write_titles(model, meta: dict, mode: str, c: dict, transcript: dict, out_lang: str, j: dict, gl,
@@ -1205,6 +1220,40 @@ def _clip_text_around(transcript: dict, c: dict, pad: float = 1.0) -> str:
     return "\n".join(x["text"] for x in sentences(transcript, max(0.0, c["start"] - pad), c["end"] + pad))[:2500]
 
 
+def _bank_cut(mine: dict, c: dict, j: dict) -> dict:
+    """1.2.124: the clip inside the cut it has or will get (your own trim wins): titles tell only what it shows."""
+    from .titles import bankfacts
+
+    start, end = c.get("cut") or (c["start"] + max(0.0, float(j.get("start_shift_s") or 0)),
+                                  c["end"] + min(0.0, float(j.get("end_shift_s") or 0)))
+    if end - start < 3:
+        start, end = c["start"], c["end"]
+    return bankfacts.shown(mine.get("project_dir"), {**c, "start": start, "end": end})
+
+
+def _bank_facts(mine: dict, meta: dict, c: dict, transcript: dict, gid: str | None, facts: dict | None, j: dict):
+    """1.2.124: what is proven about one clip (titles/bankfacts.py)."""
+    from .titles import bankfacts
+
+    c = _bank_cut(mine, c, j)
+    return bankfacts.of_clip(
+        c, gid=gid, project_dir=mine.get("project_dir"), note=story_of(meta),
+        title=meta.get("title") or "", text=bankfacts.words_shown(transcript, c),
+        events=(facts or {}).get("events") or ())
+
+
+def _cut_key(mine: dict | None, c: dict, j: dict) -> str:
+    """Part of the saved texts' key with a guide on: another cut = other facts."""
+    if not (mine and mine.get("guide")):
+        return ""
+    cut = _bank_cut(mine, c, j)
+    return f":cut{cut['start']:.1f}-{cut['end']:.1f}{cut.get('deleted') or ''}"
+
+
+def _bank_key(mine: dict, c: dict) -> str:
+    return f"{mine.get('project_dir') or ''}:{c.get('id') or c.get('rank')}"
+
+
 def _my_titles(model, mine: dict, meta: dict, mode: str, c: dict, transcript: dict, out_lang: str, j: dict, gl,
                used_titles: list[str], avoid: list[str] | None = None, game: dict | None = None,
                facts: dict | None = None, strong: bool = False, temperature: float = 0.8, fmt: str = "short",
@@ -1214,18 +1263,16 @@ def _my_titles(model, mine: dict, meta: dict, mode: str, c: dict, transcript: di
     gid = (game or {}).get("id")
     known = bool(game and game.get("known"))
     q = quality_inputs(transcript, c, out_lang, gid, gl, facts)
-    if mine.get("guide"):  # 1.2.123: the creator's own guide (form by code, words by the AI)
-        from .titles import guidewrite
+    if mine.get("guide"):  # 1.2.123: the creator's own guide; 1.2.124: from the hand-written bank, never by the AI
+        from .titles import bankfacts, guidewrite
 
-        champion = quality.champion_in(meta.get("title") or "", gid)
+        cut = _bank_cut(mine, c, j)  # a quote only from what is still in the clip
+        q = quality_inputs(bankfacts.still_said(transcript, cut), cut, out_lang, gid, gl, facts)
         gw = guidewrite.write_titles(
-            model, mine["guide"], system=SYSTEM, context=_context_block(meta, mode, c, transcript, game, facts),
-            lang=out_lang, fmt=fmt, gid=gid if known else None, game_name=game["name"] if known else "",
-            what_happens=j["what_happens"], facts_text=banks.facts_text(facts or {}), facts=facts or {},
-            clip_text=_clip_text_around(transcript, c), glossary=gl, used_titles=used_titles, forbidden=_forbidden(gid),
-            moment=j.get("moment_type"), avoid=avoid, champion=champion, reliable=q["reliable"],
-            doubtful=q["doubtful"], quality_allowed=q["allowed"], story=story_of(meta),
-            project_title=meta.get("title") or "", temperature=temperature, k=len(used_first or used_titles or []))
+            model, mine["guide"], _bank_facts(mine, meta, c, transcript, gid if known else None, facts, j), fmt=fmt,
+            gid=gid if known else None, facts=facts or {}, story=story_of(meta), used_titles=used_titles, seen=avoid or (),
+            forbidden=_forbidden(gid), moment=j.get("moment_type"), reliable=q["reliable"], what=j["what_happens"],
+            said=bankfacts.words_shown(transcript, cut), key=_bank_key(mine, c))
         cover, _n = style_mod.censor(j.get("cover_text") or "", out_lang)
         return {"titles": gw["titles"], "hook_text": gw["hook"], "cover_text": titles_mod.lexicon.strip_emoji(cover),
                 "checks": gw["checks"]}
@@ -1255,23 +1302,19 @@ def _my_description(model, mine: dict, meta: dict, mode: str, c: dict, transcrip
 
     gid = (game or {}).get("id")
     known = bool(game and game.get("known"))
-    key = _cache_key(model.model, out_lang, c, mode, transcript,
-                     extra=f"mydesc{DESCRIPTION_VERSION}:{fmt}:{extra}:{title}" + _story_key(meta))
+    key = _cache_key(getattr(model, "model", "bank"), out_lang, c, mode, transcript,
+                     extra=f"mydesc{DESCRIPTION_VERSION}:{fmt}:{extra}:{title}" + _story_key(meta) + _cut_key(mine, c, j))
     f = cache_dir / f"mydesc_{key}.json"
     if f.is_file() and not force:
         return read_json(f)
     try:
-        if mine.get("guide"):  # 1.2.123
-            from .titles import guidewrite, quality
+        if mine.get("guide"):  # 1.2.123; 1.2.124: from the bank
+            from .titles import guidewrite
 
             d = guidewrite.write_description(
-                model, mine["guide"], system=SYSTEM, context=_context_block(meta, mode, c, transcript, game, facts),
-                lang=out_lang, fmt=fmt, gid=gid if known else None, game_name=game["name"] if known else "",
-                what_happens=j["what_happens"], facts_text=banks.facts_text(facts or {}), facts=facts or {},
-                clip_text=_clip_text_around(transcript, c), title=title, glossary=gl, forbidden=_forbidden(gid),
-                quality_check=_quality_checker(transcript, c, out_lang, gid, gl, facts), story=story_of(meta),
-                project_title=meta.get("title") or "", champion=quality.champion_in(meta.get("title") or "", gid),
-                moment=j.get("moment_type"))
+                mine["guide"], _bank_facts(mine, meta, c, transcript, gid if known else None, facts, j), fmt=fmt,
+                facts=facts or {}, story=story_of(meta), moment=j.get("moment_type"), title=title,
+                key=_bank_key(mine, c), forbidden=_forbidden(gid))
             if d["text"]:
                 write_json_atomic(f, d)
             return d
@@ -1305,9 +1348,10 @@ def _my_tags(mine: dict, fmt: str, game: dict, facts: dict, j: dict, c: dict | N
     known = bool(game.get("known"))
     forbidden = _forbidden(gid)
     if mine.get("guide"):  # 1.2.123: the guide's hashtags / tags (code only)
-        from .titles import guidewrite, quality
+        from .titles import guidewrite
 
-        champion = quality.champion_in((meta or {}).get("title") or "", gid)
+        champion = (_bank_facts(mine, meta or {}, c, transcript, gid if known else None, facts, j).values.get("c")
+                    if c else None)
         g = mine["guide"]
         hashtags = guidewrite.hashtags(g, fmt=fmt, gid=gid if known else None, game_name=game["name"] if known else "",
                                        facts=facts or {}, champion=champion, moment=j.get("moment_type"),
@@ -1404,10 +1448,11 @@ def regenerate_titles(project: Project, cid: str, description: bool = False) -> 
     from .titles import mytemplate
 
     mine = mytemplate.for_project(style_mod.active(out_lang), project, game, out_lang) if gaming else None
-    with llm.session() as model:
+    guided = bool(mine and mine.get("guide"))
+    with contextlib.nullcontext() if guided else llm.session() as model:  # 1.2.124: the guide's titles need no AI
         tw = _write_titles(model, meta, mode, c, transcript, out_lang, j, gl, others,
-                           avoid=list(pub["titles"]), temperature=0.95, fast=llm.fast_analysis(),
-                           game=game, facts=facts, bank=bank, mine=mine)
+                           avoid=_shown(pub) if guided else list(pub["titles"]), temperature=0.95,
+                           fast=not guided and llm.fast_analysis(), game=game, facts=facts, bank=bank, mine=mine)
     tw = _title_options(tw, meta, c, out_lang, facts, j, game["id"] if gaming else None, others,
                         avoid=[o.get("text") for o in pub.get("title_options") or []] or list(pub["titles"][:3]),
                         seen=titles_options_mod.seen_of(pub),
@@ -1484,13 +1529,14 @@ def regenerate_description(project: Project, cid: str) -> dict:
     x = _regen_setup(project, cid)
     c, pub, lang = x["c"], x["c"]["publish"], x["lang"]
     title = (pub.get("titles") or [""])[0]
-    with llm.session() as model:
+    guided = bool(x["mine"] and x["mine"].get("guide"))
+    with contextlib.nullcontext() if guided else llm.session() as model:
         if x["mine"]:
             d = _my_description(model, x["mine"], x["meta"], x["mode"], c, x["transcript"], lang, x["j"], title,
                                 x["gl"], x["game"], x["facts"], project.cache_dir / "llm", extra="regen",
                                 force=True, strong=False)
             pub["description"] = style_mod.compose(d["text"], pub.get("hashtags") or []) if d["text"] else None
-            if d.get("question") and not d.get("question_fallback"):
+            if d.get("question"):
                 pub["guide_question"] = d["question"]  # 1.2.123: the end question may reuse it
         else:
             raw = write_description(model, x["meta"], x["mode"], c, x["transcript"], lang, x["j"], title, x["gl"],

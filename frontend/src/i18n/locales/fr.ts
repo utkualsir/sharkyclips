@@ -4025,6 +4025,10 @@ const fr: Record<string, string> = {
   "ss.yt_desc_short": "Description",
   "topt.again_failed": "Impossible d'écrire de nouveaux titres. Les anciens restent.",
   "topt.own": "Votre propre titre est utilisé. Touchez une option pour l'utiliser à la place.",
+  "topt.add_style": "Ajouter à mon style",
+  "topt.style_added": "Ajouté. Il reviendra quand la même chose arrivera dans un clip.",
+  "topt.style_length": "Trop court ou trop long : 20 à 55 lettres, c'est l'idéal.",
+  "topt.style_no": "Ce titre ne peut pas être réutilisé : écrivez ce qui se passe dans le clip.",
 
   // 1.2.90 Swipe to pick
   "share.filter_skipped": "Passés",

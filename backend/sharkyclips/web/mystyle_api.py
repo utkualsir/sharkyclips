@@ -195,7 +195,9 @@ def api_regenerate_field(project_id: str, cid: str, field: str) -> dict:
     if field == "hashtags":
         pub = analyze.regenerate_hashtags(project, cid)
         return {"field": field, "hashtags": pub.get("hashtags") or [], "description": pub.get("description")}
-    if not llm_available():
+    from .. import question
+
+    if not llm_available() and not question.guided_here(project):
         raise SharkyClipsError("The local LLM isn't installed.", "Run: python cli.py doctor")
     if field == "title":
         return {"field": field, "job": submit_titles(project.id, cid).to_dict()}
