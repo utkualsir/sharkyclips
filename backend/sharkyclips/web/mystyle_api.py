@@ -14,10 +14,17 @@ FIELDS = ("title", "description", "hashtags")
 
 
 def _project(project_id: str):
+    import re
+
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+", project_id or ""):
+        raise HTTPException(404, "No such project")
     try:
-        return get_project(project_id)
+        project = get_project(project_id)
     except SharkyClipsError:
         raise HTTPException(404, "No such project") from None
+    if project.id != project_id:  # 1.2.123: the exact id, never a prefix (as in app._project)
+        raise HTTPException(404, "No such project")
+    return project
 
 
 def _view() -> dict:
@@ -37,6 +44,141 @@ def api_template() -> dict:
 def api_template_put(body: dict | None = Body(default=None)) -> dict:
     mytemplate.save(body or {})
     return _view()
+
+
+# ------------------------------------------------------------------ 1.2.123: the creator's own style guide
+
+
+def _guide_view() -> dict:
+    from ..titles import guide
+
+    g = guide.load()
+    return {"exists": bool(g), "enabled": bool(g and g.get("enabled")), "summary": guide.summary(g) if g else None}
+
+
+def _guide_text(body: dict) -> tuple[str, str]:
+    from ..titles import guide
+
+    text = body.get("text")
+    if not isinstance(text, str):
+        raise HTTPException(400, "No text")
+    if len(text.encode("utf-8", errors="replace")) > guide.MAX_BYTES:
+        raise SharkyClipsError("This file is too big for a style guide.", "Use a .md or .txt file under 250 KB.")
+    name = str(body.get("name") or "")[:120]
+    if name and not name.lower().endswith((".md", ".txt", ".markdown")):
+        raise SharkyClipsError("Only .md or .txt files can be a style guide.")
+    return text, name
+
+
+@router.get("/api/mystyle/guide")
+def api_guide() -> dict:
+    return _guide_view()
+
+
+@router.post("/api/mystyle/guide/preview")
+def api_guide_preview(body: dict | None = Body(default=None)) -> dict:
+    """What the app would read from this file (nothing is saved). The file is data only."""
+    from ..titles import guide
+
+    text, name = _guide_text(body or {})
+    try:
+        g = guide.parse(text, name)
+    except ValueError as exc:
+        raise _guide_error(exc) from None
+    return {"summary": guide.summary(g)}
+
+
+def _guide_error(exc: ValueError) -> SharkyClipsError:
+    if str(exc) == "not_turkish":  # 1.2.123: My style follows a guide written in Turkish (Turkish texts) for now
+        return SharkyClipsError("For now a style file has to be written in Turkish.",
+                                "Your texts in other languages are written as before.")
+    return SharkyClipsError("Nothing usable was found in this file.", "Upload your style guide as a .md or .txt file.")
+
+
+@router.post("/api/mystyle/guide")
+def api_guide_save(body: dict | None = Body(default=None)) -> dict:
+    """Saves the confirmed file (the style folder is backed up first) and switches My style on."""
+    from ..titles import guide
+
+    text, name = _guide_text(body or {})
+    try:
+        g = guide.parse(text, name)
+    except ValueError as exc:
+        raise _guide_error(exc) from None
+    guide.save(g, enabled=body.get("enabled") is not False)
+    return _guide_view()
+
+
+@router.put("/api/mystyle/guide")
+def api_guide_switch(body: dict | None = Body(default=None)) -> dict:
+    from ..titles import guide
+
+    v = (body or {}).get("enabled")
+    if not isinstance(v, bool):
+        raise HTTPException(400, "enabled must be true or false")
+    if not guide.exists():
+        raise SharkyClipsError("Upload your style file first.")
+    guide.set_enabled(v)
+    return _guide_view()
+
+
+# ------------------------------------------------------------------ 1.2.123: "What happened in this match?"
+
+
+def _story_view(project) -> dict:
+    from ..analyze import story_of
+    from ..project import read_json
+
+    meta = project.load_meta()
+    conflicts: list[dict] = []
+    hl_path = project.dir / "highlights.json"
+    if hl_path.is_file():
+        try:
+            hl = read_json(hl_path)
+        except Exception:  # noqa: BLE001 - no conflicts shown then
+            hl = {}
+        for c in hl.get("candidates") or []:
+            for x in ((c.get("publish") or {}).get("title_checks") or {}).get("conflicts") or []:
+                if x not in conflicts:
+                    conflicts.append(x)
+        for x in ((hl.get("long_metadata") or {}).get("checks") or {}).get("conflicts") or []:
+            if x not in conflicts:
+                conflicts.append(x)
+    from ..titles import guidewrite
+
+    note = story_of(meta)
+    level = {"penta": 5, "quadra": 4, "triple": 3, "double": 2}
+
+    def still(x: dict) -> bool:  # saved with the texts: shown only while the current note still says it
+        if x.get("kind") == "multikill":
+            return level.get(str(x.get("story"))) in guidewrite.levels(note)
+        return str(x.get("story")) in guidewrite.result_of(note)
+
+    return {"text": note, "conflicts": [x for x in conflicts if still(x)][:2] if note else []}
+
+
+@router.get("/api/projects/{project_id}/story")
+def api_story(project_id: str) -> dict:
+    return _story_view(_project(project_id))
+
+
+@router.put("/api/projects/{project_id}/story")
+def api_story_put(project_id: str, body: dict | None = Body(default=None)) -> dict:
+    """Saves the note; the texts use it the next time they are written ("Write again")."""
+    project = _project(project_id)
+    text = (body or {}).get("text")
+    if not isinstance(text, str):
+        raise HTTPException(400, "text must be a string")
+    meta = project.load_meta()
+    from ..titles import guide
+
+    clean = " ".join(guide.CTRL_RE.sub("", text).split())[:200]
+    if clean:
+        meta["story"] = clean
+    else:
+        meta.pop("story", None)
+    project.save_meta(meta)
+    return _story_view(project)
 
 
 @router.post("/api/projects/{project_id}/candidates/{cid}/regenerate/{field}")

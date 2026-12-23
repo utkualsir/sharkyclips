@@ -1,3 +1,4 @@
+import { StoryPick } from "../components/StoryBox";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { api, ApiError, easyApi, setPickedBleep, uploadEasyFile, urls, type EasyProjectRow, type Mode } from "../api";
@@ -354,6 +355,7 @@ export default function EasyHome() {
               <Toggle checked={bleep} onChange={pickBleep} label={`${t("bleep.switch")}, ${t("bleep.video_hint")}`} disabled={busy} describedBy="ez-bleep-note" />
             </span>
           </div>
+          <StoryPick disabled={busy} />
           <div id="ez-bleep-note" aria-live="polite">
             {!bleep && (
               <p className="muted ez-hint ez-bleep-note" role="note">

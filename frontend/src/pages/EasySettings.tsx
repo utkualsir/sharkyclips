@@ -8,6 +8,7 @@ import { href } from "../router";
 import { useToast } from "../toast";
 import { Toggle } from "../components/ui";
 import { LongSettings } from "../components/LongSettings";
+import { MyGuideCard } from "../components/MyGuide";
 import { AutopilotCard } from "../components/EasyAuto";
 import { showTourAgain } from "../components/Easy";
 import { SimpleAccounts } from "../components/SimpleAccounts";
@@ -163,6 +164,8 @@ export default function EasySettings() {
             <AutopilotCard />
 
             <LongSettings easy />
+
+            <MyGuideCard easy />
 
             <ChannelsCard easy />
 

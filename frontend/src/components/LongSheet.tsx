@@ -1,3 +1,4 @@
+import { StoryBox } from "./StoryBox";
 // 1.2.109 watch and change the long video: the finished file plays (exactly what goes up), every cut can be looked
 // at in the recording and brought back, any part can be taken out, the texts and the cover can be changed. A change
 // makes only the changed pieces again, in the background; until then the sheet says so (never an old cut as the new one).
@@ -372,6 +373,7 @@ function Texts({
       <h3 className="lvs-h" id="lvs-texts-h">
         {t("long.texts")}
       </h3>
+      <StoryBox pid={pid} />
       <label className="field">
         <span className="field-label">
           {t("full.f_title")} <span className="muted mono">{num(d.title.length)}/100</span>

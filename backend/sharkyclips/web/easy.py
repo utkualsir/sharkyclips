@@ -625,6 +625,9 @@ def _mark_import(job: Job) -> None:
         if mode != meta.get("mode"):
             meta["mode"] = mode
             project.save_meta(meta)
+    if isinstance(job.params.get("story"), str) and job.params["story"].strip() and not meta.get("story"):
+        meta["story"] = job.params["story"][:200]  # 1.2.123: the add-video screen's note
+        project.save_meta(meta)
     # 1.2.122: the video's "Bleep swears" = the add-video screen's choice, else the Settings default right now
     bleep = job.params.get("bleep") if isinstance(job.params.get("bleep"), bool) else E.bleep_default()
     E.save(project, easy=True, mode_auto=auto, created_at=state.now_iso(), fx=True, v2=True, gfx=True, bleep=bleep)
@@ -1080,6 +1083,8 @@ def api_create(body: dict, request: Request) -> dict:
     extra = {"easy": True, "mode_auto": mode == "auto"}
     if isinstance(body.get("bleep"), bool):  # 1.2.122: "Bleep swears" for this video
         extra["bleep"] = body["bleep"]
+    if isinstance(body.get("story"), str) and body["story"].strip():  # 1.2.123: "What happened in this match?"
+        extra["story"] = " ".join(body["story"].split())[:200]
     from .. import languages
 
     if languages.get(body.get("content_language")):  # 1.2.99: the language picked at the top

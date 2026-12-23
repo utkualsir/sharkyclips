@@ -233,6 +233,11 @@ def social_caption(project: Project, cand: dict, platform: str, meta: dict | Non
         tags = igpace.pick_hashtags(tags, len(brand.channel_hashtags()),
                                     igpace.tags_of(last["caption"]) if last else set())
     socials = brand.socials_block(_lang(project, cand, meta))
+    from ..titles import guide as guide_mod
+
+    g = guide_mod.on(_lang(project, cand, meta))
+    if g is not None and g.get("socials"):  # 1.2.123: the guide's social block, the same one YouTube shows
+        socials = str(g["socials"])
 
     def build(title: str) -> str:
         return PF.caption(platform, title, meta.get("description") or "", tags,
@@ -261,15 +266,25 @@ def drafts(project: Project, cand: dict) -> dict:
     from ..titles import shortform
 
     moment = (cand.get("llm") or {}).get("moment_type")
+    from ..titles import guide as guide_mod
+
+    # 1.2.123: a text written in the creator's guide is already in its form: only "#shorts" at the end, on YouTube
+    guided = ((cand.get("publish") or {}).get("title_checks") or {}).get("style") == "guide" \
+        and guide_mod.on(lang) is not None
     if yt.get("title") is not None:
         title = social_title = yt["title"]
+    elif guided:
+        title = guide_mod.youtube_title(meta.get("title") or "")
+        social_title = guide_mod.plain_title(meta.get("title") or "")
     else:
         title = shortform.views_title(meta.get("title") or "", lang, "youtube", moment)
         social_title = shortform.views_title(meta.get("title") or "", lang, "social", moment)
     # 1.2.66: the hashtags can be edited per clip too ("Edit per clip" of Share clips)
     typed_tags = isinstance(yt.get("hashtags"), list)
     tags = [str(h).lstrip("#") for h in yt["hashtags"] if str(h).strip("# ")] if typed_tags else meta.get("hashtags") or []
-    if not typed_tags and tags:  # 1.2.104 (no AI hashtags = none: a manual clip without the AI stays empty): channel tag + 2-4 of the clip + #Shorts, never over 15 (titles.platformtext)
+    if not typed_tags and tags and guided:  # 1.2.123: the guide's 10-11 (the 3 most important first)
+        tags = [str(h).lstrip("#") for h in tags][:15]
+    elif not typed_tags and tags:  # 1.2.104 (no AI hashtags = none: a manual clip without the AI stays empty): channel tag + 2-4 of the clip + #Shorts, never over 15 (titles.platformtext)
         from ..edit import brand
         from ..titles import platformtext
 

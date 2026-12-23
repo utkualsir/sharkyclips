@@ -55,6 +55,14 @@ def words_of(title: str, limit: int = WORDS_MAX) -> str:
 
     text = lexicon.strip_emoji(re.sub(r"(?<!\w)#\w+", " ", str(title or "")))
     text = " ".join(text.split())
+    m = re.search(r"\s*\(([^()]{2,40})\)$", text)
+    if m:  # 1.2.123: a game label "(GAME)" at the end of a title is no cover word
+        from .titles import guide
+
+        g = guide.load()  # only a label of the creator's own guide (other titles keep their words)
+        labs = {x for v in ((g or {}).get("labels") or {}).values() for x in v} if g and g.get("enabled") else set()
+        if f"({m.group(1)})" in labs:
+            text = text[:m.start()].rstrip()
     if len(text) <= limit:
         return text
     cut = text[:limit + 1].rsplit(" ", 1)[0] if " " in text[:limit + 1] else text[:limit]

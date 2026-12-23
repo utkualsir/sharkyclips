@@ -1873,7 +1873,7 @@ def api_create(body: dict, request: Request) -> dict:
 async def api_upload(request: Request, filename: str = Query(...), mode: str = Query("gaming"),
                      language: str = Query("auto"), easy: bool = Query(False),
                      full_upload: bool | None = Query(None), content_language: str | None = Query(None),
-                     bleep: bool | None = Query(None)) -> dict:
+                     bleep: bool | None = Query(None), story: str | None = Query(None, max_length=400)) -> dict:
     """Raw file upload (streamed straight to disk - works for multi-GB stream files).
     easy=true: an Easy mode project (mode "auto" = detect the content type)."""
     mode_auto = mode == "auto"
@@ -1926,6 +1926,8 @@ async def api_upload(request: Request, filename: str = Query(...), mode: str = Q
     extra = {"easy": True, "mode_auto": mode_auto} if easy else {}
     if easy and bleep is not None:  # 1.2.122: "Bleep swears" for this video (add-video screen)
         extra["bleep"] = bool(bleep)
+    if easy and story and story.strip():  # 1.2.123: "What happened in this match?" (optional)
+        extra["story"] = " ".join(story.split())[:200]
     if full_upload is not None:
         extra["full_upload"] = bool(full_upload)
     if languages.get(content_language):  # 1.2.99: the language picked at the top = this video's language

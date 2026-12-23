@@ -241,11 +241,30 @@ def with_options(tw: dict, **kw) -> dict:
     """The title system's result with the 3 options first (tw["titles"][0] = option 1 = the one
     uploaded) and tw["options"] = the options with their scores."""
     titles = list(tw.get("titles") or [])
-    opts = build(titles, **kw)
+    if (tw.get("checks") or {}).get("style") == "guide":  # 1.2.123: the guide's titles are final (form by code)
+        opts = guide_options(titles, avoid=kw.get("avoid") or (), seen=kw.get("seen") or ())
+    else:
+        opts = build(titles, **kw)
     texts = {key(o["text"]) for o in opts}  # 1.2.104: an option is a re-formed title (caps / emojis drawn): same core
     rest = [t for t in titles if key(t.get("text") or "") not in texts]
     return {**tw, "titles": [{"text": o["text"], "style": o["style"], **({"score": o["score"]} if "score" in o else {})}
                              for o in opts] + rest, "options": opts}
+
+
+def guide_options(titles: list[dict], avoid=(), seen=()) -> list[dict]:
+    """1.2.123: the guide's titles (already in its form and checked), all of them, all different; ones shown on this
+    clip before go last (only when nothing new is left)."""
+    old = [a for a in list(avoid or ()) + list(seen or ()) if a]
+    fresh = [t for t in titles if t.get("text") and all(different(t["text"], a) for a in old)]
+    rest = [t for t in titles if t.get("text") and t not in fresh]
+    out: list[dict] = []
+    for t in fresh + rest:
+        if all(different(t["text"], o["text"]) for o in out):
+            item = {"text": t["text"], "style": t.get("style") or "story"}
+            if t.get("score") is not None:
+                item["score"] = round(float(t["score"]), 3)
+            out.append(item)
+    return out
 
 
 SEEN_MAX = 60

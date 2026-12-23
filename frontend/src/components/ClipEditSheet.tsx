@@ -14,6 +14,7 @@ import LiveClip, { useLiveView } from "./LiveClip";
 import { ScoreBadge } from "./ScoreWhy";
 import { QuestionEdit } from "./QuestionEdit";
 import { BleepSwitch } from "./BleepSwitch";
+import { StoryBox } from "./StoryBox";
 import { TitleOptions } from "./TitleOptions";
 import { Modal, Toggle } from "./ui";
 import "../clipedit.css";
@@ -122,6 +123,7 @@ export function ClipEditSheet({
               {card.title || t("mc.untitled", { from: fmtTime(card.start), to: fmtTime(card.end) })}
             </p>
             {canEdit && <TitleOptions pid={pid} cid={card.id} choice={card.title_choice} onChanged={onChanged} />}
+            {canEdit && <StoryBox pid={pid} />}
           </section>
 
           <section className="ces-sec">

@@ -13,6 +13,7 @@ import {
 } from "../api";
 import { SetupCard } from "../components/SetupDownloads";
 import { LongSettings, QuestionSetting } from "../components/LongSettings";
+import { MyGuideCard } from "../components/MyGuide";
 import { Icon } from "../components/Icons";
 import { ChannelsCard } from "../components/Channels";
 import { href } from "../router";
@@ -798,6 +799,8 @@ export default function Settings() {
               )}
             </div>
           </section>
+
+          <MyGuideCard />
 
           <MyTemplateCard />
 

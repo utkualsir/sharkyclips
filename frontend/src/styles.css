@@ -4990,3 +4990,15 @@ body { background-image: var(--page-glow); background-repeat: no-repeat; }
 .sacc-wait { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-sm); }
 .sacc-wait .spinner { width: 12px; height: 12px; }
 .sacc-row > .ytc { flex-basis: 100%; }
+
+/* 1.2.123 My style (guide file) + "What happened in this match?" */
+.guide-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.guide-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.guide-preview { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius, 10px); background: var(--surface-2, transparent); }
+.guide-facts { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.guide-verbatim { margin: 4px 0 0; padding: 8px 10px; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: var(--fs-sm); background: var(--surface-2, transparent); border: 1px solid var(--border); border-radius: 6px; max-height: 220px; overflow: auto; }
+.guide-missing { list-style: none; margin-inline-start: -18px; display: flex; align-items: center; gap: 6px; }
+.story-box { display: flex; flex-direction: column; gap: 4px; min-width: 0; margin-top: 10px; }
+.story-box .input { width: 100%; min-width: 0; }
+.story-ask { margin: 4px 0 0; padding: 6px 10px; font-size: var(--fs-sm); color: var(--text); background: var(--warn-soft); border-inline-start: 3px solid var(--warn); border-radius: 6px; }
+.ez-create-row .story-pick { flex-basis: 100%; margin-top: 4px; }

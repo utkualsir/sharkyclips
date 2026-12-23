@@ -330,7 +330,7 @@ def _my_layout(text: str, lang: str | None, limit: int | None, short: bool) -> s
     if not block and (not short or lay["short_socials"]):
         # 1.2.63 My style template: the creator's own social block, word for word
         block = lay.get("block") or socials_block(lang)
-    tail = f"{lay['label']}\n{' '.join(tags)}" if tags else ""
+    tail = ((f"{lay['label']}\n" if lay["label"] else "") + " ".join(tags)) if tags else ""  # 1.2.123: no label line
     if limit is not None and block:
         block = fit_block(block, max(0, limit - len(before) - len(tail) - 4))
     return "\n\n".join(x for x in (before.strip(), block, tail) if x).strip()

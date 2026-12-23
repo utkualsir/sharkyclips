@@ -113,8 +113,12 @@ def opening(text: str) -> str:
     return " ".join(t.split()[:2])
 
 
-def problem(text: str, lang: str, used: set[str]) -> str | None:
-    """None = fine, else what is wrong with it (for the AI's second try)."""
+GUIDE_OK = {"tr": {r"\bsence\b"}}  # 1.2.123: the creator's guide asks "Sence ...?" about the clip itself
+
+
+def problem(text: str, lang: str, used: set[str], guided: bool = False) -> str | None:
+    """None = fine, else what is wrong with it (for the AI's second try). guided: the creator's own guide is on (its
+    "Sence ...?" opening is theirs; the rest must still be about this clip)."""
     from .analyze import _script_ok, has_profanity
     from .titles import locales, natural
 
@@ -128,8 +132,9 @@ def problem(text: str, lang: str, used: set[str]) -> str | None:
     if has_profanity(text):
         return "no swearing"
     low = natural._norm(text)
+    skip = GUIDE_OK.get(lang, set()) if guided else set()
     if natural.asks_viewer(text, lang) or natural.template_sentences(text, lang) or any(
-            re.search(p, low) for lg in dict.fromkeys([lang, "en"]) for p in STOCK.get(lg, [])):
+            re.search(p, low) for lg in dict.fromkeys([lang, "en"]) for p in STOCK.get(lg, []) if p not in skip):
         return "a stock question that fits every video: ask about the one thing that happens here"
     if natural.hype(text, lang) or natural.DASH.search(text):
         return "plain words, no clickbait"
@@ -204,6 +209,12 @@ def _allowed(project: Project, cand: dict, lang: str) -> set[str]:
     return quality.project_allowed(game["id"], lang, extra=[f"{game['name']} kanka abi"])
 
 
+def guidewrite_clean(text: str, lang: str) -> str:
+    from .titles import guidewrite
+
+    return guidewrite.clean_q(text, lang)
+
+
 def write(project: Project, cand: dict, model, lang: str | None = None) -> str | None:
     """The AI's question for one clip, kept in the project. None = nothing good came out: no question.
 
@@ -224,6 +235,34 @@ def write(project: Project, cand: dict, model, lang: str | None = None) -> str |
     allowed = _allowed(project, cand, lang)
     good: list[tuple[float, str]] = []
     notes = ""
+    from .titles import guide as guide_mod
+
+    g = guide_mod.on(lang)  # 1.2.123: the creator's guide: its end questions show the tone (never copied), facts only
+    tone = ""
+    src = None
+    if g is not None:
+        from .analyze import story_of
+        from .titles import guidewrite
+
+        qs = list(g.get("ctas") or []) + [e["cta"] for e in g.get("examples") or [] if e.get("cta")]
+        if qs:
+            tone = ("\nThe creator's own end questions for OTHER clips show the tone (short, direct, can start with "
+                    "\"Sence\"); never copy them: " + " | ".join(qs[:4]))
+        meta = project.load_meta()
+        from .textutil import sentences
+
+        try:  # the clip's own words (never the AI's guess of what happens)
+            tr = project.load_transcript() if project.transcript_path.is_file() else {}
+            heard = " ".join(x["text"] for x in sentences(tr, cand["start"], cand["end"]))
+        except Exception:  # noqa: BLE001
+            heard = ""
+        facts = {"events": [{"key": "", "label": x, "word": x} for x in (pub.get("facts") or {}).get("events") or []]}
+        src = guidewrite.sources(facts=facts, clip_text=heard,
+                                 project_title=meta.get("title") or "", story=story_of(meta), people=g.get("people") or [])
+        champ = str((pub.get("facts") or {}).get("champion") or (cand.get("llm") or {}).get("champion") or "")
+        anc = guidewrite.anchors(facts=facts, names=[x for x in [champ, *((pub.get("facts") or {}).get("terms") or [])] if x],
+                                 story="",
+                                 what=heard)
     for _attempt in range(2):
         ask = (f"The clip: {what}\nIts title: {(pub.get('titles') or ['-'])[0]}\n\nI am the player. At the end of the clip I "
                f"put one question to the people who just watched it on the screen, so they answer in the comments. Write {N} "
@@ -238,7 +277,8 @@ def write(project: Project, cand: dict, model, lang: str | None = None) -> str |
             if lang != "en" and got:
                 say = (f"Say these {len(got)} questions in {lang_name(lang)} the way a young gamer says them to a friend: short, "
                        "correct grammar, everyday words, informal \"you\", same meaning, not word by word. Keep game words "
-                       "that players use as they are. The same order.\n" + "\n".join(f"{i}. {q}" for i, q in enumerate(got, 1)))
+                       "that players use as they are. The same order." + tone + "\n"
+                       + "\n".join(f"{i}. {q}" for i, q in enumerate(got, 1)))
                 got = [re.sub(r"^\s*\d+[.)]\s*", "", str(x)) for x in
                        model.json(system, say, {**SCHEMA, "properties": {"questions": {
                            "type": "array", "items": {"type": "string"}, "minItems": len(got), "maxItems": len(got)}}},
@@ -247,9 +287,18 @@ def write(project: Project, cand: dict, model, lang: str | None = None) -> str |
             return None
         why, fine = [], []
         for raw in got[:N]:
-            t = clean(raw, lang)
+            t = guidewrite_clean(raw, lang) if g is not None else clean(raw, lang)
             t = fix_tr(t) if lang == "tr" else t
-            bad = problem(t, lang, used) if t else "empty"
+            bad = problem(t, lang, used, guided=g is not None) if t else "empty"
+            if bad is None and src is not None:
+                from .titles import guidewrite
+
+                bad = next(iter(guidewrite.unsupported(t, src)), None) or (
+                    "copies the creator's example" if guidewrite.copies(t, g, "description", n=4) else None) or (
+                    "a word the creator never uses" if guidewrite.banned(t) else None) or (
+                    "name the one thing that happens here (the champion, the play, a word that was said)"
+                    if guidewrite.hollow(t, anc) else None) or (guidewrite.broken_text(t) or None) or (
+                    "wrong grammar" if guidewrite.WRONG_MI_TR.search(t) else None)
             if bad is None and lang == "tr" and (not _harmony_ok(t) or _ODD_TR.search(t)):
                 bad = "wrong grammar"
             if bad is None:
@@ -258,12 +307,28 @@ def write(project: Project, cand: dict, model, lang: str | None = None) -> str |
                 fine.append(t)
             else:
                 why.append(bad)
-        good += [(x, t) for x, t in zip(quality.score(model, fine, lang), fine) if x >= SCORE_MIN]
+        if g is not None:  # 1.2.123: the editor dislikes the guide's own "Sence ..." opening: it reads the rest
+            from .titles import guidewrite
+
+            scored = quality.score(model, [guidewrite.question_score_text(t) for t in fine], lang)
+        else:
+            scored = quality.score(model, fine, lang)
+        good += [(x, t) for x, t in zip(scored, fine) if x >= SCORE_MIN]
         if good:
             text = max(good, key=lambda g: g[0])[1]
             _keep(project, cand["id"], text, lang)
             return text
         notes = "\nOther ones than last time, simpler."
+    gq = str(pub.get("guide_question") or "") if g is not None else ""
+    if gq and src is not None:  # 1.2.123: the description's own checked question (same rules, about this clip)
+        from .titles import guidewrite
+
+        t = guidewrite.clean_q(gq, lang)
+        if problem(t, lang, used, guided=True) is None and not guidewrite.unsupported(t, src) \
+                and not guidewrite.hollow(t, anc) and not guidewrite.banned(t) and not guidewrite.broken_text(t) \
+                and not guidewrite.WRONG_MI_TR.search(t):
+            _keep(project, cand["id"], t, lang)
+            return t
     return None
 
 

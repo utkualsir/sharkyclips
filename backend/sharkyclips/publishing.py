@@ -446,7 +446,8 @@ def compose_description(text: str, hashtags: list[str], credit: str | None = Non
         full = f"{out}\n\n{' '.join(tags)}".strip() if tags else out
         if not socials and not block:
             lay = style.layout(lang)
-            return f"{out}\n\n{lay['label']}\n{' '.join(tags)}".strip() if tags else out
+            label = f"{lay['label']}\n" if lay["label"] else ""
+            return f"{out}\n\n{label}{' '.join(tags)}".strip() if tags else out
         return brand.with_socials(full, lang, limit=4900, short=short)
     body, block = brand.split_socials(text or "")
     out = body.strip()

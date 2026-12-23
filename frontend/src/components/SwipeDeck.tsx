@@ -191,7 +191,7 @@ export default function SwipeDeck({
         undo();
       } else if (e.ctrlKey || e.metaKey || e.altKey) return;
       else if (e.key === "Escape") titles ? setTitles(false) : onClose();
-      else if (titles && current && ["1", "2", "3"].includes(e.key)) pickTitle(current, Number(e.key) - 1);
+      else if (titles && current && ["1", "2", "3", "4", "5"].includes(e.key) && Number(e.key) <= (current.title_choice?.options?.length ?? 0)) pickTitle(current, Number(e.key) - 1);
       else if (e.key === "ArrowRight") decide("pick");
       else if (e.key === "ArrowLeft") decide("skip");
       else if (e.key === "ArrowUp") current && hasTitles(current) && setTitles((v) => !v);
@@ -384,7 +384,7 @@ export default function SwipeDeck({
                       <Icon name="chevron-down" />
                     </button>
                   </div>
-                  {(current.title_choice?.options ?? []).slice(0, 3).map((o, i) => {
+                  {(current.title_choice?.options ?? []).slice(0, 5).map((o, i) => {
                     const on = (titleOver[current.id]?.pick ?? current.title_choice?.pick) === i;
                     return (
                       <button key={i} className={`swp-topt${on ? " on" : ""}`} aria-pressed={on} onClick={() => pickTitle(current, i)} dir="auto">

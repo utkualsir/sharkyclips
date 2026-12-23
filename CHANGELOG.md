@@ -9,6 +9,240 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.123] - 2026-12-23
+You can now give SharkyClips your own written style guide. With "My style" on, titles, descriptions, hashtags, tags, the hook and the end question follow it, and they still only say what really happened.
+
+### New
+- **My style** in Settings: upload your style guide as a .md or .txt file. You see what was read from it (title rules, game labels, fixed hashtags, your social links, examples) and it is saved only when you agree. One switch turns it on or off.
+- The file stays on your computer and is only read as text. Before it is saved, your old style files are backed up.
+- **What happened in this match?** A short, optional line on the add-video screen and next to the texts of a clip or the long video, for example "I got a penta with Viktor but we lost". The texts trust it most. If it doesn't match the match data, a short line asks you which one is right, and the texts name neither until then.
+
+### Improved
+- With your guide on, long videos get 4 titles in capitals with 2 emojis and the game label on the first and the last one, and a description with an intro, the story, your sign-off, a question about this video and your social links.
+- Shorts get 4 titles in capitals with the hook in the first 40 characters, a short description with one question, and your social links. "#shorts" is added on YouTube only and never on the cover.
+- Hashtags and tags follow your guide: 10 to 11 hashtags on YouTube with the champion, the game and the event first, 12 to 14 tags, at most 5 hashtags on Instagram and 3 to 5 on TikTok.
+- A penta, a win, a rank or a friend's name is only written when the match data, the speech, the video name or your note says so. Your examples only set the tone: their sentences are never copied.
+- The swipe screen shows all title options, up to 5.
+- Your clips keep their texts. "Change titles" writes them in your style; a title you typed and a clip you already shared keep theirs. With "My style" off, everything stays as it was.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Artık SharkyClips'e kendi yazdığınız stil rehberini verebilirsiniz. "Benim tarzım" açıkken başlıklar, açıklamalar, hashtag'ler, etiketler, kanca ve son soru ona göre yazılır ve yine yalnızca gerçekten olanı söyler.
+
+### Yeni
+- Ayarlar'da **Benim tarzım**: stil rehberinizi .md veya .txt dosyası olarak yükleyin. Dosyadan ne okunduğunu (başlık kuralları, oyun etiketleri, sabit hashtag'ler, sosyal medya bağlantılarınız, örnekler) görürsünüz; yalnızca siz onaylayınca kaydedilir. Tek bir anahtar açar ya da kapatır.
+- Dosya bilgisayarınızda kalır ve yalnızca metin olarak okunur. Kaydetmeden önce eski stil dosyalarınızın yedeği alınır.
+- **Bu maçta ne oldu?** Video ekleme ekranında ve bir klibin ya da uzun videonun metinlerinin yanında kısa, isteğe bağlı bir satır; örneğin "Viktor ile penta attım ama kaybettik". Metinler en çok buna güvenir. Maç verisiyle uyuşmazsa kısa bir satır hangisinin doğru olduğunu sorar; o zamana kadar metinlerde ikisi de geçmez.
+
+### İyileştirmeler
+- Rehberiniz açıkken uzun videolar büyük harfli, 2 emojili 4 başlık alır; ilk ve son başlıkta oyun etiketi olur. Açıklamada giriş, hikâye, kapanış cümleniz, bu videoya özel bir soru ve sosyal medya bağlantılarınız yer alır.
+- Shorts büyük harfli 4 başlık alır, kanca ilk 40 karakterdedir; kısa bir açıklama, tek bir soru ve sosyal medya bağlantılarınız eklenir. "#shorts" yalnızca YouTube'da eklenir, kapakta asla görünmez.
+- Hashtag ve etiketler rehberinize uyar: YouTube'da şampiyon, oyun ve olay başta olmak üzere 10-11 hashtag, 12-14 etiket; Instagram'da en fazla 5, TikTok'ta 3-5 hashtag.
+- Penta, galibiyet, lig ya da bir arkadaşınızın adı yalnızca maç verisi, konuşma, video adı ya da notunuz bunu söylüyorsa yazılır. Örnekleriniz yalnızca tonu belirler; cümleleri asla kopyalanmaz.
+- Kaydırarak seçme ekranı tüm başlık seçeneklerini (en fazla 5) gösterir.
+- Klipleriniz metinlerini korur. "Başlıkları değiştir" onları sizin tarzınızla yazar; elle yazdığınız başlık ve paylaştığınız klip kendi başlığını korur. "Benim tarzım" kapalıyken her şey eskisi gibi kalır.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Ahora puedes darle a SharkyClips tu propia guía de estilo escrita. Con "Mi estilo" activado, los títulos, descripciones, hashtags, etiquetas, el gancho y la pregunta final la siguen, y solo dicen lo que de verdad pasó.
+
+### Nuevo
+- **Mi estilo** en Ajustes: sube tu guía de estilo como archivo .md o .txt. Ves lo que se leyó (reglas de títulos, etiquetas del juego, hashtags fijos, tus redes, ejemplos) y solo se guarda cuando tú aceptas. Un solo interruptor lo activa o lo apaga.
+- El archivo se queda en tu ordenador y solo se lee como texto. Antes de guardarlo se hace una copia de tus archivos de estilo anteriores.
+- **¿Qué pasó en esta partida?** Una línea corta y opcional en la pantalla para añadir un video y junto a los textos de un clip o del video largo, por ejemplo "hice una penta con Viktor pero perdimos". Los textos confían sobre todo en ella. Si no coincide con los datos de la partida, una línea corta te pregunta cuál es correcto y hasta entonces los textos no nombran ninguno.
+
+### Mejoras
+- Con tu guía activada, los videos largos reciben 4 títulos en mayúsculas con 2 emojis y la etiqueta del juego en el primero y el último, y una descripción con introducción, la historia, tu despedida, una pregunta sobre ese video y tus redes.
+- Los Shorts reciben 4 títulos en mayúsculas con el gancho en los primeros 40 caracteres, una descripción corta con una pregunta y tus redes. "#shorts" se añade solo en YouTube y nunca en la portada.
+- Los hashtags y etiquetas siguen tu guía: de 10 a 11 hashtags en YouTube con el campeón, el juego y el suceso primero, de 12 a 14 etiquetas, como mucho 5 hashtags en Instagram y de 3 a 5 en TikTok.
+- Una penta, una victoria, un rango o el nombre de un amigo solo se escriben si los datos de la partida, lo que se dice, el nombre del video o tu nota lo dicen. Tus ejemplos solo marcan el tono: sus frases nunca se copian.
+- La pantalla de deslizar muestra todas las opciones de título, hasta 5.
+- Tus clips conservan sus textos. "Cambiar títulos" los escribe con tu estilo; un título que escribiste y un clip ya compartido conservan el suyo. Con "Mi estilo" apagado, todo sigue como antes.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Agora você pode dar ao SharkyClips o seu próprio guia de estilo escrito. Com "Meu estilo" ligado, títulos, descrições, hashtags, tags, o gancho e a pergunta final passam a segui-lo e continuam dizendo só o que realmente aconteceu.
+
+### Novo
+- **Meu estilo** nas Configurações: envie seu guia de estilo como arquivo .md ou .txt. Você vê o que foi lido (regras de títulos, etiquetas do jogo, hashtags fixas, suas redes, exemplos) e ele só é salvo quando você concorda. Um único botão liga ou desliga.
+- O arquivo fica no seu computador e só é lido como texto. Antes de salvar, seus arquivos de estilo antigos ganham uma cópia de segurança.
+- **O que aconteceu nesta partida?** Uma linha curta e opcional na tela de adicionar vídeo e ao lado dos textos de um clipe ou do vídeo longo, por exemplo "fiz um penta de Viktor mas perdemos". Os textos confiam mais nela. Se ela não bater com os dados da partida, uma linha curta pergunta qual está certo e, até lá, os textos não citam nenhum.
+
+### Melhorias
+- Com seu guia ligado, os vídeos longos recebem 4 títulos em maiúsculas com 2 emojis e a etiqueta do jogo no primeiro e no último, e uma descrição com introdução, a história, sua despedida, uma pergunta sobre aquele vídeo e suas redes.
+- Os Shorts recebem 4 títulos em maiúsculas com o gancho nos primeiros 40 caracteres, uma descrição curta com uma pergunta e suas redes. "#shorts" entra só no YouTube e nunca na capa.
+- Hashtags e tags seguem seu guia: 10 a 11 hashtags no YouTube com o campeão, o jogo e o acontecimento primeiro, 12 a 14 tags, no máximo 5 hashtags no Instagram e 3 a 5 no TikTok.
+- Um penta, uma vitória, um elo ou o nome de um amigo só são escritos quando os dados da partida, a fala, o nome do vídeo ou sua nota dizem isso. Seus exemplos só dão o tom: as frases deles nunca são copiadas.
+- A tela de deslizar mostra todas as opções de título, até 5.
+- Seus clipes mantêm os textos. "Trocar títulos" os escreve no seu estilo; um título que você digitou e um clipe já compartilhado mantêm o seu. Com "Meu estilo" desligado, tudo fica como estava.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Du kannst SharkyClips jetzt deinen eigenen schriftlichen Stilleitfaden geben. Mit "Mein Stil" folgen Titel, Beschreibungen, Hashtags, Tags, der Hook und die Schlussfrage ihm und sagen trotzdem nur, was wirklich passiert ist.
+
+### Neu
+- **Mein Stil** in den Einstellungen: Lade deinen Stilleitfaden als .md- oder .txt-Datei hoch. Du siehst, was gelesen wurde (Titelregeln, Spiel-Labels, feste Hashtags, deine Social-Links, Beispiele), und gespeichert wird erst, wenn du zustimmst. Ein Schalter macht es an oder aus.
+- Die Datei bleibt auf deinem Computer und wird nur als Text gelesen. Vor dem Speichern werden deine alten Stildateien gesichert.
+- **Was ist in diesem Match passiert?** Eine kurze, freiwillige Zeile beim Hinzufügen eines Videos und neben den Texten eines Clips oder des langen Videos, zum Beispiel "Penta mit Viktor, aber wir haben verloren". Die Texte vertrauen ihr am meisten. Passt sie nicht zu den Matchdaten, fragt eine kurze Zeile, was stimmt, und bis dahin nennen die Texte keins von beiden.
+
+### Verbessert
+- Mit deinem Leitfaden bekommen lange Videos 4 Titel in Großbuchstaben mit 2 Emojis und dem Spiel-Label beim ersten und letzten, und eine Beschreibung mit Einleitung, Geschichte, deinem Abschiedssatz, einer Frage zu genau diesem Video und deinen Social-Links.
+- Shorts bekommen 4 Titel in Großbuchstaben mit dem Hook in den ersten 40 Zeichen, eine kurze Beschreibung mit einer Frage und deine Social-Links. "#shorts" kommt nur auf YouTube dazu und nie aufs Cover.
+- Hashtags und Tags folgen deinem Leitfaden: 10 bis 11 Hashtags auf YouTube mit Champion, Spiel und Ereignis zuerst, 12 bis 14 Tags, höchstens 5 Hashtags auf Instagram und 3 bis 5 auf TikTok.
+- Ein Penta, ein Sieg, ein Rang oder der Name eines Freundes wird nur geschrieben, wenn die Matchdaten, das Gesprochene, der Videoname oder deine Notiz das sagen. Deine Beispiele geben nur den Ton vor: ihre Sätze werden nie kopiert.
+- Der Wisch-Bildschirm zeigt alle Titelvorschläge, bis zu 5.
+- Deine Clips behalten ihre Texte. "Titel ändern" schreibt sie in deinem Stil; ein selbst geschriebener Titel und ein schon geteilter Clip behalten ihren. Mit "Mein Stil" aus bleibt alles wie bisher.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Vous pouvez maintenant donner à SharkyClips votre propre guide de style écrit. Avec « Mon style » activé, les titres, descriptions, hashtags, tags, l'accroche et la question finale le suivent, et ils ne disent toujours que ce qui s'est vraiment passé.
+
+### Nouveau
+- **Mon style** dans les Réglages : importez votre guide de style en fichier .md ou .txt. Vous voyez ce qui a été lu (règles des titres, étiquettes du jeu, hashtags fixes, vos réseaux, exemples) et il n'est enregistré que si vous êtes d'accord. Un seul interrupteur l'active ou le coupe.
+- Le fichier reste sur votre ordinateur et n'est lu que comme du texte. Avant l'enregistrement, vos anciens fichiers de style sont sauvegardés.
+- **Que s'est-il passé dans ce match ?** Une ligne courte et facultative sur l'écran d'ajout de vidéo et à côté des textes d'un clip ou de la vidéo longue, par exemple « j'ai fait un penta avec Viktor mais on a perdu ». Les textes s'y fient le plus. Si elle ne correspond pas aux données du match, une ligne courte vous demande laquelle est juste, et en attendant les textes ne citent aucune des deux.
+
+### Améliorations
+- Avec votre guide activé, les vidéos longues reçoivent 4 titres en majuscules avec 2 emojis et l'étiquette du jeu sur le premier et le dernier, et une description avec une intro, l'histoire, votre phrase de fin, une question sur cette vidéo et vos réseaux.
+- Les Shorts reçoivent 4 titres en majuscules avec l'accroche dans les 40 premiers caractères, une courte description avec une question et vos réseaux. « #shorts » est ajouté seulement sur YouTube et jamais sur la miniature.
+- Les hashtags et les tags suivent votre guide : 10 à 11 hashtags sur YouTube avec le champion, le jeu et l'événement en premier, 12 à 14 tags, au plus 5 hashtags sur Instagram et 3 à 5 sur TikTok.
+- Un penta, une victoire, un rang ou le nom d'un ami n'est écrit que si les données du match, la parole, le nom de la vidéo ou votre note le disent. Vos exemples donnent seulement le ton : leurs phrases ne sont jamais copiées.
+- L'écran de balayage montre toutes les propositions de titre, jusqu'à 5.
+- Vos clips gardent leurs textes. « Changer les titres » les écrit dans votre style ; un titre que vous avez tapé et un clip déjà partagé gardent le leur. Avec « Mon style » désactivé, tout reste comme avant.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Mostantól megadhatod a SharkyClipsnek a saját írott stílusútmutatódat. Ha "A stílusom" be van kapcsolva, a címek, leírások, hashtagek, címkék, a horog és a záró kérdés ezt követik, és továbbra is csak azt mondják, ami tényleg történt.
+
+### Új
+- **A stílusom** a Beállításokban: töltsd fel a stílusútmutatódat .md vagy .txt fájlként. Látod, mit olvastunk ki belőle (címszabályok, játékcímkék, állandó hashtagek, közösségi linkjeid, példák), és csak akkor mentjük, ha jóváhagyod. Egy kapcsoló be- vagy kikapcsolja.
+- A fájl a számítógépeden marad, és csak szövegként olvassuk. Mentés előtt a régi stílusfájljaidról biztonsági másolat készül.
+- **Mi történt ebben a meccsben?** Egy rövid, nem kötelező sor a videó hozzáadásánál, valamint egy klip vagy a hosszú videó szövegei mellett, például "pentát csináltam Viktorral, de vesztettünk". A szövegek leginkább ebben bíznak. Ha nem egyezik a meccsadatokkal, egy rövid sor megkérdezi, melyik a helyes, addig a szövegek egyiket sem említik.
+
+### Fejlesztések
+- Bekapcsolt útmutatóval a hosszú videók 4 nagybetűs címet kapnak 2 emojival, az elsőn és az utolsón a játékcímkével, és egy leírást bevezetővel, a történettel, a záró mondatoddal, egy erre a videóra szóló kérdéssel és a közösségi linkjeiddel.
+- A Shorts videók 4 nagybetűs címet kapnak, a horog az első 40 karakterben van, mellé rövid leírás egy kérdéssel és a közösségi linkjeid. A "#shorts" csak YouTube-on kerül a végére, a borítóra soha.
+- A hashtagek és címkék az útmutatódat követik: YouTube-on 10-11 hashtag, elöl a hőssel, a játékkal és az eseménnyel, 12-14 címke, Instagramon legfeljebb 5, TikTokon 3-5 hashtag.
+- Penta, győzelem, rang vagy egy barát neve csak akkor kerül a szövegbe, ha a meccsadatok, az elhangzottak, a videó neve vagy a jegyzeted ezt mondja. A példáid csak a hangnemet adják meg: a mondataikat sosem másoljuk.
+- A húzós választó képernyő minden címjavaslatot mutat, legfeljebb 5-öt.
+- A klipjeid megtartják a szövegeiket. A "Címek cseréje" a te stílusodban írja meg őket; az általad írt cím és a már megosztott klip megtartja a sajátját. Kikapcsolt "A stílusom" mellett minden marad a régiben.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Теперь можно дать SharkyClips своё собственное руководство по стилю. Когда «Мой стиль» включён, названия, описания, хештеги, теги, хук и финальный вопрос пишутся по нему и по-прежнему говорят только о том, что было на самом деле.
+
+### Новое
+- **Мой стиль** в настройках: загрузите своё руководство по стилю файлом .md или .txt. Вы видите, что из него прочитано (правила названий, метки игр, постоянные хештеги, ваши соцсети, примеры), и оно сохраняется, только когда вы согласны. Один переключатель включает или выключает его.
+- Файл остаётся на вашем компьютере и читается только как текст. Перед сохранением делается копия ваших прежних файлов стиля.
+- **Что произошло в этом матче?** Короткая необязательная строка на экране добавления видео и рядом с текстами клипа или длинного видео, например «сделал пенту на Викторе, но мы проиграли». Тексты доверяют ей больше всего. Если она расходится с данными матча, короткая строка спросит, что верно, а до тех пор тексты не называют ни то, ни другое.
+
+### Улучшения
+- С включённым руководством длинные видео получают 4 названия заглавными буквами с 2 эмодзи и меткой игры у первого и последнего, а описание — вступление, историю, вашу фразу на прощание, вопрос об этом видео и ваши соцсети.
+- Shorts получают 4 названия заглавными буквами с хуком в первых 40 символах, короткое описание с одним вопросом и ваши соцсети. «#shorts» добавляется только на YouTube и никогда не попадает на обложку.
+- Хештеги и теги следуют руководству: на YouTube 10–11 хештегов, первыми чемпион, игра и событие, 12–14 тегов, в Instagram не больше 5 хештегов, в TikTok 3–5.
+- Пента, победа, ранг или имя друга пишутся, только если об этом говорят данные матча, речь в видео, название видео или ваша заметка. Ваши примеры задают только тон: их фразы никогда не копируются.
+- Экран выбора свайпом показывает все варианты названия, до 5.
+- Ваши клипы сохраняют свои тексты. «Сменить названия» пишет их в вашем стиле; название, которое вы ввели сами, и уже опубликованный клип остаются как есть. Когда «Мой стиль» выключен, всё остаётся как раньше.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+يمكنك الآن أن تعطي SharkyClips دليل الأسلوب الذي كتبته بنفسك. عند تفعيل "أسلوبي" تتبعه العناوين والأوصاف والوسوم والكلمات المفتاحية والجملة الافتتاحية والسؤال الأخير، وتبقى تقول فقط ما حدث فعلًا.
+
+### جديد
+- **أسلوبي** في الإعدادات: ارفع دليل أسلوبك كملف .md أو .txt. ترى ما قُرئ منه (قواعد العناوين، أسماء الألعاب، الوسوم الثابتة، روابط حساباتك، الأمثلة) ولا يُحفظ إلا عندما توافق. مفتاح واحد يفعّله أو يوقفه.
+- يبقى الملف على جهازك ويُقرأ كنص فقط. قبل الحفظ تُؤخذ نسخة احتياطية من ملفات أسلوبك القديمة.
+- **ماذا حدث في هذه المباراة؟** سطر قصير اختياري في شاشة إضافة الفيديو وبجانب نصوص المقطع أو الفيديو الطويل، مثلًا "حققت بنتا مع فيكتور لكننا خسرنا". النصوص تثق به أكثر من أي شيء. إذا لم يطابق بيانات المباراة يسألك سطر قصير أيهما الصحيح، وحتى ذلك الحين لا تذكر النصوص أيًا منهما.
+
+### تحسينات
+- مع تفعيل دليلك تحصل الفيديوهات الطويلة على 4 عناوين بأحرف كبيرة مع رمزين تعبيريين واسم اللعبة على الأول والأخير، ووصف فيه مقدمة والقصة وجملة الختام الخاصة بك وسؤال عن هذا الفيديو وروابط حساباتك.
+- تحصل مقاطع Shorts على 4 عناوين بأحرف كبيرة والجملة الافتتاحية في أول 40 حرفًا، ووصف قصير بسؤال واحد وروابط حساباتك. تُضاف "#shorts" على يوتيوب فقط ولا تظهر على الغلاف أبدًا.
+- الوسوم والكلمات المفتاحية تتبع دليلك: من 10 إلى 11 وسمًا على يوتيوب يبدأ بالبطل واللعبة والحدث، ومن 12 إلى 14 كلمة مفتاحية، و5 وسوم على الأكثر في إنستغرام ومن 3 إلى 5 في تيك توك.
+- البنتا أو الفوز أو الرتبة أو اسم صديق لا يُكتب إلا إذا قالته بيانات المباراة أو الكلام أو اسم الفيديو أو ملاحظتك. أمثلتك تحدد الأسلوب فقط: جملها لا تُنسخ أبدًا.
+- شاشة السحب للاختيار تعرض كل خيارات العنوان، حتى 5.
+- تحتفظ مقاطعك بنصوصها. "تغيير العناوين" يكتبها بأسلوبك؛ والعنوان الذي كتبته بنفسك والمقطع المنشور يحتفظان بعنوانهما. عند إيقاف "أسلوبي" يبقى كل شيء كما كان.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+现在你可以把自己写的风格指南交给 SharkyClips。打开"我的风格"后，标题、简介、话题标签、标签、开头钩子和结尾问题都会按它来写，而且仍然只说真正发生的事。
+
+### 新功能
+- 设置里的**我的风格**：把你的风格指南作为 .md 或 .txt 文件上传。你会看到从中读到了什么（标题规则、游戏标记、固定话题标签、你的社交链接、示例），只有你同意后才会保存。一个开关就能打开或关闭。
+- 文件只保存在你的电脑上，只会被当作文字读取。保存前会先备份你以前的风格文件。
+- **这场比赛发生了什么？** 在添加视频的页面，以及片段或长视频的文字旁边，有一行简短的可选输入，例如"我用维克托拿了五杀，但我们输了"。文字最信任这一行。如果它和比赛数据不一致，会用一句话问你哪个是对的，在此之前文字里两者都不提。
+
+### 改进
+- 打开指南后，长视频会得到 4 个全大写标题，带 2 个表情，第一个和最后一个带游戏标记；简介包含开场、故事、你的结束语、一个关于这个视频的问题和你的社交链接。
+- Shorts 会得到 4 个全大写标题，钩子在前 40 个字符内，还有一段带一个问题的简短简介和你的社交链接。"#shorts" 只在 YouTube 上添加，绝不会出现在封面上。
+- 话题标签和标签按你的指南来：YouTube 上 10 到 11 个话题标签，英雄、游戏和事件排在最前，12 到 14 个标签；Instagram 最多 5 个，TikTok 3 到 5 个。
+- 五杀、胜利、段位或朋友的名字，只有在比赛数据、语音、视频名称或你的备注里提到时才会写。你的示例只决定语气，句子绝不会被照抄。
+- 滑动挑选页面会显示全部标题选项，最多 5 个。
+- 你的片段保留原来的文字。"更换标题"会按你的风格重写；你自己输入的标题和已经分享的片段保持不变。关闭"我的风格"后，一切照旧。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+自分で書いたスタイルガイドを SharkyClips に渡せるようになりました。「マイスタイル」をオンにすると、タイトル、説明、ハッシュタグ、タグ、冒頭のフック、最後の質問がそれに沿って書かれ、実際に起きたことだけを伝えます。
+
+### 新機能
+- 設定の**マイスタイル**：スタイルガイドを .md または .txt ファイルでアップロードします。読み取った内容（タイトルのルール、ゲーム名ラベル、固定ハッシュタグ、SNS リンク、例）が表示され、あなたが同意したときだけ保存されます。スイッチ 1 つでオン・オフできます。
+- ファイルはパソコンにだけ保存され、文章として読むだけです。保存する前に、これまでのスタイルファイルをバックアップします。
+- **この試合で何がありましたか？** 動画を追加する画面と、クリップや長い動画の文章の横にある短い任意の 1 行です。例：「ビクターでペンタを取ったけど負けた」。文章はこれをいちばん信頼します。試合データと合わないときは、どちらが正しいかを短く尋ね、それまではどちらも書きません。
+
+### 改善
+- ガイドがオンのとき、長い動画には絵文字 2 個入りの大文字のタイトルが 4 つ付き、最初と最後にゲーム名ラベルが入ります。説明には導入、ストーリー、締めのひと言、その動画についての質問、SNS リンクが入ります。
+- Shorts には大文字のタイトルが 4 つ付き、フックは最初の 40 文字以内です。質問を 1 つ入れた短い説明と SNS リンクも付きます。「#shorts」は YouTube だけに付き、カバーには入りません。
+- ハッシュタグとタグはガイドに沿います：YouTube ではチャンピオン、ゲーム、出来事を先頭に 10〜11 個のハッシュタグと 12〜14 個のタグ、Instagram では最大 5 個、TikTok では 3〜5 個のハッシュタグ。
+- ペンタ、勝利、ランク、友達の名前は、試合データ、話した内容、動画名、あなたのメモにあるときだけ書かれます。例は雰囲気を決めるだけで、文はコピーされません。
+- スワイプで選ぶ画面に、タイトル案がすべて（最大 5 つ）表示されます。
+- クリップの文章はそのまま残ります。「タイトルを変更」でマイスタイルに沿って書き直します。自分で入力したタイトルと共有済みのクリップはそのままです。「マイスタイル」がオフなら、すべてこれまでどおりです。
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Możesz teraz dać SharkyClips własny, spisany przewodnik stylu. Gdy „Mój styl” jest włączony, tytuły, opisy, hashtagi, tagi, haczyk i pytanie na końcu trzymają się go i dalej mówią tylko o tym, co naprawdę się stało.
+
+### Nowości
+- **Mój styl** w Ustawieniach: wgraj swój przewodnik stylu jako plik .md lub .txt. Widzisz, co z niego odczytano (zasady tytułów, etykiety gier, stałe hashtagi, Twoje linki do social mediów, przykłady), a zapis następuje dopiero po Twojej zgodzie. Jeden przełącznik go włącza lub wyłącza.
+- Plik zostaje na Twoim komputerze i jest czytany tylko jako tekst. Przed zapisem robiona jest kopia Twoich starych plików stylu.
+- **Co się stało w tym meczu?** Krótka, opcjonalna linijka na ekranie dodawania filmu i obok tekstów klipu lub długiego filmu, na przykład „zrobiłem pentę Viktorem, ale przegraliśmy”. Teksty ufają jej najbardziej. Jeśli nie zgadza się z danymi meczu, krótka linijka pyta, co jest prawdą, a do tego czasu teksty nie podają żadnej z tych rzeczy.
+
+### Ulepszenia
+- Z włączonym przewodnikiem długie filmy dostają 4 tytuły wielkimi literami z 2 emoji i etykietą gry przy pierwszym i ostatnim, a opis ma wstęp, historię, Twoje pożegnanie, pytanie o ten film i Twoje linki.
+- Shorts dostają 4 tytuły wielkimi literami z haczykiem w pierwszych 40 znakach, krótki opis z jednym pytaniem i Twoje linki. „#shorts” jest dodawane tylko na YouTube i nigdy na okładce.
+- Hashtagi i tagi trzymają się przewodnika: na YouTube 10–11 hashtagów, na początku bohater, gra i zdarzenie, 12–14 tagów, na Instagramie najwyżej 5 hashtagów, a na TikToku 3–5.
+- Penta, wygrana, ranga albo imię znajomego są pisane tylko wtedy, gdy mówią o tym dane meczu, wypowiedzi, nazwa filmu lub Twoja notatka. Twoje przykłady nadają tylko ton: ich zdania nigdy nie są kopiowane.
+- Ekran wybierania przesuwaniem pokazuje wszystkie propozycje tytułu, do 5.
+- Twoje klipy zachowują swoje teksty. „Zmień tytuły” pisze je w Twoim stylu; tytuł wpisany przez Ciebie i już udostępniony klip zachowują swój. Gdy „Mój styl” jest wyłączony, wszystko zostaje jak było.
+
+</details>
+
 ## [1.2.122] - 2026-12-23
 Clip titles now look like today's Shorts: short, normal letters and mostly no emoji. There is also one simple switch to bleep swear words, for a whole video or for one clip.
 

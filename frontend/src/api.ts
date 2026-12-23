@@ -265,6 +265,42 @@ export interface MyTemplate {
   story_games: string[];
   series: Record<string, { next: number }>;
 }
+/** 1.2.123 My style = the creator's own style guide (a .md / .txt file read as data). */
+export type GuideSummary = {
+  lang: string;
+  source_name: string;
+  saved_at: string;
+  enabled: boolean;
+  channel_name: string;
+  channel_tag: string;
+  socials: string[];
+  people: string[];
+  games: string[];
+  labels: string[];
+  hashtag_cores: Record<string, string[]>;
+  fixed_tags: number;
+  cta: boolean;
+  cta_text: string;
+  sign_off: string;
+  shorts_comment: string;
+  examples: { long: number; short: number; hooks: number; questions: number };
+  rules: {
+    long_titles: number;
+    long_emojis: number;
+    long_len: [number, number];
+    short_titles: number;
+    short_emojis: [number, number];
+    hashtags: [number, number];
+    tags: [number, number];
+    hook_words: [number, number];
+  };
+  missing: string[];
+};
+export type GuideView = { exists: boolean; enabled: boolean; summary: GuideSummary | null };
+/** 1.2.123 "What happened in this match?": the creator's note + where it disagrees with the match data. */
+export type StoryConflict = { kind: "multikill" | "result"; story: string; data: string };
+export type StoryView = { text: string; conflicts: StoryConflict[] };
+
 export interface MyTemplateState {
   template: MyTemplate;
   exists: boolean;
@@ -1950,6 +1986,14 @@ export const api = {
   channelText: () => req<ChannelText>("GET", "/api/brand/channel"),
   saveChannelText: (d: Partial<Pick<ChannelText, "hashtags" | "names">> & { socials?: Partial<ChannelText["socials"]> }) =>
     req<ChannelText>("PUT", "/api/brand/channel", d),
+  myGuide: () => req<GuideView>("GET", "/api/mystyle/guide"),
+  previewGuide: (text: string, name: string) =>
+    req<{ summary: GuideSummary }>("POST", "/api/mystyle/guide/preview", { text, name }),
+  saveGuide: (text: string, name: string) => req<GuideView>("POST", "/api/mystyle/guide", { text, name }),
+  switchGuide: (enabled: boolean) => req<GuideView>("PUT", "/api/mystyle/guide", { enabled }),
+  story: (pid: string) => req<StoryView>("GET", `/api/projects/${encodeURIComponent(pid)}/story`),
+  saveStory: (pid: string, text: string) =>
+    req<StoryView>("PUT", `/api/projects/${encodeURIComponent(pid)}/story`, { text }),
   myTemplate: () => req<MyTemplateState>("GET", "/api/mystyle/template"),
   saveMyTemplate: (d: Partial<MyTemplate>) => req<MyTemplateState>("PUT", "/api/mystyle/template", d),
   regenerateField: (id: string, cid: string, field: "title" | "description" | "hashtags") =>
@@ -2800,8 +2844,13 @@ export function setPickedBleep(on: boolean | null): void {
 export function pickedBleep(): boolean | null {
   return bleepPick;
 }
-function bleepBody(): { bleep?: boolean } {
-  return bleepPick == null ? {} : { bleep: bleepPick };
+/** 1.2.123 "What happened in this match?" on the add-video screen (optional; "" = nothing). */
+let storyPick = "";
+export function setPickedStory(text: string): void {
+  storyPick = text.replace(/\s+/g, " ").trim().slice(0, 200);
+}
+function bleepBody(): { bleep?: boolean; story?: string } {
+  return { ...(bleepPick == null ? {} : { bleep: bleepPick }), ...(storyPick ? { story: storyPick } : {}) };
 }
 
 /** An upload with progress for Easy mode (mode "auto" = detect the content type). */
@@ -2867,6 +2916,7 @@ function uploadOverHttp(
   const xhr = new XMLHttpRequest();
   const q = new URLSearchParams({ filename: file.name, mode, language: "auto", easy: "true", content_language: pickedLanguage() });
   if (bleepPick != null) q.set("bleep", bleepPick ? "true" : "false");
+  if (storyPick) q.set("story", storyPick);
   const promise = guardHeavy("PUT", "/api/uploads").then(() => new Promise<Job>((resolve, reject) => {
     xhr.open("PUT", `/api/uploads?${q}`);
     xhr.setRequestHeader("Content-Type", "application/octet-stream");

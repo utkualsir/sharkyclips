@@ -99,6 +99,10 @@ def write(project: Project, items: list[dict] | None = None, *, kind: str = "ful
     name = model_name or (llm.choose_model(ignore_fast=True) if strong else llm.choose_model())
     payload = [VERSION, kind, name, lang, gid, style_mod.digest(lang, gid, "long") if style_mod.active(lang) else "sample",
                [[c["id"], c["start"], c["end"], (c.get("llm") or {}).get("what_happens")] for c in items]]
+    from .analyze import story_of
+
+    if story_of(meta):  # 1.2.123: the creator's note (only when there is one: other keys stay the same)
+        payload.append(story_of(meta))
     key = hashlib.sha1(json.dumps(payload, ensure_ascii=False).encode()).hexdigest()[:20]
     cache = project.cache_dir / "llm" / f"long_{key}.json"
     if cache.is_file() and not force:
@@ -124,6 +128,13 @@ def write(project: Project, items: list[dict] | None = None, *, kind: str = "ful
 
         ctx += "\n\nCertain facts of this match:\n" + longtext.facts_lines(b["m"], b["minutes"])
         gl.allowed.update(w.casefold() for n in b["names"] for w in n.split())
+    if mine.get("guide"):  # 1.2.123: the creator's own guide (form by code, words by the AI, facts only)
+        out = _guided(project, mine["guide"], meta=meta, name=name, lang=lang, game=game, bank=bank, gl=gl, facts=facts,
+                      b=b, ctx=ctx, what=what, clip_text=clip_text, moment=moment, kind=kind, items=items, strong=strong)
+        write_json_atomic(cache, out)
+        if kind == "full":
+            _keep(hl_path, out)
+        return out
     with llm.session(name) as model:
         tw = style_mod.write_titles(
             model, mine, system=SYSTEM, context=ctx, lang=lang, lang_label=lang_name(lang), fmt="long",
@@ -163,10 +174,86 @@ def write(project: Project, items: list[dict] | None = None, *, kind: str = "ful
     return out
 
 
+MATCH_EVENT = {"penta": "lol_pentakill", "quadra": "lol_quadrakill", "triple": "lol_triplekill", "double": "lol_doublekill"}
+
+
+def guide_facts(facts: dict, m: dict | None) -> dict:
+    """The clips' facts + what the match data says for sure (result, best multikill) as events."""
+    events = list(facts.get("events") or [])
+    keys = {e.get("key") for e in events}
+    extra = []
+    if m:
+        res = {"win": "lol_victory", "lose": "lol_defeat"}.get(str(m.get("result") or ""))
+        if res and res not in keys:
+            extra.append({"key": res, "word": "", "label": "Victory" if res == "lol_victory" else "Defeat", "hashtags": [],
+                          "tags": []})
+        multi = str(m.get("multi") or "").lower()
+        key = next((v for k, v in MATCH_EVENT.items() if k in multi), None)
+        if key and key not in keys:
+            extra.append({"key": key, "word": multi, "label": m.get("multi"), "hashtags": [], "tags": []})
+    return {**facts, "events": extra + events}
+
+
+def _guided(project: Project, g: dict, *, meta: dict, name: str, lang: str, game: dict, bank: dict, gl, facts: dict,
+            b: dict, ctx: str, what: str, clip_text: str, moment: str, kind: str, items: list[dict], strong: bool) -> dict:
+    from . import llm
+    from .analyze import SYSTEM, _forbidden, story_of
+    from .titles import banks, guidewrite
+
+    known = bool(game.get("known"))
+    gid = game["id"] if known else None
+    gf = guide_facts(facts, b.get("m"))
+    champion = b.get("mine") or None
+    certain = bool((b.get("m") or {}).get("champion"))
+    ev = None if certain else _events_champion(project)
+    if ev:  # the match data's champion, not the name's guess (the guess leaves the facts too)
+        from .titles import mytemplate
+
+        champion, certain = ev, True
+        gf = {**gf, "terms": [{"term": ev, "kind": mytemplate.NAME_KINDS[0], "src": "game"}]
+              + [t for t in gf.get("terms") or [] if isinstance(t, dict) and t.get("kind") not in mytemplate.NAME_KINDS]}
+    with llm.session(name) as model:
+        tw = guidewrite.write_titles(
+            model, g, system=SYSTEM, context=ctx, lang=lang, fmt="long", gid=gid, game_name=game["name"] if known else "",
+            what_happens=what, facts_text=banks.facts_text(gf), facts=gf, clip_text=clip_text, glossary=gl,
+            used_titles=[], forbidden=_forbidden(game["id"]), moment=moment, champion=champion, story=story_of(meta),
+            project_title=meta.get("title") or "")
+        title = (tw["titles"] or [{"text": meta.get("title") or ""}])[0]["text"]
+        d = guidewrite.write_description(
+            model, g, system=SYSTEM, context=ctx, lang=lang, fmt="long", gid=gid, game_name=game["name"] if known else "",
+            what_happens=what, facts_text=banks.facts_text(gf), facts=gf, clip_text=clip_text, title=title, glossary=gl,
+            forbidden=_forbidden(game["id"]), story=story_of(meta), project_title=meta.get("title") or "",
+            champion=champion, moment=moment, champion_certain=certain)
+    hashtags = guidewrite.hashtags(g, fmt="long", gid=gid, game_name=game["name"] if known else "", facts=gf,
+                                   champion=champion, moment=moment, forbidden=_forbidden(game["id"]))
+    tags = guidewrite.tags(g, gid=gid, game_name=game["name"] if known else "", facts=gf, champion=champion,
+                           bank_tags=banks.build_tags(bank, gf, moment, lang), fmt="long")
+    return {"kind": kind, "titles": [t["text"] for t in tw["titles"]], "title_styles": [t["style"] for t in tw["titles"]],
+            "description": style_mod.compose(d["text"], hashtags) if d["text"] else "", "body": d["text"],
+            "hashtags": hashtags, "tags": tags, "language": lang, "model": name, "strong": strong,
+            "game": {"id": game["id"], "name": game["name"]}, "clips": [c["id"] for c in items],
+            "checks": {**tw["checks"], "description": d["problems"]}, "hook": tw.get("hook") or "",
+            "profile": "guide", "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+
+
 def _keep(hl_path, out: dict) -> None:
     hl = read_json(hl_path)  # re-read: other jobs may have saved meanwhile
     hl["long_metadata"] = out
     write_json_atomic(hl_path, hl)
+
+
+def _events_champion(project: Project) -> str | None:
+    """1.2.123 (guide mode only): the player's champion from the project's own match data when the recording holds
+    exactly ONE match (also one that started before the recording, which match_facts leaves out): better than a guess
+    from the project name ("liss panth kha" reads as Pantheon)."""
+    try:
+        ge = read_json(project.dir / "game_events.json")
+    except Exception:  # noqa: BLE001 - no match data
+        return None
+    if not isinstance(ge, dict) or not ge.get("used") or str(ge.get("confidence") or "") not in ("high", "medium"):
+        return None
+    matches = [x for x in ge.get("matches") or [] if isinstance(x, dict)]
+    return str(matches[0].get("champion") or "") or None if len(matches) == 1 else None
 
 
 def _basis(project: Project, meta: dict, game: dict, facts: dict, kind: str, lang: str) -> tuple[dict, dict]:

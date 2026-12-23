@@ -234,10 +234,16 @@ def active(lang: str | None) -> dict | None:
     """The profile when it applies to this output language. With the My style template on
     (1.2.63), every output language gets a profile: the creator's examples only in the profile's
     own language, the template's rules everywhere (p["template"])."""
-    from . import mytemplate
+    from . import guide, mytemplate
 
     p = load()
     p = {**p, "examples": _not_app_made(p["examples"])}  # 1.2.122: never the app's own uploads as the creator's style
+    g = guide.on(lang or p["lang"])
+    if g is not None:  # 1.2.123: the creator's own guide sets the form (its language only); the template steps back
+        same = p["examples"] and (not lang or lang == p["lang"])
+        base = p if same else {**p, "lang": g["lang"], "examples": []}
+        return {**base, "enabled": True, "guide": g, "template": None,
+                "channel_tag": g["channel_tag"] or base["channel_tag"]}
     tpl = mytemplate.resolved(lang or p["lang"])
     if tpl is not None:
         same = p["examples"] and (not lang or lang == p["lang"])
@@ -263,6 +269,10 @@ def digest(lang: str, gid: str | None, fmt: str) -> str:
     payload = [STYLE_VERSION, gid, fmt, [(e["id"], e["title"]) for e in p["examples"]], p["templates"],
                p["channel_tag"], p["name"], sorted(glossary()["corrections"].items()), channelstyle.digest(fmt),
                mytemplate.digest()]
+    if p.get("guide"):  # 1.2.123 (only while the guide is on: the keys of everyone else stay the same)
+        from . import guide
+
+        payload.append(["guide", guide.digest()])
     return hashlib.sha1(json.dumps(payload, ensure_ascii=False).encode()).hexdigest()[:10]
 
 
@@ -1876,8 +1886,11 @@ def compose(body: str, hashtags: list[str]) -> str:
 
 def layout(lang: str | None) -> dict | None:
     """The creator's description layout: socials before the labelled hashtags."""
-    from . import mytemplate
+    from . import guide, mytemplate
 
+    g = guide.on(lang)
+    if g is not None:  # 1.2.123: the guide's social block under every description, Shorts too; no label line
+        return {"label": "", "short_socials": True, "block": g["socials"] or None}
     t = mytemplate.layout(lang)
     if t is not None:
         return t
