@@ -56,6 +56,8 @@ def inputs_fingerprint(project, cand: dict, options: dict) -> str:
     prof = options.get("profanity", "auto")
     if prof == "off":
         return f"v{BLEEP_VERSION}:off"
+    if options.get("bleep_audio") is False:  # 1.2.122: "Bleep swears" off = no bleeps to keep current
+        return f"v{BLEEP_VERSION}:sound-off"
     from . import swearlearn
 
     edit = cand.get("edit") or {}
@@ -407,7 +409,8 @@ def report(rows: list[dict], plan, attempts: int, listened: bool) -> dict:
 
 
 def applies(opts, spec) -> bool:
-    return getattr(opts, "profanity", "auto") != "off" and getattr(spec, "audio", "aac") != "none"
+    return (getattr(opts, "profanity", "auto") != "off" and getattr(opts, "bleep_audio", True) is not False
+            and getattr(spec, "audio", "aac") != "none")
 
 
 class EarlyListener:

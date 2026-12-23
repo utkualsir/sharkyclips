@@ -2256,6 +2256,8 @@ export interface EasySettings {
   vary_style?: boolean;
   /** 1.2.109: a question at the end of every new Short */
   comment_question?: boolean;
+  /** 1.2.122 "Bleep swears": what a NEW video starts with (existing clips change on the clip) */
+  bleep?: boolean;
 }
 
 // ---------------------------------------------------------------- automation + live (1.2.17)
@@ -2740,7 +2742,7 @@ export const easyApi = {
   settings: () => req<EasySettings>("GET", "/api/easy/settings"),
   saveSettings: (s: Partial<Omit<EasySettings, "downloads">>) => req<EasySettings>("PUT", "/api/easy/settings", s),
   create: (body: { url?: string; path?: string; mode: Mode | "auto"; language: string; content_language?: string }) =>
-    req<Job>("POST", "/api/easy/projects", body),
+    req<Job>("POST", "/api/easy/projects", { ...body, ...bleepBody() }),
   projects: () => req<EasyProjectRow[]>("GET", "/api/easy/projects"),
   /** 1.2.78: the built-in sample project (opens it, or starts it once) */
   sample: () => req<{ project_id: string | null; job: Job | null }>("POST", "/api/easy/sample"),
@@ -2749,8 +2751,11 @@ export const easyApi = {
   more: (pid: string) => req<EasyView>("POST", `${EP(pid)}/more`),
   setMode: (pid: string, mode: Mode) => req<EasyView>("POST", `${EP(pid)}/mode`, { mode }),
   retry: (pid: string) => req<EasyView>("POST", `${EP(pid)}/retry`),
-  edit: (pid: string, cid: string, body: { title?: string; subtitles?: boolean; music?: boolean; start?: number; end?: number; banner?: string | null; replay?: boolean | null; question?: boolean | null; question_text?: string }) =>
+  edit: (pid: string, cid: string, body: { title?: string; subtitles?: boolean; music?: boolean; start?: number; end?: number; banner?: string | null; replay?: boolean | null; question?: boolean | null; question_text?: string; bleep?: boolean | null }) =>
     req<EasyView>("POST", `${EZ(pid, cid)}/edit`, body),
+  /** 1.2.122 "Bleeps on / off" for the ticked clips (each clip's own choice; their files are made again in the background) */
+  bleepMany: (pid: string, clipIds: string[], on: boolean) =>
+    req<{ changed: string[]; shared: string[] }>("POST", `${EP(pid)}/bleep`, { clip_ids: clipIds, on }),
   discard: (pid: string, cid: string) => req<EasyView>("POST", `${EZ(pid, cid)}/discard`),
   /** 1.2.82: a clip made by hand from the full video (same titles / captions / bleeps / layout as the others) */
   /** 1.2.85: texts "ai" = the AI writes title / description / hashtags / tags; "own" = they start empty */
@@ -2787,6 +2792,18 @@ export function pickedLanguage(): string {
   return (typeof document !== "undefined" && document.documentElement.lang) || "en";
 }
 
+/** 1.2.122 "Bleep swears" on the add-video screen: this new video's choice (null = the Settings default). */
+let bleepPick: boolean | null = null;
+export function setPickedBleep(on: boolean | null): void {
+  bleepPick = on;
+}
+export function pickedBleep(): boolean | null {
+  return bleepPick;
+}
+function bleepBody(): { bleep?: boolean } {
+  return bleepPick == null ? {} : { bleep: bleepPick };
+}
+
 /** An upload with progress for Easy mode (mode "auto" = detect the content type). */
 export function uploadEasyFile(
   file: File,
@@ -2801,7 +2818,7 @@ export function uploadEasyFile(
       if (stop) throw new ApiError("aborted", null, 0);
       if (!path) return null;
       onProgress(1);
-      return req<Job>("POST", "/api/easy/projects", { path, mode, language: "auto", content_language: pickedLanguage() });
+      return req<Job>("POST", "/api/easy/projects", { path, mode, language: "auto", content_language: pickedLanguage(), ...bleepBody() });
     });
     let inner: { promise: Promise<Job>; abort: () => void } | null = null;
     const promise = viaPath.then((j) => {
@@ -2849,6 +2866,7 @@ function uploadOverHttp(
 ): { promise: Promise<Job>; abort: () => void } {
   const xhr = new XMLHttpRequest();
   const q = new URLSearchParams({ filename: file.name, mode, language: "auto", easy: "true", content_language: pickedLanguage() });
+  if (bleepPick != null) q.set("bleep", bleepPick ? "true" : "false");
   const promise = guardHeavy("PUT", "/api/uploads").then(() => new Promise<Job>((resolve, reject) => {
     xhr.open("PUT", `/api/uploads?${q}`);
     xhr.setRequestHeader("Content-Type", "application/octet-stream");

@@ -234,6 +234,8 @@ def board(project: Project) -> dict:
         posts = M.clip_states(project, c["id"])
         clip = clips.get(c["id"])
         rendered = bool(clip and (project.dir / "clips" / clip["file"]).is_file())
+        if rendered and has_source and WE.bleep_stale(project, c["id"], clip):
+            rendered = False  # 1.2.122: made with the other "Bleep swears" choice: the live preview shows the new one
         cards.append({
             "id": c["id"], "rank": c.get("rank"), "title": _title(project, c, data, items),
             "duration": float(eff["duration"]), "start": float(eff["start"]), "end": float(eff["end"]),
@@ -246,6 +248,7 @@ def board(project: Project) -> dict:
             "scored": scorewhy.scored_by_hand(data, c["id"]) if c.get("manual") else None,
             "title_choice": title_choice(project, c, data, items),  # 1.2.89: 3 options, one tap
             "deck": picks.get(c["id"]),  # 1.2.90: "pick" / "skip" from Swipe to pick, None = not swiped
+            "bleep": E.bleep_on(data, c["id"]),  # 1.2.122 "Bleep swears" of this clip (clip > video > on)
         })
     mark_checked(cards)
     meta = project.load_meta()

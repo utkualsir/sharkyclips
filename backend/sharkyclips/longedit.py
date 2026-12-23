@@ -584,6 +584,8 @@ def to_out(plan: dict, t: float, after: bool = False) -> float | None:
 def digest(plan: dict) -> str:
     """Changes only when the video would look or sound different."""
     raw = [plan["fps"], [[s["fa"], s["fb"], s["dip_in"], s["dip_out"]] for s in plan["segments"]]]
+    if plan.get("bleep") is False:  # 1.2.122: the same cut without bleeps sounds different (older digests stay)
+        raw.append("no-bleep")
     return hashlib.sha1(json.dumps(raw).encode()).hexdigest()[:16]
 
 

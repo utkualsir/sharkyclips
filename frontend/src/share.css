@@ -1480,3 +1480,21 @@
 .topt-change {
   flex: none;
 }
+
+/* 1.2.122 "Bleep swears" on the card: one quiet line above the buttons */
+.bleep-line.is-compact {
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  min-height: 32px;
+}
+.bleep-line.is-compact b { font-weight: 500; }
+.bleep-line > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+/* 1.2.122 the bleep switches: a hit area of at least 24 px (WCAG 2.5.8) without changing how the switch looks
+   (big mode already has 48 px switches and uses ::before for its border) */
+html:not([data-big="on"]) :is(.bleep-line, .ez-bleep, [data-testid="set-bleep"]) .toggle::before {
+  content: "";
+  position: absolute;
+  inset: -6px -4px;
+}

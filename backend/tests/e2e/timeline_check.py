@@ -228,7 +228,9 @@ def main() -> int:
             o = node("simple-flow-check.mjs", pid, str(root / "shots"))
             assert "SIMPLE FLOW OK" in o, "simple-flow-check.mjs didn't finish"
             # 1.2.112: the same ticks on a slow server whose answers come in the wrong order
-            o = node("tick-race-check.mjs", pid, "10")
+            # 1.2.122: a failing round leaves screenshot + cards + "Select all" + console + server answers (CI artifact)
+            dump = Path(os.environ["GOLDEN_ARTIFACTS"]) / "tick-race" if os.environ.get("GOLDEN_ARTIFACTS") else root / "tick-race"
+            o = node("tick-race-check.mjs", pid, "10", env_extra={"TICK_RACE_DUMP": str(dump)})
             assert "TICK RACE OK" in o, "tick-race-check.mjs didn't finish"
             summary["simple"] = "ok"
         if args.gif:

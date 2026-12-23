@@ -320,7 +320,7 @@ EVENT_TITLES_TR = {
     "lol_defeat": ["MAÇI KAYBETTİK!", "BU MAÇ ELİMİZDEN KAYDI!", "MAÇ BİTTİ, KAYBETTİK!"],
     "outplay": ["{c} İLE OUTPLAY!", "RAKİBİ OUTPLAY ETTİM!", "BU OUTPLAY ÇOK TEMİZ!"],
     "solo_kill": ["{c} İLE SOLO KILL!", "SOLO KILL ALDIM!", "BİRE BİRDE RAKİBİ İNDİRDİM!"],
-    "tower_dive": ["KULE ALTINA DALDIK!", "KULE ALTINDA KAVGA ÇIKTI!", "KULEYE RAĞMEN İNDİRDİM!"],
+    "tower_dive": ["KULE ALTINA DALDIK!", "KULE ALTINDA SAVAŞTIK!", "KULEYE RAĞMEN İNDİRDİM!"],
 }
 EVENT_SENTENCE_TR = {
     "lol_pentakill": "Pentakill attım.", "lol_quadrakill": "Quadra kill aldım.", "lol_triplekill": "Triple kill aldım.",
@@ -336,11 +336,11 @@ MOMENT_TITLES_TR = {
               "{c} İLE KOMİK BİR AN!", "BU NE BÖYLE?!"],
     "skill": ["{c} İLE EFSANE HAMLE!", "BU HAMLEYİ BEN DE BEKLEMİYORDUM!", "TEMİZ BİR HAMLE YAPTIM!",
               "{c} İLE ŞOV ZAMANI!", "RAKİBİ ŞAŞIRTTIM!"],
-    "exciting": ["SAVAŞ BİR ANDA ALEVLENDİ!", "{c} İLE KAOSUN ORTASINDAYIM!", "BU KAVGA ÇOK SERT GEÇTİ!",
-                 "TAKIM SAVAŞI PATLADI!", "ORTALIK KARIŞTI!"],
+    "exciting": ["SAVAŞ BİR ANDA BAŞLADI!", "{c} İLE KAOSUN ORTASINDAYIM!", "BU KAVGA ÇOK SERT GEÇTİ!",
+                 "TAKIM SAVAŞINA DALDIK!", "TAKIM SAVAŞINA GİRDİK!"],
     "emotional": ["BU AN ÇOK AĞIR GELDİ!", "EKİPLE BÜYÜK TARTIŞMA!", "SABRIM TAŞTI!", "BUNU BEKLEMİYORDUM!",
                   "BU BENİ BİTİRDİ!", "MORALİM BOZULDU!"],
-    "rage": ["SABRIM TAŞTI!", "BU OYUN BENİ ÇILDIRTTI!", "SİNİRDEN ÇILDIRDIM!", "{c} İLE SİNİR KRİZİ!"],
+    "rage": ["SABRIM TAŞTI!", "BU OYUN BENİ ÇILDIRTTI!", "SİNİRİMİ TUTAMADIM!", "{c} İLE SİNİR KRİZİ!"],
     "other": ["{c} İLE MAÇTAN BİR AN!", "YAYINDAN BİR AN!", "MAÇIN EN HAREKETLİ ANI!", "{c} İLE MAÇIN ORTASINDA!"],
 }
 # tails: the reaction / result after a head ("VIKTOR İLE PENTAKILL ATTIM! EKİP ŞOKTA!"); "good" only after a
@@ -348,10 +348,10 @@ MOMENT_TITLES_TR = {
 # / defeat, "fun" after a funny moment, "neutral" otherwise, "win" when the match is won
 TAILS_TR = {
     "good": ["KİMSE KAÇAMADI!", "RAKİPLER NE OLDUĞUNU ANLAMADI!", "EKİP BAĞIRDI!", "TEMİZ OLDU!",
-             "BU SEFER TUTTU!", "ELİM TİTREDİ!", "SONUNDA OLDU!", "BU NASIL OYUN?!"],
+             "BU SEFER TUTTU!", "ELİM TİTREDİ!", "SONUNDA OLDU!", "BU HAMLE TUTTU!"],
     "bad": ["NE OLDUĞUNU ANLAMADIM!", "BUNU HAK ETMEDİM!", "BU NASIL OLDU?!", "İNANAMIYORUM!",
             "KİMSE YARDIMA GELMEDİ!", "HER ŞEY BİR ANDA OLDU!", "BUNA NE DEMELİ?!", "YİNE Mİ BEN?!"],
-    "neutral": ["BU NASIL OLDU?!", "HER ŞEY BİR ANDA OLDU!", "PLAN BU DEĞİLDİ!", "ABİ BU NEYDİ?!",
+    "neutral": ["BU NASIL OLDU?!", "HER ŞEY BİR ANDA OLDU!", "PLAN BU DEĞİLDİ!", "BUNU HİÇ BEKLEMİYORDUM!",
                 "BEN BİLE ŞAŞIRDIM!"],
     "fun": ["EKİP GÜLMEKTEN ÖLDÜ!", "GÜLMEKTEN DURAMADIK!", "KİMSE CİDDİ DEĞİL!", "YİNE BİZ YANİ!",
             "KANKA NE YAPIYORSUN?!", "BÖYLE DE OLMAZ Kİ!"],
@@ -359,7 +359,7 @@ TAILS_TR = {
 }
 # the channel's own title words (My style template "title_words") -> a correct tail that uses them
 STYLE_TAILS_TR = {"MAHVETTİK": "RAKİPLERİ MAHVETTİK!", "DOMİNE ETTİK": "MAÇI DOMİNE ETTİK!",
-                  "PATLATTIK": "ORTALIĞI PATLATTIK!", "EFSANE": "EFSANE BİR AN!",
+                  "PATLATTIK": "RAKİBİ PATLATTIK!", "EFSANE": "BU HAMLE ÇOK İYİYDİ!",
                   "DARMADAĞIN": "RAKİPLERİ DARMADAĞIN ETTİK!"}
 GOOD_EVENTS = {"lol_pentakill", "lol_quadrakill", "lol_triplekill", "lol_doublekill", "lol_ace", "lol_shutdown",
                "lol_first_blood", "lol_baron_steal", "lol_dragon_steal", "lol_baron", "lol_victory", "outplay",
@@ -368,13 +368,13 @@ GOOD_EVENTS = {"lol_pentakill", "lol_quadrakill", "lol_triplekill", "lol_doublek
 WHAT_TITLES_TR = [
     (r"\bbaron\b.*\b(fail|lost|miss|couldn|steal(?:s)? it|stolen by|enemy)", ["BARONU ALAMADIK!", "BARON ELİMİZDEN GİTTİ!"]),
     (r"\b(steal|stole)\b.*\bbaron\b|\bbaron\b.*\b(steal|stole)\b", ["BARONU ÇALDIK!"]),
-    (r"\bbaron\b", ["BARON SAVAŞI KIZIŞTI!", "BARON İÇİN KAVGA ÇIKTI!"]),
-    (r"\b(dragon|drake)\b", ["EJDER İÇİN KAVGA ÇIKTI!"]),
+    (r"\bbaron\b", ["BARON İÇİN SAVAŞTIK!", "BARONUN BAŞINDA SAVAŞ!"]),
+    (r"\b(dragon|drake)\b", ["EJDER İÇİN SAVAŞTIK!"]),
     (r"\b(tower|turret)\b", ["KULE BENİ VURDU!", "KULE ALTINDA KAOS!"]),
     (r"\bpenta", ["{c} İLE PENTAKILL ATTIM!"]),
     (r"\b(gank|ambush)", ["GANK YEDİK!", "PUSUYA DÜŞTÜK!"]),
-    (r"\b(teammate|team ?mate|ally|friend)\b.*\b(argu|blam|complain|accus|mock|insult|confront|yell)", ["TAKIM ARKADAŞIMLA TARTIŞTIK!", "EKİPTE ORTALIK KARIŞTI!", "EKİPLE KAPIŞTIK!"]),
-    (r"\b(argu|blam|complain|accus|insult|confront)", ["EKİPTE ORTALIK KARIŞTI!", "TAKIMDA SES YÜKSELDİ!", "EKİPLE KAPIŞTIK!"]),
+    (r"\b(teammate|team ?mate|ally|friend)\b.*\b(argu|blam|complain|accus|mock|insult|confront|yell)", ["TAKIM ARKADAŞIMLA TARTIŞTIK!", "EKİPLE KAPIŞTIK!"]),
+    (r"\b(argu|blam|complain|accus|insult|confront)", ["TAKIMDA SES YÜKSELDİ!", "EKİPLE KAPIŞTIK!"]),
     (r"\b(dies|died|death|killed by|gets killed|is killed)\b", ["BİR ANDA ÖLDÜM!", "NASIL ÖLDÜĞÜMÜ ANLAMADIM!"]),
     (r"\b(kill|kills|killed|first blood)\b", ["{c} İLE RAKİBİ İNDİRDİM!", "RAKİBİ İNDİRDİM!"]),
     (r"\b(win|wins|won|victory)\b", ["MAÇI KAZANDIK!"]),
@@ -414,6 +414,17 @@ def main_name(facts: dict) -> str | None:
 
     for t in facts.get("terms") or []:
         if t.get("kind") in NAME_KINDS:
+            return t["term"]
+    return None
+
+
+def own_name(facts: dict) -> str | None:
+    """1.2.122: the player's own champion / agent: a name from the game's own events only, never one that was just
+    heard in the clip ("Gragas bağırdı" is somebody else; "Gragas ile ..." would claim the player plays him)."""
+    from .mytemplate import NAME_KINDS
+
+    for t in facts.get("terms") or []:
+        if isinstance(t, dict) and t.get("kind") in NAME_KINDS and t.get("src") == "game":
             return t["term"]
     return None
 

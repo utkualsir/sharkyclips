@@ -144,8 +144,10 @@ def title_problem(text: str, *, lang: str, allowed: set[str], forbidden, rude, m
         return "swearing"
     if forbidden(text):
         return "names another game"
-    if natural.problems(text, lang):
-        return natural.problems(text, lang)[0]
+    # 1.2.122: the modern Short title form (20-40 characters, one word in capitals) is for Shorts, not the long video
+    errs = natural.problems(text, lang, rules={**profiles.rules(lang), "modern": False})
+    if errs:
+        return errs[0]
     if quality.quotes(text):
         return "no quotes"
     errs = [e for e in quality.problems(text, lang=lang, allowed=allowed, reliable=None) if not e.startswith("too long")]

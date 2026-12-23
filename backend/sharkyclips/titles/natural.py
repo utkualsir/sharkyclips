@@ -30,47 +30,47 @@ from . import profiles
 # ------------------------------------------------------------------ the lists (lowercase, accents kept)
 
 HYPE = {
-    "en": ["you won't believe", "you will not believe", "you wont believe", "unbelievable", "incredible", "shocking",
+    "en": ["all hell broke loose", "things got heated", "chaos broke out", "went crazy", "went wild", "insane moment", "craziest moment", "shocked", "omg", "no way", "you won't guess", "you won't believe", "you will not believe", "you wont believe", "unbelievable", "incredible", "shocking",
            "don't miss", "dont miss", "must see", "must watch", "must-see", "watch till the end", "watch until the end",
            "watch to the end", "wait for the end", "wait till the end", "wait for it", "what happened next",
            "what happens next", "nobody expected", "no one expected", "mind-blowing", "mind blowing", "jaw-dropping",
            "jaw dropping", "you have to see this", "you need to see this", "epic moment", "legendary moment",
            "chat went crazy", "gone wrong", "the moment when", "this changes everything", "like never before"],
-    "tr": ["inanılmaz", "inanamayacaksınız", "inanamayacaksın", "şok edici", "şok oldum", "şok", "akılalmaz",
+    "tr": ["ortalık karıştı", "ortalığı karıştırdı", "savaşı patladı", "savaş patladı", "ortalık yıkıldı", "kavga çıktı", "kaos çıktı", "savaş kızıştı", "kızıştı", "alevlendi", "ortalığı patlattık", "efsane an", "efsane bir an", "olay an", "abi bu neydi", "bu nasıl oyun", "ağzım açık kaldı", "çıldırdım", "çıldırdık", "şoke", "inanılmaz", "inanamayacaksınız", "inanamayacaksın", "şok edici", "şok oldum", "şok", "akılalmaz",
            "akıl almaz", "kaçırmayın", "sakın kaçırma", "sonuna kadar izle", "sonunu izleyin", "sonunu izle",
            "sonuna kadar bekleyin", "sonunu bekleyin", "bunu izlemeniz lazım", "bunu izlemelisiniz", "görmeniz gereken",
            "kimse beklemiyordu", "kimsenin beklemediği", "kimse bunu beklemiyordu", "sonra olanlar", "olanlara bakın",
            "bakın ne oldu", "işte o an", "efsanevi an", "tarihi an", "muhteşem an", "chat çıldırdı", "chat yıkıldı",
            "herkes şok", "akılları uçuran", "nefes kesen"],
-    "es": ["increíble", "no vas a creer", "no creerás", "no lo vas a creer", "impactante", "no te lo pierdas",
+    "es": ["se armó", "se armó la gorda", "caos total", "se volvió loco", "momento increíble", "flipante", "increíble", "no vas a creer", "no creerás", "no lo vas a creer", "impactante", "no te lo pierdas",
            "mira hasta el final", "espera al final", "espera hasta el final", "nadie esperaba", "nadie se esperaba",
            "lo que pasó después", "momento épico", "tienes que ver esto", "alucinante", "el chat enloqueció"],
-    "pt": ["inacreditável", "você não vai acreditar", "vocês não vão acreditar", "chocante", "não perca",
+    "pt": ["deu ruim", "virou bagunça", "caos total", "momento insano", "surreal", "inacreditável", "você não vai acreditar", "vocês não vão acreditar", "chocante", "não perca",
            "assista até o final", "assista até o fim", "espere até o final", "ninguém esperava", "o que aconteceu depois",
            "momento épico", "você precisa ver", "vocês precisam ver", "surreal demais", "o chat enlouqueceu"],
-    "de": ["unglaublich", "du wirst nicht glauben", "ihr werdet nicht glauben", "schockierend", "nicht verpassen",
+    "de": ["es eskaliert", "eskaliert", "komplett eskaliert", "das chaos bricht aus", "krasser moment", "der hammer", "unglaublich", "du wirst nicht glauben", "ihr werdet nicht glauben", "schockierend", "nicht verpassen",
            "bis zum ende schauen", "bis zum schluss", "warte bis zum ende", "wartet bis zum ende", "niemand hat erwartet",
            "keiner hat erwartet", "was dann passierte", "epischer moment", "musst du sehen", "müsst ihr sehen",
            "der chat rastet aus"],
-    "fr": ["incroyable", "vous n'allez pas croire", "tu ne vas pas croire", "vous allez pas croire", "choquant",
+    "fr": ["ça part en vrille", "c'est le chaos", "ça dégénère", "moment de folie", "masterclass", "incroyable", "vous n'allez pas croire", "tu ne vas pas croire", "vous allez pas croire", "choquant",
            "à ne pas manquer", "ne ratez pas", "regardez jusqu'à la fin", "regarde jusqu'à la fin", "attendez la fin",
            "attends la fin", "personne ne s'attendait", "ce qui s'est passé ensuite", "moment épique", "il faut voir ça",
            "hallucinant", "le chat devient fou"],
-    "hu": ["hihetetlen", "nem fogod elhinni", "nem fogjátok elhinni", "sokkoló", "ne hagyd ki", "nézd végig",
+    "hu": ["elszabadult a pokol", "káosz", "őrület", "durva pillanat", "hihetetlen", "nem fogod elhinni", "nem fogjátok elhinni", "sokkoló", "ne hagyd ki", "nézd végig",
            "várd meg a végét", "senki sem számított", "senki nem számított", "ami ezután történt", "epikus pillanat",
            "ezt látnod kell", "ezt látnotok kell"],
-    "ru": ["невероятно", "невероятный", "невероятная", "ты не поверишь", "вы не поверите", "шокирующ", "шок",
+    "ru": ["хаос", "дичь", "безумный момент", "жесть", "невероятно", "невероятный", "невероятная", "ты не поверишь", "вы не поверите", "шокирующ", "шок",
            "не пропусти", "не пропустите", "смотри до конца", "смотрите до конца", "досмотри до конца",
            "досмотрите до конца", "никто не ожидал", "что было дальше", "эпичный момент", "ты должен это увидеть",
            "чат сошёл с ума", "чат сошел с ума"],
-    "ar": ["لن تصدق", "لن تصدقوا", "لا يصدق", "صادم", "لا تفوت", "لا تفوتوا", "شاهد حتى النهاية",
+    "ar": ["فوضى", "جنون", "انقلبت الأمور", "لحظة جنونية", "لن تصدق", "لن تصدقوا", "لا يصدق", "صادم", "لا تفوت", "لا تفوتوا", "شاهد حتى النهاية",
            "شاهدوا حتى النهاية", "انتظر النهاية", "انتظروا النهاية", "لم يتوقع أحد", "ما حدث بعد ذلك", "لحظة أسطورية",
            "يجب أن ترى", "لازم تشوف"],
-    "zh": ["难以置信", "你不会相信", "震惊", "不要错过", "千万别错过", "看到最后", "一定要看到最后", "等到最后", "没人想到",
+    "zh": ["乱成一团", "炸锅了", "名场面", "高能", "难以置信", "你不会相信", "震惊", "不要错过", "千万别错过", "看到最后", "一定要看到最后", "等到最后", "没人想到",
            "谁也没想到", "接下来发生的", "史诗级时刻", "必看", "太离谱了吧"],
-    "ja": ["信じられない", "衝撃", "見逃すな", "見逃し厳禁", "最後まで見て", "最後まで見てください", "誰も予想しなかった",
+    "ja": ["カオス", "大荒れ", "神展開", "ヤバい瞬間", "信じられない", "衝撃", "見逃すな", "見逃し厳禁", "最後まで見て", "最後まで見てください", "誰も予想しなかった",
            "まさかの展開", "必見", "驚愕"],
-    "pl": ["niewiarygodne", "nie uwierzysz", "nie uwierzycie", "szokujące", "szok", "nie przegap", "nie przegapcie",
+    "pl": ["rozpętało się piekło", "chaos", "afera", "szalony moment", "niewiarygodne", "nie uwierzysz", "nie uwierzycie", "szokujące", "szok", "nie przegap", "nie przegapcie",
            "oglądaj do końca", "obejrzyj do końca", "zobacz do końca", "nikt się nie spodziewał", "co stało się potem",
            "epicki moment", "musisz to zobaczyć", "musicie to zobaczyć"],
 }
@@ -212,6 +212,13 @@ def problems(text: str, lang: str | None, kind: str = "title", rules: dict | Non
             errs.append(f"at most {profiles.TITLE_LIMIT} characters")
         if len(soft(text, lang)) > 1:
             errs.append("one hype word at most")
+        if rules.get("modern"):  # 1.2.122
+            from . import modern
+
+            if lang not in profiles.NO_CAPS and rules.get("case") != "upper" and len(modern.caps_words(text)) > 1:
+                errs.append("at most one word in capitals")
+            if lang not in ("zh", "ja") and modern.length(text) > modern.LEN_HI + 5:
+                errs.append(f"shorter: {modern.LEN_LO}-{modern.LEN_HI} characters")
     return errs
 
 
@@ -249,14 +256,43 @@ def tidy(text: str, lang: str | None, rules: dict | None = None, keep: set[str] 
         for e in reversed(drop):
             i = t.rfind(e)
             t = t[:i] + t[i + len(e):]
+    caps = 1 if rules.get("modern") else 2
     if lang not in profiles.NO_CAPS and rules.get("case") in ("emphasis", "normal") and profiles.caps_kind(t) == "upper":
         tags = profiles.HASHTAG.findall(t)
-        emph = set(keep) | KEY_TERMS
-        body = uncaps(profiles.HASHTAG.sub("", t), lang, emph if rules["case"] == "emphasis" else frozenset(), names=keep)
+        emph = KEY_TERMS if rules.get("modern") else set(keep) | KEY_TERMS  # 1.2.122: the game term, the name stays a name
+        body = uncaps(profiles.HASHTAG.sub("", t), lang, emph if rules["case"] == "emphasis" else frozenset(), names=keep,
+                      max_caps=caps)
         t = body.rstrip() + (" " + " ".join(tags) if tags else "")
+    if rules.get("modern") and lang not in profiles.NO_CAPS and rules.get("case") != "upper":
+        t = limit_caps(t, lang, caps, keep)
     t = re.sub(r"\s+([,!?.])", r"\1", t)
     t = re.sub(r",\s*,", ",", t)
     return " ".join(t.split()).strip(" ,")
+
+
+def limit_caps(text: str, lang: str, n: int = 1, names=frozenset()) -> str:
+    """1.2.122: at most n words in capitals for emphasis (game terms like KDA, ACE stay free); the rest are written
+    normally ("Viktor" for a name, "attım" for a word; the first word of a sentence keeps its capital letter)."""
+    from . import lexicon, modern, style
+
+    extra = modern.caps_words(text)[n:]
+    if not extra:
+        return text
+    nm = {_norm(k) for k in names} | bank_names()
+    for w in extra:
+        m = re.search(rf"(?<![^\W_]){re.escape(w)}(?![^\W_])", text)  # the whole word, never inside a longer one
+        if not m:
+            continue
+        i = m.start()
+        before = text[:i].rstrip()
+        if _norm(w) in nm and w.isascii():
+            low = w[0] + w[1:].lower()  # a name: "VIKTOR" -> "Viktor" (never "Vıktor")
+        else:
+            low = style.lower_title(w, lang)
+            if not before or before[-1] in ".!?…":
+                low = lexicon.upper_char(low[0], lang) + low[1:]
+        text = text[:i] + low + text[i + len(w):]
+    return text
 
 
 # game words players write in capitals as the key word of a title (kept when a whole-caps title is lowered)
@@ -387,7 +423,8 @@ def vary(text: str, lang: str | None, rules: dict | None = None, keep: set[str] 
                 and not re.search(r"[!?.:…]\s*$", body[:m.start(1)])}
             body = style.upper(body, lang, names=None) if lang != "tr" else _upper_tr(body, names)
         elif not up and profiles.caps_kind(body) == "upper":
-            body = uncaps(body, lang, set(keep) | KEY_TERMS, names=keep)
+            body = uncaps(body, lang, KEY_TERMS if rules.get("modern") else set(keep) | KEY_TERMS, names=keep,
+                          max_caps=1 if rules.get("modern") else 2)
     em = profiles.emojis(body)
     want = 0 if _draw(seed, "emoji") < float(rules.get("emoji_none", 0.5)) else \
         2 if _draw(seed, "two") < float(rules.get("emoji_two", 0.2)) else 1

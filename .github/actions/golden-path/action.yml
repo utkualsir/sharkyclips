@@ -102,6 +102,15 @@ runs:
         LAYOUT_CHANNEL: msedge
         BIG_LANGS: tr,de
       run: python backend/tests/e2e/first_start_check.py
+    - name: Tick race dump (on failure)
+      # 1.2.122: frontend/scripts/tick-race-check.mjs writes one screenshot + JSON (cards, "Select all", last 50 console
+      # lines, the project's board / deck / jobs answers) per failing round
+      if: failure()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: tick-race-dump-${{ github.run_id }}-${{ strategy.job-index }}
+        path: ${{ runner.temp }}/golden/tick-race
+        if-no-files-found: ignore
     - name: Screenshots and server log (on failure)
       if: failure()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -46,6 +46,8 @@ export interface ShareCard {
   deck?: DeckDecision | null;
   /** 1.2.102: ticked to share (high score / your tick / Quick pick's pick); only clips not shared yet */
   checked?: boolean;
+  /** 1.2.122 "Bleep swears" of this clip (clip > video > on) */
+  bleep?: boolean;
 }
 
 export type DeckDecision = "pick" | "skip";

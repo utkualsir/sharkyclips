@@ -266,7 +266,7 @@ def edit_fingerprint(cand: dict, review: dict, options: dict) -> str:
     if eff["edit"].get("captions"):
         parts["c"] = eff["edit"]["captions"]
     bl = {k: eff["edit"][k] for k in BLEEP_EDIT_KEYS if eff["edit"].get(k)}
-    if bl and options.get("profanity", "auto") != "off":
+    if bl and options.get("profanity", "auto") != "off" and options.get("bleep_audio") is not False:
         parts["bl"] = bl  # 1.2.45: a bleep you changed makes the rendered clip old
     if options.get("music"):
         parts["m"] = eff["edit"]["music"]
@@ -322,8 +322,8 @@ def bleep_hold(project: Project, cid: str) -> int:
     from ..edit import bleepcheck
 
     clip = load_clips(project).get(cid)
-    if not clip or clip.get("bleep_checked"):
-        return 0
+    if not clip or clip.get("bleep_checked") or (clip.get("options") or {}).get("bleep_audio") is False:
+        return 0  # 1.2.122: "Bleep swears" off = nothing to hold the upload for
     return bleepcheck.unresolved(clip)
 
 

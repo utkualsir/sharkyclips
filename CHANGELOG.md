@@ -9,6 +9,276 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.122] - 2026-12-23
+Clip titles now look like today's Shorts: short, normal letters and mostly no emoji. There is also one simple switch to bleep swear words, for a whole video or for one clip.
+
+### New
+- **Bleep swear words** switch: on the add-video screen for that video, on every clip card and in Edit for that clip, and "Bleeps on" / "Bleeps off" for many clips at once in the "More" menu. Settings only choose what new videos start with.
+- When you change the switch, the preview changes at once and the clip is made again in the background. If the picture stays the same, only the sound is made again. A share that starts meanwhile waits for the new file.
+- When bleeps are off, a short note says that swear words can limit reach or ads on some platforms. Swear words in subtitles, titles, descriptions and covers are still hidden.
+
+### Improved
+- Titles are 20 to 40 characters long, and one of the three options is always short. Normal letters with at most one word in capitals, mostly no emoji, no "?!" or "!!". The champion or the event comes first.
+- The three options read differently: one short, one honest question you would ask yourself, and one sentence in your own voice. They only say what really happens in the clip.
+- Worn-out phrases like "things got heated" or "unbelievable" are left out in every language, also in the ready-made titles.
+- Videos that SharkyClips uploaded to your channel no longer count as "your style", so the app stops copying its own old titles.
+- Descriptions get 2 to 3 hashtags plus your channel's own hashtag.
+- Your clips keep their titles. "Change titles" writes new ones in the new style; a title you typed and a clip you already shared keep theirs.
+
+### Fixed
+- Turning bleeps off in Settings didn't change the clips you already had. Now every clip has its own switch, and Settings are only for new videos.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Klip başlıkları artık bugünün Shorts'ları gibi: kısa, normal harflerle ve çoğunlukla emojisiz. Ayrıca küfürleri biplemek için tek ve basit bir anahtar var: tüm video ya da tek bir klip için.
+
+### Yeni
+- **Küfürleri biple** anahtarı: video ekleme ekranında o video için, her klip kartında ve Düzenle'de o klip için, "Daha fazla" menüsünde ise birçok klip için birden "Bipleri aç" / "Bipleri kapat". Ayarlar yalnızca yeni videoların nasıl başlayacağını seçer.
+- Anahtarı değiştirdiğinizde önizleme hemen değişir ve klip arka planda yeniden hazırlanır. Görüntü aynı kalıyorsa yalnızca ses yeniden yapılır. Bu sırada başlayan bir paylaşım yeni dosyayı bekler.
+- Bipler kapalıyken kısa bir not, küfürlü sesin bazı platformlarda erişimi veya reklamı kısıtlayabileceğini söyler. Altyazılardaki, başlıktaki, açıklamadaki ve kapaktaki küfürler yine gizlenir.
+
+### İyileştirmeler
+- Başlıklar 20-40 karakter ve üç seçenekten biri her zaman kısa. Normal harfler, en fazla bir kelime büyük harfle, çoğunlukla emojisiz, "?!" ya da "!!" yok. Şampiyon ya da olay başta gelir.
+- Üç seçenek birbirinden farklı: biri kısa, biri kendinize soracağınız dürüst bir soru, biri kendi ağzınızdan bir cümle. Yalnızca klipte gerçekten olanı söylerler.
+- "Ortalık karıştı" ya da "inanılmaz" gibi yıpranmış kalıplar her dilde, hazır başlıklarda da çıkarıldı.
+- SharkyClips'in kanalınıza yüklediği videolar artık "sizin tarzınız" sayılmıyor; uygulama kendi eski başlıklarını kopyalamayı bıraktı.
+- Açıklamalara 2-3 hashtag ve kanalınızın kendi hashtag'i eklenir.
+- Kliplerinizin başlıkları olduğu gibi kalır. "Başlıkları değiştir" yeni stille yazar; elle yazdığınız başlık ve paylaştığınız klip kendi başlığını korur.
+
+### Düzeltmeler
+- Ayarlar'dan bipleri kapatmak mevcut klipleri değiştirmiyordu. Artık her klibin kendi anahtarı var; Ayarlar yalnızca yeni videolar için.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Los títulos de los clips ahora se ven como los Shorts de hoy: cortos, con letras normales y casi sin emojis. También hay un solo interruptor sencillo para pitar las palabrotas, para todo un video o para un clip.
+
+### Nuevo
+- Interruptor **Pitar palabrotas**: en la pantalla para añadir un video, para ese video; en cada tarjeta de clip y en Editar, para ese clip; y "Activar pitidos" / "Quitar pitidos" para muchos clips a la vez en el menú "Más". Los Ajustes solo eligen cómo empiezan los videos nuevos.
+- Al cambiar el interruptor, la vista previa cambia al momento y el clip se vuelve a hacer en segundo plano. Si la imagen no cambia, solo se rehace el sonido. Un envío que empieza mientras tanto espera el archivo nuevo.
+- Con los pitidos apagados, una nota corta avisa que las palabrotas pueden limitar el alcance o los anuncios en algunas plataformas. Las palabrotas en subtítulos, títulos, descripciones y portadas siguen ocultas.
+
+### Mejoras
+- Los títulos tienen de 20 a 40 caracteres y una de las tres opciones siempre es corta. Letras normales con una palabra en mayúsculas como mucho, casi sin emojis, sin "?!" ni "!!". El campeón o el suceso va primero.
+- Las tres opciones son distintas: una corta, una pregunta honesta que te harías a ti mismo y una frase con tu propia voz. Solo dicen lo que de verdad pasa en el clip.
+- Frases gastadas como "se armó" o "increíble" se quitan en todos los idiomas, también en los títulos ya preparados.
+- Los videos que SharkyClips subió a tu canal ya no cuentan como "tu estilo", así que la app deja de copiar sus propios títulos viejos.
+- Las descripciones llevan de 2 a 3 hashtags más el hashtag de tu canal.
+- Tus clips conservan sus títulos. "Cambiar títulos" escribe nuevos con el estilo nuevo; un título que escribiste y un clip ya compartido conservan el suyo.
+
+### Correcciones
+- Apagar los pitidos en Ajustes no cambiaba los clips que ya tenías. Ahora cada clip tiene su propio interruptor y los Ajustes son solo para videos nuevos.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Os títulos dos clipes agora parecem os Shorts de hoje: curtos, com letras normais e quase sem emoji. Também há um único botão simples para bipar palavrões, para um vídeo inteiro ou para um clipe.
+
+### Novo
+- Botão **Bipar palavrões**: na tela de adicionar vídeo, para aquele vídeo; em cada cartão de clipe e em Editar, para aquele clipe; e "Ligar bipes" / "Desligar bipes" para vários clipes de uma vez no menu "Mais". As Configurações só escolhem como os vídeos novos começam.
+- Quando você muda o botão, a prévia muda na hora e o clipe é refeito em segundo plano. Se a imagem não muda, só o som é refeito. Um envio que começa nesse meio-tempo espera o arquivo novo.
+- Com os bipes desligados, uma nota curta avisa que palavrões podem limitar o alcance ou os anúncios em algumas plataformas. Palavrões nas legendas, títulos, descrições e capas continuam escondidos.
+
+### Melhorias
+- Os títulos têm de 20 a 40 caracteres e uma das três opções é sempre curta. Letras normais com no máximo uma palavra em maiúsculas, quase sem emoji, sem "?!" nem "!!". O campeão ou o acontecimento vem primeiro.
+- As três opções são diferentes: uma curta, uma pergunta honesta que você faria a si mesmo e uma frase com a sua própria voz. Elas só dizem o que realmente acontece no clipe.
+- Frases gastas como "virou bagunça" ou "inacreditável" saem em todos os idiomas, também nos títulos prontos.
+- Vídeos que o SharkyClips enviou ao seu canal não contam mais como "seu estilo", então o app para de copiar os próprios títulos antigos.
+- As descrições recebem de 2 a 3 hashtags mais a hashtag do seu canal.
+- Seus clipes mantêm os títulos. "Trocar títulos" escreve novos no estilo novo; um título que você digitou e um clipe já compartilhado mantêm o seu.
+
+### Correções
+- Desligar os bipes nas Configurações não mudava os clipes que você já tinha. Agora cada clipe tem seu próprio botão e as Configurações valem só para vídeos novos.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Clip-Titel sehen jetzt aus wie heutige Shorts: kurz, normale Buchstaben und meist ohne Emoji. Außerdem gibt es einen einfachen Schalter, um Schimpfwörter zu überpiepen, für ein ganzes Video oder einen Clip.
+
+### Neu
+- Schalter **Schimpfwörter überpiepen**: beim Hinzufügen eines Videos für dieses Video, auf jeder Clip-Karte und unter Bearbeiten für diesen Clip, und "Piepen an" / "Piepen aus" für viele Clips auf einmal im Menü "Mehr". Die Einstellungen wählen nur, wie neue Videos starten.
+- Wenn du den Schalter änderst, ändert sich die Vorschau sofort und der Clip wird im Hintergrund neu erstellt. Bleibt das Bild gleich, wird nur der Ton neu gemacht. Ein Teilen, das in der Zeit startet, wartet auf die neue Datei.
+- Wenn das Piepen aus ist, sagt ein kurzer Hinweis, dass Schimpfwörter auf manchen Plattformen Reichweite oder Werbung einschränken können. Schimpfwörter in Untertiteln, Titeln, Beschreibungen und Covern bleiben verdeckt.
+
+### Verbessert
+- Titel sind 20 bis 40 Zeichen lang, und eine der drei Optionen ist immer kurz. Normale Buchstaben mit höchstens einem Wort in Großbuchstaben, meist ohne Emoji, kein "?!" oder "!!". Der Champion oder das Ereignis steht vorne.
+- Die drei Optionen lesen sich verschieden: eine kurz, eine ehrliche Frage, die du dir selbst stellen würdest, und ein Satz mit deiner eigenen Stimme. Sie sagen nur, was im Clip wirklich passiert.
+- Abgenutzte Floskeln wie "es eskaliert" oder "unglaublich" fallen in allen Sprachen weg, auch bei den fertigen Titeln.
+- Videos, die SharkyClips auf deinen Kanal hochgeladen hat, zählen nicht mehr als "dein Stil". Die App kopiert ihre alten Titel also nicht mehr.
+- Beschreibungen bekommen 2 bis 3 Hashtags plus den Hashtag deines Kanals.
+- Deine Clips behalten ihre Titel. "Titel ändern" schreibt neue im neuen Stil; ein selbst getippter Titel und ein schon geteilter Clip behalten ihren.
+
+### Behoben
+- Das Ausschalten des Piepens in den Einstellungen änderte deine vorhandenen Clips nicht. Jetzt hat jeder Clip seinen eigenen Schalter, und die Einstellungen gelten nur für neue Videos.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Les titres des clips ressemblent maintenant aux Shorts d'aujourd'hui : courts, en lettres normales et presque sans emoji. Il y a aussi un seul interrupteur simple pour bipper les gros mots, pour toute une vidéo ou pour un clip.
+
+### Nouveau
+- Interrupteur **Bipper les gros mots** : sur l'écran d'ajout de vidéo pour cette vidéo, sur chaque carte de clip et dans Modifier pour ce clip, et « Activer les bips » / « Couper les bips » pour plusieurs clips à la fois dans le menu « Plus ». Les Réglages choisissent seulement comment démarrent les nouvelles vidéos.
+- Quand vous changez l'interrupteur, l'aperçu change tout de suite et le clip est refait en arrière-plan. Si l'image ne change pas, seul le son est refait. Un partage lancé entre-temps attend le nouveau fichier.
+- Quand les bips sont coupés, une courte note indique que les gros mots peuvent limiter la portée ou la publicité sur certaines plateformes. Les gros mots dans les sous-titres, titres, descriptions et couvertures restent cachés.
+
+### Améliorations
+- Les titres font 20 à 40 caractères, et l'une des trois options est toujours courte. Lettres normales avec au plus un mot en majuscules, presque sans emoji, pas de « ?! » ni de « !! ». Le champion ou l'événement vient en premier.
+- Les trois options sont différentes : une courte, une vraie question que vous vous poseriez, et une phrase avec votre propre voix. Elles disent seulement ce qui se passe vraiment dans le clip.
+- Les formules usées comme « ça dégénère » ou « incroyable » sont retirées dans toutes les langues, aussi dans les titres tout prêts.
+- Les vidéos que SharkyClips a mises sur votre chaîne ne comptent plus comme « votre style » : l'appli arrête de copier ses propres anciens titres.
+- Les descriptions reçoivent 2 à 3 hashtags plus celui de votre chaîne.
+- Vos clips gardent leurs titres. « Changer les titres » en écrit de nouveaux dans le nouveau style ; un titre que vous avez tapé et un clip déjà partagé gardent le leur.
+
+### Corrections
+- Couper les bips dans les Réglages ne changeait pas les clips que vous aviez déjà. Maintenant chaque clip a son propre interrupteur, et les Réglages ne servent qu'aux nouvelles vidéos.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A klipcímek most úgy néznek ki, mint a mai Shortsok: rövidek, normál betűsek és többnyire emoji nélküliek. Van egy egyszerű kapcsoló is a káromkodások kisípolására, egy egész videóhoz vagy egy kliphez.
+
+### Új
+- **Káromkodások kisípolása** kapcsoló: a videó hozzáadásakor arra a videóra, minden klipkártyán és a Szerkesztésben arra a klipre, a "Továbbiak" menüben pedig "Sípolás be" / "Sípolás ki" egyszerre sok klipre. A Beállítások csak azt választják ki, hogyan induljanak az új videók.
+- A kapcsoló váltásakor az előnézet azonnal változik, a klip pedig a háttérben újra elkészül. Ha a kép nem változik, csak a hang készül újra. Az ezalatt induló megosztás megvárja az új fájlt.
+- Kikapcsolt sípolásnál egy rövid megjegyzés jelzi, hogy a káromkodás egyes platformokon korlátozhatja az elérést vagy a hirdetéseket. A feliratokban, címekben, leírásokban és borítókon a káromkodások továbbra is rejtve maradnak.
+
+### Fejlesztések
+- A címek 20-40 karakteresek, és a három lehetőség közül egy mindig rövid. Normál betűk, legfeljebb egy szó nagybetűvel, többnyire emoji nélkül, nincs "?!" vagy "!!". A bajnok vagy az esemény áll elöl.
+- A három lehetőség különbözik: egy rövid, egy őszinte kérdés, amit magadnak tennél fel, és egy mondat a saját hangodon. Csak azt mondják, ami a klipben tényleg történik.
+- Az elcsépelt fordulatok, mint az "elszabadult a pokol" vagy a "hihetetlen", minden nyelven kimaradnak, a kész címekből is.
+- A SharkyClips által a csatornádra feltöltött videók már nem számítanak "a stílusodnak", így az app nem másolja tovább a saját régi címeit.
+- A leírások 2-3 hashtaget kapnak, plusz a csatornád saját hashtagjét.
+- A klipjeid megtartják a címüket. A "Címek cseréje" új stílusban ír újakat; a beírt cím és a már megosztott klip megtartja a sajátját.
+
+### Javítások
+- A sípolás kikapcsolása a Beállításokban nem változtatta meg a meglévő klipeket. Most minden klipnek saját kapcsolója van, a Beállítások pedig csak az új videókra vonatkoznak.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Названия клипов теперь выглядят как сегодняшние Shorts: коротко, обычными буквами и чаще без эмодзи. А ещё появился один простой переключатель, чтобы запикивать мат, для всего видео или для одного клипа.
+
+### Новое
+- Переключатель **Запикивать мат**: на экране добавления видео для этого видео, на каждой карточке клипа и в «Изменить» для этого клипа, а в меню «Ещё» — «Включить писк» / «Выключить писк» сразу для многих клипов. Настройки выбирают только то, как начинаются новые видео.
+- Когда вы меняете переключатель, превью сразу меняется, а клип заново делается в фоне. Если картинка не меняется, переделывается только звук. Публикация, начатая в это время, ждёт новый файл.
+- Когда писк выключен, короткая заметка говорит, что мат на некоторых платформах может ограничить охват или рекламу. Мат в субтитрах, названиях, описаниях и обложках по-прежнему скрыт.
+
+### Улучшения
+- Названия длиной от 20 до 40 символов, и один из трёх вариантов всегда короткий. Обычные буквы, не больше одного слова заглавными, чаще без эмодзи, без «?!» и «!!». Чемпион или событие идёт первым.
+- Три варианта звучат по-разному: короткий, честный вопрос, который вы задали бы себе, и фраза от вашего лица. Они говорят только то, что действительно происходит в клипе.
+- Заезженные фразы вроде «началось» или «невероятно» убраны на всех языках, и в готовых названиях тоже.
+- Видео, которые SharkyClips загрузил на ваш канал, больше не считаются «вашим стилем», поэтому приложение перестало копировать свои старые названия.
+- В описание идут 2-3 хэштега и хэштег вашего канала.
+- Ваши клипы сохраняют свои названия. «Сменить названия» пишет новые в новом стиле; название, которое вы ввели сами, и уже опубликованный клип сохраняют своё.
+
+### Исправления
+- Выключение писка в Настройках не меняло клипы, которые у вас уже были. Теперь у каждого клипа свой переключатель, а Настройки только для новых видео.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+عناوين المقاطع تبدو الآن مثل مقاطع Shorts اليوم: قصيرة، بحروف عادية، وغالبًا بلا رموز تعبيرية. وهناك أيضًا مفتاح واحد بسيط لتغطية الشتائم بصفير، لفيديو كامل أو لمقطع واحد.
+
+### جديد
+- مفتاح **تغطية الشتائم بصفير**: في شاشة إضافة فيديو لذلك الفيديو، وعلى كل بطاقة مقطع وفي التعديل لذلك المقطع، و"تشغيل الصفير" / "إيقاف الصفير" لعدة مقاطع معًا في قائمة "المزيد". الإعدادات تختار فقط كيف تبدأ الفيديوهات الجديدة.
+- عند تغيير المفتاح تتغير المعاينة فورًا ويُعاد صنع المقطع في الخلفية. إذا بقيت الصورة كما هي يُعاد صنع الصوت فقط. والمشاركة التي تبدأ في هذه الأثناء تنتظر الملف الجديد.
+- عند إيقاف الصفير تظهر ملاحظة قصيرة تقول إن الشتائم قد تحدّ من الوصول أو الإعلانات على بعض المنصات. وتبقى الشتائم مخفية في الترجمة والعناوين والأوصاف والأغلفة.
+
+### تحسينات
+- العناوين من 20 إلى 40 حرفًا، وأحد الخيارات الثلاثة قصير دائمًا. حروف عادية مع كلمة واحدة بحروف كبيرة على الأكثر، وغالبًا بلا رموز تعبيرية، وبلا "?!" أو "!!". البطل أو الحدث يأتي أولًا.
+- الخيارات الثلاثة مختلفة: واحد قصير، وسؤال صادق تسأله لنفسك، وجملة بصوتك أنت. وهي تقول فقط ما يحدث فعلًا في المقطع.
+- العبارات المستهلكة مثل "فوضى" أو "لا يصدق" حُذفت في كل اللغات، وفي العناوين الجاهزة أيضًا.
+- الفيديوهات التي رفعها SharkyClips إلى قناتك لم تعد تُحسب "أسلوبك"، فتوقف التطبيق عن نسخ عناوينه القديمة.
+- تحصل الأوصاف على 2 إلى 3 وسوم مع وسم قناتك.
+- مقاطعك تحتفظ بعناوينها. "تغيير العناوين" يكتب عناوين جديدة بالأسلوب الجديد؛ والعنوان الذي كتبته بنفسك والمقطع الذي شاركته يحتفظان بعنوانيهما.
+
+### إصلاحات
+- إيقاف الصفير من الإعدادات لم يكن يغيّر المقاطع الموجودة. الآن لكل مقطع مفتاحه الخاص، والإعدادات للفيديوهات الجديدة فقط.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+片段标题现在更像如今的 Shorts：简短、用普通字母，大多没有表情。另外还有一个简单的开关，可以为整个视频或单个片段给脏话加哔声。
+
+### 新功能
+- **给脏话加哔声**开关：在添加视频的界面针对该视频，在每张片段卡片和“编辑”里针对该片段，并可在“更多”菜单里对多个片段一起“开启哔声”/“关闭哔声”。设置只决定新视频的默认状态。
+- 切换开关后，预览会立即变化，片段会在后台重新制作。如果画面不变，只重新制作声音。这期间开始的分享会等待新文件。
+- 关闭哔声时，会有一行简短提示：脏话在某些平台上可能限制曝光或广告。字幕、标题、描述和封面里的脏话仍会被隐藏。
+
+### 改进
+- 标题长度为 20 到 40 个字符，三个选项中总有一个是短的。普通字母，最多一个词全部大写，大多没有表情，没有“?!”或“!!”。英雄或事件放在最前面。
+- 三个选项各不相同：一个简短，一个你会问自己的真实问题，一个用你自己的口吻说的句子。它们只说片段里真正发生的事。
+- 像“炸锅了”或“难以置信”这样的老套说法在所有语言中都被去掉了，现成标题里也一样。
+- SharkyClips 上传到你频道的视频不再算作“你的风格”，因此应用不再照抄自己的旧标题。
+- 描述里会加 2 到 3 个话题标签，再加上你频道自己的标签。
+- 你的片段保留原有标题。“更换标题”会用新风格写新的；你自己输入的标题和已经分享过的片段会保留它们的标题。
+
+### 修复
+- 在设置中关闭哔声不会改变已有的片段。现在每个片段都有自己的开关，设置只用于新视频。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+クリップのタイトルが今どきのShortsらしくなりました：短く、普通の文字で、ほとんど絵文字なし。さらに、動画全体または1つのクリップで暴言をピー音で消すシンプルなスイッチが1つになりました。
+
+### 新機能
+- **暴言をピー音で消す**スイッチ：動画を追加する画面ではその動画に、各クリップカードと「編集」ではそのクリップに、「その他」メニューでは「ピー音オン」/「ピー音オフ」で複数のクリップにまとめて。設定は新しい動画の始め方だけを決めます。
+- スイッチを切り替えるとプレビューがすぐ変わり、クリップはバックグラウンドで作り直されます。映像が変わらないときは音声だけを作り直します。その間に始めた共有は新しいファイルを待ちます。
+- ピー音がオフのときは、暴言が一部のプラットフォームで表示や広告を制限することがある、という短いメモが出ます。字幕・タイトル・説明・カバーの暴言は引き続き隠されます。
+
+### 改善
+- タイトルは20〜40文字で、3つの候補のうち1つは必ず短くなります。普通の文字で大文字は最大1語、ほとんど絵文字なし、「?!」や「!!」なし。チャンピオンや出来事が最初に来ます。
+- 3つの候補はそれぞれ違います：短いもの、自分に問いかける正直な疑問、自分の言葉で話す一文。クリップで本当に起きたことだけを伝えます。
+- 「カオス」や「信じられない」のような使い古された言い回しは、すべての言語で、用意済みのタイトルからも外しました。
+- SharkyClipsがあなたのチャンネルにアップロードした動画は「あなたのスタイル」に数えなくなり、アプリが自分の古いタイトルを真似することがなくなりました。
+- 説明には2〜3個のハッシュタグと、あなたのチャンネルのハッシュタグが付きます。
+- クリップのタイトルはそのまま残ります。「タイトルを変更」は新しいスタイルで書き直します。自分で入力したタイトルと共有済みのクリップはそのままです。
+
+### 修正
+- 設定でピー音をオフにしても、すでにあるクリップは変わりませんでした。今は各クリップに専用のスイッチがあり、設定は新しい動画だけに使われます。
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Tytuły klipów wyglądają teraz jak dzisiejsze Shorts: krótko, zwykłymi literami i zwykle bez emoji. Jest też jeden prosty przełącznik do wypikania przekleństw, dla całego filmu albo jednego klipu.
+
+### Nowości
+- Przełącznik **Wypikaj przekleństwa**: na ekranie dodawania filmu dla tego filmu, na każdej karcie klipu i w Edycji dla tego klipu, a w menu "Więcej" "Włącz piki" / "Wyłącz piki" dla wielu klipów naraz. Ustawienia wybierają tylko, jak zaczynają nowe filmy.
+- Gdy zmienisz przełącznik, podgląd zmienia się od razu, a klip jest robiony od nowa w tle. Jeśli obraz się nie zmienia, robiony jest tylko dźwięk. Udostępnianie rozpoczęte w tym czasie czeka na nowy plik.
+- Gdy piki są wyłączone, krótka uwaga mówi, że przekleństwa mogą na niektórych platformach ograniczać zasięg lub reklamy. Przekleństwa w napisach, tytułach, opisach i okładkach nadal są ukryte.
+
+### Ulepszenia
+- Tytuły mają od 20 do 40 znaków, a jedna z trzech opcji jest zawsze krótka. Zwykłe litery, najwyżej jedno słowo wielkimi literami, zwykle bez emoji, bez "?!" i "!!". Bohater albo wydarzenie jest na początku.
+- Trzy opcje brzmią różnie: jedna krótka, jedno szczere pytanie, które zadałbyś sobie, i jedno zdanie twoim własnym głosem. Mówią tylko to, co naprawdę dzieje się w klipie.
+- Oklepane zwroty jak "rozpętało się piekło" czy "niewiarygodne" zniknęły we wszystkich językach, także z gotowych tytułów.
+- Filmy, które SharkyClips wrzucił na twój kanał, nie liczą się już jako "twój styl", więc aplikacja przestała kopiować własne stare tytuły.
+- Opisy dostają 2-3 hashtagi plus hashtag twojego kanału.
+- Twoje klipy zachowują tytuły. "Zmień tytuły" pisze nowe w nowym stylu; tytuł wpisany przez ciebie i już udostępniony klip zachowują swój.
+
+### Poprawki
+- Wyłączenie pików w Ustawieniach nie zmieniało klipów, które już miałeś. Teraz każdy klip ma własny przełącznik, a Ustawienia dotyczą tylko nowych filmów.
+
+</details>
+
 ## [1.2.121] - 2026-12-22
 A round of bug fixes: long Twitch videos download again, one bad clip no longer stops the whole analysis, and sharing with your own Zernio account is safer.
 

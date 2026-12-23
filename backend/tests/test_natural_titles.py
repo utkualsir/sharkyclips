@@ -101,7 +101,8 @@ def test_rules_come_from_the_language_profile(lang, monkeypatch):
     r = profiles.rules(lang)
     assert r["source"] == f"profile:{lang}"
     assert r["case"] == ("none" if lang in profiles.NO_CAPS else "emphasis")  # no whole-caps titles
-    assert r["emoji_max"] <= 1 and 15 <= r["len_lo"] < r["len_hi"] <= 70
+    lo_min = 8 if lang in ("zh", "ja") else 15  # 1.2.122: zh / ja count characters (8-20)
+    assert r["emoji_max"] <= 1 and lo_min <= r["len_lo"] < r["len_hi"] <= 70
     assert "STYLE" in profiles.prompt_block(lang)
 
 
@@ -113,8 +114,14 @@ def test_the_creators_channel_comes_first(monkeypatch):
     monkeypatch.setattr(channelstyle, "applies", lambda lang: lang == "tr")
     monkeypatch.setattr(channelstyle, "cached_videos", lambda: {"videos": vids})
     monkeypatch.setattr(channelstyle, "active", lambda: None)
-    r = profiles.rules("tr")
-    assert r["source"] == "channel" and r["case"] == "upper" and r["emoji_max"] == 2 and r["double_ok"]
+    m = profiles._rules("tr")  # what was measured: the creator writes ALL CAPS + 2 emojis + "?!"
+    assert m["source"] == "channel" and m["case"] == "upper" and m["emoji_max"] == 2 and m["double_ok"]
+    r = profiles.rules("tr")  # 1.2.122: the modern form still holds (only an explicit ALL CAPS choice keeps capitals)
+    assert r["source"] == "channel" and r["case"] == "emphasis" and r["emoji_max"] == 1 and not r["double_ok"]
+    assert (r["len_lo"], r["len_hi"]) == (20, 40)
+    monkeypatch.setattr(channelstyle, "active", lambda: {"edits": {"case": {"short": "upper"}}})
+    assert profiles.rules("tr")["case"] == "upper"  # the creator chose ALL CAPS on the Channel style screen
+    monkeypatch.setattr(channelstyle, "active", lambda: None)
     assert profiles.rules("en")["source"] != "channel"  # another language: that language's profile
     monkeypatch.setattr(channelstyle, "cached_videos", lambda: {"videos": vids[:3]})
     assert profiles.rules("tr")["source"].startswith("profile")  # too few Shorts of the creator
@@ -205,10 +212,14 @@ def test_change_titles_never_repeats_what_was_shown():
 
 
 def test_three_options_have_different_shapes_when_possible():
-    ai = [{"text": "Viktor penta in mid", "score": 0.9}, {"text": "Viktor penta in the river", "score": 0.85},
-          {"text": "How did I survive that?", "score": 0.8}, {"text": "Five kills, one ult 😎", "score": 0.7}]
+    from sharkyclips.titles import modern
+
+    ai = [{"text": "Viktor pentakill in mid lane", "score": 0.9}, {"text": "Viktor pentakill in the river", "score": 0.85},
+          {"text": "How did I survive that fight?", "score": 0.8},
+          {"text": "I took all five with one ult in mid", "score": 0.7}]
     opts = options.build(ai, lang="en")
-    assert len({natural.structure(o["text"]) for o in opts}) == 3
+    assert [modern.shape(o["text"], "en") for o in opts] == ["short", "curious", "voice"]
+    assert opts[0]["text"] == "Viktor pentakill in mid lane"  # the editor's best of each shape
 
 
 # ------------------------------------------------------------------ one-click YouTube (official installer)

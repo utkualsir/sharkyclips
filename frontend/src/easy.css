@@ -813,3 +813,8 @@
 .ez-advanced-title { font-weight: 700; font-size: var(--fs-lg); color: var(--strong); }
 .ez-advanced-body { padding: 0 12px 4px; }
 .simple-back { display: inline-flex; align-items: center; gap: 6px; }
+
+/* 1.2.122 "Bleep swears" for this video, next to the content type */
+.ez-create-row .ez-bleep { gap: 10px; }
+.ez-create-row .ez-bleep .toggle { flex: none; }
+.ez-bleep-note { margin: 4px 0 0; text-align: center; }

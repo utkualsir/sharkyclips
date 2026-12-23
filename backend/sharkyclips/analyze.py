@@ -867,7 +867,8 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
                 tw = _title_options(tw, meta, c, out_lang, facts, j, gid, used_titles,
                                     avoid=[o.get("text") for o in (c.get("publish") or {}).get("title_options") or []]
                                     if meta_only else (),
-                                    seen=titles_options_mod.seen_of(c.get("publish") or {}) if meta_only else ())
+                                    seen=titles_options_mod.seen_of(c.get("publish") or {}) if meta_only else (),
+                                    said=_said(transcript, c, out_lang, gid, gl, facts))
             except SharkyClipsError as exc:  # one bad clip must not stop the batch
                 console.print(f"[yellow]#{c['rank']}: skipped ({exc.message[:160]})[/]")
                 failed.append({"rank": c["rank"], "error": exc.message})
@@ -1342,7 +1343,8 @@ def regenerate_titles(project: Project, cid: str, description: bool = False) -> 
                            game=game, facts=facts, bank=bank, mine=mine)
     tw = _title_options(tw, meta, c, out_lang, facts, j, game["id"] if gaming else None, others,
                         avoid=[o.get("text") for o in pub.get("title_options") or []] or list(pub["titles"][:3]),
-                        seen=titles_options_mod.seen_of(pub))
+                        seen=titles_options_mod.seen_of(pub),
+                        said=_said(transcript, c, out_lang, game["id"] if gaming else None, gl, facts))
     if tw["titles"]:
         titles_options_mod.remember(pub)
         pub["titles"] = [t["text"] for t in tw["titles"]]
@@ -1356,7 +1358,7 @@ def regenerate_titles(project: Project, cid: str, description: bool = False) -> 
 
 
 def _title_options(tw: dict, meta: dict, c: dict, lang: str, facts: dict | None, j: dict, gid: str | None,
-                   used: list[str], avoid=(), seen=()) -> dict:
+                   used: list[str], avoid=(), seen=(), said=()) -> dict:
     """1.2.89: the title system's list with 3 different options first (safe titles fill up)."""
     from .titles import options, quality, templates
 
@@ -1367,7 +1369,16 @@ def _title_options(tw: dict, meta: dict, c: dict, lang: str, facts: dict | None,
     return options.with_options(tw, facts=facts or {}, moment=j.get("moment_type"), lang=lang,
                                 what=j.get("what_happens") or "",
                                 champion=quality.champion_in(meta.get("title") or "", gid),
-                                used=used, avoid=[a for a in avoid if a], extra=extra, seen=list(seen or ()))
+                                used=used, avoid=[a for a in avoid if a], extra=extra, seen=list(seen or ()),
+                                said=list(said or ()))
+
+
+def _said(transcript: dict, c: dict, lang: str, gid: str | None, gl, facts: dict | None) -> list[str]:
+    """1.2.122: the clip's clearly heard lines (a title option may quote one of them), [] on any doubt."""
+    try:
+        return list(quality_inputs(transcript, c, lang, gid, gl, facts)["reliable"])
+    except Exception:  # noqa: BLE001 - no quote option then
+        return []
 
 
 def _regen_setup(project: Project, cid: str) -> dict:

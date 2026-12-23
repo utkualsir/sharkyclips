@@ -725,6 +725,13 @@ def _clip_outdated(project: Project, cid: str, clip: dict) -> bool:
     """1.2.45: the rendered clip no longer matches your edits (a bleep moved / added / switched
     off, a cut, a caption fix) -> the post makes a fresh export from the edited clip instead
     (never the old file). Judged with the options the clip was rendered with."""
+    try:
+        from .easy import bleep_stale
+
+        if bleep_stale(project, cid, clip):
+            return True  # 1.2.122: made with the other "Bleep swears" choice: a fresh one, never this file
+    except Exception:  # noqa: BLE001 - can't tell: a fresh export, never a file that may have the wrong sound
+        return True
     if "edit_fp" not in clip and "bleep_fp" not in clip:
         return False  # not a render of this app's render job (nothing to compare with)
     try:
@@ -1286,6 +1293,32 @@ def shared(project: Project, cid: str, platform: str, url: str | None = None) ->
     PF.record(project, cid, platform, status="published", manual=True, posted_at=_iso(_now()),
               shared_at=time.time(), url=u if u.startswith("https://") else rec.get("url"))
     return clip_states(project, cid)
+
+
+def bleep_changed(project: Project, cid: str) -> list[str]:
+    """1.2.122: the clip's "Bleep swears" choice changed. A file made for posting by hand / with the Helper under the
+    old choice is never offered again: a post not yet made goes back to "not started" (the next Share makes a new
+    file) and its open Helper task is cancelled. Posts already made stay as they are."""
+    reset = []
+    for p in SOCIAL:
+        rec = _rec(project, cid, p)
+        if rec.get("status") in ("ready", "exported") and (rec.get("mode") in HAND_MODES or rec.get("file")):
+            PF.record(project, cid, p, status="idle", file=None, folder=None)
+            reset.append(p)
+    try:
+        from . import assist_api as AA
+
+        with AA._lock:
+            AA._load()
+            hit = False
+            for t in AA.TASKS.values():
+                if t["project_id"] == project.id and t["clip_id"] == cid and t["state"] in AA.ACTIVE:
+                    t["state"], hit = "cancelled", True
+            if hit:
+                AA._persist()
+    except Exception:  # noqa: BLE001 - no Helper tasks at all
+        pass
+    return reset
 
 
 def handoff(project: Project, cid: str, platforms: list[str] | None = None) -> dict:

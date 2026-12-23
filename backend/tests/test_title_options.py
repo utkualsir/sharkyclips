@@ -62,11 +62,12 @@ def test_write_again_prefers_new_titles():
 
 
 def test_with_options_puts_the_options_first():
-    tw = {"titles": [{"text": "A great play", "style": "fact", "score": 0.8}, {"text": "A great play!", "style": "x"},
-                     {"text": "Wow what a fight", "style": "shock", "score": 0.6}], "checks": {}}
+    tw = {"titles": [{"text": "A great play in the river", "style": "fact", "score": 0.8},
+                     {"text": "A great play in the river!", "style": "x"},
+                     {"text": "We fought for the whole lane", "style": "shock", "score": 0.6}], "checks": {}}
     out = options.with_options(tw, facts={}, moment="other", lang="en")
     assert [t["text"] for t in out["titles"][:3]] == [o["text"] for o in out["options"]]
-    assert out["titles"][0]["text"] == "A great play" and len(out["options"]) == 3
+    assert out["titles"][0]["text"] == "A great play in the river" and len(out["options"]) == 3
 
 
 def test_view_knows_the_picked_option_also_as_preview_text():

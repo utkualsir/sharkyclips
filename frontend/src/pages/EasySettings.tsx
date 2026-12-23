@@ -109,6 +109,24 @@ export default function EasySettings() {
         </select>
       </section>
 
+      {/* 1.2.122 "Bleep swears": what a NEW video starts with; an existing clip changes on the clip itself */}
+      <section className="card ez-set-card" aria-labelledby="ez-set-bleep" data-testid="set-bleep">
+        <div className="toggle-line">
+          <div>
+            <h2 id="ez-set-bleep">{t("bleep.switch")}</h2>
+            <span className="muted ez-hint" id="ez-set-bleep-hint">{t("bleep.settings_hint")}</span>
+            <span id="ez-set-bleep-note" aria-live="polite">
+              {settings?.bleep === false && (
+                <span className="muted ez-hint" role="note">
+                  {t("bleep.off_note")}
+                </span>
+              )}
+            </span>
+          </div>
+          <Toggle checked={settings?.bleep !== false} onChange={(v) => update({ bleep: v })} label={t("bleep.switch")} describedBy="ez-set-bleep-hint ez-set-bleep-note" />
+        </div>
+      </section>
+
       <Personalization easy />
 
       <StorageCard easy />

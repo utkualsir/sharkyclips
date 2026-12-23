@@ -48,16 +48,19 @@ def keep_words(facts: dict | None, champion: str | None) -> set[str]:
 
 
 def build(titles: list[dict], *, facts: dict | None = None, moment: str | None = None, lang: str = "en",
-          what: str = "", champion: str | None = None, used=(), avoid=(), extra=(), seen=()) -> list[dict]:
+          what: str = "", champion: str | None = None, used=(), avoid=(), extra=(), seen=(),
+          strict_off: bool = False, said=()) -> list[dict]:
     """[{text, style, score?}] x 3 (always 3, all different). titles: the title system's list, best
     first (AI titles with the editor's score, then safe ones). avoid: the clip's old options (Write
     again), seen: every option this clip ever showed (1.2.104: never shown again while new ones exist),
     used: the project's other titles (safe titles pick unused heads first). extra: more fallback titles.
     1.2.104: every option is tidied to the style (titles.profiles.rules: the channel first, then the content
     language's profile), clickbait is dropped (titles.natural), and the three get different shapes."""
-    from . import natural, profiles, quality
+    from . import modern, natural, profiles, quality
 
     rules = profiles.rules(lang)
+    if strict_off:
+        rules = {**rules, "modern": False}
     keep = keep_words(facts, champion)
     avoid = [a for a in avoid or () if a]
     seen = [a for a in seen or () if a]
@@ -66,9 +69,14 @@ def build(titles: list[dict], *, facts: dict | None = None, moment: str | None =
     def fix(text: str) -> str:  # tidied, then its form drawn from the measured spread (#Shorts comes at sharing)
         return natural.vary(natural.tidy(text, lang, rules, keep), lang, rules, keep) if text else text
 
+    strict = bool(rules.get("modern"))
+    gate = [True]  # off only for the very last pass: three choices are always shown
+
     def ok(text: str, fresh: bool, shape: bool, again: bool = False) -> bool:
         if not text or not text.strip() or natural.hype(text, lang) or natural.asks_viewer(text, lang):
             return False
+        if strict and gate[0] and modern.problems(text, lang, rules):
+            return False  # 1.2.122: 20-40 characters, one word in capitals, one emoji, no "?!" (the modern form)
         if not again and any(not different(text, a) for a in seen):
             return False  # shown on this clip before: never again while anything new is left
         if any(not different(text, o["text"]) for o in out):
@@ -80,7 +88,11 @@ def build(titles: list[dict], *, facts: dict | None = None, moment: str | None =
     safe: list[dict] = []
     try:
         k = len(list(used or ()))
-        for core in quality.safe_titles(facts or {}, moment, lang, n=14, what=what, champion=champion,
+        sf = facts or {}
+        if rules.get("modern"):  # 1.2.122: "<name> İLE ..." only with the player's own champion, never a name heard
+            sf = {**sf, "terms": [t for t in sf.get("terms") or [] if not isinstance(t, dict) or t.get("src") == "game"
+                                  or str(t.get("term") or "").casefold() == str(champion or "").casefold()]}
+        for core in quality.safe_titles(sf, moment, lang, n=14, what=what, champion=champion,
                                         used=list(used or ()) + avoid + seen):
             emo = quality.emojis_for(facts or {}, moment, k) if rules.get("emoji_share", 0) >= 0.5 else ""
             safe.append({"text": f"{core} {emo}".strip(), "style": "safe"})
@@ -94,6 +106,30 @@ def build(titles: list[dict], *, facts: dict | None = None, moment: str | None =
         [dict(t, text=fix(natural.one_sentence(t["text"]))) for t in safe],
         [{"text": fix(str(x)), "style": "template"} for x in extra or () if x],
     ]
+    if strict:  # 1.2.122: three shapes (short / honest curiosity / my own voice), each from the AI first, then safe
+        try:
+            shaped = modern.safe(facts or {}, moment, lang, champion=champion, what=what,
+                                 used=list(used or ()) + avoid + seen)
+        except Exception:  # noqa: BLE001 - the older safe titles are still there
+            shaped = {}
+        mine = [{"text": fix(t), "style": "safe"} for i in range(4) for s_ in modern.SHAPES
+                for t in (shaped.get(s_) or [])[i:i + 1]]
+        # said: the clip's clearly heard lines (quality.reliable_lines), quoted as they were said
+        lines = [str(x).strip().strip('"“”„«» ').rstrip(".…").strip() for x in said or ()]
+        lines = sorted((x for x in lines if x), key=lambda x: -_said_rank(x, lang))  # stable: clearest first
+        quoted = [{"text": fix(f'"{line}"'), "style": "quote"} for line in lines]
+        has_event = bool(quality.event_keys(facts or {}))
+        own = quality.own_name(facts or {}) or champion
+        # with no event the real words lead only where the built-in lines know little (a laugh, "a moment"):
+        # a death or an argument has an honest line of its own (blind test rounds 4-5)
+        lead = own if has_event and own else ("quote" if not has_event and modern.weak_moment(moment, what) else None)
+        # the older built-in titles keep only their first sentence ("HEAD! TAIL!" reads like a template)
+        pools = [ai, mine, quoted, [dict(t, text=fix(natural.one_sentence(t["text"], 1.0))) for t in safe],
+                 *pools[2:]]
+        picked = _three(pools, lang, ok, lead)
+        if len(picked) >= N_OPTIONS:
+            return picked
+        out.extend(picked)
     for shape in (True, False):  # three different shapes first
         for fresh in (True, False):  # new ideas first; old ones only when nothing else is left
             for pool in pools:
@@ -111,13 +147,91 @@ def build(titles: list[dict], *, facts: dict | None = None, moment: str | None =
 
     # last resort: still three choices, in the clip's language (1.2.99: English only for English clips)
     generic = [fix(g) for g in locales.generic(lang) or locales.generic("en")]
-    for again in (False, True):  # shown titles come back only when nothing else is left at all
-        for t in [*generic, *(x["text"] for pool in pools for x in pool)]:
-            if len(out) >= N_OPTIONS:
-                return out
-            if ok(t, False, False, again):
-                out.append({"text": t, "style": "safe"})
+    for strict_pass in ((True, False) if strict else (True,)):
+        gate[0] = strict_pass
+        for again in (False, True):  # shown titles come back only when nothing else is left at all
+            # the clip's own titles before the calm stock lines (zh / ja, a strict pass that found too few)
+            for t in [*(x["text"] for pool in pools for x in pool), *generic]:
+                if len(out) >= N_OPTIONS:
+                    return out
+                if ok(t, False, False, again):
+                    out.append({"text": t, "style": "safe"})
     return out[:N_OPTIONS]
+
+
+def _three(pools: list[list[dict]], lang: str, ok, lead: str | None = None) -> list[dict]:
+    """1.2.122: one option of each shape (short <= 30, honest curiosity, my own voice), in that order; the AI's
+    titles first within a shape (the editor's order), then the safe ones. New ideas first, shown ones never."""
+    from . import modern
+
+    cands: list[dict] = []
+    for fresh in (True, False):
+        for pool in pools:
+            for t in pool:
+                if t["text"] not in {c["text"] for c in cands} and ok(t["text"], fresh, False):
+                    cands.append(t)
+    out: list[dict] = []
+
+    def take(t: dict) -> None:
+        item = {"text": t["text"], "style": t.get("style") or "fact"}
+        if t.get("score") is not None:
+            item["score"] = round(float(t["score"]), 3)
+        out.append(item)
+
+    for want in modern.SHAPES:
+        # my own voice: with no game event, a line I really said in the clip before any written one (with an event,
+        # "<champion> ile ... aldım" stays the voice and a quote only fills up)
+        if want == "voice" and lead == "quote":
+            order = sorted(cands, key=lambda t: t.get("style") != "quote")
+        elif lead != "quote":
+            order = [t for t in cands if t.get("style") != "quote"] + [t for t in cands if t.get("style") == "quote"]
+        else:
+            order = cands
+        for t in order:
+            if t["text"] not in {o["text"] for o in out} and modern.is_shape(t["text"], lang, want) \
+                    and all(different(t["text"], o["text"]) for o in out):
+                take(t)
+                break
+    for t in cands:  # a shape nobody wrote: the next best that still reads differently
+        if len(out) >= N_OPTIONS:
+            break
+        if t["text"] not in {o["text"] for o in out} and all(different(t["text"], o["text"]) for o in out):
+            take(t)
+    if out and lang not in modern.NO_LENGTH and not any(modern.length(o["text"]) <= modern.SHORT_MAX for o in out):
+        short = next((t for t in cands if modern.length(t["text"]) <= modern.SHORT_MAX
+                      and all(different(t["text"], o["text"]) for o in out[:-1])), None)
+        if short:  # at least one option of 30 characters or fewer
+            out[-1:] = []
+            take(short)
+            out.insert(0, out.pop())
+    out = out[:N_OPTIONS]
+    # option 1 (the one uploaded): the player's own champion with the event first; with no event, the words
+    # really said in the clip (blind test round 4: a real quote / "<champion> ile ... aldım" beat the plain lines)
+    first = None
+    if lead == "quote":
+        first = next((o for o in out if o["style"] == "quote"), None)
+    elif lead:
+        named = [o for o in out if profiles_core(o["text"]).casefold().startswith(lead.casefold())]
+        first = next((o for o in named if not modern.curious(o["text"], lang)), named[0] if named else None)
+    if first is not None:
+        out.remove(first)
+        out.insert(0, first)
+    return out
+
+
+def _said_rank(line: str, lang: str) -> float:
+    """A spoken line that reads like a reaction: an exclamation, my own voice, 4-8 words; a question to others last."""
+    from . import modern
+
+    n = len(line.split())
+    return 2.0 * line.endswith(("!", "！")) + 1.0 * modern.voice(line, lang) + 1.0 * (4 <= n <= 8) \
+        - 0.5 * line.endswith(("?", "？", "؟"))
+
+
+def profiles_core(text: str) -> str:
+    from . import profiles
+
+    return profiles.core(text)
 
 
 GENERIC: dict[str, list[str]] = {}  # 1.2.104: the calm last-resort lines live in locales.CALM_OTHER (12 languages)

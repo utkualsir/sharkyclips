@@ -7,7 +7,7 @@ import pytest
 from sharkyclips import config
 from sharkyclips.analyze import too_similar
 from sharkyclips.project import Project, write_json_atomic
-from sharkyclips.titles import longtext, natural
+from sharkyclips.titles import longtext, natural, profiles
 
 M = {"champion": "Kayle", "result": "lose", "kills": 3, "deaths": 7, "assists": 8, "multi": ""}
 
@@ -58,8 +58,9 @@ def test_never_empty_and_plain_in_every_language(lang):
 
     got = _write(Broken(), lang)
     assert len(got["titles"]) >= 2 and "Kayle" in got["body"] and got["titles"][0] == longtext.PLAIN[lang][0].format(n="Kayle")
+    long_rules = {**profiles.rules(lang), "modern": False}  # 1.2.122: the Short title form is not for the long video
     for t in got["titles"]:
-        assert len(t) <= 100 and not natural.problems(t, lang), t
+        assert len(t) <= 100 and not natural.problems(t, lang, rules=long_rules), t
     assert not natural.problems(got["body"], lang, kind="description")
 
 

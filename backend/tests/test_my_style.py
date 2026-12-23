@@ -313,12 +313,18 @@ def test_analysis_writes_shorts_metadata_in_the_creator_style(monkeypatch):
     pub = read_json(p.dir / "highlights.json")["candidates"][0]["publish"]
     text = analyze._clip_text_around(p.load_transcript(), cand)
     assert len(pub["titles"]) >= 4, pub["title_checks"]["rejected"]
+    from sharkyclips.titles import modern
+
+    shown = [o["text"] for o in pub["title_options"]]
+    for t in shown:  # 1.2.122: the options (what the card shows and shares) are in the modern form
+        assert not modern.problems(t, "tr"), (t, modern.problems(t, "tr"))
     for t in pub["titles"]:
-        assert not S.check_title(t, lang="tr", fmt="short", clip_text=text, forbidden=analyze._forbidden("delta_force")), t
-        assert "VALORANT" not in t and t != EXAMPLES[0]["title"]
+        if t not in shown:  # the template's raw drafts behind them still pass its own checks
+            assert not S.check_title(t, lang="tr", fmt="short", clip_text=text, forbidden=analyze._forbidden("delta_force")), t
+        assert "VALORANT" not in t.upper() and t != EXAMPLES[0]["title"]
     # 1.2.84: this transcript has no Whisper word probabilities, so no line counts as clearly heard: no quotes
     assert not any(S.quote_of(t) for t in pub["titles"])
-    assert any("DOUBLE KILL" in t for t in pub["titles"]) and any("REVIVE" in t for t in pub["titles"])
+    assert any("DOUBLE KILL" in t.upper() for t in pub["titles"]) and any("REVIVE" in t.upper() for t in pub["titles"])
     rej = pub["title_checks"]["rejected"]
     assert any("copies an example" in r["reason"] for r in rej) and any("really said" in r["reason"] for r in rej)
     body, tags = brand.split_tail_hashtags(pub["description"])

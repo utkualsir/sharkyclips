@@ -381,6 +381,18 @@ def submit_import(source: str, mode: str, language: str, title: str,
     return job
 
 
+def _with_bleep(project: Project, cid: str, options: dict) -> dict:
+    """1.2.122: every render path (Easy, the full tools' Render / Render all accepted, dubbing) follows the clip's
+    "Bleep swears" switch (clip > video > Settings)."""
+    try:
+        from .. import easy as E
+
+        data = E.load(project)
+        return {**options, **E.bleep_options(E.bleep_on(data, cid), pro=not data.get("easy"))}
+    except Exception:  # noqa: BLE001 - no Easy data: the options as given
+        return options
+
+
 def submit_render_clip(project_id: str, cid: str, options: dict, hook: str = "",
                        batch: dict | None = None, job_id: str | None = None, attempt: int = 1,
                        front: bool = False) -> Job:
@@ -391,6 +403,7 @@ def submit_render_clip(project_id: str, cid: str, options: dict, hook: str = "",
     cand = next((c for c in hl.get("candidates", []) if c["id"] == cid), None)
     if cand is None:
         raise SharkyClipsError(f"Clip {cid} doesn't exist any more.", "Re-run the highlight analysis.")
+    options = _with_bleep(project, cid, options)
     opts = ClipOptions.from_dict({**options, "hook_text": hook})
 
     def run(job: Job):
@@ -420,10 +433,21 @@ def submit_render_clip(project_id: str, cid: str, options: dict, hook: str = "",
 
         def stage(name_: str) -> None:
             jobs.update(job, stage=name_, progress=None if name_ == "checking_bleeps" else 0.0)
-        # 1.2.31: render_clip itself checks every bleep in the file and renders again if needed
-        res = render_clip(project, cand, opts, facecam, project.dir / "clips" / name,
-                          on_progress=lambda s: jobs.update(job, progress=min(1.0, s / max(cand["duration"], 0.1))),
-                          on_stage=stage)
+        # 1.2.122: the clip's current file + its picture fingerprint: a render that draws the same picture (only the
+        # sound changed, e.g. "Bleep swears") copies the picture and mixes the sound again
+        from ..clips import REUSE_VIDEO
+
+        old = state.load_clips(project).get(cand["id"]) or {}
+        vfp = (old.get("edits") or {}).get("video_fp")
+        token = REUSE_VIDEO.set({"path": str(project.dir / "clips" / old["file"]), "video_fp": vfp,
+                                 "encoder": old.get("encoder")} if vfp and old.get("file") else None)
+        try:
+            # 1.2.31: render_clip itself checks every bleep in the file and renders again if needed
+            res = render_clip(project, cand, opts, facecam, project.dir / "clips" / name,
+                              on_progress=lambda s: jobs.update(job, progress=min(1.0, s / max(cand["duration"], 0.1))),
+                              on_stage=stage)
+        finally:
+            REUSE_VIDEO.reset(token)
         warns: list[str] = []
         entry = {"file": name, "id": cand["id"], "rank": cand["rank"], "start": cand["start"],
                  "end": cand["end"], "duration": res.info.get("duration") or cand["duration"],
@@ -533,7 +557,9 @@ def submit_export(project_id: str, cid: str, request: dict, batch: dict | None =
         project = get_project(project_id)
         review = state.load_review(project)
         cand = state.effective_cand(_cand(project, cid), review)
-        opts = ClipOptions.from_dict({**review["options"], "hook_text": review["hooks"].get(cid, "")})
+        # 1.2.122: an export (a share's file, the full tools' Export) follows the clip's "Bleep swears" switch too
+        opts = ClipOptions.from_dict(_with_bleep(project, cid, {**review["options"],
+                                                                "hook_text": review["hooks"].get(cid, "")}))
         facecam = Facecam.from_dict(review.get("facecam"))
 
         def progress(stage: str, frac: float | None) -> None:
@@ -583,6 +609,11 @@ def _upload_source(project: Project, cid: str, source: str) -> Path:
         clip = state.load_clips(project).get(cid)
         if not clip:
             raise SharkyClipsError("Render this clip first (or export it with a YouTube preset).")
+        from .easy import bleep_stale
+
+        if bleep_stale(project, cid, clip):  # 1.2.122: made with the other "Bleep swears" choice: never uploaded
+            raise SharkyClipsError("This clip is being made again with your bleep choice.",
+                                   "It goes out as soon as it is ready.")
         return project.dir / "clips" / clip["file"]
     path = export.file_path(project, source)
     if path is None or path.suffix.lower() not in (".mp4", ".mov", ".webm"):
@@ -1652,6 +1683,8 @@ def _render_is_current(clip: dict | None, cand: dict, options: dict, hook: str, 
         return False
     defaults = ClipOptions().to_dict()
     old = {**defaults, **(clip.get("options") or {})}
+    if project is not None:
+        options = _with_bleep(project, cand["id"], options)
     want = {**options, "hook_text": hook}
     same_opts = all(old.get(k) == v for k, v in want.items() if k in defaults)
     if review is not None:
@@ -1839,7 +1872,8 @@ def api_create(body: dict, request: Request) -> dict:
 @app.put("/api/uploads")
 async def api_upload(request: Request, filename: str = Query(...), mode: str = Query("gaming"),
                      language: str = Query("auto"), easy: bool = Query(False),
-                     full_upload: bool | None = Query(None), content_language: str | None = Query(None)) -> dict:
+                     full_upload: bool | None = Query(None), content_language: str | None = Query(None),
+                     bleep: bool | None = Query(None)) -> dict:
     """Raw file upload (streamed straight to disk - works for multi-GB stream files).
     easy=true: an Easy mode project (mode "auto" = detect the content type)."""
     mode_auto = mode == "auto"
@@ -1890,6 +1924,8 @@ async def api_upload(request: Request, filename: str = Query(...), mode: str = Q
     part.replace(dest)
     import_log(f"received {name} ({size / 1024**2:.0f} MB)")
     extra = {"easy": True, "mode_auto": mode_auto} if easy else {}
+    if easy and bleep is not None:  # 1.2.122: "Bleep swears" for this video (add-video screen)
+        extra["bleep"] = bool(bleep)
     if full_upload is not None:
         extra["full_upload"] = bool(full_upload)
     if languages.get(content_language):  # 1.2.99: the language picked at the top = this video's language
@@ -2787,6 +2823,13 @@ def api_clip_video(project_id: str, cid: str, request: Request, download: bool =
         opentrace.record("clip", project_id, project, None, "missing", clip=cid, referer=ref)
         raise HTTPException(404, "Clip not rendered")
     path = project.dir / "clips" / clip["file"]
+    if download:  # 1.2.122: a file with the old "Bleep swears" choice is only watched here, never handed out
+        from . import easy as EZ
+
+        if EZ.bleep_stale(project, cid, clip):
+            EZ.ensure_renders(project, auto=False, only=cid, explicit=True)
+            raise SharkyClipsError("This clip is still being prepared with your bleep choice.",
+                                   "Try again in a moment.")
     opentrace.record("clip", project_id, project, path, "clips.json", clip=cid, referer=ref)
     title = slugify(project.load_meta().get("title") or project.id, 50)
     return FileResponse(path, media_type="video/mp4",

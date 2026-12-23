@@ -58,6 +58,10 @@ def options(project: Project):
     from .web import state
 
     o = dict((state.load_review(project).get("options") or {}))
+    from . import easy as E
+
+    if E.load(project).get("bleep") is False:  # 1.2.122: the video's "Bleep swears" switch (add-video screen)
+        o.update(E.bleep_options(False))
     return ClipOptions.from_dict({**o, "cuts": "off", "zoom": "off", "music": False, "brand": False, "loop": False,
                                   "replay": "off", "memes": "off", "chat_bubbles": False, "dub": "",
                                   "hook_flash": False, "speedup": "off"})

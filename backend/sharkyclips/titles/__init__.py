@@ -445,8 +445,9 @@ def draft_task(*, lang: str, lang_label: str, mode: str, what_happens: str, topi
 
         r = profiles.rules(lang)
         caps = {"upper": "- the whole title in CAPITAL letters (that is how this channel writes)",
-                "emphasis": "- normal sentence case; at most 1-2 KEY WORDS in capitals (like CLUTCH, PENTAKILL, 1v4, "
-                            f"ACE) within the first {KEY_WITHIN} characters; never the whole title, no Title Case",
+                "emphasis": "- normal sentence case; at most ONE key word in capitals (like PENTAKILL, CLUTCH) "
+                            f"within the first {KEY_WITHIN} characters, most titles none (KDA, ACE, 1v4 are fine); "
+                            "never the whole title, no Title Case",
                 "normal": "- normal sentence case, no words in capitals, no Title Case",
                 "none": "- one strong key word near the start"}[r["case"] if lang not in NO_CAPS_LANGS else "none"]
         emoji = ("- no emojis" if r["emoji_max"] == 0 else
@@ -472,6 +473,9 @@ def draft_task(*, lang: str, lang_label: str, mode: str, what_happens: str, topi
             "- no swearing or rude fillers (even if the streamer says them)",
             f"- {GRAMMAR_HINTS.get(lang, 'correct spelling and grammar')}",
             "- every title starts differently and is built differently",
+            "- mix three kinds: short and to the point (under 30 characters); honest curiosity (a question I ask "
+            "myself about the moment, never a promise the clip does not keep); a natural sentence in my own voice "
+            "(first person, how I would say it on stream)",
             profiles.prompt_block(lang),
         ]
     else:

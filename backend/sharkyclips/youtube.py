@@ -319,11 +319,13 @@ def deferred_list() -> list[dict]:
     return [i for i in items or [] if isinstance(i, dict) and i.get("project_id") and i.get("clip_id")]
 
 
-def defer_upload(project_id: str, clip_id: str, body: dict, now: datetime | None = None) -> dict:
+def defer_upload(project_id: str, clip_id: str, body: dict, now: datetime | None = None, soon: bool = False) -> dict:
+    """soon (1.2.122): tried again at the next tick (its file is being made again), not after the next quota reset."""
     with _lock:
         items = [i for i in deferred_list() if (i["project_id"], i["clip_id"]) != (project_id, clip_id)]
+        after = (now or datetime.now(timezone.utc)) if soon else next_reset(now)
         item = {"project_id": project_id, "clip_id": clip_id, "body": body,
-                "after": next_reset(now).isoformat(timespec="seconds"), "at": _now()}
+                "after": after.isoformat(timespec="seconds"), "at": _now()}
         _write("deferred.json", {"items": (items + [item])[-200:]})
     return item
 

@@ -19,6 +19,7 @@ from pathlib import Path
 from fastapi import APIRouter
 from fastapi.responses import FileResponse
 
+from .. import easy as E
 from .. import fullvideo, longedit, longfacts, longrender
 from ..errors import SharkyClipsError
 from ..project import Project
@@ -175,6 +176,8 @@ def replan(project: Project, d: dict | None = None) -> dict:
     with _lock:
         d = longedit.load(project) if d is None else d
         plan = longedit.finish(d["auto"], d.get("user"), longfacts.light(project))
+        if E.load(project).get("bleep") is False:  # 1.2.122: the video's "Bleep swears" switch
+            plan["bleep"] = False
         d = {**d, "plan": plan, "digest": longedit.digest(plan)}
         if d.get("chapters"):
             from .. import longchapters

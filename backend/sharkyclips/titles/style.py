@@ -216,6 +216,20 @@ def load_sample() -> dict:
     return save({**s, "enabled": True})
 
 
+def _not_app_made(examples: list[dict]) -> list[dict]:
+    """Channel examples (id "yt<video id>") that SharkyClips uploaded itself are left out (channelstyle.app_made_ids)."""
+    try:
+        from .. import channelstyle
+
+        mine = channelstyle.app_made_ids()
+    except Exception:  # noqa: BLE001
+        return examples
+    if not mine:
+        return examples
+    return [e for e in examples if not (e.get("source") in ("channel", "youtube")
+                                        and str(e.get("id") or "").removeprefix("yt") in mine)]
+
+
 def active(lang: str | None) -> dict | None:
     """The profile when it applies to this output language. With the My style template on
     (1.2.63), every output language gets a profile: the creator's examples only in the profile's
@@ -223,6 +237,7 @@ def active(lang: str | None) -> dict | None:
     from . import mytemplate
 
     p = load()
+    p = {**p, "examples": _not_app_made(p["examples"])}  # 1.2.122: never the app's own uploads as the creator's style
     tpl = mytemplate.resolved(lang or p["lang"])
     if tpl is not None:
         same = p["examples"] and (not lang or lang == p["lang"])

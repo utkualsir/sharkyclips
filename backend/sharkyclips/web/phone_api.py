@@ -121,6 +121,10 @@ def _video_for(pid: str, cid: str) -> Path | None:
     except SharkyClipsError:
         return None
     clip = state.load_clips(project).get(cid)
+    from .easy import bleep_stale
+
+    if clip and bleep_stale(project, cid, clip):
+        return None  # 1.2.122: being made again with the new "Bleep swears" choice
     return project.dir / "clips" / clip["file"] if clip else None
 
 
@@ -152,6 +156,11 @@ def _send_cards(pid: str, cids: list[str]) -> None:
     for cid in cids:
         c, clip = by.get(cid), clips.get(cid)
         if c is None or clip is None:
+            continue
+        from . import easy as EZ
+
+        if EZ.bleep_stale(project, cid, clip):  # 1.2.122: never the file with the old bleep choice
+            EZ.ensure_renders(project, auto=False, only=cid, explicit=True)
             continue
         pub = c.get("publish") or {}
         name = E.clip_prefs(data, cid)["title"] or (pub.get("titles") or [None])[0] or (c.get("text") or "")[:90]

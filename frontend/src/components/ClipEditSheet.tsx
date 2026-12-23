@@ -13,6 +13,7 @@ import { Icon } from "./Icons";
 import LiveClip, { useLiveView } from "./LiveClip";
 import { ScoreBadge } from "./ScoreWhy";
 import { QuestionEdit } from "./QuestionEdit";
+import { BleepSwitch } from "./BleepSwitch";
 import { TitleOptions } from "./TitleOptions";
 import { Modal, Toggle } from "./ui";
 import "../clipedit.css";
@@ -147,6 +148,22 @@ export function ClipEditSheet({
               </span>
             </div>
           </section>
+
+          {card.video.kind !== "none" && (
+            <section className="ces-sec">
+              <BleepSwitch
+                pid={pid}
+                cid={card.id}
+                on={card.bleep !== false}
+                shared={card.status.shared.length > 0}
+                disabled={card.status.kind === "working"}
+                onChanged={() => {
+                  setRev((r) => r + 1);
+                  onChanged();
+                }}
+              />
+            </section>
+          )}
 
           <QuestionEdit
             pid={pid}

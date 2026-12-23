@@ -7,7 +7,7 @@
 import { EmptyScreen } from "../components/Welcome";
 import { plainError } from "../plainerror";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ApiError, urls } from "../api";
+import { ApiError, easyApi, urls } from "../api";
 import { fmtTime } from "../format";
 import { useI18n } from "../i18n";
 import { TARGET_NAME, type Target } from "../multipost";
@@ -26,6 +26,7 @@ import { ManualUpload } from "../components/ManualUpload";
 import { assistApi, assistKey, type AssistAction } from "../assist";
 import { AlreadyShared } from "../components/SharedBefore";
 import { ClipEditSheet } from "../components/ClipEditSheet";
+import { BleepSwitch } from "../components/BleepSwitch";
 import SwipeDeck from "../components/SwipeDeck";
 import { ChangeTitlesButton } from "../components/TitleOptions";
 import LiveClip from "../components/LiveClip";
@@ -261,6 +262,21 @@ export function ShareBoardView({
       });
   };
   const toggle = (c: ShareCard) => setTicks([c.id], !isOn(c));
+  // 1.2.122 "Bleeps on / off" for the ticked clips: each one's own choice, only the changed ones are made again
+  const bleepMany = (on: boolean) => {
+    easyApi
+      .bleepMany(id, sel, on)
+      .then((r) => {
+        toast({
+          kind: "info",
+          text: r.changed.length ? t("bleep.bulk_done", { n: num(r.changed.length) }) : t("bleep.bulk_none"),
+          hint: r.shared.length ? t("bleep.shared_note") : !on && r.changed.length ? t("bleep.off_note") : undefined,
+        });
+        shareChanged();
+        load();
+      })
+      .catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
+  };
   const allOn = open.length > 0 && open.every(isOn);
 
   // keyboard: Esc clears the selection, Ctrl+A picks every clip shown
@@ -370,6 +386,7 @@ export function ShareBoardView({
           onQuickPick={deckCount > 0 ? openDeck : null}
           onNewClip={canCut ? () => setEditing("") : null}
           quickN={deckCount}
+          onBleeps={canCut && sel.length > 0 ? bleepMany : null}
         />
       </div>
 
@@ -396,6 +413,7 @@ export function ShareBoardView({
               onRetry={() => retry([c.id])}
               onUnschedule={() => unschedule([c.id])}
               onScoreChanged={load}
+              bleepOk={canCut}
             />
           ))}
         </ul>
@@ -583,6 +601,7 @@ function Tile({
   onRetry,
   onUnschedule,
   onScoreChanged,
+  bleepOk,
 }: {
   pid: string;
   c: ShareCard;
@@ -596,6 +615,8 @@ function Tile({
   onRetry: () => void;
   onUnschedule: () => void;
   onScoreChanged: () => void;
+  /** 1.2.122: "Bleep swears" on the card (never on a video from photos) */
+  bleepOk?: boolean;
 }) {
   const { t, lang, num } = useI18n();
   const vid = useRef<HTMLVideoElement>(null);
@@ -805,6 +826,9 @@ function Tile({
             </p>
           ))}
         {kind === "working" && <ProgressBar value={s.progress} label={label} />}
+        {bleepOk && hasVideo && (
+          <BleepSwitch pid={pid} cid={c.id} on={c.bleep !== false} shared={shared} disabled={pending || kind === "working"} compact title={c.title} onChanged={onScoreChanged} />
+        )}
         <div className="sh-actions">
           {kind === "failed" && (
             <button type="button" className="btn btn-primary" onClick={onRetry}>
@@ -838,7 +862,18 @@ function Tile({
 // ---------------------------------------------------------------- the board's "More" menu (1.2.102)
 
 /** Quick pick and "Make a clip yourself": there when you want them, off the main screen. */
-function BoardMenu({ onQuickPick, onNewClip, quickN }: { onQuickPick: (() => void) | null; onNewClip: (() => void) | null; quickN: number }) {
+function BoardMenu({
+  onQuickPick,
+  onNewClip,
+  quickN,
+  onBleeps,
+}: {
+  onQuickPick: (() => void) | null;
+  onNewClip: (() => void) | null;
+  quickN: number;
+  /** 1.2.122 "Bleeps on / off" for the ticked clips */
+  onBleeps: ((on: boolean) => void) | null;
+}) {
   const { t, num } = useI18n();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -858,7 +893,7 @@ function BoardMenu({ onQuickPick, onNewClip, quickN }: { onQuickPick: (() => voi
       window.removeEventListener("keydown", esc);
     };
   }, [open]);
-  if (!onQuickPick && !onNewClip) return null;
+  if (!onQuickPick && !onNewClip && !onBleeps) return null;
   const pick = (fn: () => void) => () => {
     setOpen(false);
     fn();
@@ -879,6 +914,16 @@ function BoardMenu({ onQuickPick, onNewClip, quickN }: { onQuickPick: (() => voi
             <button type="button" data-testid="ce-new" onClick={pick(onNewClip)}>
               <Icon name="scissors" size={15} /> {t("ce.new_btn")}
             </button>
+          )}
+          {onBleeps && (
+            <>
+              <button type="button" data-testid="bleep-bulk-on" onClick={pick(() => onBleeps(true))}>
+                <Icon name="volume-x" size={15} /> {t("bleep.bulk_on")}
+              </button>
+              <button type="button" data-testid="bleep-bulk-off" onClick={pick(() => onBleeps(false))}>
+                <Icon name="volume" size={15} /> {t("bleep.bulk_off")}
+              </button>
+            </>
           )}
         </div>
       )}

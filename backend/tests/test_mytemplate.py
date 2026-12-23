@@ -269,10 +269,12 @@ def test_analysis_writes_shorts_in_the_template(monkeypatch):
     _fake(monkeypatch, fake)
     analyze.analyze_project(p, out_lang="tr", translate=False)
     pub = read_json(p.dir / "highlights.json")["candidates"][0]["publish"]
-    assert len(pub["titles"]) == M.TITLE_OPTIONS, pub["title_checks"]["rejected"]
-    for t in pub["titles"]:
-        assert t.endswith(" #Shorts") and t == t.upper().replace("#SHORTS", "#Shorts") or "YI" in t, t
-        assert len(t) <= 100
+    # 1.2.122: the template gives the ideas, the modern form decides the look (normal case, 20-40 characters)
+    from sharkyclips.titles import modern
+
+    assert len(pub["title_options"]) == M.TITLE_OPTIONS, pub["title_checks"]["rejected"]
+    for t in pub["titles"][:M.TITLE_OPTIONS]:
+        assert len(t) <= 100 and not modern.problems(t.removesuffix(" #Shorts"), "tr"), t  # #Shorts: at sharing
     body, tags = brand.split_tail_hashtags(pub["description"])
     assert body.startswith("Selamlar! Bu bölümde Master Yi") and "Zed" not in body and "Baron" not in body
     # 1.2.84: Shorts get 3-5 hashtags of THIS clip (channel tag, game, champion, role / event)

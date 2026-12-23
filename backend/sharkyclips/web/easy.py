@@ -108,6 +108,7 @@ def wanted(project: Project, cand: dict, data: dict, review: dict, style: str, m
     """(render options, hook text) Easy mode wants for this clip."""
     prefs = E.clip_prefs(data, cand["id"])
     opts, hk = E.render_options(prefs, style, music_ok, E.fx_options(data))
+    opts.update(E.bleep_options(E.bleep_on(data, cand["id"])))  # 1.2.122: clip > video > on
     if data.get("v2"):  # Easy 2.0: pacing, the hook check, the banner, the Shorts safe zone
         from .. import hooks
 
@@ -448,6 +449,15 @@ def _plan_meta(project: Project, cand: dict, prefs: dict) -> dict:
     return {**item, "meta": meta}
 
 
+def bleep_stale(project: Project, cid: str, clip: dict | None) -> bool:
+    """1.2.122: the clip's file was made with the other "Bleep swears" choice: it must never be shared (a new one is
+    being made, or is made now). A file from before the switch counts as made with bleeps."""
+    if not clip:
+        return False
+    made_on = (clip.get("options") or {}).get("bleep_audio") is not False
+    return made_on != E.bleep_on(E.load(project), cid)
+
+
 def clip_step(project: Project, cand: dict) -> tuple[str, dict]:
     """The publish loop's next step for an Easy clip: upload the rendered 9:16 clip itself."""
     # 1.2.108: what this clip still waits for (its swear check, its render) goes before any analysis
@@ -466,6 +476,11 @@ def clip_step(project: Project, cand: dict) -> tuple[str, dict]:
     if j is not None and j.status in ACTIVE:
         return "wait", {"reason": "render"}
     clip = state.load_clips(project).get(cand["id"])
+    if clip and (project.dir / "clips" / clip["file"]).is_file() and bleep_stale(project, cid, clip):
+        ensure_renders(project, auto=False, only=cid, explicit=True)  # 1.2.122: never the file with the old sound
+        A.jobs.hurry_clip(project.id, cid)
+        j = _render_jobs(project.id).get(cid)  # no render started -> the watchdog says so
+        return "wait", {"reason": "render" if j is not None and j.status in ACTIVE else "render_missing"}
     if clip and (project.dir / "clips" / clip["file"]).is_file():
         if state.bleep_hold(project, cand["id"]):  # 1.2.31: a swear is still heard: the user checks first
             return "wait", {"reason": "bleep_check"}
@@ -546,7 +561,9 @@ def download(project: Project, cid: str, folder: Path | None = None) -> dict:
     cand = A._cand(project, cid)
     clip = state.load_clips(project).get(cid)
     src = project.dir / "clips" / clip["file"] if clip else None
-    if src is None or not src.is_file():
+    if src is None or not src.is_file() or bleep_stale(project, cid, clip):  # 1.2.122: never the old sound
+        if src is not None and src.is_file():
+            ensure_renders(project, auto=False, only=cid, explicit=True)
         raise SharkyClipsError("This clip is still being prepared.", "Try again when its preview plays.")
     prefs = E.clip_prefs(E.load(project), cid)
     meta = pub.prefill(project, cand)
@@ -608,7 +625,9 @@ def _mark_import(job: Job) -> None:
         if mode != meta.get("mode"):
             meta["mode"] = mode
             project.save_meta(meta)
-    E.save(project, easy=True, mode_auto=auto, created_at=state.now_iso(), fx=True, v2=True, gfx=True)
+    # 1.2.122: the video's "Bleep swears" = the add-video screen's choice, else the Settings default right now
+    bleep = job.params.get("bleep") if isinstance(job.params.get("bleep"), bool) else E.bleep_default()
+    E.save(project, easy=True, mode_auto=auto, created_at=state.now_iso(), fx=True, v2=True, gfx=True, bleep=bleep)
     if job.params.get("sample"):
         from .. import sample
 
@@ -705,6 +724,12 @@ def on_job_finished(job: Job) -> None:
         shape_first(project, data)  # 1.2.99: before its swear check (shaping may move its range)
     if job.kind in PIPE and job.status == "done" and pipeline_busy(pid):
         render_first(project, data)  # 1.2.99: the best clip's video while the others are analysed
+    if job.kind == "render" and job.status == "done":
+        # 1.2.122: the switch was flipped while this render was queued / running: it was made with the old choice,
+        # so the promised background remake happens now (that clip only)
+        rc = job.params.get("clip_id")
+        if rc and bleep_stale(project, rc, state.load_clips(project).get(rc)):
+            ensure_renders(project, auto=False, only=rc, explicit=True)
     if job.kind not in PIPE | {"render"} or pipeline_busy(pid):
         return
     # polish-1: a finished job never re-makes clips that already have a video.
@@ -1053,6 +1078,8 @@ def api_create(body: dict, request: Request) -> dict:
     real = mode if mode != "auto" else (config.get("default_mode") or "gaming")
     title = source if is_url(source) else Path(source).name
     extra = {"easy": True, "mode_auto": mode == "auto"}
+    if isinstance(body.get("bleep"), bool):  # 1.2.122: "Bleep swears" for this video
+        extra["bleep"] = body["bleep"]
     from .. import languages
 
     if languages.get(body.get("content_language")):  # 1.2.99: the language picked at the top
@@ -1200,8 +1227,18 @@ def api_edit(project_id: str, cid: str, body: dict) -> dict:
         from .. import question
 
         changes["question_text"] = question.own(body["question_text"])
+    bleep_before = None
+    if "bleep" in body:  # 1.2.122 "Bleep swears" of this clip (None = the video's choice)
+        if body["bleep"] is not None and not isinstance(body["bleep"], bool):
+            raise SharkyClipsError("Bleep must be on or off.")
+        changes["bleep"] = body["bleep"]
+        bleep_before = E.bleep_on(E.load(project), cid)
     if changes:
         E.set_clip_prefs(project, cid, **changes)
+    if bleep_before is not None and E.bleep_on(E.load(project), cid) != bleep_before:
+        from . import multipost
+
+        multipost.bleep_changed(project, cid)  # a file made for posting by hand under the old choice: never offered
     if "start" in body or "end" in body:
         review = state.load_review(project)
         cur = dict(review["edits"].get(cid) or {})
@@ -1217,6 +1254,35 @@ def api_edit(project_id: str, cid: str, body: dict) -> dict:
             return view(project)
     ensure_renders(project, auto=False, only=cid, explicit=True)  # the user changed this clip
     return view(project)
+
+
+@router.post("/api/easy/projects/{project_id}/bleep")
+def api_bleep_many(project_id: str, body: dict) -> dict:
+    """1.2.122 the board's "Bleeps on / off" for the ticked clips: each clip's own choice is set and only the clips whose
+    choice really changed get a new file (in the background; the picture is copied when only the sound changes). A clip
+    that is already shared changes on this computer only: nothing is posted again."""
+    project = _project(project_id)
+    state.refuse_first_look(project)
+    on = body.get("on")
+    if not isinstance(on, bool):
+        raise SharkyClipsError("Bleep must be on or off.")
+    hl = _hl(project)
+    known = {c["id"] for c in hl.get("candidates") or []}
+    ids = [str(x) for x in body.get("clip_ids") or [] if str(x) in known][:200]
+    if not ids:
+        raise SharkyClipsError("Tick the clips first.")
+    data = E.load(project)
+    changed = [cid for cid in ids if E.bleep_on(data, cid) != on]
+    from . import multipost
+
+    for cid in ids:
+        E.set_clip_prefs(project, cid, bleep=on)
+    for cid in changed:  # a file made for posting by hand under the old choice is never offered again
+        multipost.bleep_changed(project, cid)
+    shared = [cid for cid in changed if is_shared(project, cid)]
+    for cid in changed:
+        ensure_renders(project, auto=False, only=cid, explicit=True)
+    return {"changed": changed, "shared": shared}
 
 
 def _voices_for_new_part(project: Project, cid: str) -> bool:
@@ -1444,7 +1510,15 @@ def api_titles_again(project_id: str, cid: str, body: dict | None = None) -> dic
                        "hint": "Check that the AI is switched on in Settings, or type the title yourself."}, "job": None}
     opts = {" ".join(str(o.get("text") or "").split()) for o in pub.get("title_options") or []}
     prefs = E.clip_prefs(E.load(project), cid)
-    if prefs.get("title") and " ".join(prefs["title"].split()) in opts:
+    if is_shared(project, cid):
+        # 1.2.122: a shared clip keeps the title it went out with; the new options are only offered
+        if not prefs.get("title"):
+            from . import share as SH
+
+            now = SH._title(project, cand, E.load(project), P.load())  # what it went out with (plan / typed / AI)
+            if now:
+                E.set_clip_prefs(project, cid, title=str(now))
+    elif prefs.get("title") and " ".join(prefs["title"].split()) in opts:
         E.set_clip_prefs(project, cid, title=None)
     want_desc = bool((body or {}).get("description"))
     if want_desc:  # the typed description goes too, so the new one shows (a typed title stays)

@@ -154,15 +154,199 @@ def patterns(titles: list[str], lang: str) -> list[str]:
     return out
 
 
+# ------------------------------------------------------------------ 1.2.122 (phase 13): what works for LoL clips
+# Only LoL player / clip channels (never the official brand channels), each channel's Shorts of the last 6 months
+# (its newest 40 when the dates can't be read), success = views / the channel's own median (so a big channel does
+# not decide everything): the top 25% and the bottom 25% of every channel are compared feature by feature.
+
+LOL_QUERIES = {
+    "tr": ["lol türkçe shorts", "league of legends türkçe shorts", "lol komik anlar shorts", "lol pentakill türkçe",
+           "lol tr shorts outplay", "lol türkiye yayın anları", "lol türkçe komik shorts", "lol tr yayıncı shorts",
+           "lol türkçe jungle shorts", "lol türkçe mid shorts", "lol tr pentakill shorts", "lol türkçe kombo"],
+    "en": ["league of legends shorts", "lol shorts funny", "league of legends outplay shorts", "lol pentakill shorts",
+           "league of legends clips shorts", "lol stream highlights shorts", "league of legends funny moments shorts",
+           "lol jungle shorts", "lol challenger shorts", "league of legends 1v5 shorts"],
+}
+OFFICIAL = re.compile(r"league\s*of\s*legends|riot|valorant|apex\s*legends|lol\s*esports|wild\s*rift|teamfight\s*tactics|"
+                      r"\blck\b|\blec\b|\blcs\b|\blpl\b|\bworlds\b|arcane|playstation|xbox", re.I)
+LOL_CHANNELS = 8
+LOL_SCAN = 60          # newest Shorts looked at per channel (the 6-month window is cut from them)
+LOL_FALLBACK = 40      # newest N when no date can be read
+SIX_MONTHS_DAYS = 183
+LOL_WORDS = {"lol", "league", "baron", "drake", "dragon", "penta", "pentakill", "quadra", "triple", "double", "ace",
+             "outplay", "jungle", "jungler", "mid", "top", "adc", "support", "supp", "gank", "solo", "elo", "ranked",
+             "challenger", "grandmaster", "master", "diamond", "flash", "ult", "ulti", "nexus", "tower", "kule",
+             "kill", "ezreal", "yasuo", "teemo"}
+EVENT_WORDS = {"penta", "pentakill", "quadra", "quadrakill", "triple", "double", "ace", "baron", "steal", "outplay",
+               "1v1", "1v2", "1v3", "1v4", "1v5", "shutdown", "flash", "dragon", "drake", "nexus", "çaldım", "çaldık"}
+FIRST_PERSON = {
+    "en": re.compile(r"(?<![\w'])(i|i'm|im|i've|my|me|mine)(?![\w'])", re.I),
+    "tr": re.compile(r"(?<!\w)(ben|beni|bana|benim)(?!\w)|\w(?:d|t)(?:ı|i|u|ü)m(?!\w)|\w(?:ı|i|u|ü)yorum(?!\w)|"
+                     r"\w(?:d|t)(?:ı|i|u|ü)k(?!\w)", re.I),
+}
+
+
+def _champions() -> set[str]:
+    d = json.loads((ROOT / "backend/sharkyclips/titles/game_banks/lol.json").read_text(encoding="utf-8"))
+    out = set()
+    for v in (d.get("terms") or {}).get("champions") or []:
+        out.add(str(v).lower())
+        out.update(w.lower() for w in re.findall(r"[^\W\d_]{3,}", str(v)))
+    return out
+
+
+def _lol_share(titles: list[str], champs: set[str]) -> float:
+    if not titles:
+        return 0.0
+    words = champs | LOL_WORDS
+    return sum(1 for t in titles if {w.lower() for w in re.findall(r"[^\W\d_]{2,}|\d+v\d+", t)} & words) / len(titles)
+
+
+def lol_lang_ok(title: str, lang: str, champs: set[str]) -> bool:
+    """lang_ok without the champion / game words (a title full of names is not 'another language')."""
+    words = [w for w in re.findall(r"[^\W\d_]{3,}", title) if w.lower() not in champs and w.lower() not in LOL_WORDS]
+    return lang_ok(" ".join(words), lang) if words else lang == "en"
+
+
+def _video(vid: str) -> tuple[int, str] | None:
+    out = ytdlp("--skip-download", "--print", "%(view_count)s\t%(upload_date)s", f"https://www.youtube.com/shorts/{vid}",
+                timeout=60)
+    if not out:
+        return None
+    p = out[-1].split("\t")
+    if len(p) < 2 or not p[0].isdigit():
+        return None
+    return int(p[0]), p[1] if re.fullmatch(r"\d{8}", p[1] or "") else ""
+
+
+def title_features(title: str, lang: str, champs: set[str]) -> dict:
+    c = profiles.core(title)
+    words = re.findall(r"[^\W_]+(?:'[^\W_]+)?", c)
+    low = [w.lower() for w in words]
+    first = low[0] if low else ""
+    first3 = set(low[:3])
+    kind = ("champion" if first in champs else "event" if first in EVENT_WORDS else
+            "number" if re.fullmatch(r"\d.*", first or "x") else "other")
+    return {"len": len(c), "upper": profiles.caps_kind(title) == "upper", "emphasis": profiles.caps_kind(title) == "emphasis",
+            "emoji": len(profiles.emojis(title)), "any_emoji": bool(profiles.emojis(title)),
+            "question": c.rstrip("!").endswith(("?", "？")), "bang": c.endswith(("!", "！")),
+            "double_mark": bool(re.search(r"[!！]{2,}|\?!|!\?", title)),
+            "first_person": bool(FIRST_PERSON.get(lang, FIRST_PERSON["en"]).search(c)),
+            "champion": bool(set(low) & champs), "champion_first3": bool(first3 & champs),
+            "event_first3": bool(first3 & EVENT_WORDS), "first_kind": kind,
+            "hashtag": bool(profiles.HASHTAG.search(title)), "quote": bool(re.search(r"[\"“”«»]", title)),
+            "number": bool(re.search(r"\d", c)), "short30": len(c) <= 30, "in20_40": 20 <= len(c) <= 40}
+
+
+def _summ(rows: list[dict]) -> dict:
+    n = len(rows) or 1
+    out: dict = {"n": len(rows)}
+    lens = sorted(r["len"] for r in rows)
+    out["len_median"] = lens[len(lens) // 2] if lens else 0
+    out["emoji_mean"] = round(sum(r["emoji"] for r in rows) / n, 2)
+    for k in ("upper", "emphasis", "any_emoji", "question", "bang", "double_mark", "first_person", "champion",
+              "champion_first3", "event_first3", "hashtag", "quote", "number", "short30", "in20_40"):
+        out[k] = round(sum(1 for r in rows if r[k]) / n, 3)
+    for k in ("champion", "event", "number", "other"):
+        out[f"first_{k}"] = round(sum(1 for r in rows if r["first_kind"] == k) / n, 3)
+    return out
+
+
+def collect_lol(lang: str, raw: Path | None) -> dict:
+    from concurrent.futures import ThreadPoolExecutor
+    from datetime import datetime, timedelta
+
+    champs = _champions()
+    found: dict[str, dict] = {}
+    official: set[str] = set()
+    for q in LOL_QUERIES[lang]:
+        for ln in ytdlp("--flat-playlist", "--print", "%(channel_url)s\t%(channel)s\t%(view_count)s\t%(title)s",
+                        f"ytsearch{SEARCH_N}:{q}"):
+            parts = ln.split("\t")
+            if len(parts) < 4 or not parts[0].startswith("http"):
+                continue
+            url, name, views, title = parts[0], parts[1], parts[2], "\t".join(parts[3:])
+            if OFFICIAL.search(name or ""):
+                official.add(url)
+                continue  # the brand's own channels are not creators
+            c = found.setdefault(url, {"name": name, "views": 0, "hits": 0, "native": 0})
+            c["views"] += int(views) if views.isdigit() else 0
+            c["hits"] += 1
+            c["native"] += lol_lang_ok(title, lang, champs)
+    ranked = sorted((c | {"url": u} for u, c in found.items() if c["native"] >= max(1, c["hits"] // 2)),
+                    key=lambda c: (-c["hits"], -c["views"]))
+    cutoff = (datetime.now() - timedelta(days=SIX_MONTHS_DAYS)).strftime("%Y%m%d")
+    rows_all: list[dict] = []
+    sources, skipped = [], {"official": len(official), "not_lol": 0, "language": 0, "too_few": 0}
+    raw_rows = []
+    for c in ranked:
+        if len(sources) >= LOL_CHANNELS:
+            break
+        flat = ytdlp("--flat-playlist", "--playlist-end", str(LOL_SCAN), "--print", "%(id)s\t%(title)s",
+                     c["url"].rstrip("/") + "/shorts")
+        items = [(p[0], "\t".join(p[1:])) for p in (ln.split("\t") for ln in flat) if len(p) >= 2]
+        if len([1 for _i, t in items if lol_lang_ok(t, lang, champs)]) < max(8, len(items) // 2):
+            skipped["language"] += 1
+            continue
+        if _lol_share([t for _i, t in items], champs) < 0.25 and c["hits"] < 3:
+            skipped["not_lol"] += 1
+            continue  # not a LoL channel (variety / other games)
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            info = list(ex.map(lambda it: _video(it[0]), items))
+        skipped["unread"] = skipped.get("unread", 0) + sum(1 for x in info if x is None)
+        vids = [(i, t, inf[0], inf[1]) for (i, t), inf in zip(items, info) if inf and lol_lang_ok(t, lang, champs)]
+        dated = [v for v in vids if v[3]]
+        if len(dated) >= len(vids) * 0.8 and dated:
+            window = [v for v in dated if v[3] >= cutoff]
+            how = "6 months"
+        else:
+            window, how = vids[:LOL_FALLBACK], "newest 40"
+        if len(window) < 8:
+            skipped["too_few"] += 1
+            continue
+        views = sorted(v[2] for v in window)
+        med = max(1, views[len(views) // 2])
+        ranked_w = sorted(window, key=lambda v: v[2] / med)
+        q = max(1, len(ranked_w) // 4)
+        for pos, (_vid, title, vc, _d) in enumerate(ranked_w):
+            f = title_features(title, lang, champs)
+            f["group"] = "bottom" if pos < q else "top" if pos >= len(ranked_w) - q else "mid"
+            f["ratio"] = round(vc / med, 3)
+            rows_all.append(f)
+            raw_rows.append({"channel": c["name"], "title": title, "views": vc, "ratio": f["ratio"], "group": f["group"]})
+        sources.append({"channel": c["name"], "url": c["url"], "shorts_used": len(window), "window": how})
+        print(f"  {lang}: {c['name']}: {len(window)} Shorts ({how})", flush=True)
+    if raw:
+        raw.mkdir(parents=True, exist_ok=True)
+        (raw / f"lol-{lang}.json").write_text(json.dumps(raw_rows, ensure_ascii=False, indent=1), encoding="utf-8")
+    top = [r for r in rows_all if r["group"] == "top"]
+    bottom = [r for r in rows_all if r["group"] == "bottom"]
+    m = profiles.measure([r["title"] for r in raw_rows], None, lang)
+    return {"collected": date.today().isoformat(), "titles": m, "sources": sources, "skipped": skipped,
+            "top": _summ(top), "bottom": _summ(bottom), "all": _summ(rows_all),
+            "note": "success = views / the channel's own median; top / bottom = each channel's best / worst 25%"}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--langs", default=",".join(profiles.LANGS))
     ap.add_argument("--raw", help="folder for the raw titles (outside the repo)")
     ap.add_argument("--out", default=str(profiles.DATA))
+    ap.add_argument("--lol", action="store_true", help="1.2.122: LoL creator channels only, success vs channel median")
     a = ap.parse_args()
     out_path = Path(a.out)
     data = json.loads(out_path.read_text(encoding="utf-8")) if out_path.is_file() else {}
     data.setdefault("profiles", {})
+    if a.lol:
+        for lang in a.langs.split(","):
+            t = time.time()
+            res = collect_lol(lang, Path(a.raw) if a.raw else None)
+            data["profiles"].setdefault(lang, {})["lol"] = res
+            print(f"{lang}: {res['all']['n']} LoL Shorts from {len(res['sources'])} channels in {time.time() - t:.0f} s",
+                  flush=True)
+            print(json.dumps({"top": res["top"], "bottom": res["bottom"]}, ensure_ascii=False), flush=True)
+        out_path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+        return
     for lang in a.langs.split(","):
         t = time.time()
         prof = collect(lang, Path(a.raw) if a.raw else None)

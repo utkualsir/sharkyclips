@@ -211,7 +211,9 @@ def test_punchy_pick_covers_the_formulas():
     out = T.pick(pool, punchy=True, lang="tr")
     assert len(out) == 6 and {t["style"] for t in out} == set(T.FORMULAS)
     assert sum(bool(T._end_emoji(t["text"])) for t in out) <= 3
-    assert not T.punchy_problems(out, "tr") or all("emoji" not in p for p in T.punchy_problems(out, "tr"))
+    # 1.2.122: the modern form wants emojis on few titles (about 15%): 3 of 6 is flagged now
+    emo = sum(bool(T._end_emoji(t["text"])) for t in out)
+    assert (emo <= 1) or any("emoji" in p for p in T.punchy_problems(out, "tr"))
 
 
 def test_game_specific_examples_never_leak_to_other_games():

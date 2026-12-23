@@ -49,7 +49,7 @@ def _game_running() -> bool:
     return r.returncode == 3
 
 
-def prepare(out: Path, n: int) -> list[tuple[str, str]]:
+def prepare(out: Path, n: int, only: str | None = None) -> list[tuple[str, str]]:
     real_home = Path(os.environ.get("SHARKYCLIPS_HOME") or Path.home() / ".sharkyclips")
     home, ws = out / "home", out / "ws"
     home.mkdir(parents=True)
@@ -58,8 +58,9 @@ def prepare(out: Path, n: int) -> list[tuple[str, str]]:
     real_ws = Path(cfg.get("workspace_dir") or ROOT / "workspace")
     cfg["workspace_dir"] = str(ws)
     (home / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
-    if (real_home / "style").is_dir():
-        shutil.copytree(real_home / "style", home / "style")
+    for sub in ("style", "history"):  # 1.2.122: history = which YouTube videos the app uploaded itself
+        if (real_home / sub).is_dir():
+            shutil.copytree(real_home / sub, home / sub)
     sys.path.insert(0, str(ROOT / "backend"))
     os.environ.update({"SHARKYCLIPS_HOME": str(home), "SHARKYCLIPS_NO_MIGRATE": "1", "SHARKYCLIPS_LOL_EVENTS": "0",
                        "SHARKYCLIPS_DOWNLOADS": str(out / "dl"), "SHARKYCLIPS_QUEUE_HOME": str(out / "queue")})
@@ -68,7 +69,9 @@ def prepare(out: Path, n: int) -> list[tuple[str, str]]:
     picks: list[tuple[str, str]] = []
     projects = sorted([p for p in real_ws.iterdir() if (p / "highlights.json").is_file() and (p / "transcript.json").is_file()],
                       key=lambda p: -p.stat().st_mtime)
-    per = max(2, -(-n // max(1, min(len(projects), 8))))
+    if only:  # 1.2.122: one project's clips (the 10-clip old / new table)
+        projects = [p for p in projects if p.name == only]
+    per = n if only else max(2, -(-n // max(1, min(len(projects), 8))))
     for src in projects:
         if len(picks) >= n:
             break
@@ -87,10 +90,10 @@ def prepare(out: Path, n: int) -> list[tuple[str, str]]:
     return picks
 
 
-def run(out: Path, n: int) -> None:
+def run(out: Path, n: int, only: str | None = None) -> None:
     t0 = time.time()
     before_pids = set(_ollama_pids())
-    picks = prepare(out, n)
+    picks = prepare(out, n, only)
     from sharkyclips import analyze
     from sharkyclips.project import get_project
     from sharkyclips.titles import shortform
@@ -140,7 +143,26 @@ def run(out: Path, n: int) -> None:
                                                ensure_ascii=False, indent=1), encoding="utf-8")
     (out / "key.json").write_text(json.dumps({"items": [{"i": i + 1, **x} for i, x in enumerate(items)], "rows": rows},
                                              ensure_ascii=False, indent=1), encoding="utf-8")
+    # 1.2.122: old option 1 against new option 1 per clip, A / B drawn at random (pairs.json has no labels)
+    rnd = random.Random(122)
+    pairs, pkey = [], []
+    for i, r in enumerate(rows, start=1):
+        old = (r["before"] or [""])[0]
+        new = r["after"][0] if r["after"] else ""
+        flip = rnd.random() < 0.5
+        pairs.append({"i": i, "A": new if flip else old, "B": old if flip else new})
+        pkey.append({"i": i, "new": "A" if flip else "B"})
+    (out / "pairs.json").write_text(json.dumps(pairs, ensure_ascii=False, indent=1), encoding="utf-8")
+    (out / "pairs_key.json").write_text(json.dumps(pkey, indent=1), encoding="utf-8")
     print(f"{len(rows)} generated + {len(real)} real titles -> {out / 'blind.json'}", flush=True)
+
+
+def score_pairs(out: Path, answers: Path) -> None:
+    """answers: {"pick": {"1": "A", ...}} = the title a judge would rather see on a Short (no labels shown)."""
+    key = {str(x["i"]): x["new"] for x in json.loads((out / "pairs_key.json").read_text(encoding="utf-8"))}
+    pick = json.loads(answers.read_text(encoding="utf-8"))["pick"]
+    wins = sum(1 for i, k in key.items() if pick.get(i) == k)
+    print(json.dumps({"pairs": len(key), "new_style_wins": wins}))
 
 
 def score(out: Path, answers: Path) -> None:
@@ -159,12 +181,16 @@ if __name__ == "__main__":
     ap.add_argument("--out", required=True)
     ap.add_argument("--n", type=int, default=20)
     ap.add_argument("--score")
+    ap.add_argument("--score-pairs")
+    ap.add_argument("--project", help="only this project's clips (folder name)")
     a = ap.parse_args()
     o = Path(a.out)
-    if a.score:
+    if a.score_pairs:
+        score_pairs(o, Path(a.score_pairs))
+    elif a.score:
         score(o, Path(a.score))
     else:
         if o.exists() and any(o.iterdir()):
             raise SystemExit("--out must be an empty folder")
         o.mkdir(parents=True, exist_ok=True)
-        run(o, a.n)
+        run(o, a.n, a.project)

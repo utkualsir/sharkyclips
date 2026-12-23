@@ -55,6 +55,7 @@ def _render_options(project, cand: dict) -> tuple[dict, str]:
     rp = prefs.get("replay")
     if rp is not None:  # 1.2.102: the clip's own slow-motion replay switch (Edit), also in a Pro project
         opts["replay"] = "auto" if rp else "off"
+    opts.update(E.bleep_options(E.bleep_on(data, cand["id"]), pro=True))  # 1.2.122 "Bleep swears", also in Pro
     from .. import question
 
     opts["question"] = question.text_for(project, cand["id"], prefs)

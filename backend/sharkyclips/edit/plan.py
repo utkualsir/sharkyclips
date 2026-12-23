@@ -155,6 +155,9 @@ class EditPlan:
     bleep_src: list[tuple[float, float]] = field(default_factory=list)  # the same, in source time
     strictness: str = "normal"
     censor_full: bool = False  # captions: "****" instead of "a***" (bleep_visual)
+    # 1.2.122 "Bleep swears" off on a clip with swears: rendered the planned way all the same, so switching the bleep
+    # keeps the same picture pipeline (and a render whose picture doesn't change only mixes the sound again)
+    sound_kept: bool = False
     warnings: list[str] = field(default_factory=list)  # e.g. "swear_check_failed", "swear_safety_net"
     swears: list[dict] = field(default_factory=list)  # review list: edit/swears.py items + "bleep"
     speakers: dict = field(default_factory=dict)  # {"me": "custom name" | "", "f1": ...} (voice pass)
@@ -204,7 +207,7 @@ class EditPlan:
 
     @property
     def active(self) -> bool:
-        return (self.audio_active or self.zooms or self.brand is not None or self.loop is not None
+        return (self.audio_active or self.sound_kept or self.zooms or self.brand is not None or self.loop is not None
                 or self.fx is not None or self.dub is not None or self.graphics is not None)
 
     def frames(self) -> list[tuple[int, int]]:
@@ -688,6 +691,14 @@ def build(project: Project, cand: dict, opts, *, vertical: bool = True, fps: flo
                        and not any(f[0] < b and f[1] > a for a, b in pinned)]  # your own edges win
         plan.bleep_src = merge(ranges, BLEEP_MERGE_GAP)
         plan.bleeps = plan.out_ranges(plan.bleep_src)
+        if not getattr(opts, "bleep_audio", True):
+            # 1.2.122 "Bleep swears" off: the swears are still found (the captions stay censored), but the sound
+            # keeps the original voice: no bleep ranges, so no tone, no badge and no re-listen either
+            plan.sound_kept = bool(plan.bleep_src)
+            plan.bleep_src, plan.bleeps = [], []
+            plan.censor_full = False
+            # no "couldn't bleep" / "bleeps are still on" notes about a sound the user chose to keep
+            plan.warnings = [w for w in plan.warnings if w not in ("swear_check_failed", "swear_safety_net")]
     for it in plan.swears:
         if it.get("i") is not None and it["status"] == "maybe" and not it["bleep"]:
             words[it["i"]]["maybe"] = True

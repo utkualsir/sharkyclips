@@ -511,7 +511,7 @@ def test_titles_say_what_happened_from_the_events():
     en = quality.safe_titles(facts, "skill", "en", n=4)
     assert any("PENTAKILL WITH VIKTOR" in t for t in en)
     opts = options.build([], facts=facts, moment="skill", lang="tr")
-    assert len(opts) == 3 and any("PENTAKILL" in o["text"] for o in opts)
+    assert len(opts) == 3 and any("pentakill" in o["text"].casefold() for o in opts)  # 1.2.122: normal case
     # no events: no event is claimed
     plain = options.build([], facts={"events": [], "terms": []}, moment="funny", lang="en")
     assert len(plain) == 3 and not any("KILL" in o["text"] or "BARON" in o["text"] for o in plain)

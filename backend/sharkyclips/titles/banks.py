@@ -409,10 +409,12 @@ def clip_facts(bank: dict, c: dict, transcript: dict | None) -> dict:
                        "search": (e.get("search") or fmt(e.get("label") or key)).lower(),
                        "hashtags": list(e.get("hashtags") or []), "tags": [fmt(t) for t in e.get("tags") or []]})
 
-    def add_term(term: str, kind: str) -> None:
+    def add_term(term: str, kind: str, src: str = "said") -> None:
+        # src (1.2.122): "game" = from the game's own events (the player's champion), "said" = heard in the clip
+        # (anybody: an ally, an enemy); "<name> ile" titles only use a "game" name
         if term.casefold() not in seen_t:
             seen_t.add(term.casefold())
-            terms.append({"term": term, "kind": kind})
+            terms.append({"term": term, "kind": kind, "src": src})
 
     by_name = {norm(t): (t, k) for t, k in all_terms(bank)}
     for r in sorted(c.get("reasons") or [], key=lambda r: r.get("t", 0)):
@@ -421,7 +423,7 @@ def clip_facts(bank: dict, c: dict, transcript: dict | None) -> dict:
             add_event(code, r.get("value") if code.endswith("multikill") else None)
         v = r.get("value")
         if isinstance(v, str) and norm(v) in by_name:  # "Quadra kill with Yasuo"
-            add_term(*by_name[norm(v)])
+            add_term(*by_name[norm(v)], src="game")
     for key, e in evs.items():
         for phrase in e.get("say") or []:
             k = norm(phrase)

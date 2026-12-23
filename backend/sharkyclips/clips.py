@@ -65,6 +65,9 @@ class ClipOptions:
     # 1.2.22: a bleeped word shows as "****" with a pop, and a small bleep badge near the facecam
     bleep_visual: bool = True
     bleep_icon: bool = True
+    # 1.2.122 "Bleep swears" switch: False = no bleep sound, no badge, no pop, no "couldn't bleep" warning; the
+    # captions are still censored (profanity_captions) and titles / descriptions / covers are always cleaned
+    bleep_audio: bool = True
     speaker_colors: bool = True  # captions: one colour per speaker (after the voice pass)
     speaker_names: bool = False  # captions: "Me:" / "Efe:" tag when the speaker changes
     cuts: str = "off"  # off | light | strong
@@ -98,7 +101,7 @@ class ClipOptions:
     def from_dict(cls, data: dict | None) -> "ClipOptions":
         data = data or {}
         keys = ("layout", "subtitles", "hook", "hook_text", "hook_flash", "subtitle_lang", "profanity",
-                "profanity_captions", "bleep_sound", "swear_strict", "bleep_visual", "bleep_icon", "speaker_colors", "speaker_names", "cuts", "zoom",
+                "profanity_captions", "bleep_sound", "swear_strict", "bleep_visual", "bleep_icon", "bleep_audio", "speaker_colors", "speaker_names", "cuts", "zoom",
                 "music", "brand", "loop", "replay", "chat_bubbles", "memes", "dub", "study_cards", "visualizer",
                 "speedup", "banner", "safe_zone", "track", "graphics", "vary", "caption_font", "caption_color",
                 "caption_highlight", "question")
@@ -112,6 +115,7 @@ class ClipOptions:
         opts.hook_flash = bool(opts.hook_flash)
         opts.profanity_captions = bool(opts.profanity_captions)
         opts.bleep_visual, opts.bleep_icon = bool(opts.bleep_visual), bool(opts.bleep_icon)
+        opts.bleep_audio = bool(opts.bleep_audio)
         opts.music, opts.brand, opts.loop = bool(opts.music), bool(opts.brand), bool(opts.loop)
         opts.speaker_colors, opts.speaker_names = bool(opts.speaker_colors), bool(opts.speaker_names)
         for name, allowed in (("profanity", ("auto", "bleep", "mute", "off")), ("cuts", ("off", "light", "strong")),
@@ -901,6 +905,30 @@ def picture_at(plan, layout: str, t: float) -> dict:
 _SQUARE: contextvars.ContextVar[str] = contextvars.ContextVar("sc_square", default="")
 # 1.2.34 action tracking: {output pad: crop-centre expression, "*": the rest (inserts, flash)}
 _TRACK: contextvars.ContextVar[dict | None] = contextvars.ContextVar("sc_track", default=None)
+# 1.2.122: {"path": the clip's current file, "video_fp": the picture fingerprint it was made with}. When a new render
+# would draw exactly the same picture (only the sound changed, e.g. "Bleep swears" switched while the clip has no
+# badge to draw), the picture is copied from that file and only the sound is mixed again.
+REUSE_VIDEO: contextvars.ContextVar[dict | None] = contextvars.ContextVar("sc_reuse_video", default=None)
+
+
+def video_fingerprint(inputs: list[str], graph: str, ass: str, total: float, extra: object = None) -> str:
+    """What the picture of a planned render is made of: the inputs (source + seeks + cards), the filter graph and
+    the burned-in subtitle file. The same fingerprint = the same picture (the encoder may differ)."""
+    import hashlib
+    import json as _json
+
+    src = []
+    for x in inputs:
+        try:
+            p = Path(x)
+            st = p.stat() if p.is_absolute() and p.is_file() else None
+        except (OSError, ValueError):
+            st = None
+        src.append([x, st.st_size, st.st_mtime_ns] if st else x)
+    from . import __version__  # an update (new fonts, filters) never reuses a picture made by an older version
+
+    blob = _json.dumps([1, __version__, src, graph, ass, round(float(total), 3), extra], sort_keys=True, default=str)
+    return hashlib.sha1(blob.encode("utf-8")).hexdigest()[:16]
 
 
 def _filter_graph(layout: str, src_w: int, src_h: int, facecam: Facecam | None,
@@ -1144,14 +1172,21 @@ def _render_once(project: Project, cand: dict, opts: ClipOptions, facecam: Facec
         return (lambda f: on_progress(a + (b - a) * f)) if on_progress else None
 
     t0 = time.perf_counter()
-    res = _render_core(project, cand, opts, facecam, base, part(0.0, 0.55), spec)
+    token = REUSE_VIDEO.set(None)  # 1.2.122: the finished file carries the cards: its picture is never copied back
+    try:
+        res = _render_core(project, cand, opts, facecam, base, part(0.0, 0.55), spec)
+    finally:
+        REUSE_VIDEO.reset(token)
     try:
         if not opts.dub and cand.get("dub"):
             opts = ClipOptions.from_dict({**opts.to_dict(), "dub": cand["dub"]})
         enc = mx.apply(project, cand, opts, spec, base, dest, ex, part(0.55, 1.0))
     finally:
         base.unlink(missing_ok=True)
-    return RenderResult(dest, time.perf_counter() - t0, dest.stat().st_size, enc or res.encoder, res.info)
+    # 1.2.122: the base render's picture fingerprint doesn't describe this file (cards / visualizer burned in on top):
+    # never stored, so a later render without them can't copy this picture
+    info = {k: v for k, v in (res.info or {}).items() if k != "video_fp"} if isinstance(res.info, dict) else res.info
+    return RenderResult(dest, time.perf_counter() - t0, dest.stat().st_size, enc or res.encoder, info)
 
 
 def _render_core(project: Project, cand: dict, opts: ClipOptions, facecam: Facecam | None,
@@ -1691,21 +1726,38 @@ def _render_planned(project: Project, cand: dict, opts: ClipOptions, facecam: Fa
             if on_progress:
                 on_progress(min(ref, sec * ref / max(total, 0.1)))
 
+        vfp = video_fingerprint(inputs, graph, ass, total,
+                                [spec.width, spec.height, spec.codec, spec.container, final, F])
+        reuse = REUSE_VIDEO.get() or {}
+        old_file = Path(reuse["path"]) if reuse.get("path") else None
+        t0 = time.perf_counter()
+        audio_only = False
+        if (old_file is not None and reuse.get("video_fp") == vfp and old_file.is_file() and mix is not None
+                and spec.audio != "none"):
+            # 1.2.122: the same picture: copy it and mix only the sound again (seconds instead of a full encode)
+            code, err = run_ffmpeg([ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-nostats",
+                                    "-i", str(old_file.resolve()), "-i", "mix.wav", "-map", "0:v:0", "-map", "1:a:0",
+                                    "-c:v", "copy", *audio_args, "-t", f"{total:.3f}", *mux, "-progress", "pipe:1",
+                                    str(tmp.resolve())], total, progress, cwd=work)
+            audio_only = code == 0
+            if not audio_only:
+                tmp.unlink(missing_ok=True)
         enc = pick_codec(spec.codec)
         if enc is None:
             raise SharkyClipsError(f"This computer can't encode {spec.codec.upper()} video.",
                                    "Pick another format (MP4 H.264 works everywhere).")
-        t0 = time.perf_counter()
-        code, err = run_ffmpeg(build(enc), total, progress, cwd=work)
-        fallback = cpu_fallback(spec.codec)
-        if code != 0 and enc.hardware and fallback is not None:
-            enc = fallback
+        if not audio_only:
             code, err = run_ffmpeg(build(enc), total, progress, cwd=work)
-        if code != 0:
-            tmp.unlink(missing_ok=True)
-            raise SharkyClipsError(f"ffmpeg could not render the clip: {err.strip()[-500:]}")
+            fallback = cpu_fallback(spec.codec)
+            if code != 0 and enc.hardware and fallback is not None:
+                enc = fallback
+                code, err = run_ffmpeg(build(enc), total, progress, cwd=work)
+            if code != 0:
+                tmp.unlink(missing_ok=True)
+                raise SharkyClipsError(f"ffmpeg could not render the clip: {err.strip()[-500:]}")
         replace_retry(tmp, dest)
         info = {"plan": plan.fingerprint(), "duration": round(total, 2), "main": round(main, 2),
+                "video_fp": vfp, **({"audio_only": True} if audio_only else {}),
                 "cut_seconds": max(0.0, round(duration - main, 2)), "cuts": len(plan.removed),
                 "bleeps": len(plan.bleeps) if plan.bleep_mode != "off" else 0, "bleep_mode": plan.bleep_mode,
                 "warnings": list(plan.warnings) or None,
@@ -1729,6 +1781,7 @@ def _render_planned(project: Project, cand: dict, opts: ClipOptions, facecam: Fa
                             "audio_seam": mix.seam if mix is not None else None,
                             "file_audio_seam": loop_mod.measure(dest) if mix is not None else None,
                             "video_seam": loop_mod.video_seam(dest, rows), "dissolve": tail_i is not None}
-        return RenderResult(dest, time.perf_counter() - t0, dest.stat().st_size, enc.label, info)
+        return RenderResult(dest, time.perf_counter() - t0, dest.stat().st_size,
+                            reuse.get("encoder") or "copy" if audio_only else enc.label, info)
     finally:
         shutil.rmtree(work, ignore_errors=True)

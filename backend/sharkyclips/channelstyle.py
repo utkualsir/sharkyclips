@@ -377,6 +377,36 @@ def fetch(on_progress=None, limit: int = 2000) -> dict:
     return data
 
 
+def app_made_ids() -> set[str]:
+    """1.2.122: the YouTube videos SharkyClips uploaded itself (the upload history's video ids). Their titles were
+    written by the app, so they never count as the creator's own style (else the app copies its own old titles:
+    the 1.2.104-1.2.121 ALL CAPS + 2 emojis loop)."""
+    try:
+        from . import history
+
+        f = history.path()
+        st = f.stat() if f.is_file() else None
+        key = (str(f), st.st_mtime_ns, st.st_size) if st else (str(f), 0, 0)
+        if _APP_IDS.get("key") == key:  # read once per change of the file (rules() asks often)
+            return set(_APP_IDS["ids"])
+        posts = history.load().get("posts") or []
+    except Exception:  # noqa: BLE001 - no history: nothing to leave out
+        return set()
+    ids = {str(p.get("video_id")) for p in posts if isinstance(p, dict) and p.get("platform") == "youtube"
+           and p.get("video_id") and not p.get("manual")}
+    _APP_IDS.update(key=key, ids=frozenset(ids))
+    return ids
+
+
+_APP_IDS: dict = {}
+
+
+def own_videos(videos: list[dict]) -> list[dict]:
+    """The channel's videos without the ones SharkyClips uploaded (app_made_ids)."""
+    mine = app_made_ids()
+    return [v for v in videos if str(v.get("id") or "") not in mine] if mine else list(videos)
+
+
 def cached_videos() -> dict:
     return _read("channel_videos.json")
 
@@ -636,7 +666,7 @@ def performance(vs: list[dict], now: datetime | None = None) -> dict | None:
 
 
 def analyze(data: dict, now: datetime | None = None) -> dict:
-    vs = [v for v in data.get("videos") or [] if v.get("title")]
+    vs = [v for v in own_videos(data.get("videos") or []) if v.get("title")]  # 1.2.122: never the app's own titles
     groups: dict[str, list[dict]] = {}
     for v in vs:
         groups.setdefault(f"{v['kind']}:{v['format']}", []).append(v)
@@ -754,7 +784,7 @@ def sync_examples(data: dict | None = None) -> int:
     from .titles import style
 
     data = data or cached_videos()
-    vs = [v for v in data.get("videos") or [] if v.get("kind") == "gaming" and v.get("title")]
+    vs = [v for v in own_videos(data.get("videos") or []) if v.get("kind") == "gaming" and v.get("title")]
     if not vs:
         return 0
     chosen: dict[str, dict] = {}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
-import { api, ApiError, easyApi, uploadEasyFile, urls, type EasyProjectRow, type Mode } from "../api";
+import { api, ApiError, easyApi, setPickedBleep, uploadEasyFile, urls, type EasyProjectRow, type Mode } from "../api";
 import { clientLog, fileInfo, onDroppedVideo } from "../importFlow";
 import { EasyProgress, ModeChip } from "../components/Easy";
 import { Icon } from "../components/Icons";
@@ -10,7 +10,7 @@ import { SetupDownloads } from "../components/SetupDownloads";
 import { useAppState } from "../appstate";
 import { useUiMode } from "../uimode";
 import { DeleteDialog, useUndoToast } from "../components/Trash";
-import { ProgressBar } from "../components/ui";
+import { ProgressBar, Toggle } from "../components/ui";
 import { ImportFix } from "../components/ImportFix";
 import { codedError } from "../codedError";
 import { AlreadyShared, useSharedBefore } from "../components/SharedBefore";
@@ -49,6 +49,8 @@ export default function EasyHome() {
   const [link, setLink] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [mode, setMode] = useState<Mode | "auto">("auto");
+  // 1.2.122 "Bleep swears" for the next video: the Settings default until you flip it here
+  const [bleepPick, setBleepPick] = useState<boolean | null>(null);
   const [drag, setDrag] = useState(false);
   const [busy, setBusy] = useState(false);
   const [upload, setUpload] = useState<number | null>(null);
@@ -65,6 +67,12 @@ export default function EasyHome() {
 
   // 1.2.119: an empty home asks one thing first: clips from a video, or a video from photos?
   const { settings, update } = useUiMode();
+  const bleep = bleepPick ?? settings?.bleep !== false;
+  const pickBleep = (v: boolean) => {
+    setBleepPick(v);
+    setPickedBleep(v);
+  };
+  useEffect(() => () => setPickedBleep(null), []); // leaving the screen: the next video starts from Settings again
   const { state } = useAppState();
   const [chosen, setChosen] = useState(false);
   const fresh = !!settings && !settings.tour_done && !chosen;
@@ -340,6 +348,18 @@ export default function EasyHome() {
           )}
           <div className="ez-create-row" data-tour="find">
             <ModeChip value={mode} onChange={setMode} allowAuto showLabel />
+            {/* 1.2.122 "Bleep swears" for THIS video (starts as in Settings) */}
+            <span className="ez-chip ez-bleep" data-testid="import-bleep" data-on={bleep ? "1" : "0"}>
+              <span className="ez-chip-label">{t("bleep.switch")}</span>
+              <Toggle checked={bleep} onChange={pickBleep} label={`${t("bleep.switch")}, ${t("bleep.video_hint")}`} disabled={busy} describedBy="ez-bleep-note" />
+            </span>
+          </div>
+          <div id="ez-bleep-note" aria-live="polite">
+            {!bleep && (
+              <p className="muted ez-hint ez-bleep-note" role="note">
+                {t("bleep.off_note")}
+              </p>
+            )}
           </div>
           {error && (
             <div className="notice notice-danger" role="alert">

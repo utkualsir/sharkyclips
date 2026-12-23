@@ -40,7 +40,7 @@ WORD = re.compile(r"[^\W\d_]+", re.UNICODE)
 # what every platform allows / rewards (the platforms' own help pages, see style_profiles.json "platforms")
 PLATFORM_DEFAULTS = {
     "youtube_title": {"min": 30, "max": 55, "hard_max": 100, "emoji_max": 2},
-    "youtube_description": {"hashtags_min": 2, "hashtags_max": 4, "hashtags_hard_max": 15, "shorts_tag": True},
+    "youtube_description": {"hashtags_min": 2, "hashtags_max": 3, "hashtags_hard_max": 15, "shorts_tag": True},
     "tiktok": {"hook_max": 80, "min": 100, "max": 150, "hashtags_min": 3, "hashtags_max": 5,
                "banned": ["fyp", "foryou", "foryoupage", "viral", "fy", "parati", "pourtoi", "fürdich", "xyzbca"]},
     # Instagram allows at most 5 hashtags per caption since Dec 2025 (style_profiles.json platforms_sources)
@@ -166,6 +166,7 @@ def _channel_stats(lang: str | None) -> dict | None:
         vids = list((channelstyle.cached_videos() or {}).get("videos") or [])
     except Exception:  # noqa: BLE001 - no channel data
         return None
+    vids = channelstyle.own_videos(vids)  # 1.2.122: the app's own uploads never count as the creator's style
     shorts = [str(v.get("title") or "") for v in vids if (v.get("format") or "") == "short"]
     shorts = [re.split(r"\s*(?:-›|->|→)\s*", t)[0] for t in shorts]
     if len(shorts) < MIN_CHANNEL_SHORTS:
@@ -229,14 +230,53 @@ DEFAULT_RULES = {"case": "emphasis", "emoji_max": 1, "emoji_share": 0.4, "emoji_
                  "double_ok": False, "upper_share": 0.0, "emoji_none": 0.6, "emoji_two": 0.1}
 
 
+# 1.2.122 the modern form (phase 13; docs/research/style-profiles collect.py --lol: the LoL creator Shorts that do best
+# against their own channel's median are 20-40 characters, sentence case, no emoji, no "?!"): the measured source still
+# decides the rest, but never brings back ALL CAPS, 2 emojis or stacked marks. Only the creator's own explicit choice on
+# the Channel style screen ("ALL CAPS") wins over it.
+MODERN = {"len_lo": 20, "len_hi": 40, "short_max": 30, "emoji_max": 1, "emoji_none_min": 0.85, "caps_words": 1}
+
+
+def modern(r: dict, lang: str, explicit_upper: bool = False) -> dict:
+    out = dict(r)
+    if explicit_upper and lang not in NO_CAPS:
+        out.update(case="upper", upper_share=1.0)
+    else:
+        out.update(case="none" if lang in NO_CAPS else "emphasis", upper_share=0.0)
+    em_none = max(MODERN["emoji_none_min"], float(r.get("emoji_none") or 0))
+    lo, hi = (MODERN["len_lo"], MODERN["len_hi"]) if lang not in ("zh", "ja") else (8, 20)  # zh / ja count characters
+    out.update(emoji_max=min(MODERN["emoji_max"], int(r.get("emoji_max", 1))), emoji_none=em_none,
+               emoji_share=round(1 - em_none, 2), emoji_two=0.0, double_ok=False,
+               len_lo=lo, len_hi=hi, len_median=(lo + hi) // 2,
+               bang_share=min(0.15, float(r.get("bang_share") or 0)), hashtags_in_title=min(0.2, float(r.get("hashtags_in_title") or 0)),
+               modern=True)
+    return out
+
+
+def explicit_upper(lang: str | None) -> bool:
+    """The creator chose ALL CAPS for Shorts on the Channel style screen (their choice is kept)."""
+    try:
+        from .. import channelstyle
+
+        return (channelstyle.active() or {}).get("edits", {}).get("case", {}).get("short", "auto") == "upper" \
+            and (lang or "en") not in NO_CAPS
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def rules(lang: str | None, *, channel: bool = True) -> dict:
-    """{case, emoji_max, len_lo, len_hi, ..., source}: the creator's channel first, else the language profile."""
+    """{case, emoji_max, len_lo, len_hi, ..., source}: the creator's channel first, else the language profile, both
+    inside the modern form (1.2.122)."""
     lang = lang or "en"
+    up = explicit_upper(lang) if channel else False
+    return modern(_rules(lang, channel=channel), lang, up)
+
+
+def _rules(lang: str, *, channel: bool = True) -> dict:
+    """The measured rules before the modern form. 1.2.122: My style's template no longer sets the form (its ALL CAPS
+    examples made every title ALL CAPS + 2 emojis); its words, hashtags and description still count elsewhere."""
     ch = _channel_stats(lang) if channel else None
-    tpl = _template_rules(lang) if channel and not ch else None
-    if tpl:  # My style without enough measured Shorts of the creator: the template's form
-        return tpl
-    if ch:  # the creator's real Shorts (measured) win over a template's fixed form
+    if ch:  # the creator's real Shorts (measured, without the app's own uploads)
         r = _rules_from(ch, lang)
         try:  # the creator's explicit choice on the Channel style screen wins over the counted case
             from .. import channelstyle
@@ -281,14 +321,16 @@ def prompt_block(lang: str | None) -> str:
     r = rules(lang)
     prof = get(lang)
     case = {"upper": "the whole title in CAPITAL letters (this channel / language writes them that way)",
-            "emphasis": "normal sentence case with at most 1-2 KEY WORDS in capitals (never the whole title)",
+            "emphasis": "normal sentence case with at most ONE key word in capitals (game terms like KDA, ACE are fine)",
             "normal": "normal sentence case, no words in capitals",
             "none": "this language has no capital letters"}[r["case"]]
     emo = ("no emoji" if r["emoji_max"] == 0 else
            f"at most {r['emoji_max']} emoji, only when it fits; about {int(r['emoji_share'] * 100)}% of real titles have one"
            + (f", usually at the {r['emoji_place']}" if r["emoji_place"] in ("end", "start") else ""))
-    lines = [f"Length: most real titles are {r['len_lo']}-{r['len_hi']} characters (never more than {TITLE_LIMIT}).",
-             f"Capitals: {case}.", f"Emojis: {emo}."]
+    lines = [f"Length: {r['len_lo']}-{r['len_hi']} characters; short ones (under {MODERN['short_max']}) work best "
+             f"(never more than {TITLE_LIMIT}).", f"Capitals: {case}.", f"Emojis: {emo}.",
+             "The champion or the event comes in the first words.",
+             "Only what really happens in the clip: no made-up numbers, names or results."]
     pats = prof.get("patterns") or []
     if pats:
         lines.append("How real creators in this language build them: " + "; ".join(pats[:5]) + ".")

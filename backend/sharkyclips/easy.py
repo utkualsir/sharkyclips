@@ -87,7 +87,34 @@ def settings() -> dict:
             "auto_clip": bool(config.get("auto_clip_enabled")),
             "platform": config.get("easy_platform") if config.get("easy_platform") in ("youtube", "tiktok", "reels") else "youtube",
             "comment_question": config.get("comment_question") is True,  # 1.2.109
+            "bleep": bleep_default(),  # 1.2.122: "Bleep swears" for NEW videos only
             **extras_settings(), **v2_settings(), **look_settings()}
+
+
+# 1.2.122 "Bleep swears": one switch, three places. The clip's own choice wins, then the video's (set on the add-video
+# screen, from Settings at that moment), then on. Settings only decide what a NEW video starts with: an existing clip is
+# changed on the clip (card, Edit, or the board's bulk "Bleeps on / off"). Projects from before 1.2.122 have no
+# choice stored: on, so they look exactly as before.
+def bleep_default() -> bool:
+    return config.get("easy_bleep") is not False
+
+
+def bleep_on(data: dict, cid: str) -> bool:
+    c = (data.get("clips") or {}).get(cid) or {}
+    if isinstance(c.get("bleep"), bool):
+        return c["bleep"]
+    if isinstance(data.get("bleep"), bool):
+        return data["bleep"]
+    return True
+
+
+def bleep_options(on: bool, pro: bool = False) -> dict:
+    """The render options of the switch, always written out (a clip made with the other choice is then outdated).
+    Off: no bleep sound, no badge, no pop (the captions stay censored). On: as before (Easy's pop on; a Pro project
+    keeps its own pop choice)."""
+    if not on:
+        return {"bleep_audio": False, "bleep_visual": False}
+    return {"bleep_audio": True} if pro else {"bleep_audio": True, "bleep_visual": True}
 
 
 def save_settings(body: dict) -> dict:
@@ -106,6 +133,8 @@ def save_settings(body: dict) -> dict:
         changes["easy_replay"] = bool(body["replay"])
     if "comment_question" in body:
         changes["comment_question"] = bool(body["comment_question"])
+    if "bleep" in body:  # 1.2.122: the default for new videos (existing clips never change by this)
+        changes["easy_bleep"] = bool(body["bleep"])
     if "bubbles" in body:
         changes["easy_bubbles"] = bool(body["bubbles"])
     if body.get("memes") in MEMES:
@@ -160,7 +189,9 @@ def load(project: Project) -> dict:
                 # 1.2.17: made by "auto clips after a stream"; made with the fun effects' defaults
                 "auto": bool(data.get("auto")), "fx": bool(data.get("fx")),
                 # 1.2.34 Easy 2.0: clips are shaped (context guard, length, hook) before rendering
-                "v2": bool(data.get("v2"))}
+                "v2": bool(data.get("v2")),
+                # 1.2.122 "Bleep swears" of this video (None: made before the switch = on)
+                "bleep": data.get("bleep") if isinstance(data.get("bleep"), bool) else None}
 
 
 def save(project: Project, **changes) -> dict:
@@ -180,14 +211,17 @@ def clip_prefs(data: dict, cid: str) -> dict:
             "replay": c.get("replay") if isinstance(c.get("replay"), bool) else None,
             # 1.2.109 the question at the end (question.py): None = the switch for all clips, and your own text
             "question": c.get("question") if isinstance(c.get("question"), bool) else None,
-            "question_text": str(c.get("question_text") or "")}
+            "question_text": str(c.get("question_text") or ""),
+            # 1.2.122 "Bleep swears" of this clip only: None = the video's choice
+            "bleep": c.get("bleep") if isinstance(c.get("bleep"), bool) else None}
 
 
 def set_clip_prefs(project: Project, cid: str, **changes) -> dict:
     with _lock:
         data = load(project)
         cur = {**(data["clips"].get(cid) or {})}
-        cur.update({k: v for k, v in changes.items() if v is not None or k in ("title", "banner", "replay", "question")})
+        cur.update({k: v for k, v in changes.items()
+                    if v is not None or k in ("title", "banner", "replay", "question", "bleep")})
         data["clips"][cid] = cur
         write_json_atomic(_path(project), data)
         return clip_prefs(data, cid)

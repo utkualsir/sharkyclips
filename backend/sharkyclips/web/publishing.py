@@ -850,6 +850,10 @@ class Scheduler:
         if youtube.connected():
             for d in youtube.take_due_deferred(now):
                 try:
+                    if _bleep_remaking(d["project_id"], d["clip_id"]):  # 1.2.122: waits for the new file, never dropped
+                        youtube.defer_upload(d["project_id"], d["clip_id"], d.get("body") or {}, now, soon=True)
+                        acts.append(f"deferred_wait:{d['project_id']}:{d['clip_id']}")
+                        continue
                     A.submit_upload(d["project_id"], d["clip_id"], d.get("body") or {})
                     acts.append(f"deferred:{d['project_id']}:{d['clip_id']}")
                 except Exception as exc:  # noqa: BLE001 - the clip is gone: drop it
@@ -1409,3 +1413,29 @@ def api_tick(request: Request) -> dict:
     if not _app()._is_local(request):
         return {"actions": []}
     return {"actions": scheduler.tick()}
+
+
+REMAKE_TRIES = 3
+_REMAKES: dict[tuple[str, str], int] = {}
+
+
+def _bleep_remaking(project_id: str, cid: str) -> bool:
+    """1.2.122: the clip's file has the old "Bleep swears" choice: start its new file (it is never uploaded)."""
+    try:
+        from ..project import get_project
+        from . import easy as EZ, state
+
+        project = get_project(project_id)
+        clip = state.load_clips(project).get(cid)
+        if not EZ.bleep_stale(project, cid, clip):
+            _REMAKES.pop((project_id, cid), None)
+            return False
+        # the new file is asked for a few times only (a remake that keeps failing must not start a render every
+        # tick); the upload still waits: the old sound is never uploaded
+        rj = EZ._render_jobs(project_id).get(cid)
+        if _REMAKES.get((project_id, cid), 0) < REMAKE_TRIES and not (rj is not None and rj.status in ("queued", "running")):
+            _REMAKES[(project_id, cid)] = _REMAKES.get((project_id, cid), 0) + 1
+            EZ.ensure_renders(project, auto=False, only=cid, explicit=True)
+        return True
+    except Exception:  # noqa: BLE001 - the project is gone etc.: the normal path decides
+        return False

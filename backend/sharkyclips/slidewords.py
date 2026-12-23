@@ -316,7 +316,7 @@ def final(project: Project, data: dict) -> dict:
     hashtags = own.get("hashtags")
     if hashtags is None:
         city = re.sub(r"[^\w]", "", slidebiz.load()["city"].lower().replace("i̇", "i"))  # people near it find the business
-        hashtags = platformtext.youtube_hashtags([*t["hashtags"][:3], city, *t["hashtags"][3:]] if city else t["hashtags"],
+        hashtags = platformtext.youtube_hashtags([*t["hashtags"][:2], city, *t["hashtags"][2:]] if city else t["hashtags"],
                                                  lang, brand.channel_hashtags())
     about = slidebiz.line(lang)
     return {"titles": titles, "title": title, "description": own["description"] if own.get("description") is not None

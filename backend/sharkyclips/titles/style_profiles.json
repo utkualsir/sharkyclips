@@ -105,7 +105,93 @@
      "search_views": 5986406
     }
    ],
-   "patterns": []
+   "patterns": [],
+   "lol": {
+    "collected": "2026-12-23",
+    "titles": {
+     "n": 0
+    },
+    "sources": [],
+    "skipped": {
+     "official": 8,
+     "not_lol": 22,
+     "language": 44,
+     "too_few": 23
+    },
+    "top": {
+     "n": 0,
+     "len_median": 0,
+     "emoji_mean": 0.0,
+     "upper": 0.0,
+     "emphasis": 0.0,
+     "any_emoji": 0.0,
+     "question": 0.0,
+     "bang": 0.0,
+     "double_mark": 0.0,
+     "first_person": 0.0,
+     "champion": 0.0,
+     "champion_first3": 0.0,
+     "event_first3": 0.0,
+     "hashtag": 0.0,
+     "quote": 0.0,
+     "number": 0.0,
+     "short30": 0.0,
+     "in20_40": 0.0,
+     "first_champion": 0.0,
+     "first_event": 0.0,
+     "first_number": 0.0,
+     "first_other": 0.0
+    },
+    "bottom": {
+     "n": 0,
+     "len_median": 0,
+     "emoji_mean": 0.0,
+     "upper": 0.0,
+     "emphasis": 0.0,
+     "any_emoji": 0.0,
+     "question": 0.0,
+     "bang": 0.0,
+     "double_mark": 0.0,
+     "first_person": 0.0,
+     "champion": 0.0,
+     "champion_first3": 0.0,
+     "event_first3": 0.0,
+     "hashtag": 0.0,
+     "quote": 0.0,
+     "number": 0.0,
+     "short30": 0.0,
+     "in20_40": 0.0,
+     "first_champion": 0.0,
+     "first_event": 0.0,
+     "first_number": 0.0,
+     "first_other": 0.0
+    },
+    "all": {
+     "n": 0,
+     "len_median": 0,
+     "emoji_mean": 0.0,
+     "upper": 0.0,
+     "emphasis": 0.0,
+     "any_emoji": 0.0,
+     "question": 0.0,
+     "bang": 0.0,
+     "double_mark": 0.0,
+     "first_person": 0.0,
+     "champion": 0.0,
+     "champion_first3": 0.0,
+     "event_first3": 0.0,
+     "hashtag": 0.0,
+     "quote": 0.0,
+     "number": 0.0,
+     "short30": 0.0,
+     "in20_40": 0.0,
+     "first_champion": 0.0,
+     "first_event": 0.0,
+     "first_number": 0.0,
+     "first_other": 0.0
+    },
+    "note": "success = views / the channel's own median; top / bottom = each channel's best / worst 25%"
+   }
   },
   "tr": {
    "titles": {
@@ -191,7 +277,144 @@
     "often opens with the champion / hero / gun name or a short shout",
     "\"moment | game\" with a pipe",
     "many are only a few words"
-   ]
+   ],
+   "lol": {
+    "collected": "2026-12-23",
+    "titles": {
+     "n": 92,
+     "length": {
+      "mean": 35.6,
+      "p25": 31.0,
+      "median": 36.0,
+      "p75": 41.0
+     },
+     "caps": {
+      "upper": 0.174,
+      "emphasis": 0.022,
+      "normal": 0.804
+     },
+     "emoji": {
+      "mean": 0,
+      "none": 1.0,
+      "three_plus": 0.0,
+      "place": {
+       "end": 0.0,
+       "start": 0.0,
+       "middle": 0.0,
+       "none": 1.0
+      }
+     },
+     "hashtags_in_title": {
+      "mean": 0.49,
+      "share": 0.163
+     },
+     "ends": {
+      "bang": 0.0,
+      "question": 0.109,
+      "none": 0.587
+     },
+     "marks": {
+      "double_bang": 0.0,
+      "dash": 0.0,
+      "pipe": 0.0,
+      "ellipsis": 0.304,
+      "quote": 0.011
+     }
+    },
+    "sources": [
+     {
+      "channel": "NaOH LoL",
+      "url": "https://www.youtube.com/channel/UCp5vjDgvRuPSZxHBG8tX5Ag",
+      "shorts_used": 54,
+      "window": "6 months"
+     },
+     {
+      "channel": "Archelaus",
+      "url": "https://www.youtube.com/channel/UCmy0tPEqRcU486RVLiAWhGg",
+      "shorts_used": 38,
+      "window": "6 months"
+     }
+    ],
+    "skipped": {
+     "official": 5,
+     "not_lol": 9,
+     "language": 40,
+     "too_few": 3
+    },
+    "top": {
+     "n": 22,
+     "len_median": 37,
+     "emoji_mean": 0.0,
+     "upper": 0.136,
+     "emphasis": 0.091,
+     "any_emoji": 0.0,
+     "question": 0.091,
+     "bang": 0.0,
+     "double_mark": 0.0,
+     "first_person": 0.136,
+     "champion": 0.045,
+     "champion_first3": 0.045,
+     "event_first3": 0.091,
+     "hashtag": 0.182,
+     "quote": 0.0,
+     "number": 0.091,
+     "short30": 0.182,
+     "in20_40": 0.636,
+     "first_champion": 0.045,
+     "first_event": 0.091,
+     "first_number": 0.045,
+     "first_other": 0.818
+    },
+    "bottom": {
+     "n": 22,
+     "len_median": 36,
+     "emoji_mean": 0.0,
+     "upper": 0.182,
+     "emphasis": 0.0,
+     "any_emoji": 0.0,
+     "question": 0.091,
+     "bang": 0.0,
+     "double_mark": 0.0,
+     "first_person": 0.0,
+     "champion": 0.091,
+     "champion_first3": 0.091,
+     "event_first3": 0.0,
+     "hashtag": 0.182,
+     "quote": 0.0,
+     "number": 0.045,
+     "short30": 0.273,
+     "in20_40": 0.636,
+     "first_champion": 0.0,
+     "first_event": 0.0,
+     "first_number": 0.045,
+     "first_other": 0.955
+    },
+    "all": {
+     "n": 92,
+     "len_median": 36,
+     "emoji_mean": 0.0,
+     "upper": 0.174,
+     "emphasis": 0.022,
+     "any_emoji": 0.0,
+     "question": 0.109,
+     "bang": 0.0,
+     "double_mark": 0.0,
+     "first_person": 0.098,
+     "champion": 0.065,
+     "champion_first3": 0.065,
+     "event_first3": 0.033,
+     "hashtag": 0.163,
+     "quote": 0.011,
+     "number": 0.065,
+     "short30": 0.217,
+     "in20_40": 0.707,
+     "first_champion": 0.033,
+     "first_event": 0.033,
+     "first_number": 0.033,
+     "first_other": 0.902
+    },
+    "note": "success = views / the channel's own median; top / bottom = each channel's best / worst 25%"
+   }
   },
   "es": {
    "titles": {
