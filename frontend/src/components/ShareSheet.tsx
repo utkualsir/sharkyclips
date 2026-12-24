@@ -271,11 +271,12 @@ export function ShareSheet({
   const where = names(goingPlats.length ? goingPlats : tg);
   const ways = shareWays(plan);
   const ttApi = view?.modes?.tiktok === "api" && tg.includes("tiktok");
+  const cantGo = !!plan && tg.length > 0 && plan.count === 0 && plan.rows.some((r) => r.skipped === "cant");
   let label: string;
   if (!tg.length) label = t("ss.pick_where");
-  // "Nothing new to share" only when everything really is out there already; clips that can't go
-  // (too short ...) keep the normal label and the warning below says why
-  else if (plan && plan.count === 0 && !plan.rows.some((r) => r.skipped === "cant")) label = t("ss.nothing_left");
+  // "Nothing new to share" only when everything really is out there already. 1.2.126: a clip that can go to none of
+  // the picked platforms (too short ...) never gets a "Share to ..." button: it says so, and the reason stands above it
+  else if (plan && plan.count === 0) label = t(cantGo ? "ss.cant_go" : "ss.nothing_left");
   // 1.2.125: the button says what really happens: shared by itself, or only prepared (sharetruth.ts)
   else if (later) label = ways.hand.length ? t("ss.plan_at", { when: whenText(when, lang) }) : t("ss.schedule_to", { where, when: whenText(when, lang) });
   else if (ways.auto.length && ways.hand.length)
@@ -309,8 +310,9 @@ export function ShareSheet({
     };
   else if (plan && tg.length && plan.count === 0)
     warn = {
-      text: plan.rows.some((r) => r.skipped === "cant")
-        ? plan.rows.flatMap((r) => r.dropped ?? []).slice(0, 1).map((x) => problemText(x, t))[0] ?? t("ss.w_none")
+      // every reason once: one platform may be too strict in another way than the next one
+      text: cantGo
+        ? [...new Set(plan.rows.flatMap((r) => r.dropped ?? []).map((x) => problemText(x, t)))].slice(0, 3).join(" ") || t("ss.w_none")
         : t("ss.w_already"),
     };
 
@@ -603,7 +605,7 @@ export function ShareSheet({
                 )}
 
                 {warn && (
-                  <div className="shs-warn" role="alert">
+                  <div className="shs-warn" role="alert" id="shs-why" data-testid="shs-why">
                     <Icon name="alert" size={16} />
                     <span>{warn.text}</span>
                     {warn.action && (
@@ -649,8 +651,8 @@ export function ShareSheet({
                       : t("long.with_share_wait")}
                   </p>
                 )}
-                <button type="button" className="btn btn-primary btn-lg shs-go" data-testid="shs-go" onClick={go} disabled={disabled}>
-                  {busy ? <span className="spinner" /> : <Icon name={later ? "calendar" : "upload"} />} <span>{label}</span>
+                <button type="button" className="btn btn-primary btn-lg shs-go" data-testid="shs-go" onClick={go} disabled={disabled} aria-describedby={warn ? "shs-why" : undefined}>
+                  {busy ? <span className="spinner" /> : <Icon name={cantGo ? "alert" : later ? "calendar" : "upload"} />} <span>{label}</span>
                 </button>
                 {!disabled && (
                   <p className="shs-reassure muted">

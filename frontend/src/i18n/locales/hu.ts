@@ -3618,6 +3618,7 @@ const hu: Record<string, string> = {
   "ss.goes_out": "Mi kerül ki",
   "ss.pick_where": "Válaszd ki, hol osztod meg",
   "ss.nothing_left": "Nincs új megosztanivaló",
+  "ss.cant_go": "Nincs elküldhető klip",
   "ss.share_to": "Megosztás: {where}",
   "ss.share_n_to_one": "{n} klip megosztása: {where}",
   "ss.share_n_to_other": "{n} klip megosztása: {where}",

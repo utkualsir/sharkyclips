@@ -3615,6 +3615,7 @@ const tr: Record<string, string> = {
   "ss.goes_out": "Ne paylaşılacak",
   "ss.pick_where": "Nerede paylaşılacağını seçin",
   "ss.nothing_left": "Paylaşılacak yeni bir şey yok",
+  "ss.cant_go": "Gönderilebilecek klip yok",
   "ss.share_to": "{where} için paylaş",
   "ss.share_n_to_one": "{n} klibi {where} için paylaş",
   "ss.share_n_to_other": "{n} klibi {where} için paylaş",

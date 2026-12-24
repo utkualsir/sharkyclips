@@ -3832,6 +3832,7 @@ const ja: Record<string, string> = {
   "ss.goes_out": "投稿される内容",
   "ss.pick_where": "シェア先を選んでください",
   "ss.nothing_left": "新しくシェアするものはありません",
+  "ss.cant_go": "送信できるクリップがありません",
   "ss.share_to": "{where} にシェア",
   "ss.share_n_to_other": "{n} 本を {where} にシェア",
   "ss.schedule_to": "{when} に {where} へシェア",

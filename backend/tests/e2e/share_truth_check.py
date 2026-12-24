@@ -4,7 +4,8 @@
 
 Three states on one server: nothing connected, your own Zernio key, mixed (YouTube goes up by itself, TikTok by hand).
 In each, frontend/scripts/share-truth-check.mjs reads the confirm lines, the button, the undo note and the countdown,
-then presses the button; from here: exactly the platforms promised an upload got one, the others got none.
+then presses the button; from here: exactly the platforms promised an upload got one, the others got none. First of all
+a clip of 2 seconds that TikTok doesn't take (1.2.126): the button is off, doesn't say "share", and the reason is next to it.
 """
 
 from __future__ import annotations
@@ -24,7 +25,8 @@ import golden_path as G  # noqa: E402
 
 PID = "layout-check-stream-0001"
 #        state     clip   platforms ticked       go up by themselves   prepared for you
-STATES = [("none", "c11", ["tiktok", "reels"], [], ["tiktok", "reels"]),
+STATES = [("cant-go", "c14", ["tiktok"], [], []),
+          ("none", "c11", ["tiktok", "reels"], [], ["tiktok", "reels"]),
           ("own-key", "c12", ["tiktok", "reels"], ["tiktok", "reels"], []),
           ("mixed", "c13", ["youtube", "tiktok"], ["youtube"], ["tiktok"])]
 
@@ -64,7 +66,8 @@ def main() -> int:
     for c in data["candidates"]:
         if c["id"] in [s[1] for s in STATES]:
             c["start"] = min(c["start"], 50.0)
-            c.update(end=c["start"] + 5.0, duration=5.0, peak=c["start"] + 2.0)
+            long = 2.0 if c["id"] == "c14" else 5.0
+            c.update(end=c["start"] + long, duration=long, peak=c["start"] + 1.0)
     hl.write_text(json.dumps(data), encoding="utf-8")
     fake, tube = FakeServices(), FakeYouTube()
     base, google = fake.start(), tube.start()
@@ -104,6 +107,8 @@ def main() -> int:
                 if c.returncode != 0:
                     raise RuntimeError(f"connecting the fake channel failed:\n{c.stdout}\n{c.stderr}")
             before = got()
+            if state == "cant-go":
+                assert any(c["id"] == cid for c in data["candidates"]), "the fixture has no such clip"
             goes = auto + (["long video"] if "youtube" in auto else [])  # its card is ticked: it goes with YouTube
             want = {"state": state, "clip": cid, "ticked": ticked, "auto": auto, "hand": hand, "lang": args.lang,
                     "long": "long video" in goes}

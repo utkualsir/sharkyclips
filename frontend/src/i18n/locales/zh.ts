@@ -3573,6 +3573,7 @@ const zh: Record<string, string> = {
   "ss.goes_out": "将发布的内容",
   "ss.pick_where": "选择分享到哪里",
   "ss.nothing_left": "没有新的可分享",
+  "ss.cant_go": "没有可以发送的片段",
   "ss.share_to": "分享到 {where}",
   "ss.share_n_to_other": "把 {n} 个片段分享到 {where}",
   "ss.schedule_to": "{when} 分享到 {where}",

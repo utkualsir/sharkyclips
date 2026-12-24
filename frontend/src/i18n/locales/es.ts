@@ -3722,6 +3722,7 @@ const es: Record<string, string> = {
   "ss.goes_out": "Qué se publicará",
   "ss.pick_where": "Elige dónde compartir",
   "ss.nothing_left": "Nada nuevo que compartir",
+  "ss.cant_go": "No hay clips que se puedan enviar",
   "ss.share_to": "Compartir en {where}",
   "ss.share_n_to_one": "Compartir {n} clip en {where}",
   "ss.share_n_to_other": "Compartir {n} clips en {where}",

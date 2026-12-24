@@ -3816,6 +3816,7 @@ const pl: Record<string, string> = {
   "ss.goes_out": "Co zostanie opublikowane",
   "ss.pick_where": "Wybierz, gdzie udostępnić",
   "ss.nothing_left": "Nie ma nic nowego do udostępnienia",
+  "ss.cant_go": "Żadnego klipu nie można wysłać",
   "ss.share_to": "Udostępnij na {where}",
   "ss.share_n_to_one": "Udostępnij {n} klip na {where}",
   "ss.share_n_to_few": "Udostępnij {n} klipy na {where}",

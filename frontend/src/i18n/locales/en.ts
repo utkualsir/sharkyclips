@@ -3670,6 +3670,7 @@ const en: Record<string, string> = {
   "ss.goes_out": "What will be posted",
   "ss.pick_where": "Pick where to share",
   "ss.nothing_left": "Nothing new to share",
+  "ss.cant_go": "No clip can be sent",
   "ss.share_to": "Share to {where}",
   "ss.share_n_to_one": "Share {n} clip to {where}",
   "ss.share_n_to_other": "Share {n} clips to {where}",

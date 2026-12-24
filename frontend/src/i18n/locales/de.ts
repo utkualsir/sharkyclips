@@ -3658,6 +3658,7 @@ const de: Record<string, string> = {
   "ss.goes_out": "Was gepostet wird",
   "ss.pick_where": "Wähle, wo geteilt wird",
   "ss.nothing_left": "Nichts Neues zu teilen",
+  "ss.cant_go": "Kein Clip kann gesendet werden",
   "ss.share_to": "Auf {where} teilen",
   "ss.share_n_to_one": "{n} Clip auf {where} teilen",
   "ss.share_n_to_other": "{n} Clips auf {where} teilen",

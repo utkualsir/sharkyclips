@@ -41,6 +41,24 @@ try {
     const on = (await tile.getAttribute("aria-pressed")) === "true";
     if (want.ticked.some((p) => name.includes(NAME[p])) !== on) await tile.click();
   }
+  if (want.state === "cant-go") {
+    // 1.2.126: a clip no picked platform takes: the button is off, promises nothing, and its reason stands next to it
+    await page.waitForFunction(() => document.querySelector('[data-testid="shs-why"]')?.textContent.includes("TikTok"));
+    const btn = page.locator(id("shs-go"));
+    const says = (await btn.textContent()).trim();
+    const why = (await page.locator(id("shs-why")).textContent()).trim();
+    console.log(`[truth] cant-go: button "${says}" (off: ${await btn.isDisabled()}) | ${why}`);
+    await btn.scrollIntoViewIfNeeded();
+    await shot("off");
+    if (!(await btn.isDisabled())) fail("the button is on");
+    if (SAYS.share.test(says) || SAYS.prepare.test(says)) fail(`the button says "${says}"`);
+    if ((await btn.getAttribute("aria-describedby")) !== "shs-why") fail("the button doesn't name its reason");
+    if (await page.locator(id("shs-confirm")).count()) fail("a confirm line promises something");
+    const [a, z] = [await page.locator(id("shs-why")).boundingBox(), await btn.boundingBox()];
+    if (z.y - (a.y + a.height) > 200) fail(`the reason is ${Math.round(z.y - a.y - a.height)} px away`);
+    await browser.close();
+    process.exit(0);
+  }
   await page.waitForFunction(
     ([names, others]) => {
       const t = document.querySelector('[data-testid="shs-confirm"]')?.textContent || "";

@@ -3718,6 +3718,7 @@ const ru: Record<string, string> = {
   "ss.goes_out": "Что будет опубликовано",
   "ss.pick_where": "Выберите, где поделиться",
   "ss.nothing_left": "Нечего публиковать",
+  "ss.cant_go": "Нет клипов, которые можно отправить",
   "ss.share_to": "Опубликовать в {where}",
   "ss.share_n_to_one": "Опубликовать клип в {where}",
   "ss.share_n_to_other": "Опубликовать клипы ({n}) в {where}",

@@ -3596,6 +3596,7 @@ const ar: Record<string, string> = {
   "ss.goes_out": "ما الذي سيُنشر",
   "ss.pick_where": "اختر أين تشارك",
   "ss.nothing_left": "لا جديد للمشاركة",
+  "ss.cant_go": "لا يوجد مقطع يمكن إرساله",
   "ss.share_to": "مشاركة على {where}",
   "ss.share_n_to_one": "مشاركة مقطع واحد على {where}",
   "ss.share_n_to_other": "مشاركة المقاطع ({n}) على {where}",
