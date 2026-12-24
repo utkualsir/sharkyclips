@@ -86,6 +86,9 @@ def bleeps(project: Project, kept: list[tuple[float, float]]) -> tuple[list[tupl
     for a, b in sorted(regions):
         if b - a < 0.05:
             continue
+        if b - a < plan_mod.MIN_KEEP + 0.1:  # #61: a sliver next to a checked part is too short for a plan of its own
+            mid = max((a + b) / 2, plan_mod.MIN_KEEP / 2 + 0.05)
+            a, b = mid - plan_mod.MIN_KEEP / 2 - 0.05, mid + plan_mod.MIN_KEEP / 2 + 0.05
         p = plan_mod.build(project, {"id": "long", "start": a, "end": b, "edit": edit}, opts, vertical=True, fps=1000.0)
         if p.bleep_mode != "off":
             mode, sound = p.bleep_mode, p.bleep_sound

@@ -464,6 +464,18 @@ def test_swears_are_bleeped_in_the_long_video_also_across_parts():
     assert np.abs(whole[: 93000]).max() == 0 and np.abs(whole[94500: 124000]).max() > 0.25
 
 
+def test_a_sliver_next_to_a_checked_part_does_not_stop_the_long_video():
+    """#61: the deep swear check ended 0.1 s before a kept part did: "Nothing is left of this clip after the cuts"."""
+    p = _project("long-sliver", "30", words=[(3.2, 3.6, "hello"), (10.0, 10.5, "fuck")])
+    from sharkyclips.voices import swearscan
+
+    for end in (11.2, 11.15, 11.24):  # the kept part is looked at up to 11.3
+        write_json_atomic(swearscan.scan_path(p), {"version": swearscan.VERSION, "rules": swearscan.RULES, "ranges": [[0.0, end]], "items": []})
+        assert swearscan.load(p), "the made-up check has to be read, else this test proves nothing"
+        ranges, mode, _s = longsound.bleeps(p, [(2.0, 11.0)])
+        assert mode == "bleep" and [round(a) for a, _b in ranges] == [10], end
+
+
 # ===================================================================== in the app: make, change, share
 
 
