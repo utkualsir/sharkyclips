@@ -4620,6 +4620,8 @@ const pl: Record<string, string> = {
   "ss.st_prep": "Przygotowywanie…",
   "ss.bg_note_hand": "Możesz to zamknąć. Przygotowanie trwa w tle.",
   "ss.title_hint_plain": "Tutaj możesz zmienić tytuł.",
+  "ces.title_saved": "Tytuł zapisany.",
+  "ces.title_edit": "Wpisz tutaj, aby zmienić. Okładka użyje tych samych słów.",
 };
 
 export default pl;

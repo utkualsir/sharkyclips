@@ -4616,6 +4616,8 @@ const ja: Record<string, string> = {
   "ss.st_prep": "準備中…",
   "ss.bg_note_hand": "閉じてもかまいません。準備は裏で続きます。",
   "ss.title_hint_plain": "タイトルはここで変えられます。",
+  "ces.title_saved": "タイトルを保存しました。",
+  "ces.title_edit": "ここに入力すると変えられます。カバーの文字も同じになります。",
 };
 
 export default ja;

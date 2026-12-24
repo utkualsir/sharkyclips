@@ -256,6 +256,8 @@ def board(project: Project) -> dict:
             rendered = False  # 1.2.122: made with the other "Bleep swears" choice: the live preview shows the new one
         cards.append({
             "id": c["id"], "rank": c.get("rank"), "title": _title(project, c, data, items),
+            # 1.2.125: typed by you (Undo in the edit window puts back this title, else the written one)
+            "title_typed": bool((M.clip_store(project, c["id"])["drafts"].get("youtube") or {}).get("title")),
             "duration": float(eff["duration"]), "start": float(eff["start"]), "end": float(eff["end"]),
             "peak": float(c.get("peak") or eff["start"]),
             "viral_score": score, "viral_label": state.viral_label(score),

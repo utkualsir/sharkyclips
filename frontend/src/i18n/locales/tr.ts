@@ -4407,6 +4407,8 @@ const tr: Record<string, string> = {
   "ss.st_prep": "Hazırlanıyor…",
   "ss.bg_note_hand": "Bunu kapatabilirsiniz. Hazırlık arka planda devam eder.",
   "ss.title_hint_plain": "Başlığı buradan değiştirebilirsiniz.",
+  "ces.title_saved": "Başlık kaydedildi.",
+  "ces.title_edit": "Değiştirmek için buraya yazın. Kapak yazısı da aynı olur.",
 };
 
 export default tr;

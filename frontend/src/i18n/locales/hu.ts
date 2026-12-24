@@ -4410,6 +4410,8 @@ const hu: Record<string, string> = {
   "ss.st_prep": "Előkészítés…",
   "ss.bg_note_hand": "Ezt bezárhatod. Az előkészítés a háttérben folytatódik.",
   "ss.title_hint_plain": "Itt átírhatod a címet.",
+  "ces.title_saved": "A cím elmentve.",
+  "ces.title_edit": "Írj ide a módosításhoz. A borító is ezt a szöveget kapja.",
 };
 
 export default hu;

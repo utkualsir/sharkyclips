@@ -164,6 +164,43 @@ try {
     await ctx.close();
   }
 
+  // ---------------------------------------------------------------- 3b. 1.2.125: the title and the captions right in "Edit"
+  {
+    const { ctx, page, errors } = await open();
+    await page.waitForSelector(".share-grid .sh-card");
+    const now = async () => (await (await fetch(`${base}/api/share/${P}`, { headers: H })).json()).clips.find((c) => c.id === "c12");
+    const saved = async (want) => {
+      for (let i = 0; i < 40 && (await now()).title !== want; i++) await page.waitForTimeout(150);
+      return (await now()).title === want;
+    };
+    const first = (await now()).title;
+    const field = page.locator('[data-testid="ces-title"]');
+    const sheet = page.locator('[data-testid="clip-edit"]');
+    const edit = async () => {
+      await page.locator('.sh-card[data-clip="c12"] [data-testid="sh-edit-open"]').click();
+      await field.waitFor();
+    };
+    await edit();
+    await field.fill("Typed right here");
+    await field.press("Enter");
+    check(await saved("Typed right here"), "Edit: Enter keeps the typed title");
+    await page.locator(".toast button").last().click();
+    check(await saved(first), "Edit: Undo puts the old title back");
+    await field.fill("Kept by a click outside");
+    await page.locator(".modal-backdrop").last().click({ position: { x: 4, y: 4 } });
+    check((await saved("Kept by a click outside")) && !(await sheet.count()), "Edit: a click outside closes the window and keeps the title");
+    await edit();
+    await page.locator('[data-testid="ces-captions"] > summary').click();
+    await page.waitForSelector('[data-testid="ces-captions"] .ez-capfix, [data-testid="ces-captions"] p.muted');
+    await page.goBack();
+    await sheet.waitFor({ state: "detached", timeout: 5000 }).catch(() => {});
+    check(!(await sheet.count()) && page.url().includes(`#/p/${P}`), "Edit: Back closes the window, the page stays");
+    await fetch(`${base}/api/publish/${P}/c12`, { method: "PUT", headers: { ...H, "Content-Type": "application/json" }, body: JSON.stringify({ drafts: { youtube: { title: null } } }) });
+    check((await now()).title === first, "the fixture's title is back");
+    check(!errors.length, `no page errors (${errors.slice(0, 2).join(" | ")})`);
+    await ctx.close();
+  }
+
   // ---------------------------------------------------------------- 4. the stuck-game note (mocked view)
   for (const working of [true, false]) {
     const { ctx, page } = await open();

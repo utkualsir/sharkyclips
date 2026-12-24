@@ -4510,6 +4510,8 @@ const ru: Record<string, string> = {
   "ss.st_prep": "Подготовка…",
   "ss.bg_note_hand": "Это окно можно закрыть. Подготовка продолжится в фоне.",
   "ss.title_hint_plain": "Название можно изменить здесь.",
+  "ces.title_saved": "Название сохранено.",
+  "ces.title_edit": "Чтобы изменить, пишите здесь. На обложке будут те же слова.",
 };
 
 export default ru;

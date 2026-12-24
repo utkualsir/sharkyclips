@@ -4514,6 +4514,8 @@ const es: Record<string, string> = {
   "ss.st_prep": "Preparando…",
   "ss.bg_note_hand": "Puedes cerrar esto. Se sigue preparando en segundo plano.",
   "ss.title_hint_plain": "Puedes cambiar el título aquí.",
+  "ces.title_saved": "Título guardado.",
+  "ces.title_edit": "Escribe aquí para cambiarlo. La portada usa las mismas palabras.",
 };
 
 export default es;

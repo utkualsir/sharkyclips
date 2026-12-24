@@ -4388,6 +4388,8 @@ const ar: Record<string, string> = {
   "ss.st_prep": "جارٍ التجهيز…",
   "ss.bg_note_hand": "يمكنك إغلاق هذا. يستمر التجهيز في الخلفية.",
   "ss.title_hint_plain": "يمكنك تغيير العنوان هنا.",
+  "ces.title_saved": "تم حفظ العنوان.",
+  "ces.title_edit": "اكتب هنا لتغييره. الغلاف يستخدم الكلمات نفسها.",
 };
 
 export default ar;

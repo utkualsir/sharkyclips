@@ -42,6 +42,8 @@ export interface ShareCard {
   scored?: boolean | null;
   /** 1.2.89: 3 title options, one tap */
   title_choice?: TitleChoice;
+  /** 1.2.125: the title now was typed by the user */
+  title_typed?: boolean;
   /** 1.2.90: the Swipe-to-pick decision ("skip" = the board's "Skipped" filter; nothing is deleted) */
   deck?: DeckDecision | null;
   /** 1.2.102: ticked to share (high score / your tick / Quick pick's pick); only clips not shared yet */

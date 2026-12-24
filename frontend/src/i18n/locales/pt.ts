@@ -4650,6 +4650,8 @@ const pt: Record<string, string> = {
   "ss.st_prep": "Preparando…",
   "ss.bg_note_hand": "Você pode fechar isto. A preparação continua em segundo plano.",
   "ss.title_hint_plain": "Você pode mudar o título aqui.",
+  "ces.title_saved": "Título salvo.",
+  "ces.title_edit": "Digite aqui para mudar. A capa usa as mesmas palavras.",
 };
 
 export default pt;

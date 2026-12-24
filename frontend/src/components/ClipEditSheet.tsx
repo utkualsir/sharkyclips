@@ -3,12 +3,17 @@
 // from the video, no render), the 3 title options, the slow-motion replay switch (this clip only, big
 // moments only), "Why this score?", and the tools that were on the card or in its "..." menu: lengthen /
 // shorten on the timeline, share only this clip, upload by hand.
-import { useEffect, useState } from "react";
+// 1.2.125: the title is typed right here (it wins everywhere: the cover, every platform's text), a wrong caption
+// word is corrected here too (the same CaptionFixer as in the share window), and Back closes this window first.
+import { useEffect, useRef, useState } from "react";
 import { easyApi } from "../api";
+import { useBackCloses } from "../backclose";
 import { fmtTime } from "../format";
 import { useI18n } from "../i18n";
+import { publishApi } from "../multipost";
 import { shareChanged, type ShareCard } from "../share";
 import { useToast } from "../toast";
+import { CaptionFixer } from "./EasyCut";
 import { Icon } from "./Icons";
 import LiveClip, { useLiveView } from "./LiveClip";
 import { ScoreBadge } from "./ScoreWhy";
@@ -47,6 +52,8 @@ export function ClipEditSheet({
   const [sound, setSound] = useState(false);
   const [busy, setBusy] = useState(false);
   const [seek, setSeek] = useState<{ t: number; n: number } | null>(null);
+  const [fixing, setFixing] = useState(false);
+  useBackCloses(onClose);
   const { view } = useLiveView(pid, card.id, true, rev);
   const rp = view?.live.replay;
   const [wantSeek, setWantSeek] = useState<"replay" | "question" | null>(null);
@@ -106,6 +113,7 @@ export function ClipEditSheet({
               <button
                 type="button"
                 className="btn btn-sm"
+                data-autofocus
                 onClick={() => setPlaying((p) => !p)}
                 aria-label={playing ? t("share.pause") : t("share.play", { title: card.title })}
               >
@@ -121,13 +129,39 @@ export function ClipEditSheet({
 
         <div className="ces-side">
           <section className="ces-sec">
-            <h3 className="ces-h">{t("ces.title_h")}</h3>
-            <p className="ces-name" dir="auto">
-              {card.title || t("mc.untitled", { from: fmtTime(card.start), to: fmtTime(card.end) })}
-            </p>
+            {canEdit ? (
+              <TitleEdit pid={pid} card={card} onChanged={onChanged} />
+            ) : (
+              <>
+                <h3 className="ces-h">{t("ces.title_h")}</h3>
+                <p className="ces-name" dir="auto">
+                  {card.title || t("mc.untitled", { from: fmtTime(card.start), to: fmtTime(card.end) })}
+                </p>
+              </>
+            )}
             {canEdit && <TitleOptions pid={pid} cid={card.id} choice={card.title_choice} onChanged={onChanged} />}
             {canEdit && !sample && <StoryBox pid={pid} />}
           </section>
+
+          {canEdit && card.video.kind !== "none" && (
+            <details className="ces-sec ces-fix" data-testid="ces-captions" onToggle={(e) => e.currentTarget.open && setFixing(true)}>
+              <summary>{t("easy2.cap_title")}</summary>
+              {fixing && (
+                <>
+                  <p className="field-hint">{t("easy2.cap_hint")}</p>
+                  <CaptionFixer
+                    pid={pid}
+                    cid={card.id}
+                    onChanged={() => {
+                      setRev((r) => r + 1);
+                      shareChanged();
+                      onChanged();
+                    }}
+                  />
+                </>
+              )}
+            </details>
+          )}
 
           <section className="ces-sec">
             <div className="toggle-line">
@@ -183,6 +217,7 @@ export function ClipEditSheet({
             }}
           />
 
+          {(card.viral_score != null || (card.manual && !card.scored)) && (
           <section className="ces-sec ces-score-line">
             <ScoreBadge
               pid={pid}
@@ -196,6 +231,7 @@ export function ClipEditSheet({
             />
             <span className="muted">{t("ces.score_hint")}</span>
           </section>
+          )}
 
           <section className="ces-sec ces-tools" aria-label={t("ces.tools")}>
             {onTrim && (
@@ -217,5 +253,77 @@ export function ClipEditSheet({
         </div>
       </div>
     </Modal>
+  );
+}
+
+/** The clip's title, typed right here: Enter or a click anywhere else keeps it (also when that click closes the window),
+ * Escape puts it back, and the message has an Undo. It is the title of the card, the cover and every platform's text. */
+function TitleEdit({ pid, card, onChanged }: { pid: string; card: ShareCard; onChanged: () => void }) {
+  const { t } = useI18n();
+  const toast = useToast();
+  const [v, setV] = useState(card.title);
+  const kept = useRef(card.title); // what the server has (Enter, then the blur: saved once)
+  const now = useRef(v);
+  now.current = v;
+  useEffect(() => {
+    if (now.current.trim() === kept.current) setV(card.title); // a tapped option, a new title: shown, unless you are typing
+    kept.current = card.title;
+  }, [card.title]);
+
+  const put = async (title: string | null) => {
+    await publishApi.save(pid, card.id, { drafts: { youtube: { title } } });
+    shareChanged();
+    onChanged();
+  };
+  const save = async () => {
+    const title = now.current.replace(/\s+/g, " ").trim();
+    const before = kept.current;
+    if (!title || title === before) return setV(before);
+    kept.current = title;
+    setV(title);
+    const err = (e: { message?: string; hint?: string }) => toast({ kind: "err", text: e.message ?? String(e), hint: e.hint });
+    try {
+      await put(title);
+      toast({
+        kind: "ok",
+        text: t("ces.title_saved"),
+        ms: 10000,
+        // back to exactly what was there: your last typed title, or the written one
+        action: { label: t("share.undo"), run: () => void put(card.title_typed ? before : null).catch(err) },
+      });
+    } catch (e) {
+      kept.current = before;
+      err(e as { message?: string; hint?: string });
+    }
+  };
+  const last = useRef(save);
+  last.current = save;
+  useEffect(() => () => void last.current(), []); // the window closed while the field was still open
+
+  return (
+    <label className="field">
+      <span className="ces-h">{t("ces.title_h")}</span>
+      <input
+        className="input ces-title"
+        dir="auto"
+        value={v}
+        maxLength={100}
+        placeholder={t("mc.untitled", { from: fmtTime(card.start), to: fmtTime(card.end) })}
+        data-testid="ces-title"
+        onChange={(e) => setV(e.target.value)}
+        onBlur={() => void save()}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            e.currentTarget.blur();
+          } else if (e.key === "Escape" && v !== kept.current) {
+            e.preventDefault(); // (the first Escape is for the text, the next one closes the window)
+            now.current = kept.current;
+            setV(kept.current);
+          }
+        }}
+      />
+      <span className="field-hint">{t("ces.title_edit")}</span>
+    </label>
   );
 }

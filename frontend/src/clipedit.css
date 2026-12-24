@@ -550,6 +550,14 @@
   font-weight: 700;
   overflow-wrap: anywhere;
 }
+.ces-title {
+  font-weight: 700;
+}
+.ces-fix > summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 6px 0;
+}
 .ces-score-line {
   display: flex;
   flex-wrap: wrap;

@@ -4450,6 +4450,8 @@ const de: Record<string, string> = {
   "ss.st_prep": "Wird vorbereitet…",
   "ss.bg_note_hand": "Du kannst das schließen. Die Vorbereitung läuft im Hintergrund weiter.",
   "ss.title_hint_plain": "Hier kannst du den Titel ändern.",
+  "ces.title_saved": "Titel gespeichert.",
+  "ces.title_edit": "Zum Ändern hier tippen. Das Titelbild nutzt dieselben Wörter.",
 };
 
 export default de;

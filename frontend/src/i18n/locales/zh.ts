@@ -4357,6 +4357,8 @@ const zh: Record<string, string> = {
   "ss.st_prep": "正在准备…",
   "ss.bg_note_hand": "可以关闭这个窗口，准备会在后台继续。",
   "ss.title_hint_plain": "您可以在这里修改标题。",
+  "ces.title_saved": "标题已保存。",
+  "ces.title_edit": "在这里输入即可修改。封面会使用相同的文字。",
 };
 
 export default zh;
