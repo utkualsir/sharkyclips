@@ -181,13 +181,17 @@ class Project:
             return {}
         return Meta(read_json(self.meta_path))
 
-    def save_meta(self, meta: dict[str, Any]) -> None:
+    def save_meta(self, meta: dict[str, Any], keep: tuple[str, ...] = ()) -> None:
         """1.2.125: one writer at a time, and only what THIS writer changed since its load_meta() is written over
         the file as it is now. Two jobs that end together each wrote the whole file before, so the second one
-        undid the first (the sample project lost its "sample" mark, a video its "What happened" note)."""
+        undid the first (the sample project lost its "sample" mark, a video its "What happened" note).
+        keep: for a writer that starts a new meta.json (the import): these stay as they are in the file now."""
         base = meta.base if isinstance(meta, Meta) else None
         with _meta_lock:
-            now = read_json_shared(self.meta_path) if base is not None else None
+            now = read_json_shared(self.meta_path) if base is not None or keep else None
+            if base is None and isinstance(now, dict):
+                meta = {**meta, **{k: now[k] for k in keep if k in now}}
+                now = None
             if isinstance(now, dict) and now != base:
                 for k, v in meta.items():
                     if k not in base or base[k] != v:

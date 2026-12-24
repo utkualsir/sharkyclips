@@ -1,7 +1,7 @@
 import { StoryPick } from "../components/StoryBox";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
-import { api, ApiError, easyApi, setPickedBleep, uploadEasyFile, urls, type EasyProjectRow, type Mode } from "../api";
+import { api, ApiError, easyApi, setPickedBleep, lateStory, setPickedStory, uploadEasyFile, urls, type EasyProjectRow, type Mode } from "../api";
 import { clientLog, fileInfo, onDroppedVideo } from "../importFlow";
 import { EasyProgress, ModeChip } from "../components/Easy";
 import { Icon } from "../components/Icons";
@@ -14,6 +14,8 @@ import { DeleteDialog, useUndoToast } from "../components/Trash";
 import { ProgressBar, Toggle } from "../components/ui";
 import { ImportFix } from "../components/ImportFix";
 import { codedError } from "../codedError";
+import { plainError } from "../plainerror";
+import { useToast } from "../toast";
 import { AlreadyShared, useSharedBefore } from "../components/SharedBefore";
 import type { HistorySummary } from "../share";
 import { fmtTime } from "../format";
@@ -46,6 +48,7 @@ function writePending(id: string | null) {
 export default function EasyHome() {
   const { t, num, lang } = useI18n();
   const meta = useMeta();
+  const toast = useToast();
   const { jobs, finishedTick } = useJobs();
   const [link, setLink] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -101,13 +104,23 @@ export default function EasyHome() {
   }, []);
 
   const job = pending ? jobs.find((j) => j.id === pending) : undefined;
+  const leaving = useRef(false);
+  useEffect(() => () => setPickedStory(""), []); // leaving the screen: the next video starts empty
   const finish = useCallback((j: { id: string; status: string; project_id: string | null; error?: { message: string; hint: string | null; code?: string | null } | null }) => {
     // 1.2.98: the import tells its project as soon as the video is linked / probed: open the
     // project page at once (it shows the import's progress and its error, if any)
     if ((j.status === "done" || j.status === "running") && j.project_id) {
       clientLog("import.open_project", { job: j.id, project: j.project_id });
-      writePending(null);
-      go(href.project(j.project_id));
+      if (leaving.current) return;
+      leaving.current = true;
+      const pid = j.project_id;
+      // 1.2.125: the note typed after the video was dropped goes to its project before its page opens
+      void lateStory(pid)
+        .catch((e) => toast({ kind: "err", text: plainError(e?.message, e?.hint).message }))
+        .finally(() => {
+          writePending(null);
+          go(href.project(pid));
+        });
     } else if (j.status === "done" || j.status === "error" || j.status === "cancelled") {
       writePending(null);
       setPending(null);
@@ -260,6 +273,7 @@ export default function EasyHome() {
             ]}
             eta={null}
           />
+          <StoryPick />
         </div>
       ) : (
         <form
@@ -355,7 +369,7 @@ export default function EasyHome() {
               <Toggle checked={bleep} onChange={pickBleep} label={`${t("bleep.switch")}, ${t("bleep.video_hint")}`} disabled={busy} describedBy="ez-bleep-note" />
             </span>
           </div>
-          <StoryPick disabled={busy} />
+          <StoryPick />
           <div id="ez-bleep-note" aria-live="polite">
             {!bleep && (
               <p className="muted ez-hint ez-bleep-note" role="note">

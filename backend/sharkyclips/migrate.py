@@ -17,6 +17,8 @@ import os
 import shutil
 import subprocess
 import sys
+import time
+from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -40,29 +42,60 @@ def old_home() -> Path | None:
     return Path.home() / OLD_HOME_NAME
 
 
-def _merge_move(src: Path, dst: Path, moved: list[str], kept: list[str]) -> None:
-    """Move src into dst. Existing files in dst win (they are newer); folders are merged."""
+def _patient(do: Callable[[], Any], seconds: float = 2.0) -> Any:
+    """Windows refuses to move, open or remove what another program (antivirus, search index) has open at that moment.
+    That lasts milliseconds: wait it out instead of leaving a setting behind (1.2.125)."""
+    end = time.monotonic() + seconds
+    while True:
+        try:
+            return do()
+        except PermissionError:
+            if time.monotonic() >= end:
+                raise
+            time.sleep(0.02)
+
+
+def _copy_whole(src: str, dst: str) -> str:
+    """copy2 that never leaves half a file under the real name."""
+    tmp = f"{dst}.copying"
+    try:
+        _patient(lambda: shutil.copy2(src, tmp))
+        os.replace(tmp, dst)
+    except OSError:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+    return dst
+
+
+def _merge_move(src: Path, dst: Path, moved: list[str], kept: list[str], failed: list[str] | None = None) -> None:
+    """Move src into dst. Existing files in dst win (they are newer); folders are merged. `failed`: what could be
+    neither moved nor copied (the next start tries it again)."""
     if not dst.exists():
         try:
-            shutil.move(str(src), str(dst))
+            if src.is_file():
+                _patient(lambda: shutil.move(str(src), str(dst)))
+            else:
+                shutil.move(str(src), str(dst))
             moved.append(dst.name)
             return
         except OSError:
             pass  # e.g. a file held open on Windows: fall back to copying
         try:
             if src.is_dir():
-                shutil.copytree(src, dst, dirs_exist_ok=True)
-            else:
-                shutil.copy2(src, dst)
+                shutil.copytree(src, dst, dirs_exist_ok=True, copy_function=_copy_whole)
+            elif not dst.exists():
+                _copy_whole(str(src), str(dst))
             moved.append(dst.name + " (copied)")
         except OSError:
             kept.append(str(src))
+            if failed is not None:
+                failed.append(str(src))
         return
     if src.is_dir() and dst.is_dir():
-        for child in list(src.iterdir()):
-            _merge_move(child, dst / child.name, moved, kept)
+        for child in _patient(lambda: list(src.iterdir())):
+            _merge_move(child, dst / child.name, moved, kept, failed)
         try:
-            src.rmdir()
+            _patient(src.rmdir)
         except OSError:
             pass
     else:
@@ -81,39 +114,77 @@ def _rewrite_paths(value: Any, old: str, new: str) -> Any:
     return value
 
 
+def _settings(path: Path) -> dict | None:
+    """A config.json, waited for while it can't be opened (OSError after that). None = a broken file."""
+    try:
+        data = json.loads(config.read_text(path))
+    except ValueError:
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _still_to_move(marker: Path) -> list[str] | None:
+    """What an earlier start could not move: [] = all done, None = never migrated."""
+    try:
+        left = json.loads(config.read_text(marker)).get("not_moved_yet")
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError, AttributeError):
+        return []
+    return [str(x) for x in left] if isinstance(left, list) else []
+
+
 def migrate_home() -> dict | None:
-    """Move the old settings folder. Returns what happened, or None when there was nothing to do."""
+    """Move the old settings folder. Returns what happened, or None when there was nothing to do. 1.2.125: what could
+    not be moved (held open the whole time) is written down and tried again on the next start; before, the settings
+    then stayed in the old folder for good."""
     new = config.config_dir()
     old = old_home()
-    if old is None or not old.is_dir() or (new / MARKER).is_file():
+    if old is None or not old.is_dir():
+        return None
+    again = _still_to_move(new / MARKER)
+    if again == []:
         return None
     if new.exists() and new.resolve() == old.resolve():
         return None
     new.mkdir(parents=True, exist_ok=True)
     moved: list[str] = []
     kept: list[str] = []
+    failed: list[str] = []
+    if again is None:
+        entries = _patient(lambda: sorted(old.iterdir()))
+    else:
+        entries = [p for p in map(Path, again) if old in p.parents and p.exists()]
     old_cfg = old / "config.json"
-    if old_cfg.is_file() and (new / "config.json").is_file():
+    if old_cfg in entries and (new / "config.json").is_file():
         # A config in the new folder can only come from something that ran before the migration:
         # the user's real settings (the old file) win.
+        entries.remove(old_cfg)
         try:
-            merged = {**json.loads((new / "config.json").read_text(encoding="utf-8-sig")),
-                      **json.loads(old_cfg.read_text(encoding="utf-8-sig"))}
-            (new / "config.json").write_text(json.dumps(merged, indent=2, ensure_ascii=False), encoding="utf-8")
-            old_cfg.unlink()
-            moved.append("config.json (merged)")
-        except (OSError, ValueError):
-            pass
-    for entry in sorted(old.iterdir()):
-        _merge_move(entry, new / entry.name, moved, kept)
+            mine = _settings(old_cfg)
+            if mine is None:
+                kept.append(str(old_cfg))  # a broken file has nothing to add
+            else:
+                merged = {**(_settings(new / "config.json") or {}), **mine}
+                config.write_text(new / "config.json", json.dumps(merged, indent=2, ensure_ascii=False))
+                moved.append("config.json (merged)")
+                try:
+                    _patient(old_cfg.unlink)
+                except OSError:
+                    kept.append(str(old_cfg))
+        except OSError:
+            kept.append(str(old_cfg))
+            failed.append(str(old_cfg))
+    for entry in entries:
+        _merge_move(entry, new / entry.relative_to(old), moved, kept, failed)
     # Paths inside the settings that pointed into the old folder.
     cfg_path = new / "config.json"
     if cfg_path.is_file():
         try:
-            data = json.loads(cfg_path.read_text(encoding="utf-8-sig"))
+            data = json.loads(config.read_text(cfg_path))
             fixed = _rewrite_paths(data, str(old), str(new))
             if fixed != data:
-                cfg_path.write_text(json.dumps(fixed, indent=2, ensure_ascii=False), encoding="utf-8")
+                config.write_text(cfg_path, json.dumps(fixed, indent=2, ensure_ascii=False))
         except (OSError, ValueError):
             pass
     old_log = new / "logs" / "clipforge.log"
@@ -123,7 +194,7 @@ def migrate_home() -> dict | None:
         except OSError:
             pass
     try:
-        old.rmdir()  # only when everything moved
+        _patient(old.rmdir)  # only when everything moved
         removed = True
     except OSError:
         removed = False
@@ -135,9 +206,9 @@ def migrate_home() -> dict | None:
         except OSError:
             pass
     info = {"from": str(old), "to": str(new), "moved": moved, "kept_in_old_folder": kept,
-            "old_folder_removed": removed, "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+            "old_folder_removed": removed, "not_moved_yet": failed, "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     try:
-        (new / MARKER).write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8")
+        config.write_text(new / MARKER, json.dumps(info, indent=2, ensure_ascii=False))
     except OSError:
         pass
     return info

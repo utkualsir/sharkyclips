@@ -832,6 +832,8 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
         for i, c in enumerate(todo):
             t0 = time.perf_counter()
             calls0 = model.calls
+            # 1.2.125: "What happened in this match?" typed while the clips are being read counts from the next clip on
+            meta["story"] = story_of(project.load_meta())
             orig = c.get("llm", {}).get("original") or {"start": c["start"], "end": c["end"]}
             # always judge the original cut, so results don't drift between runs
             # (meta_only: on a copy, the clip keeps its refined cut)

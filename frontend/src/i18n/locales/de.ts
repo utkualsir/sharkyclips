@@ -4455,6 +4455,7 @@ const de: Record<string, string> = {
   "th.line": "Für bessere Titel den kostenlosen Helfer installieren ({size}).",
   "th.install": "Installieren",
   "th.title": "Der kostenlose Titel-Helfer",
+  "story.used": "Titel und Texte nutzen das.",
 };
 
 export default de;

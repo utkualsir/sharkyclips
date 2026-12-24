@@ -128,7 +128,7 @@ def _read(p: Path) -> dict:
     if not p.is_file():
         return {}
     try:
-        d = json.loads(p.read_text(encoding="utf-8-sig"))
+        d = json.loads(config.read_text(p))
         return d if isinstance(d, dict) else {}
     except (OSError, json.JSONDecodeError):
         return {}

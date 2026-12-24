@@ -15,7 +15,7 @@ creator sees a summary before anything is saved:
   examples      the reference examples: titles, descriptions, hooks, end questions; RHYTHM ONLY, never copied
 
 Kept in <settings>/style/guide.json (user data, never in the repo); the first save backs up the style folder's
-files into style/backup-<time>/. "My style" on (guide["enabled"]) applies it to texts in the guide's language
+files into style/backup-<time>/ (the last 5 stay). "My style" on (guide["enabled"]) applies it to texts in the guide's language
 only (Turkish for a Turkish guide); off, everything is exactly as without a guide. The format (capitals, emoji
 count, game label, hashtags, social block) is applied by code (titles/guidewrite.py), never left to the AI.
 """
@@ -76,7 +76,7 @@ def _read() -> dict:
     if not p.is_file():
         return {}
     try:
-        d = json.loads(p.read_text(encoding="utf-8-sig"))
+        d = json.loads(config.read_text(p))
         return d if isinstance(d, dict) else {}
     except (OSError, ValueError):
         return {}
@@ -128,7 +128,24 @@ def backup() -> Path | None:
     dst.mkdir(parents=True)
     for p in files:
         shutil.copy2(p, dst / p.name)
+    _tidy_backups(src)
     return dst
+
+
+BACKUPS = 5
+_BACKUP_RE = re.compile(r"backup-(\d{8}-\d{6})(?:_(\d+))?$")
+
+
+def _tidy_backups(src: Path) -> None:
+    """1.2.125: the last 5 stay. Only folders backup() made itself go, and only while they hold nothing but its files."""
+    mine = sorted(((m[1], int(m[2] or 1), p) for p in src.iterdir() if (m := _BACKUP_RE.fullmatch(p.name))
+                   and p.is_dir() and not p.is_symlink()), reverse=True)
+    for _, _, p in mine[BACKUPS:]:
+        try:
+            if all(x.is_file() and x.suffix == ".json" for x in p.iterdir()):
+                shutil.rmtree(p)
+        except OSError:
+            continue  # in use: the next save tries again
 
 
 def _write(d: dict) -> None:

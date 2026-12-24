@@ -4362,6 +4362,7 @@ const zh: Record<string, string> = {
   "th.line": "安装免费助手，标题会更好（{size}）。",
   "th.install": "安装",
   "th.title": "免费的标题助手",
+  "story.used": "标题和文案会用到它。",
 };
 
 export default zh;

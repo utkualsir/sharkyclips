@@ -28,7 +28,7 @@ def _load() -> list[dict]:
     if not p.is_file():
         return []
     try:
-        data = json.loads(p.read_text(encoding="utf-8-sig"))
+        data = json.loads(config.read_text(p))
         return [x for x in data.get("items", []) if isinstance(x, dict) and x.get("text")]
     except (OSError, json.JSONDecodeError):
         return []

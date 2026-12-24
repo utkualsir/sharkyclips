@@ -222,19 +222,24 @@ def save(cfg: dict[str, Any]) -> None:
     path = config_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     with _lock:
-        tmp = path.with_name(f"config.json.{os.getpid()}.{threading.get_ident()}.tmp")
-        tmp.write_text(json.dumps(cfg, indent=2, ensure_ascii=False), encoding="utf-8")
-        # Windows: replacing fails while another thread / process has config.json open for
-        # reading (the governor reads it every few seconds). That lasts milliseconds: retry.
-        for attempt in range(40):
-            try:
-                os.replace(tmp, path)
-                return
-            except PermissionError:
-                if attempt == 39:
-                    tmp.unlink(missing_ok=True)
-                    raise
-                time.sleep(0.025)
+        write_text(path, json.dumps(cfg, indent=2, ensure_ascii=False))
+
+
+def write_text(path: Path, text: str) -> None:
+    """Writes a settings file in one step: it holds the old text or the new one, never half of it."""
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+    tmp.write_text(text, encoding="utf-8")
+    # Windows: replacing fails while another thread / process has config.json open for
+    # reading (the governor reads it every few seconds). That lasts milliseconds: retry.
+    for attempt in range(40):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            if attempt == 39:
+                tmp.unlink(missing_ok=True)
+                raise
+            time.sleep(0.025)
 
 
 def get(key: str) -> Any:

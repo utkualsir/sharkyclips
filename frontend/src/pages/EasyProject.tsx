@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api, easyApi, urls, type EasyView } from "../api";
 import { ClipEditor } from "../components/ClipEditor";
 import { EasyProgress } from "../components/Easy";
+import { StoryBox } from "../components/StoryBox";
 import { ShareSheet } from "../components/ShareSheet";
 import { Icon } from "../components/Icons";
 import { useI18n } from "../i18n";
@@ -109,6 +110,7 @@ export default function EasyProject({ id, fromLibrary = false }: { id: string; f
       )}
       {working && <EasyProgress steps={view.steps} eta={view.eta_seconds} compact={hasClips} />}
       {working && <EasyNow view={view} />}
+      {working && <StoryBox pid={id} early />}
       {/* 1.2.98: placeholder cards while the first clips are found (the real ones take their place) */}
       {working && !hasClips && view.state !== "error" && (
         <div className="ez-grid" aria-hidden="true" data-testid="ez-skeleton">

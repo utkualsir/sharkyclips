@@ -66,3 +66,50 @@ def test_many_writers_at_once(tmp_path):
     assert not errors
     m = read_json(p.meta_path)
     assert {f"k{n}": m.get(f"k{n}") for n in range(8)} == {f"k{n}": 14 for n in range(8)} and m["title"] == "a"
+
+
+def test_a_note_typed_after_the_video_was_dropped_survives_the_import(tmp_path, monkeypatch):
+    """"What happened in this match?" (1.2.123): the import wrote its own meta.json over the note."""
+    import time
+    from types import SimpleNamespace
+
+    from fastapi.testclient import TestClient
+
+    from sharkyclips import config, ingest
+    from sharkyclips import project as project_mod
+    from sharkyclips.web import easy, live
+    from sharkyclips.web.app import app
+
+    monkeypatch.setenv("SHARKYCLIPS_HOME", str(tmp_path / "home"))
+    monkeypatch.setattr(live, "on_imported", lambda *a: None)
+    config.update(workspace_dir=str(tmp_path / "ws"))
+    p = Project("p1", config.workspace_dir() / "p1")
+    p.dir.mkdir()
+    (p.dir / "source.mp4").write_bytes(b"x")
+    monkeypatch.setattr(ingest, "_ingest_file", lambda s: (p, {"title": "match", "type": "link"}))
+    monkeypatch.setattr(ingest.audio, "probe", lambda s: {"has_audio": True, "duration": 9.0, "width": 1920, "height": 1080, "fps": 60,
+                                                         "video_codec": "h264", "audio_codec": "aac"})
+    client = TestClient(app)
+
+    def typed(text):  # while the import takes the sound out of the video
+        def extract(*_a, **_k):
+            if text is not None:
+                r = client.put("/api/projects/p1/story", json={"text": text})
+                assert r.status_code == 200 and r.json()["written"] is False and r.json()["sample"] is False
+        return extract
+
+    def run(sent, late):
+        job = SimpleNamespace(project_id="p1", params={"story": sent} if sent else {}, created=time.time())
+        monkeypatch.setattr(ingest.audio, "extract_audio", typed(late))
+        monkeypatch.setattr(ingest.audio, "wav_is_valid", lambda *_a: False)
+        ingest.ingest("match.mp4", on_project=lambda _p: None)
+        assert not project_mod.project_for_id("p1").load_meta().get("importing")
+        easy._mark_import(job)
+        time.sleep(0.02)
+        return client.get("/api/projects/p1/story").json()["text"]
+
+    assert run(None, "penta attım") == "penta attım"  # typed after the drop
+    assert run("ilk not", "ilk not, sonra kaybettik") == "ilk not, sonra kaybettik"  # changed after the drop
+    assert run("yeni not", None) == "yeni not"  # the same video again with a new note
+    assert run("bir not", "") == ""  # emptied after the drop
+    assert run(None, None) == ""

@@ -4393,6 +4393,7 @@ const ar: Record<string, string> = {
   "th.line": "لعناوين أفضل، ثبّت المساعد المجاني ({size}).",
   "th.install": "تثبيت",
   "th.title": "مساعد العناوين المجاني",
+  "story.used": "ستستخدمه العناوين والنصوص.",
 };
 
 export default ar;

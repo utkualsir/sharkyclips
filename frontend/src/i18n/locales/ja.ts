@@ -4621,6 +4621,7 @@ const ja: Record<string, string> = {
   "th.line": "無料のヘルパーを入れると、タイトルがもっと良くなります（{size}）。",
   "th.install": "インストール",
   "th.title": "無料のタイトルヘルパー",
+  "story.used": "タイトルと文章に使われます。",
 };
 
 export default ja;

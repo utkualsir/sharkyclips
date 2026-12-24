@@ -299,7 +299,7 @@ export type GuideSummary = {
 export type GuideView = { exists: boolean; enabled: boolean; summary: GuideSummary | null };
 /** 1.2.123 "What happened in this match?": the creator's note + where it disagrees with the match data. */
 export type StoryConflict = { kind: "multikill" | "result"; story: string; data: string };
-export type StoryView = { text: string; conflicts: StoryConflict[] };
+export type StoryView = { text: string; conflicts: StoryConflict[]; written?: boolean; sample?: boolean };
 
 export interface MyTemplateState {
   template: MyTemplate;
@@ -2849,13 +2849,24 @@ export function setPickedBleep(on: boolean | null): void {
 export function pickedBleep(): boolean | null {
   return bleepPick;
 }
-/** 1.2.123 "What happened in this match?" on the add-video screen (optional; "" = nothing). */
+/** 1.2.123 "What happened in this match?" on the add-video screen (optional; "" = nothing). 1.2.125: it can be typed until
+ * the project opens; what the import didn't take along is saved to the project then (sent = what it took). */
 let storyPick = "";
+let storySent = "";
 export function setPickedStory(text: string): void {
-  storyPick = text.replace(/\s+/g, " ").trim().slice(0, 200);
+  storyPick = text.slice(0, 200);
+  if (!text) storySent = "";
+}
+export function pickedStory(): string {
+  return storyPick;
+}
+const cleanStory = () => storyPick.replace(/\s+/g, " ").trim();
+export async function lateStory(pid: string): Promise<void> {
+  if (cleanStory() !== storySent) await api.saveStory(pid, cleanStory());
 }
 function bleepBody(): { bleep?: boolean; story?: string } {
-  return { ...(bleepPick == null ? {} : { bleep: bleepPick }), ...(storyPick ? { story: storyPick } : {}) };
+  storySent = cleanStory();
+  return { ...(bleepPick == null ? {} : { bleep: bleepPick }), ...(storySent ? { story: storySent } : {}) };
 }
 
 /** An upload with progress for Easy mode (mode "auto" = detect the content type). */
@@ -2921,7 +2932,8 @@ function uploadOverHttp(
   const xhr = new XMLHttpRequest();
   const q = new URLSearchParams({ filename: file.name, mode, language: "auto", easy: "true", content_language: pickedLanguage() });
   if (bleepPick != null) q.set("bleep", bleepPick ? "true" : "false");
-  if (storyPick) q.set("story", storyPick);
+  storySent = cleanStory();
+  if (storySent) q.set("story", storySent);
   const promise = guardHeavy("PUT", "/api/uploads").then(() => new Promise<Job>((resolve, reject) => {
     xhr.open("PUT", `/api/uploads?${q}`);
     xhr.setRequestHeader("Content-Type", "application/octet-stream");

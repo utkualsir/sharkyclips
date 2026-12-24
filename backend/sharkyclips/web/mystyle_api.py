@@ -3,6 +3,8 @@ words, series numbers), Regenerate per field, and a project's episode number."""
 
 from __future__ import annotations
 
+import time
+
 from fastapi import APIRouter, Body, HTTPException
 
 from ..errors import SharkyClipsError
@@ -126,11 +128,13 @@ def api_guide_switch(body: dict | None = Body(default=None)) -> dict:
 
 
 def _story_view(project) -> dict:
+    from .. import sample
     from ..analyze import story_of
     from ..project import read_json
 
     meta = project.load_meta()
     conflicts: list[dict] = []
+    written = False  # texts exist already: they need "Write again" to use the note
     hl_path = project.dir / "highlights.json"
     if hl_path.is_file():
         try:
@@ -138,6 +142,7 @@ def _story_view(project) -> dict:
         except Exception:  # noqa: BLE001 - no conflicts shown then
             hl = {}
         for c in hl.get("candidates") or []:
+            written = written or bool((c.get("publish") or {}).get("titles"))
             for x in ((c.get("publish") or {}).get("title_checks") or {}).get("conflicts") or []:
                 if x not in conflicts:
                     conflicts.append(x)
@@ -154,7 +159,8 @@ def _story_view(project) -> dict:
             return level.get(str(x.get("story"))) in guidewrite.levels(note)
         return str(x.get("story")) in guidewrite.result_of(note)
 
-    return {"text": note, "conflicts": [x for x in conflicts if still(x)][:2] if note else []}
+    return {"text": note, "conflicts": [x for x in conflicts if still(x)][:2] if note else [], "written": written,
+            "sample": sample.is_sample(project)}
 
 
 @router.get("/api/projects/{project_id}/story")
@@ -177,6 +183,7 @@ def api_story_put(project_id: str, body: dict | None = Body(default=None)) -> di
         meta["story"] = clean
     else:
         meta.pop("story", None)
+    meta["story_at"] = time.time()
     project.save_meta(meta)
     return _story_view(project)
 

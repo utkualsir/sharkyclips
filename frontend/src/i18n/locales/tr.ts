@@ -4412,6 +4412,7 @@ const tr: Record<string, string> = {
   "th.line": "Daha iyi başlıklar için ücretsiz yardımcıyı kurun ({size}).",
   "th.install": "Kur",
   "th.title": "Ücretsiz başlık yardımcısı",
+  "story.used": "Başlıklar ve metinler bunu kullanacak.",
 };
 
 export default tr;

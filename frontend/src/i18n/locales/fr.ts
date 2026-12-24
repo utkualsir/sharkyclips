@@ -4655,6 +4655,7 @@ const fr: Record<string, string> = {
   "th.line": "Pour de meilleurs titres, installe l'assistant gratuit ({size}).",
   "th.install": "Installer",
   "th.title": "L'assistant gratuit pour les titres",
+  "story.used": "Les titres et les textes l’utiliseront.",
 };
 
 export default fr;

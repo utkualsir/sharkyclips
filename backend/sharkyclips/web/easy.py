@@ -627,7 +627,9 @@ def _mark_import(job: Job) -> None:
         if mode != meta.get("mode"):
             meta["mode"] = mode
             project.save_meta(meta)
-    if isinstance(job.params.get("story"), str) and job.params["story"].strip() and not meta.get("story"):
+    # what was typed (or emptied) after the video was dropped is newer than what came with it (1.2.125)
+    newer = float(meta.get("story_at") or 0) >= job.created
+    if isinstance(job.params.get("story"), str) and job.params["story"].strip() and not newer:
         meta["story"] = job.params["story"][:200]  # 1.2.123: the add-video screen's note
         project.save_meta(meta)
     # 1.2.122: the video's "Bleep swears" = the add-video screen's choice, else the Settings default right now

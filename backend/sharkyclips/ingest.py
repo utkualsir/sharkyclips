@@ -416,7 +416,7 @@ def _ingest(source: str, mode: str) -> Project:
         "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "sharkyclips_version": __version__,
     }
-    project.save_meta(meta)
+    project.save_meta(meta, keep=("story", "story_at"))  # 1.2.125: "What happened in this match?" typed meanwhile
     if src_info.get("type") == "file":
         from .game import lolmatch
 

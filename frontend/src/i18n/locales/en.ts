@@ -4467,6 +4467,7 @@ const en: Record<string, string> = {
   "th.line": "For better titles, install the free helper ({size}).",
   "th.install": "Install",
   "th.title": "The free title helper",
+  "story.used": "The titles and texts will use it.",
 };
 
 export default en;

@@ -4415,6 +4415,7 @@ const hu: Record<string, string> = {
   "th.line": "Jobb címekhez telepítsd az ingyenes segítőt ({size}).",
   "th.install": "Telepítés",
   "th.title": "Az ingyenes címsegítő",
+  "story.used": "A címek és a szövegek ezt használják majd.",
 };
 
 export default hu;
