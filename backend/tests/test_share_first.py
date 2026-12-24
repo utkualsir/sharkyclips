@@ -227,12 +227,17 @@ def test_a_video_playing_or_a_busy_pc_pauses_the_analysis_not_the_share(monkeypa
 def test_a_download_both_need_never_steps_aside(jm, monkeypatch):
     """The lock rule: a job that holds a lock the share may need doesn't park."""
     monkeypatch.setattr(gpugate, "free_vram_mb", lambda: 100.0)
-    lock, waited = threading.Lock(), []
+    lock, waited, asked = threading.Lock(), [], []
 
     def main(job):
-        for _ in range(40):
+        # 1.2.126: until it was asked to step aside five times with the lock held. (A fixed 40 rounds took over 5 s on
+        # a slow Mac, and the share never got the lock in between; on a fast PC they could end before the share asked.)
+        while len(asked) < 5:
             with lock, governor.holding_lock():
+                wanted = gpugate.wanted(job)
                 waited.append(governor.checkpoint())
+                if wanted:
+                    asked.append(waited[-1])
                 time.sleep(0.005)
         while not job.cancel_requested:
             governor.checkpoint()
@@ -249,7 +254,7 @@ def test_a_download_both_need_never_steps_aside(jm, monkeypatch):
 
     s = jm.submit("export", "share", "p1", {}, run)
     wait_for(lambda: s.status == "done")
-    assert not any(waited)
+    assert len(asked) == 5 and not any(waited)
     jm.cancel(m.id)
     wait_for(lambda: m.status == "cancelled")
 
