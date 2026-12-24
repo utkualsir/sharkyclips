@@ -174,7 +174,7 @@ def _audio(work: Path, out: Path) -> None:
 
 # Where the game's texts stand. The sample project centres them and uses a 45:32 camera box, so its vertical clip
 # (camera on top, game under it) shows both whole (make_sample.py).
-HUD = {"round": "x=32:y=26", "elims": "x=w-tw-32:y=26", "health_x": 32, "cam_w": 300, "cam_h": 226}
+HUD = {"round": "x=32:y=26", "elims": "x=w-tw-32:y=26", "health_x": 32, "cam_w": 300, "cam_h": 226, "live": "x=12:y=10"}
 
 
 def _video(audio: Path, out: Path) -> None:
@@ -192,7 +192,7 @@ def _video(audio: Path, out: Path) -> None:
     cam = (f"color=c=0x0d1424:s={cw}x{ch}:r=30:d={DUR}[cambg];[1:v]scale=150:150[logo];"
            f"[cambg][logo]overlay=x={(cw - 150) // 2}:y='{(ch - 150) // 2}+6*sin(t*3)'[cam0];"
            f"[cam0]drawbox=x=0:y=0:w={cw}:h={ch}:color=0x7f5af0:t=3,"
-           f"drawtext=fontfile='{font}':text='LIVE':x=12:y=10:fontsize=18:fontcolor=white:box=1:boxcolor=0xe0245e:boxborderw=4[cam]")
+           f"drawtext=fontfile='{font}':text='LIVE':{HUD['live']}:fontsize=18:fontcolor=white:box=1:boxcolor=0xe0245e:boxborderw=4[cam]")
     main = (f"gradients=s=1280x720:c0=0x0b1026:c1=0x241a5e:c2=0x5b1e8c:c3=0x0e2a47:nb_colors=4:speed=0.012:r=30:d={DUR},"
             f"drawgrid=w=80:h=80:t=1:c=0x9d7bff@0.18{targets},"
             "drawbox=x=636:y=340:w=8:h=40:color=white@0.8:t=fill,drawbox=x=620:y=356:w=40:h=8:color=white@0.8:t=fill,"

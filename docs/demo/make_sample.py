@@ -41,7 +41,8 @@ def make(out: Path) -> Path:
     work = out / "_work"
     work.mkdir(parents=True, exist_ok=True)
     # 1.2.125: the vertical clip keeps the camera and the counter whole (sample.FACECAM is this box)
-    md.HUD.update(round="x=(w-tw)/2:y=70", elims="x=(w-tw)/2:y=108", health_x=490, cam_w=304, cam_h=216)
+    md.HUD.update(round="x=(w-tw)/2:y=70", elims="x=(w-tw)/2:y=108", health_x=490, cam_w=304, cam_h=216,
+                  live="x=38:y=30")  # 1.2.129: LIVE stays whole at the strongest zoom (zoom.MAX_ZOOM cuts 10 % off each side)
     shipped = ASSET / "sharkyclips-sample.mp4"
     if shipped.is_file():  # the same sound: the transcript that ships with it stays exact
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(shipped), "-vn", str(work / "mix.wav")], check=True)

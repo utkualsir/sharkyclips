@@ -880,15 +880,29 @@ function BoardMenu({
   const { t, num } = useI18n();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const byKey = useRef(false);
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const items = () => [...(box.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [])];
+    // 1.2.129: the whole menu works from the keyboard: it opens on its first line, the arrows walk through it
     const esc = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      if (e.key === "Tab") return setOpen(false);
+      const all = items();
+      const at = all.indexOf(document.activeElement as HTMLButtonElement);
+      const to =
+        e.key === "ArrowDown" ? (at + 1) % all.length
+        : e.key === "ArrowUp" ? (at <= 0 ? all.length : at) - 1
+        : e.key === "Home" ? 0
+        : e.key === "End" ? all.length - 1
+        : null;
+      if (to === null && e.key !== "Escape") return;
       e.preventDefault();
+      if (to !== null) return all[to]?.focus();
       setOpen(false);
       box.current?.querySelector<HTMLButtonElement>(".sh-more-btn")?.focus();
     };
+    if (byKey.current) items()[0]?.focus();
     window.addEventListener("mousedown", close);
     window.addEventListener("keydown", esc);
     return () => {
@@ -903,27 +917,44 @@ function BoardMenu({
   };
   return (
     <div className="sh-more share-more" ref={box}>
-      <button type="button" className="btn sh-more-btn" aria-expanded={open} onClick={() => setOpen((v) => !v)} data-testid="share-more">
+      <button
+        type="button"
+        className="btn sh-more-btn"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={(e) => {
+          byKey.current = e.detail === 0; // Enter / Space, not the mouse
+          setOpen((v) => !v);
+        }}
+        onKeyDown={(e) => {
+          if (open || e.key !== "ArrowDown") return;
+          e.stopPropagation(); // (the open menu listens on the window: this press would move on to the second line)
+          e.preventDefault();
+          byKey.current = true;
+          setOpen(true);
+        }}
+        data-testid="share-more"
+      >
         <Icon name="more" /> {t("pick.more")}
       </button>
       {open && (
-        <div className="sh-more-pop">
+        <div className="sh-more-pop" role="menu" aria-label={t("pick.more")}>
           {onQuickPick && (
-            <button type="button" data-testid="swipe-open" onClick={pick(onQuickPick)} title={t("swipe.open_title")}>
+            <button type="button" role="menuitem" data-testid="swipe-open" onClick={pick(onQuickPick)} title={t("swipe.open_title")}>
               <Icon name="layers" size={15} /> {t("swipe.open")} <span className="share-pick-n mono">{num(quickN)}</span>
             </button>
           )}
           {onNewClip && (
-            <button type="button" data-testid="ce-new" onClick={pick(onNewClip)}>
+            <button type="button" role="menuitem" data-testid="ce-new" onClick={pick(onNewClip)}>
               <Icon name="scissors" size={15} /> {t("ce.new_btn")}
             </button>
           )}
           {onBleeps && (
             <>
-              <button type="button" data-testid="bleep-bulk-on" onClick={pick(() => onBleeps(true))}>
+              <button type="button" role="menuitem" data-testid="bleep-bulk-on" onClick={pick(() => onBleeps(true))}>
                 <Icon name="volume-x" size={15} /> {t("bleep.bulk_on")}
               </button>
-              <button type="button" data-testid="bleep-bulk-off" onClick={pick(() => onBleeps(false))}>
+              <button type="button" role="menuitem" data-testid="bleep-bulk-off" onClick={pick(() => onBleeps(false))}>
                 <Icon name="volume" size={15} /> {t("bleep.bulk_off")}
               </button>
             </>

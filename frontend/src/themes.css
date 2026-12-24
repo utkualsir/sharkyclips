@@ -449,6 +449,7 @@
   --overlay: rgba(0, 0, 0, 0.82);
   --shadow-pop: 0 0 0 2px #ffffff;
   --focus: 0 0 0 2px #000000, 0 0 0 5px #ffd400;
+  --focus-line: #ffd400;
   --series-ours: #ffd400;
   --series-other: #6fe3ff;
   --mark: #6fe3ff;
@@ -513,6 +514,7 @@
   --overlay: rgba(0, 0, 0, 0.6);
   --shadow-pop: 0 0 0 2px #000000;
   --focus: 0 0 0 2px #ffffff, 0 0 0 5px #003fbf;
+  --focus-line: #003fbf;
   --series-ours: #003fbf;
   --series-other: #5c5c5c;
   --mark: #0060a8;

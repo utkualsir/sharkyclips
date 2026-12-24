@@ -272,3 +272,21 @@ html[data-calm] .spinner {
     animation: none !important;
   }
 }
+
+/* 1.2.129 the keyboard focus in high contrast: a real outline on everything, never only a colour change or a ring that a
+   box cuts off; Windows' own contrast themes drop every shadow, so the ring was gone there altogether */
+:root[data-preset="contrast"] :focus-visible,
+:root[data-preset="contrast"] :is(.sh-check input:focus-visible + span, .cover-opt input:focus-visible + .cover-img) {
+  outline: 3px solid var(--focus-line) !important;
+  outline-offset: 2px !important;
+}
+:root[data-preset="contrast"] :is(.sh-more-pop, .more-pop, .lang-menu) :focus-visible {
+  outline-offset: -3px !important;
+}
+@media (forced-colors: active) {
+  :focus-visible,
+  :is(.sh-check input:focus-visible + span, .cover-opt input:focus-visible + .cover-img) {
+    outline: 3px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+}

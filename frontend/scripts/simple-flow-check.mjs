@@ -13,6 +13,7 @@
 //   * Settings: the top has accounts, content language, app language, theme, folder; "Advanced" is closed and
 //     opens; the full-tools view opens from it and its "Back" button returns to the simple screen
 //   * 1.2.127: a video being sent stays visible after a look at another page, and so does its error
+//   * 1.2.129: the board's "More" menu works with the arrow keys; in high contrast the focus is a thick outline
 //   * every UI language: the board, the Edit sheet and the Advanced section show no missing text keys
 // Everything it changes is put back (fixture-state.mjs).
 import { createRequire } from "node:module";
@@ -327,6 +328,49 @@ try {
     const err = page.locator('main [role="alert"]').first();
     check(await err.waitFor({ timeout: 5000 }).then(() => true, () => false), "sending: an error that came meanwhile is shown when you come back");
     check(!(await bar.count()), "sending: and nothing is being sent any more");
+    await ctx.close();
+  }
+
+  // ---------------------------------------------------------------- 8. the "More" menu from the keyboard, high contrast
+  for (const theme of ["light", "dark"]) {
+    const { ctx, page } = await open({ preset: "contrast", theme });
+    const more = page.locator('[data-testid="share-more"]');
+    await more.waitFor({ timeout: 30000 });
+    const now = () => page.evaluate(() => {
+      const e = document.activeElement, c = getComputedStyle(e);
+      const all = [...document.querySelectorAll('.share-more [role="menuitem"]')];
+      return { id: e.dataset.testid, at: all.indexOf(e), n: all.length, line: c.outlineStyle === "none" ? 0 : parseFloat(c.outlineWidth) };
+    });
+    await page.keyboard.press("Tab"); // the keyboard is in use: focus rings show
+    await more.focus();
+    check((await now()).line >= 3, `contrast/${theme}: the focused button has a thick outline`);
+    await page.keyboard.press("Enter");
+    let f = await now();
+    check(f.at === 0 && f.n >= 2 && f.line >= 3, `contrast/${theme}: Enter opens the menu on its first line (${JSON.stringify(f)})`);
+    await page.keyboard.press("ArrowDown");
+    check((await now()).at === 1, `contrast/${theme}: arrow down goes to the next line`);
+    await page.keyboard.press("End");
+    check((await now()).at === f.n - 1, `contrast/${theme}: End goes to the last line`);
+    await page.keyboard.press("ArrowDown");
+    check((await now()).at === 0, `contrast/${theme}: and on from there to the first`);
+    if (shotDir) await page.screenshot({ path: join(shotDir, `menu-keys-${theme}.png`) });
+    await page.keyboard.press("Escape");
+    f = await now();
+    check(f.id === "share-more" && f.n === 0, `contrast/${theme}: Escape closes it, back on its button`);
+    await page.keyboard.press("ArrowDown");
+    check((await now()).at === 0, `contrast/${theme}: arrow down opens it too`);
+    await page.keyboard.press("Tab");
+    check((await now()).n === 0, `contrast/${theme}: Tab leaves and closes it`);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open({}); // Windows' own contrast theme: it draws no shadows
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.locator('[data-testid="share-more"]').waitFor({ timeout: 30000 });
+    await page.keyboard.press("Tab");
+    await page.locator('[data-testid="share-more"]').focus();
+    const w = await page.evaluate(() => { const c = getComputedStyle(document.activeElement); return c.outlineStyle === "none" ? 0 : parseFloat(c.outlineWidth); });
+    check(w >= 3, `Windows contrast theme: the focus has an outline (${w})`);
     await ctx.close();
   }
 } catch (e) {
