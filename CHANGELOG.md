@@ -113,7 +113,7 @@ Bevor du teilst, sagt SharkyClips jetzt genau, was auf jeder Plattform passiert.
 - **Von Anfang an in deiner Sprache**: Wer neu ist, sieht SharkyClips in der Anzeigesprache von Windows oder macOS, oder auf Englisch, wenn wir diese Sprache noch nicht haben. Nutzt du die App schon, bleibt deine Sprache, wie sie ist.
 
 ### Verbessert
-- Das Teilen-Fenster sagt dir für jede Plattform, was passiert: "wird hochgeladen", wo SharkyClips es für dich macht, "wird vorbereitet, der letzte Schritt ist deiner", wo du es fertig machst. Der Hauptknopf und der Hinweis zum Rückgängigmachen sagen dasselbe.
+- Das Teilen-Fenster sagt dir für jede Plattform, was passiert: "wird hochgeladen", wo SharkyClips es für dich macht, "wird vorbereitet, den letzten Schritt machst du", wo du es fertig machst. Der Hauptknopf und der Hinweis zum Rückgängigmachen sagen dasselbe.
 - Der Knopf unter deinen Clips heißt jetzt "Prüfen und teilen", weil du immer alles noch einmal siehst, bevor es rausgeht.
 - Ohne den KI-Helfer kommt der Titel jetzt aus dem, was im Clip passiert ist, aus dem Spiel oder aus der Nummer des Clips. Was du sagst, wird nie zum Titel, und kein Wort wird mittendrin abgeschnitten. Eine Zeile bietet den kostenlosen Helfer an, und du kannst sie für immer schließen.
 - Das Beispielvideo hat Titel in 12 Sprachen, und Kamera und Punktestand passen ganz in das hohe Bild. Beim Teilen erklärt es jetzt einfach, dass es nur ein Beispiel ist.
@@ -138,7 +138,7 @@ Avant le partage, SharkyClips dit maintenant exactement ce qui va se passer sur 
 - **Votre langue dès le début** : une nouvelle personne voit SharkyClips dans la langue de Windows ou de macOS, ou en anglais si nous n'avons pas encore cette langue. Si vous utilisez déjà l'application, votre langue ne change pas.
 
 ### Améliorations
-- La fenêtre de partage dit ce qui se passe pour chaque plateforme : « sera envoyé » quand SharkyClips s'en charge, « sera préparé, la dernière étape est à vous » quand vous terminez. Le bouton principal et la note d'annulation disent la même chose.
+- La fenêtre de partage dit ce qui se passe pour chaque plateforme : « sera mis en ligne » quand SharkyClips s'en charge, « sera préparé, la dernière étape est à vous » quand vous terminez. Le bouton principal et la note d'annulation disent la même chose.
 - Le bouton sous vos clips dit maintenant « Vérifier et partager », car vous revoyez toujours tout avant l'envoi.
 - Sans l'assistant IA, le titre vient maintenant de ce qui s'est passé dans le clip, du jeu ou du numéro du clip. Vos paroles ne servent jamais de titre et aucun mot n'est coupé en deux. Une ligne propose l'assistant gratuit, et vous pouvez la fermer pour de bon.
 - La vidéo d'exemple a des titres en 12 langues, et sa caméra et son score tiennent en entier dans l'image verticale. Au partage, elle explique simplement que ce n'est qu'un exemple.
@@ -156,16 +156,16 @@ Avant le partage, SharkyClips dit maintenant exactement ce qui va se passer sur 
 <details><summary>Magyar</summary>
 
 <!-- lang:hu -->
-Megosztás előtt a SharkyClips most már pontosan megmondja, mi történik az egyes platformokon. A címet és a feliratot a szerkesztőablakban is átírhatod, és a klipek MI-segéd nélkül is igazi címet kapnak.
+Megosztás előtt a SharkyClips most már pontosan megmondja, mi történik az egyes platformokon. A címet és a feliratot a szerkesztőablakban is átírhatod, és a klipek MI-segítő nélkül is igazi címet kapnak.
 
 ### Új
 - **Egy klip, egy hely**: írd be a címet közvetlenül a szerkesztőablakban, és ott javíts ki egy szót a feliratban is. A borító követi a címet, a Visszavonás pedig visszahozza a régit.
 - **A te nyelveden, az elejétől**: aki új, a Windows vagy a macOS megjelenítési nyelvén látja a SharkyClipset, vagy angolul, ha az a nyelv még nincs meg nálunk. Ha már használod az alkalmazást, a nyelved nem változik.
 
 ### Fejlesztések
-- A megosztóablak platformonként megmondja, mi történik: "feltöltjük", ahol a SharkyClips intézi, "előkészítjük, az utolsó lépés a tiéd", ahol te fejezed be. A fő gomb és a visszavonási üzenet is ugyanezt mondja.
+- A megosztóablak platformonként megmondja, mi történik: "feltöltődik", ahol a SharkyClips intézi, "előkészül, az utolsó lépés a tiéd", ahol te fejezed be. A fő gomb és a visszavonási üzenet is ugyanezt mondja.
 - A klipek alatti gomb mostantól "Ellenőrzés és megosztás", mert mielőtt bármi kimegy, mindig látsz mindent még egyszer.
-- MI-segéd nélkül a cím mostantól abból jön, ami a klipben történt, a játékból vagy a klip számából. Amit mondasz, sosem lesz cím, és egyetlen szó sincs félbevágva. Egy sor felajánlja az ingyenes segédet, amit végleg bezárhatsz.
+- MI-segítő nélkül a cím mostantól abból jön, ami a klipben történt, a játékból vagy a klip számából. Amit mondasz, sosem lesz cím, és egyetlen szó sincs félbevágva. Egy sor felajánlja az ingyenes segítőt, amit végleg bezárhatsz.
 - A mintavideónak 12 nyelven van címe, a kamerája és az állása pedig teljesen elfér az álló képen. Megosztáskor egyszerűen elmondja, hogy ez csak egy minta.
 - A török címek közt egy klip, amelyben meghalsz, soha nem mondja, hogy túlélted. Tíz gyenge cím eltűnt.
 
@@ -191,7 +191,7 @@ Megosztás előtt a SharkyClips most már pontosan megmondja, mi történik az e
 - Окно публикации говорит, что будет на каждой платформе: «будет загружено», где всё делает SharkyClips, и «будет подготовлено, последний шаг за вами», где заканчиваете вы. Главная кнопка и подсказка об отмене говорят то же самое.
 - Кнопка под клипами теперь называется «Проверить и поделиться», потому что перед отправкой вы всегда видите всё ещё раз.
 - Без помощника с ИИ название теперь берётся из того, что случилось в клипе, из игры или из номера клипа. Ваша речь никогда не становится названием, и слова не обрываются на середине. Одна строка предлагает бесплатного помощника, её можно закрыть навсегда.
-- У видео-примера есть названия на 12 языках, а камера и счёт целиком помещаются в вертикальный кадр. При попытке поделиться оно просто объясняет, что это только пример.
+- У видео-примера есть названия на 12 языках, а камера и счёт целиком помещаются в вертикальный кадр. При попытке поделиться он просто объясняет, что это только пример.
 - В турецких названиях клип, в котором вы погибаете, больше никогда не говорит, что вы выжили. Десять слабых названий убраны.
 
 ### Исправления
@@ -256,7 +256,7 @@ Megosztás előtt a SharkyClips most már pontosan megmondja, mi történik az e
 <details><summary>日本語</summary>
 
 <!-- lang:ja -->
-共有する前に、各プラットフォームで何が起こるかを SharkyClips が正確に伝えるようになりました。編集ウィンドウでタイトルと字幕を直せるほか、AI アシスタントがなくてもクリップにきちんとしたタイトルが付きます。
+共有する前に、各プラットフォームで何が起こるかを SharkyClips が正確に伝えるようになりました。編集ウィンドウでタイトルと字幕を直せるほか、AI ヘルパーがなくてもクリップにきちんとしたタイトルが付きます。
 
 ### 新機能
 - **クリップの変更は一か所で**：編集ウィンドウでタイトルを直接入力し、字幕の単語もそこで直せます。カバーはタイトルに合わせて変わり、「元に戻す」で前のタイトルに戻ります。
@@ -265,7 +265,7 @@ Megosztás előtt a SharkyClips most már pontosan megmondja, mi történik az e
 ### 改善
 - 共有ウィンドウがプラットフォームごとに説明します。SharkyClips が行う場合は「アップロードされます」、あなたが仕上げる場合は「準備します。最後の操作はあなたです」と表示します。メインのボタンと取り消しの案内も同じ内容です。
 - クリップの下のボタンは「確認して共有」になりました。送る前に必ずもう一度すべてを確認できるからです。
-- AI アシスタントがない場合、タイトルはクリップで起きたこと、ゲーム、またはクリップの番号から作られます。話した言葉がタイトルになることはなく、単語が途中で切れることもありません。無料アシスタントの案内が一行表示され、完全に閉じることもできます。
+- AI ヘルパーがない場合、タイトルはクリップで起きたこと、ゲーム、またはクリップの番号から作られます。話した言葉がタイトルになることはなく、単語が途中で切れることもありません。無料ヘルパーの案内が一行表示され、完全に閉じることもできます。
 - サンプル動画のタイトルは 12 言語に対応し、カメラとスコアが縦長の画面に全部収まります。共有しようとすると、サンプルであることを分かりやすく説明します。
 - トルコ語のタイトルで、倒されたクリップに「生き残った」と書くことはなくなりました。弱いタイトルを 10 個削除しました。
 

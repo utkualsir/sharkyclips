@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from sharkyclips import config
-from sharkyclips.project import Project
+from sharkyclips.project import Project, write_json_atomic
 from sharkyclips.titles import guide, plain, style, templates
 
 SAID = "yani şimdi buraya gelirsen ben sana yardım ederim ama sen gelmiyorsun ki kanka ne yapacağız anlamadım gitti"
@@ -70,6 +70,16 @@ def test_the_order_ai_title_event_game_number(project):
     assert plain.title(project, {**c, "reasons": [], "rank": 3}) == "Klip 3"
     config.update(output_language="de")
     assert plain.title(project, {**c, "reasons": [], "rank": 3}) == "Clip 3"
+
+
+def test_clips_of_one_video_never_share_a_plain_title(project):
+    """1.2.125 review: 30 clips without an event were all called "League of Legends anı"."""
+    quiet = [{**c, "reasons": []} for c in cands(12)]
+    write_json_atomic(project.dir / "highlights.json", {"candidates": quiet, "mode": "gaming"})
+    got = [plain.now(project, c) for c in quiet]
+    assert len(set(got)) == 12, got
+    assert got == [plain.now(project, c) for c in quiet]  # the same words on every screen
+    assert "(" not in got[0] and got[4] == f"{got[0]} (5)"
 
 
 def test_every_ui_language_has_the_words():

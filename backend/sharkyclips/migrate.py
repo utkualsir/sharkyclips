@@ -23,7 +23,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from . import config
+from . import config, languages
 
 OLD_HOME_NAME = ".clipforge"
 OLD_NAME = "ClipForge"
@@ -154,7 +154,7 @@ def migrate_home() -> dict | None:
     if again is None:
         entries = _patient(lambda: sorted(old.iterdir()))
     else:
-        entries = [p for p in map(Path, again) if old in p.parents and p.exists()]
+        entries = [p for p in map(Path, again) if old in p.parents and ".." not in p.parts and p.exists()]
     old_cfg = old / "config.json"
     if old_cfg in entries and (new / "config.json").is_file():
         # A config in the new folder can only come from something that ran before the migration:
@@ -165,7 +165,11 @@ def migrate_home() -> dict | None:
             if mine is None:
                 kept.append(str(old_cfg))  # a broken file has nothing to add
             else:
-                merged = {**(_settings(new / "config.json") or {}), **mine}
+                late = _settings(new / "config.json") or {}
+                merged = {**late, **mine}
+                if again is not None:  # the app ran in between: what the user chose there is newer
+                    own = {**config.DEFAULTS, "ui_language": languages.system_language()}
+                    merged.update({k: v for k, v in late.items() if v not in (own.get(k), config.DEFAULTS.get(k))})
                 config.write_text(new / "config.json", json.dumps(merged, indent=2, ensure_ascii=False))
                 moved.append("config.json (merged)")
                 try:

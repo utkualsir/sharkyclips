@@ -5,7 +5,7 @@ Never the raw words somebody said, and never a word cut in half. The first that 
   1. the sample project's ready titles (12 languages)
   2. "My style" is on (Turkish): a line of the style bank whose facts are proven for this clip
   3. the strongest thing the game showed: "ACE! VALORANT"
-  4. the game: "League of Legends anı"
+  4. the game: "League of Legends anı", the next ones of the same video "League of Legends anı (3)"
   5. "Klip 3"
 
 The bank's line is picked once and kept in <project>/plain_titles.json, so the board, the share window and the upload
@@ -15,6 +15,7 @@ Every place that needs "the clip's title" asks now() / title() here; nobody buil
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import logging
@@ -41,14 +42,44 @@ def title(project, cand: dict) -> str:
         if sample.is_sample(project):
             return sample.clip_title(cand)
         lang = languages.content_language(None, project)
-        from . import banks, templates
+        from . import banks
 
         game = banks.project_game(project)
-        return _bank(project, cand, lang, game) or next(iter(templates.titles(
-            cand, game.get("name") if game.get("known") else None, lang)), None) or numbered(cand, lang)
+        name = game.get("name") if game.get("known") else None
+        return _bank(project, cand, lang, game) or _template(project, cand, name, lang) or numbered(cand, lang)
     except Exception:  # noqa: BLE001 - a title idea must never break a list
         log.debug("plain title of %s failed", cand.get("id"), exc_info=True)
         return numbered(cand, lang)
+
+
+def _template(project, cand: dict, game: str | None, lang: str) -> str | None:
+    """The event / game title. Clips of one video that would read the same get their number: "League of Legends anı (3)"."""
+    from . import templates
+
+    text = next(iter(templates.titles(cand, game, lang)), None)
+    if not text:
+        return None
+    f = project.dir / "highlights.json"
+    try:
+        same = _templates(str(f), f.stat().st_mtime_ns, game, lang).get(text) or ()
+    except OSError:  # no list yet
+        same = ()
+    rank = cand.get("rank") or 0
+    return f"{text} ({rank})" if rank and any(r < rank for i, r in same if i != cand.get("id")) else text
+
+
+@functools.lru_cache(maxsize=32)
+def _templates(path: str, _mtime: int, game: str | None, lang: str) -> dict[str, tuple]:
+    from pathlib import Path
+
+    from ..project import read_json_shared
+    from . import templates
+
+    out: dict[str, tuple] = {}
+    for c in (read_json_shared(Path(path), {}) or {}).get("candidates") or []:
+        for text in templates.titles(c, game, lang)[:1]:
+            out[text] = (*out.get(text, ()), (c.get("id"), c.get("rank") or 0))
+    return out
 
 
 def numbered(cand: dict, lang: str) -> str:

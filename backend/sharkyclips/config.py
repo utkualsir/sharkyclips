@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from . import languages
+from .errors import SharkyClipsError
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_WORKSPACE = REPO_ROOT / "workspace"
@@ -188,6 +189,9 @@ def load() -> dict[str, Any]:
     return cfg
 
 
+_stuck: dict[Path, float] = {}
+
+
 def read_text(path: Path, seconds: float = 2.0) -> str:
     """A settings file's text. On Windows a file can't be opened for a moment while it is being replaced or checked by
     an antivirus: that is waited out (1.2.125), because "can't open" was taken for "no settings yet" and the next
@@ -195,9 +199,15 @@ def read_text(path: Path, seconds: float = 2.0) -> str:
     end = time.monotonic() + seconds
     while True:
         try:
-            return path.read_text(encoding="utf-8-sig")
+            text = path.read_text(encoding="utf-8-sig")
+            _stuck.pop(path, None)
+            return text
         except PermissionError:
+            # only Windows locks for a moment; and a file that stayed shut is not waited for at every single read
+            if os.name != "nt" or time.monotonic() < _stuck.get(path, 0):
+                raise
             if time.monotonic() >= end:
+                _stuck[path] = time.monotonic() + 30
                 raise
             time.sleep(0.02)
 
@@ -250,11 +260,14 @@ def update(**values: Any) -> dict[str, Any]:
     with _lock:
         path = config_path()
         if path.is_file():
-            text = read_text(path)  # still locked after 2 s: this change fails, the user's settings stay
             try:
-                json.loads(text)
-            except ValueError:  # a broken file: its text is kept next to it before it is written new
-                path.with_name("config.broken.json").write_text(text, encoding="utf-8")
+                json.loads(read_text(path))
+            except PermissionError as exc:  # this change fails, the user's settings stay
+                raise SharkyClipsError(f"The settings file can't be opened: {path}",
+                                       "It may be in use by another program, or belong to another user of this computer. Try again in a moment.",
+                                       code="settings_locked") from exc
+            except ValueError:  # broken (or not UTF-8): kept as it is next to the file that is written new
+                path.with_name("config.broken.json").write_bytes(path.read_bytes())
         cfg = load()
         cfg.update(values)
         save(cfg)

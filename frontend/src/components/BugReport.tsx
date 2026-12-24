@@ -51,6 +51,12 @@ export function BugReportHost() {
       <p className="muted">{t("bugrep.intro")}</p>
       {!report && !failed && <span className="spinner" aria-label={t("bugrep.loading")} />}
       {failed && <p className="muted small">{t("bugrep.failed")}</p>}
+      {failed && open.error && (
+        <div className="bugrep">
+          <h3>{t("bugrep.error")}</h3>
+          <pre dir="ltr" tabIndex={0}>{open.error}</pre>
+        </div>
+      )}
       {report && (
         <div className="bugrep" data-testid="bugrep-preview">
           {open.error && (

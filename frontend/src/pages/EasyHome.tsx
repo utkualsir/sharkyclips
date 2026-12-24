@@ -1,7 +1,7 @@
 import { StoryPick } from "../components/StoryBox";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
-import { api, ApiError, easyApi, setPickedBleep, lateStory, setPickedStory, uploadEasyFile, urls, type EasyProjectRow, type Mode } from "../api";
+import { api, ApiError, easyApi, setPickedBleep, lateStory, resetPickedStory, uploadEasyFile, urls, type EasyProjectRow, type Mode } from "../api";
 import { clientLog, fileInfo, onDroppedVideo } from "../importFlow";
 import { EasyProgress, ModeChip } from "../components/Easy";
 import { Icon } from "../components/Icons";
@@ -105,7 +105,7 @@ export default function EasyHome() {
 
   const job = pending ? jobs.find((j) => j.id === pending) : undefined;
   const leaving = useRef(false);
-  useEffect(() => () => setPickedStory(""), []); // leaving the screen: the next video starts empty
+  useEffect(() => () => resetPickedStory(), []); // leaving the screen: the next video starts empty
   const finish = useCallback((j: { id: string; status: string; project_id: string | null; error?: { message: string; hint: string | null; code?: string | null } | null }) => {
     // 1.2.98: the import tells its project as soon as the video is linked / probed: open the
     // project page at once (it shows the import's progress and its error, if any)

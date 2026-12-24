@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 from dataclasses import asdict, dataclass
 
 from .errors import SharkyClipsError
@@ -61,12 +62,19 @@ _WIN_PRIMARY = {0x01: "ar", 0x04: "zh", 0x07: "de", 0x09: "en", 0x0A: "es", 0x0C
                 0x15: "pl", 0x16: "pt", 0x19: "ru", 0x1F: "tr"}
 
 
+@functools.lru_cache(maxsize=4)
+def _macos_languages() -> str:
+    """Asked once: the settings are read many times before the first save."""
+    import subprocess
+
+    return subprocess.run(["/usr/bin/defaults", "read", "-g", "AppleLanguages"], capture_output=True, text=True, timeout=5).stdout
+
+
 def system_language() -> str:
     """The display language of Windows / macOS when it is one of ours, else English. SHARKYCLIPS_SYSTEM_LANGUAGE
     ("tr", "de-DE", "sv") plays it in tests, so no test depends on the computer it runs on."""
     import os
     import re
-    import subprocess
     import sys
 
     said = os.environ.get("SHARKYCLIPS_SYSTEM_LANGUAGE")
@@ -76,8 +84,7 @@ def system_language() -> str:
 
             said = _WIN_PRIMARY.get(ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF)
         elif said is None and sys.platform == "darwin":
-            out = subprocess.run(["/usr/bin/defaults", "read", "-g", "AppleLanguages"], capture_output=True, text=True, timeout=5)
-            m = re.search(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9-]+)?", out.stdout)
+            m = re.search(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9-]+)?", _macos_languages())
             said = m.group(0) if m else None
     except Exception:  # noqa: BLE001 - an odd system: English
         said = None

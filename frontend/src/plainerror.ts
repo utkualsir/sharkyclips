@@ -51,7 +51,8 @@ export function plainError(message: string | null | undefined, hint?: string | n
   const all = `${m} ${hint ?? ""}`;
   const same = { message: m, hint: hint ?? null };
   if (!m || m === "aborted" || raws.has(m)) return same;
-  if (!TECH.test(all) && (langNow() === "en" || !ENGLISH.test(bare(all)))) return same;
+  const hungarian = langNow() === "hu" && /[áéíóöőúüű]/i.test(bare(all)); // "is" is a Hungarian word too
+  if (!TECH.test(all) && (langNow() === "en" || hungarian || !ENGLISH.test(bare(all)))) return same;
   const kind = code === "sample" ? code : (RULES.find(([re]) => re.test(m)) ?? RULES.find(([re]) => re.test(all)))?.[1];
   const text = tNow(`plainerr.${kind ?? "other"}`);
   const todo = tNow(`plainerr.${kind ?? "other"}_do`);

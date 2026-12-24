@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 from sharkyclips import config, migrate
+from sharkyclips.errors import SharkyClipsError
 
 REAL = os.name == "nt"
 
@@ -105,12 +106,14 @@ def test_settings_held_the_whole_time_come_with_the_next_start(homes, monkeypatc
         info = migrate.migrate_home()
     assert info["not_moved_yet"] == [str(old / "config.json")]
     assert json.loads((new / "title_feedback.json").read_text(encoding="utf-8"))["votes"] == {"x": 1}
-    config.update(performance_mode="turbo")  # the app starts with defaults meanwhile
+    # the app starts with defaults meanwhile, and the user changes one thing there
+    config.update(performance_mode="turbo")
     (old / "later.txt").write_text("not ours to move any more", encoding="utf-8")
     info = migrate.migrate_home()
     assert info["not_moved_yet"] == [] and "config.json (merged)" in info["moved"]
     cfg = _cfg(new)
     assert cfg["ui_language"] == "tr" and cfg["glossary"] == ["Delta Force"] and cfg["performance_mode"] == "turbo"
+    assert set(config.DEFAULTS) <= set(cfg)
     assert (old / "later.txt").is_file() and migrate.migrate_home() is None  # done now, for good
 
 
@@ -139,6 +142,7 @@ def _locked_once(monkeypatch, name: str, seconds: float) -> None:
     monkeypatch.setattr(Path, "read_text", read)
 
 
+@windows
 def test_a_change_never_writes_the_defaults_over_settings_that_could_not_be_read(tmp_path, monkeypatch):
     monkeypatch.setenv("SHARKYCLIPS_HOME", str(tmp_path))
     mine = {"ui_language": "tr", "glossary": ["Delta Force"], "onboarding_done": True}
@@ -149,8 +153,12 @@ def test_a_change_never_writes_the_defaults_over_settings_that_could_not_be_read
     assert cfg["ui_language"] == "tr" and _cfg(tmp_path)["glossary"] == ["Delta Force"]
     with monkeypatch.context() as m:
         _locked_once(m, "config.json", 60)
-        with pytest.raises(PermissionError):
+        with pytest.raises(SharkyClipsError, match="settings file"):
             config.update(performance_mode="calm")
+        t0 = time.monotonic()  # a file that stays shut never makes the app wait at every read
+        for _ in range(20):
+            config.get("ui_language")
+        assert time.monotonic() - t0 < 1
     assert _cfg(tmp_path)["ui_language"] == "tr" and _cfg(tmp_path)["performance_mode"] == "turbo"
 
 
@@ -160,6 +168,25 @@ def test_a_broken_settings_file_is_kept_next_to_the_new_one(tmp_path, monkeypatc
     config.update(performance_mode="turbo")
     assert _cfg(tmp_path)["performance_mode"] == "turbo"
     assert (tmp_path / "config.broken.json").read_text(encoding="utf-8").startswith('{"ui_language": "tr"')
+
+
+def test_a_settings_file_that_is_not_utf8_never_blocks_the_settings(tmp_path, monkeypatch):
+    monkeypatch.setenv("SHARKYCLIPS_HOME", str(tmp_path))
+    raw = '{"ui_language": "tr", "glossary": ["ı"]}'.encode("utf-16")
+    (tmp_path / "config.json").write_bytes(raw)
+    config.update(performance_mode="turbo")
+    assert _cfg(tmp_path)["performance_mode"] == "turbo" and (tmp_path / "config.broken.json").read_bytes() == raw
+
+
+def test_a_changed_marker_never_moves_other_folders(homes):
+    old, new = homes
+    other = old.parent / "documents"
+    other.mkdir()
+    (other / "mine.txt").write_text("x", encoding="utf-8")
+    new.mkdir()
+    (new / migrate.MARKER).write_text(json.dumps({"not_moved_yet": [str(old / ".." / "documents"), str(other)]}), encoding="utf-8")
+    migrate.migrate_home()
+    assert (other / "mine.txt").is_file() and not (new / "documents").exists()
 
 
 def test_only_the_last_five_style_backups_stay(tmp_path, monkeypatch):

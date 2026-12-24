@@ -354,6 +354,8 @@ def ingest(source: str, mode: str = "gaming", on_project: Callable[[Project], No
     """on_project (1.2.98): called once, early, with the project (see _announce)."""
     if mode not in MODES:
         raise SharkyClipsError(f"Unknown mode '{mode}'.", f"Use one of: {', '.join(MODES)}")
+    if not config.config_path().is_file():  # 1.2.125: a new user's language is kept before the first video exists
+        config.update()
     _early.fn, _early.mode = on_project, mode
     try:
         return _ingest(source, mode)

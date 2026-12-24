@@ -2855,7 +2855,10 @@ let storyPick = "";
 let storySent = "";
 export function setPickedStory(text: string): void {
   storyPick = text.slice(0, 200);
-  if (!text) storySent = "";
+}
+/** leaving the add-video screen: the next video starts empty */
+export function resetPickedStory(): void {
+  storyPick = storySent = "";
 }
 export function pickedStory(): string {
   return storyPick;

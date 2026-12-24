@@ -321,6 +321,11 @@ def submit_import(source: str, mode: str, language: str, title: str,
         jobs.update(job, stage="starting", progress=None)
         import_log(f"job {job.id} started: {title}")
         def early(p) -> None:  # 1.2.98: the project page can open now (the import goes on)
+            note = job.params.get("story")
+            if isinstance(note, str) and note.strip():  # 1.2.125: the video's page shows the note at once
+                meta = p.load_meta()
+                meta["story"] = note[:200]
+                p.save_meta(meta)
             job.project_id = p.id
             import_log(f"job {job.id}: project {p.id} announced")
             jobs.bump()

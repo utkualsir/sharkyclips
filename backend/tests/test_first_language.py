@@ -73,6 +73,21 @@ def test_someone_who_already_uses_the_app_keeps_their_language(home, monkeypatch
     assert config.load()["ui_language"] == "en"  # the settings are gone, the videos are here: not new
 
 
+def test_the_command_line_keeps_the_language_after_the_first_video(home, monkeypatch, tmp_path):
+    """Without the app nothing had saved settings before the first project existed: then it was "not new" any more."""
+    from sharkyclips import ingest
+
+    monkeypatch.setenv("SHARKYCLIPS_SYSTEM_LANGUAGE", "tr")
+
+    def one(source, mode):
+        (home / "workspace" / "v").mkdir()
+        (home / "workspace" / "v" / "meta.json").write_text("{}", encoding="utf-8")
+
+    monkeypatch.setattr(ingest, "_ingest", one)
+    ingest.ingest("video.mp4")
+    assert config.load()["ui_language"] == "tr" and languages.content_language() == "tr"
+
+
 def test_the_real_system_answers(monkeypatch):
     monkeypatch.delenv("SHARKYCLIPS_SYSTEM_LANGUAGE")
     assert languages.system_language() in languages.codes()
