@@ -9,6 +9,216 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.126] - 2026-12-24
+The Turkish titles of "My style" now sound like a real player: short, loud and with your champion first. A clip that no platform takes now says so on the button.
+
+### Improved
+- With "My style" on, all Turkish titles and hooks are new. Each one is hard, angry or pure team chaos. Puns, calm sentences and storyteller lines are gone.
+- Your champion's name is in at least one of the four titles, and in most first titles.
+- Titles know more, but only when it is certain: whom you killed, whether the last hit on the baron was yours, whether the other team gave up, and what you talk about.
+- "I am going mad" lines come at most once in a video.
+- The titles you added yourself, and what SharkyClips learned from your choices, stay as they are. With "My style" off, nothing changes.
+
+### Fixed
+- When a clip can't go to any platform you picked, for example because it is too short for TikTok, the main button no longer says "Share". It is off, and the reason stands next to it.
+- The pictures in our guide show the buttons as they are today.
+
+<!-- lang:tr -->
+**Türkçe**
+
+"Benim tarzım"ın Türkçe başlıkları artık gerçek bir oyuncu gibi konuşuyor: kısa, sert ve şampiyonunuz önde. Hiçbir platforma gidemeyen klipte düğme de bunu söylüyor.
+
+### İyileştirmeler
+- "Benim tarzım" açıkken bütün Türkçe başlıklar ve kancalar yenilendi. Her biri ya sert, ya öfkeli, ya da tam bir ekip kaosu. Kelime oyunları, sakin cümleler ve hikâye anlatır gibi satırlar gitti.
+- Şampiyonunuzun adı dört başlığın en az birinde, ilk başlıkların da çoğunda geçer.
+- Başlıklar daha çok şey biliyor, ama yalnızca kesin olduğunda: kimi öldürdüğünüz, barona son vuruşun sizin olup olmadığı, rakibin teslim olup olmadığı ve sohbetin konusu.
+- "Delireceğim" gibi satırlar bir videoda en fazla bir kez çıkar.
+- Kendi eklediğiniz başlıklar ve SharkyClips'in seçimlerinizden öğrendikleri olduğu gibi kalır. "Benim tarzım" kapalıysa hiçbir şey değişmez.
+
+### Düzeltmeler
+- Bir klip seçtiğiniz platformların hiçbirine gidemiyorsa (örneğin TikTok için çok kısaysa) ana düğme artık "paylaş" demiyor. Düğme kapalı durur, nedeni de yanında yazar.
+- Tanıtım sayfamızdaki görüntüler düğmelerin bugünkü halini gösteriyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Los títulos turcos de «Mi estilo» ahora suenan como un jugador de verdad: cortos, fuertes y con tu campeón primero. Si ninguna plataforma acepta un clip, el botón lo dice.
+
+### Mejoras
+- Con «Mi estilo» activado, todos los títulos y ganchos turcos son nuevos. Cada uno es duro, furioso o puro caos de equipo. Se acabaron los juegos de palabras y las frases tranquilas.
+- El nombre de tu campeón está en al menos uno de los cuatro títulos y en la mayoría de los primeros.
+- Los títulos saben más, pero solo cuando es seguro: a quién mataste, si el último golpe al barón fue tuyo, si el rival se rindió y de qué habláis.
+- Las frases de «me vuelvo loco» salen como mucho una vez por vídeo.
+- Los títulos que añadiste tú y lo aprendido de tus elecciones se quedan igual. Con «Mi estilo» desactivado no cambia nada.
+
+### Correcciones
+- Si un clip no puede ir a ninguna plataforma elegida, por ejemplo porque es demasiado corto para TikTok, el botón principal ya no dice «Compartir». Está desactivado y el motivo aparece al lado.
+- Las imágenes de nuestra guía muestran los botones de hoy.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Os títulos turcos de "Meu estilo" agora soam como um jogador de verdade: curtos, fortes e com o seu campeão primeiro. Se nenhuma plataforma aceita um clipe, o botão diz isso.
+
+### Melhorias
+- Com "Meu estilo" ligado, todos os títulos e ganchos turcos são novos. Cada um é duro, furioso ou puro caos de equipe. Trocadilhos e frases calmas saíram.
+- O nome do seu campeão está em pelo menos um dos quatro títulos e na maioria dos primeiros.
+- Os títulos sabem mais, mas só quando é certo: quem você matou, se o último golpe no barão foi seu, se o outro time se rendeu e sobre o que vocês conversam.
+- Frases como "vou enlouquecer" aparecem no máximo uma vez por vídeo.
+- Os títulos que você adicionou e o que foi aprendido com as suas escolhas ficam como estão. Com "Meu estilo" desligado, nada muda.
+
+### Correções
+- Quando um clipe não pode ir para nenhuma plataforma escolhida, por exemplo por ser curto demais para o TikTok, o botão principal não diz mais "Compartilhar". Ele fica desligado e o motivo aparece ao lado.
+- As imagens do nosso guia mostram os botões de hoje.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Die türkischen Titel von „Mein Stil“ klingen jetzt wie ein echter Spieler: kurz, laut und mit deinem Champion zuerst. Nimmt keine Plattform einen Clip an, sagt das jetzt auch der Knopf.
+
+### Verbessert
+- Mit „Mein Stil“ sind alle türkischen Titel und Aufhänger neu. Jeder ist hart, wütend oder pures Team-Chaos. Wortspiele und ruhige Sätze sind weg.
+- Der Name deines Champions steht in mindestens einem der vier Titel und in den meisten ersten Titeln.
+- Die Titel wissen mehr, aber nur, wenn es sicher ist: wen du getötet hast, ob der letzte Schlag beim Baron deiner war, ob das andere Team aufgegeben hat und worüber ihr redet.
+- Sätze wie „Ich drehe durch“ kommen höchstens einmal pro Video vor.
+- Deine eigenen Titel und was aus deiner Auswahl gelernt wurde, bleiben. Ist „Mein Stil“ aus, ändert sich nichts.
+
+### Behoben
+- Kann ein Clip auf keine gewählte Plattform, zum Beispiel weil er für TikTok zu kurz ist, steht auf dem Hauptknopf nicht mehr „Teilen“. Er ist aus, und der Grund steht daneben.
+- Die Bilder in unserer Anleitung zeigen die Knöpfe von heute.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Les titres turcs de « Mon style » parlent maintenant comme un vrai joueur : courts, forts, avec votre champion en premier. Si aucune plateforme n'accepte un clip, le bouton le dit.
+
+### Améliorations
+- Avec « Mon style », tous les titres et accroches turcs sont nouveaux. Chacun est dur, en colère ou en plein chaos d'équipe. Les jeux de mots et les phrases calmes ont disparu.
+- Le nom de votre champion est dans au moins un des quatre titres, et dans la plupart des premiers.
+- Les titres en savent plus, mais seulement quand c'est certain : qui vous avez tué, si le dernier coup sur le baron était le vôtre, si l'autre équipe a abandonné et de quoi vous parlez.
+- Les phrases du type « je deviens fou » sortent au plus une fois par vidéo.
+- Vos propres titres et ce qui a été appris de vos choix restent tels quels. Sans « Mon style », rien ne change.
+
+### Corrections
+- Quand un clip ne peut aller sur aucune plateforme choisie, par exemple parce qu'il est trop court pour TikTok, le bouton principal ne dit plus « Partager ». Il est désactivé et la raison est écrite à côté.
+- Les images de notre guide montrent les boutons d'aujourd'hui.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Az „A stílusom” török címei most úgy szólnak, mint egy igazi játékos: rövidek, erősek, és a hősöd neve van elöl. Ha egy klipet egyik platform sem fogad el, ezt már a gomb is kiírja.
+
+### Fejlesztések
+- Bekapcsolt „A stílusom” mellett minden török cím és képfelirat új. Mindegyik kemény, dühös vagy igazi csapatkáosz. A szóviccek és a nyugodt mondatok eltűntek.
+- A hősöd neve a négy cím közül legalább egyben ott van, és a legtöbb első címben is.
+- A címek többet tudnak, de csak ha biztos: kit öltél meg, tiéd volt-e az utolsó ütés a bárón, feladta-e a másik csapat, és miről beszélgettek.
+- A „megőrülök” típusú sorok egy videóban legfeljebb egyszer jönnek elő.
+- A saját címeid és amit a választásaidból tanult, megmaradnak. Kikapcsolt „A stílusom” mellett semmi sem változik.
+
+### Javítások
+- Ha egy klip egyik kiválasztott platformra sem mehet, például mert túl rövid a TikToknak, a fő gombon már nem az áll, hogy „Megosztás”. A gomb ki van kapcsolva, és mellette ott az ok.
+- Az útmutatónk képei a mai gombokat mutatják.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Турецкие заголовки «Моего стиля» теперь звучат как настоящий игрок: коротко, громко и с вашим чемпионом в начале. Если клип не берёт ни одна площадка, об этом говорит и кнопка.
+
+### Улучшения
+- С включённым «Моим стилем» все турецкие заголовки и надписи новые. Каждый жёсткий, злой или про полный хаос в команде. Каламбуров и спокойных фраз больше нет.
+- Имя вашего чемпиона есть хотя бы в одном из четырёх заголовков и в большинстве первых.
+- Заголовки знают больше, но только когда это точно: кого вы убили, ваш ли был последний удар по барону, сдалась ли другая команда и о чём вы говорите.
+- Фразы вроде «я схожу с ума» появляются не больше одного раза в видео.
+- Ваши собственные заголовки и то, что программа узнала из вашего выбора, остаются. Если «Мой стиль» выключен, ничего не меняется.
+
+### Исправления
+- Если клип не может попасть ни на одну выбранную площадку, например слишком короткий для TikTok, на главной кнопке больше нет слова «Поделиться». Она выключена, а причина написана рядом.
+- Картинки в нашем руководстве показывают сегодняшние кнопки.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+عناوين «أسلوبي» التركية أصبحت تتكلم مثل لاعب حقيقي: قصيرة وقوية وبطلك في البداية. وإذا لم تقبل أي منصة المقطع فالزر يقول ذلك الآن.
+
+### تحسينات
+- عند تشغيل «أسلوبي» كل العناوين والجمل التركية على الصورة جديدة. كل واحدة قوية أو غاضبة أو فوضى كاملة داخل الفريق. اختفت الألعاب اللفظية والجمل الهادئة.
+- اسم بطلك موجود في عنوان واحد على الأقل من الأربعة، وفي معظم العناوين الأولى.
+- العناوين تعرف أكثر، لكن فقط عندما يكون الأمر مؤكدًا: من قتلت، وهل كانت الضربة الأخيرة على البارون لك، وهل استسلم الفريق الآخر، وعمّ تتحدثون.
+- جمل مثل «سأجن» تظهر مرة واحدة على الأكثر في كل فيديو.
+- العناوين التي أضفتها بنفسك وما تعلمه البرنامج من اختياراتك تبقى كما هي. وإذا كان «أسلوبي» متوقفًا فلا يتغير شيء.
+
+### إصلاحات
+- إذا لم يكن المقطع مناسبًا لأي منصة اخترتها، مثلًا لأنه قصير جدًا على TikTok، فالزر الرئيسي لا يقول «مشاركة» بعد الآن. يكون متوقفًا والسبب مكتوب بجانبه.
+- الصور في دليلنا تعرض الأزرار كما هي اليوم.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+“我的风格”的土耳其语标题现在像真正的玩家在说话：简短、有力，英雄名放在最前面。如果没有平台能接收某个片段，按钮也会直接说明。
+
+### 改进
+- 开启“我的风格”后，所有土耳其语标题和画面文字都是新写的。每一句不是强势，就是愤怒，或者是队伍大混乱。文字游戏和平淡的句子都删掉了。
+- 四个标题中至少有一个带有你的英雄名，大多数第一个标题也有。
+- 标题知道得更多，但只写确定的事：你击杀了谁、男爵的最后一击是不是你的、对方是否投降，以及你们在聊什么。
+- “我要疯了”这类句子在一个视频里最多出现一次。
+- 你自己添加的标题，以及从你的选择中学到的内容都会保留。关闭“我的风格”时，一切不变。
+
+### 修复
+- 如果片段不能发到你选的任何平台，例如对 TikTok 来说太短，主按钮不再写“分享”。按钮会变灰，原因就写在旁边。
+- 我们指南里的图片现在显示的是今天的按钮。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+「マイスタイル」のトルコ語タイトルが、本物のプレイヤーの話し方になりました。どのサービスにも送れないクリップでは、ボタンがそのことをはっきり伝えます。
+
+### 改善
+- 「マイスタイル」がオンのとき、トルコ語のタイトルと画面の文字はすべて新しくなりました。どれも強気、怒り、またはチームの大混乱です。だじゃれや静かな文はなくなりました。
+- 4つのタイトルのうち少なくとも1つに、そして最初のタイトルの多くに、あなたのチャンピオン名が入ります。
+- タイトルはより多くのことを知っていますが、確かなときだけ書きます。誰を倒したか、バロンの最後の一撃があなたのものか、相手が降参したか、何を話しているかです。
+- 「もう気が変になりそう」のような文は、1本の動画で多くても1回です。
+- あなたが追加したタイトルと、あなたの選び方から学んだことはそのまま残ります。「マイスタイル」がオフなら何も変わりません。
+
+### 修正
+- TikTok には短すぎるなど、選んだどのサービスにも送れないクリップでは、メインのボタンに「シェア」と出なくなりました。ボタンはオフになり、理由がすぐそばに出ます。
+- ガイドの画像は今のボタンを表示しています。
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Tureckie tytuły „Mojego stylu” brzmią teraz jak prawdziwy gracz: krótko, głośno i z twoją postacią na początku. Gdy żadna platforma nie przyjmuje klipu, mówi o tym także przycisk.
+
+### Ulepszenia
+- Z włączonym „Moim stylem” wszystkie tureckie tytuły i napisy na obrazie są nowe. Każdy jest ostry, zły albo opisuje pełny chaos w drużynie. Gry słów i spokojne zdania zniknęły.
+- Imię twojej postaci jest w co najmniej jednym z czterech tytułów i w większości pierwszych.
+- Tytuły wiedzą więcej, ale tylko gdy to pewne: kogo zabiłeś, czy ostatni cios w barona był twój, czy druga drużyna się poddała i o czym rozmawiacie.
+- Zdania typu „zaraz oszaleję” pojawiają się najwyżej raz w filmie.
+- Tytuły dodane przez ciebie i to, czego program nauczył się z twoich wyborów, zostają. Gdy „Mój styl” jest wyłączony, nic się nie zmienia.
+
+### Poprawki
+- Gdy klip nie może trafić na żadną wybraną platformę, na przykład jest za krótki na TikToka, główny przycisk nie mówi już „Udostępnij”. Jest wyłączony, a powód stoi obok.
+- Obrazy w naszym przewodniku pokazują dzisiejsze przyciski.
+
+</details>
+
 ## [1.2.125] - 2026-12-24
 Before you share, SharkyClips now says exactly what will happen on each platform. You can change the title and the captions in the edit window, and clips get real titles even without the AI helper.
 
