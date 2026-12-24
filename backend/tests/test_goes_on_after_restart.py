@@ -121,3 +121,21 @@ def test_no_clips_found_only_after_a_search(restart):
     Path(p.transcript_path).write_text(json.dumps(words), encoding="utf-8")
     v = EZ.view(p)
     assert v["state"] == "empty" and v["error"] is None
+
+
+def test_a_share_cut_off_in_its_undo_seconds_says_so(restart):
+    """Share pressed, the app closed within the 10 Undo seconds: nothing was sent, and the window waited for ever."""
+    from sharkyclips.web import share
+
+    p = project("cut-h")
+    rows = [{"clip_id": "c01", "state": "done", "platforms": ["youtube"], "results": {"youtube": {"status": "uploading"}}, "left": {}, "error": None},
+            {"clip_id": "c02", "state": "starting", "platforms": ["youtube", "tiktok"], "results": {"youtube": {}}, "left": {}, "error": None},
+            {"clip_id": "c03", "state": "queued", "platforms": ["youtube"], "results": {}, "left": {"reels": {"code": "not_connected"}}, "error": None}]
+    share._save_batch(p, {"id": "b1", "state": "waiting", "go_at": time.time() + 5, "rows": rows})
+    v = share.batch_view(p)
+    assert v["state"] == "stopped"
+    done, half, never = v["rows"]
+    assert done["state"] == "done" and done["left"] == {}
+    assert set(half["left"]) == {"tiktok"} and half["left"]["tiktok"]["code"] == "failed"  # YouTube had started: its own job goes on
+    assert never["state"] == "failed" and "closed before" in never["error"]["message"]
+    assert never["left"]["reels"]["code"] == "not_connected" and never["left"]["youtube"]["code"] == "failed"

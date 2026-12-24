@@ -4324,6 +4324,8 @@ const hu: Record<string, string> = {
   "plainerr.file_do": "Válasszon másik fájlt, például egy MP4 videót.",
   "plainerr.stopped": "A munka ezen a videón leállt, még nincs kész.",
   "plainerr.stopped_do": "Nyomja meg az „Újra” gombot, és folytatódik.",
+  "plainerr.cutoff": "A SharkyClips bezárult, mielőtt ez kikerült volna.",
+  "plainerr.cutoff_do": "Ossza meg újra.",
   "plainerr.wait": "Ez még nincs kész.",
   "plainerr.wait_do": "Várjon egy kicsit, majd próbálja újra.",
   "plainerr.gone": "Ez már nincs itt.",

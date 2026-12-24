@@ -4530,6 +4530,8 @@ const ja: Record<string, string> = {
   "plainerr.file_do": "別のファイル（例：MP4 動画）を選んでください。",
   "plainerr.stopped": "この動画の作業は途中で止まり、まだ終わっていません。",
   "plainerr.stopped_do": "「もう一度」を押すと続きから進みます。",
+  "plainerr.cutoff": "共有する前に SharkyClips が閉じられました。",
+  "plainerr.cutoff_do": "もう一度共有してください。",
   "plainerr.wait": "まだ準備ができていません。",
   "plainerr.wait_do": "少し待ってから、もう一度お試しください。",
   "plainerr.gone": "これはもうここにありません。",

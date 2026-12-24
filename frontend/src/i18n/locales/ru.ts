@@ -4424,6 +4424,8 @@ const ru: Record<string, string> = {
   "plainerr.file_do": "Выберите другой файл, например видео MP4.",
   "plainerr.stopped": "Работа над этим видео была остановлена, оно ещё не готово.",
   "plainerr.stopped_do": "Нажмите «Повторить», и всё продолжится.",
+  "plainerr.cutoff": "SharkyClips закрылся до того, как это было опубликовано.",
+  "plainerr.cutoff_do": "Поделитесь ещё раз.",
   "plainerr.wait": "Это ещё не готово.",
   "plainerr.wait_do": "Подождите немного и попробуйте снова.",
   "plainerr.gone": "Этого здесь больше нет.",

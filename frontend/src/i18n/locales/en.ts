@@ -4376,6 +4376,8 @@ const en: Record<string, string> = {
   "plainerr.file_do": "Choose another file, for example an MP4 video.",
   "plainerr.stopped": "The work on this video was stopped, so it isn't finished.",
   "plainerr.stopped_do": "Press \"Try again\" and it goes on.",
+  "plainerr.cutoff": "SharkyClips was closed before this was shared.",
+  "plainerr.cutoff_do": "Share it again.",
   "plainerr.wait": "This isn't ready yet.",
   "plainerr.wait_do": "Wait a moment, then try again.",
   "plainerr.gone": "This isn't here any more.",

@@ -4564,6 +4564,8 @@ const fr: Record<string, string> = {
   "plainerr.file_do": "Choisissez un autre fichier, par exemple une vidéo MP4.",
   "plainerr.stopped": "Le travail sur cette vidéo a été arrêté, elle n'est pas terminée.",
   "plainerr.stopped_do": "Cliquez sur « Réessayer » et ça continue.",
+  "plainerr.cutoff": "SharkyClips a été fermé avant ce partage.",
+  "plainerr.cutoff_do": "Partagez-le à nouveau.",
   "plainerr.wait": "Ce n'est pas encore prêt.",
   "plainerr.wait_do": "Attendez un instant, puis réessayez.",
   "plainerr.gone": "Cela n'est plus ici.",

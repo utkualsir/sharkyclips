@@ -4302,6 +4302,8 @@ const ar: Record<string, string> = {
   "plainerr.file_do": "اختاروا ملفًا آخر، مثل فيديو MP4.",
   "plainerr.stopped": "توقف العمل على هذا الفيديو ولم يكتمل بعد.",
   "plainerr.stopped_do": "اضغطوا على «إعادة المحاولة» ليستمر.",
+  "plainerr.cutoff": "أُغلق SharkyClips قبل مشاركة هذا.",
+  "plainerr.cutoff_do": "شاركوه مرة أخرى.",
   "plainerr.wait": "هذا ليس جاهزًا بعد.",
   "plainerr.wait_do": "انتظروا لحظة ثم حاولوا مرة أخرى.",
   "plainerr.gone": "لم يعد هذا موجودًا هنا.",

@@ -527,8 +527,19 @@ def batch_view(project: Project) -> dict | None:
     if b and b.get("state") in ("running", "waiting"):
         t = _running.get(project.id)
         if t is None or not t.is_alive():
-            b = {**b, "state": "stopped"}
+            b = {**b, "state": "stopped", "rows": [_cut_off(r) for r in b.get("rows") or []]}
     return b
+
+
+def _cut_off(row: dict) -> dict:
+    """1.2.127: a clip whose share never started because SharkyClips was closed says so, with "Try again" (the window
+    said "Waiting..." for ever). It never goes by itself later: a post hours after you pressed Share is a surprise."""
+    if row.get("state") not in ("queued", "starting"):
+        return row
+    why = {"message": "SharkyClips was closed before this was shared.", "hint": "Share it again."}
+    done = row.get("results") or {}
+    left = {**(row.get("left") or {}), **{p: {**why, "code": "failed"} for p in row.get("platforms") or [] if p not in done}}
+    return {**row, "state": "failed", "error": why, "left": left}
 
 
 def _save_batch(project: Project, b: dict) -> None:

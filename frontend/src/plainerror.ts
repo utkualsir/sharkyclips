@@ -6,6 +6,7 @@ import { langNow, tNow } from "./i18n";
 
 const RULES: [RegExp, string][] = [
   [/this is the sample project/i, "sample"],
+  [/was closed before this was shared/i, "cutoff"],
   [/failed to fetch|networkerror when|^load failed/i, "app"],
   [/rate limited|uploads are used up|that day is full|today is full|fit in today|20 channels at most/i, "limit"],
   [/only (the|this) computer|on the (computer|pc) (running )?sharkyclips|local file paths|at the pc sharkyclips/i, "host"],

@@ -4321,6 +4321,8 @@ const tr: Record<string, string> = {
   "plainerr.file_do": "Başka bir dosya seçin, örneğin bir MP4 video.",
   "plainerr.stopped": "Bu video yarıda kaldı, henüz bitmedi.",
   "plainerr.stopped_do": "\"Tekrar dene\"ye basın, devam eder.",
+  "plainerr.cutoff": "SharkyClips kapandığı için bu paylaşılamadı.",
+  "plainerr.cutoff_do": "Yeniden paylaşın.",
   "plainerr.wait": "Bu henüz hazır değil.",
   "plainerr.wait_do": "Biraz bekleyip yeniden deneyin.",
   "plainerr.gone": "Bu artık burada değil.",
