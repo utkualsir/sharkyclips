@@ -205,7 +205,6 @@ p BEŞİ BİRDEN ÖLDÜ, OYUNU KAPATIN!
 p {c} İLE KOMPLE TAKIMI SİLDİK!
 p {c} İLE ACE, KLAVYELER HAVADA UÇUŞUYOR!
 p KAVGA BİTTİ, KARŞI TAKIM KOMPLE GRİ EKRANDA!
-p BEŞİNİ DE TOPLADIK, HARİTA SESSİZLİĞE GÖMÜLDÜ!
 c KİM KİMİ KESTİ BİLMİYORUM, BEŞİ DE ÖLDÜ!
 c {c} DALDI, EKİP KUDURDU, BEŞİ DE BİTTİ!
 c HERKES ACE BENİM DİYOR, KAVGA ÇIKACAK!
@@ -458,7 +457,6 @@ _block("carried", 130, "win carried", "win", """
 c HİÇBİR ŞEY YAPMADAN TAŞINDIM, BELEŞ LP! | +ranked -kill -baron_mine -dragon_mine =
 c HİÇBİR ŞEY YAPMADAN TAŞINDIM, BELEŞ GALİBİYET! | -ranked -kill -baron_mine -dragon_mine =
 c EKİP EZDİ, {c} SADECE TAŞINDI! | -kill -baron_mine -dragon_mine
-c {c} İLE TAŞINMANIN KİTABINI YAZDIM! | -kill -baron_mine -dragon_mine
 c SIFIR KATKI, TAM GALİBİYET, KIZMAYIN! | -kill -baron_mine -dragon_mine
 c {c} UYUDU, TAKIM MAÇI KAZANDI! | -kill -baron_mine -dragon_mine
 c BEN SEYRETTİM, EKİP RAKİBİ GÖMDÜ! | -kill -baron_mine -dragon_mine
@@ -752,7 +750,6 @@ c RAKİBİN KOMBOSU ÇÖPE GİTTİ!
 _block("ulti_hit", 57, "cue_ulti_hit", "power", """
 p ULTİYİ BASTIM, ORTALIK YIKILDI!
 p {c} ULTİSİ GELDİ, KAÇAN KAÇTI!
-p BU ULTİYİ ÇERÇEVELETİP ODAYA ASIYORUM!
 p {c} İLE ULTİYİ ÇAKTIM, DAĞILDILAR!
 p {c} ULTİYE BASTI, EKRAN KARARDI!
 t BU ULTİYE DE LAF EDİN BAKALIM!

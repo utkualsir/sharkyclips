@@ -317,8 +317,6 @@ def _render_audio(project: Project, cand: dict, fmt: Format, dest: Path,
     tmp = dest.with_name(dest.stem + ".partial" + dest.suffix)
     codec = ["-c:a", "libmp3lame", "-b:a", "192k", "-f", "mp3"] if fmt.audio == "mp3" else \
         ["-c:a", "aac", "-b:a", "192k", "-f", "ipod", "-movflags", "+faststart"]
-    info: dict = {}
-    work = None
     plan = None
     if opts is not None:  # cuts / bleeps / music: the same sound as the video export
         from .edit import plan as plan_mod
@@ -326,26 +324,22 @@ def _render_audio(project: Project, cand: dict, fmt: Format, dest: Path,
         plan = plan_mod.build(project, cand, opts, vertical=False, fps=100)
         plan.brand, plan.intro_s, plan.outro_s = None, 0.0, 0.0
         plan.fx = None  # sound only: no replay / meme sounds
-    if plan is not None and plan.audio_active:
-        from .edit import audiomix
+    from .edit import audiomix
 
-        work = Path(tempfile.mkdtemp(prefix="sharkyclips-audio-"))
-        mix = audiomix.build(project.source_path, plan, work / "mix.wav")
+    t0 = time.perf_counter()
+    work = Path(tempfile.mkdtemp(prefix="sharkyclips-audio-"))
+    try:
+        if plan is not None and plan.audio_active:
+            mix = audiomix.build(project.source_path, plan, work / "mix.wav")
+        else:  # 1.2.130: the same loudness as the video
+            mix = audiomix.plain(project.source_path, start, duration, work / "mix.wav")
         info = {"music": mix.music, "lufs": mix.lufs, "duration": round(mix.seconds, 2)}
         duration = mix.seconds
         cmd = [ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-nostats", "-i", str(work / "mix.wav"),
                *codec, "-progress", "pipe:1", str(tmp)]
-    else:
-        cmd = [ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-nostats", "-ss", f"{start:.3f}",
-               "-t", f"{duration:.3f}", "-i", str(project.source_path.resolve()), "-vn", "-map", "0:a:0",
-               "-af", f"afade=t=in:d=0.12,afade=t=out:st={max(0.0, duration - 0.2):.3f}:d=0.2",
-               *codec, "-progress", "pipe:1", str(tmp)]
-    t0 = time.perf_counter()
-    try:
         code, err = run_ffmpeg(cmd, duration, on_progress)
     finally:
-        if work is not None:
-            shutil.rmtree(work, ignore_errors=True)
+        shutil.rmtree(work, ignore_errors=True)
     if code != 0:
         tmp.unlink(missing_ok=True)
         raise SharkyClipsError(f"ffmpeg could not export the audio: {err.strip()[-400:]}",

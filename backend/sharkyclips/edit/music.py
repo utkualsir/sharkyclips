@@ -141,8 +141,10 @@ def finish_upload(dest: Path) -> dict:
 
 
 def decode(path: Path, start: float = 0.0, duration: float | None = None, sr: int = SR,
-           channels: int = 1) -> np.ndarray:
-    """Decode audio to float32 (samples,) or (samples, channels). Governor-tracked ffmpeg."""
+           channels: int = 1, on_time: bool = False) -> np.ndarray:
+    """Decode audio to float32 (samples,) or (samples, channels). Governor-tracked ffmpeg.
+    on_time (1.2.130): sample 0 is exactly `start` of the VIDEO: a sound track that begins later than the picture, or
+    has a hole, gets silence there instead of moving forward."""
     from .. import procs
 
     ffmpeg = require_tool("ffmpeg")
@@ -151,7 +153,10 @@ def decode(path: Path, start: float = 0.0, duration: float | None = None, sr: in
         cmd += ["-ss", f"{start:.3f}"]
     if duration is not None:
         cmd += ["-t", f"{max(0.01, duration):.3f}"]
-    cmd += ["-i", str(path), "-vn", "-map", "0:a:0?", "-ac", str(channels), "-ar", str(sr), "-f", "f32le", "pipe:1"]
+    cmd += ["-i", str(path), "-vn", "-map", "0:a:0?", "-ac", str(channels), "-ar", str(sr)]
+    if on_time:
+        cmd += ["-af", f"aresample={sr}:async=1:first_pts=0"]
+    cmd += ["-f", "f32le", "pipe:1"]
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, **no_window())
     procs.track(proc)
     try:

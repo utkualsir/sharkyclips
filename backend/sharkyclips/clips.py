@@ -1212,6 +1212,10 @@ def _render_core(project: Project, cand: dict, opts: ClipOptions, facecam: Facec
 
             _TRACK.set({"base": main_e, "main": main_e, "*": f"{median(x for _t, x in track_keys):.4f}"})
     has_audio = (bool(meta.get("audio_codec")) or meta.get("audio_codec") is None) and spec.audio != "none"
+    if has_audio and not meta.get("audio_codec"):  # "not known" and "no sound at all" look the same there: ask the file
+        from .audio import probe
+
+        has_audio = probe(source)["has_audio"]
 
     # Hook flash: ~1 s around the peak, shown first (never in a seamless loop: it would repeat).
     flash = FLASH_SECONDS if opts.hook_flash and not opts.loop else 0.0
@@ -1244,7 +1248,6 @@ def _render_core(project: Project, cand: dict, opts: ClipOptions, facecam: Facec
         fontsdir = copy_fonts(work)  # 1.2.78: the bundled caption fonts (Vary my style)
         rate = ["-r", f"{out_fps:g}"] if fps > out_fps + 1 else []
         total = duration + flash
-        fade_out = max(0.0, total - 0.2)
         src = str(source.resolve())
         W, H = canvas
         if flash:
@@ -1255,28 +1258,26 @@ def _render_core(project: Project, cand: dict, opts: ClipOptions, facecam: Facec
                      + _filter_graph(layout, src_w, src_h, facecam, "0:v", "main", canvas) + ";"
                      f"[fl]{punch},setsar=1,fps={min(60, fps_i)},format=yuv420p[flv];"
                      f"[main]fade=t=in:st=0:d=0.18:color=white,setsar=1,fps={min(60, fps_i)},format=yuv420p[mainv];")
-            if has_audio:
-                graph += (f"[1:a]aresample=48000,afade=t=in:d=0.05,afade=t=out:st={flash - 0.12:.3f}:d=0.12[fla];"
-                          f"[0:a]aresample=48000[maina];"
-                          f"[flv][fla][mainv][maina]concat=n=2:v=1:a=1[cv][ca];"
-                          f"[ca]afade=t=out:st={fade_out:.3f}:d=0.2[a];")
-            else:
-                graph += "[flv][mainv]concat=n=2:v=1:a=0[cv];"
+            graph += "[flv][mainv]concat=n=2:v=1:a=0[cv];"
             graph += f"[cv]ass=subs.ass{fontsdir}{final},format=yuv420p[v]"
             inputs = ["-ss", f"{start:.3f}", "-t", f"{duration:.3f}", "-i", src,
                       "-ss", f"{flash_start:.3f}", "-t", f"{flash:.3f}", "-i", src]
-            maps = ["-map", "[v]"] + (["-map", "[a]"] if has_audio else [])
-            audio_filter: list[str] = []
         else:
             graph = (_filter_graph(layout, src_w, src_h, facecam, size=canvas)
                      + f";[base]ass=subs.ass{fontsdir}{final},format=yuv420p[v]")
             inputs = ["-ss", f"{start:.3f}", "-t", f"{duration:.3f}", "-i", src]
-            maps = ["-map", "[v]"] + (["-map", "0:a:0?"] if has_audio else [])
-            audio_filter = ["-af", f"afade=t=in:d=0.12,afade=t=out:st={fade_out:.3f}:d=0.2"] if has_audio else []
-        if has_audio:
+        maps = ["-map", "[v]"]
+        lufs = None
+        if has_audio:  # 1.2.130: the sound is made first (faded, at the common loudness: audiomix.plain)
+            from .edit import audiomix
+
+            lufs = audiomix.plain(source, start, duration, work / "mix.wav",
+                                  flash=(flash_start, flash) if flash else None).lufs
+            maps += ["-map", f"{2 if flash else 1}:a"]
+            inputs += ["-i", "mix.wav"]
             acodec = ["-c:a", "libopus", "-b:a", f"{spec.audio_k}k"] if spec.audio == "opus" else \
                 ["-c:a", "aac", "-b:a", f"{spec.audio_k}k"]
-            audio_args = [*acodec, *audio_filter]
+            audio_args = acodec
         else:
             audio_args = ["-an"]
         mux = ["-f", "webm"] if spec.container == "webm" else \
@@ -1301,7 +1302,7 @@ def _render_core(project: Project, cand: dict, opts: ClipOptions, facecam: Facec
             tmp.unlink(missing_ok=True)
             raise SharkyClipsError(f"ffmpeg could not render the clip: {err.strip()[-500:]}")
         replace_retry(tmp, dest)
-        return RenderResult(dest, time.perf_counter() - t0, dest.stat().st_size, enc.label)
+        return RenderResult(dest, time.perf_counter() - t0, dest.stat().st_size, enc.label, {"lufs": lufs} if has_audio else {})
     finally:
         shutil.rmtree(work, ignore_errors=True)
 

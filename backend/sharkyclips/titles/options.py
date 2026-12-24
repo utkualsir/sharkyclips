@@ -56,8 +56,10 @@ def build(titles: list[dict], *, facts: dict | None = None, moment: str | None =
     used: the project's other titles (safe titles pick unused heads first). extra: more fallback titles.
     1.2.104: every option is tidied to the style (titles.profiles.rules: the channel first, then the content
     language's profile), clickbait is dropped (titles.natural), and the three get different shapes."""
-    from . import modern, natural, profiles, quality
+    from . import deathproof, modern, natural, profiles, quality
 
+    # 1.2.130: no option says that you died unless the clip proves it (facts["died"]); outside games it may (a talk)
+    alive = (facts or {}).get("gaming", True) and not (facts or {}).get("died")
     rules = profiles.rules(lang)
     if strict_off:
         rules = {**rules, "modern": False}
@@ -74,6 +76,8 @@ def build(titles: list[dict], *, facts: dict | None = None, moment: str | None =
 
     def ok(text: str, fresh: bool, shape: bool, again: bool = False) -> bool:
         if not text or not text.strip() or natural.hype(text, lang) or natural.asks_viewer(text, lang):
+            return False
+        if alive and deathproof.claims(text, lang):
             return False
         if strict and gate[0] and modern.problems(text, lang, rules):
             return False  # 1.2.122: 20-40 characters, one word in capitals, one emoji, no "?!" (the modern form)
@@ -122,7 +126,7 @@ def build(titles: list[dict], *, facts: dict | None = None, moment: str | None =
         own = quality.own_name(facts or {}) or champion
         # with no event the real words lead only where the built-in lines know little (a laugh, "a moment"):
         # a death or an argument has an honest line of its own (blind test rounds 4-5)
-        lead = own if has_event and own else ("quote" if not has_event and modern.weak_moment(moment, what) else None)
+        lead = own if has_event and own else ("quote" if not has_event and modern.weak_moment(moment, what, died=bool((facts or {}).get("died"))) else None)
         # the older built-in titles keep only their first sentence ("HEAD! TAIL!" reads like a template)
         pools = [ai, mine, quoted, [dict(t, text=fix(natural.one_sentence(t["text"], 1.0))) for t in safe],
                  *pools[2:]]
@@ -241,7 +245,14 @@ def with_options(tw: dict, **kw) -> dict:
     """The title system's result with the 3 options first (tw["titles"][0] = option 1 = the one
     uploaded) and tw["options"] = the options with their scores."""
     titles = list(tw.get("titles") or [])
-    if (tw.get("checks") or {}).get("style") == "guide":  # 1.2.123: the guide's titles are final (form by code)
+    guided = (tw.get("checks") or {}).get("style") == "guide"
+    facts, lang = kw.get("facts") or {}, kw.get("lang") or "en"
+    if not guided and facts.get("gaming", True) and not facts.get("died"):  # 1.2.130 (the bank has its own proofs)
+        from . import deathproof
+
+        titles = [t for t in titles if not deathproof.claims(t.get("text") or "", lang)]
+        tw = {**tw, **{k: "" for k in ("hook_text", "cover_text") if deathproof.claims(tw.get(k) or "", lang)}}
+    if guided:  # 1.2.123: the guide's titles are final (form by code)
         opts = guide_options(titles, avoid=kw.get("avoid") or (), seen=kw.get("seen") or ())
     else:
         opts = build(titles, **kw)

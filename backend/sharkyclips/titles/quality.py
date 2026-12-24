@@ -331,7 +331,7 @@ EVENT_SENTENCE_TR = {
 }
 MOMENT_TITLES_TR = {
     "fail": ["BİR ANDA ÖLDÜM!", "NASIL ÖLDÜĞÜMÜ ANLAMADIM!", "BU ÖLÜMÜ HAK ETMEDİM!", "{c} İLE BÖYLE ÖLÜM OLMAZ!",
-             "TEK HATAYLA ÖLDÜM!", "NEREDEN GELDİ BU?!"],
+             "TEK HATAYLA ÖLDÜM!", "NEREDEN GELDİ BU?!", "BU SEFER OLMADI!", "BURADA NE OLDU?!"],
     "funny": ["BU ANA GÜLMEKTEN ÖLDÜK!", "EKİP BU ANDA KOPTU!", "BUNU GÖRÜNCE GÜLMEDEN DURAMADIK!",
               "{c} İLE KOMİK BİR AN!", "BU NE BÖYLE?!"],
     "skill": ["{c} İLE EFSANE HAMLE!", "BU HAMLEYİ BEN DE BEKLEMİYORDUM!", "TEMİZ BİR HAMLE YAPTIM!",
@@ -466,7 +466,7 @@ def tail_kind(facts: dict, moment: str | None) -> str:
     keys = set(event_keys(facts))
     if keys & GOOD_EVENTS:
         return "good"
-    if "lol_defeat" in keys or moment in ("fail", "rage", "emotional"):
+    if "lol_defeat" in keys or moment in ("rage", "emotional") or (moment == "fail" and facts.get("died")):
         return "bad"
     if moment == "funny":
         return "fun"
@@ -503,6 +503,10 @@ def safe_titles(facts: dict, moment: str | None, lang: str, n: int = 3, what: st
                 pool += titles[r:] + titles[:r]
                 break
     pool += mo_map.get(moment or "", []) + mo_map.get("other", [])
+    if not facts.get("died"):  # 1.2.130: "I died" only with a proof (titles/deathproof.py), in every language
+        from . import deathproof
+
+        pool = [t for t in pool if not deathproof.claims(t, lang)]
     heads: list[str] = []
     for t in pool:
         if "{c}" in t:

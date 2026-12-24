@@ -872,6 +872,7 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
                     j["game_or_topic"] = game["name"] or "Gaming"
                     j["what_happens"] = banks.scrub(j["what_happens"], gid)
                 j["what_happens"] = scrub_profanity(j["what_happens"])
+                facts = _with_death(facts, project.dir, w, transcript, mode == "gaming", j)
                 gl = glossary_for(j["game_or_topic"])
                 gdig = hashlib.sha1(gl.digest().encode()).hexdigest()[:10]
                 tkey = _cache_key(model.model, out_lang, w, mode, transcript,
@@ -1161,13 +1162,15 @@ def _gate_titles(tw: dict, transcript: dict, c: dict, lang: str, gid: str | None
                  model=None, used: list[str] | None = None) -> dict:
     """1.2.84 for the plain (non My style) titles: drop the ones that break the quality rules
     (dictionary, censored words, unclear quotes) and fill up with event titles."""
-    from .titles import quality
+    from .titles import deathproof, quality
 
     q = quality_inputs(transcript, c, lang, gid, gl, facts)
     keep, dropped = [], []
     for t in tw.get("titles") or []:
         errs = quality.problems(t["text"], lang=lang, allowed=q["allowed"], reliable=q["reliable"],
                                 doubtful=q["doubtful"])
+        if not (facts or {}).get("died") and deathproof.claims(t["text"], lang):
+            errs = [*errs, "nothing proves that you died in this clip"]
         (dropped if errs else keep).append({**t, "reason": "; ".join(errs)} if errs else t)
     scored = list(zip(list(keep), quality.score(model, [t["text"] for t in keep], lang)))
     keep = []
@@ -1231,6 +1234,14 @@ def _bank_cut(mine: dict, c: dict, j: dict) -> dict:
     if end - start < 3:
         start, end = c["start"], c["end"]
     return bankfacts.shown(mine.get("project_dir"), {**c, "start": start, "end": end})
+
+
+def _with_death(facts: dict | None, project_dir, c: dict, transcript: dict, gaming: bool, j: dict | None = None) -> dict:
+    """1.2.130: facts + "died": the clip, inside the cut it has or will get, proves your death (titles/deathproof.py)."""
+    from .titles import deathproof
+
+    cut = _bank_cut({"project_dir": project_dir}, c, j or {})
+    return {**(facts or {}), "gaming": gaming, "died": gaming and deathproof.proven(cut, transcript, project_dir)}
 
 
 def _bank_facts(mine: dict, meta: dict, c: dict, transcript: dict, gid: str | None, facts: dict | None, j: dict):
@@ -1446,7 +1457,7 @@ def regenerate_titles(project: Project, cid: str, description: bool = False) -> 
     what = scrub_profanity(what)
     j = {"what_happens": what, "game_or_topic": topic, "moment_type": c["llm"].get("moment_type"),
          "hook_text": pub.get("hook_text") or "", "cover_text": pub.get("cover_text") or ""}
-    facts = banks.clip_facts(bank, c, transcript) if gaming else {}
+    facts = _with_death(banks.clip_facts(bank, c, transcript) if gaming else {}, project.dir, c, transcript, gaming)
     from .titles import mytemplate
 
     mine = mytemplate.for_project(style_mod.active(out_lang), project, game, out_lang) if gaming else None
@@ -1518,7 +1529,7 @@ def _regen_setup(project: Project, cid: str) -> dict:
     what = scrub_profanity(banks.scrub(c["llm"]["what_happens"], game["id"]) if gaming else c["llm"]["what_happens"])
     j = {"what_happens": what, "game_or_topic": topic, "moment_type": c["llm"].get("moment_type"),
          "hook_text": c["publish"].get("hook_text") or "", "cover_text": c["publish"].get("cover_text") or ""}
-    facts = banks.clip_facts(bank, c, transcript) if gaming else {}
+    facts = _with_death(banks.clip_facts(bank, c, transcript) if gaming else {}, project.dir, c, transcript, gaming)
     mine = mytemplate.for_project(style_mod.active(out_lang), project, game, out_lang) if gaming else None
     return {"hl": hl, "c": c, "lang": out_lang, "transcript": transcript, "meta": meta, "mode": mode, "game": game,
             "bank": bank, "gl": gl, "j": j, "facts": facts, "mine": mine}

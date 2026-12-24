@@ -124,7 +124,7 @@ def test_every_1_2_83_bad_title_is_rejected(allowed):
 def test_safe_titles_tell_the_event_in_correct_turkish(allowed):
     t = Q.safe_titles(PENTA_FACTS, "skill", "tr")
     assert t[0] == "VIKTOR İLE PENTAKILL ATTIM!" and len(t) == 3
-    for x in t + Q.safe_titles({"events": [], "terms": []}, "fail", "tr") + Q.safe_titles(
+    for x in t + Q.safe_titles({"events": [], "terms": [], "died": True}, "fail", "tr") + Q.safe_titles(
             {"events": [{"key": "lol_baron_steal"}], "terms": []}, "exciting", "tr"):
         assert not Q.problems(x, lang="tr", allowed=allowed, reliable=[]), x
         assert "{c}" not in x and '"' not in x

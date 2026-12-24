@@ -426,7 +426,7 @@ def test_render_with_cuts_bleep_zoom_music_brand(tmp_path):
         # plain options still take the old, unchanged path
         res2 = render_clip(proj, {**cand, "edit": {}}, ClipOptions.from_dict({"profanity": "off"}), None,
                            tmp_path / "plain.mp4", spec=OutputSpec())
-        assert res2.info == {} and _probe(tmp_path / "plain.mp4")["video"] == pytest.approx(5.0, abs=0.07)
+        assert set(res2.info) == {"lufs"} and _probe(tmp_path / "plain.mp4")["video"] == pytest.approx(5.0, abs=0.07)
     finally:
         brand.save([], None)
         shutil.rmtree(music.folder(), ignore_errors=True)

@@ -226,7 +226,7 @@ def test_my_champion_with_the_event_leads_and_never_a_question(no_channel):
 def test_a_death_keeps_its_own_honest_line_first(no_channel):
     """Rounds 4-5: a clearly heard but random line ("Turan mı ne demek?") must not push out the honest death line;
     real words lead only where the built-in lines know little (a laugh, "a moment"). The end dot goes."""
-    opts = options.build([], facts={}, moment="fail", lang="tr", what="he dies", said=["Turan mı ne demek?"])
+    opts = options.build([], facts={"died": True}, moment="fail", lang="tr", what="he dies", said=["Turan mı ne demek?"])
     assert opts[0]["style"] != "quote" and modern.voice(opts[0]["text"], "tr") is not None
     assert modern.weak_moment("funny") and modern.weak_moment("other") and not modern.weak_moment("fail")
     assert not modern.weak_moment("other", "two players argue about the gank")

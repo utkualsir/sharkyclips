@@ -345,10 +345,10 @@ def _speaker_of(words: list[dict], a: float, b: float) -> str | None:
 # ===================================================================== audio helpers
 
 
-def _decode(path: Path, start: float, dur: float, sr: int, channels: int) -> np.ndarray:
+def _decode(path: Path, start: float, dur: float, sr: int, channels: int, on_time: bool = False) -> np.ndarray:
     from .edit.music import decode
 
-    y = decode(path, max(0.0, start), dur, sr=sr, channels=channels)
+    y = decode(path, max(0.0, start), dur, sr=sr, channels=channels, on_time=on_time)
     if start < 0:  # before the file: silence
         pad = np.zeros((int(round(-start * sr)),) + y.shape[1:], np.float32)
         y = np.concatenate([pad, y])
@@ -470,7 +470,7 @@ def make(project: Project, cand: dict, lang: str, on_progress: ProgressFn | None
     if on_progress:
         on_progress("separating_voice", None)
     governor.checkpoint()
-    mix44 = _decode(src, t0, dur, 44100, 2)
+    mix44 = _decode(src, t0, dur, 44100, 2, on_time=True)
     sep = (engines_override or {}).get("separate") or separate
     voc44, rest44 = sep(mix44, threads)
     # whose line is it?
@@ -605,7 +605,7 @@ def _match_level(y: np.ndarray, voc: np.ndarray, mix: np.ndarray, ln: Line, t0: 
 def decode_track(info: dict, source: Path, start: float, duration: float | None, sr: int, channels: int) -> np.ndarray:
     """The clip's audio from `start` (source time) with the dub where it exists, else the source."""
     duration = float(duration if duration is not None else 1.0)
-    base = _decode(source, start, duration, sr, channels)
+    base = _decode(source, start, duration, sr, channels, on_time=True)
     off = float(info["offset"])
     a, b = max(start, off), min(start + duration, float(info["end"]))
     if b <= a:

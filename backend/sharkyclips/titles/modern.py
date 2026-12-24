@@ -215,11 +215,11 @@ QUOTED = re.compile(r'^["“„«].+["”»][!?.]?$')
 WEAK_KEYS = {"funny", "other"}  # what the built-in lines can only say in general words
 
 
-def weak_moment(moment: str | None, what: str = "") -> bool:
+def weak_moment(moment: str | None, what: str = "", died: bool = True) -> bool:
     """The clip's bank line would be a general one (a laugh, "a moment from the stream"): a real line said wins there."""
     low = (what or "").lower()
     keys = [k for pat, k in WHAT_KEYS if re.search(pat, low)][:1] or [moment or "other"]
-    return keys[0] in WEAK_KEYS or keys[0] not in TR
+    return keys[0] in WEAK_KEYS or keys[0] not in TR or (keys[0] == "fail" and not died)
 
 
 def length(text: str) -> int:
@@ -327,6 +327,8 @@ def safe(facts: dict, moment: str | None, lang: str, champion: str | None = None
     low = (what or "").lower()
     keys += [k for pat, k in WHAT_KEYS if re.search(pat, low)][:1]
     keys += [moment or "other", "other"]
+    if not (facts or {}).get("died"):  # 1.2.130: the AI's guess "he dies" is no proof (titles/deathproof.py)
+        keys = [k for k in keys if k != "fail"]
     used_keys = [quality._core_key(u) for u in used or () if u]
     seed = int(hashlib.sha1(f"{what}|{moment}|{name}|{len(used_keys)}".encode()).hexdigest(), 16)
     out: dict[str, list[str]] = {s: [] for s in SHAPES}

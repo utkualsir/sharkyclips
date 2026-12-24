@@ -177,10 +177,10 @@ LIKED = """BUGÜN BENİMLE KONUŞMAYIN, PENTA ATTIM! / KAVGA BİTTİ, KARŞI TAK
 BİR KİŞİYE BAKMAYA GİTTİK, SAVAŞ ÇIKTI! / KAZANDIK, KİMİN TAŞIDIĞINI TABELA SÖYLESİN! /
 {c} İLE KAYBETTİK AMA BU KADAR GÜLDÜĞÜMÜZ MAÇ AZDIR! / {c} İLE ÖLDÜM, ASIL KAVGA SONRA BAŞLADI! / PENTA SANDIM, SAYDIM DÖRT ÇIKTI! /
 EJDERE KİM BAKACAK DERKEN BİZ ALMIŞIZ! / {c} İLE SABRETTİM, BİR YERE KADARMIŞ! / MAÇ BİTTİ DİYORDUK, GERİDEN GELİP ALDIK! /
-AÇGÖZLÜLÜK YAPTIM, BİR TANE DAHA DERKEN ÖLDÜM! / BU ULTİYİ ÇERÇEVELETİP ODAYA ASIYORUM! /
+AÇGÖZLÜLÜK YAPTIM, BİR TANE DAHA DERKEN ÖLDÜM! /
 {e} BENİ {en} KERE ÖLDÜRDÜ, ARTIK AKRABA SAYILIRIZ! / HERKES OYNUYOR, YÜK TEK KİŞİNİN SIRTINDA! / KUTLAMAYA HAZIRLANDILAR, BARONU ÇALDIK! /
 TARADIM, DOLDURDUM, TEKRAR TARADIM! / İLK KANLA GAZA GELDİK, NEXUS PATLAYANA KADAR HIZ KESMEDİK! /
-{c} İLE GRİ EKRANA TAŞINDIM: {d} ÖLÜM, BİR BOZGUN! / {c} İLE SHUTDOWN ALDIM, KASA DOLDU! / BEŞİNİ DE TOPLADIK, HARİTA SESSİZLİĞE GÖMÜLDÜ!"""
+{c} İLE GRİ EKRANA TAŞINDIM: {d} ÖLÜM, BİR BOZGUN! / {c} İLE SHUTDOWN ALDIM, KASA DOLDU!"""
 VERBS = (r"sil(?!ah)", "gom", "erit", "parcala", r"ez(?!ber)", r"bic(?!im)", r"kes(?!in)", "dagi", "kudur", "sok[ut]", "cok[ut]", "yik", "patla",
          "sogu", "cildir")
 # what was said or felt, not a play: the champion's name matters less there
@@ -203,7 +203,7 @@ def _situations():
 
 def test_the_asked_approved_and_liked_lines_are_there_word_for_word():
     have = {ln.text for ln in bank.lines()}
-    assert len(_listed(ASKED)) == 24 and len(_listed(APPROVED)) == 73 and len(_listed(LIKED)) == 21
+    assert len(_listed(ASKED)) == 24 and len(_listed(APPROVED)) == 73 and len(_listed(LIKED)) == 19
     assert [x for x in _listed(f"{ASKED} / {APPROVED} / {LIKED}") if x not in have] == []
     assert {ln.text for ln in bank.lines() if ln.asked} == set(_listed(ASKED))
 
@@ -929,6 +929,7 @@ def test_the_bank_is_made_ready_only_when_my_style_is_on(monkeypatch):
     assert ran == [1]
     monkeypatch.undo()
     trdict._load.cache_clear()
+    trdict.known.cache_clear()  # (the app's own warm-up may have asked for the same word before)
     bankpick._index.cache_clear()
     bankpick.warm()
     assert trdict._load.cache_info().currsize == 1 and bankpick._index.cache_info().currsize == 1

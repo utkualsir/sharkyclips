@@ -7,8 +7,9 @@
 - swear words: a bleep (classic 1 kHz, soft boop or your own sound) 3 dB under the voice,
   or silence (mute), with 12 ms fades. The hook flash and replays get the same bleeps.
 - music: starts at the song's strongest part, ducks under speech (word timestamps,
-  smooth attack / release) and comes back in pauses, fades out at the end. With music
-  the whole mix is normalized to -14 LUFS with peaks under -1 dBFS.
+  smooth attack / release) and comes back in pauses, fades out at the end.
+- loudness (1.2.130): every clip, with music or without, at -14 LUFS with true peaks under -1.5 dBTP like the long
+  video: one gain for the whole sound, at most +12 dB, never for silence or bare noise (loudness.level).
 - seamless loop (loop.py): no fades at the edges; what the source says right after the end
   point is crossfaded under the first samples, the end is gained toward the opening's level,
   the music bed loops the same way and ducks as if the clip repeated.
@@ -34,6 +35,9 @@ BLEEP_HZ = 1000.0
 MUSIC_UNDER_SPEECH_DB = -20.0  # music level under speech, relative to the clip's speech loudness
 MUSIC_IN_PAUSES_DB = -9.0
 TARGET_LUFS = -14.0
+PEAK_DB = -1.5  # dBTP, in the finished file
+CEILING_DB = PEAK_DB - 0.6  # in the mix: AAC / Opus move the peaks a little (measured on real clips: up to 0.4 dB)
+MAX_GAIN_DB = 12.0  # a quiet clip
 MUSIC_LOOP_XFADE = 0.3
 
 
@@ -139,7 +143,8 @@ def apply_bleeps(y: np.ndarray, ranges: list[tuple[float, float]], mode: str, so
     if mode not in ("bleep", "mute"):
         return y
     fade = _n(BLEEP_FADE)
-    level = min(0.25, max(0.02, clip_voice_rms(y) * 0.71))
+    # (the floor lies under +12 dB, loudness.level: a bleep of a quiet clip stays 3 dB under its voice there too)
+    level = min(0.25, max(0.005, clip_voice_rms(y) * 0.71))
     for a, b in ranges:
         ia, ib = max(0, _n(a)), min(len(y), _n(b))
         if ib - ia < 2:
@@ -231,13 +236,41 @@ def write_wav(path: Path, y: np.ndarray) -> None:
         w.writeframes(pcm.tobytes())
 
 
+def source_sound(source: Path, start: float, seconds: float) -> np.ndarray:
+    """`seconds` of the source's sound from video time `start`, on time and exactly that long."""
+    y = decode(source, start, seconds + 0.1, sr=SR, channels=2, on_time=True)
+    n = _n(seconds)
+    return y[:n] if len(y) >= n else np.concatenate([y, np.zeros((n - len(y), 2), np.float32)])
+
+
+def plain(source: Path, start: float, duration: float, dest: Path, *, flash: tuple[float, float] | None = None) -> MixResult:
+    """The sound of a clip without any editing: [hook flash] [clip], faded, at the common loudness (1.2.130)."""
+    governor.checkpoint()
+    main = source_sound(source, start, duration)
+    if flash:
+        main = np.concatenate([_fade(source_sound(source, *flash), 0.05, 0.12), _fade(main, 0.0, 0.2)])
+    else:
+        main = _fade(main, 0.12, 0.2)
+    mix, before, gain = loudness.level(main, TARGET_LUFS, CEILING_DB, MAX_GAIN_DB)
+    governor.checkpoint()
+    write_wav(dest, mix)
+    return MixResult(dest, len(mix) / SR, _after(mix, before, gain), None)
+
+
+def _after(mix: np.ndarray, before: float, gain: float) -> float | None:
+    return round(loudness.integrated_lufs(mix), 1) if before > -69.0 else None
+
+
 def build(source: Path, plan: EditPlan, dest: Path, *, has_audio: bool = True,
           flash: tuple[float, float] | None = None) -> MixResult:
     """Write the clip's full sound track to `dest` (WAV). flash: (source start, seconds)."""
     from .music import path_of
 
     governor.checkpoint()
-    dec = decode
+
+    def dec(path, start=0.0, duration=None, sr=SR, channels=1):
+        return decode(path, start, duration, sr=sr, channels=channels, on_time=Path(path) == Path(source))
+
     if plan.dub is not None:  # 1.2.18: the dubbed sound stands in for the source's sound
         from .. import dub as dub_mod
 
@@ -291,7 +324,6 @@ def build(source: Path, plan: EditPlan, dest: Path, *, has_audio: bool = True,
     total = len(mix) / SR
 
     music_info = None
-    lufs = None
     mpath = path_of(plan.music["name"]) if plan.music else None
     if mpath is not None:
         bed, off = music_bed(mpath, plan.music.get("best_start"), plan.music.get("duration"), total,
@@ -312,10 +344,8 @@ def build(source: Path, plan: EditPlan, dest: Path, *, has_audio: bool = True,
             env = duck_envelope(len(bed), speech, duck)
         mix = mix + bed * (gain * env)[:, None]
         music_info = {**plan.music, "offset": round(off, 2)}
-        mix, _before = loudness.normalize(mix, TARGET_LUFS)
-        lufs = round(loudness.integrated_lufs(mix), 1)
-    else:
-        mix = loudness.limit(mix, -1.0)
+    mix, before, gain_db = loudness.level(mix, TARGET_LUFS, CEILING_DB, MAX_GAIN_DB, wrap=seam is not None)
+    lufs = _after(mix, before, gain_db)
     governor.checkpoint()
     write_wav(dest, mix)
     seam_m = loop_mod.measure_audio(np.clip(mix, -1.0, 1.0), SR) if seam is not None and len(mix) >= SR else None
