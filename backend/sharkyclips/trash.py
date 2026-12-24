@@ -259,8 +259,13 @@ def summary() -> dict:
 # ===================================================================== jobs + plans
 
 
-def _cancel_jobs(project_id: str, cids: set[str] | None = None) -> int:
-    """Cancel the queued / running jobs of a project (all of them, or the ones of these clips)."""
+# the work on a video that goes on when it is taken out of the trash (never a post or an upload)
+GOES_ON = ("transcribe", "highlights", "analyze", "facecam", "proxy", "voices", "proofread", "swearscan", "render", "long_video")
+
+
+def _cancel_jobs(project_id: str, cids: set[str] | None = None, stopped: list[dict] | None = None) -> int:
+    """Cancel the queued / running jobs of a project (all of them, or the ones of these clips). `stopped` gets the
+    ones that go on after a Restore."""
     try:
         from .web import app as A
         from .web.jobs import ACTIVE
@@ -278,11 +283,31 @@ def _cancel_jobs(project_id: str, cids: set[str] | None = None) -> int:
             many = p.get("clip_ids") or p.get("cids")
             if not ((one and one in cids) or (many and set(many) <= cids)):
                 continue
+        if stopped is not None and j.kind in GOES_ON:
+            stopped.append({"kind": j.kind, "params": p})
         A.jobs.cancel(j.id)
         n += 1
     if n:
         time.sleep(0.3)  # a killed ffmpeg lets go of its files
     return n
+
+
+def _go_on(project: Project, stopped: list[dict]) -> None:
+    """1.2.127: the work the delete stopped starts again (after Undo a video stayed unfinished for ever: a cancel is
+    final for every automatic step, and the delete had cancelled them)."""
+    if not stopped:
+        return
+    try:
+        from .web import app as A
+        from .web.jobs import explicit
+    except Exception:  # noqa: BLE001 - no web app (CLI)
+        return
+    with explicit():
+        for s in stopped:
+            try:
+                A.rebuild_job({"id": "", "kind": s["kind"], "project_id": project.id, "params": s.get("params") or {}}, attempt=1)
+            except Exception:  # noqa: BLE001 - the restore itself worked; the video's page offers the rest
+                continue
 
 
 def _take_plans(project: Project, cids: list[str]) -> dict:
@@ -522,7 +547,8 @@ def delete_project(project_id: str, with_original: bool = False, with_posts: boo
         if project.load_meta().get("posts_only"):  # the rest of an earlier "keep the posts": all of it now
             _take_plans(project, [c["id"] for c in _candidates(project)])
             return _join_rest(project, cancel=True)
-        _cancel_jobs(project.id)
+        stopped: list[dict] = []
+        _cancel_jobs(project.id, stopped=stopped)
         posts = _delete_posts(project, None) if with_posts else None
         plans = _take_plans(project, [c["id"] for c in (_candidates(project))])
         meta = project.load_meta()
@@ -544,7 +570,8 @@ def delete_project(project_id: str, with_original: bool = False, with_posts: boo
         rec = {"id": tid, "kind": "project", "project_id": project.id, "project_title": meta.get("title") or project.id,
                "clip_ids": [], "titles": [], "deleted_at": _iso(_now()),
                "expires_at": _iso(_now() + timedelta(days=keep_days())), "bytes": nbytes, "plans": plans,
-               "original": original, "posts": posts, "files": [{"from": str(project.dir), "to": project.id}]}
+               "original": original, "posts": posts, "files": [{"from": str(project.dir), "to": project.id}],
+               "stopped_jobs": stopped}
         try:
             _move_dir(project.dir, home / project.id)
         except BaseException:
@@ -838,6 +865,7 @@ def restore(tid: str) -> dict:
                         pass
             project = Project(rec["project_id"], dest)
             _put_plans_back(project, rec.get("plans") or {})
+            _go_on(project, rec.get("stopped_jobs") or [])
         else:
             project = get_project(rec["project_id"])
             _restore_clips(project, rec, home)

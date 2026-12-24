@@ -139,3 +139,19 @@ def test_a_share_cut_off_in_its_undo_seconds_says_so(restart):
     assert set(half["left"]) == {"tiktok"} and half["left"]["tiktok"]["code"] == "failed"  # YouTube had started: its own job goes on
     assert never["state"] == "failed" and "closed before" in never["error"]["message"]
     assert never["left"]["reels"]["code"] == "not_connected" and never["left"]["youtube"]["code"] == "failed"
+
+
+def test_undo_of_a_delete_goes_on_with_the_work(restart):
+    """Deleted while its captions / clip search / long video waited, then Undo: the cancelled work stayed cancelled."""
+    from sharkyclips import trash
+    from sharkyclips.web import longedit_api
+
+    project("cut-i")
+    A.submit_transcribe("cut-i", "tr")
+    longedit_api.submit_long("cut-i")
+    A.jobs.submit("upload", "net", "cut-i", {"clip_id": "c01"}, lambda j: None, key="up:cut-i:c01")
+    rec = trash.delete_project("cut-i")
+    assert kinds(A.jobs) == []
+    trash.restore(rec["id"])
+    assert kinds(A.jobs) == [("long_video", "cut-i"), ("transcribe", "cut-i")]  # an upload never starts again by itself
+    assert next(j for j in A.jobs.jobs() if j.kind == "transcribe" and j.status == "queued").params["language"] == "tr"
