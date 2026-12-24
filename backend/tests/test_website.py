@@ -283,7 +283,7 @@ def test_every_release_publishes_the_website():
     job = wf[wf.index("  website:"):wf.index("  publish:")]
     assert "needs: [macos-script, build-test-release]" in job
     assert "build.py --stats --require-release" in job and "check_release.py" in job
-    assert 'gh release upload "v$v" "website-$v.zip"' in job
+    assert 'release.py attach "website-$v.zip"' in job
     daily = (ROOT / ".github" / "workflows" / "site-check.yml").read_text(encoding="utf-8")
     assert "schedule:" in daily and "site_watchdog.py" in daily  # 1.2.101: check_release + the update chain
     assert 'SITE_URL = "https://utkualsir.github.io/sharkyclips-site/"' in (SITEGEN / "site_watchdog.py").read_text(encoding="utf-8")

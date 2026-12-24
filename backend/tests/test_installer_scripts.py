@@ -48,7 +48,7 @@ def test_every_release_gets_install_sh():
     job = jobs["macos-script"]
     # it waits only for the draft (whose gate is a green CI, golden path included), never for the Windows installer build
     assert "needs: [draft]" in job and "build-test-release" not in job and "contents: write" in job
-    assert 'gh release upload "v$v" install.sh install.sh.sha256' in job
+    assert "release.py attach install.sh install.sh.sha256" in job
 
 
 def test_scripts_use_lf_line_endings():

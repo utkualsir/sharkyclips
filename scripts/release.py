@@ -13,7 +13,7 @@ and by hand afterwards, on the owner's PC:
 
     readme    the 12 READMEs offer the new version; refuses while the public link doesn't give the right file
 
-    python scripts/release.py gate|draft|publish|live|readme [--sha SHA]
+    python scripts/release.py gate|draft|attach|publish|live|readme [files] [--sha SHA]
 
 Standard library + the gh CLI (GH_TOKEN / GH_REPO in the workflow).
 """
@@ -131,6 +131,34 @@ def find(tag: str) -> dict | None:
     return next((r for page in pages for r in page if r.get("tag_name") == tag), None)
 
 
+def no_tag(tag: str) -> None:
+    if any(r["ref"] == f"refs/tags/{tag}" for r in json.loads(gh("api", f"repos/{REPO}/git/matching-refs/tags/{tag}"))):
+        raise SystemExit(f"the tag {tag} exists without a published release: the tag is made by publishing, never before")
+
+
+def own_draft(sha: str) -> dict:
+    """The draft of VERSION, when it is this commit's. An old run started again ("Re-run failed jobs") must never put its
+    files on a release that is public already or belongs to a newer commit."""
+    tag = f"v{version()}"
+    rel = find(tag)
+    if rel is None:
+        raise SystemExit(f"there is no draft for {tag}")
+    if rel["target_commitish"] != sha:
+        raise SystemExit(f"{tag} belongs to {rel['target_commitish'][:10]}, not to {sha[:10]}")
+    if not rel["draft"]:
+        raise SystemExit(f"{tag} is public: its files never change again")
+    return rel
+
+
+def attach(sha: str, files: list[str]) -> None:
+    v = version()
+    if not files or (odd := [f for f in files if Path(f).name not in names(v) or not Path(f).is_file()]):
+        raise SystemExit(f"not files of release {v}: {odd if files else 'nothing given'}")
+    own_draft(sha)
+    gh("release", "upload", f"v{v}", *files, "--repo", REPO, "--clobber")
+    print("attached to the draft:", ", ".join(Path(f).name for f in files))
+
+
 def draft(sha: str) -> None:
     v = version()
     tag = f"v{v}"
@@ -138,8 +166,7 @@ def draft(sha: str) -> None:
     rel = find(tag)
     if rel and not rel["draft"]:
         raise SystemExit(f"{tag} is already published: raise VERSION for a new release")
-    if any(r["ref"] == f"refs/tags/{tag}" for r in json.loads(gh("api", f"repos/{REPO}/git/matching-refs/tags/{tag}"))):
-        raise SystemExit(f"the tag {tag} exists without a published release: the tag is made by publishing, never before")
+    no_tag(tag)
     with tempfile.TemporaryDirectory() as tmp:
         f = Path(tmp) / "notes.md"
         f.write_text(text, encoding="utf-8", newline="\n")
@@ -188,13 +215,11 @@ def publish(sha: str) -> None:
     v = version()
     tag = f"v{v}"
     rel = find(tag)
-    if rel is None:
-        raise SystemExit(f"there is no draft for {tag}")
-    if not rel["draft"]:
-        print(f"{tag} is already public")
+    if rel and not rel["draft"] and rel["target_commitish"] == sha:
+        print(f"{tag} is already public")  # (published by hand after the check: the job goes on with the rest)
         return
-    if rel["target_commitish"] != sha:
-        raise SystemExit(f"the draft belongs to {rel['target_commitish'][:10]}, not to {sha[:10]}")
+    rel = own_draft(sha)
+    no_tag(tag)  # GitHub would keep a tag somebody pushed meanwhile, whatever commit it is on
     with tempfile.TemporaryDirectory() as tmp:
         gh("release", "download", tag, "--repo", REPO, "--dir", tmp)
         bad = problems(Path(tmp), v, {a["name"]: str(a.get("digest") or "") for a in rel["assets"]})
@@ -259,15 +284,18 @@ def move_readmes(v: str, root: Path = ROOT) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("step", choices=["gate", "draft", "publish", "live", "readme"])
+    ap.add_argument("step", choices=["gate", "draft", "attach", "publish", "live", "readme"])
+    ap.add_argument("files", nargs="*", help="attach: the files")
     ap.add_argument("--sha", default=os.environ.get("GITHUB_SHA") or "")
     a = ap.parse_args(argv)
-    if a.step in ("gate", "draft", "publish") and not re.fullmatch(r"[0-9a-f]{40}", a.sha):
+    if a.step in ("gate", "draft", "attach", "publish") and not re.fullmatch(r"[0-9a-f]{40}", a.sha):
         ap.error("--sha: the full commit is needed")
     if a.step == "gate":
         gate(a.sha)
     elif a.step == "draft":
         draft(a.sha)
+    elif a.step == "attach":
+        attach(a.sha, a.files)
     elif a.step == "publish":
         publish(a.sha)
     else:

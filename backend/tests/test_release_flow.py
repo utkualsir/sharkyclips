@@ -161,6 +161,27 @@ def test_publishing_needs_every_file(rel, monkeypatch, tmp_path):
     assert [c for c in calls if "draft=false" in c] and "make_latest=true" in calls[-1]
 
 
+def test_an_old_run_never_touches_a_public_or_newer_release(rel, monkeypatch, tmp_path):
+    """"Re-run failed jobs" of an older run: its build must not replace the files of the release that is out."""
+    src = tmp_path / "src"
+    src.mkdir()
+    f = str(_files(src) / "install.sh")
+    r = {"id": 3, "tag_name": f"v{V}", "draft": True, "target_commitish": SHA, "assets": []}
+    calls = _github(rel, monkeypatch, tmp_path, r, src)
+    rel.attach(SHA, [f])
+    assert calls[-1][:3] == ("release", "upload", f"v{V}")
+    for change, why in (({"target_commitish": "b" * 40}, "belongs to"), ({"draft": False}, "never change")):
+        calls = _github(rel, monkeypatch, tmp_path, {**r, **change}, src)
+        with pytest.raises(SystemExit, match=why):
+            rel.attach(SHA, [f])
+        assert not any(c[1] == "upload" for c in calls)
+    with pytest.raises(SystemExit, match="belongs to"):  # public, but from another commit: not "already done"
+        _github(rel, monkeypatch, tmp_path, {**r, "draft": False, "target_commitish": "b" * 40}, src)
+        rel.publish(SHA)
+    with pytest.raises(SystemExit, match="not files of release"):
+        rel.attach(SHA, [str(tmp_path / "other.exe")])
+
+
 def test_a_draft_never_replaces_a_public_release(rel, monkeypatch, tmp_path):
     monkeypatch.setattr(rel, "notes", lambda v: "x\n")
     calls = _github(rel, monkeypatch, tmp_path, None, tmp_path)
@@ -209,6 +230,9 @@ def test_the_readmes_move_together_and_only_after_the_download_worked(rel, monke
 def test_the_workflow_publishes_last():
     wf = yaml.safe_load((ROOT / ".github" / "workflows" / "installer.yml").read_text(encoding="utf-8"))
     on = wf.get("on") or wf[True]
+    text = (ROOT / ".github" / "workflows" / "installer.yml").read_text(encoding="utf-8")
+    assert "gh release upload" not in text and text.count("release.py attach") == 3  # only with the draft's own commit
+    assert text.count("${{ inputs.release && secrets.") == text.count("secrets.") == 2  # a test build gets no keys
     assert set(on) == {"workflow_dispatch"}  # never by a tag: the tag comes from publishing
     jobs = wf["jobs"]
     assert jobs["draft"]["needs"] == ["gate"] and jobs["build-test-release"]["needs"] == jobs["macos-script"]["needs"] == ["draft"]
