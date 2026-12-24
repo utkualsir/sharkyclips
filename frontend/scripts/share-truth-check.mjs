@@ -1,0 +1,83 @@
+// 1.2.125: the share sheet promises exactly what happens (backend/tests/e2e/share_truth_check.py starts the server,
+// sets the state and counts the uploads afterwards).
+//   node frontend/scripts/share-truth-check.mjs <app-url> <project-id> <{state,clip,ticked,auto,hand,lang}> <shot-dir>
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { apiHeaders } from "./api-token.mjs";
+
+const { chromium } = createRequire(join(process.cwd(), "index.js"))("playwright");
+const [app, pid, wantJson, shots] = process.argv.slice(2);
+const want = JSON.parse(wantJson);
+const NAME = { youtube: "YouTube", tiktok: "TikTok", reels: "Instagram", facebook: "Facebook" };
+// the sentence that promises an upload / the one that says "we prepare it, the last step is yours"
+const SAYS = {
+  tr: { auto: /yüklenecek/, hand: /hazırlanacak, son adım sizde/, share: /paylaş/i, prepare: /hazırla/i, nothing: /Siz paylaşmadan hiçbir şey yayınlanmaz/ },
+  en: { auto: /will be uploaded/, hand: /will be prepared, the last step is yours/, share: /share/i, prepare: /prepare/i, nothing: /until you post it/ },
+}[want.lang];
+const H = await apiHeaders(app);
+const id = (x) => `[data-testid="${x}"]`;
+const fail = (m) => {
+  throw new Error(`${want.state}: ${m}`);
+};
+const browser = await chromium.launch({ channel: process.env.LAYOUT_CHANNEL || "msedge", headless: true });
+const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+await page.addInitScript((l) => {
+  localStorage.setItem("cf-lang", l);
+  localStorage.setItem("cf-lang-set", "1");
+  sessionStorage.setItem("sc-splash-shown", "1");
+}, want.lang);
+page.setDefaultTimeout(10000);
+const shot = (n) => page.screenshot({ path: join(shots, `${want.state}-${n}.png`) });
+try {
+  const b = await (await fetch(`${app}/api/share/${pid}`, { headers: H })).json();
+  const post = (body) => fetch(`${app}/api/deck/${pid}/check`, { method: "POST", headers: { ...H, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  await post({ clips: b.clips.filter((c) => c.status.kind === "not_shared").map((c) => c.id), on: false });
+  await post({ clips: [want.clip], on: true });
+  await page.goto(`${app}/#/p/${pid}`);
+  await page.locator(id("share-go")).click();
+  await page.locator(id("shs-go")).waitFor();
+  for (const tile of await page.locator(".shs-tile").all()) {
+    const name = (await tile.textContent()) || "";
+    const on = (await tile.getAttribute("aria-pressed")) === "true";
+    if (want.ticked.some((p) => name.includes(NAME[p])) !== on) await tile.click();
+  }
+  await page.waitForFunction(
+    ([names, others]) => {
+      const t = document.querySelector('[data-testid="shs-confirm"]')?.textContent || "";
+      return names.every((n) => t.includes(n)) && !others.some((n) => t.includes(n));
+    },
+    [want.ticked.map((p) => NAME[p]), Object.keys(NAME).filter((p) => !want.ticked.includes(p)).map((p) => NAME[p])],
+  );
+  const lines = await page.locator(`${id("shs-confirm")} p`).evaluateAll((ps) => ps.map((p) => ({ way: p.dataset.way, text: p.textContent.trim() })));
+  const go = (await page.locator(id("shs-go")).textContent()).trim();
+  const note = (await page.locator(".shs-reassure").textContent()).trim();
+  console.log(`[truth] ${want.state}: ${JSON.stringify(lines)} | button "${go}" | ${note}`);
+  await page.locator(id("shs-confirm")).scrollIntoViewIfNeeded();
+  await shot("confirm");
+  for (const [way, ps] of [["auto", want.auto], ["hand", want.hand]]) {
+    const l = lines.filter((x) => x.way === way);
+    if (l.length !== (ps.length ? 1 : 0)) fail(`${l.length} lines for ${way}`);
+    if (!ps.length) continue;
+    for (const p of want.ticked) if (l[0].text.includes(NAME[p]) !== ps.includes(p)) fail(`"${l[0].text}" and ${p}`);
+    if (!SAYS[way].test(l[0].text) || SAYS[way === "auto" ? "hand" : "auto"].test(l[0].text)) fail(`the ${way} line says "${l[0].text}"`);
+  }
+  if (SAYS.share.test(go) !== !!want.auto.length || SAYS.prepare.test(go) !== !!want.hand.length) fail(`the button says "${go}"`);
+  if (SAYS.nothing.test(note) !== !want.auto.length) fail(`the undo note says "${note}"`);
+  await page.locator(id("shs-go")).click();
+  await page.locator(".shs-count-btns").waitFor();
+  const titles = await page.locator(".shs-count-title").allTextContents();
+  await shot("undo");
+  console.log(`[truth] ${want.state}: countdown ${JSON.stringify(titles)}`);
+  if (titles.length !== (want.auto.length ? 1 : 0) + (want.hand.length ? 1 : 0)) fail(`the countdown says ${JSON.stringify(titles)}`);
+  await page.locator(".shs-count-btns .btn-ghost").click();
+  // the prepared ones end with "ready, the last step is yours", the others as out
+  for (const [kind, ps] of [["out", want.auto], ["hand", want.hand]])
+    for (const p of ps) await page.locator(`${id(`shs-st-${p}`)}[data-kind="${kind}"]`).waitFor({ timeout: 90000 });
+  await shot("result");
+} catch (e) {
+  await shot("fail");
+  console.error("[truth] FAIL", e.message);
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+}

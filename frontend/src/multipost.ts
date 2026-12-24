@@ -194,6 +194,8 @@ export interface TitleChoice {
   pick: number | null;
   /** 1.2.124: your own title can become a line of your style ("Add this to my style") */
   add?: boolean;
+  /** 1.2.125: the title now was written by the style bank or the AI (not typed, not a template) */
+  styled?: boolean;
 }
 
 export interface HandoffPlatform extends PostState {

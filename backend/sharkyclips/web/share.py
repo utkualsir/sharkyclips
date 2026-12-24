@@ -214,7 +214,7 @@ def title_choice(project: Project, cand: dict, data: dict | None = None, items: 
 
     pub = cand.get("publish") or {}
     if not pub.get("title_options"):
-        return {"options": [], "pick": None}
+        return {"options": [], "pick": None, "styled": False}
     cur = _title(project, cand, data if data is not None else E.load(project), items if items is not None else P.load())
     # letters only: a saved preview title ("... 🔥 #Shorts", ALL CAPS) is still that option
     v = options.view(pub, cur, norm=lambda x: options.key(youtube.clean_text(str(x or ""), 100)))
@@ -222,6 +222,11 @@ def title_choice(project: Project, cand: dict, data: dict | None = None, items: 
         from ..titles import bankpick
 
         v["add"] = bankpick.line_of(cur) is None
+    # 1.2.125 "Written in your style" is only said of a title the style bank or the AI wrote: not of yours, a template
+    # or a line quoted from the clip
+    written = [o for o in pub["title_options"] if o.get("text")]
+    mine = written[v["pick"]] if v["pick"] is not None else {}
+    v["styled"] = bool(mine) and mine.get("style") not in ("safe", "template", "quote", "own")
     return v
 
 

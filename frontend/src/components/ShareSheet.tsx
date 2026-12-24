@@ -17,6 +17,7 @@ import { longApi, type LongView } from "../long";
 import { useSpell } from "./LongVideo";
 import { shareApi, shareChanged, whenText, type LeftOut, type Overflow, type ShareBoard, type ShareBody, type ShareCard, type SharePlan, type SharePlatform } from "../share";
 import { whyText } from "../services";
+import { shareGroups, shareWays } from "../sharetruth";
 import { useToast } from "../toast";
 import { AccountPicture, ConnectDialog, accountsChanged } from "./Accounts";
 import { CaptionFixer } from "./EasyCut";
@@ -24,10 +25,10 @@ import { HelpSteps } from "./Handoff";
 import { ClipEditor, splitTags, tagsLength } from "./ClipEditor";
 import { Icon } from "./Icons";
 import { TitleOptions } from "./TitleOptions";
-import { SampleNote } from "./SampleNote";
 import LiveClip from "./LiveClip";
 import { ScoreBadge } from "./ScoreWhy";
 import { TikTokLine } from "./OwnKeys";
+import { SampleNote } from "./SampleNote";
 import { PlatformIcon } from "./PlatformIcons";
 import { problemText, TikTokDeclaration, TikTokPanel } from "./PublishAll";
 
@@ -113,7 +114,7 @@ export function ShareSheet({
   const [every, setEvery] = useState(everywhere);
   const [left, setLeft] = useState<Record<string, Partial<Record<Target, LeftOut>>>>({});
   const everyBusy = useRef(false);
-  const [batch, setBatch] = useState<{ id: string; goAt: number; ids: string[]; plats: Target[] } | null>(null);
+  const [batch, setBatch] = useState<{ id: string; goAt: number; ids: string[]; plats: Target[]; hand: Target[] } | null>(null);
   const [nowMs, setNowMs] = useState(Date.now());
   const [connect, setConnect] = useState<Target | null>(null);
   const [tab, setTab] = useState<Target | null>(null);
@@ -266,14 +267,20 @@ export function ShareSheet({
   const going = plan?.rows.filter((r) => r.platforms.length) ?? [];
   const goingPlats = ORDER.filter((p) => going.some((r) => r.platforms.some((x) => x.platform === p)));
   const blocking = going.filter((r) => r.problems.length);
-  const where = listNames((goingPlats.length ? goingPlats : tg).map((p) => TARGET_NAME[p]), lang);
+  const names = (ps: Target[]) => listNames(ps.map((p) => TARGET_NAME[p]), lang);
+  const where = names(goingPlats.length ? goingPlats : tg);
+  const ways = shareWays(plan);
   const ttApi = view?.modes?.tiktok === "api" && tg.includes("tiktok");
   let label: string;
   if (!tg.length) label = t("ss.pick_where");
   // "Nothing new to share" only when everything really is out there already; clips that can't go
   // (too short ...) keep the normal label and the warning below says why
   else if (plan && plan.count === 0 && !plan.rows.some((r) => r.skipped === "cant")) label = t("ss.nothing_left");
-  else if (later) label = t("ss.schedule_to", { where, when: whenText(when, lang) });
+  // 1.2.125: the button says what really happens: shared by itself, or only prepared (sharetruth.ts)
+  else if (later) label = ways.hand.length ? t("ss.plan_at", { when: whenText(when, lang) }) : t("ss.schedule_to", { where, when: whenText(when, lang) });
+  else if (ways.auto.length && ways.hand.length)
+    label = ways.hand.length > 1 ? t("ss.share_and_rest", { auto: names(ways.auto) }) : t("ss.share_and_prepare", { auto: names(ways.auto), hand: names(ways.hand) });
+  else if (ways.hand.length) label = many ? t("ss.prepare_n_for", { n: num(plan?.count ?? cards.length), where }) : t("ss.prepare_for", { where });
   else if (many) label = t("ss.share_n_to", { n: num(plan?.count ?? cards.length), where });
   else label = t("ss.share_to", { where });
   const disabled =
@@ -327,7 +334,7 @@ export function ShareSheet({
       }
       const ids = r.plan.rows.filter((x) => x.platforms.length).map((x) => x.clip_id);
       const plats = ORDER.filter((x) => r.plan.rows.some((row) => row.platforms.some((y) => y.platform === x)));
-      setBatch({ id: r.batch.id, goAt: (r.batch.go_at ?? Date.now() / 1000) * 1000, ids, plats });
+      setBatch({ id: r.batch.id, goAt: (r.batch.go_at ?? Date.now() / 1000) * 1000, ids, plats, hand: shareWays(r.plan).hand });
       setNowMs(Date.now());
       setPhase(r.batch.state === "waiting" ? "countdown" : "progress");
       shareChanged();
@@ -367,7 +374,7 @@ export function ShareSheet({
       }
       noteLeft(r.plan.rows);
       const plats = ORDER.filter((x) => r.plan.rows.some((row) => row.platforms.some((y) => y.platform === x)));
-      setBatch({ id: r.batch.id, goAt: (r.batch.go_at ?? Date.now() / 1000) * 1000, ids: cards.map((c) => c.id), plats });
+      setBatch({ id: r.batch.id, goAt: (r.batch.go_at ?? Date.now() / 1000) * 1000, ids: cards.map((c) => c.id), plats, hand: shareWays(r.plan).hand });
       setNowMs(Date.now());
       setPhase(r.batch.state === "waiting" ? "countdown" : "progress");
       shareChanged();
@@ -487,7 +494,7 @@ export function ShareSheet({
               </div>
 
               <div className="shs-right">
-                <TitleField key={`${card.id}-${view?.drafts.youtube.title ?? ""}`} view={view} max={view?.limits.youtube.title ?? 100} onSave={(title) => saveTexts({ youtube: { title } })} />
+                <TitleField key={`${card.id}-${view?.drafts.youtube.title ?? ""}`} view={view} max={view?.limits.youtube.title ?? 100} styled={!!view?.title_choice?.styled} onSave={(title) => saveTexts({ youtube: { title } })} />
                 {!many && <TitleOptions pid={pid} cid={card.id} choice={view?.title_choice} onChanged={() => { loadView(); loadBoard(); }} />}
 
                 <div className="shs-tiles" role="group" aria-label={t("ss.where")}>
@@ -621,10 +628,18 @@ export function ShareSheet({
 
                 {/* 1.2.102: one line says what happens before you confirm: how many clips, which platforms */}
                 {plan && plan.count > 0 && goingPlats.length > 0 && (
-                  <p className="shs-confirm" data-testid="shs-confirm" role="status">
-                    <Icon name="check" size={14} />{" "}
-                    {t(later ? "ss.confirm_line_later" : "ss.confirm_line", { n: num(plan.count), where, when: later ? whenText(when, lang) : "" })}
-                  </p>
+                  <div data-testid="shs-confirm" role="status" style={{ display: "grid", gap: 6 }}>
+                    {shareGroups(plan).map((g) => (
+                      <p key={`${g.way}-${g.n}`} className="shs-confirm" data-way={g.way}>
+                        <Icon name={g.way === "hand" ? "copy" : "check"} size={14} />{" "}
+                        {t(g.way === "wait" ? "ss.confirm_wait" : `ss.confirm_${g.way === "hand" ? "hand" : "line"}${later ? "_later" : ""}`, {
+                          n: num(g.n),
+                          where: names(g.platforms),
+                          when: later ? whenText(when, lang) : "",
+                        })}
+                      </p>
+                    ))}
+                  </div>
                 )}
                 {long && (
                   <p className="shs-confirm" data-testid="shs-long">
@@ -639,7 +654,7 @@ export function ShareSheet({
                 </button>
                 {!disabled && (
                   <p className="shs-reassure muted">
-                    <Icon name="refresh" size={13} /> {t("ss.undo_note", { s: num(UNDO_S) })}
+                    <Icon name="refresh" size={13} /> {t(ways.hand.length && !ways.auto.length ? "ss.undo_note_hand" : "ss.undo_note", { s: num(UNDO_S) })}
                   </p>
                 )}
 
@@ -701,7 +716,7 @@ export function ShareSheet({
               </div>
             </div>
           ) : phase === "countdown" && batch ? (
-            <Countdown tiktok={!!board.platforms.tiktok.service && batch.plats.includes("tiktok")} left={Math.max(0, batch.goAt - nowMs) / 1000} where={listNames(batch.plats.map((p) => TARGET_NAME[p]), lang)} n={batch.ids.length} onUndo={undo} onNow={() => shareApi.go(pid, batch.id).then(() => setPhase("progress")).catch(() => setPhase("progress"))} />
+            <Countdown tiktok={!!board.platforms.tiktok.service && batch.plats.includes("tiktok")} left={Math.max(0, batch.goAt - nowMs) / 1000} auto={names(batch.plats.filter((p) => !batch.hand.includes(p)))} hand={names(batch.hand)} n={batch.ids.length} onUndo={undo} onNow={() => shareApi.go(pid, batch.id).then(() => setPhase("progress")).catch(() => setPhase("progress"))} />
           ) : (
             <Result
               pid={pid}
@@ -728,7 +743,7 @@ export function ShareSheet({
         </div>
         {phase === "progress" && (
           <div className="modal-foot">
-            <span className="muted shs-bg-note">{t("ss.bg_note")}</span>
+            <span className="muted shs-bg-note">{t(batch && batch.hand.length === batch.plats.length ? "ss.bg_note_hand" : "ss.bg_note")}</span>
             <span style={{ flex: 1 }} />
             <button type="button" className={`btn shs-done-btn${calm ? "" : " btn-primary"}`} onClick={onClose}>
               {t("ss.done")}
@@ -835,7 +850,7 @@ function Preview({ pid, card, view, platform, handle }: { pid: string; card: Sha
 
 // ---------------------------------------------------------------- the title (inline)
 
-function TitleField({ view, max, onSave }: { view: PublishView | null; max: number; onSave: (v: string) => void }) {
+function TitleField({ view, max, styled, onSave }: { view: PublishView | null; max: number; /** the bank or the AI wrote it */ styled: boolean; onSave: (v: string) => void }) {
   const { t } = useI18n();
   const first = view?.drafts.youtube.title ?? "";
   const [v, setV] = useState(first);
@@ -863,7 +878,7 @@ function TitleField({ view, max, onSave }: { view: PublishView | null; max: numb
           }
         }}
       />
-      <span className="field-hint">{t("ss.title_hint")}</span>
+      <span className="field-hint" data-testid="share-title-hint">{t(styled ? "ss.title_hint" : "ss.title_hint_plain")}</span>
     </label>
   );
 }
@@ -988,7 +1003,7 @@ function LanguagePick({ pid, value, onChanged }: { pid: string; value: string; o
 
 // ---------------------------------------------------------------- the 10 seconds
 
-function Countdown({ left, where, n, tiktok, onUndo, onNow }: { tiktok: boolean; left: number; where: string; n: number; onUndo: () => void; onNow: () => void }) {
+function Countdown({ left, auto, hand, n, tiktok, onUndo, onNow }: { tiktok: boolean; left: number; auto: string; hand: string; n: number; onUndo: () => void; onNow: () => void }) {
   const { t, num } = useI18n();
   const s = Math.ceil(left);
   const frac = Math.max(0, Math.min(1, left / UNDO_S));
@@ -1001,9 +1016,10 @@ function Countdown({ left, where, n, tiktok, onUndo, onNow }: { tiktok: boolean;
           {num(s)}
         </text>
       </svg>
-      <p className="shs-count-title">{n > 1 ? t("ss.counting_n", { n: num(n), where }) : t("ss.counting", { where })}</p>
+      {auto && <p className="shs-count-title">{n > 1 ? t("ss.counting_n", { n: num(n), where: auto }) : t("ss.counting", { where: auto })}</p>}
+      {hand && <p className="shs-count-title">{t("ss.preparing_for", { where: hand })}</p>}
       <p className="muted" style={{ margin: 0 }}>
-        {t("ss.undo_note", { s: num(UNDO_S) })}
+        {t(auto ? "ss.undo_note" : "ss.undo_note_hand", { s: num(UNDO_S) })}
       </p>
       {tiktok && <TikTokLine />}
       <div className="shs-count-btns">
@@ -1011,7 +1027,7 @@ function Countdown({ left, where, n, tiktok, onUndo, onNow }: { tiktok: boolean;
           <Icon name="refresh" /> {t("ss.undo")}
         </button>
         <button type="button" className="btn btn-ghost" onClick={onNow}>
-          {t("ss.now")}
+          {t(auto ? "ss.now" : "ss.now_hand")}
         </button>
       </div>
     </div>
@@ -1020,7 +1036,7 @@ function Countdown({ left, where, n, tiktok, onUndo, onNow }: { tiktok: boolean;
 
 // ---------------------------------------------------------------- after Share: one line per platform
 
-type Row = { kind: "out" | "busy" | "wait" | "held" | "left" | "planned" | "hand" | "assist" | "confirm" | "failed"; url?: string | null; when?: string | null; msg?: string | null; hint?: string | null; code?: string; pct?: number | null; assistId?: string };
+type Row = { /** only prepared here: the user posts it */ hand?: boolean; kind: "out" | "busy" | "wait" | "held" | "left" | "planned" | "hand" | "assist" | "confirm" | "failed"; url?: string | null; when?: string | null; msg?: string | null; hint?: string | null; code?: string; pct?: number | null; assistId?: string };
 
 function rowOf(c: ShareCard, p: Target, left: LeftOut | undefined, t: T): Row {
   const s = c.posts?.[p];
@@ -1031,7 +1047,7 @@ function rowOf(c: ShareCard, p: Target, left: LeftOut | undefined, t: T): Row {
   if (a && a.state !== "fallback") return { kind: "assist", code: a.state }; // given up on the page: the two steps by hand
   const held = c.status.waits.find((x) => x.platform === p && (x.code === "reconnect" || x.code === "bleep_check"));
   if (held) return { kind: "held", code: held.code, msg: held.code === "reconnect" ? t("ss.yt_waits") : held.message, hint: held.code === "reconnect" ? null : held.hint ?? null };
-  if (s && ["preparing", "uploading", "processing"].includes(s.status)) return { kind: "busy", pct: s.progress };
+  if (s && ["preparing", "uploading", "processing"].includes(s.status)) return { kind: "busy", pct: s.progress, hand: s.mode === "semi" || s.mode === "assist" };
   if (s?.status === "ready") return { kind: "hand" };
   if (s?.status === "scheduled") return { kind: "planned", when: s.publish_at ?? s.remind_at ?? null };
   if (left) {
@@ -1047,6 +1063,7 @@ function rowText(r: Row, p: Target, t: T, lang: string, num: (n: number) => stri
     case "out":
       return t("ss.st_out");
     case "busy":
+      if (r.hand) return t("ss.st_prep");
       return r.pct != null ? t("ss.st_busy_pct", { pct: num(Math.round(r.pct * 100)) }) : t("ss.st_busy");
     case "planned":
       return t("ss.st_planned", { when: whenText(r.when, lang) });
@@ -1122,7 +1139,7 @@ function Result({
         </span>
         <div>
           <p className="shs-result-title" aria-live="polite">
-            {allOut ? t("ss.all_set") : settled ? t(yours ? "ss.almost" : "ev.partly") : t("ss.sharing")}
+            {allOut ? t("ss.all_set") : settled ? t(yours ? "ss.almost" : "ev.partly") : t(rows.every((r) => r.kind === "hand" || (r.hand && r.kind === "busy")) ? "ss.st_prep" : "ss.sharing")}
           </p>
           {cs.length > 1 && <p className="muted" style={{ margin: 0 }}>{t("ss.result_count", { n: num(cs.length) })}</p>}
         </div>
