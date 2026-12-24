@@ -12,6 +12,7 @@
 //     test_simple_flow.py) and not when it isn't
 //   * Settings: the top has accounts, content language, app language, theme, folder; "Advanced" is closed and
 //     opens; the full-tools view opens from it and its "Back" button returns to the simple screen
+//   * 1.2.127: a video being sent stays visible after a look at another page, and so does its error
 //   * every UI language: the board, the Edit sheet and the Advanced section show no missing text keys
 // Everything it changes is put back (fixture-state.mjs).
 import { createRequire } from "node:module";
@@ -279,6 +280,34 @@ try {
     await page.waitForSelector(".ez-advanced-body");
     const miss2 = await missingKeys(page);
     check(!miss1.length && !miss2.length, `${lang}: no missing texts (${[...miss1, ...miss2].slice(0, 3).join(", ")})`);
+    await ctx.close();
+  }
+
+  // ---------------------------------------------------------------- 7. a video being sent while you look elsewhere
+  {
+    const { ctx, page } = await open({});
+    let answer;
+    const asked = new Promise((r) => (answer = r));
+    await page.route("**/api/uploads?*", async (route) => {
+      await asked;
+      await route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error: "Not enough free disk space for this video.", hint: null }) });
+    });
+    await page.goto(`${base}/#/`, { waitUntil: "load" });
+    await page.locator('input[type="file"]').first().setInputFiles({ name: "uzun yayın.mp4", mimeType: "video/mp4", buffer: Buffer.alloc(2000) });
+    const bar = page.locator(".ez-upload-bar");
+    await bar.waitFor({ timeout: 10000 });
+    const away = async (hash) => { await page.evaluate((h) => { location.hash = h; }, hash); await page.waitForTimeout(600); };
+    await away("#/settings");
+    check(!(await bar.count()), "sending: another page is open");
+    await away("#/");
+    check(await bar.isVisible().catch(() => false), "sending: back on the start page the video is still shown");
+    await away("#/settings");
+    answer();
+    await page.waitForTimeout(600);
+    await away("#/");
+    const err = page.locator('main [role="alert"]').first();
+    check(await err.waitFor({ timeout: 5000 }).then(() => true, () => false), "sending: an error that came meanwhile is shown when you come back");
+    check(!(await bar.count()), "sending: and nothing is being sent any more");
     await ctx.close();
   }
 } catch (e) {

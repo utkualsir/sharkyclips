@@ -1,7 +1,7 @@
 import { StoryPick } from "../components/StoryBox";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
-import { api, ApiError, easyApi, setPickedBleep, lateStory, resetPickedStory, uploadEasyFile, urls, type EasyProjectRow, type Mode } from "../api";
+import { api, ApiError, easyApi, setPickedBleep, lateStory, resetPickedStory, uploadEasyFile, urls, type EasyProjectRow, type Job, type Mode } from "../api";
 import { clientLog, fileInfo, onDroppedVideo } from "../importFlow";
 import { EasyProgress, ModeChip } from "../components/Easy";
 import { Icon } from "../components/Icons";
@@ -44,6 +44,11 @@ function writePending(id: string | null) {
   }
 }
 
+/** 1.2.127: the video being sent. It goes on while you look at another page, so it lives outside the screen: back
+ * here you see how far it is, and an error that came meanwhile (before, the screen looked as if nothing was dropped). */
+interface Sending { file: File; promise: Promise<Job>; at: number; show: (p: number) => void }
+let sending: Sending | null = null;
+
 /** Easy mode home: one big drop zone, one button. */
 export default function EasyHome() {
   const { t, num, lang } = useI18n();
@@ -67,7 +72,6 @@ export default function EasyHome() {
   const [importBefore, setImportBefore] = useState<HistorySummary | null>(null);
   const undoDelete = useUndoToast();
   const input = useRef<HTMLInputElement>(null);
-  const abortRef = useRef<(() => void) | undefined>(undefined);
 
   // 1.2.119: an empty home asks one thing first: clips from a video, or a video from photos?
   const { settings, update } = useUiMode();
@@ -177,34 +181,64 @@ export default function EasyHome() {
   };
   useEffect(() => onDroppedVideo((f) => pick(f)), []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const lastLink = useRef("");
-  const start = async (retryLink?: string, picked?: File) => {
-    const f = picked ?? file;
+  const alive = useRef(true);
+  const follow = async (s: Sending) => {
+    s.show = setUpload;
     setBusy(true);
-    setError(null);
+    setFile(s.file);
+    setUpload(s.at);
     try {
-      let j;
-      if (f && retryLink == null) {
-        clientLog("import.upload_start", fileInfo(f));
-        const up = uploadEasyFile(f, mode, setUpload);
-        abortRef.current = up.abort;
-        j = await up.promise;
-        clientLog("import.upload_done", { job: j?.id, name: f.name });
-        if (!j?.id) throw new ApiError(t("easy.import_no_job"), t("easy.import_lost_hint"), 0);
-      } else {
-        const v = (retryLink ?? link).trim();
-        lastLink.current = v;
-        j = await easyApi.create(/^https?:\/\//i.test(v) ? { url: v, mode, language: "auto", content_language: lang } : { path: v, mode, language: "auto", content_language: lang });
-      }
+      const j = await s.promise;
+      if (sending === s) sending = null;
+      if (!j?.id) throw new ApiError(t("easy.import_no_job"), t("easy.import_lost_hint"), 0);
       writePending(j.id);
       setPending(j.id);
       setImportBefore(before);
       setFile(null);
       setLink("");
     } catch (e) {
+      if (!alive.current) return; // you are on another page: it is shown when you come back
+      if (sending === s) sending = null;
       if (e instanceof ApiError && e.message === "aborted") return;
       const err = e instanceof ApiError ? e : new ApiError(String(e), null, 0);
-      clientLog("import.start_failed", { name: f?.name ?? null, status: err.status, message: err.message }, "error");
+      clientLog("import.start_failed", { name: s.file.name, status: err.status, message: err.message }, "error");
+      setError(err);
+    } finally {
+      setBusy(false);
+      setUpload(null);
+    }
+  };
+  useEffect(() => {
+    alive.current = true;
+    if (sending) void follow(sending);
+    return () => void (alive.current = false);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const lastLink = useRef("");
+  const start = async (retryLink?: string, picked?: File) => {
+    const f = picked ?? file;
+    setError(null);
+    if (f && retryLink == null) {
+      clientLog("import.upload_start", fileInfo(f));
+      const s: Sending = { file: f, at: 0, show: setUpload, promise: Promise.resolve(null as never) };
+      const up = uploadEasyFile(f, mode, (p) => s.show((s.at = p)));
+      s.promise = up.promise.then((j) => (clientLog("import.upload_done", { job: j?.id, name: f.name }), j));
+      sending = s;
+      return follow(s);
+    }
+    setBusy(true);
+    try {
+      const v = (retryLink ?? link).trim();
+      lastLink.current = v;
+      const j = await easyApi.create(/^https?:\/\//i.test(v) ? { url: v, mode, language: "auto", content_language: lang } : { path: v, mode, language: "auto", content_language: lang });
+      writePending(j.id);
+      setPending(j.id);
+      setImportBefore(before);
+      setFile(null);
+      setLink("");
+    } catch (e) {
+      const err = e instanceof ApiError ? e : new ApiError(String(e), null, 0);
+      clientLog("import.start_failed", { name: null, status: err.status, message: err.message }, "error");
       setError(err);
     } finally {
       setBusy(false);
