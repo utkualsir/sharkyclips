@@ -309,7 +309,7 @@ if (PARTS.includes("flow")) {
     return String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
   });
   const software = /swiftshader|llvmpipe|software|basic render|warp|no webgl/i.test(gpu);
-  const WORK_MS = 8;
+  const WORK_MS = 12; // measured on 11 runners: 4.4-6.7 ms, also while the machine is busy; a card made 12 ms slower: 17.3
   const perMove = ((w1.TaskDuration - w0.TaskDuration) * 1000) / SWEEP;
   const layouts = (w1.LayoutCount - w0.LayoutCount) / SWEEP;
   const okP95 = software ? Math.max(67, idle * 4) : Math.max(20, idle * 1.25);

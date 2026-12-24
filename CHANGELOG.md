@@ -9,7 +9,7 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
-## [1.2.130] - 2026-12-24
+## [1.2.130] - 2026-12-25
 Short clips are now as loud as long videos, and a title says that you died only when it is true.
 
 ### Improved

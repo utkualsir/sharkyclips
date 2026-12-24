@@ -355,6 +355,9 @@ what a skill or agent says (safe deletes, no long jobs, no commit / push / tag o
   death line in 12 languages (`test_death_titles.py`). Every clip's sound goes through `loudness.level` (-14 LUFS, -1.5 dBTP in the file, +12 dB at
   most, nothing for silence / bare noise; one gain, so bleeps, music and slow motion keep their balance): `audiomix.plain` / `build`; the
   source is read with `decode(on_time=True)` (a late sound track never moves forward). Tests: `test_clip_loudness.py`.
+- Smoothness in CI (1.2.130): a runner has no graphics card, frames come in steps of 16.7 ms there and say how busy the machine is. So
+  `swipe-check.mjs` judges the page's own processor time per move there (`threadTicks`, <= 12 ms; healthy 4.4-6.7, a slow card 17) and keeps the 60 fps rule for a real card;
+  never "fix" such a check by moving a frame limit. `repeat-check.yml` runs it 5x, 5x on a busy machine, and once with a slow card that must fail.
 - Icons/logo come from `installer/make_icons.py` (one geometry; `frontend/src/components/Brand.tsx`
   and `backend/sharkyclips/web/splash.html` copy the same paths).
 - Settings folder: `~/.sharkyclips` (`config.config_dir()`); `migrate.py` moves an old `~/.clipforge`
