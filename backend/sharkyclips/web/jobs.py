@@ -84,6 +84,8 @@ def _log_finished(job: "Job") -> None:
         pass
 
 
+OWN_STEPS = ("import", "transcribe", "highlights")
+MAX_CUT_OFF = 3  # so often one of them may be cut off by a closed app before it waits for your "Try again"
 HISTORY_KEEP = 40  # finished persistent jobs kept in _queue.json (the Queue screen's history)
 # Tombstones of these kinds expire (periodic background work may run again later); the rest
 # stay until the user starts the job again.
@@ -246,6 +248,7 @@ class JobManager:
         self.rev = 0  # bumped on every change; SSE clients watch it
         self.on_finished: list[Callable[[Job], None]] = []
         self.paused = False  # "Pause queue": no new job starts
+        self.unreadable = False  # 1.2.127: the saved queue is there but could not be read at the start
         self._tombs: dict[str, dict] = {}  # tomb_key -> {"at", "kind", "project_id", "clip_id", "plan_key", "job"}
         gpugate.on_change[:] = [self.bump]  # "briefly paused for a share" shows at once
         for lane in self._lanes:
@@ -347,6 +350,16 @@ class JobManager:
             return any(self._tombstoned(k) and ((plan_key and v.get("plan_key") == plan_key) or (
                 v.get("project_id") == project_id and v.get("clip_id") == clip_id and v.get("kind") in CLIP_KINDS))
                 for k, v in self._tombs.items())
+
+    def forget_cancels(self, job_ids: list[str | None]) -> int:
+        """1.2.127: only these jobs' cancels (a delete that was undone); what you cancelled yourself stays so."""
+        with self._lock:
+            gone = [k for k, v in self._tombs.items() if v.get("job") and v["job"] in job_ids]
+            for k in gone:
+                self._tombs.pop(k, None)
+            if gone:
+                self._save()
+            return len(gone)
 
     def clear_tombstones(self, project_id: str, kinds: tuple[str, ...] | None = None,
                          clip_id: str | None = None) -> int:
@@ -470,9 +483,12 @@ class JobManager:
         re-submitted through `rebuild(saved_job_dict)`. Returns how many were re-queued."""
         if self.store is None or not self.store.is_file():
             return 0
+        from .. import config
+
         try:
-            data = json.loads(self.store.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
+            data = json.loads(config.read_text(self.store))
+        except (OSError, ValueError):
+            self.unreadable = True
             return 0
         saved = data.get("jobs") or []
         with self._lock:
@@ -492,6 +508,16 @@ class JobManager:
                           error=s.get("error"), result=s.get("result"), created=s.get("created") or 0,
                           started=s.get("started"), finished=s.get("finished"), attempt=s.get("attempt") or 1)
                 self._jobs[job.id] = job
+        for s in saved:  # 1.2.127: a video that ends the app every time isn't tried for ever
+            again = int((s.get("detail") or {}).get("cut_off") or 0) + (s.get("status") == "running")
+            s["detail"] = {**(s.get("detail") or {}), "cut_off": again}
+            if s.get("status") in ACTIVE and s["kind"] in OWN_STEPS and again > MAX_CUT_OFF and not self._saved_cancelled(s):
+                s.update(status="error", finished=time.time(), error={
+                    "message": "SharkyClips closed several times while working on this video.", "hint": "Press Try again."})
+                with self._lock:
+                    self._jobs[s["id"]] = Job(s["id"], s["kind"], s.get("lane") or "gpu", s.get("project_id"), s.get("params") or {},
+                                              None, persist=True, status="error", error=s["error"], created=s.get("created") or 0,
+                                              started=s.get("started"), finished=s["finished"], attempt=s.get("attempt") or 1)
         n = 0
         for s in sorted((s for s in saved if s.get("status") in ACTIVE and not self._saved_cancelled(s)),
                         key=lambda s: (s.get("status") != "running", s.get("order", 0))):
@@ -502,7 +528,7 @@ class JobManager:
                 job = None
             if job is not None:
                 job.created = s.get("created") or job.created
-                job.detail = {**job.detail, "resumed": True}
+                job.detail = {**job.detail, "resumed": True, "cut_off": s["detail"]["cut_off"]}
                 n += 1
         self._save()
         return n

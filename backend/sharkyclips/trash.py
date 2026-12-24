@@ -260,7 +260,7 @@ def summary() -> dict:
 
 
 # the work on a video that goes on when it is taken out of the trash (never a post or an upload)
-GOES_ON = ("transcribe", "highlights", "analyze", "facecam", "proxy", "voices", "proofread", "swearscan", "render", "long_video")
+GOES_ON = ("import", "transcribe", "highlights", "analyze", "facecam", "proxy", "voices", "proofread", "swearscan", "shape", "render", "long_video")
 
 
 def _cancel_jobs(project_id: str, cids: set[str] | None = None, stopped: list[dict] | None = None) -> int:
@@ -284,7 +284,7 @@ def _cancel_jobs(project_id: str, cids: set[str] | None = None, stopped: list[di
             if not ((one and one in cids) or (many and set(many) <= cids)):
                 continue
         if stopped is not None and j.kind in GOES_ON:
-            stopped.append({"kind": j.kind, "params": p})
+            stopped.append({"id": j.id, "kind": j.kind, "params": dict(p)})
         A.jobs.cancel(j.id)
         n += 1
     if n:
@@ -293,21 +293,45 @@ def _cancel_jobs(project_id: str, cids: set[str] | None = None, stopped: list[di
 
 
 def _go_on(project: Project, stopped: list[dict]) -> None:
-    """1.2.127: the work the delete stopped starts again (after Undo a video stayed unfinished for ever: a cancel is
-    final for every automatic step, and the delete had cancelled them)."""
+    """1.2.127: the work on the video that the delete stopped starts again (after Undo it stayed unfinished for ever: a
+    cancel is final for every automatic step, and the delete had cancelled them). What you cancelled yourself before
+    stays cancelled. Nothing is posted by this: see _never_by_itself, which runs first."""
     if not stopped:
         return
     try:
-        from .web import app as A
-        from .web.jobs import explicit
+        from .web import app as A, easy as EZ
+        from .web.jobs import automatic
     except Exception:  # noqa: BLE001 - no web app (CLI)
         return
-    with explicit():
+    A.jobs.forget_cancels([s.get("id") for s in stopped])
+    with automatic():
         for s in stopped:
-            try:
-                A.rebuild_job({"id": "", "kind": s["kind"], "project_id": project.id, "params": s.get("params") or {}}, attempt=1)
+            try:  # (a video that was still being added: its page offers "Try again")
+                if s["kind"] != "import":
+                    A.rebuild_job({"id": "", "kind": s["kind"], "project_id": project.id, "params": s.get("params") or {}}, attempt=1)
             except Exception:  # noqa: BLE001 - the restore itself worked; the video's page offers the rest
                 continue
+        try:
+            if EZ.E.load(project)["created_at"] and not EZ.pipeline_busy(project.id):
+                EZ.ensure_renders(project, auto=False, keep_existing=True)
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def _never_by_itself(project: Project) -> None:
+    """1.2.127: a video that comes back from the trash (after seconds or weeks) is never posted by itself: a share that
+    was on its way is not picked up again, the long video waits for your Share, and no auto-publish rule applies."""
+    from . import fullvideo
+    from .web import share
+
+    meta = project.load_meta()
+    meta["restored_at"] = _iso(_now())
+    project.save_meta(meta)
+    if (fullvideo.load(project) or {}).get("share"):
+        fullvideo.patch(project, share=False)
+    b = share.load_batch(project)
+    if b and b.get("state") in ("waiting", "running"):
+        share._save_batch(project, {**b, "state": "undone", "finished_at": time.time(), "dismissed": True})
 
 
 def _take_plans(project: Project, cids: list[str]) -> dict:
@@ -340,12 +364,12 @@ def _put_plans_back(project: Project, plans: dict) -> None:
     now = _now()
     for item in (plans.get("youtube") or {}).values():
         at = P.parse(item.get("publish_at"))
-        if item.get("now") or (at is not None and at > now):
+        if not item.get("now") and at is not None and at > now:  # (1.2.127: "now" is over, press Share again)
             P.put(item)
     for cid, plats in (plans.get("social") or {}).items():
         for p, r in plats.items():
             at = _parse(r.get("publish_at"))
-            if r.get("status") == "scheduled" and (at is None or at <= now):
+            if r.get("status") == "preparing" or r.get("status") == "scheduled" and (at is None or at <= now):
                 continue  # its time has passed while it was in the trash: plan it again yourself
             PF.record(project, cid, p, **{k: v for k, v in r.items() if k != "at"})
 
@@ -864,6 +888,7 @@ def restore(tid: str) -> dict:
                     except (OSError, SharkyClipsError):
                         pass
             project = Project(rec["project_id"], dest)
+            _never_by_itself(project)
             _put_plans_back(project, rec.get("plans") or {})
             _go_on(project, rec.get("stopped_jobs") or [])
         else:

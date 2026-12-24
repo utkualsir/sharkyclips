@@ -527,17 +527,24 @@ def batch_view(project: Project) -> dict | None:
     if b and b.get("state") in ("running", "waiting"):
         t = _running.get(project.id)
         if t is None or not t.is_alive():
-            b = {**b, "state": "stopped", "rows": [_cut_off(r) for r in b.get("rows") or []]}
+            b = {**b, "state": "stopped", "rows": [_cut_off(project, r) for r in b.get("rows") or []]}
     return b
 
 
-def _cut_off(row: dict) -> dict:
+def _cut_off(project: Project, row: dict) -> dict:
     """1.2.127: a clip whose share never started because SharkyClips was closed says so, with "Try again" (the window
     said "Waiting..." for ever). It never goes by itself later: a post hours after you pressed Share is a surprise."""
     if row.get("state") not in ("queued", "starting"):
         return row
     why = {"message": "SharkyClips was closed before this was shared.", "hint": "Share it again."}
-    done = row.get("results") or {}
+    done = set(row.get("results") or {})
+    try:  # one that did start before the app closed goes on by itself (its own job was saved)
+        posts = M.clip_states(project, row["clip_id"])
+        done |= {p for p in row.get("platforms") or [] if posts[p]["status"] not in OPEN}
+    except Exception:  # noqa: BLE001 - the clip is gone
+        pass
+    if set(row.get("platforms") or []) <= done:
+        return {**row, "state": "done"}
     left = {**(row.get("left") or {}), **{p: {**why, "code": "failed"} for p in row.get("platforms") or [] if p not in done}}
     return {**row, "state": "failed", "error": why, "left": left}
 
@@ -673,6 +680,7 @@ def _run_batch_inner(project_id: str, batch_id: str, consent: bool) -> None:
                     row["results"][plat] = {"status": "failed", "error": err}
                 except Exception as exc:  # noqa: BLE001
                     row["results"][plat] = {"status": "failed", "error": {"message": str(exc) or type(exc).__name__, "hint": None}}
+                _save_batch(project, b)
             if sched:
                 res = M.start(project, row["clip_id"], {"platforms": [x["platform"] for x in sched],
                                                         "when": sched[0]["when"], "consent": consent,

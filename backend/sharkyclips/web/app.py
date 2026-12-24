@@ -1039,11 +1039,15 @@ def rebuild_job(saved: dict, attempt: int | None = None) -> Job | None:
     if kind == "swearscan":
         from . import voices_api
 
+        if p.get("long"):  # the long video's own check: it asks for it again itself
+            from .longedit_api import submit_long
+
+            return submit_long(pid)
         return voices_api.submit_swearscan(pid, bool(p.get("find_all")), list(p.get("clip_ids") or []) or None)
     if kind in ("voices", "proofread"):
         from . import voices_api
 
-        return (voices_api.submit_voices(pid, bool(p.get("whole"))) if kind == "voices"
+        return (voices_api.submit_voices(pid, bool(p.get("whole")), list(p.get("clip_ids") or []) or None, bool(p.get("first"))) if kind == "voices"
                 else voices_api.submit_proofread(pid, bool(p.get("force"))))
     if kind == "proxy":
         return submit_proxy(pid)
@@ -3219,6 +3223,8 @@ def _sweep_uploads() -> None:
     dropped them from). One that an import still needs stays."""
     from ..ingest import UPLOAD_BOX
 
+    if jobs.unreadable:
+        return  # nobody knows what still waits: keep all of them
     needed = {str((j.params or {}).get("source") or "") for j in jobs.jobs() if j.kind == "import" and j.status in ACTIVE}
     for box in (config.workspace_dir() / "_uploads").glob(f"{UPLOAD_BOX}*"):
         try:

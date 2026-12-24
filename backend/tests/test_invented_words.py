@@ -31,6 +31,10 @@ def test_invented_sentences_are_dropped(s):
     seg("İzlediğiniz için teşekkür ederim.", [0.5, 0.2, 0.4, 0.4], -0.8),  # quietly said, but like speech
     seg("Teşekkür ederim kanka", [0.4, 3.0, 0.3], -0.9),
     seg("Altyazı açık mı?", [0.4, 0.3, 0.2], -0.3),
+    seg("Subtítulos por favor, chat, que no se oye nada", [0.3] * 9, -0.1),
+    seg("Untertitel von dem Spiel sind kaputt, ich sehe nichts", [0.3] * 9, -0.1),
+    seg("Sous-titres par défaut, mais on voit rien", [0.3] * 7, -0.1),
+    seg("Subtitles by the way are on, so read them", [0.3] * 9, -0.1),
     seg("Kanka abone olun ya", [0.3, 0.4, 0.4, 0.2], -0.3)])
 def test_what_you_said_stays(s):
     assert not T.invented(s)

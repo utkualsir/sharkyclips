@@ -99,7 +99,7 @@ def test_a_note_typed_after_the_video_was_dropped_survives_the_import(tmp_path, 
         return extract
 
     def run(sent, late):
-        job = SimpleNamespace(project_id="p1", params={"story": sent} if sent else {}, created=time.time())
+        job = SimpleNamespace(project_id="p1", params={"story": sent} if sent else {}, created=time.time(), persist=False)
         monkeypatch.setattr(ingest.audio, "extract_audio", typed(late))
         monkeypatch.setattr(ingest.audio, "wav_is_valid", lambda *_a: False)
         ingest.ingest("match.mp4", on_project=lambda _p: None)
@@ -137,7 +137,7 @@ def test_the_note_is_on_the_videos_page_while_the_import_still_runs(tmp_path, mo
     for note in ("penta attım", "", None):
         p.save_meta({"title": "a"})
         try:
-            runs[0](SimpleNamespace(id="j1", project_id=None, params={"story": note}))
+            runs[0](SimpleNamespace(id="j1", persist=False, project_id=None, params={"story": note}))
         except RuntimeError:
             pass
     assert seen == ["penta attım", None, None]

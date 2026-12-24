@@ -1197,11 +1197,30 @@ def api_mode(project_id: str, body: dict) -> dict:
     return view(project)
 
 
+def _import_again(project: Project) -> None:
+    """1.2.127: the video was stopped while it was being added: adding it goes on, with the settings you gave it."""
+    A = _app()
+    if pipeline_busy(project.id):
+        return
+    last = next((j for j in sorted(A.jobs.for_project(project.id), key=lambda j: -j.created) if j.kind == "import"), None)
+    saved = {**last.to_dict(), "project_id": project.id} if last is not None else None
+    if saved and A.rebuild_job(saved, (last.attempt or 1) + 1) is not None:
+        return
+    src = project.source_path
+    if src is None:
+        raise SharkyClipsError("The source video of this project is missing.", "Add the video again.")
+    p = (saved or {}).get("params") or {"easy": True, "mode_auto": True}
+    A.rebuild_job({"id": "", "kind": "import", "project_id": project.id,
+                   "params": {**p, "source": str(src), "title": project.load_meta().get("title") or project.id}}, 1)
+
+
 @router.post("/api/easy/projects/{project_id}/retry")
 def api_retry(project_id: str) -> dict:
     A = _app()
     project = _project(project_id)
-    if not project.transcript_path.is_file():
+    if not project.transcript_path.is_file() and (project.load_meta().get("importing") or not project.audio_path.is_file()):
+        _import_again(project)
+    elif not project.transcript_path.is_file():
         A.submit_transcribe(project.id)
     elif not (project.dir / "highlights.json").is_file():
         A.submit_highlights(project.id)

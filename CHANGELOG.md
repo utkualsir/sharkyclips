@@ -9,6 +9,216 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.127] - 2026-12-24
+We used SharkyClips for hours with real videos and closed it in the middle of its work. It now goes on where it stopped, and several mistakes we found are gone.
+
+### Fixed
+- If the app closes while it works on a video, it goes on at the next start. Before, the video could stay unfinished and the page said "no clips found".
+- "Try again" after a failed share goes only to the platforms you picked. Before, it could go to all your connected platforms.
+- If the app closes before a share starts, the window says so. It no longer waits for ever.
+- Two videos with the same file name no longer get mixed up, and a full disk no longer leaves half a video behind.
+- Sentences nobody said, like "thanks for watching" in a quiet moment, no longer become captions.
+- The short text on the picture no longer repeats the caption below it.
+- You can look at another page while a video is being added. When you come back, you still see how far it is.
+- When you undo a delete, SharkyClips also goes on with the unfinished work on that video. A share that was on its way waits until you press Share again.
+- Long videos no longer stop with "nothing is left of this clip".
+
+<!-- lang:tr -->
+**Türkçe**
+
+SharkyClips'i gerçek videolarla saatlerce kullandık ve işin ortasında kapattık. Artık kaldığı yerden devam ediyor; bulduğumuz birçok hata da düzeldi.
+
+### Düzeltmeler
+- Uygulama bir video üzerinde çalışırken kapanırsa bir sonraki açılışta devam eder. Eskiden video yarıda kalabiliyor, sayfa da "klip bulunamadı" diyordu.
+- Başarısız bir paylaşımdan sonra "Tekrar dene" yalnızca seçtiğiniz platformlara gider. Eskiden bağlı olan bütün platformlara gidebiliyordu.
+- Paylaşım başlamadan uygulama kapanırsa pencere bunu söyler, artık sonsuza kadar beklemez.
+- Aynı dosya adını taşıyan iki video artık birbirine karışmaz, dolu disk de yarım video bırakmaz.
+- Sessiz bir anda kimsenin söylemediği "izlediğiniz için teşekkür ederim" gibi cümleler artık altyazı olmaz.
+- Görüntünün üstündeki kısa yazı, o anda altta yazan altyazıyı artık tekrarlamaz.
+- Video eklenirken başka bir sayfaya bakabilirsiniz. Döndüğünüzde ne kadarının bittiğini yine görürsünüz.
+- Silmeyi geri aldığınızda SharkyClips o videonun yarım kalan işine de devam eder. Yarıda kalan bir paylaşım, siz yeniden Paylaş'a basana kadar bekler.
+- Uzun videolar artık "bu klipten geriye bir şey kalmadı" diyerek durmaz.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Usamos SharkyClips durante horas con vídeos reales y lo cerramos a mitad del trabajo. Ahora sigue donde se quedó, y varios errores que encontramos ya no están.
+
+### Correcciones
+- Si la aplicación se cierra mientras trabaja en un vídeo, sigue la próxima vez que se abre. Antes el vídeo podía quedarse a medias y la página decía «no se encontraron clips».
+- «Inténtalo de nuevo» tras un fallo al compartir va solo a las plataformas elegidas. Antes podía ir a todas las conectadas.
+- Si la aplicación se cierra antes de empezar a compartir, la ventana lo dice y ya no espera para siempre.
+- Dos vídeos con el mismo nombre ya no se mezclan, y un disco lleno ya no deja medio vídeo.
+- Frases que nadie dijo, como «gracias por ver» en un momento de silencio, ya no son subtítulos.
+- El texto corto sobre la imagen ya no repite el subtítulo de abajo.
+- Se puede mirar otra página mientras se añade un vídeo. Al volver se sigue viendo cuánto falta.
+- Al deshacer un borrado, SharkyClips también sigue con el trabajo pendiente de ese vídeo. Lo que se estaba compartiendo espera hasta que vuelvas a pulsar Compartir.
+- Los vídeos largos ya no se paran con «no queda nada de este clip».
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Usamos o SharkyClips por horas com vídeos reais e o fechamos no meio do trabalho. Agora ele continua de onde parou, e vários erros que achamos sumiram.
+
+### Correções
+- Se o aplicativo fecha enquanto trabalha em um vídeo, ele continua na próxima abertura. Antes o vídeo podia ficar pela metade e a página dizia "nenhum clipe encontrado".
+- "Tentar novamente" depois de uma falha vai só para as plataformas escolhidas. Antes podia ir para todas as conectadas.
+- Se o aplicativo fecha antes de começar a compartilhar, a janela diz isso e não espera mais para sempre.
+- Dois vídeos com o mesmo nome não se misturam mais, e um disco cheio não deixa mais meio vídeo.
+- Frases que ninguém disse, como "obrigado por assistir" em um momento de silêncio, não viram mais legenda.
+- O texto curto sobre a imagem não repete mais a legenda de baixo.
+- Dá para olhar outra página enquanto um vídeo é adicionado. Na volta, você ainda vê quanto falta.
+- Ao desfazer uma exclusão, o SharkyClips também continua o trabalho que faltava nesse vídeo. O que estava sendo compartilhado espera até você clicar em Compartilhar de novo.
+- Vídeos longos não param mais com "não sobrou nada deste clipe".
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Wir haben SharkyClips stundenlang mit echten Videos benutzt und mitten in der Arbeit geschlossen. Es macht jetzt dort weiter, wo es war, und mehrere gefundene Fehler sind weg.
+
+### Behoben
+- Schließt sich die App während der Arbeit an einem Video, macht sie beim nächsten Start weiter. Vorher konnte das Video halb fertig bleiben, und die Seite sagte „keine Clips gefunden“.
+- „Erneut versuchen“ nach einem Fehler beim Teilen geht nur an die gewählten Plattformen. Vorher konnte es an alle verbundenen gehen.
+- Schließt sich die App, bevor das Teilen beginnt, sagt das Fenster das. Es wartet nicht mehr für immer.
+- Zwei Videos mit demselben Dateinamen werden nicht mehr vertauscht, und eine volle Festplatte hinterlässt kein halbes Video mehr.
+- Sätze, die niemand gesagt hat, wie „danke fürs Zuschauen“ in einem stillen Moment, werden keine Untertitel mehr.
+- Der kurze Text auf dem Bild wiederholt nicht mehr den Untertitel darunter.
+- Während ein Video hinzugefügt wird, kann man eine andere Seite ansehen. Danach sieht man weiter, wie weit es ist.
+- Wird ein Löschen rückgängig gemacht, geht auch die offene Arbeit an diesem Video weiter. Was gerade geteilt wurde, wartet, bis du wieder auf Teilen drückst.
+- Lange Videos stoppen nicht mehr mit „von diesem Clip ist nichts übrig“.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Nous avons utilisé SharkyClips pendant des heures avec de vraies vidéos et l'avons fermé en plein travail. Il reprend maintenant là où il s'est arrêté, et plusieurs erreurs trouvées ont disparu.
+
+### Corrections
+- Si l'application se ferme pendant qu'elle travaille sur une vidéo, elle continue au prochain démarrage. Avant, la vidéo pouvait rester inachevée et la page disait « aucun clip trouvé ».
+- « Réessayer » après un partage raté va seulement aux plateformes choisies. Avant, il pouvait aller à toutes celles qui sont connectées.
+- Si l'application se ferme avant le début d'un partage, la fenêtre le dit et n'attend plus sans fin.
+- Deux vidéos avec le même nom ne se mélangent plus, et un disque plein ne laisse plus une moitié de vidéo.
+- Les phrases que personne n'a dites, comme « merci d'avoir regardé » dans un silence, ne deviennent plus des sous-titres.
+- Le texte court sur l'image ne répète plus le sous-titre du dessous.
+- On peut regarder une autre page pendant l'ajout d'une vidéo. Au retour, on voit toujours où elle en est.
+- Quand on annule une suppression, SharkyClips reprend aussi le travail non terminé sur cette vidéo. Un partage en cours attend que vous appuyiez de nouveau sur Partager.
+- Les longues vidéos ne s'arrêtent plus avec « il ne reste rien de ce clip ».
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Órákig használtuk a SharkyClipset valódi videókkal, és munka közben bezártuk. Mostantól ott folytatja, ahol abbahagyta, és több talált hiba is megszűnt.
+
+### Javítások
+- Ha az alkalmazás egy videó feldolgozása közben bezárul, a következő indításkor folytatja. Korábban a videó félbemaradhatott, és az oldal azt írta: „nem találtunk klipet”.
+- Sikertelen megosztás után az „Újra” gomb csak a kiválasztott platformokra küld. Korábban az összes összekapcsoltra mehetett.
+- Ha az alkalmazás a megosztás kezdete előtt bezárul, az ablak ezt jelzi, és nem vár örökké.
+- Két azonos nevű videó többé nem keveredik össze, és a tele lemez sem hagy hátra fél videót.
+- Olyan mondatokból, amelyeket senki sem mondott, például „köszönöm a figyelmet” egy csendes pillanatban, többé nem lesz felirat.
+- A képen lévő rövid szöveg többé nem ismétli meg az alatta lévő feliratot.
+- Videó hozzáadása közben másik oldalt is meg lehet nézni. Visszatérve továbbra is látszik, hol tart.
+- Törlés visszavonásakor a SharkyClips az adott videó félbemaradt munkáját is folytatja. A folyamatban lévő megosztás megvárja, hogy újra a Megosztásra kattints.
+- A hosszú videók többé nem állnak le azzal, hogy „semmi sem maradt ebből a klipből”.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Мы часами работали в SharkyClips с настоящими видео и закрывали его посреди работы. Теперь он продолжает с того же места, а несколько найденных ошибок исправлены.
+
+### Исправления
+- Если приложение закрылось во время работы над видео, оно продолжит при следующем запуске. Раньше видео могло остаться незаконченным, а страница писала «клипы не найдены».
+- «Повторить» после неудачной публикации отправляет только на выбранные платформы. Раньше могло уйти на все подключённые.
+- Если приложение закрылось до начала публикации, окно об этом скажет и больше не ждёт бесконечно.
+- Два видео с одинаковым именем больше не путаются, а полный диск не оставляет половину видео.
+- Фразы, которых никто не говорил, например «спасибо за просмотр» в тишине, больше не попадают в субтитры.
+- Короткий текст на картинке больше не повторяет субтитры под ним.
+- Пока видео добавляется, можно открыть другую страницу. Вернувшись, вы по-прежнему видите, сколько готово.
+- При отмене удаления SharkyClips продолжает и незаконченную работу над этим видео. Начатая публикация ждёт, пока вы снова не нажмёте «Поделиться».
+- Длинные видео больше не останавливаются с текстом «от этого клипа ничего не осталось».
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+استخدمنا SharkyClips لساعات مع فيديوهات حقيقية وأغلقناه في منتصف العمل. الآن يكمل من حيث توقف، واختفت عدة أخطاء وجدناها.
+
+### إصلاحات
+- إذا أُغلق التطبيق أثناء العمل على فيديو فإنه يكمل عند التشغيل التالي. سابقًا كان الفيديو قد يبقى ناقصًا وتقول الصفحة «لم يتم العثور على مقاطع».
+- «إعادة المحاولة» بعد مشاركة فاشلة تذهب فقط إلى المنصات التي اخترتموها. سابقًا كانت قد تذهب إلى كل المنصات المتصلة.
+- إذا أُغلق التطبيق قبل بدء المشاركة تخبركم النافذة بذلك ولا تنتظر إلى الأبد.
+- لم يعد يختلط فيديوهان لهما الاسم نفسه، ولا يترك القرص الممتلئ نصف فيديو.
+- الجمل التي لم يقلها أحد، مثل «شكرًا للمشاهدة» في لحظة صامتة، لم تعد تظهر في الترجمة.
+- النص القصير على الصورة لم يعد يكرر الترجمة التي تحته.
+- يمكنكم فتح صفحة أخرى أثناء إضافة فيديو. وعند العودة ترون إلى أين وصل.
+- عند التراجع عن الحذف يكمل SharkyClips أيضًا العمل غير المنتهي على ذلك الفيديو. أما المشاركة التي كانت جارية فتنتظر حتى تضغط على «مشاركة» من جديد.
+- لم تعد الفيديوهات الطويلة تتوقف برسالة «لم يبق شيء من هذا المقطع».
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+我们用真实视频连续使用了 SharkyClips 好几个小时，并在它工作到一半时关闭。现在它会从停下的地方继续，发现的多个错误也已修复。
+
+### 修复
+- 如果应用在处理视频时关闭，下次启动会继续。以前视频可能停在一半，页面却说“没有找到片段”。
+- 分享失败后点“重试”，只会发到您选择的平台。以前可能会发到所有已连接的平台。
+- 如果应用在分享开始前关闭，窗口会说明，不再一直等待。
+- 两个同名视频不会再混在一起，磁盘满时也不会留下半个视频。
+- 没有人说过的话，例如安静时出现的“谢谢观看”，不会再变成字幕。
+- 画面上的短文字不再重复下面的字幕。
+- 添加视频时可以查看其他页面，回来后仍能看到进度。
+- 撤销删除后，SharkyClips 也会继续那个视频未完成的工作。正在进行的分享会等您再次点击“分享”。
+- 长视频不再因“这个片段什么都没剩下”而停止。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+本物の動画で SharkyClips を何時間も使い、作業の途中で閉じてみました。今は止まったところから続き、見つけた複数の不具合も直りました。
+
+### 修正
+- 動画の作業中にアプリが閉じても、次に開くと続きから進みます。以前は途中で止まったまま、ページに「クリップが見つかりません」と出ることがありました。
+- 共有に失敗した後の「もう一度」は、選んだサービスだけに送ります。以前は接続中のすべてに送られることがありました。
+- 共有が始まる前にアプリが閉じた場合、画面がそう伝えます。ずっと待つことはもうありません。
+- 同じ名前の動画が二つあっても混ざらず、ディスクがいっぱいでも半分だけの動画は残りません。
+- 静かな場面の「ご視聴ありがとうございました」など、誰も言っていない文は字幕になりません。
+- 映像の上の短い文字は、下の字幕と同じ文を繰り返しません。
+- 動画の追加中に別のページを見られます。戻ると進み具合がそのまま見えます。
+- 削除を元に戻すと、その動画の残りの作業も続きます。途中だった共有は、もう一度「共有」を押すまで待ちます。
+- 長い動画が「このクリップには何も残っていません」と出て止まることはなくなりました。
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Przez wiele godzin używaliśmy SharkyClips z prawdziwymi filmami i zamykaliśmy go w środku pracy. Teraz kontynuuje tam, gdzie przerwał, a kilka znalezionych błędów zniknęło.
+
+### Poprawki
+- Jeśli aplikacja zamknie się w trakcie pracy nad filmem, przy następnym starcie idzie dalej. Wcześniej film mógł zostać niedokończony, a strona pisała „nie znaleziono klipów”.
+- „Spróbuj ponownie” po nieudanym udostępnieniu wysyła tylko na wybrane platformy. Wcześniej mogło pójść na wszystkie połączone.
+- Jeśli aplikacja zamknie się przed rozpoczęciem udostępniania, okno o tym mówi i nie czeka już bez końca.
+- Dwa filmy o tej samej nazwie już się nie mieszają, a pełny dysk nie zostawia połowy filmu.
+- Zdania, których nikt nie powiedział, na przykład „dziękuję za uwagę” w ciszy, nie trafiają już do napisów.
+- Krótki tekst na obrazie nie powtarza już napisu pod nim.
+- Podczas dodawania filmu można zajrzeć na inną stronę. Po powrocie nadal widać, ile już zrobiono.
+- Po cofnięciu usunięcia SharkyClips wraca też do niedokończonej pracy nad tym filmem. Rozpoczęte udostępnianie czeka, aż ponownie naciśniesz Udostępnij.
+- Długie filmy nie zatrzymują się już z napisem „z tego klipu nic nie zostało”.
+
+</details>
+
 ## [1.2.126] - 2026-12-24
 The Turkish titles of "My style" now sound like a real player: short, loud and with your champion first. A clip that no platform takes now says so on the button.
 

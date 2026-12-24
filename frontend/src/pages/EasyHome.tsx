@@ -189,8 +189,8 @@ export default function EasyHome() {
     setUpload(s.at);
     try {
       const j = await s.promise;
-      if (sending === s) sending = null;
       if (!j?.id) throw new ApiError(t("easy.import_no_job"), t("easy.import_lost_hint"), 0);
+      if (sending === s) sending = null;
       writePending(j.id);
       setPending(j.id);
       setImportBefore(before);

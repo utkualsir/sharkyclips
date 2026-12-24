@@ -11,6 +11,7 @@ import { ShareSheet } from "../components/ShareSheet";
 import { Icon } from "../components/Icons";
 import { useI18n } from "../i18n";
 import { useJobs } from "../jobs";
+import { useToast } from "../toast";
 import { href } from "../router";
 import { openedTitle } from "../vt";
 import { shareChanged } from "../share";
@@ -21,6 +22,7 @@ import { useLong } from "../long";
 
 export default function EasyProject({ id, fromLibrary = false }: { id: string; fromLibrary?: boolean }) {
   const { t } = useI18n();
+  const toast = useToast();
   const { finishedTick } = useJobs();
   const [view, setView] = useState<EasyView | null>(null);
   const [missing, setMissing] = useState(false);
@@ -134,7 +136,7 @@ export default function EasyProject({ id, fromLibrary = false }: { id: string; f
               easyApi
                 .retry(id)
                 .then(setView)
-                .catch(() => {})
+                .catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }))
             }
           >
             {t("common.retry")}

@@ -750,8 +750,8 @@ def transcribe_project(project: Project, lang: str = "auto", model: str = "auto"
 
 
 # 1.2.127: what Whisper writes into silence (YouTube goodbyes, subtitle credits)
-_CREDITS = re.compile(r"^\W*(altyaz[ıi]\W+(m\W*k|amara)|subtitles? by|(ondertitels?|untertitel\w*|sous-titres?|subt[ií]tulos)\b.*"
-                      r"\b(amara|zdf|ard|von|par|por)\b|субтитры (сделал|создавал|делал)|字幕(由|by)|.{0,40}amara\.org)", re.I)
+_CREDITS = re.compile(r"amara\.org|^\W*altyaz[ıi]\W+m\W*k\W*$|^\W*untertitel\w*( im auftrag)?( von| des| der)* (zdf|ard|wdr|ndr|swr)\b|"
+                      r"^\W*субтитры (сделал|создавал|делал)", re.I)
 _GOODBYE = re.compile(r"izledi[gğ]iniz i[cç]in|abone ol|bir sonraki video|thanks? (you )?for watching|gracias por ver|"
                       r"obrigad[oa] por assistir|danke f[uü]rs zuschauen|merci d.avoir regard|k[oö]sz[oö]n[oö]m a figyelmet|"
                       r"спасибо за просмотр|продолжение следует|شكرا للمشاهدة|谢谢观看|ご視聴ありがとう|dzi[eę]kuj[eę] za (ogl|uwag)", re.I)

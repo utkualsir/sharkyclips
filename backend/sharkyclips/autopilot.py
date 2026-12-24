@@ -130,6 +130,8 @@ def on_clips_ready(project, ready: list[dict], upload, when: str = "auto") -> di
     counts = {"ready": len(ready), "planned": 0, "failed": 0, "blocked": 0}
     for c in ready:
         record("ready", project.id, c["id"], (c.get("publish") or {}).get("titles", [None])[0] or title)
+    if project.load_meta().get("restored_at"):
+        return counts  # 1.2.127: back from the trash: you decide about its posts
     if not youtube.connected():
         counts["blocked"] = len(ready)
         for c in ready:

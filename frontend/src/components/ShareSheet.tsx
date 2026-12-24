@@ -119,7 +119,8 @@ export function ShareSheet({
   const [connect, setConnect] = useState<Target | null>(null);
   const [tab, setTab] = useState<Target | null>(null);
   const [trim, setTrim] = useState(false); // 1.2.82: the trim timeline for this clip
-  const sentLong = useRef(false); // 1.2.109: the long video went along (Undo takes it back too)
+  const sentLong = useRef(false); // 1.2.109: the long video went along (once: a second try leaves it alone)
+  const longNow = useRef(false); // 1.2.127: ... with this very Share: only then Undo takes it back too
   const spell = useSpell();
   const moreRef = useRef<HTMLDivElement>(null);
   const ttRef = useRef<HTMLFieldSetElement>(null);
@@ -219,8 +220,11 @@ export function ShareSheet({
     shareApi
       .undo(pid, batch.id)
       .then(() => {
-        if (sentLong.current) longApi.unshare(pid).catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
-        sentLong.current = false;
+        if (longNow.current) {
+          longApi.unshare(pid).catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
+          sentLong.current = false;
+        }
+        longNow.current = false;
         if (every) onClose();
         else setPhase("compose");
         setBatch(null);
@@ -332,7 +336,8 @@ export function ShareSheet({
         if (p.problems > 0) return;
       }
       const r = await shareApi.publish(pid, body({ undo_s: UNDO_S }));
-      if (long) {
+      longNow.current = !!long && !sentLong.current;
+      if (longNow.current) {
         sentLong.current = true;
         longApi.share(pid, UNDO_S).catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
       }
@@ -372,7 +377,8 @@ export function ShareSheet({
       }
       // TikTok's one line stands next to the button that started this, and in the countdown
       const r = await shareApi.publish(pid, { ...ask, consent: !!p.tiktok_line, undo_s: calm ? 0 : UNDO_S });
-      if (long && !sentLong.current && to.length === ORDER.length) {
+      longNow.current = !!long && !sentLong.current && to.length === ORDER.length;
+      if (longNow.current) {
         sentLong.current = true;
         longApi.share(pid, UNDO_S).catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
       }

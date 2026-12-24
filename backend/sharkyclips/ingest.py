@@ -66,8 +66,13 @@ UPLOAD_BOX = "in-"  # every dropped video waits in its own folder: <workspace>/_
 
 
 def is_upload(src: Path) -> bool:
-    """A dropped video's waiting copy (never a file of yours)?"""
-    return src.parent.name.startswith(UPLOAD_BOX) and src.parent.parent.name == "_uploads"
+    """A dropped video's waiting copy in SharkyClips' own folder (never a file of yours)?"""
+    if not src.parent.name.startswith(UPLOAD_BOX):
+        return False
+    try:
+        return src.parent.parent.resolve() == (config.workspace_dir() / "_uploads").resolve()
+    except OSError:
+        return False
 
 
 def _source_key(src: Path) -> str:
@@ -85,6 +90,10 @@ def _ingest_file(path_text: str) -> tuple[Project, dict]:
                                "Check the path. Wrap paths that contain spaces in quotes.")
     src = src.resolve()
     st = src.stat()
+    own = Project(src.parent.name, src.parent) if src.parent.parent == config.workspace_dir().resolve() else None
+    if own is not None and own.source_path is not None and own.source_path.name == src.name and own.load_meta().get("importing"):
+        meta = own.load_meta()  # 1.2.127: a video that was cut off while it was added goes on from its own file
+        return own, {**(meta.get("source") or {"type": "file", "value": str(src)}), "title": meta.get("title") or own.id}
     project = project_for_id(make_project_id(src.stem, f"file:{_source_key(src)}:{st.st_size}"))
     project.dir.mkdir(parents=True, exist_ok=True)
     existing = project.source_path
