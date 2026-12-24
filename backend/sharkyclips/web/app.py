@@ -12,6 +12,7 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -311,6 +312,19 @@ def set_project_language(project, code: str | None) -> None:
     project.save_meta(meta)
 
 
+def _drop_upload(dest: Path) -> None:
+    """The waiting copy of a dropped video, with its own folder (never anything else: only an empty folder goes)."""
+    from ..ingest import UPLOAD_BOX
+
+    for p in (dest, dest.with_name(dest.name + ".uploading")):
+        p.unlink(missing_ok=True)
+    if dest.parent.name.startswith(UPLOAD_BOX):
+        try:
+            dest.parent.rmdir()
+        except OSError:  # not empty / open somewhere: the next start looks again
+            pass
+
+
 def submit_import(source: str, mode: str, language: str, title: str,
                   cleanup: Path | None = None, extra: dict | None = None) -> Job:
     def run(job: Job):
@@ -334,7 +348,7 @@ def submit_import(source: str, mode: str, language: str, title: str,
             project = ingest(source, mode=mode, on_project=early)
         finally:
             if cleanup is not None:
-                cleanup.unlink(missing_ok=True)  # the project keeps its own (hard-linked) copy
+                _drop_upload(cleanup)  # the project keeps its own (hard-linked) copy
         job.project_id = project.id
         dur = float(project.load_meta().get("duration") or 0)
         import_log(f"job {job.id}: project {project.id} ready ({dur / 60:.1f} min)")
@@ -1891,7 +1905,11 @@ async def api_upload(request: Request, filename: str = Query(...), mode: str = Q
     up_dir.mkdir(parents=True, exist_ok=True)
     # Keep the original name (it becomes the project title), but make it filesystem-safe.
     safe = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", stem).strip(" .")[:120] or slugify(stem)
-    dest = up_dir / f"{safe}{suffix}"
+    from ..ingest import UPLOAD_BOX
+
+    # its own folder: two different videos can have the same name ("recording.mp4"), and the first one may still wait
+    box = Path(tempfile.mkdtemp(prefix=UPLOAD_BOX, dir=up_dir))
+    dest = box / f"{safe}{suffix}"
     part = dest.with_name(dest.name + ".uploading")
     size = 0
     # 1.2.52: an upload never fills the disk: it stops while 2 GB are still free
@@ -1901,6 +1919,7 @@ async def api_upload(request: Request, filename: str = Query(...), mode: str = Q
     except ValueError:
         declared = 0
     if declared and shutil.disk_usage(up_dir).free - declared < keep_free:
+        _drop_upload(dest)
         raise SharkyClipsError("Not enough free disk space for this video.",
                                "Free some space (Settings > Storage) and try again.")
     import_log(f"receiving {name} ({declared / 1024**2:.0f} MB)" if declared else f"receiving {name}")
@@ -1913,11 +1932,11 @@ async def api_upload(request: Request, filename: str = Query(...), mode: str = Q
                     raise SharkyClipsError("The disk is almost full, so the upload stopped.",
                                            "Free some space (Settings > Storage) and try again.")
     except BaseException as exc:
-        part.unlink(missing_ok=True)
+        _drop_upload(dest)
         import_log(f"upload of {name} stopped after {size / 1024**2:.0f} MB: {getattr(exc, 'message', None) or type(exc).__name__}")
         raise
     if size == 0:
-        part.unlink(missing_ok=True)
+        _drop_upload(dest)
         import_log(f"upload of {name} was empty")
         raise SharkyClipsError("The uploaded file is empty.")
     part.replace(dest)

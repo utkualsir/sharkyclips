@@ -48,12 +48,29 @@ def _link_or_copy(src: Path, dest: Path) -> str:
         size = src.stat().st_size
         with download_progress() as prog:
             task = prog.add_task("Copying video", total=size)
-            with open(src, "rb") as fi, open(dest, "wb") as fo:
-                while chunk := fi.read(8 * 1024 * 1024):
-                    fo.write(chunk)
-                    prog.advance(task, len(chunk))
-        shutil.copystat(src, dest)
+            part = dest.with_name(dest.name + ".part")  # a full disk half way never leaves half a video as the source
+            try:
+                with open(src, "rb") as fi, open(part, "wb") as fo:
+                    while chunk := fi.read(8 * 1024 * 1024):
+                        fo.write(chunk)
+                        prog.advance(task, len(chunk))
+                shutil.copystat(src, part)
+                part.replace(dest)
+            except BaseException:
+                part.unlink(missing_ok=True)
+                raise
         return "copy"
+
+
+UPLOAD_BOX = "in-"  # every dropped video waits in its own folder: <workspace>/_uploads/in-xxxx/<its name>
+
+
+def _source_key(src: Path) -> str:
+    """What a file's project id is made from: its path. A dropped video counts by its name, not by its waiting folder,
+    so the same video dropped again still opens the same project."""
+    if src.parent.name.startswith(UPLOAD_BOX) and src.parent.parent.name == "_uploads":
+        return str(src.parent.parent / src.name)
+    return str(src)
 
 
 def _ingest_file(path_text: str) -> tuple[Project, dict]:
@@ -63,7 +80,7 @@ def _ingest_file(path_text: str) -> tuple[Project, dict]:
                                "Check the path. Wrap paths that contain spaces in quotes.")
     src = src.resolve()
     st = src.stat()
-    project = project_for_id(make_project_id(src.stem, f"file:{src}:{st.st_size}"))
+    project = project_for_id(make_project_id(src.stem, f"file:{_source_key(src)}:{st.st_size}"))
     project.dir.mkdir(parents=True, exist_ok=True)
     existing = project.source_path
     if existing is None:

@@ -169,3 +169,70 @@ def test_never_skip_short_recordings_means_zero():
         assert watch.settings()["min_minutes"] == 5
     finally:
         config.update(watch_min_minutes=old)
+
+
+# ------------------------------------------------------------------ two videos, one name
+
+
+def _drop(monkeypatch, name: str, data: bytes) -> dict:
+    """What the page does with a dropped file; the import itself waits (its job is only written down)."""
+    waiting: list[dict] = []
+
+    def fake_submit(source, mode, language, title, cleanup=None, extra=None):
+        waiting.append({"source": Path(source), "cleanup": cleanup})
+        return A.jobs.submit("probe", "io", None, {"title": title}, lambda j: None)
+
+    monkeypatch.setattr(A, "submit_import", fake_submit)
+    r = tc().put("/api/uploads", params={"filename": name, "easy": "true"}, content=data,
+                 headers={"Content-Type": "application/octet-stream"})
+    assert r.status_code == 200, r.text
+    return waiting[0]
+
+
+def test_two_videos_with_the_same_name_never_mix(monkeypatch):
+    """1.2.127: "recording.mp4" from two folders: the second one overwrote the first while that one still waited, so the
+    first project opened with the wrong video and the second one had none."""
+    from sharkyclips import ingest
+
+    a, b = _drop(monkeypatch, "recording.mp4", b"A" * 3000), _drop(monkeypatch, "recording.mp4", b"B" * 5000)
+    assert a["source"].read_bytes() == b"A" * 3000 and b["source"].read_bytes() == b"B" * 5000
+    pa, pb = ingest._ingest_file(str(a["source"]))[0], ingest._ingest_file(str(b["source"]))[0]
+    assert pa.id != pb.id and pa.source_path.read_bytes()[:1] == b"A" and pb.source_path.read_bytes()[:1] == b"B"
+    again = _drop(monkeypatch, "recording.mp4", b"A" * 3000)  # the very same video again: the same project, no second one
+    assert ingest._ingest_file(str(again["source"]))[0].id == pa.id
+    for x in (a, b, again):
+        A._drop_upload(x["cleanup"])
+        assert not x["source"].exists() and not x["source"].parent.exists()
+    assert pa.source_path.read_bytes() == b"A" * 3000  # the project keeps its own copy
+
+
+def test_a_failed_drop_leaves_nothing_behind():
+    up = A.config.workspace_dir() / "_uploads"
+    before = sorted(up.iterdir()) if up.is_dir() else []
+    assert tc().put("/api/uploads", params={"filename": "empty2.mp4"}, content=b"").status_code >= 400
+    assert (sorted(up.iterdir()) if up.is_dir() else []) == before
+
+
+def test_a_full_disk_never_leaves_half_a_video(tmp_path, monkeypatch):
+    from sharkyclips import ingest
+
+    src, dest = tmp_path / "v.mp4", tmp_path / "p" / "source.mp4"
+    src.write_bytes(b"x" * 100)
+    dest.parent.mkdir()
+
+    def no_link(*_a):
+        raise OSError("another drive")
+
+    def full(*_a):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(ingest.os, "link", no_link)
+    assert ingest._link_or_copy(src, dest) == "copy" and dest.read_bytes() == src.read_bytes()
+    dest.unlink()
+    monkeypatch.setattr(ingest.shutil, "copystat", full)
+    try:
+        ingest._link_or_copy(src, dest)
+        raise AssertionError("the error has to be told")
+    except OSError:
+        pass
+    assert list(dest.parent.iterdir()) == []
