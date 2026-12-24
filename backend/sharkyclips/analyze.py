@@ -873,6 +873,7 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
                     j["what_happens"] = banks.scrub(j["what_happens"], gid)
                 j["what_happens"] = scrub_profanity(j["what_happens"])
                 facts = _with_death(facts, project.dir, w, transcript, mode == "gaming", j)
+                j = _no_false_death(j, facts, out_lang)
                 gl = glossary_for(j["game_or_topic"])
                 gdig = hashlib.sha1(gl.digest().encode()).hexdigest()[:10]
                 tkey = _cache_key(model.model, out_lang, w, mode, transcript,
@@ -1244,6 +1245,16 @@ def _with_death(facts: dict | None, project_dir, c: dict, transcript: dict, gami
     return {**(facts or {}), "gaming": gaming, "died": gaming and deathproof.proven(cut, transcript, project_dir)}
 
 
+def _no_false_death(j: dict, facts: dict, lang: str) -> dict:
+    """The AI's hook and cover words follow the same rule as the titles (they are what a title without its own hook falls
+    back to)."""
+    from .titles import deathproof
+
+    if not facts.get("gaming") or facts.get("died"):
+        return j
+    return {**j, **{k: "" for k in ("hook_text", "cover_text") if deathproof.claims(j.get(k) or "", lang)}}
+
+
 def _bank_facts(mine: dict, meta: dict, c: dict, transcript: dict, gid: str | None, facts: dict | None, j: dict):
     """1.2.124: what is proven about one clip (titles/bankfacts.py)."""
     from .titles import bankfacts
@@ -1458,6 +1469,7 @@ def regenerate_titles(project: Project, cid: str, description: bool = False) -> 
     j = {"what_happens": what, "game_or_topic": topic, "moment_type": c["llm"].get("moment_type"),
          "hook_text": pub.get("hook_text") or "", "cover_text": pub.get("cover_text") or ""}
     facts = _with_death(banks.clip_facts(bank, c, transcript) if gaming else {}, project.dir, c, transcript, gaming)
+    j = _no_false_death(j, facts, out_lang)
     from .titles import mytemplate
 
     mine = mytemplate.for_project(style_mod.active(out_lang), project, game, out_lang) if gaming else None
@@ -1530,6 +1542,7 @@ def _regen_setup(project: Project, cid: str) -> dict:
     j = {"what_happens": what, "game_or_topic": topic, "moment_type": c["llm"].get("moment_type"),
          "hook_text": c["publish"].get("hook_text") or "", "cover_text": c["publish"].get("cover_text") or ""}
     facts = _with_death(banks.clip_facts(bank, c, transcript) if gaming else {}, project.dir, c, transcript, gaming)
+    j = _no_false_death(j, facts, out_lang)
     mine = mytemplate.for_project(style_mod.active(out_lang), project, game, out_lang) if gaming else None
     return {"hl": hl, "c": c, "lang": out_lang, "transcript": transcript, "meta": meta, "mode": mode, "game": game,
             "bank": bank, "gl": gl, "j": j, "facts": facts, "mine": mine}

@@ -6,7 +6,7 @@ from __future__ import annotations
 import pytest
 
 from sharkyclips import analyze
-from sharkyclips.project import write_json_atomic
+from sharkyclips.project import read_json, write_json_atomic
 from sharkyclips.titles import deathproof, locales, modern, options, quality
 
 LANGS = ["en", "tr", "es", "pt", "de", "fr", "hu", "pl", "ru", "ar", "zh", "ja"]
@@ -122,3 +122,45 @@ def test_a_talk_about_death_outside_games_keeps_its_title():
     tw = {"titles": [{"text": "Why we never talk about death", "style": "story", "score": 0.9}], "checks": {}}
     out = options.with_options(tw, facts={"gaming": False, "died": False}, moment="useful", lang="en")
     assert any("death" in o["text"].lower() for o in out["options"])
+
+
+# ------------------------------------------------------------------ the whole analysis with an AI that sees deaths everywhere
+
+
+def _all_texts(p) -> list[str]:
+    pub = read_json(p.dir / "highlights.json")["candidates"][0]["publish"]
+    return [t for t in [*pub["titles"], *(o["text"] for o in pub["title_options"]), pub.get("hook_text"), pub.get("cover_text")] if t]
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_no_way_through_the_analysis_makes_a_death_up(monkeypatch, lang):
+    from test_game_metadata import FakeLLM, _project
+    from test_style_guide import _fake
+
+    dead, honest = AI[lang]
+
+    class Dramatic(FakeLLM):
+        def json(self, system, prompt, schema, check=None, soft=None, **kw):
+            d = super().json(system, prompt, schema)
+            if "game_or_topic" in d:
+                d.update(what_happens="The streamer dies out of nowhere and is angry.", moment_type="fail", hook_text=dead[0], cover_text=dead[0])
+            elif "titles" in d and "keep" not in str(schema["properties"]["titles"]):
+                d["titles"] = [{"style": "story", "text": t} for t in [*dead, honest, *dead]]
+            elif "titles" in d:
+                d.update(hook_text=dead[0], cover_text=dead[0])
+            return d
+
+    p = _project(f"death-{lang}", "ranked", " ".join([honest] * 6))
+    tr = read_json(p.dir / "transcript.json")
+    write_json_atomic(p.dir / "transcript.json", {**tr, "language": lang})
+    write_json_atomic(p.dir / "meta.json", {**p.load_meta(), "content_language": lang})
+    cand = {"id": "c01", "rank": 1, "start": 10.0, "end": 30.0, "duration": 20.0, "hype_score": 80, "hype_raw": 0.4,
+            "signal_scores": {}, "text": honest, "reasons": []}
+    write_json_atomic(p.dir / "highlights.json", {"mode": "gaming", "duration": 120, "candidates": [cand]})
+    _fake(monkeypatch, Dramatic())
+    for step in (lambda: analyze.analyze_project(p, out_lang=lang, translate=False),
+                 lambda: analyze.analyze_project(p, out_lang=lang, meta_only=True),
+                 lambda: analyze.regenerate_titles(p, "c01")):
+        step()
+        got = _all_texts(p)
+        assert len(got) >= 4 and [t for t in got if deathproof.claims(t, lang)] == [], (lang, got)
