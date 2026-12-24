@@ -52,7 +52,8 @@ const channel = process.env.LAYOUT_CHANNEL || (process.platform === "win32" ? "m
 const browser = await chromium.launch({
   ...(channel ? { channel } : {}),
   headless: true,
-  args: ["--autoplay-policy=no-user-gesture-required"], // a real click opens the deck; headless has no click history
+  // a real click opens the deck; headless has no click history. SWIPE_SOFTWARE=1: draw like a CI runner (no graphics card)
+  args: ["--autoplay-policy=no-user-gesture-required", ...(process.env.SWIPE_SOFTWARE ? ["--disable-gpu"] : [])],
 });
 const api = await browser.newContext();
 const get = async (path) => (await api.request.get(`${base}${path}`, { headers: H })).json();
@@ -248,12 +249,18 @@ if (PARTS.includes("flow")) {
   await page.mouse.down();
   // 1.2.130: the card goes back and forth first. One short drag is only ~34 frames, and the "95 % line" of 34 frames is
   // simply the second slowest one: two late frames of a busy CI machine failed a drag that was fine (#441, and #77,
-  // which stopped the release of 1.2.129). With 120+ frames the same rule measures the drag, not one hiccup.
+  // which stopped the release of 1.2.129). With 120+ frames one hiccup is no longer the result.
+  const meter = await page.context().newCDPSession(page);
+  await meter.send("Performance.enable", { timeDomain: "threadTicks" }); // the page's own processor time: waiting for a busy machine is not in it
+  const work = async () => Object.fromEntries((await meter.send("Performance.getMetrics")).metrics.map((m) => [m.name, m.value]));
+  const w0 = await work();
   const SWEEP = 96;
   for (let i = 1; i <= SWEEP; i++) {
     await page.mouse.move(cx + Math.sin((i / SWEEP) * Math.PI * 6) * 220, cy + Math.sin((i / SWEEP) * Math.PI * 3) * 16);
     await page.waitForTimeout(16);
   }
+  const w1 = await work();
+  await meter.detach();
   let tint = 0;
   for (let i = 1; i <= 12; i++) {
     await page.mouse.move(cx + i * 25, cy + i * 2);
@@ -290,8 +297,11 @@ if (PARTS.includes("flow")) {
   const p95 = sorted[Math.floor(sorted.length * 0.95)] ?? 0;
   const worst = sorted[sorted.length - 1] ?? 0;
   // With a graphics card: the 60 fps rule (p95 <= 20 ms or 1.25 x the rest interval when the screen is slower, a slow
-  // frame > 34 ms). Without one (a CI runner: SwiftShader / WARP draw every frame of the rotating card on the CPU) the
-  // real full-motion drag runs at a steady 30 fps there: it is held to 30 fps without stalls (p95 <= 34 ms, slow > 50).
+  // frame > 34 ms). Without one (a CI runner: SwiftShader / WARP) every frame of the rotating video card is drawn by the
+  // processor, in steps of 16.7 ms: a good drag takes 2 steps there (33.4 ms) and 3 when the machine is busy. That is the
+  // speed of the machine, not of SharkyClips (a "p95 <= 34 ms" rule failed #77 and #456 with the same code that passed 40
+  // times). So there the check measures what the page itself does: its processor time per move of the card (WORK_MS; a
+  // drag only moves the card, a redrawn deck or a layout on every move goes over it), and that the picture never hangs.
   const gpu = await page.evaluate(() => {
     const gl = document.createElement("canvas").getContext("webgl");
     if (!gl) return "no webgl";
@@ -299,14 +309,20 @@ if (PARTS.includes("flow")) {
     return String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
   });
   const software = /swiftshader|llvmpipe|software|basic render|warp|no webgl/i.test(gpu);
-  const okP95 = software ? Math.max(34, idle * 1.25) : Math.max(20, idle * 1.25);
-  const slowAt = software ? Math.max(50, idle * 2.05) : Math.max(34, idle * 2.05);
-  say(`graphics: ${gpu}${software ? " (software drawing: 30 fps rule)" : ""}`);
+  const WORK_MS = 8;
+  const perMove = ((w1.TaskDuration - w0.TaskDuration) * 1000) / SWEEP;
+  const layouts = (w1.LayoutCount - w0.LayoutCount) / SWEEP;
+  const okP95 = software ? Math.max(67, idle * 4) : Math.max(20, idle * 1.25);
+  const slowAt = software ? Math.max(100, idle * 6) : Math.max(34, idle * 2.05);
+  say(`graphics: ${gpu}${software ? " (software drawing: the page's own work counts)" : ""}`);
   const dropped = ft.filter((d) => d > slowAt).length;
   say(`frame times during drag + fly: ${ft.length} frames, p95 ${p95.toFixed(1)} ms, worst ${worst.toFixed(1)} ms, >${slowAt.toFixed(0)} ms: ${dropped} (at rest ${idle.toFixed(1)} ms)`);
+  say(`the page's own work: ${perMove.toFixed(2)} ms per move (script ${(((w1.ScriptDuration - w0.ScriptDuration) * 1000) / SWEEP).toFixed(2)}, style ${(((w1.RecalcStyleDuration - w0.RecalcStyleDuration) * 1000) / SWEEP).toFixed(2)}, layout ${(((w1.LayoutDuration - w0.LayoutDuration) * 1000) / SWEEP).toFixed(2)}), ${layouts.toFixed(2)} layouts per move`);
   const maySlow = Math.max(2, Math.floor(ft.length * 0.02));
-  check(ft.length >= 90 && p95 <= okP95 && dropped <= maySlow,
-    `the drag and the fly-out run smoothly (90+ frames, p95 <= ${okP95.toFixed(0)} ms, at most ${maySlow} slow frames; ${software ? "30 fps without a graphics card" : "60 fps on a 60 Hz screen"})`);
+  check(perMove > 0 && perMove <= WORK_MS, `a move of the card is little work for the page (${perMove.toFixed(2)} ms, at most ${WORK_MS} ms)`);
+  const enough = software ? 30 : 90;
+  check(ft.length >= enough && p95 <= okP95 && dropped <= maySlow,
+    `the drag and the fly-out run smoothly (${enough}+ frames, p95 <= ${okP95.toFixed(0)} ms, at most ${maySlow} slow frames; ${software ? "drawn without a graphics card" : "60 fps on a 60 Hz screen"})`);
   check((await topId(page)) === second && (await count(page)).replace(/\s/g, "") === `2/${N}`, "drag right picked it: the next card, 2 / N");
   const smooth = await page.waitForFunction(() => {
     const v = document.querySelector(".swp-card.depth-0 video");

@@ -164,3 +164,86 @@ def test_no_way_through_the_analysis_makes_a_death_up(monkeypatch, lang):
         step()
         got = _all_texts(p)
         assert len(got) >= 4 and [t for t in got if deathproof.claims(t, lang)] == [], (lang, got)
+
+
+# ---------------------------------------------------------------- the sentences of the review before 1.2.130
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("es", "¡No me morí!"), ("es", "No morí."), ("pt", "Eu não morri!"), ("de", "Ich bin nicht gestorben!"), ("fr", "Je suis pas mort !"),
+    ("pl", "Nie zginąłem!"), ("ru", "Я не умер!"), ("ar", "ما مت"), ("zh", "我没死"), ("hu", "Nem haltam meg."), ("en", "He said I died."),
+    ("en", "Did you see how I died last game?"), ("en", "I'm dead, that was so funny."), ("tr", "Girersem öldüm."), ("tr", "Bir vursaydı öldüm."),
+    ("ja", "味方が死んだ")])
+def test_denied_maybe_or_told_is_no_proof(lang, text):
+    assert not deathproof.proven(CLIP, _tr(text, lang)), text
+
+
+DEATHS = {
+    "tr": ["Yine öldürdüler beni", "ÖLDÜM GİTTİM", "Bizi öldürdüler", "Beni kestiler", "Öldürüldüğüm an"],
+    "en": ["He one-shot me from nowhere", "Killed by a minion", "IM DEAD", "Got one shot", "I can't believe I died"],
+    "es": ["Me han matado otra vez", "Me ha matado un minion"], "pt": ["Fui morto", "Ele me matou"],
+    "de": ["Er killt mich einfach", "Er tötet mich"], "fr": ["Il me tue", "Ma mort"], "hu": ["Megölt egy minion"],
+    "pl": ["Zostałem zabity"], "ru": ["Меня убивают", "Убит миньоном"], "ar": ["تم قتلي"], "zh": ["我又挂了", "被干掉了"], "ja": ["ワンパンされた"],
+}
+ALIVE = {
+    "tr": ["Az kalsın ölüyordum", "Ölümden döndüm", "Beni öldürmeye çalıştı", "Hiç ölmedim", "Rakibi öldürdüm", "Yine oldum olası şanslıyım"],
+    "en": ["I almost died", "I never died", "I won without dying", "Dead by Daylight chase", "Dead Space got me", "He died, I won"],
+    "es": ["Casi muero", "Sin morir ni una vez", "Muerte súbita"], "pt": ["Quase morri", "Sem morrer"],
+    "de": ["Der Gegner ist tot", "Fast gestorben"], "fr": ["Sans mourir", "Il est mort", "Angle mort"], "hu": ["Majdnem meghaltam"],
+    "pl": ["Prawie zginąłem", "Nagła śmierć"], "ru": ["Чуть не умер", "Враги мертвы"], "ar": ["لا أموت", "قتلتهم كلهم"],
+    "zh": ["我没死", "对面死了", "我一枪秒死他", "锁死他", "卡死了"], "ja": ["敵が死んだ", "死ぬかと思った", "必死に逃げた"],
+}
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_what_tells_your_death_and_what_does_not(lang):
+    assert [t for t in DEATHS[lang] if not deathproof.claims(t, lang)] == []
+    assert [t for t in ALIVE[lang] if deathproof.claims(t, lang)] == []
+
+
+def test_an_old_package_loses_its_false_death():
+    pub = {"hook_text": "I died here", "cover_text": "I DIED", "cover_prompt": 'A soldier. bold short overlay text "I DIED", no logos'}
+    kept = dict(pub)
+    analyze._drop_false_death(kept, {"gaming": True, "died": True}, "en")
+    assert kept == pub
+    analyze._drop_false_death(pub, {"gaming": True, "died": False}, "en")
+    assert pub["hook_text"] == pub["cover_text"] == "" and "DIED" not in pub["cover_prompt"]
+
+
+# ---------------------------------------------------------------- the other two places where the AI writes words for a clip
+
+
+class _Says:
+    model = "fake"
+
+    def __init__(self, answer):
+        self.answer = answer
+
+    def json(self, *a, **kw):
+        return dict(self.answer)
+
+
+@pytest.mark.parametrize("proof", [False, True])
+def test_a_story_and_a_loop_tell_a_death_only_with_a_proof(proof, monkeypatch):
+    from test_stories_hooks import _c, _project
+
+    from sharkyclips import story
+    from sharkyclips.edit import loop
+
+    codes = ["df_death"] if proof else []
+    cands = [_c("c01", 10.0, 30.0, 60, "fail", codes), _c("c02", 50.0, 70.0, 80, "skill")]
+    p = _project(f"death-story-{proof}", cands)
+    st = {"title": "I died and came back", "arc": "fail_comeback", "pitch": "x",
+          "segments": [{"cid": "c01", "start": 10.0, "end": 30.0}, {"cid": "c02", "start": 50.0, "end": 70.0}]}
+    pub = story.ai_publish(_Says({
+        "titles": ["I died, then I won", "He killed me twice", "The long way back", "I died again"], "description": "One round, two halves, one end." * 2,
+        "hashtags": ["#a", "#b", "#c", "#d", "#e"], "hook_text": "I died here", "cover_scene": "A soldier alone in the rain",
+        "cover_text": "I DIED"}), p, st, {c["id"]: c for c in cands}, "en")
+    told = [t for t in [*pub["titles"], pub["hook_text"], pub["cover_text"], st["title"]] if deathproof.claims(t, "en")]
+    assert (len(told) == 6) if proof else (told == [] and pub["titles"] == ["The long way back"]), told
+    assert ("I DIED" in pub["cover_prompt"]) is proof
+
+    monkeypatch.setattr(loop, "seam_for", lambda *a, **k: loop.Seam(10.0, 30.0, 10.0, 30.0, options=[{"end": 30.0, "score": 1, "text": "and so"}]))
+    seam = loop.ai_polish(p, 10.0, 30.0, _Says({"choice": 1, "hook_text": "I died here", "why": "x"}), lang="en", hook_text="Watch",
+                          reasons=cands[0]["reasons"])
+    assert seam.hook_text == ("I died here" if proof else None)

@@ -955,6 +955,7 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
                 pub.setdefault("titles_original", list(pub.get("titles") or []))
                 # 1.2.84: no top-up with the old titles any more: they were the misheard / censored ones
                 # (the new list is already filled with event titles when the AI wrote too few)
+                _drop_false_death(pub, facts, out_lang)
                 old_cover = pub.get("cover_text") or ""
                 titles_options_mod.remember(pub)  # 1.2.104: the old options never come back
                 pub.update({"titles": [t["text"] for t in tw["titles"]], "title_styles": [t["style"] for t in tw["titles"]],
@@ -962,7 +963,7 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
                             "title_checks": tw.get("checks"), "hashtags": hashtags, "tags": tags,
                             "cover_text": cover_text or old_cover, "language": out_lang,
                             "metadata_at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
-                if pub.get("cover_prompt") and old_cover and cover_text:
+                if pub.get("cover_prompt") and cover_text:  # ("" = its old words told a death nobody saw)
                     pub["cover_prompt"] = pub["cover_prompt"].replace(f'"{old_cover}"', f'"{cover_text}"')
                 c.setdefault("llm", {})["game_or_topic"] = j["game_or_topic"]
                 c["llm"]["what_happens"] = j["what_happens"]
@@ -1250,9 +1251,16 @@ def _no_false_death(j: dict, facts: dict, lang: str) -> dict:
     back to)."""
     from .titles import deathproof
 
-    if not facts.get("gaming") or facts.get("died"):
-        return j
-    return {**j, **{k: "" for k in ("hook_text", "cover_text") if deathproof.claims(j.get(k) or "", lang)}}
+    died = not facts.get("gaming") or bool(facts.get("died"))
+    return {**j, **{k: deathproof.without(j[k], lang, died) for k in ("hook_text", "cover_text") if k in j}}
+
+
+def _drop_false_death(pub: dict, facts: dict, lang: str) -> None:
+    """The same for a clip's stored package (written before 1.2.130), with the cover picture's words."""
+    new = _no_false_death({k: pub[k] for k in ("hook_text", "cover_text") if k in pub}, facts, lang)
+    if pub.get("cover_text") and not new["cover_text"] and pub.get("cover_prompt"):
+        pub["cover_prompt"] = pub["cover_prompt"].replace('"' + pub["cover_text"] + '"', '""')
+    pub.update(new)
 
 
 def _bank_facts(mine: dict, meta: dict, c: dict, transcript: dict, gid: str | None, facts: dict | None, j: dict):
@@ -1488,6 +1496,7 @@ def regenerate_titles(project: Project, cid: str, description: bool = False) -> 
         pub["title_styles"] = [t["style"] for t in tw["titles"]]
         pub["title_options"] = tw.get("options") or []
         pub["title_checks"] = tw["checks"]
+        _drop_false_death(pub, facts, out_lang)
     write_json_atomic(hl_path, hl)
     if description:
         pub = regenerate_description(project, cid)

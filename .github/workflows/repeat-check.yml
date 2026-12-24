@@ -16,8 +16,11 @@ jobs:
       fail-fast: false  # 1.2.130: every round reports: "1 of 5" and "5 of 5" are different findings
       max-parallel: 5
       matrix:
-        what: [swipe, simple]
+        what: [swipe, swipe-busy, simple]
         round: [1, 2, 3, 4, 5]
+        include:
+          - what: swipe-slow  # the check itself: a card that costs 12 ms per move must fail it
+            round: 1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

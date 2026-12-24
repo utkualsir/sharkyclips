@@ -73,7 +73,7 @@ OVERSAMPLE = 4  # BS.1770-4 annex 2: the true peak is read between the samples t
 _CHUNK, _PAD = 10 * SR, 64
 
 QUIET_LUFS = -50.0  # under this there is nothing to make louder (silence, a muted microphone)
-NOISE_LUFS = -35.0  # quieter than this AND without any ups and downs = only noise (a fan, a hiss)
+NOISE_LUFS = -28.0  # quieter than this AND without any ups and downs = only noise (a fan, a hiss)
 NOISE_RANGE_DB = 5.0
 
 
@@ -101,8 +101,7 @@ def only_noise(x: np.ndarray, lufs: float, sr: int = SR) -> bool:
     if k < 10:
         return False
     db = 10 * np.log10(np.mean(x[:k * hop].reshape(k, -1) ** 2, axis=1) + 1e-12)
-    db = db[db > -80]
-    return bool(len(db)) and float(np.percentile(db, 95) - np.percentile(db, 20)) < NOISE_RANGE_DB
+    return float(np.percentile(db, 95) - np.percentile(db, 20)) < NOISE_RANGE_DB  # (one sound in silence has ups and downs)
 
 
 def level(x: np.ndarray, target_lufs: float = -14.0, ceiling_db: float = -1.5, max_gain_db: float = 12.0,

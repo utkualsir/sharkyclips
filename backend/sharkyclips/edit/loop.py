@@ -325,10 +325,12 @@ LOOP_SCHEMA = {
 
 
 def ai_polish(project: Project, start: float, end: float, model, *, lang: str, hook_text: str,
-              max_len: float = DEFAULT_MAX_SECONDS, deleted: list[tuple[float, float]] | None = None) -> Seam:
+              max_len: float = DEFAULT_MAX_SECONDS, deleted: list[tuple[float, float]] | None = None,
+              reasons: list[dict] | None = None) -> Seam:
     """Let the LLM pick the most natural of the best ends and write a hook that works as the
     clip's ending AND its opening. Saved into the seam cache (the render then uses it)."""
     from ..analyze import SYSTEM, has_profanity, lang_name
+    from ..titles import deathproof
     from .plan import transcript_words
 
     seam = seam_for(project, start, end, max_len=max_len, deleted=deleted)
@@ -356,7 +358,10 @@ def ai_polish(project: Project, start: float, end: float, model, *, lang: str, h
     pick = seam.options[int(d["choice"]) - 1]
     if abs(pick["end"] - seam.end) > 1e-3:  # crossfades / level for the chosen end
         seam = seam_for(project, start, end, max_len=max_len, deleted=deleted, force_end=pick["end"])
-    seam.hook_text = " ".join(d["hook_text"].split())[:60]
+    # 1.2.130: like every title: it says that you died only when the clip proves it ("" = the clip's own hook stays)
+    told = " ".join(d["hook_text"].split())[:60]
+    seam.hook_text = deathproof.without(told, lang, deathproof.may_tell(
+        project, [{"start": seam.start, "end": seam.end, "deleted": deleted, "reasons": reasons}])) or None
     seam.source = "ai"
     write_json_atomic(_cache_path(project, start, end, max_len, deleted or []), seam.to_dict())
     return seam

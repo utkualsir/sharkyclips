@@ -52,9 +52,16 @@ def test_a_quiet_clip_gets_12_db_at_most_also_when_the_peaks_are_held():
 def test_silence_and_noise_are_not_blown_up():
     rng = np.random.default_rng(3)
     hiss = (rng.standard_normal((SR * 8, 2)) * 0.004).astype(np.float32)  # about -42 LUFS, no ups and downs
-    for x in (np.zeros((SR * 5, 2), np.float32), speechy(8, 0.001), hiss):
+    louder = (rng.standard_normal((SR * 8, 2)) * 0.01).astype(np.float32)  # a loud fan is still only noise
+    for x in (np.zeros((SR * 5, 2), np.float32), speechy(8, 0.001), hiss, louder):
         y, _before, gain = loudness.level(x)
         assert gain <= 0.0 and np.abs(y).max() <= np.abs(x).max() + 1e-6
+
+
+def test_one_even_sound_in_silence_is_no_noise():
+    x = np.zeros((SR * 8, 2), np.float32)
+    x[SR * 3: SR * 5] = (np.random.default_rng(5).standard_normal((SR * 2, 2)) * 0.03).astype(np.float32)
+    assert loudness.level(x)[2] > 3.0
 
 
 def test_true_peaks_are_read_between_the_samples():

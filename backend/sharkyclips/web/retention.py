@@ -185,6 +185,7 @@ def polish_loop(project, cand: dict, opts: ClipOptions, max_len: float | None = 
     try:
         with llm.lazy_session() as model:
             loop.ai_polish(project, float(cand["start"]), float(cand["end"]), model, lang=pub.get("language") or spoken or "en",
-                           hook_text=hook, max_len=float(max_len or loop.DEFAULT_MAX_SECONDS), deleted=deleted)
+                           hook_text=hook, max_len=float(max_len or loop.DEFAULT_MAX_SECONDS), deleted=deleted,
+                           reasons=cand.get("reasons"))
     except SharkyClipsError:
         pass

@@ -353,7 +353,7 @@ PUBLISH_SCHEMA = {
 
 def ai_publish(model, project: Project, story: dict, cands: dict[str, dict], lang: str) -> dict:
     from .analyze import COVER_STYLE, SYSTEM, clip_tags, has_profanity, lang_name
-    from .titles import banks
+    from .titles import banks, deathproof
 
     meta = project.load_meta()
     mode = meta.get("mode") or "gaming"
@@ -384,11 +384,17 @@ def ai_publish(model, project: Project, story: dict, cands: dict[str, dict], lan
         topic = game["name"] or "Gaming"
     hashtags, tags = clip_tags(mode, game, {"events": [], "terms": []}, None, lang, d["hashtags"], topic,
                                [n for n in ((meta.get("source") or {}).get("uploader"),) if n])
-    titles = [" ".join(t.split()) for t in d["titles"] if not (gid and banks.other_game(t, gid))]
-    return {"titles": titles or [" ".join(d["titles"][0].split())], "description": d["description"].strip(),
-            "hashtags": hashtags, "tags": tags, "hook_text": " ".join(d["hook_text"].split()),
-            "cover_text": d["cover_text"].strip(),
-            "cover_prompt": f"{d['cover_scene'].strip().rstrip('.')}. " + COVER_STYLE.format(text=d["cover_text"].strip()),
+    # 1.2.130: like every title: it tells your death only when one of its clips proves it
+    died = deathproof.may_tell(project, [{**cands[s["cid"]], **{k: s[k] for k in ("start", "end") if k in s}} for s in story["segments"]])
+    titles = [t for x in d["titles"] if (t := deathproof.without(" ".join(x.split()), lang, died))]
+    titles = [t for t in titles if not (gid and banks.other_game(t, gid))] or titles
+    titles = titles or fallback_publish(story, cands, lang)["titles"] or [game["name"] or meta.get("title") or project.id]
+    story["title"] = deathproof.without(story.get("title"), lang, died)
+    cover = deathproof.without(d["cover_text"].strip(), lang, died)
+    return {"titles": titles, "description": d["description"].strip(),
+            "hashtags": hashtags, "tags": tags, "hook_text": deathproof.without(" ".join(d["hook_text"].split()), lang, died),
+            "cover_text": cover,
+            "cover_prompt": f"{d['cover_scene'].strip().rstrip('.')}. " + COVER_STYLE.format(text=cover),
             "language": lang, "source": "ai"}
 
 
