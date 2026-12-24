@@ -4310,10 +4310,6 @@ const pl: Record<string, string> = {
   "pick.all_tools": "Wszystkie narzędzia",
   "pick.all_tools_body": "Szczegółowe ekrany z każdym narzędziem i ustawieniem (dawny tryb Pro).",
   "pick.all_tools_open": "Otwórz wszystkie narzędzia",
-  "ss.confirm_line_one": "{n} klip trafi do {where}.",
-  "ss.confirm_line_other": "Klipy ({n}) trafią do {where}.",
-  "ss.confirm_line_later_one": "{n} klip trafi do {where} {when}.",
-  "ss.confirm_line_later_other": "Klipy ({n}) trafią do {where} {when}.",
   "stuck.note": "{game} nadal działa w tle i używa karty graficznej. Jeśli ją zamkniesz, klipy będą gotowe szybciej.",
   "long.title": "Długi film",
   "long.tick": "Też udostępnij",
@@ -4597,6 +4593,11 @@ const pl: Record<string, string> = {
   "story.w_win": "wygrana",
   "story.w_loss": "przegrana",
   "guide.f_verbatim": "Trafi słowo w słowo do Twoich postów:",
+  "sample.share_title": "To jest przykład",
+  "sample.share_body": "To jest przykład, nie zostanie udostępniony. Teraz wypróbuj ze swoim filmem.",
+  "sample.pick_own": "Wybierz mój film",
+  "plainerr.sample": "To jest przykład, nie zostanie udostępniony.",
+  "plainerr.sample_do": "Proszę teraz wypróbować ze swoim filmem.",
 };
 
 export default pl;

@@ -1,10 +1,11 @@
 /** 1.2.119 Plain error messages. The server's errors are written in English, some with technical words. Here each one
  * finds its situation ("plainerr.*", 12 languages): what happened, and what to do now. English keeps the server's own
- * sentence (it is more exact) unless it is technical. A sentence nobody knows gets a general answer with the original
- * behind it, so nothing is lost; "Report" always sends the original. */
+ * sentence (it is more exact) unless it is technical. A sentence nobody knows gets a general answer; the
+ * original goes only into the report ("Report" always sends it), never on the screen (1.2.125). */
 import { langNow, tNow } from "./i18n";
 
 const RULES: [RegExp, string][] = [
+  [/this is the sample project/i, "sample"],
   [/failed to fetch|networkerror when|^load failed/i, "app"],
   [/rate limited|uploads are used up|that day is full|today is full|fit in today|20 channels at most/i, "limit"],
   [/only (the|this) computer|on the (computer|pc) (running )?sharkyclips|local file paths|at the pc sharkyclips/i, "host"],
@@ -37,22 +38,24 @@ const RULES: [RegExp, string][] = [
 /** technical words: these sentences are replaced in English too */
 const TECH = /python cli|python -m|ffmpeg|ffprobe|http \d{3}|ollama|\bllm\b|checksum|hash mismatch|\bpip\b|\bgit\b|playwright|failed to fetch|api path|encoder|pypi|\.wav|whisper|no such|network error/i;
 /** does it look like one of the server's English sentences? (texts the app already wrote in your language stay) */
-const ENGLISH = /\b(the|this|that|isn't|aren't|can't|couldn't|could not|doesn't|didn't|hasn't|your|yet|pick|choose|unknown|failed|only|such|needs|first|again|download)\b/i;
+const ENGLISH = /\b(the|this|that|isn't|aren't|can't|couldn't|could not|doesn't|didn't|hasn't|your|yet|pick|choose|unknown|failed|only|such|needs|first|again|download|there|nothing|must|too|and|with|is|today's|at most|at least|not found|was found|not a|said|found in|a number|another|use one|incomplete|^cancelled|can be|switch on|tick both|between|invalid|disconnect|(use|type|paste|add) a)\b/i;
+/** names in quotes (a clip's title, a file) don't make a sentence English */
+const bare = (s: string) => s.replace(/"[^"]*"|“[^”]*”|„[^“”]*[“”]|«[^»]*»|「[^」]*」/g, " ");
 
 const raws = new Map<string, string>();
 /** The server's own sentence behind a plain one (for "Report" and for matching). */
 export const rawError = (text: string) => raws.get(text) ?? text;
 
-export function plainError(message: string | null | undefined, hint?: string | null): { message: string; hint: string | null } {
+export function plainError(message: string | null | undefined, hint?: string | null, code?: string | null): { message: string; hint: string | null } {
   const m = message ?? "";
   const all = `${m} ${hint ?? ""}`;
   const same = { message: m, hint: hint ?? null };
   if (!m || m === "aborted" || raws.has(m)) return same;
-  if (!TECH.test(all) && (langNow() === "en" || !ENGLISH.test(all))) return same;
-  const kind = (RULES.find(([re]) => re.test(m)) ?? RULES.find(([re]) => re.test(all)))?.[1];
+  if (!TECH.test(all) && (langNow() === "en" || !ENGLISH.test(bare(all)))) return same;
+  const kind = code === "sample" ? code : (RULES.find(([re]) => re.test(m)) ?? RULES.find(([re]) => re.test(all)))?.[1];
   const text = tNow(`plainerr.${kind ?? "other"}`);
   const todo = tNow(`plainerr.${kind ?? "other"}_do`);
   if (raws.size > 300) raws.delete(raws.keys().next().value as string);
   raws.set(text, hint ? `${m} - ${hint}` : m);
-  return { message: text, hint: kind ? todo : `${todo} (${m})` };
+  return { message: text, hint: todo };
 }

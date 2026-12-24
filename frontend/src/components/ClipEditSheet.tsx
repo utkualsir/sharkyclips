@@ -27,6 +27,7 @@ export function ClipEditSheet({
   onShare,
   onManual,
   onChanged,
+  sample = false,
 }: {
   pid: string;
   card: ShareCard;
@@ -36,6 +37,8 @@ export function ClipEditSheet({
   onShare: (() => void) | null;
   onManual: (() => void) | null;
   onChanged: () => void;
+  /** 1.2.125: the sample project writes no texts, so "What happened in this match?" would promise nothing true */
+  sample?: boolean;
 }) {
   const { t } = useI18n();
   const toast = useToast();
@@ -123,7 +126,7 @@ export function ClipEditSheet({
               {card.title || t("mc.untitled", { from: fmtTime(card.start), to: fmtTime(card.end) })}
             </p>
             {canEdit && <TitleOptions pid={pid} cid={card.id} choice={card.title_choice} onChanged={onChanged} />}
-            {canEdit && <StoryBox pid={pid} />}
+            {canEdit && !sample && <StoryBox pid={pid} />}
           </section>
 
           <section className="ces-sec">

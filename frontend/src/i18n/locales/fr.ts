@@ -4340,10 +4340,6 @@ const fr: Record<string, string> = {
   "pick.all_tools": "Tous les outils",
   "pick.all_tools_body": "Les écrans détaillés avec chaque outil et chaque réglage (l'ancien mode Pro).",
   "pick.all_tools_open": "Ouvrir tous les outils",
-  "ss.confirm_line_one": "{n} clip part sur {where}.",
-  "ss.confirm_line_other": "{n} clips partent sur {where}.",
-  "ss.confirm_line_later_one": "{n} clip part sur {where} le {when}.",
-  "ss.confirm_line_later_other": "{n} clips partent sur {where} le {when}.",
   "stuck.note": "{game} est encore ouvert en arrière-plan et utilise ta carte graphique. Si tu le fermes, tes clips seront prêts plus vite.",
   "long.title": "Longue vidéo",
   "long.tick": "La partager",
@@ -4627,6 +4623,11 @@ const fr: Record<string, string> = {
   "story.w_win": "une victoire",
   "story.w_loss": "une défaite",
   "guide.f_verbatim": "Ajouté mot pour mot à vos publications :",
+  "sample.share_title": "Ceci est un exemple",
+  "sample.share_body": "Ceci est un exemple, il n'est pas partagé. Essaie maintenant avec ta propre vidéo.",
+  "sample.pick_own": "Choisir ma propre vidéo",
+  "plainerr.sample": "Ceci est un exemple, il n'est pas partagé.",
+  "plainerr.sample_do": "Essayez maintenant avec votre propre vidéo.",
 };
 
 export default fr;

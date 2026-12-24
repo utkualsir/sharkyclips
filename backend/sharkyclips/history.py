@@ -105,7 +105,8 @@ def project_fp(project) -> str | None:
     try:
         m = project.load_meta()
         if m:
-            project.save_meta({**m, "source_fp": fp})
+            m["source_fp"] = fp
+            project.save_meta(m)
     except Exception:  # noqa: BLE001 - read-only meta: compute it again next time
         pass
     return fp

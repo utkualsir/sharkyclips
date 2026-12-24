@@ -6,7 +6,7 @@ import type { T } from "./i18n";
 export function codedError(t: T, code: string | null | undefined, message: string, hint?: string | null) {
   const k = code ? `errcode.${code}` : "";
   const m = k ? t(k) : k;
-  if (!k || m === k) return plainError(message, hint);
+  if (!k || m === k) return plainError(message, hint, code);
   const h = t(`${k}_hint`);
   return { message: m, hint: h === `${k}_hint` ? plainError(message, hint).hint : h };
 }

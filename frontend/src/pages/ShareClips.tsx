@@ -348,7 +348,7 @@ export function ShareBoardView({
         <button
           type="button"
           className="btn btn-lg share-go"
-          onClick={() => (setEvery(false), sel.length ? setSheet(sel) : shareLong())}
+          onClick={() => (setEvery(false), sel.length || board.sample ? setSheet(sel) : shareLong())}
           disabled={!nShare}
           data-testid="share-go"
         >
@@ -420,7 +420,7 @@ export function ShareBoardView({
       )}
 
       {/* under the clips: its height changes while it is made, and nothing above it may move (ticks, Select all) */}
-      {long && <LongCard pid={id} view={long} setView={setLong} />}
+      {long && !board.sample && <LongCard pid={id} view={long} setView={setLong} />}
 
       <FreeSpacePanel board={board} onOpen={() => setFreeOpen(true)} />
 
@@ -469,7 +469,8 @@ export function ShareBoardView({
           onClose={closeCard}
           onTrim={board.has_source && canCut ? () => (setCard(null), setEditing(editCard.id)) : null}
           onShare={editCard.video.kind !== "none" && editCard.status.kind !== "working" ? () => (setCard(null), setSheet([editCard.id])) : null}
-          onManual={editCard.video.kind !== "none" ? () => (setCard(null), setManual({ cid: editCard.id, title: editCard.title, platform: firstUsable })) : null}
+          onManual={editCard.video.kind !== "none" && !board.sample ? () => (setCard(null), setManual({ cid: editCard.id, title: editCard.title, platform: firstUsable })) : null}
+          sample={!!board.sample}
           onChanged={load}
         />
       )}

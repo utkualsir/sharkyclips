@@ -1597,7 +1597,7 @@ export class ApiError extends Error {
   /** 1.2.119: the server's own sentence (message / hint are the plain ones, see plainerror.ts) */
   raw: string;
   constructor(message: string, hint: string | null, status: number, code: string | null = null, problems: unknown[] | null = null) {
-    const p = plainError(message, hint);
+    const p = plainError(message, hint, code);
     super(p.message);
     this.raw = message;
     this.hint = p.hint;

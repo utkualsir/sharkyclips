@@ -4078,10 +4078,6 @@ const ar: Record<string, string> = {
   "pick.all_tools": "كل الأدوات",
   "pick.all_tools_body": "الشاشات المفصلة بكل أداة وكل إعداد (ما كان يُسمى وضع Pro).",
   "pick.all_tools_open": "افتح كل الأدوات",
-  "ss.confirm_line_one": "سيذهب {n} مقطع إلى {where}.",
-  "ss.confirm_line_other": "ستذهب {n} مقاطع إلى {where}.",
-  "ss.confirm_line_later_one": "سيذهب {n} مقطع إلى {where} في {when}.",
-  "ss.confirm_line_later_other": "ستذهب {n} مقاطع إلى {where} في {when}.",
   "stuck.note": "لا تزال {game} مفتوحة في الخلفية وتستخدم بطاقة الرسوميات. إذا أغلقتها فستجهز مقاطعك أسرع.",
   "long.title": "الفيديو الطويل",
   "long.tick": "شاركه أيضًا",
@@ -4365,6 +4361,11 @@ const ar: Record<string, string> = {
   "story.w_win": "فوز",
   "story.w_loss": "خسارة",
   "guide.f_verbatim": "يُضاف حرفيًا إلى منشوراتك:",
+  "sample.share_title": "هذا مثال",
+  "sample.share_body": "هذا مثال ولا تتم مشاركته. جرّب الآن بالفيديو الخاص بك.",
+  "sample.pick_own": "اختيار الفيديو الخاص بي",
+  "plainerr.sample": "هذا مثال ولا تتم مشاركته.",
+  "plainerr.sample_do": "جرّب الآن بالفيديو الخاص بك.",
 };
 
 export default ar;

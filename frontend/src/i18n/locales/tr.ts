@@ -4097,10 +4097,6 @@ const tr: Record<string, string> = {
   "pick.all_tools": "Tüm araçlar",
   "pick.all_tools_body": "Her araç ve ayarın olduğu ayrıntılı ekranlar (eski Pro mod).",
   "pick.all_tools_open": "Tüm araçları aç",
-  "ss.confirm_line_one": "{n} klip {where} hesabınıza gidecek.",
-  "ss.confirm_line_other": "{n} klip {where} hesabınıza gidecek.",
-  "ss.confirm_line_later_one": "{n} klip {when} tarihinde {where} hesabınıza gidecek.",
-  "ss.confirm_line_later_other": "{n} klip {when} tarihinde {where} hesabınıza gidecek.",
   "stuck.note": "{game} hâlâ arka planda açık ve ekran kartını kullanıyor. Kapatırsanız klipler daha hızlı hazırlanır.",
   "long.title": "Uzun video",
   "long.tick": "Bunu da paylaş",
@@ -4384,6 +4380,11 @@ const tr: Record<string, string> = {
   "story.w_win": "galibiyet",
   "story.w_loss": "yenilgi",
   "guide.f_verbatim": "Paylaşımlarınıza aynen eklenecek:",
+  "sample.share_title": "Bu bir örnek",
+  "sample.share_body": "Bu bir örnek, paylaşılmaz. Şimdi kendi videonuzla deneyin.",
+  "sample.pick_own": "Kendi videomu seç",
+  "plainerr.sample": "Bu bir örnek, paylaşılmaz.",
+  "plainerr.sample_do": "Şimdi kendi videonuzla deneyin.",
 };
 
 export default tr;

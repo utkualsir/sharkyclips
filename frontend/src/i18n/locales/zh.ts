@@ -4047,10 +4047,6 @@ const zh: Record<string, string> = {
   "pick.all_tools": "全部工具",
   "pick.all_tools_body": "包含每个工具和设置的详细界面（以前的专业模式）。",
   "pick.all_tools_open": "打开全部工具",
-  "ss.confirm_line_one": "{n} 个片段将发到 {where}。",
-  "ss.confirm_line_other": "{n} 个片段将发到 {where}。",
-  "ss.confirm_line_later_one": "{n} 个片段将在 {when} 发到 {where}。",
-  "ss.confirm_line_later_other": "{n} 个片段将在 {when} 发到 {where}。",
   "stuck.note": "{game} 仍在后台运行并占用显卡。关掉它，片段会更快做好。",
   "long.title": "长视频",
   "long.tick": "一起分享",
@@ -4334,6 +4330,11 @@ const zh: Record<string, string> = {
   "story.w_win": "胜利",
   "story.w_loss": "失败",
   "guide.f_verbatim": "会原样加到你的帖子里：",
+  "sample.share_title": "这是一个示例",
+  "sample.share_body": "这是一个示例，不会被分享。现在用您自己的视频试试吧。",
+  "sample.pick_own": "选择我自己的视频",
+  "plainerr.sample": "这是一个示例，不会被分享。",
+  "plainerr.sample_do": "现在用您自己的视频试试吧。",
 };
 
 export default zh;

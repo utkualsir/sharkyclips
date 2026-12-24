@@ -4306,10 +4306,6 @@ const ja: Record<string, string> = {
   "pick.all_tools": "すべてのツール",
   "pick.all_tools_body": "すべてのツールと設定がある詳しい画面です（以前のプロモード）。",
   "pick.all_tools_open": "すべてのツールを開く",
-  "ss.confirm_line_one": "{n} 本のクリップを {where} に送ります。",
-  "ss.confirm_line_other": "{n} 本のクリップを {where} に送ります。",
-  "ss.confirm_line_later_one": "{n} 本のクリップを {when} に {where} へ送ります。",
-  "ss.confirm_line_later_other": "{n} 本のクリップを {when} に {where} へ送ります。",
   "stuck.note": "{game} がまだバックグラウンドで開いていて、グラフィックカードを使っています。閉じるとクリップが早くできます。",
   "long.title": "長い動画",
   "long.tick": "これも共有",
@@ -4593,6 +4589,11 @@ const ja: Record<string, string> = {
   "story.w_win": "勝利",
   "story.w_loss": "敗北",
   "guide.f_verbatim": "投稿にそのまま追加されます：",
+  "sample.share_title": "これはサンプルです",
+  "sample.share_body": "これはサンプルなので、投稿されません。次はご自分の動画で試してみてください。",
+  "sample.pick_own": "自分の動画を選ぶ",
+  "plainerr.sample": "これはサンプルなので、投稿されません。",
+  "plainerr.sample_do": "次はご自分の動画で試してみてください。",
 };
 
 export default ja;

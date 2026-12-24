@@ -40,12 +40,19 @@ def make(out: Path) -> Path:
     md.BOOMS = sorted({i * md.ROUND + b + d for i, b in enumerate(md.BOOM_AT) for d in (0.0, 2.6)})
     work = out / "_work"
     work.mkdir(parents=True, exist_ok=True)
-    md._audio(work, work / "mix.wav")
+    # 1.2.125: the vertical clip keeps the camera and the counter whole (sample.FACECAM is this box)
+    md.HUD.update(round="x=(w-tw)/2:y=70", elims="x=(w-tw)/2:y=108", health_x=490, cam_w=304, cam_h=216)
+    shipped = ASSET / "sharkyclips-sample.mp4"
+    if shipped.is_file():  # the same sound: the transcript that ships with it stays exact
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(shipped), "-vn", str(work / "mix.wav")], check=True)
+    else:
+        md._audio(work, work / "mix.wav")
     md._video(work / "mix.wav", work / "full.mp4")
     final = out / "sharkyclips-sample.mp4"
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(work / "full.mp4"), "-vf", "scale=854:480",
-                    "-c:v", "libx264", "-preset", "slow", "-crf", "30", "-pix_fmt", "yuv420p", "-c:a", "aac",
-                    "-b:a", "64k", "-ac", "1", "-movflags", "+faststart", str(final)], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(work / "full.mp4"), "-i", str(shipped if shipped.is_file() else work / "full.mp4"),
+                    "-map", "0:v", "-map", "1:a", "-vf", "scale=854:480",
+                    "-c:v", "libx264", "-preset", "slow", "-crf", "30", "-pix_fmt", "yuv420p",
+                    *(["-c:a", "copy"] if shipped.is_file() else ["-c:a", "aac", "-b:a", "64k", "-ac", "1"]), "-movflags", "+faststart", str(final)], check=True)
     shutil.rmtree(work, ignore_errors=True)
     return final
 

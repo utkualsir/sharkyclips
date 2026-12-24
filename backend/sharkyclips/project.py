@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import os
 import re
+import threading
 import time
 import unicodedata
 from dataclasses import dataclass
@@ -34,8 +36,6 @@ def write_json_atomic(path: Path, data: Any, compact: bool = False) -> None:
     """Write JSON so a crash never leaves a half-written file behind.
 
     compact=True for files the web UI loads (no indentation, smaller/faster)."""
-    import threading
-
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
     with open(tmp, "w", encoding="utf-8", newline="\n") as f:
@@ -122,6 +122,17 @@ def make_project_id(title: str, source_key: str) -> str:
     return f"{slugify(title)}-{digest}"
 
 
+_meta_lock = threading.RLock()
+
+
+class Meta(dict):
+    """meta.json as it was read, with a copy of that state: save_meta() finds out what the caller changed."""
+
+    def __init__(self, data: dict) -> None:
+        super().__init__(data)
+        self.base = copy.deepcopy(data)
+
+
 @dataclass
 class Project:
     id: str
@@ -168,10 +179,30 @@ class Project:
     def load_meta(self) -> dict[str, Any]:
         if not self.meta_path.is_file():
             return {}
-        return read_json(self.meta_path)
+        return Meta(read_json(self.meta_path))
 
     def save_meta(self, meta: dict[str, Any]) -> None:
-        write_json_atomic(self.meta_path, meta)
+        """1.2.125: one writer at a time, and only what THIS writer changed since its load_meta() is written over
+        the file as it is now. Two jobs that end together each wrote the whole file before, so the second one
+        undid the first (the sample project lost its "sample" mark, a video its "What happened" note)."""
+        base = meta.base if isinstance(meta, Meta) else None
+        with _meta_lock:
+            now = read_json_shared(self.meta_path) if base is not None else None
+            if isinstance(now, dict) and now != base:
+                for k, v in meta.items():
+                    if k not in base or base[k] != v:
+                        now[k] = v
+                for k in base:
+                    if k not in meta:
+                        now.pop(k, None)
+                merged = now
+            else:
+                merged = dict(meta)
+            write_json_atomic(self.meta_path, merged)
+        if base is not None:
+            meta.base = copy.deepcopy(merged)  # a second save of the same dict writes only its newer changes
+            meta.clear()
+            meta.update(merged)
 
 
 def project_for_id(project_id: str) -> Project:

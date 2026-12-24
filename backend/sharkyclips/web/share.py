@@ -153,7 +153,15 @@ def _title(project: Project, cand: dict, data: dict, items: dict) -> str:
             return typed.strip()
         return (typed or prefs.get("title") or meta.get("title") or (pub.get("titles") or [""])[0] or "").strip()
     return (typed or prefs.get("title") or meta.get("title") or (pub.get("titles") or [None])[0]
-            or (cand.get("text") or "").strip()[:90] or f"#{cand.get('rank')}")
+            or _unwritten(project, cand))
+
+
+def _unwritten(project: Project, cand: dict) -> str:
+    from .. import sample
+
+    if sample.is_sample(project):  # 1.2.125: ready in every language of the app
+        return sample.clip_title(cand)
+    return (cand.get("text") or "").strip()[:90] or f"#{cand.get('rank')}"
 
 
 def cover_words(project: Project, cand: dict, title: str | None = None, meta: dict | None = None) -> str:
@@ -256,9 +264,11 @@ def board(project: Project) -> dict:
             "bleep": E.bleep_on(data, c["id"]),  # 1.2.122 "Bleep swears" of this clip (clip > video > on)
         })
     mark_checked(cards)
-    meta = project.load_meta()
-    from .. import history, languages
+    from .. import history, languages, sample
     from . import space
+
+    sample.localize(project)
+    meta = project.load_meta()
 
     try:
         before = history.for_project(project)
@@ -271,7 +281,7 @@ def board(project: Project) -> dict:
             "language": languages.content_language(None, project),
             "language_set": bool(meta.get("content_language")), "has_source": has_source,
             "source_freed": bool(meta.get("space_freed_at")),
-            "kind": meta.get("kind") or "stream"}
+            "kind": meta.get("kind") or "stream", "sample": sample.is_sample(project)}
 
 
 # 1.2.102 the ticks: a clip not shared anywhere yet comes ticked when its score is high (or you made it

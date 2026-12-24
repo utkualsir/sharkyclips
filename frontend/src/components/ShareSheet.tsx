@@ -24,6 +24,7 @@ import { HelpSteps } from "./Handoff";
 import { ClipEditor, splitTags, tagsLength } from "./ClipEditor";
 import { Icon } from "./Icons";
 import { TitleOptions } from "./TitleOptions";
+import { SampleNote } from "./SampleNote";
 import LiveClip from "./LiveClip";
 import { ScoreBadge } from "./ScoreWhy";
 import { TikTokLine } from "./OwnKeys";
@@ -380,7 +381,7 @@ export function ShareSheet({
   };
   const everyAsked = useRef(false);
   useEffect(() => {
-    if (!every || everyAsked.current || !cards.length) return;
+    if (!every || everyAsked.current || !cards.length || board?.sample) return;
     everyAsked.current = true;
     goEverywhere();
   }, [every, cards.length]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -406,6 +407,7 @@ export function ShareSheet({
 
   const titleText = phase === "progress" ? t("ss.result_title") : many ? t("ss.title_n", { n: num(cards.length) }) : t("ss.title_single");
   const shown: Target = tab && tg.includes(tab) ? tab : tg[0] ?? "youtube";
+  if (board?.sample) return <SampleNote onClose={onClose} />;
 
   return (
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && phase !== "countdown" && onClose()}>

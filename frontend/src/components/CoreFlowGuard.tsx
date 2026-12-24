@@ -94,7 +94,7 @@ export function CoreFlowGuard() {
     const title = (j.params?.title as string | undefined) ?? j.project_id ?? "";
     toast({
       kind: "err",
-      text: t("coreflow.step_failed", { step: t(`coreflow.kind_${j.kind}`), title }),
+      text: t("coreflow.step_failed", { step: t(`coreflow.kind_${j.kind}`), title: `"${title}"` }),
       hint: j.error?.message ?? null,
       action: j.project_id ? { label: t("coreflow.open"), run: () => go(href.project(j.project_id!)) } : undefined,
     });

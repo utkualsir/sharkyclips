@@ -4152,10 +4152,6 @@ const en: Record<string, string> = {
   "pick.all_tools": "All tools",
   "pick.all_tools_body": "The detailed screens with every tool and setting (what Pro mode used to be).",
   "pick.all_tools_open": "Open all tools",
-  "ss.confirm_line_one": "{n} clip goes to {where}.",
-  "ss.confirm_line_other": "{n} clips go to {where}.",
-  "ss.confirm_line_later_one": "{n} clip goes to {where} on {when}.",
-  "ss.confirm_line_later_other": "{n} clips go to {where} on {when}.",
   "stuck.note": "{game} is still open in the background and uses your graphics card. Closing it makes your clips faster.",
   "long.title": "Long video",
   "long.tick": "Share it",
@@ -4439,6 +4435,11 @@ const en: Record<string, string> = {
   "story.w_win": "a win",
   "story.w_loss": "a loss",
   "guide.f_verbatim": "Added word for word to your posts:",
+  "sample.share_title": "This is a sample",
+  "sample.share_body": "This is a sample, it isn't shared. Now try it with your own video.",
+  "sample.pick_own": "Choose my own video",
+  "plainerr.sample": "This is a sample, it isn't shared.",
+  "plainerr.sample_do": "Now try it with your own video.",
 };
 
 export default en;

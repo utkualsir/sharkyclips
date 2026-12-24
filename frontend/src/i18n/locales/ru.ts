@@ -4200,10 +4200,6 @@ const ru: Record<string, string> = {
   "pick.all_tools": "Все инструменты",
   "pick.all_tools_body": "Подробные экраны со всеми инструментами и настройками (бывший режим Pro).",
   "pick.all_tools_open": "Открыть все инструменты",
-  "ss.confirm_line_one": "{n} клип уйдёт в {where}.",
-  "ss.confirm_line_other": "Клипов: {n}, они уйдут в {where}.",
-  "ss.confirm_line_later_one": "{n} клип уйдёт в {where} {when}.",
-  "ss.confirm_line_later_other": "Клипов: {n}, они уйдут в {where} {when}.",
   "stuck.note": "{game} всё ещё открыта в фоне и использует видеокарту. Если закрыть её, клипы будут готовы быстрее.",
   "long.title": "Длинное видео",
   "long.tick": "Опубликовать",
@@ -4487,6 +4483,11 @@ const ru: Record<string, string> = {
   "story.w_win": "победа",
   "story.w_loss": "поражение",
   "guide.f_verbatim": "Дословно добавляется к вашим публикациям:",
+  "sample.share_title": "Это пример",
+  "sample.share_body": "Это пример, он не публикуется. Теперь попробуйте со своим видео.",
+  "sample.pick_own": "Выбрать своё видео",
+  "plainerr.sample": "Это пример, он не публикуется.",
+  "plainerr.sample_do": "Теперь попробуйте со своим видео.",
 };
 
 export default ru;

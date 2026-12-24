@@ -4100,10 +4100,6 @@ const hu: Record<string, string> = {
   "pick.all_tools": "Minden eszköz",
   "pick.all_tools_body": "A részletes képernyők minden eszközzel és beállítással (a korábbi Pro mód).",
   "pick.all_tools_open": "Minden eszköz megnyitása",
-  "ss.confirm_line_one": "{n} klip megy ide: {where}.",
-  "ss.confirm_line_other": "{n} klip megy ide: {where}.",
-  "ss.confirm_line_later_one": "{n} klip megy ide: {where}, ekkor: {when}.",
-  "ss.confirm_line_later_other": "{n} klip megy ide: {where}, ekkor: {when}.",
   "stuck.note": "A(z) {game} még nyitva van a háttérben, és használja a videokártyát. Ha bezárod, a klipek gyorsabban elkészülnek.",
   "long.title": "Hosszú videó",
   "long.tick": "Ezt is megosztom",
@@ -4387,6 +4383,11 @@ const hu: Record<string, string> = {
   "story.w_win": "győzelem",
   "story.w_loss": "vereség",
   "guide.f_verbatim": "Szó szerint bekerül a bejegyzéseidbe:",
+  "sample.share_title": "Ez egy minta",
+  "sample.share_body": "Ez egy minta, nem osztjuk meg. Most próbáld ki a saját videóddal.",
+  "sample.pick_own": "Saját videót választok",
+  "plainerr.sample": "Ez egy minta, nem osztjuk meg.",
+  "plainerr.sample_do": "Most próbálja ki a saját videójával.",
 };
 
 export default hu;

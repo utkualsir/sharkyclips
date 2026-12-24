@@ -235,6 +235,8 @@ export interface ShareBoard {
   source_freed?: boolean;
   /** "stream" | "slideshow" (1.2.72) */
   kind?: string;
+  /** 1.2.125: the built-in sample project: watched and tried out, never shared */
+  sample?: boolean;
 }
 
 export interface PlanPlatform {

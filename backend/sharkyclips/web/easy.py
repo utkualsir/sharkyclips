@@ -1102,12 +1102,13 @@ def api_sample() -> dict:
     A = _app()
     project = sample.prepare()
     if (project.dir / "highlights.json").is_file() and project.source_path is not None:
+        sample.localize(project)
         return {"project_id": project.id, "job": None}
     running = next((j for j in A.jobs.list() if j.get("kind") == "import" and j.get("status") in ("queued", "running")
                     and (j.get("params") or {}).get("sample")), None)
     if running:
         return {"project_id": None, "job": running}
-    job = A.submit_import(str(sample.VIDEO.resolve()), "gaming", "auto", sample.TITLE,
+    job = A.submit_import(str(sample.VIDEO.resolve()), "gaming", "auto", sample.texts()[0],
                           extra={"easy": True, "mode_auto": False, "sample": True, "full_upload": False})
     return {"project_id": None, "job": job.to_dict()}
 
@@ -1831,6 +1832,10 @@ def api_library() -> dict:
 def _tpl_titles(project: Project, c: dict, lang: str | None) -> list[str]:
     """1.2.53: titles without the LLM (slow PC / LLM off / not analysed yet), never raw text only."""
     try:
+        from .. import sample
+
+        if sample.is_sample(project):
+            return [sample.clip_title(c)]
         from .. import languages
         from ..titles import banks, templates
 
