@@ -210,6 +210,25 @@ try {
       if (!page.url().endsWith("#/settings")) undone.push(ms);
     }
     check(!undone.length, `Edit: closed and on to another page, that page stays (undone after ${undone.join(", ") || "-"} ms)`);
+    // 1.2.127: the same on a PC that is busy for a moment right then (the browser tells both steps in another order)
+    const late = [];
+    for (const ms of [0, 5, 60]) {
+      await page.goto(`${base}/#/p/${P}`);
+      await edit();
+      await page.evaluate(async (ms) => {
+        const back = history.back.bind(history);
+        const called = new Promise((r) => (history.back = () => (back(), r(true))));
+        document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        const ok = await Promise.race([called, new Promise((r) => setTimeout(() => r(false), 5000))]);
+        history.back = back;
+        if (!ok) throw new Error("the window did not close");
+        location.hash = "#/settings";
+        for (const end = performance.now() + ms; performance.now() < end; );
+      }, ms);
+      await page.waitForTimeout(600);
+      if (!page.url().endsWith("#/settings")) late.push(ms);
+    }
+    check(!late.length, `Edit: the same on a busy PC (undone after ${late.join(", ") || "-"} ms)`);
     check(!errors.length, `no page errors (${errors.slice(0, 2).join(" | ")})`);
     await ctx.close();
   }

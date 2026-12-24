@@ -20,8 +20,14 @@ function dropStep(): void {
       location.hash = went;
     }
   };
+  // 1.2.127: on a busy PC both steps are over before the first "hashchange" is told (that one always comes later);
+  // "popstate" is told at once, for the page somebody opened too
   const landed = () => {
-    if (!went && location.hash === here) end(); // nobody went anywhere
+    if (location.hash !== here) went = location.hash;
+    else {
+      end();
+      if (went) location.hash = went;
+    }
   };
   const timer = window.setTimeout(end, 1500);
   window.addEventListener("hashchange", moved);
