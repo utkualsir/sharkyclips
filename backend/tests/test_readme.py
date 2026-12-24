@@ -47,14 +47,24 @@ def test_readme_links_every_language(name):
             assert f'href="{other}"' in head, f"{name} does not link {other} at the top"
 
 
-@pytest.mark.parametrize("name", FILES)
-def test_readme_points_at_current_version(name):
-    text = _read(name)
-    assert f"-{VERSION}-0E1A33" in text, f"{name}: the version badge is not {VERSION}"
-    url = f"https://github.com/utkualsir/sharkyclips/releases/download/v{VERSION}/SharkyClips-Setup-{VERSION}.exe"
-    assert url in text, f"{name}: the download button does not point at the {VERSION} installer"
-    old = set(re.findall(r"SharkyClips-Setup-(\d+\.\d+\.\d+)\.exe", text)) - {VERSION}
-    assert not old, f"{name} still names an old installer: {old}"
+def _num(v: str) -> tuple[int, ...]:
+    return tuple(int(x) for x in v.split("."))
+
+
+def test_readmes_offer_one_released_version():
+    """All 12 name the same version, never a higher one than VERSION. It may be an older one: the download button
+    stays on the last release that HAS its installer (1.2.129 had none for hours, and the button was dead)."""
+    offered = set()
+    for name in FILES:
+        text = _read(name)
+        found = set(re.findall(r"SharkyClips-Setup-(\d+\.\d+\.\d+)\.exe", text))
+        assert len(found) == 1, f"{name} names these installers: {found}"
+        v = found.pop()
+        assert f"https://github.com/utkualsir/sharkyclips/releases/download/v{v}/SharkyClips-Setup-{v}.exe" in text, name
+        assert f"-{v}-0E1A33" in text, f"{name}: the version badge is not {v}"
+        offered.add(v)
+    assert len(offered) == 1, f"the READMEs offer different versions: {offered}"
+    assert _num(offered.pop()) <= _num(VERSION)
 
 
 @pytest.mark.parametrize("name", FILES)
