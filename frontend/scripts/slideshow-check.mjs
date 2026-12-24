@@ -510,7 +510,12 @@ try {
   if (await id("sl-tidy").count()) fail("it asks a second time");
   await page.keyboard.press("Control+y");
   await until("without them again", async () => (await count()) === 90);
+  at = Date.now();
   await id("sl-many").waitFor({ timeout: 30000 });
+  times.many_question = Date.now() - at;
+  say(`the question about many photos came after ${times.many_question} ms`);
+  // 1.2.129: it came only when something else redrew the page (18 to 20 s without the AI); now it takes about 1 s
+  if (times.many_question > 12000) fail(`the question about many photos took ${times.many_question} ms`);
   if ((await page.locator('[data-testid^="sl-many-"][data-tip="1"]').count()) !== 1) fail("there is no suggestion for many photos");
   await screen("many");
   const hundred = await server(many);

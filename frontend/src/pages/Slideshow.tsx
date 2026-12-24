@@ -364,9 +364,10 @@ export function SlideshowEditor({ id }: { id: string }) {
   // it looks at the photos while the video is being watched, and again when the photos, the kind or the subject change
   const wanted = all && !tidy && !v.words.fresh ? JSON.stringify([v.photos.map((p) => p.id).sort(), v.kind.value, v.settings.subject]) : "";
   const tried = useRef("");
+  const [asking, setAsking] = useState(false); // it has asked once: a state, so the page shows it at once (without the AI no job comes to do that)
   const texts = job("slideshow_texts");
   const looking = texts?.status === "queued" || texts?.status === "running";
-  const many = all && mode === "edit" && !tidy && v.many.ask && (v.kind.sure || (!looking && tried.current !== "")); // the advice needs to know what they show
+  const many = all && mode === "edit" && !tidy && v.many.ask && (v.kind.sure || (!looking && asking)); // the advice needs to know what they show
   // "Write the words for us" found words for every step, or it says that it did not
   const caps = job("slideshow_captions");
   const capsAsked = useRef(false);
@@ -377,7 +378,7 @@ export function SlideshowEditor({ id }: { id: string }) {
     if (caps?.result?.written === 0) note({ id: "cap", kind: "info", text: t("slideshow.cap_none") });
   }, [capsDone]); // eslint-disable-line react-hooks/exhaustive-deps
   // 1.2.119: a lesson with many photos gets its best ones by itself; one tap brings all of them back
-  const auto = all && mode === "edit" && !tidy && v.many.auto && (v.kind.sure || !!v.kind.own || (!looking && tried.current !== ""));
+  const auto = all && mode === "edit" && !tidy && v.many.auto && (v.kind.sure || !!v.kind.own || (!looking && asking));
   const picking = useRef(false);
   useEffect(() => {
     if (!auto || picking.current) return;
@@ -392,6 +393,7 @@ export function SlideshowEditor({ id }: { id: string }) {
     if (!wanted || tried.current === wanted) return;
     const tm = window.setTimeout(() => {
       tried.current = wanted;
+      setAsking(true);
       slideshowApi.words(id).catch(() => {});
     }, 800);
     return () => window.clearTimeout(tm);
