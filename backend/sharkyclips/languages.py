@@ -67,7 +67,10 @@ def _macos_languages() -> str:
     """Asked once: the settings are read many times before the first save."""
     import subprocess
 
-    return subprocess.run(["/usr/bin/defaults", "read", "-g", "AppleLanguages"], capture_output=True, text=True, timeout=5).stdout
+    from .procs import no_window
+
+    return subprocess.run(["/usr/bin/defaults", "read", "-g", "AppleLanguages"], capture_output=True, text=True, timeout=5,
+                          **no_window()).stdout
 
 
 def system_language() -> str:
