@@ -26,19 +26,26 @@ REPO = "utkualsir/sharkyclips"
 UA = "sharkyclips-site-check"
 
 
-def _get(url: str, api: bool = False) -> bytes:
-    headers = {"User-Agent": UA}
+def _get(url: str, api: bool = False, accept: str = "application/vnd.github+json") -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
     if api:
-        headers["Accept"] = "application/vnd.github+json"
-        if os.environ.get("GITHUB_TOKEN"):
-            headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
-    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as r:  # noqa: S310 (https only)
+        req.add_header("Accept", accept)
+        if os.environ.get("GITHUB_TOKEN"):  # never sent on to the file server a download is redirected to
+            req.add_unredirected_header("Authorization", f"Bearer {os.environ['GITHUB_TOKEN']}")
+    with urllib.request.urlopen(req, timeout=60) as r:  # noqa: S310 (https only)
         return r.read()
 
 
-def latest_release(repo: str = REPO) -> dict:
-    """The newest published release: version, installer sizes and the checksums from its .sha256 files."""
-    rel = json.loads(_get(f"https://api.github.com/repos/{repo}/releases/latest", api=True))
+def latest_release(repo: str = REPO, tag: str | None = None) -> dict:
+    """The newest published release: version, installer sizes and the checksums from its .sha256 files.
+    tag (1.2.130): that release instead, a draft too (needs a GITHUB_TOKEN that may write releases)."""
+    if tag:
+        rels = json.loads(_get(f"https://api.github.com/repos/{repo}/releases?per_page=100", api=True))
+        rel = next((r for r in rels if r.get("tag_name") == tag), None)
+        if rel is None:
+            raise SystemExit(f"no release {tag} (is it a draft and the token can't see it?)")
+    else:
+        rel = json.loads(_get(f"https://api.github.com/repos/{repo}/releases/latest", api=True))
     version = rel["tag_name"].lstrip("v")
     assets = {a["name"]: a for a in rel.get("assets", [])}
     out: dict = {"version": version, "files": {}}
@@ -46,7 +53,8 @@ def latest_release(repo: str = REPO) -> dict:
         info: dict = {"name": name, "bytes": assets[name]["size"] if name in assets else None, "sha256": None}
         sha = assets.get(f"{name}.sha256")
         if sha:
-            h = _get(sha["browser_download_url"]).decode("utf-8", "replace").split()[0].lower()
+            raw = _get(sha["url"], api=True, accept="application/octet-stream") if tag else _get(sha["browser_download_url"])
+            h = raw.decode("utf-8", "replace").split()[0].lower()
             info["sha256"] = h if re.fullmatch(r"[0-9a-f]{64}", h) else None
         out["files"][kind] = info
     return out
@@ -95,8 +103,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--site", default=str(HERE.parent / "site"), help="built folder or live URL")
     ap.add_argument("--repo", default=REPO)
     ap.add_argument("--wait", type=int, default=0, help="keep retrying for this many seconds (Pages deploy)")
+    ap.add_argument("--tag", default=None, help="compare with this release (a draft too), not with the newest public one")
     a = ap.parse_args(argv)
-    rel = latest_release(a.repo)
+    rel = latest_release(a.repo, a.tag)
     deadline = time.monotonic() + a.wait
     while True:
         try:

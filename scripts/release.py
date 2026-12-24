@@ -1,0 +1,281 @@
+"""The release steps (1.2.130). A version is public only when every one of its files is there and checked.
+
+1.2.129 was published first and built afterwards: the build stopped, and for hours the download button and the release
+page offered an installer that did not exist. Now installer.yml ("Release") does it the other way round:
+
+    gate      CI is green for exactly this commit (a job that never got a machine is asked for once more, nothing else is)
+    draft     a DRAFT release: nobody sees it, there is no tag, the app offers nothing
+    (jobs)    installer + smoke test, install.sh, the website: attached to the draft
+    publish   every file is there, its SHA-256 is right, the website fits: only then public + "latest" (this makes the tag)
+    live      the public download link really gives the checked installer
+
+and by hand afterwards, on the owner's PC:
+
+    readme    the 12 READMEs offer the new version; refuses while the public link doesn't give the right file
+
+    python scripts/release.py gate|draft|publish|live|readme [--sha SHA]
+
+Standard library + the gh CLI (GH_TOKEN / GH_REPO in the workflow).
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+REPO = os.environ.get("GH_REPO") or "utkualsir/sharkyclips"
+README_FILES = ["README.md", *(f"README.{x}.md" for x in ("tr", "es", "pt", "de", "fr", "hu", "pl", "ru", "ar", "zh", "ja"))]
+MIN_SETUP = 200_000_000  # the installer is about 390 MB: a cut-off file never goes out
+
+
+def version(root: Path = ROOT) -> str:
+    return (root / "VERSION").read_text(encoding="utf-8").strip()
+
+
+def names(v: str) -> list[str]:
+    """Every file a release must have."""
+    setup = f"SharkyClips-Setup-{v}.exe"
+    return [setup, f"{setup}.sha256", "install.sh", "install.sh.sha256", f"website-{v}.zip"]
+
+
+def gh(*args: str) -> str:
+    kw = {"creationflags": subprocess.CREATE_NO_WINDOW} if sys.platform == "win32" else {}
+    res = subprocess.run(["gh", *args], capture_output=True, text=True, encoding="utf-8", **kw)
+    if res.returncode:
+        raise SystemExit(f"gh {' '.join(args[:3])} failed: {(res.stderr or res.stdout).strip()[:500]}")
+    return res.stdout
+
+
+def notes(v: str, root: Path = ROOT) -> str:
+    m = re.search(rf"(?ms)^## \[{re.escape(v)}\][^\n]*\n(.*?)(?=^## \[|\Z)", (root / "CHANGELOG.md").read_text(encoding="utf-8"))
+    if not m or not m.group(1).strip():
+        raise SystemExit(f"CHANGELOG.md has no entry for {v}")
+    return m.group(1).strip() + "\n"
+
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        while block := f.read(1 << 20):
+            h.update(block)
+    return h.hexdigest()
+
+
+# ------------------------------------------------------------------ gate
+
+
+def never_started(job: dict) -> bool:
+    """GitHub had no machine for this job (macOS, "not acquired by Runner"): not one step ran, nothing was tested."""
+    return job.get("conclusion") in ("cancelled", "failure") and not job.get("runner_name") and not job.get("steps")
+
+
+def verdict(run: dict | None, jobs: list[dict], asked: set[str]) -> tuple[str, list[dict]]:
+    """("green" | "wait" | "again" | "red", the jobs it is about)."""
+    if run is None or run.get("status") != "completed":
+        return "wait", []
+    if run.get("conclusion") == "success":
+        return "green", []
+    bad = [j for j in jobs if j.get("conclusion") not in ("success", "skipped", "neutral")]
+    lost = [j for j in bad if never_started(j)]
+    if bad and len(lost) == len(bad) and not any(j["name"] in asked for j in lost):
+        return "again", lost
+    return "red", bad
+
+
+def gate(sha: str, wait_s: float = 5400, api=None, sleep=time.sleep, clock=time.monotonic) -> None:
+    api = api or (lambda *a: json.loads(gh("api", *a) or "{}"))
+    end, asked, missing = clock() + wait_s, set(), 0
+    while True:
+        runs = api(f"repos/{REPO}/actions/workflows/ci.yml/runs?head_sha={sha}&per_page=20")["workflow_runs"]
+        runs = [r for r in runs if r.get("head_sha") == sha]
+        run = max(runs, key=lambda r: (r.get("run_number") or 0), default=None)
+        missing = missing + 1 if run is None else 0
+        if missing > 10:
+            raise SystemExit(f"CI never ran for {sha[:10]}: push it to main first")
+        jobs = [] if run is None or run.get("status") != "completed" else \
+            api(f"repos/{REPO}/actions/runs/{run['id']}/jobs?per_page=100")["jobs"]
+        what, about = verdict(run, jobs, asked)
+        if what == "green":
+            print(f"CI #{run['run_number']} is green for {sha[:10]}")
+            return
+        if what == "red":
+            raise SystemExit(f"CI #{run['run_number']} is not green for {sha[:10]}: " + ", ".join(j["name"] for j in about) +
+                             "\nFind the cause and fix it; a red test is never just started again.")
+        if what == "again":
+            for j in about:
+                asked.add(j["name"])
+                print(f"GitHub had no machine for '{j['name']}' (no step ran): asking for it once more")
+                api("-X", "POST", f"repos/{REPO}/actions/jobs/{j['id']}/rerun")
+        if clock() > end:
+            raise SystemExit(f"CI did not finish for {sha[:10]} in time")
+        sleep(60)
+
+
+# ------------------------------------------------------------------ draft / publish
+
+
+def find(tag: str) -> dict | None:
+    """The release of a tag, drafts too (only the list knows them)."""
+    pages = json.loads(gh("api", "--paginate", "--slurp", f"repos/{REPO}/releases?per_page=100"))
+    return next((r for page in pages for r in page if r.get("tag_name") == tag), None)
+
+
+def draft(sha: str) -> None:
+    v = version()
+    tag = f"v{v}"
+    text = notes(v)
+    rel = find(tag)
+    if rel and not rel["draft"]:
+        raise SystemExit(f"{tag} is already published: raise VERSION for a new release")
+    if any(r["ref"] == f"refs/tags/{tag}" for r in json.loads(gh("api", f"repos/{REPO}/git/matching-refs/tags/{tag}"))):
+        raise SystemExit(f"the tag {tag} exists without a published release: the tag is made by publishing, never before")
+    with tempfile.TemporaryDirectory() as tmp:
+        f = Path(tmp) / "notes.md"
+        f.write_text(text, encoding="utf-8", newline="\n")
+        if rel:
+            for a in rel.get("assets") or []:  # files of an earlier try belong to another build
+                gh("api", "-X", "DELETE", f"repos/{REPO}/releases/assets/{a['id']}")
+            gh("api", "-X", "PATCH", f"repos/{REPO}/releases/{rel['id']}", "-f", f"target_commitish={sha}", "-F", f"body=@{f}")
+        else:
+            gh("release", "create", tag, "--repo", REPO, "--draft", "--target", sha, "--title", f"SharkyClips {v}", "--notes-file", str(f))
+    print(f"draft release {tag} at {sha[:10]} (nobody sees it yet)")
+
+
+def problems(folder: Path, v: str, digests: dict[str, str] | None = None) -> list[str]:
+    """What is wrong with a release's downloaded files (empty = ready to go public)."""
+    out = [f"{n} is missing" for n in names(v) if not (folder / n).is_file()]
+    if out:
+        return out
+    setup = folder / names(v)[0]
+    if setup.stat().st_size < MIN_SETUP:
+        out.append(f"{setup.name} has only {setup.stat().st_size} bytes")
+    if setup.open("rb").read(2) != b"MZ":
+        out.append(f"{setup.name} is not a Windows program")
+    real = {n: sha256(folder / n) for n in names(v)}
+    for n in (setup.name, "install.sh"):
+        line = (folder / f"{n}.sha256").read_text(encoding="utf-8").split()
+        if not line or line[0].lower() != real[n] or (len(line) > 1 and line[-1].lstrip("*") != n):
+            out.append(f"{n}.sha256 does not fit {n}")
+    for n, d in (digests or {}).items():
+        if n in real and d.startswith("sha256:") and d[7:].lower() != real[n]:
+            out.append(f"{n}: GitHub's own checksum differs")
+    try:
+        with zipfile.ZipFile(folder / f"website-{v}.zip") as z:
+            site = json.loads(z.read("release.json"))
+            page = z.read("download.html").decode("utf-8")
+    except (zipfile.BadZipFile, KeyError, ValueError) as exc:
+        return [*out, f"website-{v}.zip is broken: {exc!r}"]
+    if site.get("version") != v:
+        out.append(f"the website offers {site.get('version')}")
+    for kind, n in (("setup", setup.name), ("install_sh", "install.sh")):
+        if ((site.get("files") or {}).get(kind) or {}).get("sha256") != real[n] or real[n] not in page:
+            out.append(f"the website shows another checksum for {n}")
+    return out
+
+
+def publish(sha: str) -> None:
+    v = version()
+    tag = f"v{v}"
+    rel = find(tag)
+    if rel is None:
+        raise SystemExit(f"there is no draft for {tag}")
+    if not rel["draft"]:
+        print(f"{tag} is already public")
+        return
+    if rel["target_commitish"] != sha:
+        raise SystemExit(f"the draft belongs to {rel['target_commitish'][:10]}, not to {sha[:10]}")
+    with tempfile.TemporaryDirectory() as tmp:
+        gh("release", "download", tag, "--repo", REPO, "--dir", tmp)
+        bad = problems(Path(tmp), v, {a["name"]: str(a.get("digest") or "") for a in rel["assets"]})
+    if bad:
+        raise SystemExit(f"{tag} stays a draft:\n" + "\n".join(f"  - {b}" for b in bad))
+    try:
+        gh("api", "-X", "PATCH", f"repos/{REPO}/releases/{rel['id']}", "-F", "draft=false", "-F", "prerelease=false", "-f", "make_latest=true")
+    except SystemExit as exc:  # the workflow's own token may not make a tag when main got newer workflow files meanwhile
+        raise SystemExit(f"{exc}\nEverything is checked. Publish it by hand, then re-run this job:\n"
+                         f"  gh release edit {tag} --draft=false --latest") from exc
+    print(f"{tag} is public: " + ", ".join(names(v)))
+
+
+# ------------------------------------------------------------------ after publishing
+
+
+def _fetch(url: str, dest: Path) -> None:
+    req = urllib.request.Request(url, headers={"User-Agent": "sharkyclips-release-check"})  # no token: like a visitor
+    with urllib.request.urlopen(req, timeout=120) as r, dest.open("wb") as f:  # noqa: S310 (https only)
+        while block := r.read(1 << 20):
+            f.write(block)
+
+
+def live(v: str | None = None, tries: int = 10, sleep=time.sleep, fetch=_fetch) -> str:
+    """Download the installer from the public link, like a visitor, and check it. Returns its SHA-256."""
+    v = v or version()
+    name = names(v)[0]
+    url = f"https://github.com/{REPO}/releases/download/v{v}/{name}"
+    last = ""
+    with tempfile.TemporaryDirectory() as tmp:
+        for k in range(tries):
+            try:
+                fetch(f"{url}.sha256", Path(tmp) / "sum")
+                fetch(url, Path(tmp) / name)
+            except OSError as exc:
+                last = repr(exc)
+            else:
+                want, got = (Path(tmp) / "sum").read_text(encoding="utf-8").split()[0].lower(), sha256(Path(tmp) / name)
+                if want == got:
+                    print(f"{url}\n  downloaded, SHA-256 {got}: right")
+                    return got
+                last = f"SHA-256 {got} instead of {want}"
+            if k < tries - 1:
+                sleep(15)
+    raise SystemExit(f"{url} does not give the installer: {last}")
+
+
+def move_readmes(v: str, root: Path = ROOT) -> list[str]:
+    """Badge, link and file names of all 12 READMEs to version v."""
+    done = []
+    for f in README_FILES:
+        text = (root / f).read_bytes().decode("utf-8")
+        old = set(re.findall(r"SharkyClips-Setup-(\d+\.\d+\.\d+)\.exe", text))
+        if len(old) != 1:
+            raise SystemExit(f"{f} names these installers: {old}")
+        new = text.replace(old.pop(), v)
+        if new != text:
+            (root / f).write_bytes(new.encode("utf-8"))
+            done.append(f)
+    return done
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("step", choices=["gate", "draft", "publish", "live", "readme"])
+    ap.add_argument("--sha", default=os.environ.get("GITHUB_SHA") or "")
+    a = ap.parse_args(argv)
+    if a.step in ("gate", "draft", "publish") and not re.fullmatch(r"[0-9a-f]{40}", a.sha):
+        ap.error("--sha: the full commit is needed")
+    if a.step == "gate":
+        gate(a.sha)
+    elif a.step == "draft":
+        draft(a.sha)
+    elif a.step == "publish":
+        publish(a.sha)
+    else:
+        live()
+        if a.step == "readme":
+            print("changed:", ", ".join(move_readmes(version())) or "nothing")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

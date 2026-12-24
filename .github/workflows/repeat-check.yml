@@ -1,5 +1,5 @@
-# 1.2.112: the same browser check several times in a row on fresh machines (one after another, the first failure
-# stops it): how a fix of a check that failed only sometimes is proven. Started by hand: gh workflow run repeat-check.yml
+# 1.2.112: the same browser checks several times on fresh machines: how a fix of a check that failed only
+# sometimes is proven (every round must pass). Started by hand: gh workflow run repeat-check.yml --ref <branch>
 name: Repeat check
 on:
   workflow_dispatch:
@@ -8,17 +8,15 @@ permissions:
   contents: read
 
 jobs:
-  simple-flow:
-    name: Simple flow, round ${{ matrix.round }}
+  rounds:
+    name: ${{ matrix.what }}, round ${{ matrix.round }}
     runs-on: windows-latest
-    timeout-minutes: 25
-    defaults:
-      run:
-        shell: bash
+    timeout-minutes: 30
     strategy:
-      fail-fast: true
-      max-parallel: 1
+      fail-fast: false  # 1.2.130: every round reports: "1 of 5" and "5 of 5" are different findings
+      max-parallel: 5
       matrix:
+        what: [swipe, simple]
         round: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -26,4 +24,4 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/golden-path
         with:
-          only: simple
+          only: ${{ matrix.what }}

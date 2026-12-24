@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+    branches: ["**"]  # 1.2.130: not the tags: a tag is made by the release, from a commit whose CI is green already
   pull_request:
   workflow_dispatch:
 
@@ -41,14 +42,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r "$RUNNER_TEMP/requirements-ci.txt" -r backend/requirements-dev.txt
       - name: Install ffmpeg (the export tests encode with it)
-        timeout-minutes: 10
-        run: |
-          if [ "$RUNNER_OS" = "Windows" ]; then
-            choco install ffmpeg -y --no-progress
-          else
-            sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
-          fi
-          ffmpeg -hide_banner -version | head -1
+        uses: ./.github/actions/ffmpeg
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0 · Node 24 runs frontend/src/previewMath.ts in test_preview_math.py
         with:
           node-version: 24
@@ -69,8 +63,8 @@ jobs:
   golden-path:
     # 1.2.80 (docs/core-flow-fix.md): the app's main job end to end on the real app, Windows. Drop
     # the sample video in Easy mode -> project page with progress -> real Whisper -> highlights ->
-    # rendered clips with titles and bleep checks -> one clip shared to a fake YouTube. The release
-    # workflow (installer.yml) runs the same check and stops the release when it fails.
+    # rendered clips with titles and bleep checks -> one clip shared to a fake YouTube. A release
+    # (installer.yml) waits until this workflow is green for its commit.
     name: Golden path (drop -> clips -> share, Windows)
     runs-on: windows-latest
     timeout-minutes: 65  # 1.2.90: + Swipe to pick (about 10 min)

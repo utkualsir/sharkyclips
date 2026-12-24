@@ -1,87 +1,112 @@
 name: Windows installer
 
-# 1.2.56: on every version tag, build the one-click installer on a clean Windows runner, install it
-# silently, start it like a double-click, check the UI / doctor / a CPU render, uninstall it, then
-# attach SharkyClips-Setup-<v>.exe + .sha256 to that tag's GitHub Release.
+# 1.2.56: build the one-click installer on a clean Windows runner, install it silently, start it like a
+# double-click, check the UI / doctor / a CPU render, uninstall it.
+# 1.2.130: started by hand, and with "release" it is the whole release (scripts/release.py): CI must be green for
+# exactly this commit -> a DRAFT release -> installer, install.sh and website attached -> every file and SHA-256
+# checked -> only then public (that makes the tag). Before, the release was public first and 1.2.129 stood there
+# without any file when this workflow stopped.
+#   gh workflow run installer.yml --ref main -f release=true       a release of VERSION on main
+#   gh workflow run installer.yml --ref <branch>                   only build and test the installer
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Release VERSION (main only). Off: only build and test the installer."
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: installer-${{ github.ref }}
+  group: installer-${{ inputs.release && 'release' || github.ref }}
   cancel-in-progress: false
 
 jobs:
-  golden-path:
-    # 1.2.80 (docs/core-flow-fix.md): no release while the app's main job is broken. The same
-    # end-to-end check as CI (drop -> clips -> share on the real app); every job below waits for it.
-    name: Golden path (drop -> clips -> share)
-    runs-on: windows-latest
-    timeout-minutes: 65  # 1.2.90: + Swipe to pick (about 10 min)
+  gate:
+    name: CI is green for this commit
+    if: inputs.release
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      actions: write  # ask once more for a machine when GitHub had none (never for a red test)
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Releases come from main
+        run: test "$GITHUB_REF" = "refs/heads/main" || { echo "a release is made from main, not from $GITHUB_REF"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Wait for CI
+        run: python3 scripts/release.py gate
+
+  draft:
+    name: Draft release (nobody sees it yet)
+    needs: [gate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write  # a draft release
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/golden-path
+      - run: python3 scripts/release.py draft
 
   macos-script:
-    # issue #20: the README's macOS steps download install.sh from the latest release, but no
-    # release had it. Its own job, so a failed Windows build never holds the Mac script back.
+    # issue #20: the README's macOS steps download install.sh from the latest release
     name: Attach install.sh (macOS)
-    needs: [golden-path]
-    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [draft]
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 10
     permissions:
       contents: write  # gh release upload
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Attach install.sh to the GitHub Release
+      - name: Attach install.sh to the draft
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           v="$(tr -d '[:space:]' < VERSION)"
-          test "v$v" = "${GITHUB_REF_NAME}" || { echo "VERSION $v != tag ${GITHUB_REF_NAME}"; exit 1; }
           bash -n install.sh
           sha256sum install.sh > install.sh.sha256
-          for i in $(seq 1 60); do gh release view "v$v" >/dev/null 2>&1 && break; echo "waiting for release v$v ..."; sleep 30; done
           gh release upload "v$v" install.sh install.sh.sha256 --clobber
           cat install.sh.sha256
 
   website:
-    # 1.2.78: 1.2.77 shipped while the website still offered 1.2.76. After the installer and
-    # install.sh are attached, build the website with this release's real version, sizes and
-    # SHA-256 (and its Updates page) and attach it as website-<v>.zip; the site repo's own hourly
-    # workflow puts it live (docs/sitegen/site-repo/) and "Website matches the release" checks it daily.
-    name: Publish the website
+    # 1.2.78: build the website with this release's real version, sizes and SHA-256 (and its Updates page) and
+    # attach it as website-<v>.zip; the site repo's own workflow puts it live once the release is public
+    # (docs/sitegen/site-repo/) and "Website matches the release" checks it daily.
+    name: Build the website
     needs: [macos-script, build-test-release]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: ${{ !cancelled() && needs.macos-script.result == 'success' && needs.build-test-release.result == 'success' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     permissions:
-      contents: write  # gh release upload
-      issues: write  # 1.2.101: the site watchdog's issue when the website doesn't take the release
+      contents: write  # read the draft, gh release upload
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Build the site with the release's sizes and checksums
+      - name: Build the site with the draft's sizes and checksums
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           v="$(tr -d '[:space:]' < VERSION)"
-          test "v$v" = "${GITHUB_REF_NAME}" || { echo "VERSION $v != tag ${GITHUB_REF_NAME}"; exit 1; }
           python3 docs/sitegen/build.py --stats --require-release
-          python3 docs/sitegen/check_release.py --site docs/site
-      - name: Attach website-<v>.zip to the GitHub Release
+          python3 docs/sitegen/check_release.py --site docs/site --tag "v$v"
+      - name: Attach website-<v>.zip to the draft
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -90,7 +115,44 @@ jobs:
           (cd docs/site && python3 -c "import pathlib,sys,zipfile; z=zipfile.ZipFile(sys.argv[1],'w',zipfile.ZIP_DEFLATED); [z.write(p, p.as_posix()) for p in sorted(pathlib.Path('.').rglob('*')) if p.is_file()]; z.close()" "../../website-$v.zip")
           gh release upload "v$v" "website-$v.zip" --clobber
           ls -l "website-$v.zip"
-      - name: The live website takes the release (watchdog; issue when it doesn't)
+
+  publish:
+    name: Check every file, then publish
+    needs: [website]
+    if: ${{ !cancelled() && needs.website.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write  # draft -> public
+      actions: write  # start "Tell issues their fix is out" (a release made with this token starts no workflow)
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Every file there, every SHA-256 right -> public
+        run: python3 scripts/release.py publish
+      - name: The public download link gives the checked installer
+        run: python3 scripts/release.py live
+      - name: Tell issues their fix is out
+        run: gh workflow run release-comment.yml --ref main -f "tag=v$(tr -d '[:space:]' < VERSION)"
+
+  site-live:
+    name: The live website takes the release
+    needs: [publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      issues: write  # 1.2.101: the site watchdog's issue when the website doesn't take the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Watchdog (an issue when it doesn't)
         # 1.2.101: the site repo's chain looks for a new release every 2 minutes, so the site should be live
         # within ~20 min; otherwise one "[site-watchdog]" issue tells the owner (closed again by itself)
         env:
@@ -99,7 +161,8 @@ jobs:
 
   build-test-release:
     name: Build, install, smoke test, uninstall
-    needs: [golden-path]
+    needs: [draft]
+    if: ${{ !cancelled() && (!inputs.release || needs.draft.result == 'success') }}  # (without a release there is no draft)
     runs-on: windows-latest
     timeout-minutes: 75
     permissions:
@@ -111,12 +174,6 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Version matches the tag
-        if: startsWith(github.ref, 'refs/tags/v')
-        shell: bash
-        run: |
-          v="$(tr -d '[:space:]' < VERSION)"
-          test "v$v" = "${GITHUB_REF_NAME}" || { echo "VERSION $v != tag ${GITHUB_REF_NAME}"; exit 1; }
       - name: Inno Setup
         shell: pwsh
         run: |
@@ -140,8 +197,8 @@ jobs:
       - name: Smoke test (silent install, launch, UI, one-click YouTube, doctor, CPU render, uninstall)
         shell: powershell
         env:
-          # 1.2.104: a tag build must connect YouTube with one click; other builds (forks, PRs) may have no client
-          SHARKYCLIPS_EXPECT_GOOGLE: ${{ startsWith(github.ref, 'refs/tags/v') && '1' || '' }}
+          # 1.2.104: a release must connect YouTube with one click; other builds (forks, PRs) may have no client
+          SHARKYCLIPS_EXPECT_GOOGLE: ${{ inputs.release && '1' || '' }}
         run: |
           $v = (Get-Content VERSION -Raw).Trim()
           ./installer/windows/ci_smoke.ps1 -Setup "installer/dist/SharkyClips-Setup-$v.exe" -Report installer/dist/smoke.json
@@ -161,20 +218,18 @@ jobs:
             installer/dist/logs/
             installer/dist/smoke.json
           if-no-files-found: ignore
-      - name: Attach to the GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Attach to the draft release
+        if: inputs.release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           v="$(tr -d '[:space:]' < VERSION)"
-          # the release is created right after the tag is pushed (CLAUDE.md release steps); wait for it
-          for i in $(seq 1 60); do gh release view "v$v" >/dev/null 2>&1 && break; echo "waiting for release v$v ..."; sleep 30; done
           gh release upload "v$v" "installer/dist/SharkyClips-Setup-$v.exe" "installer/dist/SharkyClips-Setup-$v.exe.sha256" --clobber
           cat "installer/dist/SharkyClips-Setup-$v.exe.sha256"
           cat installer/dist/smoke.json
-      - name: Installer as a build artifact (manual runs)
-        if: "!startsWith(github.ref, 'refs/tags/v')"
+      - name: Installer as a build artifact (no release)
+        if: ${{ !inputs.release }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: SharkyClips-Setup

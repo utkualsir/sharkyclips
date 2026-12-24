@@ -39,21 +39,15 @@ def test_launcher_finds_homebrew_tools():
 
 def test_every_release_gets_install_sh():
     """Issue #20: the README tells Mac users to download install.sh from the latest release, so
-    the tag workflow must attach it, in a job that doesn't wait for the Windows installer."""
+    the release workflow must attach it, in a job that doesn't wait for the Windows installer."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "**`install.sh`** from the [latest release]" in readme
     flow = (ROOT / ".github" / "workflows" / "installer.yml").read_text(encoding="utf-8")
-    assert re.search(r'push:\s*\n\s*tags: \["v\*"\]', flow)
     # the jobs are the 2-space-indented keys under `jobs:`
     jobs = dict(re.findall(r"(?m)^  ([\w-]+):\n((?:(?:    .*)?\n)+)", flow.split("\njobs:\n", 1)[1]))
     job = jobs["macos-script"]
-    # 1.2.80: it waits only for the golden path (no release while the core flow is broken), never
-    # for the Windows installer build
-    needs = re.search(r"needs: \[([^\]]*)\]", job)
-    assert needs is None or needs.group(1).strip() == "golden-path", needs
-    assert "build-test-release" not in job and "contents: write" in job
-    gate = jobs["build-test-release"]
-    assert re.search(r"needs: \[golden-path\]", gate), "the installer must wait for the golden path"
+    # it waits only for the draft (whose gate is a green CI, golden path included), never for the Windows installer build
+    assert "needs: [draft]" in job and "build-test-release" not in job and "contents: write" in job
     assert 'gh release upload "v$v" install.sh install.sh.sha256' in job
 
 

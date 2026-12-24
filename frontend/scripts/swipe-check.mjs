@@ -78,6 +78,18 @@ process.on("uncaughtException", async (e) => {
 const renderJobs = async () => (await get("/api/jobs")).filter((j) => RENDER_KINDS.has(j.kind)).length;
 const deck = () => get(`/api/deck/${P}`);
 
+/** What a page that never got ready looked like: a picture, its text, its errors and what the server answers right now. */
+async function dump(page, name) {
+  const dir = process.env.GOLDEN_ARTIFACTS || shots;
+  const asked = {};
+  for (const u of [`/api/projects/${P}`, `/api/share/${P}`, "/api/jobs", "/api/settings"])
+    asked[u] = await api.request.get(base + u, { headers: H, timeout: 5000 }).then(async (r) => `${r.status()} ${(await r.text()).slice(0, 1500)}`, (e) => String(e));
+  const state = await page.evaluate(() => ({ url: location.href, lang: localStorage.getItem("cf-lang"), html: document.documentElement.outerHTML.slice(0, 400),
+    text: document.body.innerText.slice(0, 1500), dialogs: document.querySelectorAll(".modal-backdrop").length })).catch((e) => String(e));
+  console.error(`DUMP ${name}: ${JSON.stringify({ state, errors: page.errors, asked }, null, 1)}`);
+  if (dir) await page.screenshot({ path: `${dir}/swipe-${name}-${Date.now()}.png` }).catch(() => {});
+}
+
 async function open(ctx, opts = {}) {
   const page = await ctx.newPage();
   const errors = [];
@@ -85,7 +97,12 @@ async function open(ctx, opts = {}) {
   page.on("console", (m) => m.type() === "error" && !/favicon|ERR_ABORTED|net::|404|Failed to load resource/.test(m.text()) && errors.push(m.text()));
   page.errors = errors;
   await page.goto(`${base}/#/p/${P}`, { waitUntil: "load" });
-  await page.waitForSelector(".share-grid", { timeout: 30000 });
+  try {
+    await page.waitForSelector(".share-grid", { timeout: 30000 });
+  } catch (e) {
+    await dump(page, "board"); // 1.2.130: #413 (Japanese, once in 260 runs) left nothing to read: what was there instead?
+    throw e;
+  }
   if (opts.openDeck !== false) {
     await openQuickPick(page);
     await page.waitForSelector('[data-testid="swipe-deck"]');
@@ -224,8 +241,19 @@ if (PARTS.includes("flow")) {
     return el?.closest(".swp-card.depth-0") ? "" : (el ? `${el.tagName.toLowerCase()}.${el.className}` : "nothing");
   }, [cx, cy]);
   check(!under, `the drag starts on the top card${under ? ` (under the mouse: ${under})` : ""}`);
+  // SWIPE_SLOW_MS=40: a card that is really too slow to drag (how this check itself is checked: it must fail then)
+  if (process.env.SWIPE_SLOW_MS)
+    await page.evaluate((ms) => window.addEventListener("pointermove", () => { const t = performance.now(); while (performance.now() - t < ms); }, true), Number(process.env.SWIPE_SLOW_MS));
   await page.mouse.move(cx, cy);
   await page.mouse.down();
+  // 1.2.130: the card goes back and forth first. One short drag is only ~34 frames, and the "95 % line" of 34 frames is
+  // simply the second slowest one: two late frames of a busy CI machine failed a drag that was fine (#441, and #77,
+  // which stopped the release of 1.2.129). With 120+ frames the same rule measures the drag, not one hiccup.
+  const SWEEP = 96;
+  for (let i = 1; i <= SWEEP; i++) {
+    await page.mouse.move(cx + Math.sin((i / SWEEP) * Math.PI * 6) * 220, cy + Math.sin((i / SWEEP) * Math.PI * 3) * 16);
+    await page.waitForTimeout(16);
+  }
   let tint = 0;
   for (let i = 1; i <= 12; i++) {
     await page.mouse.move(cx + i * 25, cy + i * 2);
@@ -276,8 +304,9 @@ if (PARTS.includes("flow")) {
   say(`graphics: ${gpu}${software ? " (software drawing: 30 fps rule)" : ""}`);
   const dropped = ft.filter((d) => d > slowAt).length;
   say(`frame times during drag + fly: ${ft.length} frames, p95 ${p95.toFixed(1)} ms, worst ${worst.toFixed(1)} ms, >${slowAt.toFixed(0)} ms: ${dropped} (at rest ${idle.toFixed(1)} ms)`);
-  check(ft.length >= 25 && p95 <= okP95 && dropped <= 2,
-    `the drag and the fly-out run smoothly (p95 <= ${okP95.toFixed(0)} ms, at most 2 slow frames; ${software ? "30 fps without a graphics card" : "60 fps on a 60 Hz screen"})`);
+  const maySlow = Math.max(2, Math.floor(ft.length * 0.02));
+  check(ft.length >= 90 && p95 <= okP95 && dropped <= maySlow,
+    `the drag and the fly-out run smoothly (90+ frames, p95 <= ${okP95.toFixed(0)} ms, at most ${maySlow} slow frames; ${software ? "30 fps without a graphics card" : "60 fps on a 60 Hz screen"})`);
   check((await topId(page)) === second && (await count(page)).replace(/\s/g, "") === `2/${N}`, "drag right picked it: the next card, 2 / N");
   const smooth = await page.waitForFunction(() => {
     const v = document.querySelector(".swp-card.depth-0 video");

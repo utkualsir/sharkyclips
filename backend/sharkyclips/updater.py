@@ -22,6 +22,7 @@ The server then restarts itself (see `cli.py serve`, exit code RESTART_CODE).
     checked is exactly what gets installed (a commit pushed in between is never picked up).
   * Settings key "update_require_signed": true also needs `git verify-tag` to pass (a signed tag).
   * git itself checks every object's hash, and the transport is https to github.com.
+  * 1.2.130: the release must be published with its installer and checksum (files_out), never just a tag.
 
 1.2.56 installed copies (the Windows installer, appinstall.is_installer()):
   * the latest GitHub release of the official repository (api.github.com, https only) with a tag
@@ -253,6 +254,21 @@ def latest_release() -> dict:
     return out
 
 
+def official_release() -> bool:
+    """The releases to ask about are the official ones (a fork with its own SHARKYCLIPS_UPDATE_REPO has only its tags)."""
+    return bool(os.environ.get("SHARKYCLIPS_UPDATE_API")) or not os.environ.get("SHARKYCLIPS_UPDATE_REPO")
+
+
+def files_out(version: str) -> bool | None:
+    """1.2.130: is `version` really out: published on GitHub, with its installer and checksum attached?
+    (1.2.129 had a tag and a release page without any file.) None: GitHub could not be asked."""
+    try:
+        rel = latest_release()
+    except SharkyClipsError:
+        return None
+    return rel["version"] == version and rel["setup"] is not None
+
+
 def _installer_status() -> dict:
     out: dict = {"current": __version__, "latest": None, "available": False, "behind": 0, "changes": [],
                  "supported": True, "reason": None, "releases_url": RELEASES_URL, "kind": "installer"}
@@ -451,6 +467,10 @@ def status(fetch: bool = True, root: Path = REPO_ROOT) -> dict:
         out["reason"] = "not_newer"
     if out["available"] and release_commit(out["latest"], root) is None:
         out.update(available=False, reason="not_released")  # VERSION bumped, but not tagged yet
+    if out["available"] and fetch and official_release():
+        ready = files_out(out["latest"])
+        if not ready:  # never offer a version whose files aren't there (or can't be asked about right now)
+            out.update(available=False, reason="fetch_failed" if ready is None else "not_released")
     out["dirty"] = bool(git("status", "--porcelain", "--untracked-files=no", root=root))
     return out
 
@@ -492,6 +512,8 @@ def apply(on_stage: Callable[[str], None] | None = None, root: Path = REPO_ROOT,
     if target is None:
         raise SharkyClipsError("The new version isn't released yet (no release tag on GitHub).",
                                "Try again in a few minutes. Nothing was changed.")
+    if official_release() and not files_out(remote):
+        raise SharkyClipsError("The new version isn't completely on GitHub yet.", "Try again in a few minutes. Nothing was changed.")
     if not _signed_ok(remote, root):
         raise SharkyClipsError(f"The release tag v{remote} has no valid signature.",
                                "Nothing was changed. Download the release from GitHub instead.")

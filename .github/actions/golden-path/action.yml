@@ -3,11 +3,11 @@ description: >
   1.2.80 (docs/core-flow-fix.md): the app's main job end to end on the real app. Python + Node,
   ffmpeg, the Whisper model (cached), then backend/tests/e2e/golden_path.py: Easy-mode drop of the
   sample video -> project page with progress -> transcription -> highlights -> rendered clips with
-  titles and bleep checks -> one clip shared to a fake YouTube. Used by CI (every push) and by the
-  release workflow (a failure stops the release).
+  titles and bleep checks -> one clip shared to a fake YouTube. Used by CI (every push); a release
+  waits until CI is green for its commit (scripts/release.py gate).
 inputs:
   only:
-    description: "simple = only the simple flow (repeat-check.yml runs it several times in a row); empty = everything"
+    description: "simple / swipe = only that check (repeat-check.yml runs it several times in a row); empty = everything"
     default: ""
 runs:
   using: composite
@@ -24,10 +24,7 @@ runs:
         python -m pip install --upgrade pip
         python -m pip install -r "$RUNNER_TEMP/requirements-ci.txt" -r backend/requirements-dev.txt
     - name: Install ffmpeg
-      shell: bash
-      run: |
-        if [ "$RUNNER_OS" = "Windows" ]; then choco install ffmpeg -y --no-progress; else sudo apt-get update -q && sudo apt-get install -y -q ffmpeg; fi
-        ffmpeg -hide_banner -version | head -1
+      uses: ./.github/actions/ffmpeg
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: 24
@@ -55,7 +52,7 @@ runs:
         mkdir -p "$GOLDEN_ARTIFACTS"
         python backend/tests/e2e/golden_path.py --model small
     - name: Swipe to pick (drag, keys, undo, resume, no render, picked clips on fake YouTube once, layouts)
-      if: inputs.only == ''
+      if: inputs.only == '' || inputs.only == 'swipe'
       # 1.2.90: backend/tests/e2e/swipe_check.py on the layout fixture, Microsoft Edge (plays the H.264 clips)
       shell: bash
       env:
@@ -71,6 +68,7 @@ runs:
         LAYOUT_CHANNEL: msedge
       run: python backend/tests/e2e/timeline_check.py
     - name: Simple flow (one screen at 1280x800, ticks, Share off with none ticked, slow-motion switch, stuck game note, Settings)
+      if: inputs.only == '' || inputs.only == 'simple'
       # 1.2.102: frontend/scripts/simple-flow-check.mjs via timeline_check.py on a fresh layout fixture, Microsoft Edge
       shell: bash
       env:

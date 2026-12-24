@@ -1,0 +1,30 @@
+name: Install ffmpeg
+description: >
+  1.2.130: one way for every job. Ubuntu: the runners' own mirror crawled or answered 403 (11 red runs without one
+  failed test, #308-#414), so: only the Ubuntu archive is asked (not Microsoft's apt source on the image), each try has
+  a time limit, and the second one uses the main Ubuntu archive. Windows: Chocolatey.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        if [ "$RUNNER_OS" = "Windows" ]; then
+          choco install ffmpeg -y --no-progress
+        else
+          # packages.microsoft.com on the runner image: not needed for ffmpeg, and its 403 made "apt-get update" fail (#406)
+          sudo find /etc/apt/sources.list.d -maxdepth 1 -name '*microsoft*' -exec mv {} {}.off \; || true
+          get() {
+            sudo timeout 3m apt-get update -q -o Acquire::Retries=3 &&
+              sudo timeout 6m apt-get install -y -q --no-install-recommends -o Acquire::Retries=3 ffmpeg
+          }
+          get || {
+            echo "::warning::ffmpeg install slow or failed, second try from the Azure / main Ubuntu archive"
+            # the runners read their mirrors from a mirror list (mirror+file:), not from the source lists
+            if [ -f /etc/apt/apt-mirrors.txt ]; then
+              printf '%s\n' http://azure.archive.ubuntu.com/ubuntu/ http://archive.ubuntu.com/ubuntu/ | sudo tee /etc/apt/apt-mirrors.txt
+            fi
+            sudo dpkg --configure -a
+            get
+          }
+        fi
+        ffmpeg -hide_banner -version | head -1

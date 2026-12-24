@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from sharkyclips import __version__, updater
+from sharkyclips.errors import SharkyClipsError
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="git is not installed")
 
@@ -199,3 +200,21 @@ def test_committed_ui_build_matches_version():
     # `1.2.51<newline>` (template literal) or "1.2.51\n" (escaped) - whatever the minifier wrote
     assert re.search("[`\"']" + re.escape(version) + r"(\\[rn]|\s)*[`\"']", text), \
         f"frontend/dist was built from another VERSION than {version}: run `npm run build` after the bump"
+
+
+def test_a_tag_without_files_is_not_offered_and_not_installed(repos, monkeypatch):
+    """1.2.130: v1.2.129 had a tag, but its release page had no file for hours."""
+    author, user = repos
+    commit_version(author, "9.9.9", "Tagged, not built yet")
+    run(author, "push", "-q", "--tags", "origin", "main")
+    monkeypatch.setattr(updater, "official_release", lambda: True)
+    setup = {"name": "x", "url": "https://x", "size": 1, "digest": ""}
+    for release in ({"version": "9.9.9", "setup": None}, {"version": "9.9.8", "setup": setup}):
+        monkeypatch.setattr(updater, "latest_release", lambda r=release: r)
+        st = updater.status(root=user)
+        assert not st["available"] and st["reason"] == "not_released"
+        with pytest.raises(SharkyClipsError, match="isn't completely on GitHub"):
+            updater.apply(root=user)
+        assert updater.disk_version(user) == __version__
+    monkeypatch.setattr(updater, "latest_release", lambda: {"version": "9.9.9", "setup": setup})
+    assert updater.status(root=user)["available"] and updater.apply(root=user)["version"] == "9.9.9"

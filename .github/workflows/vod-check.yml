@@ -24,9 +24,10 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Install ffmpeg and the download tools
+      - name: Install ffmpeg
+        uses: ./.github/actions/ffmpeg
+      - name: Install the download tools
         run: |
-          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
           python -m pip install -q "yt-dlp[default,curl-cffi]" requests psutil "numpy>=2.5.5"
       - name: Check the VODs (no browser sign-in)
         run: python scripts/vod_check.py --set docs/vod-check-set.json --head 30 --tail 0 --cookies none --replace-gone --json vod-check.json

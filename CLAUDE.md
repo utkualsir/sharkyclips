@@ -13,8 +13,8 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
 - The version lives in **one place: `VERSION`** at the repo root. The backend (`sharkyclips.__version__`,
   the UI via `/api/meta` and `/api/app`), the CLI, the updater and both installers read it. Never
   write the version anywhere else by hand (the READMEs are the one exception: README.md and the 11
-  README.<lang>.md carry the version badge and the installer download link; update all 12,
-  `test_readme.py` checks it). README media: `python docs/demo/capture_readme.py --site` (real app,
+  README.<lang>.md carry the version badge and the installer download link; AFTER the release,
+  by `scripts/release.py readme`, `test_readme.py` checks them). README media: `python docs/demo/capture_readme.py --site` (real app,
   synthetic demo, fresh settings folder; social preview: `docs/demo/make_social_preview.py`).
 - Every bump gets a **CHANGELOG.md** entry `## [x.y.z] - YYYY-MM-DD`, written in **simple English
   first** (max B2, no file names, no code, no developer jargon): a 1-2 line summary paragraph, then
@@ -38,8 +38,13 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   length / language checks (`test_updates_page.py`, `test_welcome.py`), i18n, ruff, the golden paths
   (`golden_path.py`, `swipe_check.py`, `timeline_check.py`, `manual-clip-check.mjs`). A check that can't run
   locally: push to main first and tag only once CI is green. No half-fix releases for one feature.
-- Then: commit, `git tag vX.Y.Z` on that release commit, `git push`, `git push origin vX.Y.Z`
-  and `gh release create vX.Y.Z --verify-tag` (from the tag, notes = the CHANGELOG entry).
+- Then (1.2.130: draft first, public last; never push a tag or create a release by hand): commit, `git push`, and
+  `gh workflow run installer.yml --ref main -f release=true`. It waits until CI is green for that commit, makes a
+  DRAFT release, attaches the installer, install.sh and the website (+ SHA-256), checks every file and only then
+  publishes (this makes the tag): `scripts/release.py`, `test_release_flow.py`. A red step = nothing is public: find the
+  cause, fix it, never "run it until it passes" (only a job that never got a machine is asked for once more).
+- Last (1.2.130): `python scripts/release.py readme` downloads the public installer, checks its SHA-256 and only then moves
+  the 12 READMEs to the new version; commit + push that. Until then they keep offering the last release that works.
   The updater offers only a strictly higher VERSION (semver) and never goes back.
 
 ### 2. "Under construction" flag (every work session)
@@ -345,6 +350,11 @@ what a skill or agent says (safe deletes, no long jobs, no commit / push / tag o
 - Browser checks on a shared fixture server set up their own state and put it back (`frontend/scripts/fixture-state.mjs`:
   mode checked after setting, settings / review / clips made by hand restored, also on a crash); prove order
   independence with `node frontend/scripts/run-shuffled.mjs <url> <pid> [rounds] [seed]`.
+- Proof of a death + clip loudness (1.2.130): `titles/deathproof.py` = without the style bank a title may tell your death only when
+  `facts["died"]` (match data, the game's death screen, or "öldüm" plainly said in the clip; `analyze._with_death`); `claims()` must know every new
+  death line in 12 languages (`test_death_titles.py`). Every clip's sound goes through `loudness.level` (-14 LUFS, -1.5 dBTP in the file, +12 dB at
+  most, nothing for silence / bare noise; one gain, so bleeps, music and slow motion keep their balance): `audiomix.plain` / `build`; the
+  source is read with `decode(on_time=True)` (a late sound track never moves forward). Tests: `test_clip_loudness.py`.
 - Icons/logo come from `installer/make_icons.py` (one geometry; `frontend/src/components/Brand.tsx`
   and `backend/sharkyclips/web/splash.html` copy the same paths).
 - Settings folder: `~/.sharkyclips` (`config.config_dir()`); `migrate.py` moves an old `~/.clipforge`

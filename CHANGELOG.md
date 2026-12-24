@@ -9,6 +9,192 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.130] - 2026-12-24
+Short clips are now as loud as long videos, and a title says that you died only when it is true.
+
+### Improved
+- All new clips have a similar volume, without loud jumps. A very quiet clip gets louder, but silence and noise do not. Old clips change only when you make them again.
+- The app offers a new version only when it can be downloaded completely.
+
+### Fixed
+- A title like "I died" comes only when the game shows it or you say it in the clip. If not, the clip gets a simple title. This is so in all 12 languages.
+- The sound stays with the picture when it starts later than the picture in the recording.
+- Three Turkish titles that did not sound good were removed from "My style".
+
+<!-- lang:tr -->
+**Türkçe**
+
+Kısa klipler artık uzun videolar kadar yüksek sesli. Başlık da yalnızca gerçekten öldüyseniz öldüğünüzü söylüyor.
+
+### İyileştirmeler
+- Yeni kliplerin ses düzeyi birbirine yakın, ani yükselmeler yok. Çok kısık bir klip yükselir, sessizlik ve gürültü yükselmez. Eski klipler ancak yeniden hazırladığınızda değişir.
+- Uygulama yeni sürümü ancak tamamı indirilebilir olunca önerir.
+
+### Düzeltmeler
+- "Öldüm" gibi bir başlık yalnızca oyun bunu gösterdiyse veya siz klipte söylediyseniz gelir. Yoksa klip sade bir başlık alır. Bu, 12 dilin hepsinde böyle.
+- Kayıtta ses görüntüden geç başlıyorsa klipte ses kaymaz.
+- "Benim tarzım"dan kulağa iyi gelmeyen üç Türkçe başlık çıkarıldı.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Los clips cortos ahora suenan igual de fuerte que los vídeos largos, y un título solo dice que moriste cuando es verdad.
+
+### Mejoras
+- Todos los clips nuevos tienen un volumen parecido, sin picos molestos. Un clip muy bajo sube, pero el silencio y el ruido no. Los clips antiguos cambian solo cuando los preparas de nuevo.
+- La aplicación ofrece una versión nueva solo cuando se puede descargar completa.
+
+### Correcciones
+- Un título como «Morí» aparece solo si el juego lo muestra o si lo dices en el clip. Si no, el clip recibe un título sencillo. Funciona así en los 12 idiomas.
+- El sonido sigue sincronizado con la imagen cuando empieza más tarde que ella en la grabación.
+- Se quitaron tres títulos en turco que no sonaban bien de «Mi estilo».
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Os clipes curtos agora têm o mesmo volume dos vídeos longos, e um título só diz que você morreu quando é verdade.
+
+### Melhorias
+- Todos os clipes novos têm um volume parecido, sem picos incômodos. Um clipe muito baixo fica mais alto, mas o silêncio e o ruído não. Os clipes antigos mudam só quando você os prepara de novo.
+- O aplicativo oferece uma versão nova só quando ela pode ser baixada por completo.
+
+### Correções
+- Um título como «Morri» aparece só se o jogo mostra isso ou se você diz isso no clipe. Se não, o clipe recebe um título simples. É assim nos 12 idiomas.
+- O som continua junto com a imagem quando ele começa mais tarde do que ela na gravação.
+- Três títulos em turco que não soavam bem saíram de «Meu estilo».
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Kurze Clips sind jetzt so laut wie lange Videos, und ein Titel sagt nur dann, dass du gestorben bist, wenn es stimmt.
+
+### Verbessert
+- Alle neuen Clips sind ähnlich laut, ohne störende Spitzen. Ein sehr leiser Clip wird lauter, Stille und Rauschen aber nicht. Alte Clips ändern sich erst, wenn du sie neu erstellst.
+- Die App bietet eine neue Version erst an, wenn sie vollständig heruntergeladen werden kann.
+
+### Behoben
+- Ein Titel wie „Ich bin gestorben“ kommt nur, wenn das Spiel es zeigt oder du es im Clip sagst. Sonst bekommt der Clip einen einfachen Titel. Das gilt in allen 12 Sprachen.
+- Der Ton passt weiter zum Bild, wenn er in der Aufnahme später beginnt als das Bild.
+- Drei türkische Titel in „Mein Stil“, die nicht gut klangen, sind weg.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Les clips courts ont maintenant le même volume que les vidéos longues, et un titre dit que vous êtes mort seulement quand c'est vrai.
+
+### Améliorations
+- Tous les nouveaux clips ont un volume proche, sans pics gênants. Un clip très faible devient plus fort, mais pas le silence ni le bruit. Les anciens clips changent seulement quand vous les préparez à nouveau.
+- L'application propose une nouvelle version seulement quand elle peut être téléchargée en entier.
+
+### Corrections
+- Un titre comme « Je suis mort » apparaît seulement si le jeu le montre ou si vous le dites dans le clip. Sinon, le clip reçoit un titre simple. C'est le cas dans les 12 langues.
+- Le son reste calé sur l'image quand il commence plus tard qu'elle dans l'enregistrement.
+- Trois titres turcs qui sonnaient mal ont été retirés de « Mon style ».
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A rövid klipek most olyan hangosak, mint a hosszú videók, és a cím csak akkor írja, hogy meghaltál, ha ez igaz.
+
+### Fejlesztések
+- Minden új klip hasonló hangerejű, zavaró csúcsok nélkül. A nagyon halk klip hangosabb lesz, a csend és a zaj viszont nem. A régi klipek csak akkor változnak, ha újra elkészíted őket.
+- Az alkalmazás csak akkor ajánl új verziót, ha az már teljesen letölthető.
+
+### Javítások
+- A „Meghaltam” típusú cím csak akkor jelenik meg, ha a játék mutatja, vagy ha kimondod a klipben. Különben a klip egyszerű címet kap. Ez mind a 12 nyelven így van.
+- A hang akkor is együtt marad a képpel, ha a felvételen később kezdődik, mint a kép.
+- Három rosszul hangzó török cím kikerült az „Én stílusom” részből.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Krótkie klipy są teraz tak głośne jak długie filmy, a tytuł mówi, że zginąłeś, tylko wtedy, gdy to prawda.
+
+### Ulepszenia
+- Wszystkie nowe klipy mają podobną głośność, bez męczących skoków. Bardzo cichy klip staje się głośniejszy, ale cisza i szum nie. Stare klipy zmieniają się dopiero, gdy przygotujesz je od nowa.
+- Aplikacja proponuje nową wersję dopiero wtedy, gdy można ją w całości pobrać.
+
+### Poprawki
+- Tytuł taki jak „Zginąłem” pojawia się tylko wtedy, gdy pokazuje to gra albo gdy mówisz to w klipie. W innym razie klip dostaje prosty tytuł. Tak jest we wszystkich 12 językach.
+- Dźwięk nadal pasuje do obrazu, gdy w nagraniu zaczyna się później niż obraz.
+- Trzy tureckie tytuły w „Moim stylu”, które źle brzmiały, zniknęły.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Короткие клипы теперь звучат так же громко, как длинные видео, а название говорит о вашей смерти, только когда это правда.
+
+### Улучшения
+- Все новые клипы звучат примерно одинаково, без резких скачков. Очень тихий клип становится громче, а тишина и шум — нет. Старые клипы меняются, только когда вы готовите их заново.
+- Приложение предлагает новую версию, только когда её можно полностью скачать.
+
+### Исправления
+- Название вроде «Я умер» появляется, только если это показала игра или вы сами сказали это в клипе. Иначе клип получает простое название. Так на всех 12 языках.
+- Звук остаётся вместе с картинкой, даже если в записи он начинается позже неё.
+- Из «Моего стиля» убраны три неудачных турецких названия.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+أصبح صوت المقاطع القصيرة بقوة صوت الفيديوهات الطويلة، ولا يقول العنوان إنك مت إلا إذا كان ذلك صحيحًا.
+
+### تحسينات
+- كل المقاطع الجديدة لها صوت متقارب من دون ارتفاعات مزعجة. المقطع الخافت جدًا يصبح أعلى، أما الصمت والضجيج فلا. المقاطع القديمة لا تتغير إلا عندما تجهزها من جديد.
+- لا يعرض التطبيق إصدارًا جديدًا إلا عندما يمكن تنزيله كاملًا.
+
+### إصلاحات
+- عنوان مثل «لقد مت» يظهر فقط إذا أظهرته اللعبة أو قلته أنت في المقطع. وإلا يحصل المقطع على عنوان بسيط. هذا في اللغات الاثنتي عشرة كلها.
+- يبقى الصوت متوافقًا مع الصورة عندما يبدأ بعدها في التسجيل.
+- حُذفت من «أسلوبي» ثلاثة عناوين تركية لم تكن جيدة.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+短片段现在和长视频一样响亮，标题只有在你真的死了的时候才会说你死了。
+
+### 改进
+- 所有新片段的音量都差不多，没有刺耳的突然变大。很安静的片段会变响，但安静的部分和噪音不会被放大。旧片段只有在你重新制作时才会改变。
+- 只有当新版本可以完整下载时，应用才会提示更新。
+
+### 修复
+- 像“我死了”这样的标题，只有在游戏显示出来或你在片段里说出来时才会出现。否则片段会得到一个简单的标题。12 种语言都是这样。
+- 当录像里的声音比画面开始得晚时，声音和画面仍然保持一致。
+- 从“我的风格”中删除了三个不好听的土耳其语标题。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+短いクリップの音量が長い動画と同じになりました。タイトルに「死んだ」と出るのは、本当に死んだときだけです。
+
+### 改善
+- 新しいクリップはどれも同じくらいの音量になり、急に大きな音が出ません。とても小さい音のクリップは大きくなりますが、無音や雑音は大きくなりません。古いクリップは、作り直したときだけ変わります。
+- 新しいバージョンは、すべてダウンロードできるようになってから案内されます。
+
+### 修正
+- 「死んだ」のようなタイトルは、ゲームに表示されたとき、またはクリップの中で自分で言ったときだけ出ます。それ以外は簡単なタイトルになります。12 の言語すべてで同じです。
+- 録画の音が映像より遅く始まる場合も、音と映像がずれません。
+- 「マイスタイル」から、合わないトルコ語のタイトルを 3 つ削除しました。
+
+</details>
+
 ## [1.2.129] - 2026-12-24
 SharkyClips is easier to use with the keyboard, and you see better where the keyboard is.
 
