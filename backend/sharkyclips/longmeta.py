@@ -152,7 +152,7 @@ def write(project: Project, items: list[dict] | None = None, *, kind: str = "ful
             strong=strong)
         if mine.get("template") and d["text"] and style_mod.person_problem(d["text"].split("\n\n")[0], lang):
             # "the player on Kayle reacts ...": your own video is never told about you; the template's plain text instead
-            d["text"] = mytemplate.fallback_description(mine, "long", lang, game["name"] if known else "", facts)
+            d["text"] = mytemplate.fallback_description(mine["template"], "long", lang, game["name"] if known else "", facts)
     j = {"moment_type": moment}
     hashtags = style_mod.build_hashtags(mine, fmt="long", gid=gid if known else None,
                                         game_name=game["name"] if known else "", facts=facts, moment=moment,

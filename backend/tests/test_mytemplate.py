@@ -368,3 +368,31 @@ def test_regression_a_name_said_in_the_clip_is_not_lowercased():
     assert "Bu bölümde Peter ve Miles" in d
     t = _tpl(game=M.game_info("rematch"))
     assert "#Rehber" not in M.build_hashtags(t, fmt="long", facts={}, clip_text="", moment="useful", lang="tr")
+
+
+def test_a_long_video_text_about_the_streamer_becomes_the_plain_text(monkeypatch):
+    """1.2.129: with the template on, a description that talks about "the streamer" stopped the whole long video
+    (KeyError: 's'): the plain text was asked for with the profile, not with its template."""
+    from sharkyclips import longmeta
+
+    config.update(output_language="tr")
+    p = _project("mt-third", "League of Legends dereceli", TALK)
+    cand = {"id": "c01", "rank": 1, "start": 10.0, "end": 24.0, "duration": 14.0, "hype_score": 80, "hype_raw": 0.4,
+            "signal_scores": {}, "text": TALK, "reasons": [],
+            "publish": {"available": True, "titles": ["Dörtte dört"], "language": "tr"},
+            "llm": {"what_happens": "Master Yi gets a quadra kill", "moment_type": "skill"}}
+    write_json_atomic(p.dir / "highlights.json", {"mode": "gaming", "duration": 120, "candidates": [cand],
+                                                  "analysis": {"language": "tr"}})
+
+    class ThirdPerson(FakeLLM):
+        def json(self, system, prompt, schema, check=None, soft=None, **kw):
+            if "sentences" in schema["properties"]:
+                return {"sentences": ["Yayıncı Master Yi ile jungle'a girdi.", "Jax top lane'de çok iyiydi.",
+                                      "Sonunda yayıncı dörtte dört yaptı"],
+                        "mood_hashtags": ["#Outplay"], "search_tags": ["master yi jungle"]}
+            return super().json(system, prompt, schema, check, soft, **kw)
+
+    _fake(monkeypatch, ThirdPerson())
+    out = longmeta.write(p, kind="full", lang="tr", force=True)
+    assert out["titles"] and "yayıncı" not in out["description"].casefold()
+    assert out["body"].startswith("Selamlar! Bu bölümde League of Legends oynadık"), out["body"]
