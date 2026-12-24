@@ -21,7 +21,7 @@ We used SharkyClips for hours with real videos and closed it in the middle of it
 - The short text on the picture no longer repeats the caption below it. If nothing is sure, there is no short text.
 - You can look at another page while a video is being added. When you come back, you still see how far it is.
 - When you undo a delete, SharkyClips also goes on with the unfinished work on that video. A share that was on its way waits until you press Share again.
-- Long videos no longer stop with "nothing is left of this clip".
+- Long videos no longer stop with "nothing is left of this clip". Two long videos at the same time no longer keep stopping each other.
 - The strict swear check is no longer skipped when the app closed in the middle of the work.
 
 <!-- lang:tr -->
@@ -38,7 +38,7 @@ SharkyClips'i gerçek videolarla saatlerce kullandık ve işin ortasında kapatt
 - Görüntünün üstündeki kısa yazı, o anda altta yazan altyazıyı artık tekrarlamaz. Kesin bir şey yoksa kısa yazı da olmaz.
 - Video eklenirken başka bir sayfaya bakabilirsiniz. Döndüğünüzde ne kadarının bittiğini yine görürsünüz.
 - Silmeyi geri aldığınızda SharkyClips o videonun yarım kalan işine de devam eder. Yarıda kalan bir paylaşım, siz yeniden Paylaş'a basana kadar bekler.
-- Uzun videolar artık "bu klipten geriye bir şey kalmadı" diyerek durmaz.
+- Uzun videolar artık "bu klipten geriye bir şey kalmadı" diyerek durmaz. Aynı anda hazırlanan iki uzun video artık birbirini durdurup durmaz.
 - Uygulama işin ortasında kapandığında sıkı küfür kontrolü artık atlanmaz.
 
 <details><summary>Español</summary>
@@ -55,7 +55,7 @@ Usamos SharkyClips durante horas con vídeos reales y lo cerramos a mitad del tr
 - El texto corto sobre la imagen ya no repite el subtítulo de abajo. Si no hay nada seguro, no hay texto corto.
 - Se puede mirar otra página mientras se añade un vídeo. Al volver se sigue viendo cuánto falta.
 - Al deshacer un borrado, SharkyClips también sigue con el trabajo pendiente de ese vídeo. Lo que se estaba compartiendo espera hasta que vuelvas a pulsar Compartir.
-- Los vídeos largos ya no se paran con «no queda nada de este clip».
+- Los vídeos largos ya no se paran con «no queda nada de este clip». Dos vídeos largos a la vez ya no se paran el uno al otro.
 - El control estricto de palabrotas ya no se salta si la aplicación se cerró a mitad del trabajo.
 
 </details>
@@ -74,7 +74,7 @@ Usamos o SharkyClips por horas com vídeos reais e o fechamos no meio do trabalh
 - O texto curto sobre a imagem não repete mais a legenda de baixo. Se não há nada certo, não há texto curto.
 - Dá para olhar outra página enquanto um vídeo é adicionado. Na volta, você ainda vê quanto falta.
 - Ao desfazer uma exclusão, o SharkyClips também continua o trabalho que faltava nesse vídeo. O que estava sendo compartilhado espera até você clicar em Compartilhar de novo.
-- Vídeos longos não param mais com "não sobrou nada deste clipe".
+- Vídeos longos não param mais com "não sobrou nada deste clipe". Dois vídeos longos ao mesmo tempo não param mais um ao outro.
 - A verificação rigorosa de palavrões não é mais pulada quando o aplicativo fecha no meio do trabalho.
 
 </details>
@@ -93,7 +93,7 @@ Wir haben SharkyClips stundenlang mit echten Videos benutzt und mitten in der Ar
 - Der kurze Text auf dem Bild wiederholt nicht mehr den Untertitel darunter. Ist nichts sicher, gibt es keinen kurzen Text.
 - Während ein Video hinzugefügt wird, kann man eine andere Seite ansehen. Danach sieht man weiter, wie weit es ist.
 - Wird ein Löschen rückgängig gemacht, geht auch die offene Arbeit an diesem Video weiter. Was gerade geteilt wurde, wartet, bis du wieder auf Teilen drückst.
-- Lange Videos stoppen nicht mehr mit „von diesem Clip ist nichts übrig“.
+- Lange Videos stoppen nicht mehr mit „von diesem Clip ist nichts übrig“. Zwei lange Videos zur selben Zeit halten sich nicht mehr gegenseitig auf.
 - Die strenge Prüfung auf Schimpfwörter fällt nicht mehr aus, wenn die App mitten in der Arbeit geschlossen wurde.
 
 </details>
@@ -112,7 +112,7 @@ Nous avons utilisé SharkyClips pendant des heures avec de vraies vidéos et l'a
 - Le texte court sur l'image ne répète plus le sous-titre du dessous. Si rien n'est sûr, il n'y a pas de texte court.
 - On peut regarder une autre page pendant l'ajout d'une vidéo. Au retour, on voit toujours où elle en est.
 - Quand on annule une suppression, SharkyClips reprend aussi le travail non terminé sur cette vidéo. Un partage en cours attend que vous appuyiez de nouveau sur Partager.
-- Les longues vidéos ne s'arrêtent plus avec « il ne reste rien de ce clip ».
+- Les longues vidéos ne s'arrêtent plus avec « il ne reste rien de ce clip ». Deux vidéos longues en même temps ne s'arrêtent plus l'une l'autre.
 - Le contrôle strict des gros mots n'est plus sauté quand l'application s'est fermée en plein travail.
 
 </details>
@@ -131,7 +131,7 @@ Nous avons utilisé SharkyClips pendant des heures avec de vraies vidéos et l'a
 - A képen lévő rövid szöveg többé nem ismétli meg az alatta lévő feliratot. Ha semmi sem biztos, nincs rövid szöveg.
 - Videó hozzáadása közben másik oldalt is meg lehet nézni. Visszatérve továbbra is látszik, hol tart.
 - Törlés visszavonásakor a SharkyClips az adott videó félbemaradt munkáját is folytatja. A folyamatban lévő megosztás megvárja, hogy újra a Megosztásra kattints.
-- A hosszú videók többé nem állnak le azzal, hogy „semmi sem maradt ebből a klipből”.
+- A hosszú videók többé nem állnak le azzal, hogy „semmi sem maradt ebből a klipből”. Két hosszú videó egyszerre már nem állítja le egymást.
 - A szigorú káromkodás-ellenőrzés már nem marad ki, ha az alkalmazás munka közben bezárult.
 
 </details>
@@ -150,7 +150,7 @@ Nous avons utilisé SharkyClips pendant des heures avec de vraies vidéos et l'a
 - Короткий текст на картинке больше не повторяет субтитры под ним. Если ничего не известно точно, короткого текста нет.
 - Пока видео добавляется, можно открыть другую страницу. Вернувшись, вы по-прежнему видите, сколько готово.
 - При отмене удаления SharkyClips продолжает и незаконченную работу над этим видео. Начатая публикация ждёт, пока вы снова не нажмёте «Поделиться».
-- Длинные видео больше не останавливаются с текстом «от этого клипа ничего не осталось».
+- Длинные видео больше не останавливаются с текстом «от этого клипа ничего не осталось». Два длинных видео одновременно больше не останавливают друг друга.
 - Строгая проверка на мат больше не пропускается, если приложение закрылось посреди работы.
 
 </details>
@@ -169,7 +169,7 @@ Nous avons utilisé SharkyClips pendant des heures avec de vraies vidéos et l'a
 - النص القصير على الصورة لم يعد يكرر الترجمة التي تحته. وإذا لم يكن هناك شيء مؤكد فلا يظهر نص قصير.
 - يمكنكم فتح صفحة أخرى أثناء إضافة فيديو. وعند العودة ترون إلى أين وصل.
 - عند التراجع عن الحذف يكمل SharkyClips أيضًا العمل غير المنتهي على ذلك الفيديو. أما المشاركة التي كانت جارية فتنتظر حتى تضغطوا على «مشاركة» من جديد.
-- لم تعد الفيديوهات الطويلة تتوقف برسالة «لم يبق شيء من هذا المقطع».
+- لم تعد الفيديوهات الطويلة تتوقف برسالة «لم يبق شيء من هذا المقطع». لم يعد مقطعان طويلان في الوقت نفسه يوقف أحدهما الآخر.
 - لم يعد الفحص الصارم للشتائم يُتخطى إذا أُغلق التطبيق في منتصف العمل.
 
 </details>
@@ -188,7 +188,7 @@ Nous avons utilisé SharkyClips pendant des heures avec de vraies vidéos et l'a
 - 画面上的短文字不再重复下面的字幕。没有确定的内容时，就不显示短文字。
 - 添加视频时可以查看其他页面，回来后仍能看到进度。
 - 撤销删除后，SharkyClips 也会继续那个视频未完成的工作。正在进行的分享会等您再次点击“分享”。
-- 长视频不再因“这个片段什么都没剩下”而停止。
+- 长视频不再因“这个片段什么都没剩下”而停止。同时制作两个长视频时，它们不再互相打断。
 - 应用在工作中途关闭后，严格的脏话检查不再被跳过。
 
 </details>
@@ -207,7 +207,7 @@ Nous avons utilisé SharkyClips pendant des heures avec de vraies vidéos et l'a
 - 映像の上の短い文字は、下の字幕と同じ文を繰り返しません。確かなことがなければ、短い文字は出ません。
 - 動画の追加中に別のページを見られます。戻ると進み具合がそのまま見えます。
 - 削除を元に戻すと、その動画の残りの作業も続きます。途中だった共有は、もう一度「共有」を押すまで待ちます。
-- 長い動画が「このクリップには何も残っていません」と出て止まることはなくなりました。
+- 長い動画が「このクリップには何も残っていません」と出て止まることはなくなりました。長い動画を同時に二本作っても、互いに止め合うことはなくなりました。
 - 作業の途中でアプリが閉じても、厳しい暴言チェックは飛ばされません。
 
 </details>
@@ -226,7 +226,7 @@ Przez wiele godzin używaliśmy SharkyClips z prawdziwymi filmami i zamykaliśmy
 - Krótki tekst na obrazie nie powtarza już napisu pod nim. Gdy nic nie jest pewne, krótkiego tekstu nie ma.
 - Podczas dodawania filmu można zajrzeć na inną stronę. Po powrocie nadal widać, ile już zrobiono.
 - Po cofnięciu usunięcia SharkyClips wraca też do niedokończonej pracy nad tym filmem. Rozpoczęte udostępnianie czeka, aż ponownie naciśniesz Udostępnij.
-- Długie filmy nie zatrzymują się już z napisem „z tego klipu nic nie zostało”.
+- Długie filmy nie zatrzymują się już z napisem „z tego klipu nic nie zostało”. Dwa długie filmy naraz nie zatrzymują się już nawzajem.
 - Dokładne sprawdzanie przekleństw nie jest już pomijane, gdy aplikacja zamknęła się w trakcie pracy.
 
 </details>

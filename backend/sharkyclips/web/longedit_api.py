@@ -155,9 +155,11 @@ def go_on() -> list[str]:
 
 
 def _urgent(job: Job) -> bool:
-    """Something else waits for this lane: the clips of another video, a title, a re-made clip."""
+    """Something else waits for this lane: the clips of another video, a title, a re-made clip. Never another long video
+    or its swear check (1.2.127: two of them stopped each other again and again, and neither was ever ready)."""
     jobs = _app().jobs
-    return any(j.status == "queued" and j.lane == "gpu" and j.kind != "long_video" and j is not job for j in jobs.jobs())
+    return any(j.status == "queued" and j.lane == "gpu" and j.kind != "long_video" and not j.params.get("long")
+               and j is not job for j in jobs.jobs())
 
 
 def _facts(project: Project, job: Job, d: dict) -> longfacts.Facts:

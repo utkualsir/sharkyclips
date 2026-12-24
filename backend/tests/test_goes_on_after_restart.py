@@ -601,3 +601,16 @@ def test_a_voice_pass_you_cancelled_stays_cancelled(restart, monkeypatch):
     restart()
     EZ.api_prepare(p.id)
     assert [k for k, _ in kinds(A.jobs)] == ["render"]
+
+
+def test_two_long_videos_never_stop_each_other(restart):
+    from sharkyclips.web import longedit_api as L
+
+    project("two-a", highlights=HL)
+    project("two-b", highlights=HL)
+    mine = L.submit_check("two-a", [[1, 2]])
+    L.submit_check("two-b", [[1, 2]])
+    L.submit_long("two-b")
+    assert not L._urgent(mine)
+    A.submit_render_clip("two-b", "c01", {}, "", {})  # a clip still goes first
+    assert L._urgent(mine)
