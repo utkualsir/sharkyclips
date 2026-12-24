@@ -53,7 +53,7 @@ class ClipOptions:
     layout: str = "auto"
     subtitles: str = "bold"
     hook: bool = True
-    hook_text: str = ""  # empty -> the LLM's hook text, else the clip's first sentence
+    hook_text: str = ""  # empty -> titles/hooktext.py picks it (may be none)
     hook_flash: bool = False  # show the peak moment for ~1 s before the clip
     subtitle_lang: str = ""  # "" = spoken language; a code = use that translation if available
     # Editing tools (1.2.4, edit/): swear words, silence / filler cuts, zoom, music, brand kit
@@ -364,25 +364,6 @@ def group_words(words: list[dict], max_chars: int, max_words: int,
     if cur:
         groups.append(cur)
     return groups
-
-
-def first_sentence(text: str, limit: int = 70, min_len: int = 24) -> str:
-    """Default hook text: the clip's opening sentence(s), long enough to say something."""
-    text = " ".join(text.split())
-    out = ""
-    i = 0
-    while i < len(text):
-        j = i
-        while j < len(text) and text[j] not in ".!?。！？؟":
-            j += 1
-        out = text[: j + 1].strip()
-        if len(out) >= min_len or j >= len(text):
-            break
-        i = j + 1
-    if len(out) > limit:
-        cut = out[:limit].rsplit(" ", 1)[0]
-        out = (cut if len(cut) > limit // 2 else out[:limit]).rstrip(",;:") + "…"
-    return out[:1].upper() + out[1:] if out else out
 
 
 def translated_words(lines: list[dict], start: float, end: float, lang: str) -> list[dict]:
@@ -1012,11 +993,11 @@ def clip_text(project: Project, cand: dict, opts: ClipOptions) -> tuple[list[dic
                   "word": w["word"], **({"spk": w["spk"]} if w.get("spk") else {})} for w in found]
     else:
         words = []
-    publish = cand.get("publish") or {}
-    hook_text = opts.hook_text or publish.get("hook_text") or first_sentence(cand.get("text") or "")
+    from .titles import hooktext
+
     # The hook text's language decides its direction (Arabic hook = right-to-left).
-    hook_lang = publish.get("language") if (publish.get("hook_text") and not opts.hook_text) else lang
-    return words, lang, hook_text, hook_lang
+    hook_text, hook_lang = hooktext.shown(project, cand, opts.hook_text, opts.subtitle_lang)
+    return words, lang, hook_text, hook_lang or lang
 
 
 def bitrate_args(enc: Encoder, kbps: int) -> tuple[str, ...]:

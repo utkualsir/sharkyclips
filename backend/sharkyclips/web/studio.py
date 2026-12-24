@@ -128,9 +128,10 @@ def live_view(project, cid: str) -> dict:
         out_gap = ["translate"]
     else:
         out_gap = []
-    # the hook text the renderer burns in (clips.clip_text): yours, else the clip's publish hook, else its
-    # first sentence; an empty text here would leave the hook out of the preview only
-    hook_shown = opts.hook_text or (cand.get("publish") or {}).get("hook_text") or clips_mod.first_sentence(cand.get("text") or "")
+    from ..titles import hooktext
+
+    # the hook text the renderer burns in: the same function (clips.clip_text), so preview and video never differ
+    hook_shown = hooktext.shown(project, cand, opts.hook_text, opts.subtitle_lang)[0]
     out["live"] = {"options": opts.to_dict(), "hook": hook_shown if opts.hook and not opts.banner else "",
                    "banner": opts.banner, "facecam": fc_d, "gaps": live_gaps(opts, plan, layout) + out_gap,
                    "language": lang, "replay": replay_info(project, cand, opts, plan),

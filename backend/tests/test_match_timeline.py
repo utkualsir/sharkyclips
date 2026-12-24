@@ -189,11 +189,11 @@ def test_live_preview_uses_the_share_render_options_and_starts_nothing(tlproj):
     assert d["geometry"]["layout"] in ("split", "fit", "crop")
     assert d["clip_id"] == "c02" and d["start"] == cand["start"] and d["keep"]
     assert isinstance(d["live"]["gaps"], list)
-    # the hook the render burns in: yours, else the publish hook, else the first sentence (clips.clip_text)
+    # the hook the render burns in: titles/hooktext.py, the same for both (clips.clip_text)
     from sharkyclips.clips import clip_text
 
     if opts.hook and not opts.banner:
-        assert d["live"]["hook"] and d["live"]["hook"] == clip_text(tlproj, state.effective_cand(cand, review), opts)[2]
+        assert d["live"]["hook"] == clip_text(tlproj, state.effective_cand(cand, review), opts)[2]
     assert _jobs() == n  # the live preview never renders
 
 

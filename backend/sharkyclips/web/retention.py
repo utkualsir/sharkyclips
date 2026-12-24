@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse
 
 from .. import config
 from .. import story as story_mod
-from ..clips import ClipOptions, Facecam, first_sentence
+from ..clips import ClipOptions, Facecam
 from ..errors import SharkyClipsError
 from . import state
 from .jobs import Job
@@ -178,7 +178,9 @@ def polish_loop(project, cand: dict, opts: ClipOptions, max_len: float | None = 
 
     spoken = project.load_transcript().get("language") if project.transcript_path.is_file() else None
     pub = cand.get("publish") or {}
-    hook = opts.hook_text or pub.get("hook_text") or first_sentence(cand.get("text") or "")
+    from ..titles import hooktext
+
+    hook = hooktext.shown(project, cand, opts.hook_text, opts.subtitle_lang)[0]
     deleted = [(float(a), float(b)) for a, b in (cand.get("edit") or {}).get("deleted") or []]
     try:
         with llm.lazy_session() as model:

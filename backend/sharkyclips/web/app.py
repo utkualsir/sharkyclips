@@ -22,7 +22,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 
 from .. import __version__, config, feedback, governor, gpugate, languages, shortscheck, shortsfmt, startup
-from ..clips import LAYOUTS, SUBTITLE_STYLES, ClipOptions, Facecam, first_sentence, render_clip
+from ..clips import LAYOUTS, SUBTITLE_STYLES, ClipOptions, Facecam, render_clip
 from ..edit import bleepcheck
 from ..errors import SharkyClipsError, require_tool
 from ..highlights.modes import MODES as MODE_PRESETS
@@ -1950,7 +1950,7 @@ def api_project(project_id: str, request: Request) -> dict:
     review = state.load_review(project, hl)
     transcript_lang = (meta.get("transcript") or {}).get("language")
     cands = [state.candidate_view(c) for c in (hl or {}).get("candidates", [])]
-    from ..titles import feedback
+    from ..titles import feedback, hooktext
 
     from .. import calibration
     from ..montage import list_exports
@@ -1960,7 +1960,8 @@ def api_project(project_id: str, request: Request) -> dict:
     cal_model = calibration.load().get("model")
     raw = {c["id"]: c for c in (hl or {}).get("candidates", [])}
     for c in cands:
-        c["default_hook"] = c["publish"].get("hook_text") or first_sentence(c.get("text") or "")
+        c["default_hook"] = hooktext.shown(project, state.effective_cand(raw[c["id"]], review), "",
+                                           (review.get("options") or {}).get("subtitle_lang"))[0]
         if not c["publish"]["titles"]:  # 1.2.125: what the lists show, never the words somebody said
             c["plain_title"] = plain.title(project, raw[c["id"]])
         c["publish"]["title_votes"] = {t: votes[t] for t in c["publish"]["titles"] if t in votes}
