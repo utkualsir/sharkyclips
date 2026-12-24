@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import itertools
 import re
+import time
 
 import pytest
 
@@ -568,6 +569,10 @@ def test_the_endpoints_learn_and_add_your_title(monkeypatch, g):
         assert r["ok"] is True, r
         assert bankpick.memory()["own"][0]["text"] == "{c} İLE COŞTUM, PENTA BANA YAZILDI!"
         assert share.title_choice(p, A._cand(p, "c01"))["add"] is False
+        end = time.monotonic() + 60  # the titles job writes the bank's memory: never into the next test
+        while any(j.status in ("queued", "running") for j in A.jobs.for_project(p.id)):
+            assert time.monotonic() < end, "the titles job never ended"
+            time.sleep(0.05)
 
 
 def test_with_the_guide_off_nothing_of_the_bank_is_used(monkeypatch):
