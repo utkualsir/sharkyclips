@@ -63,6 +63,10 @@ try {
   }
   if (SAYS.share.test(go) !== !!want.auto.length || SAYS.prepare.test(go) !== !!want.hand.length) fail(`the button says "${go}"`);
   if (SAYS.nothing.test(note) !== !want.auto.length) fail(`the undo note says "${note}"`);
+  // the long video on its own card goes to YouTube with the same button: its own line says so
+  const long = await page.locator(id("shs-long")).allTextContents();
+  console.log(`[truth] ${want.state}: long video ${JSON.stringify(long)}`);
+  if ((long.length === 1 && long[0].includes("YouTube")) !== want.long) fail(`the long video's line: ${JSON.stringify(long)}`);
   await page.locator(id("shs-go")).click();
   await page.locator(".shs-count-btns").waitFor();
   const titles = await page.locator(".shs-count-title").allTextContents();

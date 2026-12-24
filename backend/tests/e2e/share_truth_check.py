@@ -91,7 +91,8 @@ def main() -> int:
 
         def got() -> dict:
             posts = [p["platforms"][0]["platform"] for p in fake.state["bodies"]]
-            return {"youtube": len(tube.videos), "tiktok": posts.count("tiktok"), "reels": posts.count("instagram")}
+            long = sum(v["snippet"]["title"].startswith("TOPLAM 55 KILL") for v in tube.videos.values())  # the fixture's long video
+            return {"youtube": len(tube.videos) - long, "long video": long, "tiktok": posts.count("tiktok"), "reels": posts.count("instagram")}
 
         for state, cid, ticked, auto, hand in STATES:
             if state == "own-key":
@@ -103,16 +104,18 @@ def main() -> int:
                 if c.returncode != 0:
                     raise RuntimeError(f"connecting the fake channel failed:\n{c.stdout}\n{c.stderr}")
             before = got()
-            want = {"state": state, "clip": cid, "ticked": ticked, "auto": auto, "hand": hand, "lang": args.lang}
+            goes = auto + (["long video"] if "youtube" in auto else [])  # its card is ticked: it goes with YouTube
+            want = {"state": state, "clip": cid, "ticked": ticked, "auto": auto, "hand": hand, "lang": args.lang,
+                    "long": "long video" in goes}
             res = subprocess.run(["node", str(G.REPO / "frontend/scripts/share-truth-check.mjs"), app, PID, json.dumps(want), str(shots)],
                                  cwd=str(G.REPO / "frontend"), timeout=300)
             if res.returncode != 0:
                 raise RuntimeError(f"share-truth-check.mjs failed in the state {state!r} (see above)")
-            should = {p: before[p] + (p in auto) for p in before}
+            should = {p: before[p] + (p in goes) for p in before}
             G.wait_for(f"{state}: the promised uploads", lambda s=should: got() == s, 120, 1)
-            time.sleep(4)  # an upload nobody promised would show up now
+            time.sleep(6)  # an upload nobody promised would show up now
             assert got() == should, f"{state}: uploads {got()}, promised {should}"
-            G.log(f"{state}: promised {auto or 'no upload'}, got exactly that; prepared only: {hand or 'nothing'}")
+            G.log(f"{state}: promised {goes or 'no upload'}, got exactly that; prepared only: {hand or 'nothing'}")
         ok = True
         G.log(f"share truth OK, pictures in {shots}")
     except Exception as exc:  # noqa: BLE001

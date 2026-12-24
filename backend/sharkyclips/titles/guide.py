@@ -24,7 +24,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
 import shutil
 import threading
@@ -150,9 +149,7 @@ def _tidy_backups(src: Path) -> None:
 def _write(d: dict) -> None:
     p = path()
     p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
-    os.replace(tmp, p)
+    config.write_text(p, json.dumps(d, ensure_ascii=False, indent=1))
 
 
 def save(parsed: dict, enabled: bool = True) -> dict:

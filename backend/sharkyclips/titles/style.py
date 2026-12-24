@@ -27,7 +27,6 @@ import copy
 import functools
 import hashlib
 import json
-import os
 import re
 import threading
 import unicodedata
@@ -136,9 +135,7 @@ def _read(p: Path) -> dict:
 
 def _write(p: Path, data: dict) -> None:
     p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-    os.replace(tmp, p)
+    config.write_text(p, json.dumps(data, ensure_ascii=False, indent=1))
 
 
 def _text(v, n: int) -> str:

@@ -8,7 +8,6 @@ creator's own style over time.
 from __future__ import annotations
 
 import json
-import os
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
@@ -37,10 +36,7 @@ def _load() -> list[dict]:
 def _save(items: list[dict]) -> None:
     p = path()
     p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps({"version": 1, "items": items[-MAX_ITEMS:]}, ensure_ascii=False, indent=1),
-                   encoding="utf-8")
-    os.replace(tmp, p)
+    config.write_text(p, json.dumps({"version": 1, "items": items[-MAX_ITEMS:]}, ensure_ascii=False, indent=1))
 
 
 def vote(text: str, lang: str, value: int, *, mode: str = "", topic: str = "", project: str = "",

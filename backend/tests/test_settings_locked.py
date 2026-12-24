@@ -218,3 +218,22 @@ def test_only_the_last_five_style_backups_stay(tmp_path, monkeypatch):
     for _ in range(14):  # many within one second: the newest one always stays
         assert (guide.backup() / "profile.json").is_file()
     assert len([p for p in d.iterdir() if p.name.startswith("backup-2") and p.name != "backup-20260101-000000"]) == 5
+
+
+@windows
+def test_the_style_files_wait_too(tmp_path, monkeypatch):
+    """CI, 1.2.125: the channel's style was lost because its file was held for a moment while it was written."""
+    from sharkyclips import channelstyle
+    from sharkyclips.titles import feedback, guide, style
+
+    monkeypatch.setenv("SHARKYCLIPS_HOME", str(tmp_path))
+    channelstyle.folder().mkdir(parents=True)
+    for path, write in ((channelstyle.folder() / "style_profile.json", lambda: channelstyle._write("style_profile.json", {"a": 1})),
+                        (guide.path(), lambda: guide._write({"a": 1})),
+                        (tmp_path / "s.json", lambda: style._write(tmp_path / "s.json", {"a": 1})),
+                        (feedback.path(), lambda: feedback._save([{"a": 1}]))):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("{}", encoding="utf-8")
+        with Held(path, 0.2, share=3):
+            write()
+        assert '"a": 1' in path.read_text(encoding="utf-8") and not list(path.parent.glob("*.tmp"))

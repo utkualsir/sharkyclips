@@ -30,7 +30,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
 import threading
 import time
@@ -116,9 +115,7 @@ def _read(name: str) -> dict:
 def _write(name: str, data: dict) -> None:
     p = _path(name)
     p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_suffix(p.suffix + ".tmp")
-    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-    os.replace(tmp, p)
+    config.write_text(p, json.dumps(data, ensure_ascii=False, indent=1))  # 1.2.125: waits while another program holds it
 
 
 def _now() -> datetime:
