@@ -26,6 +26,7 @@ import numpy as np
 
 from . import config
 from .project import read_json, write_json_atomic
+from .titles import plain
 
 MIN_POINTS = 10
 ALPHAS = (0.3, 1.0, 3.0, 10.0, 30.0, 100.0)
@@ -115,7 +116,7 @@ def set_entry(project, cand: dict, views: int, likes: int | None = None,
         old = data["entries"].get(key) or {}
         entry = {
             "project_id": project.id, "clip_id": cand["id"], "project_title": meta.get("title") or project.id,
-            "title": (pub.get("titles") or [None])[0] or (cand.get("text") or "")[:80],
+            "title": plain.now(project, cand),
             "views": max(0, int(views)), "likes": None if likes is None else max(0, int(likes)),
             "published_at": published_at or None,
             "entered_at": old.get("entered_at") or now_iso(), "updated_at": now_iso(),

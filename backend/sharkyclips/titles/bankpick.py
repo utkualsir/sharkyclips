@@ -13,7 +13,6 @@ What you like is learned on this PC only (<settings>/style/bank.json): titles yo
 from __future__ import annotations
 
 import hashlib
-import json
 import re
 import threading
 from functools import lru_cache
@@ -42,10 +41,11 @@ def _path():
 
 
 def memory() -> dict:
-    try:
-        d = json.loads(_path().read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        d = {}
+    from ..project import read_json_shared
+
+    # (1.2.125: a file that is being replaced right now is waited for, not read as "nothing liked yet": the next
+    # change would have saved that)
+    d = read_json_shared(_path(), {})
     d = d if isinstance(d, dict) else {}
     recent = d.get("recent") if isinstance(d.get("recent"), dict) else {}
 
@@ -416,6 +416,25 @@ def titles(g: dict, f: Facts, *, fmt: str, gid: str | None, used=(), seen=(), qu
     done = [o for o in out if o]
     _remember("title", [o.get("line") for o in done])
     return done
+
+
+def steady(g: dict, f: Facts, *, gid: str | None, key: str, used=()) -> str:
+    """One short title for a clip nothing has written a text for yet (titles/plain.py): the same answer at every look,
+    and nothing is remembered as shown. "" when no line fits, or when only "fits any clip" lines are left that the
+    video's other clips already have."""
+    from ..analyze import _forbidden
+
+    forbidden = _forbidden(gid)
+    gone = {ln.id for ln in map(line_of, used) if ln}
+    lo, hi = SHORT_LEN
+    pool = _candidates("title", f, "short", {"liked": {}, "skipped": {}, "own": []}, key=key)
+    for ln in [ln for ln in pool if ln.id not in gone] + [ln for ln in pool if ln.id in gone and ln.situation != GENERAL]:
+        core = filled(ln, f)
+        text = _with_emojis(core, ln, g, "short", key, hi)
+        if lo <= len(text) <= hi and not guidewrite.format_problems(text, g, "short", 1, gid) and not guidewrite.copies(core, g) \
+                and not forbidden(core):
+            return text
+    return ""
 
 
 def one(kind: str, f: Facts, *, fmt: str = "short", ok=None, near: str | None = None, key: str = "", avoid=(),

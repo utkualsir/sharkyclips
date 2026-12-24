@@ -4409,6 +4409,9 @@ const tr: Record<string, string> = {
   "ss.title_hint_plain": "Başlığı buradan değiştirebilirsiniz.",
   "ces.title_saved": "Başlık kaydedildi.",
   "ces.title_edit": "Değiştirmek için buraya yazın. Kapak yazısı da aynı olur.",
+  "th.line": "Daha iyi başlıklar için ücretsiz yardımcıyı kurun ({size}).",
+  "th.install": "Kur",
+  "th.title": "Ücretsiz başlık yardımcısı",
 };
 
 export default tr;

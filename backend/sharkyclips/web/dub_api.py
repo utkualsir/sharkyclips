@@ -10,6 +10,7 @@ from fastapi.responses import FileResponse
 
 from .. import dub
 from ..errors import SharkyClipsError
+from ..titles import plain
 from . import state
 from .jobs import ACTIVE
 
@@ -108,7 +109,7 @@ def submit(project_id: str, cid: str, lang: str, job_id: str | None = None, atte
         _rerender(project, cid)
 
     params = {"clip_id": cid, "rank": cand["rank"], "lang": lang,
-              "title": ((cand.get("publish") or {}).get("titles") or [None])[0] or (cand.get("text") or "")[:90]}
+              "title": plain.now(A.get_project(project_id), cand)}
     return A.jobs.submit("dub", "gpu", project_id, params, run, then, key=f"dub:{project_id}:{cid}:{lang}",
                          persist=True, job_id=job_id, attempt=attempt)
 

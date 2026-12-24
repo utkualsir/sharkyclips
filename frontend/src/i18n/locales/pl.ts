@@ -4622,6 +4622,9 @@ const pl: Record<string, string> = {
   "ss.title_hint_plain": "Tutaj możesz zmienić tytuł.",
   "ces.title_saved": "Tytuł zapisany.",
   "ces.title_edit": "Wpisz tutaj, aby zmienić. Okładka użyje tych samych słów.",
+  "th.line": "Zainstaluj darmowego pomocnika, a tytuły będą lepsze ({size}).",
+  "th.install": "Zainstaluj",
+  "th.title": "Darmowy pomocnik do tytułów",
 };
 
 export default pl;

@@ -4390,6 +4390,9 @@ const ar: Record<string, string> = {
   "ss.title_hint_plain": "يمكنك تغيير العنوان هنا.",
   "ces.title_saved": "تم حفظ العنوان.",
   "ces.title_edit": "اكتب هنا لتغييره. الغلاف يستخدم الكلمات نفسها.",
+  "th.line": "لعناوين أفضل، ثبّت المساعد المجاني ({size}).",
+  "th.install": "تثبيت",
+  "th.title": "مساعد العناوين المجاني",
 };
 
 export default ar;

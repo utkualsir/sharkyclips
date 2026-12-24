@@ -21,6 +21,7 @@ from datetime import datetime, timedelta
 
 from . import config
 from .project import read_json, write_json_atomic
+from .titles import plain
 
 SUMMARY_HOUR = 9  # local time of the morning summary
 CHECK_EVERY_S = 30 * 60
@@ -137,7 +138,7 @@ def on_clips_ready(project, ready: list[dict], upload, when: str = "auto") -> di
             E.push_notice("autopilot", _t("title"), _t("blocked", n=len(ready)), "/#/settings")
         return counts
     for c in ready:
-        name = ((c.get("publish") or {}).get("titles") or [None])[0] or c.get("text", "")[:60] or c["id"]
+        name = plain.now(project, c)
         try:
             res = upload(c["id"], when)
             kind = "planned" if res.get("status") in ("scheduled", "published") else "uploading"

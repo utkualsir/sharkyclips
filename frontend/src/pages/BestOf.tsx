@@ -282,7 +282,7 @@ export default function BestOf({ id }: { id: string }) {
                     <img className="bo-thumb" src={urls.frame(id, c.peak, 640)} alt="" loading="lazy" draggable={false} />
                     <div className="bo-main">
                       <div className="bo-title" dir="auto">
-                        {c.publish.titles[0] || c.text}
+                        {c.publish.titles[0] || c.plain_title}
                       </div>
                       <div className="muted bo-meta">
                         #{String(c.rank).padStart(2, "0")}<Sep /><span className="tc">{fmtTime(c.start)}</span><Sep />
@@ -329,7 +329,7 @@ export default function BestOf({ id }: { id: string }) {
                         <Icon name="plus" size={14} />
                         <span className="mono">#{String(c.rank).padStart(2, "0")}</span>
                         <span className="bo-title" dir="auto">
-                          {c.publish.titles[0] || c.text}
+                          {c.publish.titles[0] || c.plain_title}
                         </span>
                         <span className="mono muted">{num(clipScore(c))}</span>
                       </button>

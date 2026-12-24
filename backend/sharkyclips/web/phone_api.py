@@ -24,6 +24,7 @@ from .. import easy as E
 from .. import publishing as P
 from ..errors import SharkyClipsError
 from ..project import Project, get_project
+from ..titles import plain
 from . import state
 
 router = APIRouter()
@@ -163,7 +164,7 @@ def _send_cards(pid: str, cids: list[str]) -> None:
             EZ.ensure_renders(project, auto=False, only=cid, explicit=True)
             continue
         pub = c.get("publish") or {}
-        name = E.clip_prefs(data, cid)["title"] or (pub.get("titles") or [None])[0] or (c.get("text") or "")[:90]
+        name = E.clip_prefs(data, cid)["title"] or plain.now(project, c)
         peak = max(0.5, float(c.get("peak") or c["start"]) - float(clip.get("start") or c["start"]))
         try:
             phone.send_clip(pid, cid, project.dir / "clips" / clip["file"], name,
@@ -250,8 +251,7 @@ def approve_queue() -> list[dict]:
                 continue
             pubd = c.get("publish") or {}
             out.append({"project_id": project.id, "project_title": title, "clip_id": c["id"],
-                        "title": E.clip_prefs(data, c["id"])["title"] or (pubd.get("titles") or [None])[0]
-                        or (c.get("text") or "")[:90],
+                        "title": E.clip_prefs(data, c["id"])["title"] or plain.now(project, c),
                         "viral_score": pubd.get("viral_score"), "viral_label": state.viral_label(pubd.get("viral_score")),
                         "duration": clip.get("duration"), "marked": bool(c.get("marked")),
                         "video": f"/api/projects/{project.id}/clips/{c['id']}/video",

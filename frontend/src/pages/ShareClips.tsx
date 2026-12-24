@@ -29,6 +29,7 @@ import { ClipEditSheet } from "../components/ClipEditSheet";
 import { BleepSwitch } from "../components/BleepSwitch";
 import SwipeDeck from "../components/SwipeDeck";
 import { ChangeTitlesButton } from "../components/TitleOptions";
+import { TitleHelper } from "../components/TitleHelper";
 import LiveClip from "../components/LiveClip";
 import { ScoreBadge } from "../components/ScoreWhy";
 import { deckApi } from "../share";
@@ -358,6 +359,7 @@ export function ShareBoardView({
 
       {board.platforms.tiktok.service && sel.length > 0 && <TikTokLine className="share-tiktok" />}
       {board.history?.before && <AlreadyShared h={board.history.before} />}
+      {board.title_helper && <TitleHelper size={board.title_helper.size_mb} onChanged={load} />}
       {batch && <BatchPanel pid={id} batch={batch} clips={clips} onChanged={load} onUnschedule={unschedule} />}
 
       <div className="share-toolbar">

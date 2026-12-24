@@ -7,6 +7,7 @@ from fastapi.responses import FileResponse
 
 from .. import aicovers, config, imagegen
 from ..errors import SharkyClipsError
+from ..titles import plain
 from . import state
 from .jobs import ACTIVE
 
@@ -49,7 +50,7 @@ def submit(project_id: str, cid: str, frames: list[str], new: bool = True, job_i
         return {"options": v["options"], "made_with": v["made_with"]}
 
     params = {"clip_id": cid, "rank": cand["rank"], "frames": frames, "new": new,
-              "title": ((cand.get("publish") or {}).get("titles") or [None])[0] or (cand.get("text") or "")[:90]}
+              "title": plain.now(A.get_project(project_id), cand)}
     return A.jobs.submit("ai_cover", "gpu", project_id, params, run, key=f"ai_cover:{project_id}:{cid}",
                          persist=True, job_id=job_id, attempt=attempt)
 

@@ -239,6 +239,8 @@ export interface ShareBoard {
   kind?: string;
   /** 1.2.125: the built-in sample project: watched and tried out, never shared */
   sample?: boolean;
+  /** 1.2.125: the free local AI is missing and a clip here has no written title (null: nothing to say) */
+  title_helper?: { size_mb: number } | null;
 }
 
 export interface PlanPlatform {
@@ -338,6 +340,7 @@ export const shareApi = {
   undo: (pid: string, batch_id: string) => req<{ batch: Batch }>("POST", `${S(pid)}/batch/undo`, { batch_id }),
   go: (pid: string, batch_id: string) => req<{ batch: Batch | null }>("POST", `${S(pid)}/batch/go`, { batch_id }),
   dismiss: (pid: string) => req<{ batch: Batch | null }>("POST", `${S(pid)}/batch/dismiss`),
+  closeTitleHelper: () => req<{ ok: boolean }>("POST", "/api/share/title-helper/close"),
   limit: () => req<DailyLimit>("GET", "/api/share/limit"),
   space: (pid: string) => req<SpaceView>("GET", `/api/space/${encodeURIComponent(pid)}`),
   freeSpace: (pid: string, original: boolean) =>

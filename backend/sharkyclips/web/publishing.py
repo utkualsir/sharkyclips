@@ -33,6 +33,7 @@ from .. import config, cover, governor, gpugate, publishing as P, shortscheck
 from ..clips import Facecam
 from ..errors import SharkyClipsError
 from ..project import Project
+from ..titles import plain
 from . import state
 from .jobs import ACTIVE, CLIP_KINDS, Job, automatic
 
@@ -107,7 +108,7 @@ def prefill(project: Project, cand: dict) -> dict:
     # 1.2.85: a clip made by hand gets its texts from the AI or from you, never from its raw words
     # (empty until then: the share check asks for a title)
     own = bool(cand.get("manual")) and not pub.get("titles")
-    title = (pub.get("titles") or [None])[0] or ("" if own else (cand.get("text") or "")[:90])
+    title = "" if own else plain.now(project, cand)
     from ..edit import brand
 
     text, tags_in_desc = P.split_hashtags(pub.get("description") or "")
@@ -332,7 +333,7 @@ def library_view(now: datetime | None = None) -> dict:
                 "channel": _channel_line(meta),  # 1.2.57: from which channel / stream
                 "clip_id": cid, "rank": c["rank"],
                 "title": ((item or {}).get("meta") or {}).get("title") or (live or {}).get("title")
-                or (pub.get("titles") or [None])[0] or (c.get("text") or "")[:90],
+                or plain.now(project, c),
                 "duration": eff["duration"], "viral_score": pub.get("viral_score"), "viral_label": pub.get("viral_label"),
                 "accepted": cid in (review.get("accepted") or []), "rendered": cid in clips,
                 **st, "planned": item is not None, "publish_at": (item or {}).get("publish_at") or (live or {}).get("publish_at"),
@@ -1272,8 +1273,7 @@ def stuck() -> list[dict]:
         err = it.get("error") or {}
         meta = it.get("meta") or {}
         out.append({"key": key, "project_id": project.id, "clip_id": it["clip_id"],
-                    "title": meta.get("title") or ((cand.get("publish") or {}).get("titles") or [""])[0]
-                    or (cand.get("text") or "")[:80] or it["clip_id"],
+                    "title": meta.get("title") or plain.now(project, cand),
                     "project_title": project.load_meta().get("title") or project.id,
                     "reason": err.get("message") or "This upload stopped.", "hint": err.get("hint"),
                     "fix": STUCK_FIX.get(err.get("fix") or "retry", "retry"), "at": err.get("at")})

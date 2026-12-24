@@ -110,7 +110,7 @@ export default function FastReview(p: Props) {
     return () => window.removeEventListener("keydown", on, true);
   });
 
-  const title = current ? current.publish.titles[0] || current.text : "";
+  const title = current ? current.publish.titles[0] || current.plain_title || "" : "";
   const viral = current?.publish.available ? current.publish.calibrated?.score ?? current.publish.viral_score : null;
   const state = current ? (p.accepted.has(current.id) ? "kept" : p.rejected.has(current.id) ? "skipped" : null) : null;
   const shift = fly ? fly * window.innerWidth : dx;

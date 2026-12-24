@@ -26,6 +26,7 @@ from ..clips import LAYOUTS, SUBTITLE_STYLES, ClipOptions, Facecam, first_senten
 from ..edit import bleepcheck
 from ..errors import SharkyClipsError, require_tool
 from ..highlights.modes import MODES as MODE_PRESETS
+from ..titles import plain
 from ..project import MODES, Project, get_project, list_projects, read_json, slugify
 from ..procs import no_window
 from ..render import ENCODERS, pick_encoder
@@ -459,9 +460,8 @@ def submit_render_clip(project_id: str, cid: str, options: dict, hook: str = "",
         speeds.record("render", res.seconds, cand["duration"])
         return {"clips": [cand["id"]], "encoder": res.encoder, "seconds": round(res.seconds, 1)}
 
-    pub = cand.get("publish") or {}
     params = {"clip_id": cid, "rank": cand["rank"], "options": options, "hook": hook,
-              "duration": cand["duration"], "title": (pub.get("titles") or [None])[0] or cand.get("text", "")[:90],
+              "duration": cand["duration"], "title": plain.now(project, cand),
               "project_title": project.load_meta().get("title") or project_id, **(batch or {})}
     return jobs.submit("render", "gpu", project_id, params, run, key=f"render:{project_id}:{cid}",
                        persist=True, job_id=job_id, attempt=attempt, front=front)
@@ -575,9 +575,8 @@ def submit_export(project_id: str, cid: str, request: dict, batch: dict | None =
                 "bytes": sum(f["size_bytes"] for f in entry["files"]), "seconds": entry["seconds"],
                 "encoder": entry["encoder"], "warnings": entry["warnings"]}
 
-    pub = cand.get("publish") or {}
     params = {"clip_id": cid, "rank": cand["rank"], "request": req.to_dict(), "duration": cand["duration"],
-              "title": (pub.get("titles") or [None])[0] or cand.get("text", "")[:90],
+              "title": plain.now(project, cand),
               "project_title": project.load_meta().get("title") or project_id, **(batch or {})}
     key = f"export:{project_id}:{cid}:{export.export_stem(cand, req)}"
     return jobs.submit("export", lane, project_id, params, run, key=key, persist=True, job_id=job_id,
@@ -1957,6 +1956,8 @@ def api_project(project_id: str, request: Request) -> dict:
     raw = {c["id"]: c for c in (hl or {}).get("candidates", [])}
     for c in cands:
         c["default_hook"] = c["publish"].get("hook_text") or first_sentence(c.get("text") or "")
+        if not c["publish"]["titles"]:  # 1.2.125: what the lists show, never the words somebody said
+            c["plain_title"] = plain.title(project, raw[c["id"]])
         c["publish"]["title_votes"] = {t: votes[t] for t in c["publish"]["titles"] if t in votes}
         c["publish"]["calibrated"] = calibration.adjust(raw[c["id"]], cal_model) if cal_model else None
         if c["publish"].get("description") and c["publish"].get("style"):  # 1.2.63: as it will be posted

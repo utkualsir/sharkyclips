@@ -4359,6 +4359,9 @@ const zh: Record<string, string> = {
   "ss.title_hint_plain": "您可以在这里修改标题。",
   "ces.title_saved": "标题已保存。",
   "ces.title_edit": "在这里输入即可修改。封面会使用相同的文字。",
+  "th.line": "安装免费助手，标题会更好（{size}）。",
+  "th.install": "安装",
+  "th.title": "免费的标题助手",
 };
 
 export default zh;

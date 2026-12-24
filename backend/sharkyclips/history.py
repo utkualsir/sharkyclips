@@ -28,6 +28,7 @@ from pathlib import Path
 
 from . import config
 from .project import read_json, write_json_atomic
+from .titles import plain
 
 VERSION = 1
 SAMPLE = 1024 * 1024
@@ -203,7 +204,7 @@ def _clip_title(project, cid: str) -> str | None:
 
         hl = state.load_highlights(project) or {}
         c = next((x for x in hl.get("candidates") or [] if x.get("id") == cid), None) or {}
-        return ((c.get("publish") or {}).get("titles") or [None])[0] or (c.get("text") or "")[:90] or None
+        return plain.now(project, c) if c else None
     except Exception:  # noqa: BLE001
         return None
 

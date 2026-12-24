@@ -9,6 +9,7 @@ from fastapi.responses import HTMLResponse
 
 from .. import config, easy as E, gpugate, platforms as PF
 from ..errors import SharkyClipsError
+from ..titles import plain
 from . import state
 from .jobs import ACTIVE
 
@@ -143,7 +144,7 @@ def submit_export(project_id: str, cid: str, platform: str, flags: dict | None =
                 "upload_page": PF.UPLOAD_PAGE[platform], "ai_voice": ai}
 
     params = {"clip_id": cid, "rank": cand["rank"], "platform": platform, "mode": mode, **flags,
-              "title": ((cand.get("publish") or {}).get("titles") or [None])[0] or (cand.get("text") or "")[:90]}
+              "title": plain.now(A.get_project(project_id), cand)}
     return A.jobs.submit("platform_export", "share", project_id, params, run,
                          key=f"platform_export:{project_id}:{cid}:{platform}", persist=True, job_id=job_id,
                          attempt=attempt)

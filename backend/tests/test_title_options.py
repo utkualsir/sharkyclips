@@ -144,7 +144,7 @@ def test_one_tap_picks_the_title_everywhere():
 
         assert _norm(OPTS[2]["text"].split("!")[0].split(",")[0]) in _norm(v["drafts"]["tiktok"]["caption"])
         # a clip without options shows none (nothing breaks)
-        assert _card(c, project, "c02")["title_choice"] == {"options": [], "pick": None}
+        assert _card(c, project, "c02")["title_choice"] == {"options": [], "pick": None, "styled": False}
         for bad in ({"pick": 3}, {"pick": -1}, {"pick": "x"}, {}):
             assert c.post(f"/api/easy/clips/{project.id}/c01/title-pick", json=bad).status_code == 400
 

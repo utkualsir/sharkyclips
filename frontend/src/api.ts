@@ -350,6 +350,8 @@ export interface Candidate {
   signal_scores: Record<string, number>;
   text: string;
   default_hook: string;
+  /** 1.2.125: the title while nothing has written one (never the spoken words) */
+  plain_title?: string;
   publish: Publish;
   llm: null | {
     what_happens: string;

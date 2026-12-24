@@ -456,7 +456,7 @@ export function UploadDialog({
   const [source, setSource] = useState(
     initialSource ?? sources[0]?.value ?? "clip",
   );
-  const [title, setTitle] = useState(pub.titles[0] ?? cand.text.slice(0, 90));
+  const [title, setTitle] = useState(pub.titles[0] ?? cand.plain_title ?? "");
   const [description, setDescription] = useState(pub.description ?? "");
   const [tags, setTags] = useState((pub.tags?.length ? pub.tags : (pub.hashtags ?? []).map((h) => h.replace(/^#/, ""))).join(", "));
   const [privacy, setPrivacy] = useState<Privacy>("private");

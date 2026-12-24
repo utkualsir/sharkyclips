@@ -47,6 +47,7 @@ from fastapi import APIRouter, Body
 from .. import easy as E, platforms as PF, publishing as P, services, slideshow
 from ..errors import SharkyClipsError
 from ..project import Project, read_json_shared, write_json_atomic
+from ..titles import plain
 from . import igpace, multipost as M, state
 
 router = APIRouter()
@@ -152,16 +153,7 @@ def _title(project: Project, cand: dict, data: dict, items: dict) -> str:
         if typed is not None:
             return typed.strip()
         return (typed or prefs.get("title") or meta.get("title") or (pub.get("titles") or [""])[0] or "").strip()
-    return (typed or prefs.get("title") or meta.get("title") or (pub.get("titles") or [None])[0]
-            or _unwritten(project, cand))
-
-
-def _unwritten(project: Project, cand: dict) -> str:
-    from .. import sample
-
-    if sample.is_sample(project):  # 1.2.125: ready in every language of the app
-        return sample.clip_title(cand)
-    return (cand.get("text") or "").strip()[:90] or f"#{cand.get('rank')}"
+    return (typed or prefs.get("title") or meta.get("title") or plain.now(project, cand))
 
 
 def cover_words(project: Project, cand: dict, title: str | None = None, meta: dict | None = None) -> str:
@@ -213,9 +205,9 @@ def title_choice(project: Project, cand: dict, data: dict | None = None, items: 
     from ..titles import options
 
     pub = cand.get("publish") or {}
-    if not pub.get("title_options"):
-        return {"options": [], "pick": None, "styled": False}
     cur = _title(project, cand, data if data is not None else E.load(project), items if items is not None else P.load())
+    if not pub.get("title_options"):  # (nothing written: only a line of the style bank is "in your style")
+        return {"options": [], "pick": None, "styled": not pub.get("titles") and plain.by_bank(project, cur)}
     # letters only: a saved preview title ("... 🔥 #Shorts", ALL CAPS) is still that option
     v = options.view(pub, cur, norm=lambda x: options.key(youtube.clean_text(str(x or ""), 100)))
     if v["pick"] is None and cur and (pub.get("title_checks") or {}).get("bank"):  # 1.2.124: "Add this to my style"
@@ -288,7 +280,31 @@ def board(project: Project) -> dict:
             "language": languages.content_language(None, project),
             "language_set": bool(meta.get("content_language")), "has_source": has_source,
             "source_freed": bool(meta.get("space_freed_at")),
-            "kind": meta.get("kind") or "stream", "sample": sample.is_sample(project)}
+            "kind": meta.get("kind") or "stream", "sample": sample.is_sample(project),
+            "title_helper": _title_helper(project, hl)}
+
+
+def _title_helper(project: Project, hl: dict) -> dict | None:
+    """1.2.125 "For better titles, install the free helper": only while a clip here has no written title, the helper is
+    really missing, the style bank doesn't write the titles anyway, and you didn't close the line."""
+    from .. import components, config, languages, sample
+    from ..titles import guide
+
+    if config.get("title_helper_closed") or sample.is_sample(project) or guide.on(languages.content_language(None, project)) \
+            or all(c.get("manual") or (c.get("publish") or {}).get("titles") for c in hl.get("candidates") or []):
+        return None
+    try:
+        return components.title_helper()
+    except Exception:  # noqa: BLE001 - a hint never breaks the board
+        return None
+
+
+@router.post("/api/share/title-helper/close")
+def api_title_helper_close() -> dict:
+    from .. import config
+
+    config.update(title_helper_closed=True)
+    return {"ok": True}
 
 
 # 1.2.102 the ticks: a clip not shared anywhere yet comes ticked when its score is high (or you made it

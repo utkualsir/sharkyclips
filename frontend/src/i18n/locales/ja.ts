@@ -4618,6 +4618,9 @@ const ja: Record<string, string> = {
   "ss.title_hint_plain": "タイトルはここで変えられます。",
   "ces.title_saved": "タイトルを保存しました。",
   "ces.title_edit": "ここに入力すると変えられます。カバーの文字も同じになります。",
+  "th.line": "無料のヘルパーを入れると、タイトルがもっと良くなります（{size}）。",
+  "th.install": "インストール",
+  "th.title": "無料のタイトルヘルパー",
 };
 
 export default ja;

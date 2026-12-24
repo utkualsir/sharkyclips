@@ -209,6 +209,27 @@ def needs_setup_cached() -> bool | None:
 
 def forget_ready() -> None:
     _READY.update(at=0.0, value=None)
+    _HELPER.update(at=0.0, value=None)
+
+
+_HELPER: dict = {"at": 0.0, "value": None}
+HELPER_TTL_S = 60
+
+
+def title_helper() -> dict | None:
+    """1.2.125: {"size_mb"} of what the free local AI (it writes the titles) still needs here. None: it is installed,
+    can't be installed, or titles without it are the choice (llm_enabled off, too little RAM for it). Files only."""
+    from . import llm, perf
+
+    if config.get("llm_enabled") is False or perf.knobs().get("template_titles"):
+        return None
+    now = time.monotonic()
+    if not _HELPER["at"] or now - _HELPER["at"] > HELPER_TTL_S:
+        model = llm.choose_model(ignore_fast=True)
+        app = ollama_present() or llm.server_version(timeout=0.3) is not None
+        missing = (0 if app else OLLAMA_MB) + (0 if llm_present(model) else LLM_MB.get(model, 4000))
+        _HELPER.update(at=now, value={"size_mb": round(missing)} if missing and (app or os.name == "nt") else None)
+    return _HELPER["value"]
 
 
 # ------------------------------------------------------------------ progress

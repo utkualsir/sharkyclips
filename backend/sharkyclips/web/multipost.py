@@ -51,6 +51,7 @@ from fastapi.responses import FileResponse, HTMLResponse, Response
 from .. import config, easy as E, gpugate, memory, platforms as PF, publishing as P
 from ..errors import SharkyClipsError
 from ..project import Project, write_json_atomic
+from ..titles import plain
 from . import igpace, state
 from .jobs import ACTIVE, Job, JobCancelled
 
@@ -269,8 +270,8 @@ def drafts(project: Project, cand: dict) -> dict:
     from ..titles import guide as guide_mod
 
     # 1.2.123: a text written in the creator's guide is already in its form: only "#shorts" at the end, on YouTube
-    guided = ((cand.get("publish") or {}).get("title_checks") or {}).get("style") == "guide" \
-        and guide_mod.on(lang) is not None
+    guided = (((cand.get("publish") or {}).get("title_checks") or {}).get("style") == "guide"
+              or plain.by_bank(project, meta.get("title"))) and guide_mod.on(lang) is not None
     if yt.get("title") is not None:
         title = social_title = yt["title"]
     elif guided:
@@ -1054,7 +1055,7 @@ def submit(project_id: str, cid: str, platform: str, job_id: str | None = None, 
     A = _app()
     project = A.get_project(project_id)
     cand = A._cand(project, cid)
-    title = ((cand.get("publish") or {}).get("titles") or [None])[0] or (cand.get("text") or "")[:90]
+    title = plain.now(project, cand)
 
     def run(job: Job):
         return run_post(project_id, cid, platform, job)
@@ -1273,7 +1274,7 @@ def _hand_file(project: Project, cid: str, platform: str, file: Path, rec: dict)
     folder = E.downloads_root() / E.safe_name(project.load_meta().get("title") or project.id, 80)
     folder.mkdir(parents=True, exist_ok=True)
     title = (clip_store(project, cid)["drafts"].get("youtube") or {}).get("title") or \
-        ((c.get("publish") or {}).get("titles") or [None])[0] or (c.get("text") or "")[:60] or cid
+        plain.now(project, c)
     rank = f"{int(c.get('rank') or 0):02d}"
     dest = folder / f"{rank} {E.safe_name(title, 60)} - {NAMES[platform]}.mp4"
     for n in (40, 20):  # Windows paths stop at 260 characters (the .txt next to it is as long)

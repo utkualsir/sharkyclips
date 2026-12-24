@@ -24,6 +24,7 @@ never copied.
 from __future__ import annotations
 
 import copy
+import functools
 import hashlib
 import json
 import os
@@ -725,6 +726,30 @@ TR_APOS_SUFFIX = re.compile(
     r"[ıiuü]yd[ıiuü]|[ıiuü]yla|[ıiuü]yle|ç[ıiuü])$")
 
 
+# 1.2.125: English short forms keep their apostrophe in a Turkish text too ("That's" was joined to "Thats")
+EN_SHORT = re.compile(r"^(?:i'(?:m|ll|d|ve)|(?:you|we|they)'(?:re|ll|d|ve)|(?:he|she|it|that|who|there)'(?:s|ll|d)|"
+                      r"(?:here|what|where|how|when|let)'s|(?:do|does|did|is|are|was|were|has|have|had|ca|wo|could|would|should|ai)n't|"
+                      r"y'all|ma'am|o'clock)$")
+
+
+@functools.lru_cache(maxsize=1)
+def _apostrophe_names() -> frozenset[str]:
+    """Names written with an apostrophe in the shipped game lists: "kai'sa", "kha'zix", "k'sante"."""
+    out = set()
+    for p in (Path(__file__).parent / "game_banks").glob("*.json"):
+        out.update(m.lower() for m in re.findall(r"[^\W\d_]+'[A-Z][^\W\d_]+", p.read_text(encoding="utf-8")))
+    return frozenset(out)
+
+
+def _keeps_apostrophe(word: str) -> bool:
+    low = word.replace("’", "'").replace("İ", "i").replace("ı", "i").lower()
+    if EN_SHORT.match(low) or low in _apostrophe_names():
+        return True
+    # "Drake's": an English name's 's, unless the joined word is one the apostrophe only broke ("BOS'S" -> "BOSS")
+    stem, _a, suf = low.partition("'")
+    return suf == "s" and len(stem) > 2 and stem + suf not in ascii_words() and lexicon.zipf(stem + suf, "en") < 3.0
+
+
 def fix_bad_apostrophes(text: str, lang: str, names: set[str] | None = None) -> str:
     """polish-1: undo an apostrophe that splits a word ("VİK'TOR" -> "VİKTOR", "KİL'L" -> "KILL").
     An apostrophe stays only when a real Turkish ending follows it and the joined word isn't a
@@ -734,6 +759,8 @@ def fix_bad_apostrophes(text: str, lang: str, names: set[str] | None = None) -> 
     known = ascii_words() | {n.lower() for n in (names or set())}
 
     def sub(m: re.Match) -> str:
+        if _keeps_apostrophe(m.group(0)):
+            return m.group(0)
         stem, suf = m.group(1), m.group(3)
         low_stem, low_suf = lexicon.lower(stem, "tr"), lexicon.lower(suf, "tr")
         joined = low_stem + low_suf

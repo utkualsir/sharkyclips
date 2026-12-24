@@ -1,6 +1,6 @@
 """Template titles (1.2.53): titles without any LLM, for very slow PCs (Light preset with < 6 GB
 RAM) or when the LLM is off. Built from what the clip really contains: the strongest game event
-of the clip (from the HUD scan / game profile), else a short line the streamer said.
+of the clip (from the HUD scan / game profile), else the game's name. Asked for through titles/plain.py.
 
 Short, simple words in every content language (English: B2 or easier).
 """
@@ -61,7 +61,8 @@ def _quote(cand: dict, limit: int = 60) -> str:
     return cut + "…"
 
 
-def titles(cand: dict, game: str | None, lang: str, n: int = 3) -> list[str]:
+def titles(cand: dict, game: str | None, lang: str, n: int = 3, quote: bool = False) -> list[str]:
+    """quote: also a line somebody said (only as one of the AI's 3 options, never a title by itself: 1.2.125)."""
     lang = lang if lang in PATTERNS else "en"
     game = (game or "").strip()
     word = _event_word(cand)
@@ -71,7 +72,7 @@ def titles(cand: dict, game: str | None, lang: str, n: int = 3) -> list[str]:
             if "{game}" in pat and not game:
                 continue
             out.append(pat.format(event=word, game=game).strip(" :!"))
-    q = _quote(cand)
+    q = _quote(cand) if quote else ""
     if q:
         out.append(q if not game else f"{q} | {game}")
     if game:

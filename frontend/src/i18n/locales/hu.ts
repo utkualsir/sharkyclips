@@ -4412,6 +4412,9 @@ const hu: Record<string, string> = {
   "ss.title_hint_plain": "Itt átírhatod a címet.",
   "ces.title_saved": "A cím elmentve.",
   "ces.title_edit": "Írj ide a módosításhoz. A borító is ezt a szöveget kapja.",
+  "th.line": "Jobb címekhez telepítsd az ingyenes segítőt ({size}).",
+  "th.install": "Telepítés",
+  "th.title": "Az ingyenes címsegítő",
 };
 
 export default hu;

@@ -398,8 +398,10 @@ def _on_platform(r: dict) -> bool:
     return (r or {}).get("status") == "scheduled" and bool(r.get("remote") or r.get("via") == "chrome")
 
 
-def _title(cand: dict) -> str:
-    return ((cand.get("publish") or {}).get("titles") or [None])[0] or (cand.get("text") or "")[:80] or cand["id"]
+def _title(project, cand: dict) -> str:
+    from .titles import plain
+
+    return plain.now(project, cand)
 
 
 def pending_posts(project: Project, cids: list[str] | None = None) -> list[dict]:
@@ -420,7 +422,7 @@ def pending_posts(project: Project, cids: list[str] | None = None) -> list[dict]
         if not item or item.get("cancelled"):
             continue
         at = P.parse(item.get("publish_at"))
-        row = {"platform": "youtube", "clip_id": cid, "title": _title(cands[cid]), "publish_at": _iso(at) if at else None,
+        row = {"platform": "youtube", "clip_id": cid, "title": _title(project, cands[cid]), "publish_at": _iso(at) if at else None,
                "file": None, "needs_export": False, "no_file": False}
         if item.get("video_id"):
             if at is not None and at > now:
@@ -440,7 +442,7 @@ def pending_posts(project: Project, cids: list[str] | None = None) -> list[dict]
             retry = st == "failed" and r.get("next_try_at") and int(r.get("attempts") or 0) < _max_tries()
             if st not in LIVE and not retry:
                 continue
-            row = {"platform": plat, "clip_id": cid, "title": _title(cands[cid]), "publish_at": r.get("publish_at"),
+            row = {"platform": plat, "clip_id": cid, "title": _title(project, cands[cid]), "publish_at": r.get("publish_at"),
                    "on_platform": _on_platform(r) or (st == "processing" and plat == "tiktok"),
                    "file": None, "needs_export": False, "no_file": st == "processing"}
             if not row["on_platform"] and not row["no_file"]:
@@ -805,8 +807,7 @@ def delete_clips(project_id: str, cids: list[str], with_posts: bool = False, kin
                               {"version": 1, "clips": {k: v for k, v in all_clips.items() if k not in cset}})
         typed = {c: (((v.get("drafts") or {}).get("youtube") or {}).get("title") or "").strip()
                  for c, v in (data.get("multipost") or {}).items()}  # 1.2.85: the title you typed first
-        titles = [typed.get(c) or ((cands[c].get("publish") or {}).get("titles") or [None])[0]
-                  or (cands[c].get("text") or "")[:80] or c for c in want]
+        titles = [typed.get(c) or _title(project, cands[c]) for c in want]
         rec = {"id": tid, "kind": kind, "project_id": project.id,
                "project_title": project.load_meta().get("title") or project.id, "clip_ids": want, "titles": titles,
                "deleted_at": _iso(_now()), "expires_at": _iso(_now() + timedelta(days=keep_days())),

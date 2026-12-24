@@ -67,7 +67,9 @@ def test_template_titles_without_llm():
     out = templates.titles(cand, "VALORANT", "en")
     assert out and out[0] == "ACE! VALORANT"
     assert templates.titles(cand, "VALORANT", "es")[0].startswith("¡ACE!")
-    assert templates.titles({"text": "hello there", "reasons": []}, None, "ja") == ["hello there"]
+    # 1.2.125: what somebody said is no title by itself, only one of the AI's options
+    assert templates.titles({"text": "hello there", "reasons": []}, None, "ja") == []
+    assert templates.titles({"text": "hello there", "reasons": []}, None, "ja", quote=True) == ["hello there"]
 
 
 def test_user_profile_folder_is_loaded(tmp_path, monkeypatch):

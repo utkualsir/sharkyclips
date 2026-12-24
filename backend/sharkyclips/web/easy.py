@@ -19,6 +19,7 @@ from fastapi import APIRouter, Request
 from .. import config, easy as E, publishing as P, shaping, shortsfmt
 from ..errors import SharkyClipsError
 from ..project import MODES, Project, write_json_atomic
+from ..titles import plain
 from . import state
 from .jobs import ACTIVE, Job, automatic
 
@@ -935,7 +936,7 @@ def view(project: Project) -> dict:
         cards.append({
             "id": c["id"], "rank": c["rank"],
             "title": prefs["title"] or ((items.get(key) or {}).get("meta") or {}).get("title")
-            or (pubd.get("titles") or [None])[0] or (_tpl_titles(project, c, lang) or [(c.get("text") or "")[:90]])[0],
+            or plain.now(project, c),
             "titles": [t for t in (pubd.get("titles") or [])][:6] or _tpl_titles(project, c, lang),
             "text": (c.get("text") or "")[:200],
             # 1.2.94: the sum of the score's parts for the clip as it is cut now (Why this score?)
@@ -1830,20 +1831,19 @@ def api_library() -> dict:
 
 
 def _tpl_titles(project: Project, c: dict, lang: str | None) -> list[str]:
-    """1.2.53: titles without the LLM (slow PC / LLM off / not analysed yet), never raw text only."""
+    """1.2.53: titles without the LLM (slow PC / LLM off / not analysed yet), never what somebody said."""
+    first = [plain.title(project, c)]
     try:
-        from .. import sample
-
-        if sample.is_sample(project):
-            return [sample.clip_title(c)]
-        from .. import languages
+        from .. import languages, sample
         from ..titles import banks, templates
 
+        if sample.is_sample(project):
+            return first
         game = banks.project_game(project)
-        return templates.titles(c, game.get("name") if game.get("known") else None,
-                                languages.content_language(None, project))
+        more = templates.titles(c, game.get("name") if game.get("known") else None, languages.content_language(None, project))
+        return list(dict.fromkeys(first + more))[:3]
     except Exception:  # noqa: BLE001 - a title idea must never break the clip grid
-        return []
+        return first
 
 
 def _pc_note() -> dict | None:

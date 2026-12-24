@@ -148,7 +148,7 @@ function CandidateRow({
     .slice(0, head ? 3 : 4);
   const valueOf = (code: string) =>
     c.reasons.find((r) => r.code === code && r.value)?.value;
-  const title = c.publish.titles[0] || c.text;
+  const title = c.publish.titles[0] || c.plain_title || "";
   const cal = c.publish.calibrated ?? null;
   const viral =
     c.publish.available && c.publish.viral_score != null

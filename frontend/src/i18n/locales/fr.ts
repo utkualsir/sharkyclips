@@ -4652,6 +4652,9 @@ const fr: Record<string, string> = {
   "ss.title_hint_plain": "Tu peux changer le titre ici.",
   "ces.title_saved": "Titre enregistré.",
   "ces.title_edit": "Écris ici pour le changer. La couverture reprend les mêmes mots.",
+  "th.line": "Pour de meilleurs titres, installe l'assistant gratuit ({size}).",
+  "th.install": "Installer",
+  "th.title": "L'assistant gratuit pour les titres",
 };
 
 export default fr;

@@ -1475,7 +1475,7 @@ def _title_options(tw: dict, meta: dict, c: dict, lang: str, facts: dict | None,
     from .titles import options, quality, templates
 
     try:
-        extra = templates.titles(c, None, lang)
+        extra = templates.titles(c, None, lang, quote=True)
     except Exception:  # noqa: BLE001
         extra = []
     return options.with_options(tw, facts=facts or {}, moment=j.get("moment_type"), lang=lang,
