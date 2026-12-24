@@ -138,7 +138,7 @@ def _own_lines(d: dict) -> list[Line]:
         out.append(Line(bank.line_id(text), text, "title", str(x.get("situation") or "own"), int(x.get("rank") or 60), "short",
                         str(x.get("shape") or "twist"), frozenset(x.get("needs") or []) | {bank.SLOT_FACTS[s] for s in slots
                                                                                           if s in bank.SLOT_FACTS},
-                        frozenset(), str(x.get("mood") or "power"), slots, len(bank.SLOT.sub("", text))))
+                        frozenset({"death"} if bank.says_survived(text) else ()), str(x.get("mood") or "power"), slots, len(bank.SLOT.sub("", text))))
     return out
 
 

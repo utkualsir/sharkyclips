@@ -16,6 +16,12 @@ SLOT_FACTS = {"c": "champ", "e": "killer", "a": "ally_name", "x": "enemy_name", 
 # words only League of Legends has: such a line never lands on a shooter clip
 LOL_WORDS = re.compile(r"gri ekran|ekran griye|minyon|koridor|ormanc|nexus|\bfarm\b|baron|ejder|yetenek|zafer ekran|bozgun ekran",
                        re.I)
+# 1.2.125: "I came out of it alive": never on a clip in which you die (the owner found "ÜÇ KILL İLE ÇIKTIM!" over a death)
+SURVIVED = re.compile(r"\bçıktı(?:m|ğımda)\b|\bsağ (?:salim|çık|kal)|\bcanlı çık|\bayaktayım\b|\bayakta kaldım\b|\bkurtuldum\b|\bsıyrıl|"
+                      r"\bölümden döndüm\b|\bgeri döndüm\b|\b(?:sağ|sapasağlam|kill ile|pentayla) döndüm\b|\bburadayım\b|"
+                      r"\byaşıyorum\b|\bölmedim\b|\bsıradaki (?:gelsin|lütfen)\b|\bsırasını beklesin\b|\bsıraya girsin\b|\bdevamı gelir\b|"
+                      r"\byola devam\b|\b(?:beni|kimse) (?:yenemedi|alamadı|öldüremedi|deviremedi)\b")
+DIED = {"death", "kills_then_death", "took_after", "avenged", "cue_how_died"}  # a line that needs one of these tells the death itself
 EMOJI_LEN = 4  # the longest pair (an emoji with its variation sign counts 2)
 
 
@@ -48,6 +54,10 @@ def line_id(text: str) -> str:
     return hashlib.sha1(text.encode("utf-8")).hexdigest()[:10]
 
 
+def says_survived(text: str) -> bool:
+    return bool(SURVIVED.search(text.replace("İ", "i").replace("I", "ı").lower()))
+
+
 def make_line(raw: str, block: dict) -> Line:
     text, _bar, flags = raw.partition(" | ")
     shape = ""
@@ -67,6 +77,8 @@ def make_line(raw: str, block: dict) -> Line:
     needs |= {SLOT_FACTS[s] for s in slots}
     if LOL_WORDS.search(text.replace("İ", "i").replace("I", "ı")):
         needs.add("lol")
+    if says_survived(text) and not needs & DIED:
+        conflicts.add("death")
     return Line(line_id(text), text.strip(), block["kind"], block["key"], block["rank"], block["fmt"], shape,
                 frozenset(needs), frozenset(conflicts), mood, slots, len(SLOT.sub("", text)))
 

@@ -579,3 +579,44 @@ def test_with_the_guide_off_nothing_of_the_bank_is_used(monkeypatch):
     pub = read_json(p.dir / "highlights.json")["candidates"][0]["publish"]
     assert "bank" not in (pub.get("title_checks") or {}) and not bankpick._path().is_file()
     assert not question.guided("tr") and question.guided("en") is False
+
+
+# ===================================================================== 1.2.125: a clip in which you die
+
+
+@pytest.mark.parametrize("text", ["TEK KİŞİYE GİRDİM, ÜÇ KILL İLE ÇIKTIM!", "{c} İLE DALDIM, ÇIKTIĞIMDA BEŞİ DE YOKTU!", "HERKES DÜŞTÜ, BEN HÂLÂ BURADAYIM!",
+                                  "TRIPLE KILL CEPTE, SIRADAKİ GELSİN!", "GELEN GİTTİ, SIRADAKİ GELSİN", "KULE BİLE DURDURAMADI"])
+def test_a_line_that_says_you_came_out_alive_needs_a_clip_without_your_death(text):
+    ln = next(x for x in bank.lines() if x.text == text)
+    f = facts("death", *ln.needs, c="Ahri", n=3, v="1v3")
+    assert ln.needs <= f.tokens
+    assert ln.id not in {x.id for x in bankpick._candidates(ln.kind, f, "short", bankpick.memory())}
+    f.tokens.discard("death")
+    assert ln.id in {x.id for x in bankpick._candidates(ln.kind, f, "short", bankpick.memory())}
+
+
+def test_no_text_of_a_death_clip_says_you_survived(g):
+    """Every situation the bank knows, together with your death: titles, hooks and descriptions."""
+    everything = {t for ln in bank.lines() for t in ln.needs} | {ln.situation for ln in bank.lines()}
+    f = facts("death", *everything, c="Ahri", e="Zed", a="Lux", x="Yone", n=3, v="1v3")
+    seen = 0
+    for kind in ("title", "hook", "desc"):
+        for ln in bankpick._candidates(kind, f, "short", bankpick.memory()):
+            seen += 1
+            assert not bank.says_survived(ln.text) or ln.needs & bank.DIED, ln.text
+    assert seen > 150
+    assert not {"extract"} & {ln.situation for ln in bankpick._candidates("hook", f, "short", bankpick.memory())}
+
+
+def test_your_own_line_about_surviving_stays_off_a_death_clip():
+    d = {**bankpick.memory(), "own": [{"text": "ACE ATTIK, BEN YİNE SAĞ ÇIKTIM!", "needs": ["ace"], "situation": "ace", "rank": 90}]}
+    mine = bank.line_id("ACE ATTIK, BEN YİNE SAĞ ÇIKTIM!")
+    assert mine in {x.id for x in bankpick._candidates("title", facts("ace", c="Ahri"), "short", d)}
+    assert mine not in {x.id for x in bankpick._candidates("title", facts("ace", "death", c="Ahri"), "short", d)}
+
+
+def test_the_weak_lines_are_gone():
+    text = "\n".join(ln.text for ln in bank.lines())
+    for bad in ("BEDAVA TERAPİ", "KARŞISI BOŞ KALDI", "OYUN DEĞİL BEN", "BU SAHNEYİ SAKLADIK", "BENDE UZUN BİR YERİ", "MAÇIN BU PARÇASI", "BENİ SATAN ÇIKTI",
+                "KULE HÂKİM", "MAÇ YAPMADI", "BİRAZ TESADÜF"):
+        assert bad not in text

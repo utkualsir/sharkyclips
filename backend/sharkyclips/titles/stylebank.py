@@ -13,13 +13,16 @@ its parts). A line:  <shape> <text> [| +fact -fact @mood]
   {c} your champion   {e} who killed you   {a} the ally with the multikill   {x} the enemy with it
   {n} kills in a row (shooters)   {v} "1v3"   {k} {d} kills / deaths of the match   {en} how often {e} got you
 
+A line that says you came out alive ("ÇIKTIM", "HÂLÂ AYAKTAYIM", "SIRADAKİ GELSİN": bank.SURVIVED) is never used on a clip
+with your death in it; the loader adds that by itself, anything it can't recognise carries -death.
+
 Turkish endings: a name never carries one ("{c} İLE", "{e} GELDİ"), so every champion fits every line.
 test_style_bank.py opens every line with several champions and checks spelling, length, form, claims and look-alikes.
 """
 
 from __future__ import annotations
 
-VERSION = 1
+VERSION = 2
 
 BLOCKS: list[dict] = []
 
@@ -73,7 +76,7 @@ t {c} OYNUYORDUM, BİR BAKTIM PENTA GELMİŞ!
 t {c} İLE SON KİŞİYİ DE BULDUM, PENTAYI BAĞLADIM!
 p {c} İLE BEŞTE BEŞ, KİMSE ELİMDEN KURTULAMADI!
 p {c} İLE PENTA ALDIM, BU SAHNE BENİM!
-p {c} GELDİ, BEŞ MEZAR KAZDI, GİTTİ!
+p {c} GELDİ, BEŞ MEZAR KAZDI, GİTTİ! | -death
 p {c} SÜPÜRDÜ, BEŞ KİŞİLİK TEMİZLİK BİTTİ!
 c {c} İLE PENTA GELDİ, ŞİMDİ HAVAMDAN GEÇİLMEZ!
 c {c} İLE PENTA ALDIM, ARTIK BANA HOCAM DEYİN!
@@ -124,7 +127,7 @@ c ÜÇ KİŞİYİ YEDİM, HÂLÂ AÇIM!
 t {c} İLE İKİ KILL AZ GELDİ, ÜÇÜNCÜYÜ DE ALDIM!
 t {c} İLE KAVGAYA GİRDİM, ÜÇ KİŞİ EKSİLDİ!
 t {c} İLE ÜÇLEDİM, RAKİP HESABI ŞAŞIRDI!
-t {c} İLE ÜÇÜNÜ ALDIM, KALAN İKİSİ DÜŞÜNSÜN! | -ace
+t {c} İLE ÜÇÜNÜ ALDIM, KALAN İKİSİ DÜŞÜNSÜN! | -ace -death
 p {c} İLE ÜÇTE ÜÇ, LİSTEDE BOŞLUK YOK!
 p {c} İLE ÜÇ İSİM, ÜÇ ÇİZİK!
 p {c} ÜÇ KİŞİYİ ÜST ÜSTE DEVİRDİ!
@@ -184,7 +187,7 @@ p {c} GELDİ, KORİDORUN SAHİBİ BELLİ OLDU! | +lol
 p {c} İLE BİRE BİR DERS VERDİM, ZİL ÇALDI!
 c {c} İLE SOLO ALDIM, KENDİMİ ALKIŞLIYORUM!
 c {c} İLE TEK BAŞIMA ALDIM, PRİMİMİ İSTERİM!
-c {c} İLE BİRE BİR ALDIM, BEDAVA TERAPİ!
+p {c} İLE BİRE BİR, İKİNCİ RAUNDA GEREK YOK!
 """)
 
 _block("ace", 85, "ace", "power", """
@@ -263,7 +266,7 @@ c {c} AÇILIŞ YAPTI, İLK KAN İKRAMIMIZ!
 """)
 
 _block("baron", 74, "baron", "power", """
-t BARONA GİRDİK, MOR MOR ÇIKTIK!
+t BARONA GİRDİK, MOR MOR ÇIKTIK! | -death
 t HERKES BARONU KONUŞTU, BİZ GİDİP ALDIK!
 t RİSKE GİRDİK, BARON KUCAĞIMIZA DÜŞTÜ!
 t BARON DERDİMİZ VARDI, ARTIK ONLARIN DERDİ!
@@ -278,7 +281,7 @@ t {c} İLE BARONA GİTTİM, BUFF İLE DÖNDÜM! | -death
 t {c} İLE BARONUN BAŞINDAYDIM, MORLAR BİZE GELDİ!
 p {c} VE BARON BUFF, BU İKİLİ YAKAR!
 p {c} İLE BARONU DEVİRDİK, SÖZ BİZDE!
-p {c} MORLARI GİYDİ, YOL AÇILIYOR!
+p {c} MORLARI GİYDİ, YOL AÇILIYOR! | -death
 c {c} İLE BARONU ALDIK, EGOM DA BUFF YEDİ!
 c {c} İLE BARONA SELAM VERDİM, SELAMI ALAMADI!
 """)
@@ -336,7 +339,7 @@ c EJDERİ ÇALDIK, GERİ İSTEMEYİN!
 c BEDAVA EJDER KAMPANYASINDAN YARARLANDIK!
 c EJDERİ PİŞİRDİLER, SOFRAYA BİZ OTURDUK!
 t {c} İLE EJDERE DALDIM, GANİMET BİZE GEÇTİ!
-t {c} İLE ÇUKURA SIZDIM, EJDERLE KAÇTIK!
+t {c} İLE ÇUKURA SIZDIM, EJDERLE KAÇTIK! | -death
 p {c} OPERASYONU BİTTİ, EJDER BİZDE!
 p {c} BİR HAMLE YAPTI, EJDER BİZE GEÇTİ!
 c {c} İLE EJDERİ ÇALDIK, HESABI ONLAR ÖDEDİ!
@@ -370,7 +373,6 @@ c KULE BENİ SEÇTİ, SEBEBİNİ BEN DE BİLMİYORUM!
 c KULE BANA TAKTI, MAHKEMEDE GÖRÜŞÜRÜZ!
 p KULE VURUYOR, BEN HÂLÂ BURADAYIM! | -death
 t {c} İLE KULEYE YAKLAŞTIM, HEDEF YİNE BENİM!
-c {c} MASUM, KULE HÂKİM TANIMIYOR!
 """)
 
 _block("death", 40, "death", "death", """
@@ -386,7 +388,7 @@ p GERİ ADIM YOK DEDİM, SÖZÜMÜ TUTTUM!
 p DÜŞTÜM AMA KORKTU DEDİRTMEDİM!
 c ÖLDÜM AMA KAMERA AÇISI GÜZELDİ!
 c RESPAWN SÜRESİ UZUN, SOHBET EDELİM BARİ! | +lol
-c ÖLMEDİM, YERE UZANIP DİNLENİYORUM!
+c BUNA ÖLMEK DEMEYELİM, YERDE DİNLENİYORUM!
 c ÖLDÜM, SUÇ BENDE DEĞİL, FAREDE!
 c {e} İLE TANIŞTIM, TANIŞTIĞIMA PİŞMANIM!
 t {c} İLE İYİ GİDİYORDUM, GRİ EKRAN GELDİ! | +lol
@@ -414,7 +416,6 @@ c ADAMI ALDIM, VİCDAN AZABI KISA SÜRDÜ!
 t {c} İLE SELAM VERDİM, VEDA ETMİŞ OLDUM!
 t {c} KOLAY LOKMA DEDİ, BOĞAZINDA KALDI!
 p {c} LİSTEDEN BİRİNİ DAHA SİLDİ!
-p {c} KORİDORDA, KARŞISI BOŞ KALDI! | +lol
 c {c} İLE KILL ALDIM, ÇAYIMA GERİ DÖNÜYORUM! | -death
 c {c} İLE BİRİNİ UĞURLADIM, MENDİL SALLADIM!
 """)
@@ -590,7 +591,6 @@ c FİZİK KURALLARI BU MAÇA UĞRAMAMIŞ!
 t {c} İLE ŞAŞIRMAM DERDİM, ÇENEM DÜŞTÜ!
 t {c} ELİMDEYDİ, AKLIM BAŞIMDAN GİTTİ!
 p {c} İLE ŞOK OLDUM, TUŞLARA BASAMADIM!
-c {c} İLE DONDUM, OYUN DEĞİL BEN!
 c {c} BİLE DÖNÜP BANA BAKTI!
 c NE {c} ANLADI NE BEN, DEVAM EDİYORUZ!
 p BU SAHNENİN ŞAHİDİYİM, İMZA ATARIM!
@@ -668,13 +668,10 @@ t {c} İLE KAYDI İZLEDİM, GERİ SARDIM!
 c {c} İLE ARŞİVE GİRDİM, ÇIKAMADIM!
 p {c} KLASÖRDE KALACAKTI, PAYLAŞTIM!
 t BU KLİBİ ATLAYACAKTIM, PARMAĞIM İZİN VERMEDİ!
-t KISA BİR SAHNE, BENDE UZUN BİR YERİ VAR!
 t ÇÖPE ATACAKTIM, SON ANDA VAZGEÇTİM!
-p MAÇIN BU PARÇASI BENDE KALMASIN!
 c DİSKTE YER KALMADI, BU KLİP YİNE KALDI!
 c EDİTÖR YOK, KESEN BENİM, SUÇ DA BENİM!
 t {c} MAÇI BİTTİ, BU SAHNE AKLIMDA KALDI!
-c {c} VE BEN BU SAHNEYİ SAKLADIK!
 """)
 
 # --------------------------------------------------------------------- things that were really said
@@ -706,7 +703,7 @@ t DESTEK BEKLERKEN SATIŞA GELDİK!
 t ARKAMDALAR SANDIM, SATILMIŞIM!
 c SATILDIK DA İNDİRİMDE MİYDİK? | @comic
 c BENİ SATTILAR, KOMİSYONUMU İSTERİM! | @comic
-p BENİ SATAN ÇIKTI, BEN YİNE BURADAYIM!
+c BENİ BIRAKIP GİTTİLER, HARİTADAN EL SALLADILAR!
 t {c} İLE YALNIZ KALDIM, TAKIM BENİ SATMIŞ!
 c {c} SATILIK DEĞİL, BİZİM TAKIM ÖYLE! | @comic
 """)
@@ -892,7 +889,6 @@ c TABELAYA BAKAN KAZANDIK SANIR, KAYBETTİK!
 p KAYBETTİK AMA O KAVGA BİZİMDİ! | +ace
 t {c} COŞTU, TABELA COŞMADI, KAYBETTİK! | +multi
 c {c} İLE DAHA NE YAPAYIM, YİNE YENİLDİK! | +multi
-p {c} İLE BEN İŞİMİ YAPTIM, MAÇ YAPMADI! | +multi
 c {c} İLE TAŞIMAYA ÇALIŞTIM, BELİM KOPTU! | +multi
 t {c} İLE BU SAHNE İYİYDİ, MAÇIN SONU DEĞİLDİ!
 """)
@@ -1160,7 +1156,7 @@ c TAKIM İZLİYOR, ELLERİM TERLİYOR! | @comic
 c SEYİRCİ ÇOK, OYUNCU TEK: BEN! | @comic
 c KALBİM AYAK SESİMDEN YÜKSEK ATIYOR! | @comic
 t {v} DEDİLER, KOLAY SANDILAR!
-c {v} KALDIM, KİMSE ODAYA GİRMESİN! | @comic
+c {v} KALDIM, KİMSE ODAYA GİRMESİN! | @comic -death
 t {c} İLE TEK KALDIM, KAÇMAK AKLIMA GELMEDİ!
 t {c} İLE YALNIZ KALDIM, ODAYI BEN DOLDURDUM!
 p {c} İLE SON ADAM BENİM, BUYURUN GELİN!
@@ -1197,7 +1193,6 @@ p SELAM VERDİM, TAM ALNINDAN!
 p KAFA HİZASINI BULDUM, GERİSİ KOLAYDI!
 c KAFADAN VURDUM, KASK İADE EDİLSİN! | @comic
 c NİŞAN DEĞİL BU, RANDEVULU ATIŞ! | @comic
-c TESADÜF DEĞİL, BİRAZ TESADÜF! | @comic
 p {c} İLE KAFADAN, KASKA BAKMADAN!
 t {c} İLE NİŞAN ALDIM, KAFAYI BULDUM!
 c {c} İLE HEADSHOT ALDIM, BERBERLİĞE BAŞLIYORUM! | @comic
@@ -1227,7 +1222,7 @@ p TAHLİYE TAMAM, GANİMET BENDE!
 p SESSİZCE GİRDİM, ZENGİN ÇIKTIM!
 c TAHLİYE OLDUM, ÜSTÜMÜ ARAMAYIN! | @comic
 c ÇANTAM AĞIR, VİCDANIM HAFİF! | @comic
-t {c} İLE KAÇIŞ YOLU ARADIM, TAHLİYE BULDUM!
+t {c} İLE KAÇIŞ YOLU ARADIM, TAHLİYE BULDUM! | -death
 p {c} İLE VURDUM, TOPLADIM, KAYBOLDUM!
 c {c} İLE ÇIKTIM, MÜZE SOYMUŞ GİBİYİM! | @comic
 """)
@@ -1243,7 +1238,7 @@ t {c} İLE ZENGİNDİM, BİR TAHLİYE UZAĞIMDAYDI!
 
 _block("revive", 56, "revive shooter", "power", """
 t ÖLDÜ SANDILAR, BEN AYAĞA KALDIRDIM!
-p YERDEKİNİ BIRAKMAM, KALDIRIR GİDERİM!
+p YERDEKİNİ BIRAKMAM, KALDIRIR GİDERİM! | -death
 c DOKTOR GELDİ, SIRAYA GİRİN! | @comic
 c İLK YARDIM BENDEN, FATURA SONRA! | @comic
 t {c} İLE KURŞUNA GİRDİM, ARKADAŞIMI KALDIRDIM!

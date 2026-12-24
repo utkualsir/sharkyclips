@@ -373,7 +373,7 @@ MAÇ GİTTİ, LAF KALDI
 """)
 _hook("tower", "tower", "tower", """
 KULE ALTINDA KAVGA VAR
-KULE BİLE DURDURAMADI | +kill
+KULE BİLE DURDURAMADI | +kill -death
 KULE HESABI BANA KESTİ | +death
 """)
 _hook("tower_shot", "cue_tower_shot", "tower", """
@@ -520,7 +520,7 @@ LAFIN SONU GELMİYOR
 ÇENEMİZ OYUNDAN HIZLI
 """)
 _hook("clutch", "clutch shooter", "power", """
-TEK KALDIM, YETTİ
+TEK KALDIM, YETTİ | -death
 SON KİŞİ BENİM
 """)
 _hook("fps_multi", "fps_multi shooter", "aim", """
@@ -901,7 +901,7 @@ Baronu aldık, nasıl aldığımızı ben de tam anlamadım. Önemli olan buff b
 """)
 _desc("dragon", "dragon", """
 {c} ile ejdere gittik, eli boş dönmedik. Ejder bizim takımda, güç üstümüzde!
-Ejder için geldik, ejderle döndük. Bir sonrakine de talibiz!
+Ejder için geldik, ejderle döndük. Bir sonrakine de talibiz! | -death
 """)
 _desc("win", "win_now", """
 {c} ile son noktayı koyduk, zafer ekranı geldi. Şimdi herkes maçı kendisinin taşıdığını söyleyecek!
@@ -1063,7 +1063,7 @@ Klasörü karıştırırken karşıma çıktı. Maçtan küçük bir parça, buy
 _block("intro", 0, "", "talk", """
 {c} ile {k} kill aldığım, pentayı da gördüğüm bu maçı yine de kaybettik! | +penta +loss +scored
 {c} ile penta attığım, üstüne maçı da aldığımız bir gün: her şey yerli yerinde! | +penta +win
-{c} ile bir kavgaya girdim, pentayla çıktım. Bu maçın hikâyesi orada başlıyor! | +penta
+{c} ile bir kavgaya girdim, penta geldi. Bu maçın hikâyesi orada başlıyor! | +penta
 Geride kaldığımız, bitti dediğimiz bir maçı çevirdik. Baştan sona kaydı burada! | +comeback +win
 {c} ile geriye düştüğümüz bir maçı geri aldık. Erken sevinen taraf bu sefer biz değildik! | +comeback +win
 {c} ile {k} kill aldım, maçı da kazandık! | +kills_many +win
@@ -1089,8 +1089,8 @@ _block("fight", 0, "", "talk", """
 Bir kavgada beş kişiyi arka arkaya indirdim ve pentayı tamamladım. | +penta
 {m}. dakikada dört kişiyi arka arkaya aldım, penta bir kişiyle kaçtı. | +quadra +minute
 Bir kavgada dört kişiyi aldım, penta bir kişiyle kaçtı. | +quadra
-{m}. dakikadaki kavgadan üç kill ile çıktım, maçın en sıcak yerlerinden biri orasıydı. | +triple +minute
-Bir kavgadan üç kill ile çıktım, maçın en sıcak yerlerinden biri orasıydı. | +triple
+{m}. dakikadaki kavgada üç kill aldım, maçın en sıcak yerlerinden biri orasıydı. | +triple +minute
+Bir kavgada üç kill aldım, maçın en sıcak yerlerinden biri orasıydı. | +triple
 {m}. dakikada iki kişiyi peş peşe indirdim, keyfim yerine geldi. | +double +minute
 İki kişiyi peş peşe indirdiğim kavgada keyfim yerine geldi. | +double
 Seri yapan rakibi indirip ödülünü de aldım. | +shutdown
@@ -1224,14 +1224,14 @@ c {c} İLE EJDERİ ALDIK, TASMA BAKIYORUZ!
 c EJDERİ ALDIK, KANAT İSTEYEN SIRAYA GİRSİN!
 """)
 _more("baron", """
-t BARON ÇUKURUNA GİRDİK, KRAL GİBİ ÇIKTIK!
+t BARON ÇUKURUNA GİRDİK, KRAL GİBİ ÇIKTIK! | -death
 t {c} BARONU GÖZÜNE KESTİRDİ, BARON GİTTİ!
 p BARON GİTTİ, GÜÇ BİZE GEÇTİ!
 p {c} İLE BARON ALDIK, RAKİP DÜŞÜNSÜN!
 c {c} İLE BARONU ALDIK, MOR BANA YAKIŞTI!
 """)
 _more("baron_steal", """
-t {c} DAVETSİZ GELDİ, BARONLA AYRILDI!
+t {c} DAVETSİZ GELDİ, BARONLA AYRILDI! | -death
 c {c} VARKEN BARON KİLİTLENSİN!
 """)
 _more("dragon_steal", """
@@ -1319,7 +1319,7 @@ p {c} İLE DÖRT KİŞİ, QUADRA YAZILDI!
 """)
 _more("clutch", """
 t TEK KALDIM, KALABALIK BENİ YENEMEDİ!
-p SON ADAM BENDİM, SON GÜLEN DE BEN!
+p SON ADAM BENDİM, SON GÜLEN DE BEN! | -death
 c TEK BAŞIMAYIM, NABIZ KULAKLIKTA!
 """)
 _more("fps_multi", """
