@@ -8,6 +8,7 @@ new state is <project>/easy.json (easy.py). Included by app.py (before its /api 
 from __future__ import annotations
 
 import contextlib
+import os
 import shutil
 import threading
 import time
@@ -265,7 +266,7 @@ def _checks_first(project: Project, ids: list[str]) -> bool:
     from ..voices import pipeline
     from .voices_api import submit_swearscan, submit_voices, unchecked
 
-    if not ids or sample.is_sample(project):
+    if not ids or sample.is_sample(project) or os.environ.get("SHARKYCLIPS_LOST_CHECKS") == "0":  # (tests)
         return False
     jobs = _app().jobs.for_project(project.id)
 

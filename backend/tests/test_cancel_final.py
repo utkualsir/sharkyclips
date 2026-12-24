@@ -257,11 +257,10 @@ def test_automatic_block_overrides_explicit():
 # ------------------------------------------------------------------ the real bug: Easy re-queued it
 
 
-def test_easy_never_requeues_a_cancelled_render(yt, monkeypatch):  # noqa: F811
+def test_easy_never_requeues_a_cancelled_render(yt):  # noqa: F811
     """1.2.23 bug: Cancel on the Queue screen, and Easy's listener queued the clip again."""
-    from sharkyclips.web import app as A, easy as EZ
+    from sharkyclips.web import app as A
 
-    monkeypatch.setattr(EZ, "_checks_first", lambda *_a: False)  # 1.2.127: its voice pass and swear check are over
     project = _project("pub-cancel-easy", 3)
     from sharkyclips import easy as E
 

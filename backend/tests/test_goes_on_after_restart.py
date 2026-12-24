@@ -326,6 +326,7 @@ def test_the_voice_pass_and_the_swear_check_come_back_after_a_restart(restart, m
     lost, and the clips' videos were made without them."""
     from sharkyclips import easy as E
 
+    monkeypatch.delenv("SHARKYCLIPS_LOST_CHECKS")  # (conftest: off, the test projects never had these checks)
     monkeypatch.setattr(EZ, "_voices_ok", lambda: True)
     monkeypatch.setattr(E, "extras_settings", lambda *_a: {"swear_strict": "auto"})
     p = project("chk-a", highlights={**HL, "candidates": [CLIP, {**CLIP, "id": "c02", "rank": 2, "start": 100.0, "end": 130.0}]})
@@ -356,6 +357,7 @@ def test_the_voice_pass_and_the_swear_check_come_back_after_a_restart(restart, m
 def test_clips_with_a_video_are_not_checked_again(restart, monkeypatch):
     from sharkyclips import easy as E
 
+    monkeypatch.delenv("SHARKYCLIPS_LOST_CHECKS")  # (conftest: off, the test projects never had these checks)
     monkeypatch.setattr(EZ, "_voices_ok", lambda: True)
     monkeypatch.setattr(E, "extras_settings", lambda *_a: {"swear_strict": "auto"})
     p = project("chk-b", highlights=HL)
@@ -587,6 +589,7 @@ def test_a_voice_pass_you_cancelled_stays_cancelled(restart, monkeypatch):
     from sharkyclips import easy as E
     from sharkyclips.web import longedit_api, voices_api
 
+    monkeypatch.delenv("SHARKYCLIPS_LOST_CHECKS")  # (conftest: off, the test projects never had these checks)
     monkeypatch.setattr(EZ, "_voices_ok", lambda: True)
     monkeypatch.setattr(E, "extras_settings", lambda *_a: {"swear_strict": "normal"})
     p = project("chk-c", highlights=HL)
