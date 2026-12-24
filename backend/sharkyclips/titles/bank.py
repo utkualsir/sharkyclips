@@ -10,7 +10,7 @@ from functools import lru_cache
 SHAPES = {"t": "twist", "p": "power", "c": "comic"}
 SLOT = re.compile(r"\{([a-z]+)\}")
 # the fact a slot stands for: a line with {e} is only used when the killer is known, and so on
-SLOT_FACTS = {"c": "champ", "e": "killer", "a": "ally_name", "x": "enemy_name", "n": "count", "v": "versus",
+SLOT_FACTS = {"c": "champ", "e": "killer", "r": "victim_name", "a": "ally_name", "x": "enemy_name", "n": "count", "v": "versus",
               "k": "k_known", "d": "d_known", "as": "as_known", "en": "nemesis", "m": "minute", "ac": "aces_two",
               "dr": "dragons_two"}
 # words only League of Legends has: such a line never lands on a shooter clip
@@ -20,7 +20,8 @@ LOL_WORDS = re.compile(r"gri ekran|ekran griye|minyon|koridor|ormanc|nexus|\bfar
 SURVIVED = re.compile(r"\bçıktı(?:m|ğımda)\b|\bsağ (?:salim|çık|kal)|\bcanlı çık|\bayaktayım\b|\bayakta kaldım\b|\bkurtuldum\b|\bsıyrıl|"
                       r"\bölümden döndüm\b|\bgeri döndüm\b|\b(?:sağ|sapasağlam|kill ile|pentayla) döndüm\b|\bburadayım\b|"
                       r"\byaşıyorum\b|\bölmedim\b|\bsıradaki (?:gelsin|lütfen)\b|\bsırasını beklesin\b|\bsıraya girsin\b|\bdevamı gelir\b|"
-                      r"\byola devam\b|\b(?:beni|kimse) (?:yenemedi|alamadı|öldüremedi|deviremedi)\b")
+                      r"\byola devam\b|\b(?:beni|kimse) (?:yenemedi|alamadı|öldüremedi|deviremedi)\b|"
+                      r"\böldüremed\w+|\bölmüyorum\b|\bölmüyor\b|\bben bitmedim\b|\bson adam benim\b|\bson adamım\b")
 DIED = {"death", "kills_then_death", "took_after", "avenged", "cue_how_died"}  # a line that needs one of these tells the death itself
 EMOJI_LEN = 4  # the longest pair (an emoji with its variation sign counts 2)
 
@@ -39,6 +40,7 @@ class Line:
     mood: str
     slots: tuple
     size: int        # letters without the filled-in names
+    asked: bool = False  # asked for word for word: never dropped because a guide has a sentence like it
 
     @property
     def emojis(self) -> list[str]:
@@ -63,7 +65,7 @@ def make_line(raw: str, block: dict) -> Line:
     shape = ""
     if block["kind"] == "title":
         shape, text = SHAPES[text[0]], text[2:]
-    needs, conflicts, mood = set(block["needs"]), set(), block["mood"]
+    needs, conflicts, mood, asked = set(block["needs"]), set(), block["mood"], False
     for f in flags.split():
         if f[0] == "+":
             needs.add(f[1:])
@@ -71,6 +73,8 @@ def make_line(raw: str, block: dict) -> Line:
             conflicts.add(f[1:])
         elif f[0] == "@":
             mood = f[1:]
+        elif f == "=":
+            asked = True
         else:
             raise ValueError(f"unknown flag {f!r} in {raw!r}")
     slots = tuple(dict.fromkeys(SLOT.findall(text)))
@@ -80,7 +84,7 @@ def make_line(raw: str, block: dict) -> Line:
     if says_survived(text) and not needs & DIED:
         conflicts.add("death")
     return Line(line_id(text), text.strip(), block["kind"], block["key"], block["rank"], block["fmt"], shape,
-                frozenset(needs), frozenset(conflicts), mood, slots, len(SLOT.sub("", text)))
+                frozenset(needs), frozenset(conflicts), mood, slots, len(SLOT.sub("", text)), asked)
 
 
 @lru_cache(maxsize=1)

@@ -285,7 +285,7 @@ def test_analysis_in_the_guide(monkeypatch, saved):
     for o in opts:
         assert not guidewrite.format_problems(o, saved, "short"), (o, guidewrite.format_problems(o, saved, "short"))
         assert "ANNIE" not in o and "KAAN" not in o and "KAZANDIK" not in o
-        assert 25 <= len(o) <= 60 and bankpick.line_of(o).situation == "penta", o  # from the bank, about this clip
+        assert 14 <= len(o) <= 60 and bankpick.line_of(o).situation in ("penta", "multi"), o  # from the bank, about this clip
     assert not guidewrite.hook_problems(t["hook_text"], saved), t["hook_text"]
     body = t["description"]
     assert "**" not in body and "Cevabını yaz 👇🎯" in body and "?" in body

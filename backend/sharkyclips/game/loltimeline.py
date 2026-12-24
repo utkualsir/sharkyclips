@@ -85,7 +85,7 @@ def match_events(match: dict, video_start_wall: float, duration: float) -> list[
                 add(gt, "death", "me", _base(killer), champ_of(killer), victim=_base(victim))
             else:
                 side = "me" if (is_me(killer) or any(is_me(a) for a in assisters)) else side_of(killer)
-                add(gt, "kill", side, _base(killer), champ_of(killer), victim=_base(victim),
+                add(gt, "kill", side, _base(killer), champ_of(killer), victim=_base(victim), victim_champion=champ_of(victim),
                     assist=True if (not is_me(killer) and side == "me") else None,
                     solo=True if is_me(killer) and not assisters else None)  # 1.2.124: nobody helped
         elif name == "Multikill":
@@ -112,6 +112,7 @@ def match_events(match: dict, video_start_wall: float, duration: float) -> list[
             side = "me" if (is_me(killer) or any(is_me(a) for a in assisters)) else side_of(killer)
             add(gt, "baron" if name == "BaronKill" else "dragon", side, _base(killer), champ_of(killer),
                 steal=True if str(e.get("Stolen") or "").lower() == "true" else None,
+                last_hit=True if is_me(killer) else None,  # 1.2.126: "ÇALDIM" needs your own last hit
                 dragon=e.get("DragonType") or None)
     # one event per moment for the killer: a multikill shows instead of its last single kill
     multis = [x for x in out if x["kind"] == "multikill"]

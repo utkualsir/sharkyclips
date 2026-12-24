@@ -20,10 +20,10 @@ from sharkyclips.titles.bankfacts import Facts
 from test_style_guide import GUIDE, _fake, _lol_project, GuideLLM
 
 CHAMPIONS = ["AHRI", "KHA'ZIX", "MISS FORTUNE", "CHO'GATH", "LISSANDRA"]
-OTHERS = {"e": "ZED", "a": "JINX", "x": "YONE", "n": "4", "v": "1V3", "k": "14", "d": "9", "as": "7", "en": "4", "m": "18",
+OTHERS = {"e": "ZED", "r": "TEEMO", "a": "JINX", "x": "YONE", "n": "4", "v": "1V3", "k": "14", "d": "9", "as": "7", "en": "4", "m": "18",
           "ac": "2", "dr": "3"}
 # right Turkish the word list lacks (an ending on a game word, or a rare form)
-FINE = {"respawn", "pentam", "ödüllüyü", "ultim", "ultin", "kârdayım", "şampiyonlaydı", "podcast"}
+FINE = {"ultim", "ultin", "kârdayım", "şampiyonlaydı", "noob", "ikiydiniz", "muyku", "şişmişi"}
 
 
 @pytest.fixture(autouse=True)
@@ -54,7 +54,7 @@ def opened(ln):
 
 
 def test_every_line_is_spelled_right_with_every_champion():
-    allowed = quality.project_allowed("lol", "tr", extra=[*CHAMPIONS, "ZED", "JINX", "YONE"])
+    allowed = quality.project_allowed("lol", "tr", extra=[*CHAMPIONS, "ZED", "JINX", "YONE", "TEEMO"])
     bad = {(w, ln.text) for ln in bank.lines() for t in opened(ln) for w in quality.unknown_words(t, "tr", allowed)
            if w.replace("İ", "i").replace("I", "ı").lower() not in FINE}
     assert not bad, sorted(bad)[:20]
@@ -70,15 +70,14 @@ def test_every_line_has_its_length_and_form(g):
                 bad.append(("slot", t))
             if ln.kind == "title" and ln.fmt == "short":
                 full = f"{t} 🔥😱"
-                first = re.split(r"[,!?.:]", t)[0]
-                if not 25 <= len(full) <= 60 or len(first) > 40 or guidewrite.format_problems(full, g, "short"):
-                    bad.append((len(full), len(first), t))
+                if len(t) < 14 or len(full) > 60 or bankpick.form_problems(full, g, "short"):
+                    bad.append((len(full), t))
             elif ln.kind == "title":  # some slot of a long video takes it (with or without the game label)
                 fits = [x for x in (0, 13, 20) if 55 <= len(f"{t} 🔥😱") + x <= 85]  # a short / a long game label
                 if not fits:
                     bad.append((len(t), t))
-            elif ln.kind == "hook" and guidewrite.hook_problems(f"{t} 🔥", g):
-                bad.append((guidewrite.hook_problems(f"{t} 🔥", g), t))
+            elif ln.kind == "hook" and guidewrite.hook_problems(f"{t} 🔥", bankpick.hook_form(g)):
+                bad.append((guidewrite.hook_problems(f"{t} 🔥", bankpick.hook_form(g)), t))
             elif ln.kind == "question" and question.problem(t, "tr", set(), guided=True):
                 bad.append((question.problem(t, "tr", set(), guided=True), t))
             if ln.kind == "title" and ln.shape not in ("twist", "power", "comic"):
@@ -88,7 +87,7 @@ def test_every_line_has_its_length_and_form(g):
 
 def test_a_name_never_carries_an_ending():
     """"{c} DE" / "{e}'İN" would need vowel harmony: every champion has to fit every line."""
-    ending = re.compile(r"\{[ceax]\}(?:['’]|[^\W_])|\{[ceax]\} (?:DE|DA|DE|TE|TA|Mİ|MI|MÜ|MU|de|da|mi|mı|mü|mu)\b")
+    ending = re.compile(r"\{[cerax]\}(?:['’]|[^\W_])|\{[cerax]\} (?:DE|DA|DE|TE|TA|Mİ|MI|MÜ|MU|de|da|mi|mı|mü|mu)\b")
     assert [ln.text for ln in bank.lines() if ending.search(ln.text)] == []
 
 
@@ -100,6 +99,8 @@ def test_no_two_lines_read_alike():
     for kind in ("title", "hook", "question", "desc"):
         rows = [(ln, words(ln.text)) for ln in bank.lines() if ln.kind == kind]
         for (a, wa), (b, wb) in itertools.combinations(rows, 2):
+            if a.needs & b.conflicts or b.needs & a.conflicts or a.asked and b.text in LIKED:
+                continue  # never on the same clip ("ÇALDIM" / "ÇALDIK"); a pair the owner asked for by name
             sa, sb = set(wa), set(wb)
             runs = {tuple(wa[i:i + 4]) for i in range(len(wa) - 3)} & {tuple(wb[i:i + 4]) for i in range(len(wb) - 3)}
             if len(sa & sb) / max(1, len(sa | sb)) >= 0.5 or (runs and kind in ("title", "hook")):
@@ -113,6 +114,9 @@ CLAIMS = {  # what a line says -> one of these facts has to be needed by it
     r"\bquadra": {"quadra", "penta"}, r"\btriple": {"triple", "quadra"}, r"\bdouble": {"double"},
     r"\bkazandik\b|\bgalibiyet\b(?! (?:yok|gelmedi|onlarda|yolda))|\bzafer ekran": {"win", "win_now", "loss", "comeback"},
     r"\bkaybettik\b|\bbozgun": {"loss", "loss_now"}, r"\bilk kan": {"first_blood", "fb_ally", "fb_enemy"},
+    r"\bff (?:gel|ver)": {"ace", "enemy_ff", "cue_ff"}, r"\blp\b": {"ranked"}, r"\bduom": {"cue_duo"}, r"\bcaldi[mk]\b": {"steal", "baron_steal", "dragon_steal", "baron_steal_mine",
+                                                                                              "dragon_steal_mine"},
+    r"\bbaronu? caldim": {"baron_steal_mine"}, r"\bejderi? caldim": {"dragon_steal_mine"},
     r"\bshutdown": {"shutdown"}, r"\bheadshot": {"headshot"}, r"\bclutch": {"clutch"},
     r"\bbaron": {"baron", "baron_steal", "baron_enemy", "baron_after", "ace_then_baron", "ace"},
     r"\bejder": {"dragon", "dragon_steal", "dragon_enemy", "dragon_after", "dragons_two", "ace_then_dragon"},
@@ -132,9 +136,126 @@ def test_every_fact_a_line_names_can_be_found():
     src = Path(bankfacts.__file__).read_text(encoding="utf-8")
     known = set(re.findall(r'"([a-z_0-9]+)"', src)) | set(bank.SLOT_FACTS.values())
     for k in ("baron", "dragon"):
-        known |= {f"{k}_mine", f"{k}_steal", f"{k}_enemy", f"{k}_after", f"ace_then_{k}"}
+        known |= {f"{k}_mine", f"{k}_steal", f"{k}_steal_mine", f"{k}_enemy", f"{k}_after", f"ace_then_{k}"}
     known |= {"win_now", "loss_now"}
     assert {x for ln in bank.lines() for x in ln.needs | ln.conflicts} - known == set()
+
+
+# ---------------------------------------------------------------- 1.2.126: the players' own language
+
+# lines the owner asked for, approved or liked: they stay word for word
+ASKED = """{c} İLE 1v9 ATIP PENTA ÇIKARDIM! / TEK BAŞIMA 5 KİŞİYİ HARİTADAN SİLDİM! / {c} İLE DÖRT KİŞİYİ TEK KOMBODA GÖMDÜM! /
+RAKİP TAKIM KOMPLE GRİ EKRANDA, FF GELİYOR! / BARONU BURUNLARININ DİBİNDEN ÇALDIK! / BARONU BURUNLARININ DİBİNDEN ÇALDIM! /
+EJDERİ ÇALDIK, RAKİP ORMANCI KLAVYEYİ KIRDI! / TEK YETENEKLE BARONU ÇALIP MAÇI ÇEVİRDİK! / DAHA NE YAPABİLİRİM?! {c} İLE 1v9 AMA KAYBETTİK! /
+TAKIM SAĞ OLSUN, BEDAVA MAÇI VERDİK! / DUOM YİNE SATTI, SES KANALINDA KAVGA ÇIKTI! / TAKIM YİNE SATTI, SES KANALINDA KAVGA ÇIKTI! /
+BU MAÇ NASIL KAYBEDİLİR?! SİNİR KRİZİ! / {c} İLE RAKİBİ OYUNDAN SOĞUTTUK! / GERİDEN GELİP RAKİBE FF VERDİRDİK! /
+GERİDEN GELİP MAÇI SÖKE SÖKE ALDIK! / HİÇBİR ŞEY YAPMADAN TAŞINDIM, BELEŞ LP! / HİÇBİR ŞEY YAPMADAN TAŞINDIM, BELEŞ GALİBİYET! /
+{c} İLE KORİDORU DAĞITTIK, NEFES ALDIRMADIK! / {c} İLE 3 KİŞİYİ SANİYELER İÇİNDE ERİTTİM! / KULE ALTINA DALDIK, HEPSİNİ SİLDİK! /
+TEK ŞARJÖRLE BÖLGEYİ TEMİZLEDİM! / {r} KAÇABİLECEĞİNİ SANDI, TEK YEDİ! / BURAYA GİRİŞ YASAK! TEK BAŞIMA SAVUNDUM!"""
+APPROVED = """BEŞ KİŞİ GELDİNİZ, BEŞİNİZ DE ÖLDÜNÜZ! / {c} PENTA ATTI, RAKİP OYUNU SİLDİ! / DÖRDÜNÜ PARÇALADIM, BEŞİNCİ NEREDE?! /
+QUADRA ATTIM, PENTA KAÇTI, DELİRECEĞİM! / ÜÇÜNÜZ BİRDEN GELİN, YİNE YETMEZ! / {c} DURMUYOR, ÜÇÜNÜ DE YERE SERDİ! /
+İKİ KİŞİYİ ERİTTİM, SIRADAKİ KİM?! / BENİMLE 1v1 ATMAYACAKSIN! / {r} BİR DAHA KORİDORA GELEMEZ! / BEŞİNİZİ DE GÖMDÜK, KALKAN VAR MI?! /
+KATLİAM YAPTIK, RAKİPTE ADAM KALMADI! / SERİ YAPIP GEZİYORDU, TEK ATTIM! / İLK KAN BENİM, RAKİP ŞİMDİDEN TİLT! /
+{r} YANLIŞ KİŞİYE BULAŞTI! / BANA KAFA TUTAN GRİ EKRANA BAKAR! / ÖNÜME GELENİ BİÇTİM! / BARON BİZDE, KAÇACAK DELİK ARAYIN! /
+EJDERİ ALDIK, YAKLAŞAN ÖLÜR! / BARONU KESTİNİZ, BİZ ALDIK, AĞLAYIN! / EJDERİ ÇALDIK, HAZMEDEMEYEN ÇIKSIN! /
+KULE DE SENİ KURTARAMAZ, ÖLECEKSİN! / KULE ALTINDA ÖLDÜM, NE İŞİM VAR ORADA?! / BURADAN GEÇMEK İSTEYEN GÖMÜLÜR! /
+MAÇI ALDIK, RAKİBİN FİŞİNİ ÇEKTİK! / {c} İLE HEPSİNİ EZDİM, MAÇ BİZİM! / KAZANDIK SANDINIZ, MAÇI ELİNİZDEN ALDIK! /
+BU TAKIMLA MAÇ KAZANILMAZ! / BEN ÜÇ KİŞİ KESTİM, SİZ MAÇI VERDİNİZ! / NEREDEN GELDİ BU?! BİR ANDA ÖLDÜM! /
+{e} BENİ TEK YEDİ, BU NE HASAR?! / BU NASIL ÖLÜM?! FAREYİ FIRLATIRIM! / YİNE {e}, YİNE BEN ÖLDÜM, BIKTIM! /
+İKİSİNİ ALDIM, GAZA GELDİM, ÖLDÜM! / {r} ÖLDÜ, BEN DE ÖLDÜM, DEĞDİ! / BEN GRİ EKRANDA, TAKIM MAÇI BİTİRDİ! /
+ÖLDÜM, KAYBETTİK, BU NE BİÇİM MAÇ?! / {a} KUDURDU, BEN SADECE İZLEDİM! / {x} TAKIMI BİÇTİ, BUNU KİM BESLEDİ?! /
+BEŞİMİZ DE ÖLDÜK, BU NE REZİLLİK?! / BARONU VERDİK, HERKES UYUYOR MU?! / BU TAKIM ADAM SATMAKTA BİR NUMARA! /
+TAKIM İÇİ SAVAŞ ÇIKTI, RAKİP İZLİYOR! / HERKES BAĞIRIYOR, KİMSE OYNAMIYOR! / GÜLMEKTEN TUŞLARA BASAMIYORUM! / GÜLMEKTEN YERE YATTIK! /
+ÖLDÜM, GÜLMEKTEN SİNİRLENEMEDİM BİLE! / MAÇTAYIZ BİZ, BU NASIL MUHABBET?! / MAÇ ORTASINDA YEMEK Mİ KONUŞULUR?! / KES SESİNİ, MUTE YEDİN! /
+ULTİ YOK MU?! ŞAKA MI BU?! / HEPSİ ÜSTÜME GELİYOR, TAKIM NEREDE?! / YOK ARTIK, BU NASIL OLDU?! / EVİ AYAĞA KALDIRDIM, SESİM GİTTİ! /
+BENİ ÖLDÜREMEDİNİZ, GERİ GELİYORUM! / TAKIM YERDE, KALANLARI BEN BİÇERİM! / {n} KİŞİYİ TARADIM, LOBİ BOŞALDI! /
+KAFAYI ÇIKARAN KAFADAN YER! / HER ŞEYİM GİTTİ, KLAVYEYİ KIRACAĞIM! / SAY BAKALIM, KAÇ KİŞİ ÖLDÜ / BEŞİNCİ NEREYE KAÇTI /
+ÜÇÜ DE BURADA ÖLÜYOR / RAKİP TAKIM BİRAZDAN YOK / BARONU NASIL KAPTIK, BAK / TEKE TEKTE ACIMAM YOK / KAFASINI GÖRDÜM, BİTTİ /
+KULE ALTINA DALIYORUM, İZLE / BURADA ÖLDÜĞÜME İNANAMIYORUM / {e} BENİ BÖYLE YEDİ / BU MAÇI NASIL VERDİK / BU MAÇ BURADAN DÖNDÜ /
+SES KANALI ŞU AN YANIYOR / GÜLMEKTEN ÖLÜYORUZ / OYUN OYNUYORUZ GÜYA"""
+LIKED = """BUGÜN BENİMLE KONUŞMAYIN, PENTA ATTIM! / KAVGA BİTTİ, KARŞI TAKIM KOMPLE GRİ EKRANDA! / BİR KİŞİ BEKLİYORDUM, SÜRÜ GELDİ! /
+BİR KİŞİYE BAKMAYA GİTTİK, SAVAŞ ÇIKTI! / KAZANDIK, KİMİN TAŞIDIĞINI TABELA SÖYLESİN! /
+{c} İLE KAYBETTİK AMA BU KADAR GÜLDÜĞÜMÜZ MAÇ AZDIR! / {c} İLE ÖLDÜM, ASIL KAVGA SONRA BAŞLADI! / PENTA SANDIM, SAYDIM DÖRT ÇIKTI! /
+EJDERE KİM BAKACAK DERKEN BİZ ALMIŞIZ! / {c} İLE SABRETTİM, BİR YERE KADARMIŞ! / MAÇ BİTTİ DİYORDUK, GERİDEN GELİP ALDIK! /
+AÇGÖZLÜLÜK YAPTIM, BİR TANE DAHA DERKEN ÖLDÜM! / BU ULTİYİ ÇERÇEVELETİP ODAYA ASIYORUM! /
+{e} BENİ {en} KERE ÖLDÜRDÜ, ARTIK AKRABA SAYILIRIZ! / HERKES OYNUYOR, YÜK TEK KİŞİNİN SIRTINDA! / KUTLAMAYA HAZIRLANDILAR, BARONU ÇALDIK! /
+TARADIM, DOLDURDUM, TEKRAR TARADIM! / İLK KANLA GAZA GELDİK, NEXUS PATLAYANA KADAR HIZ KESMEDİK! /
+{c} İLE GRİ EKRANA TAŞINDIM: {d} ÖLÜM, BİR BOZGUN! / {c} İLE SHUTDOWN ALDIM, KASA DOLDU! / BEŞİNİ DE TOPLADIK, HARİTA SESSİZLİĞE GÖMÜLDÜ!"""
+VERBS = (r"sil(?!ah)", "gom", "erit", "parcala", r"ez(?!ber)", r"bic(?!im)", r"kes(?!in)", "dagi", "kudur", "sok[ut]", "cok[ut]", "yik", "patla",
+         "sogu", "cildir")
+# what was said or felt, not a play: the champion's name matters less there
+VOICE = {"talk", "general", "argue", "laugh", "surprise", "scream", "sorry", "sold", "mute", "no_no", "pray", "praise", "carry", "ff"}
+TO_THE_ENEMY = (r"\b(?:gelin|kacin|aglayin|korkun|kapatin|yollayin|ugrasmayin|denemeyin|deneyin|bekleyin|arayin|dusmeyin)\b|\bsiz(?:in|e|i|den|de)?\b|"
+                r"\bseni?\b|(?:siniz|diniz|dunuz|tiniz|tunuz|sunuz)\b|\b(?:oelursun|kacacaksin|oeleceksin|atmayacaksin|denedin|guvendin)\b")
+
+
+def _listed(text):
+    return [" ".join(x.split()) for x in re.split(r" /\s", text)]
+
+
+def _situations():
+    by = {}
+    for ln in bank.lines():
+        if ln.kind == "title":
+            by.setdefault((ln.situation, ln.fmt), []).append(ln)
+    return by
+
+
+def test_the_asked_approved_and_liked_lines_are_there_word_for_word():
+    have = {ln.text for ln in bank.lines()}
+    assert len(_listed(ASKED)) == 24 and len(_listed(APPROVED)) == 73 and len(_listed(LIKED)) == 21
+    assert [x for x in _listed(f"{ASKED} / {APPROVED} / {LIKED}") if x not in have] == []
+    assert {ln.text for ln in bank.lines() if ln.asked} == set(_listed(ASKED))
+
+
+def test_no_pun_no_poem_and_no_calm_sentence():
+    from sharkyclips.titles import stylebank
+
+    hits = [(rx, ln.text) for ln in bank.lines() for rx in stylebank.FORBIDDEN if re.search(rx, guidewrite.fold(ln.text))]
+    assert hits == []
+    for bad in ("KOMŞULAR POLİSİ ARAMAYIN!", "PROMOSYONLU PENTA!", "BU MAÇ ROMANA DÖNDÜ!", "SOHBET EDELİM BARİ!", "BARONU RAHAT RAHAT ALDIK!",
+                "BİR ÇAY KOYUN!", "KEYFİM BİTMEDİ!", "FATURASI AĞIR OLDU!"):
+        assert any(re.search(rx, guidewrite.fold(bad)) for rx in stylebank.FORBIDDEN), bad
+    for good in ("ÇAYIR", "KİRALIK KATİL", "KIRACAĞIM"):  # (whole words only: "kiracağım" is a threat, no rent)
+        assert good == "KİRALIK KATİL" or not any(re.search(rx, guidewrite.fold(good)) for rx in stylebank.FORBIDDEN), good
+
+
+def test_a_title_is_short():
+    long = [ln.text for ln in bank.of("title", "short") if len(ln.fill({**OTHERS, "c": "LUCIAN"})) > 46 and not ln.asked and ln.text not in LIKED]
+    assert long == []
+
+
+def test_the_champion_comes_first():
+    few = {k: (sum("c" in ln.slots for ln in ls), len(ls)) for k, ls in _situations().items()
+           if k[0] not in VOICE and not k[0].startswith("topic_") and sum("c" in ln.slots for ln in ls) < 0.4 * len(ls)}
+    assert few == {}
+    named = [ln.text for ln in bank.lines() if ln.kind == "title" and "c" in ln.slots]
+    assert sum(t.startswith("{c}") for t in named) >= 0.8 * len(named)
+
+
+def test_no_verb_and_no_shout_at_the_enemy_fills_a_situation():
+    for key, ls in _situations().items():
+        most = max(1, len(ls) // 4)
+        for v in VERBS:
+            same = [ln.text for ln in ls if re.search(rf"\b(?:{v})", guidewrite.fold(ln.text))]
+            assert len(same) <= most, (key, v, same)
+        # (dragon_lost / baron_lost / loss / carry_loss: "you" is your own team there)
+        if not key[0].endswith(("lost", "loss")) and key[0] not in VOICE and not key[0].startswith("topic_"):
+            shouts = [ln.text for ln in ls if re.search(TO_THE_ENEMY, guidewrite.fold(ln.text))]
+            assert len(shouts) <= most, (key, shouts)
+
+
+def test_going_mad_is_rare():
+    mad = [(ln.situation, ln.fmt) for ln in bank.lines() if ln.kind in ("title", "hook") and bankpick.rages(ln.text)]
+    assert len(mad) <= 12 and len(mad) == len(set(mad))
+    assert bankpick.rages("KLAVYEYİ KIRACAĞIM!") and bankpick.rages("BIKTIM ARTIK!") and not bankpick.rages("RAKİP ÇILDIRDI!")
+    assert not bankpick.rages("RAKİP KLAVYEYİ KIRDI!")
+
+
+def test_nothing_i_did_not_do_is_told_as_done():
+    done = r"\b(?:yumrukla|firlat|devir|tekmele)(?:di[mk]|dum)\b|\b(?:klavyeyi|masayi|mouseu|fareyi) (?:kirdim|yumrukladim|firlattim)\b"
+    assert [ln.text for ln in bank.lines() if ln.kind in ("title", "hook")
+            and re.search(done, guidewrite.fold(ln.text)) and "BARON" not in ln.text and "EJDER" not in ln.text] == []
 
 
 def test_no_empty_line_that_fits_every_clip():
@@ -277,7 +398,7 @@ def test_the_final_score_needs_the_whole_match(tmp_path):
 
 @pytest.mark.parametrize("said, fact", [
     ("Ulan ultim var sanıyordum", "cue_no_ulti"), ("kanka çok pardon", "cue_sorry"), ("oha kaç tane geliyor ya", "cue_swarm"),
-    ("mute attım direkt", "cue_mute"), ("ben nasıl öldüm arada", "cue_how_died"), ("FF'leyelim mi bu oyunu", "cue_ff"),
+    ("mute attım direkt", "cue_mute"), ("duom yine geç kaldı", "cue_duo"), ("ben nasıl öldüm arada", "cue_how_died"), ("FF'leyelim mi bu oyunu", "cue_ff"),
     ("yine çalacaklar diye korktum", "cue_fear_steal"), ("iyi denedi", "cue_nice_try"), ("kule altına daldım resmen", "tower"), ("allah allah ne oldu", "surprise")])
 def test_what_was_said(said, fact):
     assert fact in bankfacts.of_clip(CLIP, gid="lol", text=said)
@@ -286,9 +407,85 @@ def test_what_was_said(said, fact):
 @pytest.mark.parametrize("said, fact", [
     ("ADC satış mı o da güzel", "cue_sold"), ("sen çalacaktın yani", "cue_fear_steal"), ("o nasıl kaçırdın lan onu", "surprise"),
     ("Allah Allah Allah Allah Allah", "surprise"), ("buna ben neden oldum", "death"), ("ben zengin nasıl oldum", "cue_how_died"),
-    ("kule altında bekleyin", "tower")])
+    ("kule altında bekleyin", "tower"), ("mute at şunu", "cue_mute"), ("seni mute attılar mı", "cue_mute")])
 def test_what_was_not_said(said, fact):
     assert fact not in bankfacts.of_clip(CLIP, gid="lol", text=said)
+
+
+# ---------------------------------------------------------------- 1.2.126: new facts for the new lines
+
+START = {"t": 5.0, "kind": "kill", "side": "ally"}
+OVER = {"events": [{"code": "lol_victory", "t": 900}]}
+
+
+def test_the_victim_is_only_named_when_the_match_data_names_your_own_kill(tmp_path):
+    def of(*tl):
+        return bankfacts.of_clip(CLIP, gid="lol", project_dir=_match(tmp_path, list(tl)))
+
+    teemo = {**KILL, "victim_champion": "Teemo"}
+    assert of({**teemo, "t": 110.0}).values["r"] == "Teemo"
+    assert "victim_name" not in of({**KILL, "t": 110.0})  # an old match file: nobody is guessed
+    assert "victim_name" not in of({**teemo, "t": 110.0, "assist": True}) and "victim_name" not in of({**teemo, "t": 110.0, "side": "ally"})
+    # the file says elsewhere what this player plays
+    assert of({**KILL, "t": 110.0}, {"t": 300.0, "kind": "kill", "side": "enemy", "who": "a", "champion": "Zed"}).values["r"] == "Zed"
+    # "X öldü, ben de öldüm": the one that fell before you, not the one after
+    died = {"t": 115.0, "kind": "death", "side": "me", "who": "z", "champion": "Zed"}
+    assert of({**teemo, "t": 110.0}, died, {**KILL, "t": 120.0, "victim_champion": "Lux"}).values["r"] == "Teemo"
+    f = bankfacts.of_match([CLIP], gid="lol", project_dir=_match(tmp_path, [{**teemo, "t": 110.0}]))
+    assert "r" not in f.values and "victim_name" not in f  # one kill of many says nothing about a whole match
+
+
+def test_i_stole_it_needs_my_own_last_hit(tmp_path):
+    ours = {"t": 110.0, "kind": "baron", "side": "me", "steal": True}
+    f = bankfacts.of_clip(CLIP, gid="lol", project_dir=_match(tmp_path, [ours]))
+    assert "baron_steal" in f and "baron_steal_mine" not in f
+    f = bankfacts.of_clip(CLIP, gid="lol", project_dir=_match(tmp_path, [{**ours, "last_hit": True}]))
+    assert "baron_steal_mine" in f
+
+
+def test_the_match_file_says_who_fell_and_whose_last_hit_it_was():
+    from sharkyclips.game import loltimeline
+
+    match = {"player": "Me", "champion": "Ahri", "team": "ORDER", "game_start_wall": 1000.0,
+             "roster": {"Foe": {"champion": "Teemo", "team": "CHAOS"}, "Pal": {"champion": "Jinx", "team": "ORDER"}},
+             "events": [{"EventName": "ChampionKill", "EventTime": 60.0, "KillerName": "Me", "VictimName": "Foe", "Assisters": []},
+                        {"EventName": "BaronKill", "EventTime": 90.0, "KillerName": "Me", "Assisters": [], "Stolen": "True"},
+                        {"EventName": "DragonKill", "EventTime": 120.0, "KillerName": "Pal", "Assisters": ["Me"], "Stolen": "True"}]}
+    kill, baron, dragon = loltimeline.match_events(match, 1000.0, 600.0)
+    assert kill["victim_champion"] == "Teemo" and baron["last_hit"] is True
+    assert dragon["steal"] is True and "last_hit" not in dragon  # Jinx took it: "ÇALDIK", never "ÇALDIM"
+
+
+@pytest.mark.parametrize("note, yes", [("geriden geldik, rakip ff attı", True), ("geriden gelip kazandık, rakibe ff verdirdik", True),
+                                       ("geriden gelip kazandık, bizimkiler ff atalım diyordu", False), ("geriden gelip kazandık", False)])
+def test_the_enemy_gave_up_only_when_somebody_says_so(tmp_path, note, yes):
+    f = bankfacts.of_clip(CLIP, gid="lol", project_dir=_match(tmp_path, []), note=note)
+    assert "comeback" in f and ("enemy_ff" in f) is yes
+
+
+def test_a_free_win_needs_the_whole_match_and_next_to_nothing_from_you(tmp_path):
+    def of(tl, **kw):
+        return bankfacts.of_clip(CLIP, gid="lol", project_dir=_match(tmp_path, tl, **{**OVER, **kw}))
+
+    assert "carried" in of([START, {**KILL, "t": 200.0}]) and "ranked" not in of([START])
+    assert "carried" not in of([START, *({**KILL, "t": 200.0 + i * 50} for i in range(3))])  # you did kill
+    assert "carried" not in of([START, *({**KILL, "t": 200.0 + i, "assist": True} for i in range(6))])  # you did help
+    assert "carried" not in of([START], events=[])  # the end was not seen
+    assert "carried" not in of([{**START, "game_time": 900.0}])  # the start was not seen
+    f = bankfacts.of_clip(CLIP, gid="lol", project_dir=_match(tmp_path, [START], **OVER), note="dereceli maç")
+    assert {"carried", "ranked"} <= f.tokens
+
+
+@pytest.mark.parametrize("said, topic", [
+    ("ya ben çok acıktım bir pizza söylesek mi yemek yemeden oynanmıyor bu oyun", "topic_food"),
+    ("bana borç ver kanka para yok bende bu ay bütün param bitti valla", "topic_money"),
+    ("yarın sınav var ders çalışmadım okul beni bitirdi ya ne yapacağım ben", "topic_school"),
+    ("dün hiç uyumadım uykum var kanka uyuyamadım yine sabaha kadar oturdum işte", "topic_sleep")])
+def test_what_the_chat_is_about(said, topic):
+    f = bankfacts.of_clip(CLIP, gid="lol", text=said)
+    assert {x for x in f.tokens if x.startswith("topic_")} == {topic}
+    once = "ben bir yemek aldım sonra koridora geri döndüm adam hâlâ orada bekliyor kanka ne yapacağız"
+    assert not {x for x in bankfacts.of_clip(CLIP, gid="lol", text=once).tokens if x.startswith("topic_")}  # one word is no topic
 
 
 def test_shooters_use_what_the_screen_and_the_words_say():
@@ -325,10 +522,51 @@ def test_only_proven_lines_and_none_that_contradicts():
 def test_the_combined_situation_first_and_four_builds(g):
     f = facts("triple", "multi", "good", "kill", "loss", c="Ahri")
     out = pick(g, f, quotes=["oha kaç tane geliyor ya"])
-    assert [o["style"] for o in out] == ["twist", "power", "comic", "quote"]
-    assert out[0]["situation"] == "good_loss" and out[3]["text"].startswith('"OHA KAÇ TANE GELİYOR YA!"')
+    assert out[0]["situation"] == "good_loss" and out[3]["style"] == "quote"
+    assert len({o["style"] for o in out[:3]}) == 3  # hard, angry, chaotic: each once
+    assert out[3]["text"].startswith('"OHA KAÇ TANE GELİYOR YA!"')
     for i, o in enumerate(out):
-        assert not guidewrite.format_problems(o["text"], g, "short", i, "lol") and 25 <= len(o["text"]) <= 60
+        assert not bankpick.form_problems(o["text"], g, "short", i, "lol") and 14 <= len(o["text"]) <= 60
+
+
+@pytest.mark.parametrize("tokens", [("penta", "multi", "good", "kill"), ("death",), ("talk",), ("kill",), ("double", "multi", "kill", "win"),
+                                    ("dragon",), ("laugh", "death"), ("argue",), ("baron_steal", "steal", "win")])
+def test_a_known_champion_is_in_the_titles(g, tokens):
+    """At least one of the four, and in the first one of most clips."""
+    first = 0
+    for i in range(24):
+        out = pick(g, facts(*tokens, c="Ahri"), key=f"p{i}:c01")
+        bankpick._path().unlink(missing_ok=True)
+        assert any("AHRI" in o["text"] for o in out), out
+        first += "AHRI" in out[0]["text"]
+    assert first >= 12
+
+
+def test_going_mad_only_once_in_a_video(g):
+    f = facts("quadra", "multi", "good", "kill", "loss", "loss_now", "death", "nemesis_again", c="Ahri", e="Zed")
+    used = []
+    for i in range(8):
+        used += [o["text"] for o in pick(g, f, used=used, key=f"p:c{i}")]
+    assert sum(bankpick.rages(t) for t in used) <= 1
+
+
+def test_a_sentence_the_owner_asked_for_is_not_a_copy_of_the_guide(g, monkeypatch):
+    own = next(ln for ln in bank.lines() if ln.asked and "c" not in ln.slots)
+    other = next(ln for ln in bank.of("title", "short") if not ln.asked and len(ln.text.split()) > 4 and not ln.slots)
+    monkeypatch.setattr(guidewrite, "copies", lambda *a, **k: "an example")
+    assert not bankpick.copied(own, own.text, g) and bankpick.copied(other, other.text, g)
+
+
+def test_a_memory_with_lines_that_are_gone_is_no_problem(g):
+    """1.2.126: hundreds of lines were thrown out; what was liked / shown before still names them."""
+    gone = ["0123456789", "abcdef0123"]
+    write_json_atomic(bankpick._path(), {"liked": {gone[0]: 3}, "skipped": {gone[1]: 2}, "recent": {"title": gone, "hook": gone},
+                                         "own": [{"text": "ACE ATTIK, LOBİ BİZE KALDI!", "needs": ["ace"], "situation": "ace", "rank": 90}]})
+    f = facts("ace", "good", c="Ahri")
+    assert len(pick(g, f)) == 4 and bankpick.line_of("{c} İLE İMZAYI ATTIM, KILL ONAYLANDI!") is None
+    d = bankpick.memory()
+    assert d["liked"] == {gone[0]: 3} and d["own"][0]["text"] == "ACE ATTIK, LOBİ BİZE KALDI!"  # your own lines stay
+    assert bank.line_id("ACE ATTIK, LOBİ BİZE KALDI!") in {x.id for x in bankpick._candidates("title", f, "short", d)}
 
 
 def test_a_quote_that_says_nothing_is_not_a_title(g):
@@ -589,8 +827,8 @@ def test_with_the_guide_off_nothing_of_the_bank_is_used(monkeypatch):
 # ===================================================================== 1.2.125: a clip in which you die
 
 
-@pytest.mark.parametrize("text", ["TEK KİŞİYE GİRDİM, ÜÇ KILL İLE ÇIKTIM!", "{c} İLE DALDIM, ÇIKTIĞIMDA BEŞİ DE YOKTU!", "HERKES DÜŞTÜ, BEN HÂLÂ BURADAYIM!",
-                                  "TRIPLE KILL CEPTE, SIRADAKİ GELSİN!", "GELEN GİTTİ, SIRADAKİ GELSİN", "KULE BİLE DURDURAMADI"])
+@pytest.mark.parametrize("text", ["BENİ ÖLDÜREMEDİNİZ, GERİ GELİYORUM!", "{c} İLE SON ADAM BENİM, GELİN!", "PEŞİMİ BIRAKIN, ÖLMÜYORUM!",
+                                  "{c} İLE GANİMETİ SÖKÜP ÇIKTIM!", "İKİ KİŞİYİ ERİTTİM, SIRADAKİ KİM?!", "TAKIM YERDE, SIRA BENDE"])
 def test_a_line_that_says_you_came_out_alive_needs_a_clip_without_your_death(text):
     ln = next(x for x in bank.lines() if x.text == text)
     f = facts("death", *ln.needs, c="Ahri", n=3, v="1v3")
@@ -623,5 +861,5 @@ def test_your_own_line_about_surviving_stays_off_a_death_clip():
 def test_the_weak_lines_are_gone():
     text = "\n".join(ln.text for ln in bank.lines())
     for bad in ("BEDAVA TERAPİ", "KARŞISI BOŞ KALDI", "OYUN DEĞİL BEN", "BU SAHNEYİ SAKLADIK", "BENDE UZUN BİR YERİ", "MAÇIN BU PARÇASI", "BENİ SATAN ÇIKTI",
-                "KULE HÂKİM", "MAÇ YAPMADI", "BİRAZ TESADÜF"):
+                "KULE HÂKİM", "MAÇ YAPMADI", "BİRAZ TESADÜF", "PROMOSYON", "KAPICI", "MİSAFİR", "KUMBARA", "İMZAYI", "HAKEMLİK", "TASMA", "PİKNİK"):
         assert bad not in text

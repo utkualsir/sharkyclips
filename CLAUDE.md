@@ -329,6 +329,13 @@ what a skill or agent says (safe deletes, no long jobs, no commit / push / tag o
   strong event > moment > plain; no repeat in a video or the last 100; learning + your own lines in `<settings>/style/bank.json`; the model may only tag and pick a NUMBER) ->
   `guidewrite.py` (form). A new line: it must say what happened, true whenever its `needs` hold, no suffix on a slot; `test_style_bank.py` opens every line with 5 champions.
   The owner's guide file is private: compare 4-grams before a commit. Off = as before.
+- The bank's language (1.2.126, the owner's rules, `test_style_bank.py` checks them): a title / hook is what a player shouts at that moment: hard dominance
+  (`p`), rage (`t`) or chaos in the team (`c`); none of the three = delete the line. Short (15-45 characters, one punch is enough, from 14). Never (list:
+  `stylebank.FORBIDDEN`): puns and comparisons from outside the game (police, rent, bill, office, cargo, food, tea), a narrator's or poet's sentence, a calm
+  sentence. `{c}` first and in >= 40 % of a play's lines, the same verb and shouting at the enemy <= 1/4 of a situation, "BIKTIM / DELİRECEĞİM / KIRACAĞIM" once per
+  situation and video, 12 in the bank. Never tell something you did not do as done; about the enemy a player may exaggerate. Events need proof: `{r}` = whom YOU
+  killed (match data only), ÇALDIM = your own last hit, FF of the enemy / duo / LP only from the note or the words. 15-25 lines per main situation, 6-12 per combined
+  one; read them one under the other. ` =` marks a sentence the owner asked for word for word. Measure on copies of real clips and read the output by hand.
 - Right words (1.2.125): what a share really does = `frontend/src/sharetruth.ts` (auto / hand / wait per clip and platform; confirm lines, button, undo note
   and results all read it; never write such a text by hand). A title without the AI = `titles/plain.py` `now()` for EVERY fallback (bank -> template -> game +
   moment -> "Clip 3"), never the spoken words. `project.save_meta` merges under a lock (a dict from `load_meta` writes only its own changes; the import keeps

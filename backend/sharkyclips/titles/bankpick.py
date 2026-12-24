@@ -1,9 +1,10 @@
 """Picks the texts of "My style" from the hand-written bank (1.2.124): by code, from what is proven about the clip.
 
 A line is a candidate only when every fact it needs is proven and none that contradicts it (bankfacts.py). The order:
-combined situations, then one strong event, then a moment / feeling, the lines that fit any clip last. The four
-options have four different builds: the turn, power, a joke / complaint, and something that was really said. No line
-twice in one video, none of the last 100 titles. The local model never writes: it may only say which of the
+combined situations, then one strong event, then a moment / feeling, the lines that fit any clip last. The first of
+the four options is the strongest situation, with your champion's name in most clips; then the other two moods (hard
+dominance, rage, chaos in the team) and something that was really said. No line twice in one video, one "BIKTIM /
+DELİRECEĞİM" per video, none of the last 100 titles. The local model never writes: it may only say which of the
 candidates fits best; without it the same code picks.
 
 What you like is learned on this PC only (<settings>/style/bank.json): titles you tap move up, titles you pass with
@@ -22,7 +23,11 @@ from .bank import Line
 from .bankfacts import Facts, heard, telling
 
 SHAPES = ("twist", "power", "comic")
-SHORT_LEN = (25, 60)
+SHORT_LEN = (14, 60)  # 1.2.126: one punch is enough ("KIPIRDAYAN ÖLÜR!")
+QUOTE_MIN = 25        # a quote needs a few words more to say something
+# "I am going mad / I am fed up": once per video, else every clip sounds the same
+RAGE = re.compile(r"\b(?:delir|cildir)(?:dim|dik|iyorum|iyoruz|ecegim|acagim)\b|\bbikti(?:m|k)\b|\bkafayi (?:yedi[mk]|yiyecegim|yiyorum)\b|"
+                  r"\bkir(?:acagim|arim)\b|\bsinir krizi\b")
 KEEP = {"title": 100, "hook": 60, "question": 60, "desc": 60, "intro": 10, "story": 30, "topic": 10}
 OWN_MAX = 100
 GENERAL = "general"
@@ -309,8 +314,25 @@ def _passes(pool: list[Line], recent: list[str], used: set[str]):
     yield sorted((ln for ln in pool if ln.id in used), key=lambda ln: age.get(ln.id, -1))
 
 
+def rages(text: str) -> bool:
+    return bool(RAGE.search(guidewrite.fold(text)))
+
+
 def _apart(a: str, b: str) -> bool:
     return options.different(a, b) and not guidewrite.same_start(a, b) and not guidewrite.same_clause(a, b)
+
+
+def copied(ln: Line, core: str, g: dict) -> bool:
+    return not ln.asked and bool(guidewrite.copies(core, g))
+
+
+def form_problems(text: str, g: dict, fmt: str, slot: int = 1, gid: str | None = None) -> list[str]:
+    """The guide's form. How long the first part may be is a rule for titles of two parts: a single punch
+    ("LISSANDRA İLE DÖRT KİŞİYİ TEK KOMBODA GÖMDÜM!") has no second part to wait for."""
+    errs = guidewrite.format_problems(text, g, fmt, slot, gid)
+    if fmt == "short" and not re.search(r"[,.:;!?…]+\s+[^\W_]", style.strip_emojis(text)):
+        errs = [e for e in errs if not e.startswith("hook ends")]
+    return errs
 
 
 def _with_emojis(core: str, ln: Line | None, g: dict, fmt: str, key: str, limit: int) -> str:
@@ -339,7 +361,7 @@ def _quote(quotes, g: dict, forbidden, taken: list[str], key: str) -> dict | Non
     cores.sort(key=lambda q: -options._said_rank(q.strip('"'), "tr"))
     for q in cores:
         text = _with_emojis(style.upper(q, "tr"), None, g, "short", key, SHORT_LEN[1])
-        if SHORT_LEN[0] <= len(text) <= SHORT_LEN[1] and not has_profanity(q) and not (forbidden and forbidden(q)) \
+        if QUOTE_MIN <= len(text) <= SHORT_LEN[1] and not has_profanity(q) and not (forbidden and forbidden(q)) \
                 and not guidewrite.copies(q, g) and all(_apart(text, t) for t in taken) \
                 and not guidewrite.format_problems(text, g, "short"):
             return {"text": text, "style": "quote", "core": q}
@@ -363,6 +385,7 @@ def titles(g: dict, f: Facts, *, fmt: str, gid: str | None, used=(), seen=(), qu
     out: list[dict | None] = [None] * n
     taken: list[str] = []
     named = 0
+    raged = any(rages(t) for t in used)
     slots = range(n)
     if fmt == "long":  # the label slots first: a label needs a shorter title
         labels = guidewrite.label_slots(g)
@@ -372,37 +395,46 @@ def titles(g: dict, f: Facts, *, fmt: str, gid: str | None, used=(), seen=(), qu
         core = filled(ln, f)
         lab = guidewrite.label_for(g, gid, slot) if fmt == "long" and slot in guidewrite.label_slots(g) else ""
         text = guidewrite.with_label(_with_emojis(core, ln, g, fmt, key, (100 if loose else hi) - (len(lab) + 1 if lab else 0)), lab)
-        errs = guidewrite.format_problems(text, g, fmt, slot, gid)
+        errs = form_problems(text, g, fmt, slot, gid)
         if loose:
             errs = [e for e in errs if not e.startswith(("length", "hook ends"))]
-        if not (lo <= len(text) <= hi or loose and len(text) <= 100) or errs or guidewrite.copies(core, g) \
+        if raged and rages(core) and not loose:
+            return None
+        if not (lo <= len(text) <= hi or loose and len(text) <= 100) or errs or copied(ln, core, g) \
                 or (forbidden and forbidden(core)) or not all(_apart(text, t) for t in taken):
             return None
         return text
 
     for slot in slots:
-        want = SHAPES[slot] if slot < len(SHAPES) else None
-        if want is None and fmt == "short" and quotes and (q := _quote(quotes, g, forbidden, [*taken, *used, *seen], key)):
+        last = slot >= len(SHAPES)
+        if last and fmt == "short" and quotes and (q := _quote(quotes, g, forbidden, [*taken, *used, *seen], key)):
             out[slot] = q
             taken.append(q["text"])
             continue
         here = [o["situation"] for o in out if o]
+        had = set() if last else {o["style"] for o in out if o}
         name_next = named * 2 < sum(o is not None for o in out) + (_jitter(key, "name") % 2)
+        # the champion's name: in the first title of about three clips out of four, and in one of the four always
+        lead = slot == 0 and _jitter(key, "lead") % 4 > 0
+        must = not named and "champ" in f and slot == len(SHAPES) - 1
 
-        def order(ln: Line, i: int) -> tuple:
-            # the wanted build first (a line for any clip never beats one about this clip), then the score's order;
-            # about half of the titles carry the champion's name, and one situation doesn't fill all four
-            return (ln.situation == GENERAL, want is not None and ln.shape != want,
-                    i + (6 if fmt == "short" else 14) * here.count(ln.situation) + 4 * (("c" in ln.slots) != name_next))
+        def order(ln: Line, i: int, top: int) -> tuple:
+            # a line for any clip never beats one about this clip; then a mood the others don't have yet, then the
+            # score's order; about half of the titles carry the champion's name, one situation doesn't fill all four
+            name = "c" in ln.slots
+            return (ln.situation == GENERAL, must and not name, ln.shape in had, lead and not (name and _rank(ln) >= 0.8 * top),
+                    i + (6 if fmt == "short" else 14) * here.count(ln.situation) + 4 * (name != name_next))
 
         for part in _passes(pool, d["recent"]["title"], gone):
-            ranked = [part[i] for i in sorted(range(len(part)), key=lambda i: order(part[i], i))]
+            top = max((_rank(ln) for ln in part), default=0)
+            ranked = [part[i] for i in sorted(range(len(part)), key=lambda i: order(part[i], i, top))]
             got = next(((ln, t) for ln in ranked if (t := make(ln, slot))), None)
             if got:
                 ln, text = got
                 out[slot] = {"text": text, "style": ln.shape, "core": filled(ln, f), "line": ln.id, "situation": ln.situation}
                 taken.append(text)
                 named += "c" in ln.slots
+                raged = raged or rages(text)
                 break
     if None in out:  # a guide with unusual lengths: the closest line rather than no title at all
         spare = pool + ([] if fmt == "short" else _candidates("title", f, "short", d, key=key))
@@ -431,7 +463,7 @@ def steady(g: dict, f: Facts, *, gid: str | None, key: str, used=()) -> str:
     for ln in [ln for ln in pool if ln.id not in gone] + [ln for ln in pool if ln.id in gone and ln.situation != GENERAL]:
         core = filled(ln, f)
         text = _with_emojis(core, ln, g, "short", key, hi)
-        if lo <= len(text) <= hi and not guidewrite.format_problems(text, g, "short", 1, gid) and not guidewrite.copies(core, g) \
+        if lo <= len(text) <= hi and not form_problems(text, g, "short", 1, gid) and not copied(ln, core, g) \
                 and not forbidden(core):
             return text
     return ""
@@ -456,8 +488,16 @@ def one(kind: str, f: Facts, *, fmt: str = "short", ok=None, near: str | None = 
     return None
 
 
+def hook_form(g: dict) -> dict:
+    """The guide with one word less allowed on the picture: the bank's lines are whole thoughts ("GÜLMEKTEN ÖLÜYORUZ")."""
+    lo, hi = g["rules"]["hook_words"]
+    return {**g, "rules": {**g["rules"], "hook_words": [max(min(lo, 2), lo - 1), hi]}}
+
+
 def hook(g: dict, f: Facts, *, near: str | None, first: str, key: str, forbidden=None) -> str:
     """3-5 words and one emoji for the picture; never the same words as the first title."""
+    g = hook_form(g)
+
     def ok(text: str) -> bool:
         return not guidewrite.hook_problems(f"{text} 🔥", g) and not guidewrite.copies(text, g, n=3) \
             and not (forbidden and forbidden(text)) and not guidewrite.same_start(text, first, n=2) \
@@ -530,7 +570,8 @@ def ask_model(model, f: Facts, *, what: str, said: str, moment: str | None, used
         return []
     ask = (f"A gaming clip: {what[:300]}\nWhat is said in it: {said[:500] or '-'}\n\nFinished Turkish titles, all of them "
            "true for this clip:\n" + "\n".join(f"{i}. {filled(ln, f)}" for i, ln in enumerate(pool, 1))
-           + "\n\nWhich 3 fit this clip best? Answer with their numbers, the best first.")
+           + "\n\nWhich 3 fit this clip best? Pick what a player would shout at that moment: hard, angry or chaotic. Never pick a "
+             "soft, calm or jokey line. Answer with their numbers, the best first.")
     try:
         got = model.json("You choose titles for a gamer's clips. Answer only with JSON that matches the schema.", ask,
                          PICK_SCHEMA, temperature=0.1, num_predict=60)

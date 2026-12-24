@@ -1,16 +1,29 @@
-"""The hand-written Turkish text bank of "My style" (1.2.124): the local model never writes a title any more.
+"""The hand-written Turkish text bank of "My style" (1.2.124, the players' own language since 1.2.126): the local model
+never writes a title.
 
-A title here = WHAT HAPPENED + THE TURN ("ÜÇ KİŞİ GELDİ, ÜÇÜ DE GERİ DÖNEMEDİ!"). Every line says which proven facts
-it needs (titles/bankfacts.py finds them in the match data, on the game screen, in the clip's words and in the
-creator's note) and which facts would make it wrong; titles/bankpick.py picks, fills and formats. No names, links or
-sentences of any creator are in here, and nothing that fits every clip pretends to be about this one.
+HOW IT TALKS (the owner's rules, checked by test_style_bank.py). A title is what a player shouts into the microphone at
+that moment, and it is one of three things:
+
+  p  hard dominance     "KIPIRDAYAN ÖLÜR!"                       (kept in the data as "power")
+  t  rage               "BU TAKIMLA MAÇ KAZANILMAZ!"             ("twist")
+  c  chaos in the team  "HERKES BAĞIRIYOR, KİMSE OYNAMIYOR!"     ("comic")
+
+Short (15-45 characters), one punch is enough. Never: a pun or a comparison from outside the game (police, rent, food,
+office, cargo), a narrator's or a poet's sentence, a calm sentence (FORBIDDEN below). The champion comes first
+({c} in at least 40 % of the lines about a play), the same verb in at most a quarter of a situation, the enemy spoken to
+in at most a quarter, "DELİRECEĞİM / BIKTIM" once per situation and 12 times in the whole bank. Something you did not
+do is never told as done; about the enemy a player may exaggerate ("KLAVYEYİ KIRDI").
+
+WHAT IT MAY CLAIM. Every line says which proven facts it needs (titles/bankfacts.py finds them in the match data, on the
+game screen, in the clip's words and in the creator's note) and which facts would make it wrong; titles/bankpick.py
+picks, fills and formats. No names, links or sentences of any creator are in here.
 
 A block: _block(key, rank, needs, mood, lines). `rank` = how strong the situation is (a combined one is always above
-its parts). A line:  <shape> <text> [| +fact -fact @mood]
+its parts). A line:  <p|t|c> <text> [| +fact -fact @mood]
 
-  shape   t  the turn (event + twist)      p  power       c  comic / complaint
   +fact   this line needs it too           -fact  never together with it          @mood  other emojis
-  {c} your champion   {e} who killed you   {a} the ally with the multikill   {x} the enemy with it
+  =       the owner asked for this sentence word for word: a guide's own examples don't rule it out
+  {c} your champion   {e} who killed you   {r} whom you killed   {a} the ally with the multikill   {x} the enemy with it
   {n} kills in a row (shooters)   {v} "1v3"   {k} {d} kills / deaths of the match   {en} how often {e} got you
 
 A line that says you came out alive ("ÇIKTIM", "HÂLÂ AYAKTAYIM", "SIRADAKİ GELSİN": bank.SURVIVED) is never used on a clip
@@ -22,7 +35,24 @@ test_style_bank.py opens every line with several champions and checks spelling, 
 
 from __future__ import annotations
 
-VERSION = 2
+VERSION = 3
+
+# what the owner threw out, as patterns on folded text (guidewrite.fold): no line of the bank may match one of them
+FORBIDDEN = (
+    # puns and comparisons from outside the game
+    r"\bpolis\w*", r"\bpromosyon\w*", r"\bpiknik\w*", r"\bkapici\w*", r"\bfatura\w*", r"\bkira(?:s\w*|ci\w*|ya|lik\w*)?\b", r"\btapu\w*",
+    r"\bkargo\w*", r"\bdilekce\w*", r"\bnakliye\w*", r"\bkomisyon\w*", r"\bindirim\w*", r"\bkampanya\w*", r"\bkdv\b", r"\bzam gel\w*",
+    r"\bmaas\w*", r"\brandevu\w*", r"\bmesai\w*", r"\bsigorta\w*", r"\bmuze\w*", r"\bberber\w*", r"\bterzi\w*", r"\bhakem\w*",
+    r"\bavukat\w*", r"\bmahkeme\w*", r"\bdugun\w*", r"\bhalay\w*", r"\bdavul\w*", r"\bfidye\w*", r"\bcorap\w*", r"\bmenajer\w*",
+    r"\bsabika\w*", r"\bmisafir\w*", r"\bsozlesme\w*", r"\bpodcast\w*", r"\bparca basi\b", r"\bpara ustu\b", r"\bkumbara\w*",
+    # tea and food
+    r"\bcay(?:lar\w*|im\w*)?\b", r"\bkahve\w*", r"\bsofra\w*", r"\bbufe\w*", r"\bikram\w*", r"\blokma\w*", r"\bgeyik sahane\b",
+    # a narrator, a poet
+    r"\broman\w*", r"\bsahidi\w*", r"\bimza\w*", r"\bhavasi degisti\b", r"\bfragman\w*", r"\bneseyi\b|\bnesemiz\b", r"\bkader\w*",
+    r"\bazrail\w*", r"\btesaduf\w*",
+    # calm
+    r"\bsohbet edelim\b", r"\brahat rahat\b", r"\bkeyfim\w*", r"\bkeyfine\b", r"\bsusmak altin\w*", r"\bbuyurun\b", r"\bkusura bak\w*",
+)
 
 BLOCKS: list[dict] = []
 
@@ -56,1220 +86,1124 @@ EMOJIS = {
 # ===================================================================== Shorts: one strong event
 
 _block("penta", 100, "penta", "penta", """
-t BEŞ KİŞİYE DALDIM, BEŞİ DE GRİ EKRANA BAKIYOR!
-t DÖRTTE DURACAKTIM, BEŞİNCİ DE NASİBİNİ ALDI!
-t QUADRA YETER DEDİM, OYUN BANA PENTA YAZDI!
-t PENTAYI ALDIM, ELİM HÂLÂ TİTRİYOR!
-t KARŞI TAKIM BEŞ KİŞİYDİ, GERİYE SIFIR KALDI!
-p BİR, İKİ, ÜÇ, DÖRT, BEŞ... LİSTE TAMAM!
-p BEŞ KILL, TEK İMZA, HEPSİ BENİM!
-p PENTA CEPTE, RAKİP KOMPLE RESPAWN BEKLİYOR!
-p KARŞI TARAFTA AYAKTA ADAM BIRAKMADIM!
-c BEŞİNİ DE BEN ALDIM, EKİP BANA KÜSMESİN!
-c PENTA ATTIM, BU KLİBİ DUVARA ASACAĞIM!
-c BUGÜN BENİMLE KONUŞMAYIN, PENTA ATTIM!
-c ANNE KOŞ, SONUNDA PENTA ATTIM!
-t {c} İLE DÖRT KILL YETMEDİ, BEŞİ DE TAMAM!
-t {c} SEÇTİM, RAKİP TAKIM KOMPLE PİŞMAN OLDU!
-t {c} İLE DALDIM, ÇIKTIĞIMDA BEŞİ DE YOKTU!
-t {c} OYNUYORDUM, BİR BAKTIM PENTA GELMİŞ!
-t {c} İLE SON KİŞİYİ DE BULDUM, PENTAYI BAĞLADIM!
-p {c} İLE BEŞTE BEŞ, KİMSE ELİMDEN KURTULAMADI!
-p {c} İLE PENTA ALDIM, BU SAHNE BENİM!
-p {c} GELDİ, BEŞ MEZAR KAZDI, GİTTİ! | -death
-p {c} SÜPÜRDÜ, BEŞ KİŞİLİK TEMİZLİK BİTTİ!
-c {c} İLE PENTA GELDİ, ŞİMDİ HAVAMDAN GEÇİLMEZ!
-c {c} İLE PENTA ALDIM, ARTIK BANA HOCAM DEYİN!
-c PENTAYI GÖRDÜM, ARTIK SADECE {c} OYNARIM!
+p {c} İLE 1v9 ATIP PENTA ÇIKARDIM! | =
+p TEK BAŞIMA 5 KİŞİYİ HARİTADAN SİLDİM! | =
+p BEŞ KİŞİ GELDİNİZ, BEŞİNİZ DE ÖLDÜNÜZ!
+p {c} PENTA ATTI, RAKİP OYUNU SİLDİ!
+p {c} İLE BEŞİNİ DE TOPRAĞA GÖMDÜM!
+p {c} KUDURDU, BEŞ KİŞİ YETMEDİ!
+p PENTA ATTIM, KARŞIMDA ADAM KALMADI!
+p {c} GELDİ, BEŞİ DE OYUNDAN SOĞUDU!
+p BEŞİ BİRDEN GRİ EKRANDA, PENTA BENİM!
+p BEŞİNİ DE BİÇTİM, BAŞKA TAKIM YOLLAYIN! | -death
+p {c} İLE BEŞTE BEŞ, KAÇAN BİLE ÖLDÜ!
+t PENTA ATTIM, HÂLÂ BANA NOOB DİYEN VAR MI?!
+t BUGÜN BENİMLE KONUŞMAYIN, PENTA ATTIM!
+c EKİP NEREDE?! PENTAYI TEK BAŞIMA ATTIM!
+c TAKIM BAKTI, {c} BEŞİNİ DE KESTİ!
+c {c} BEŞ KİŞİYİ YEDİ, EKİP SEYRETTİ!
 """)
 
 _block("quadra", 95, "quadra", "power", """
-t DÖRT KİŞİYİ GÖMDÜM, BEŞİNCİ NASİP OLMADI!
-t PENTAYA BİR ADIM KALDI, İÇİME DERT OLDU! | @sad
-t DÖRDÜNÜ DE ALDIM, AKLIM HÂLÂ BEŞİNCİDE!
-t QUADRA ALDIM AMA SEVİNEMEDİM, BİRİ EKSİK!
-t ÜÇ KILL DERKEN DÖRDÜNCÜ LİSTEYE GİRDİ!
-p DÖRT KILL ARKA ARKAYA, HEPSİ BENİM HANEME!
-p QUADRA CEPTE, KARŞI TARAFTA DERİN SESSİZLİK!
-p DÖRT KİŞİ DÜŞTÜ, DÖRDÜNDE DE BENİM ADIM YAZIYOR!
-p RAKİBİN DÖRDÜNÜ TOPLADIM, BİRİ ŞAHİT KALDI! | -ace
-c QUADRA ALDIM, PENTA İÇİN DİLEKÇE YAZIYORUM!
-c BEŞİNCİ NEREDE KANKA, PENTAM YARIM KALDI!
-c PENTA SANDIM, SAYDIM DÖRT ÇIKTI!
-c BİR KILL DAHA OLSA DAVUL ZURNA GELİRDİ!
-t {c} DÖRT KİŞİYİ ALDI, PENTA KAPIDAN DÖNDÜ!
-t {c} İLE QUADRA GELDİ, BEŞİNCİYİ RÜYAMDA ALIRIM!
-t {c} ÜÇ KİŞİYE DOYMADI, DÖRDÜNCÜYÜ DE ALDI!
-t {c} İLE PENTA DİYORDUM, OYUN DÖRTTE BIRAKTI!
-p {c} İLE DÖRTTE DÖRT, ISKA YOK!
-p {c} İLE QUADRA ALDIM, GELEN SIRAYA GİRSİN!
-p {c} İLE DÖRT MEZAR, BİR İMZA!
-p {c} GELDİ, KADRONUN YÜZDE SEKSENİ GİTTİ!
-c {c} İLE QUADRA ALDIM, PENTAYI BANA BORÇLUSUNUZ!
-c {c} İLE QUADRA VAR, PENTA HAYALİ BAŞKA SEFERE!
-c {c} İLE DÖRT ALDIM, İÇİM YİNE RAHAT DEĞİL!
+p {c} İLE DÖRT KİŞİYİ TEK KOMBODA GÖMDÜM! | =
+p DÖRDÜNÜ PARÇALADIM, BEŞİNCİ NEREDE?!
+t QUADRA ATTIM, PENTA KAÇTI, DELİRECEĞİM!
+p {c} DÖRT KİŞİYİ HARİTADAN SİLDİ!
+t {c} İLE QUADRA VAR, PENTAMI KİM YEDİ?!
+p DÖRT KİŞİ YETMEDİ, DAHA YOK MU?!
+p {c} İLE DÖRDÜNÜ YERİN DİBİNE SOKTUM!
+p QUADRA ATTIM, BU LOBİ BANA KÜÇÜK!
+t PENTAYA BİR KİŞİ KALA BU NASIL ŞANS?!
+c DÖRDÜNÜ BEN KESTİM, SİZ NE YAPTINIZ?!
+p {c} KARŞISINDA DÖRT KİŞİ DAYANAMADI!
+p ACIMAK YOK, DÖRDÜ DE GRİ EKRANDA!
+c QUADRA BENDE, SES KANALI HÂLÂ KONUŞUYOR!
+p DÖRT KİŞİLİK KATLİAM, HEPSİ BENİM İŞİM!
+t PENTA SANDIM, SAYDIM DÖRT ÇIKTI!
+p {c} İLE QUADRA ATTIM, YAVAŞ GELİN! | -death
+p {c} DÖRDÜNÜ DE SANİYEDE ERİTTİ!
 """)
 
 _block("triple", 80, "triple", "power", """
-t ÜÇ KİŞİ GELDİ, ÜÇÜ DE GERİ DÖNEMEDİ!
-t TEK KİŞİYE GİRDİM, ÜÇ KILL İLE ÇIKTIM!
-t İKİNCİDE DURMADIM, ÜÇÜNCÜYÜ DE YANLARINA YOLLADIM!
-t ÜÇ KİŞİYİ SİLDİM, SAYARKEN BEN DE ŞAŞIRDIM!
-t ÜÇÜ DE KARŞIMDAYDI, ŞİMDİ ÜÇÜ DE SÜRE SAYIYOR!
-p ÜÇ KILL, ARADA NEFES ALMAK YOK!
-p TRIPLE KILL CEPTE, SIRADAKİ GELSİN!
-p ÜÇÜNÜ DE AYNI KAVGADA TOPLADIM!
-p ÜÇ KILL BENDEN, ÇAYLAR ONLARDAN!
-c ÜÇ KILL ALDIM, EKİPTEN TEŞEKKÜR BEKLİYORUM!
-c ÜÇÜNÜ DE BEN ALDIM, KILL ÇALDIN DEMEYİN!
-c TRIPLE KILL ALDIM, YÜZÜMDEKİ SIRITMAYA BAKMAYIN!
-c ÜÇ KİŞİYİ YEDİM, HÂLÂ AÇIM!
-t {c} İLE İKİ KILL AZ GELDİ, ÜÇÜNCÜYÜ DE ALDIM!
-t {c} İLE KAVGAYA GİRDİM, ÜÇ KİŞİ EKSİLDİ!
-t {c} İLE ÜÇLEDİM, RAKİP HESABI ŞAŞIRDI!
-t {c} İLE ÜÇÜNÜ ALDIM, KALAN İKİSİ DÜŞÜNSÜN! | -ace -death
-p {c} İLE ÜÇTE ÜÇ, LİSTEDE BOŞLUK YOK!
-p {c} İLE ÜÇ İSİM, ÜÇ ÇİZİK!
-p {c} ÜÇ KİŞİYİ ÜST ÜSTE DEVİRDİ!
-p {c} AÇILDI, ÜÇ KİŞİ KAPANDI!
-c {c} İLE TRIPLE KILL ALDIM, BENİ TUTAMAZSINIZ!
-c {c} İLE ÜÇLÜ PAKET, KARGO BEDAVA!
-c {c} OYNAMAYI BİLİYORMUŞUM, ÜÇ KILL GELDİ!
-c {c} İLE ÜÇ TANE ALDIM, POZ VERMEYE DURDUM!
+p {c} İLE 3 KİŞİYİ SANİYELER İÇİNDE ERİTTİM! | =
+p ÜÇÜNÜZ BİRDEN GELİN, YİNE YETMEZ! | -death
+p {c} DURMUYOR, ÜÇÜNÜ DE YERE SERDİ!
+p {c} İLE ÜÇ KİŞİYİ TEK NEFESTE BİÇTİM!
+p ÜÇ KİŞİYE TEK DALDIM, ÜÇÜ DE BİTTİ!
+p TRIPLE ATTIM, KORİDOR ARTIK BENİM!
+p {c} KAFA TUTTU, ÜÇÜNÜ DE EZDİ!
+p ÜÇ KİŞİ YOLLADINIZ, ÜÇÜ DE GÖMÜLDÜ!
+t ÜÇÜNÜ BEN KESTİM, TAKIM NEREDEYDİ?!
+t ÜÇ KILL BENDE, BENİ BİR DE ELEŞTİRİN!
+c {c} TAŞIYOR, SİZ SEYREDİN!
+p {c} GELDİ, ÜÇ KİŞİNİN MAÇI BİTTİ!
+p KAÇMAYA KALKTILAR, ÜÇÜ DE PARÇALANDI!
+t ÜÇ KILL ALDIM, DÖRDÜNCÜ NEREYE KAÇTI?!
+c BEN ÜÇÜNE GİRDİM, EKİP HARİTADA KAYIP!
+p {c} İLE TRIPLE, KORKUDAN KAÇIŞIYORLAR!
+""")
+
+_block("multi", 78, "multi", "power", """
+p {c} İLE KORİDORU DAĞITTIK, NEFES ALDIRMADIK! | +lol =
+p {c} YASAKLANSIN, BU NE HASAR?!
+p {c} İLE HEPSİNİ TOPRAĞA GÖMDÜM! | +good
+p KIPIRDAYAN ÖLÜR!
+p {c} İLE KATLİAM YAPTIM, DURDURAN YOK! | -death
+p {c} AÇILDI, KAÇACAK YERİNİZ YOK!
+p KOMBOYU BASTIM, ADAM YERİNDE YOK!
+t TEŞEKKÜR YOK, KILL ÇALDIN VAR! ÇILDIRACAĞIM!
+c SİZ FARM KASIN, ADAMLARI BEN KESERİM!
 """)
 
 _block("double", 60, "double", "power", """
-t İKİ MİSAFİR GELDİ, İKİSİNİ DE YOLCU ETTİM!
-t BİRİNİ ALDIM SANDINIZ, YANINDAKİ DE GİTTİ!
-t BİRİ YETERDİ, OYUN BANA İKİNCİYİ HEDİYE ETTİ!
-t İLKİNİ İNDİRDİM, ARKADAŞI DA PEŞİNDEN GİTTİ!
-t TEK KILL ARIYORDUM, PROMOSYONLU ÇIKTI!
-p İKİSİ DE DÜŞTÜ, BEN YOLUMA BAKIYORUM! | -death
-p DOUBLE KILL CEPTE, İŞLEM TAMAM!
-p BİR TAŞLA İKİ KUŞ, BİR KAVGADA İKİ KILL!
-p İKİ KİŞİYİ PEŞ PEŞE HARİTADAN SİLDİM!
-c BİR ALANA BİR BEDAVA, İKİSİ DE BENDEN!
-c DOUBLE KILL ALDIM, EKİP HÂLÂ ALKIŞLAMADI!
-c İKİ KILL ALDIM, ÜÇÜNCÜYE ZAM GELMİŞ!
-c İKİSİNİ DE YEDİM, ÜSTÜNE BİR ÇAY İÇERİM! | -death
-t {c} İLE BİRİNE VURDUM, İKİSİ BİRDEN EKSİLDİ!
-t {c} İLE TAKAS ARIYORDUM, İKİ KILL BULDUM!
-t {c} BİRİNİ ALDI, ÖTEKİNE SIRA GELDİ!
-t {c} İLE İKİNCİYİ BEKLEMİYORDUM, O DA GELDİ!
-p {c} İLE İKİ KİŞİ, İKİ KILL, SIFIR ACIMA!
-p {c} İLE DOUBLE KILL, DEVAMI GELİR!
-p {c} İKİSİNE BİRDEN YETTİ!
-p {c} ALT ALTA İKİ İSİM YAZDIRDI!
-c {c} İLE İKİSİNİ ALDIM, SEVİNCİM ON KİŞİLİK!
-c {c} İLE DOUBLE GELDİ, ARTIK MÜTEVAZI DEĞİLİM!
-c {c} İLE ÇİFT DİKİŞ ATTIM, TERZİ OLDUM!
+p İKİ KİŞİYİ ERİTTİM, SIRADAKİ KİM?! | -death
+p {c} İLE İKİSİNİ BİRDEN EZDİM!
+p {c} TEKTİ, SİZ İKİYDİNİZ, YETMEDİ!
+p İKİYE TEK GİRDİM, İKİSİ DE GÖMÜLDÜ!
+p {c} İKİSİNE DE NEFES ALDIRMADI!
+p DOUBLE ATTIM, DAHA YENİ ISINIYORUM! | -death
+p İKİSİNE DE KLAVYE BIRAKTIRDIM!
+p {c} İLE BİRİNE DALDIM, İKİSİNİ DE SİLDİM!
+c BEN İKİSİNİ KESERKEN EKİP NEREDEYDİ?!
+t DOUBLE BENDE, BANA LAF EDEN KİM?!
+p {c} GELİNCE İKİSİ DE DONUP KALDI!
+p YARDIMA GELDİ, O DA PARÇALANDI!
+p İKİ KİŞİYİ ÜST ÜSTE TOPRAĞA VERDİM!
+p {c} AFFETMEDİ, İKİSİ DE YERDE!
+t TAKIMI BEN Mİ TAŞIYACAĞIM?! AL DOUBLE!
+p {c} İLE İKİSİNİ AYNI YERE GÖMDÜM!
 """)
 
 _block("solo", 62, "solo", "power", """
-t BİRE BİR GELDİ, TEK BAŞINA EVE DÖNDÜ!
-t BENİ YALNIZ YAKALADI SANDI, ÖLEN O OLDU!
-t YARDIM BEKLEMEDİM, İŞİ BİRE BİR BİTİRDİM!
-t ASİST YOK, PAYLAŞMAK YOK, KILL KOMPLE BENİM!
-p SOLO KILL, ŞAHİT DE YOK YARDIM DA!
-p KİMSE YARDIMA GELMEDİ, GEREK DE KALMADI!
-p BİRE BİRDE BANA YAZILDI, TARTIŞMA BİTTİ!
-p TEKE TEK İSTEDİ, CEVABINI ALDI!
-c SOLO ALDIM, ORMANCI ŞİMDİ PAY İSTER!
-c BİRE BİR ALDIM, AİLE GRUBUNA ATIYORUM!
-c DÜELLOYU ALDIM, KOLTUKTA DİKLEŞTİM!
-c TEKE TEK ALDIM, TANIK ARIYORUM!
-t {c} İLE DÜELLOYA GİRDİM, TEK ÇIKAN BEN OLDUM! | -death
-t {c} İLE YALNIZDIM, KILL ALMAYA YETTİ!
-t {c} İLE KİMSEYİ BEKLEMEDİM, RAKİBİ ALDIM!
-p {c} İLE SOLO KILL, EKİP SEYİRCİ KALDI!
-p {c} BİRE BİRDE AFFETMEDİ!
-p {c} GELDİ, KORİDORUN SAHİBİ BELLİ OLDU! | +lol
-p {c} İLE BİRE BİR DERS VERDİM, ZİL ÇALDI!
-c {c} İLE SOLO ALDIM, KENDİMİ ALKIŞLIYORUM!
-c {c} İLE TEK BAŞIMA ALDIM, PRİMİMİ İSTERİM!
-p {c} İLE BİRE BİR, İKİNCİ RAUNDA GEREK YOK!
+p BENİMLE 1v1 ATMAYACAKSIN!
+p {r} BİR DAHA KORİDORA GELEMEZ!
+p {c} İLE 1v1 İSTEYEN PİŞMAN OLUR!
+p BİRE BİRDE EZDİM, KLAVYEYİ BIRAKTI!
+p {c} TEK ATTI, KORİDORUN SAHİBİ BELLİ!
+p {r} TEK GELDİ, TEK YEDİ!
+p TEKE TEKTE KARŞIMA ÇIKMA, SİLERİM! | -death
+p {c} İLE ADAMI KORİDORDAN SÜRDÜM!
+p {c} BİRE BİRDE KİMSEYİ TANIMIYOR!
+p {c} GELDİ, {r} BİTTİ!
+t HANİ BENDEN İYİYDİN?! TEKE TEK EZDİM!
+p SOLO KILL ALDIM, ADAM OYUNDAN SOĞUDU!
+c ORMANCI YOK, DESTEK YOK, KILL VAR!
+t KORİDORDA YALNIZIM, YİNE BEN GÖMDÜM!
+p {c} TEKE TEKTE ACIMADI, PARÇALADI!
+p {c} İLE 1v1, {r} HARİTADAN SİLİNDİ!
 """)
 
 _block("ace", 85, "ace", "power", """
-t BEŞİ BİRDEN GELDİ, HARİTADA RAKİP KALMADI!
-t KAVGA BİTTİ, KARŞI TAKIM KOMPLE GRİ EKRANDA!
-t BİR KAVGA ÇIKTI, RAKİP TAKIM ORTADAN KAYBOLDU!
-t KAVGA İSTEDİLER, BEŞİ BİRDEN GİTTİ!
-t HEPSİ GELDİ, HEPSİ GİTTİ, ACE BİZE KALDI!
-p ACE ATTIK, MEYDAN BİZE KALDI!
-p KARŞIDA KİMSE KALMADI, YOL ARDINA KADAR AÇIK!
-p SON KİŞİ DE DÜŞTÜ, ACE BİZİM!
+p BEŞİNİZİ DE GÖMDÜK, KALKAN VAR MI?!
+p KATLİAM YAPTIK, RAKİPTE ADAM KALMADI!
+p RAKİP TAKIM KOMPLE GRİ EKRANDA, FF GELİYOR! | =
+p {c} İLE BEŞİNE BİRDEN MEZAR KAZDIK!
+p {c} GİRDİ, KARŞI TAKIM DAĞILDI!
+p ACE ATTIK, HARİTADA BİZDEN BAŞKASI YOK!
+p {c} VE EKİP BEŞİNİ DE EZİP GEÇTİ!
+p BEŞİ BİRDEN ÖLDÜ, OYUNU KAPATIN!
+p {c} İLE KOMPLE TAKIMI SİLDİK!
+p {c} İLE ACE, KLAVYELER HAVADA UÇUŞUYOR!
+p KAVGA BİTTİ, KARŞI TAKIM KOMPLE GRİ EKRANDA!
 p BEŞİNİ DE TOPLADIK, HARİTA SESSİZLİĞE GÖMÜLDÜ!
-p RAKİP TAKIM KOMPLE MOLAYA ÇIKTI!
-c BEŞİ BİRDEN ÖLDÜ, YERDE TOPLANTI YAPSINLAR!
-c KARŞI TAKIMI ARADIK, ULAŞILAMIYOR!
-c ACE ATTIK, KİM BAŞLATTI HÂLÂ BİLMİYORUZ!
-c ACE GELDİ, HERKES BEN YAPTIM DİYOR!
-t {c} İLE BİR DALDIK, KARŞIDA KİMSE YOK!
-t {c} OYNADIM, KARŞI TAKIM OYNAYAMADI!
-t {c} İLE BİR KAVGA, BEŞ RESPAWN SÜRESİ!
-t {c} İLE TAKIMI TOPLADIM, BEŞİNİ DE GÖNDERDİK!
-p {c} VE EKİP GİRDİ, BEŞİ DE YERE SERİLDİ!
-p {c} SAHADA, KARŞI TAKIM MEZARDA!
-p {c} İLE ACE, HARİTANIN TAPUSU BİZDE!
-p {c} İLE DAĞITTIK, KARŞIDA KADRO KALMADI!
-c {c} İLE ACE GELDİ, BEN DE ORADAYDIM!
-c {c} İLE ACE ATTIK, MİKROFONLAR PATLADI! | +scream
-c {c} İLE ACE ATTIK, RAKİBE İZİN YAZDIK!
+c KİM KİMİ KESTİ BİLMİYORUM, BEŞİ DE ÖLDÜ!
+c {c} DALDI, EKİP KUDURDU, BEŞİ DE BİTTİ!
+c HERKES ACE BENİM DİYOR, KAVGA ÇIKACAK!
+p {c} İLE ACE, RAKİBE NEFES YOK!
+p {c} KAVGAYI AÇTI, BEŞİ DE PARÇALANDI!
+t BU KAVGADAN SONRA BANA KİM NOOB DİYEBİLİR?!
 """)
 
 _block("shutdown", 72, "shutdown", "gold", """
-t KAFASINDAKİ ÖDÜL ARTIK BENDE!
-t SERİ YAPMIŞTI, SERİSİ BENDE BİTTİ!
-t DURDURULAMAZ SANIYORDU, BEN DURDURDUM!
-t BEDAVA ALTIN YÜRÜYORDU, BEN DE TOPLADIM!
-t ŞİŞMİŞ GELDİ, KESESİNİ BANA BIRAKTI!
-p SHUTDOWN ALDIM, SERİ KATİL EMEKLİ!
-p ÖDÜL AVCISI BENİM, ÖDEME DE PEŞİN!
-p BAŞINA ÖDÜL KOYDULAR, TAHSİLATI BEN YAPTIM!
-p SHUTDOWN BENDE, KEYFİ DE BENDE!
-c SHUTDOWN ALDIM, BU AKŞAM YEMEKLER BENDEN!
-c ADAMIN ÜSTÜNDE HAZİNE VARMIŞ, HABERİM YOKTU!
-c O KADAR BİRİKTİRMİŞ, HEPSİ BANA NASİP OLDU!
-c ÖDÜLLÜ ADAMI İNDİRDİM, FATURA KESİYORUM!
-t {c} İLE SERİYİ BOZDUM, KEYFİ KAÇTI!
-t {c} İLE ALTIN ÇANTAYI KAPTIM, ARKAMA BAKMADIM!
-t {c} İLE ÖDÜLLÜYÜ ALDIM, O DA ÖLÜYORMUŞ!
-p {c} İLE SHUTDOWN, ALTIN YAĞMURU BAŞLADI!
-p {c} GELDİ, ADAMIN GÜZEL GÜNLERİ BİTTİ!
+p SERİ YAPIP GEZİYORDU, TEK ATTIM!
+p {c} İLE SERİSİNİ PARÇALADIM!
+p DURDURULAMAZ DİYORLARDI, BEN DURDURDUM!
+p {c} GELDİ, ŞİŞMİŞ ADAM PATLADI!
+p KAFASINDA ÖDÜLLE GEZENİ GÖMDÜM!
+p {c} İLE ŞİŞMİŞ ADAMI ERİTTİM!
+p {c} YAKALADI, SERİ ORADA ÖLDÜ!
+t BU ADAMI KİM BESLEDİ?! BEN TEMİZLEDİM!
+p ALTIN BENDE, ADAM GRİ EKRANDA!
+c SİZ BESLEDİNİZ, {c} İNDİRDİ!
 p {c} İLE SHUTDOWN ALDIM, KASA DOLDU!
-c {c} İLE SHUTDOWN ALDIM, RESMEN MAAŞ YATTI!
-c {c} İLE ÖDÜLÜ TOPLADIM, ZENGİN OLDUM GALİBA!
+p HERKESİ EZEN ADAMI BEN EZDİM!
+p {c} İLE EN BÜYÜK ÖDÜLÜ TOPRAĞA GÖMDÜM!
+t ADAM ŞİŞMİŞ, KİMSE BAKMIYOR, BEN KESTİM!
+p SHUTDOWN BENİM, HAVASI SÖNDÜ!
 """)
 
 _block("first_blood", 70, "first_blood", "power", """
-t MAÇ YENİ BAŞLADI, İLK MEZAR ONLARA!
-t DAHA ISINMADIM, İLK KAN ÇOKTAN BENDE!
-t HOŞ GELDİN DEDİM, İLK KANI ALDIM!
-t İLK KANI KAPTIM, MAÇIN TADI ŞİMDİDEN BELLİ!
-p İLK KAN BENDE, GERİSİ GELSİN!
-p AÇILIŞI BEN YAPTIM, İLK KURBAN ONLARDAN!
-p SKOR TABELASINI BEN AÇTIM!
-p MAÇIN İLK ÖLÜMÜ ONLARDAN, İLK KILL BENDEN!
-c İLK KAN BENDEN, GÜNAYDIN KARŞI TAKIM!
-c İLK KANI ALDIM, BUNDAN SONRASI HAVA ATMA!
-c İLK KILL GELDİ, KENDİMİ PRO SANIYORUM!
-c İLK KANI ALDIM, BİRİ EKRAN GÖRÜNTÜSÜ ALSIN!
-t {c} İLE MAÇA GİRDİM, İLK KANLA SELAM VERDİM!
-t {c} SEÇTİM, SİFTAHI İLK KANLA YAPTIM!
-t {c} ISINMADAN İLK KANI BULDU!
-p {c} İLE İLK KAN, RAKİP ERKENDEN SOĞUDU!
-p {c} İLE İLK KANI YAZDIRDIM, MAÇ DAHA BAŞINDA!
-p {c} ERKEN KALKTI, İLK KANI ALDI!
-c {c} İLE İLK KAN GELDİ, ŞIMARMA HAKKIM VAR!
-c {c} AÇILIŞ YAPTI, İLK KAN İKRAMIMIZ!
+p İLK KAN BENİM, RAKİP ŞİMDİDEN TİLT!
+p {c} İLE İLK KANI DÖKTÜM, DEVAMI GELECEK! | -death
+p DAHA MAÇ BAŞLAMADAN ADAMI SİLDİM!
+p {c} İLK KANDA AFFETMEDİ!
+p İLK KAN BENDE, KORKMAYA BAŞLAYIN!
+p {c} MAÇI KANLA AÇTI, RAKİP DONDU!
+p ISINMADAN GELDİ, İLK O ÖLDÜ!
+p {c} GELDİ, ADAM MAÇA KÜSTÜ!
+p MAÇIN İLK ÖLÜSÜ SİZDEN!
+p {c} İLE İLK KAN, RAKİPTE MORAL SIFIR!
+c İLK KAN BENİM, GERİSİNİ BATIRMAYIN!
+p BAŞLAR BAŞLAMAZ BİRİNİ PARÇALADIM!
+t İLK KANI BEN ALDIM, SİZ BARİ ÖLMEYİN!
+p {c} YASAKLANSIN, İLK KAN ANINDA GELDİ!
+p {c} İLE DAHA İLK KAVGADA BİRİNİ GÖMDÜM!
 """)
 
 _block("baron", 74, "baron", "power", """
-t BARONA GİRDİK, MOR MOR ÇIKTIK! | -death
-t HERKES BARONU KONUŞTU, BİZ GİDİP ALDIK!
-t RİSKE GİRDİK, BARON KUCAĞIMIZA DÜŞTÜ!
-t BARON DERDİMİZ VARDI, ARTIK ONLARIN DERDİ!
-p BARON BİZDE, ŞİMDİ KAPILARI ZORLARIZ!
-p BARON BUFF GELDİ, KULELER KORKSUN!
-p HARİTANIN EN BÜYÜĞÜNÜ DEVİRDİK!
-p MOR GÜÇ BİZDE, SIRA KULELERDE!
-c BARONU ALDIK, HÂLÂ NASIL ALDIK ANLAMADIM!
-c BARON İÇİN TOPLANDIK, AİLE YEMEĞİ GİBİYDİ!
-c BARON BİZİM, KOMŞULARA DA HABER VERİN!
-t {c} İLE BARONA GİTTİM, BUFF İLE DÖNDÜM! | -death
-t {c} İLE BARONUN BAŞINDAYDIM, MORLAR BİZE GELDİ!
-p {c} VE BARON BUFF, BU İKİLİ YAKAR!
-p {c} İLE BARONU DEVİRDİK, SÖZ BİZDE!
-p {c} MORLARI GİYDİ, YOL AÇILIYOR! | -death
-c {c} İLE BARONU ALDIK, EGOM DA BUFF YEDİ!
-c {c} İLE BARONA SELAM VERDİM, SELAMI ALAMADI!
+p BARON BİZDE, KAÇACAK DELİK ARAYIN!
+p {c} İLE BARONU PARÇALADIK!
+p BARONU DEVİRDİK, KULELERİ DE GÖMERİZ!
+p {c} BARONA DALDI, RAKİP BAKAKALDI!
+p BARON GÜCÜ BİZDE, KULELER YIKILACAK!
+p {c} MOR GÜÇLE GELİYOR, KAÇIN! | -death
+p BARONU ERİTTİK, HARİTA ARTIK BİZİM!
+p {c} İLE BARONU ALDIK, FF ATIN ARTIK!
+c BARONU ALDIK, HÂLÂ BİRBİRİMİZE BAĞIRIYORUZ! | +argue
+p BARONU KESTİK, YAKLAŞAN DA ÖLÜR!
+p {c} VURDU, KOCA BARON YIKILDI!
+p MOR MOR GELİYORUZ, HERKES GÖMÜLECEK!
+t BARONU BİZ KESTİK, SAKIN MAÇI VERMEYİN!
+p {c} İLE BARON, BU MAÇ BİTTİ SAYILIR! | -loss
+p {c} İLE BARONUN KAFASINI EZDİK!
+p BARON CEPTE, KAPINIZA DAYANIYORUZ!
 """)
 
 _block("dragon", 58, "dragon", "dragon", """
-t EJDER HAVALANDI, BİZE KONDU!
-t EJDERİ ALDIK, BİR SONRAKİNE DE TALİBİZ!
-t EJDER İÇİN GELDİK, ELİ BOŞ DÖNMEDİK!
-t EJDERE KİM BAKACAK DERKEN BİZ ALMIŞIZ!
-p EJDER CEPTE, BUFF ÜSTÜMÜZDE!
-p EJDER ÇUKURUNUN KİRASI BİZE YATIYOR!
-p EJDERİ İNDİRDİK, ALT TARAF BİZDEN SORULUR!
-c EJDERİ ALDIK, EVDE BESLEYECEĞİZ!
-c EJDERİ KESTİK, EKİPÇE ATEŞ PÜSKÜRÜYORUZ!
-c EJDER DE BİZİM, PULLARI DA BİZİM!
-t {c} İLE EJDERE UĞRADIM, BOŞ ÇEVİRMEDİ!
-t {c} İLE EJDERİN BAŞINDAYDIM, SON SÖZ BİZİMDİ!
-p {c} İLE EJDER AVI, AV TAMAMLANDI!
-p {c} EJDER TERBİYECİSİ ÇIKTI!
-p {c} YANIMIZDA, EJDER ÇANTAMIZDA!
-c {c} İLE EJDERİ ALDIK, BİNİP GİDECEKTİM!
-c {c} İLE EJDER KESTİK, MESLEĞİ ÖĞRENDİK!
+p EJDERİ ALDIK, YAKLAŞAN ÖLÜR!
+p {c} İLE EJDERİ TEK KOMBODA ERİTTİK!
+p EJDER BİZİM, ÇUKURA GİREN ÇIKAMAZ!
+p {c} EJDERİ PARÇALADI, SIRA SİZDE!
+p EJDERİ GÖZÜNÜZE BAKA BAKA ALDIK! | -ace
+p {c} İLE ÇUKURU EZİP GEÇTİK! | +lol
+p EJDER GİTTİ, RAKİP UZAKTAN BAKTI! | -ace
+c EJDERE KİM BAKACAK DERKEN BİZ ALMIŞIZ!
+p {c} GELDİ, EJDER KAÇACAK YER ARADI!
+t EJDERİ ALDIK, SİZ HÂLÂ FARMDA MISINIZ?!
+p {c} İLE EJDERİ ZORLA KOPARDIK!
+c EJDER BİZİM, HÂLÂ KİM KESTİ KAVGASI VAR! | +argue
+p {c} VARKEN EJDER BAŞKASINA GİTMEZ!
+p {c} VURDU, EJDER YERE ÇAKILDI!
+p EJDERİ DEVİRDİK, SONRAKİ DE BİZİM!
+p EJDERİ KESTİK, HARİTAYI YAKACAĞIZ!
+p {c} EJDERLE GELİYOR, RAKİP KAÇIYOR! | -death
 """)
 
 _block("baron_steal", 98, "baron_steal", "steal", """
-t BARONU ONLAR ERİTTİ, SEVİNMEK BİZE KALDI!
-t TAM ALDIK SANDILAR, BARON ELLERİNDEN KAYDI!
-t ONLAR YORULDU, BARONU BİZ ALDIK!
-t BARON İÇİN TER DÖKTÜLER, SON VURUŞ BİZDEN!
-t KUTLAMAYA HAZIRLANDILAR, BARONU ÇALDIK!
-p BARONU ÇALDIK, HIRSIZLIK DEĞİL SANAT!
-p BARONU BURUNLARININ DİBİNDEN ALDIK!
-p BİR VURUŞ YETTİ, KOCA BARON BİZE GEÇTİ!
-c BARONU ÇALDIK, POLİSİ ARAMAYIN!
-c BARON HIRSIZI ARANIYOR, SUÇLU BİZİZ!
-c EMEK ONLARDAN, BARON BİZDEN, TEŞEKKÜRLER!
-c KARŞI TAKIM BARONU KESTİ, KARGOYU BİZ ALDIK!
-t {c} İLE ARAYA GİRDİK, BARONU KAPTIK!
-t {c} İLE GEÇERKEN UĞRADIM, BARON BİZE YAZILDI!
-t {c} İLE BARON PLANLARINI BOZDUK, BUFF BİZDE!
-p {c} İLE BARON SOYGUNU, İZ BIRAKMADIK!
-p {c} YETİŞTİ, BARON TARAF DEĞİŞTİRDİ!
-c {c} İLE BARONU ÇALDIK, VİCDANIM ÇOK RAHAT!
-c {c} İLE SON VURUŞ BİZDE, FİŞ ONLARDA!
+p BARONU BURUNLARININ DİBİNDEN ÇALDIK! | -baron_steal_mine =
+p BARONU BURUNLARININ DİBİNDEN ÇALDIM! | +baron_steal_mine =
+p BARONU KESTİNİZ, BİZ ALDIK, AĞLAYIN!
+p {c} İLE BARONU ÇALDIK, RAKİP YIKILDI!
+p ONLAR KESTİ, {c} KAPTI! | +baron_steal_mine
+p {c} DALDI, BARON TARAF DEĞİŞTİRDİ!
+p BARON GİTTİ, RAKİP BİRBİRİNE GİRDİ!
+p {c} İLE SON SANİYEDE BARONU SÖKTÜK!
+p KUTLAMAYA HAZIRLANDILAR, BARONU ÇALDIK!
+p BARON ÇALMAK BU KADAR KOLAY MI?!
+t BARONU ÇALDIM, HÂLÂ KONUŞAN VAR MI?! | +baron_steal_mine
+c BARONU ÇALDIK, SES KANALI PATLADI! | +scream
+p {c} SON VURUŞU ÇAKTI, BARON BİZDE! | +baron_steal_mine
+p {c} İLE BARONA ÇÖKTÜK, HEPSİ BAKTI!
+p TEK VURUŞTA KOCA BARON BİZE GEÇTİ!
+p BELEŞ BARON! KESEN SİZ, ALAN BİZ!
+p {c} YETİŞTİ, BARONU AĞIZLARINDAN ALDIK!
 """)
 
 _block("dragon_steal", 90, "dragon_steal", "steal", """
-t EJDERİ ONLAR KESTİ, BİZ ALDIK!
-t EJDERE ÖMÜR VERDİLER, SON ANDA BİZE GELDİ!
-t EJDER ONLARIN SANIYORDUK, MEĞER BİZİMMİŞ!
-t EJDER AVLADILAR, AVI BİZ EVE GÖTÜRDÜK!
-p EJDERİ KAPTIK, ARKAMIZDAN BAKAKALDILAR!
-p EJDERİN TRANSFERİ BİTTİ, YENİ TAKIMI BİZİZ!
-c EJDERİ ÇALDIK, GERİ İSTEMEYİN!
-c BEDAVA EJDER KAMPANYASINDAN YARARLANDIK!
-c EJDERİ PİŞİRDİLER, SOFRAYA BİZ OTURDUK!
-t {c} İLE EJDERE DALDIM, GANİMET BİZE GEÇTİ!
-t {c} İLE ÇUKURA SIZDIM, EJDERLE KAÇTIK! | -death
-p {c} OPERASYONU BİTTİ, EJDER BİZDE!
-p {c} BİR HAMLE YAPTI, EJDER BİZE GEÇTİ!
-c {c} İLE EJDERİ ÇALDIK, HESABI ONLAR ÖDEDİ!
-c {c} İLE EJDER KAÇIRDIK, FİDYE İSTEMİYORUZ!
+p EJDERİ ÇALDIK, HAZMEDEMEYEN ÇIKSIN!
+p EJDERİ ÇALDIK, RAKİP ORMANCI KLAVYEYİ KIRDI! | =
+p {c} İLE EJDERİ AĞIZLARINDAN ALDIK!
+p SİZ VURDUNUZ, EJDERİ BİZ ALDIK!
+p {c} ÇUKURA DALDI, EJDERLE ÇIKTI! | -death
+p EJDER GİTTİ, RAKİP TİLT OLDU!
+p {c} İLE EJDERİ ELLERİNDEN SÖKTÜK!
+p BOŞUNA KESTİNİZ, EJDER BİZİM!
+p {c} EJDERİ KAPTI, RAKİP ÇILDIRDI! | +dragon_steal_mine
+p EJDER ÇALMAK BENİM İŞİM! | +dragon_steal_mine
+p {c} İLE SON VURUŞ, EJDER BİZE GEÇTİ!
+t EJDERİ ÇALDIK, BUNU DA MI GÖRMEDİNİZ?!
+p KAPTIK EJDERİ, HEPSİ PEŞİMİZE DÜŞTÜ! | -death
+c {c} GİRDİ, ORTALIK KARIŞTI, EJDER BİZİM!
+p SANİYE KALA EJDERİ ÇALDIK, YIKILDILAR!
 """)
 
 _block("tower", 50, "tower", "tower", """
-t KULE ALTI DEDİLER, ORADA DA KILL ALDIM! | +kill
-t KULE DE KORUYAMADI, KILL YİNE BANA YAZILDI! | +kill
-t KULE ALTI GÜVENLİ SANDI, DEĞİLMİŞ! | +kill
-p KULE ALTINA KADAR GİRDİM, ALMADAN ÇIKMADIM! | +kill -death
-c KULEYE BORCUM VARDI, KILL İLE ÖDEDİM! | +kill
-p {c} İLE KULEYE DALDIM, RAKİBİ ORADA BIRAKTIM! | +kill
-c {c} KULEYE GİRDİ, SİGORTA KARŞILAMIYOR! | +kill
-t KULE ALTINA DALDIM, FATURASI AĞIR GELDİ! | +death
-t RAKİBE GİTTİM, KULEYLE TANIŞTIM! | +death
-c KULE BENİ ÇOK SEVDİ, BIRAKMADI! | +death
-c KULE ALTINDA KAHRAMANLIK YAPTIM, MEZARIM ORADA! | +death
-t {c} İLE KULE ALTINA GİRDİM, ÇIKIŞI BULAMADIM! | +death
-t KULE ALTINDA KAVGA OLMAZ DERLER, BİZDE OLUR!
-p KULE KORKUTMUYOR, KAVGA ORADA DEVAM!
-p {c} KULEYE BAKTI, YİNE DE DALDI!
-c {c} KULE ALTINDA PİKNİK YAPTI!
+p KULE DE SENİ KURTARAMAZ, ÖLECEKSİN! | +kill
+t KULE ALTINDA ÖLDÜM, NE İŞİM VAR ORADA?! | +death
+p KULE ALTINA DALDIK, HEPSİNİ SİLDİK! | +ace =
+p {c} KULE ALTINDA BİLE ACIMADI! | +kill
+p {c} İLE KULEYİ TAKMADIM, ADAMI GÖMDÜM! | +kill
+p KULENE GÜVENDİN, YİNE ÖLDÜN! | +kill
+p {c} KULEYE DALDI, ADAMI PARÇALADI! | +kill
+t {c} İLE KULEYE GİRDİM, ÇIKAMADIM! | +death
+c KULE ALTI DALIŞI KİMİN FİKRİYDİ?! | +death
+t BİR KILL İÇİN KULEYE DALIP ÖLDÜM! | +death
+p {c} KULEYE BAKMADAN DALDI!
+p KULEYE RAĞMEN GİRDİM, KORKAN DÜŞÜNSÜN! | -death
+c KULE ALTINDA KAVGA, KİM KİMİ KOVALIYOR?!
+p {c} İLE KULEYE DALDIK, HEPSİ BİTTİ! | +ace
+p KULE VURDUKÇA BEN DE VURDUM! | -death
+t KULEYE DALMAYI NE ZAMAN BIRAKACAĞIM?! | +death
+p {c} İLE KULE ALTINDA NEFES ALDIRMADIM! | +kill
 """)
 
 _block("tower_shot", 56, "cue_tower_shot", "tower", """
-t RAKİP BEKLİYORDUM, BENİ KULE DÖVDÜ!
-t KULEYLE ARAMIZ İYİYDİ, O BOZDU!
-c KULENİN BENİMLE ÖZEL BİR DERDİ VAR!
-c KULE BENİ SEÇTİ, SEBEBİNİ BEN DE BİLMİYORUM!
-c KULE BANA TAKTI, MAHKEMEDE GÖRÜŞÜRÜZ!
-p KULE VURUYOR, BEN HÂLÂ BURADAYIM! | -death
-t {c} İLE KULEYE YAKLAŞTIM, HEDEF YİNE BENİM!
+t KULE NEDEN HEP BENİ SEÇİYOR?!
+t {c} KULEYE NE YAPTI?! BİRİ DURDURSUN!
+t {c} İLE KULEDEN DAYAK YEDİM!
+c TANK NEREDE?! KULEYİ YİNE BEN YEDİM!
+p KULE İSTEDİĞİ KADAR VURSUN, GİTMİYORUM! | -death
+t {c} YANIYOR, KULE HÂLÂ BANA VURUYOR!
 """)
 
 _block("death", 40, "death", "death", """
-t BİR ADIM FAZLA ATTIM, BEDELİNİ ÖDEDİM!
-t KAÇARIM SANDIM, GRİ EKRANDA UYANDIM! | +lol
-t HER ŞEY YOLUNDAYDI, SONRA EKRAN GRİYE DÖNDÜ! | +lol
-t BEN AVA ÇIKMIŞTIM, AV BEN OLDUM!
-t {e} GELDİ, BENİM EKRAN KARARDI!
-t {e} YOK SANIYORDUM, MEZARIMI O KAZDI!
-t PLANIM VARDI, {e} DAHA İYİSİNİ YAPTI!
-p CESARET VAR, CAN KALMADI!
-p GERİ ADIM YOK DEDİM, SÖZÜMÜ TUTTUM!
-p DÜŞTÜM AMA KORKTU DEDİRTMEDİM!
-c ÖLDÜM AMA KAMERA AÇISI GÜZELDİ!
-c RESPAWN SÜRESİ UZUN, SOHBET EDELİM BARİ! | +lol
-c BUNA ÖLMEK DEMEYELİM, YERDE DİNLENİYORUM!
-c ÖLDÜM, SUÇ BENDE DEĞİL, FAREDE!
-c {e} İLE TANIŞTIM, TANIŞTIĞIMA PİŞMANIM!
-t {c} İLE İYİ GİDİYORDUM, GRİ EKRAN GELDİ! | +lol
-t {c} İLE DALDIM, DALDIĞIM YERDE KALDIM!
-t {c} İLE KAHRAMAN OLACAKTIM, HEYKEL OLDUM!
-t {c} BENİ KURTARIR DEDİM, KURTARAMADI!
-t {c} İLE BİR KİŞİ ALACAKTIM, BENİ ALDILAR!
-p {c} İLE KORKMADAN GİRDİM, YERDE KALDIM!
-p {c} DÜŞTÜ, GURURUM HÂLÂ AYAKTA!
-c {c} İLE MEZARLIK TURUNA ÇIKTIM!
-c {c} MASUM, HATA TAMAMEN BENDE!
-c {c} İLE YERİ ÖPTÜM, ZEMİN TEMİZMİŞ!
-c {c} İLE ÖLDÜM, KİMSEYE SÖYLEMEYİN!
+t NEREDEN GELDİ BU?! BİR ANDA ÖLDÜM!
+t {e} BENİ TEK YEDİ, BU NE HASAR?!
+t BU NASIL ÖLÜM?! FAREYİ FIRLATIRIM!
+t YİNE {e}, YİNE BEN ÖLDÜM, BIKTIM! | +nemesis_again
+t {c} İLE DALDIM, GRİ EKRANDA UYANDIM!
+t {e} YASAKLANSIN, OYUN MU BU?!
+c {c} ELİMDE ERİDİ, TAKIM NEREDE?!
+t CANIM NEREYE GİTTİ?! TEK ATTILAR!
+t {c} İLE SANİYEDE BUHAR OLDUM!
+c BENİ KURTARAN YOK, GRİ EKRANDAYIM!
+t {c} KAÇAMADI, NEFES BİLE ALDIRMADILAR!
+c GRİ EKRANA TAŞINDIM ARTIK!
+t {c} İLE BİR ADIM FAZLA, ANINDA GÖMDÜLER!
+t BÖYLE HASAR OLMAZ, HARİTADAN SİLİNDİM!
+t {c} GİTTİ, KİM NEREDEN VURDU?!
+c {c} İLE ÖLDÜM, PING ATAN YOK MU?!
+p ÖLDÜM AMA GERİ GELİP SİLECEĞİM! | -loss_now -win_now
+p {e} BEKLESİN, GERİ GELİYORUM! | -loss_now -win_now
+t {c} İLE YERE ÇAKILDIM, BU NE BE?!
+c {c} PARAMPARÇA, BENİ KORUYAN YOK MU?!
 """)
 
 _block("kill", 45, "kill", "power", """
-t BİRİNİ ALDIM, GERİSİ SIRASINI BEKLESİN!
-t OYUN RAKİP YAZDI, BEN ÜSTÜNÜ ÇİZDİM!
-t MERHAMET ARADI, BENDE STOKTA YOKTU!
-p GELDİ, GÖRDÜ, GRİ EKRANA BAKTI! | +lol
-p TEMİZ İŞ, KARŞIDAN BİR KİŞİ EKSİLDİ!
-p ADRESİ BULDUM, TESLİMATI YAPTIM!
-c AFFEDERSİN KARDEŞ, BU KILL BANA LAZIMDI!
-c ADAMI ALDIM, VİCDAN AZABI KISA SÜRDÜ!
-t {c} İLE SELAM VERDİM, VEDA ETMİŞ OLDUM!
-t {c} KOLAY LOKMA DEDİ, BOĞAZINDA KALDI!
-p {c} LİSTEDEN BİRİNİ DAHA SİLDİ!
-c {c} İLE KILL ALDIM, ÇAYIMA GERİ DÖNÜYORUM! | -death
-c {c} İLE BİRİNİ UĞURLADIM, MENDİL SALLADIM!
+p {r} YANLIŞ KİŞİYE BULAŞTI!
+p BANA KAFA TUTAN GRİ EKRANA BAKAR!
+p {r} KAÇABİLECEĞİNİ SANDI, TEK YEDİ! | =
+p {c} İLE TEK ATTIM, ADAM YOK OLDU!
+p {c} GÖRÜNCE KAÇACAKSIN, YOKSA ÖLÜRSÜN!
+p NEFES ALAMADAN GÖMDÜM!
+p {c} İLE {r} AVLANDI!
+p KAÇMASINA İZİN VERMEDİM, PARÇALADIM!
+p {c} İLE ADAMI KLAVYEDEN SOĞUTTUM!
+c BU KILL BENİM, ÇALDIN DEMEYİN!
+p {c} KURT GİBİ, GELENİ İNDİRİYOR!
+p KARŞIMA ÇIKTI, KLAVYEYİ BIRAKTI!
+t ŞU ADAMI DA MI BEN KESECEĞİM?!
+p {c} İLE BİRİNİ YERE ÇAKTIM!
+p {c} İLE DOKUNDUM, ADAM ERİDİ!
+p KİME BULAŞTIĞINI ÖLÜNCE ANLADI!
 """)
 
 _block("escape", 55, "escape", "run", """
-t ÖLDÜM SANDINIZ, HÂLÂ AYAKTAYIM!
-t AZRAİL KAPIYI ÇALDI, EVDE YOKTUM!
-t MEZARIM HAZIRDI, RANDEVUYU İPTAL ETTİM!
-t KIL PAYI KURTULDUM, KALBİM HÂLÂ KOŞUYOR!
-t GRİ EKRANA BİR NEFES KALA SIYRILDIM! | +lol
-p HERKES BENİ İSTEDİ, KİMSE ALAMADI!
-p CANIM AZDI, İNADIM ÇOKTU!
-p KOVALADILAR, TOZUMU YUTTULAR!
-c KAÇMADIM, STRATEJİK OLARAK UZAKLAŞTIM!
-c BACAKLARIM KURTARDI, BEYNİM HÂLÂ ORADA!
-c ÖLMEYE GİTTİM, BECEREMEDİM!
-c BU KAÇIŞTAN SONRA SU MOLASI ŞART!
-t {c} İLE KAPANA GİRDİM, KAPIYI KIRIP ÇIKTIM!
-t {c} İLE KURTULUŞ YOKTU, YİNE DE KURTULDUM!
-t {c} İLE BİTTİM DEDİM, BİTMEMİŞİM!
-p {c} BUGÜN ÖLMEMEYE YEMİNLİ!
-p {c} İLE YAKALA BENİ OYNADIK, YAKALAYAMADILAR!
-c {c} İLE KOŞTUM, MARATONU BİTİRDİM!
-c {c} İLE ÖLÜMDEN DÖNDÜM, ÇAY KOYUN!
+p BENİ ÖLDÜREMEDİNİZ, GERİ GELİYORUM!
+p {c} İLE ÖLMEDİM, ŞİMDİ SIRA SİZDE!
+p HEPSİ PEŞİMDEYDİ, HİÇBİRİ YETMEDİ!
+p {c} ÖLMÜYOR, BOŞUNA UĞRAŞMAYIN!
+t YARDIM NEREDE?! TEK BAŞIMA KURTULDUM!
+p {c} İLE ELLERİNDEN SIYRILDIM, ÇILDIRDILAR!
+p CANIM BİTTİ, BEN BİTMEDİM!
+p TEK VURUŞLUK CANLA HEPSİNE KAFA TUTTUM!
+p {c} KAÇTI, RAKİP ARKASINDAN BAKTI!
+t KALBİM DURUYORDU, AZ KALDI ÖLÜYORDUM!
+p {c} İLE ÖLÜMLE DALGA GEÇTİM!
+c BENİ KOVALARKEN BİRBİRLERİNİ EZDİLER!
+p {c} CAN ÇEKİŞİYOR, YİNE YIKILMIYOR!
+p PEŞİMİ BIRAKIN, ÖLMÜYORUM!
+p KIL PAYI KURTULDUM, ŞİMDİ İNTİKAM!
 """)
 
 _block("fight", 58, "fight", "power", """
-t BİR KİŞİYE BAKMAYA GİTTİK, SAVAŞ ÇIKTI!
-t ORTALIK SAKİNDİ, SONRA HERKES DALDI!
-t KİM KİME VURDU BELLİ DEĞİL, EKRAN YETMEDİ!
-t KAVGAYA GİRDİK, HARİTA KÜÇÜK GELDİ!
-p KAVGA VARSA BİZ ORADAYIZ!
-p BÜTÜN HARİTA AYNI YERDE TOPLANDI!
-c DÜĞÜN GİBİ KAVGA, BİR HALAY EKSİK! | @comic
-c EKRANDA HER ŞEY VAR, BENİM İMLECİM YOK! | @comic
-c NEREYE VURDUĞUMU BEN DE BİLMİYORUM! | @comic
-c KAVGA KALABALIK, SIRA NUMARASI ALDIK! | @comic
-c YETENEKLER UÇUŞTU, GÖZÜM KAYDI! | @comic
-t {c} GELDİ, KENDİNİ KAVGANIN ORTASINDA BULDU!
-t {c} İLE KENARDAN BAKACAKTIM, KAVGA BENİ ÇEKTİ!
-t {c} İLE SAVAŞA GİRDİM, YER GÖK KARIŞTI!
-p {c} KAVGAYI KAÇIRIR MI, KAÇIRMAZ!
-p {c} İLE ORTALIĞI TOZA BULADIK!
-c {c} İLE KALABALIĞA KARIŞTIM, KENDİMİ KAYBETTİM! | @comic
-c {c} İLE HERKESE VURDUM, KİM KİMDİ BİLMEM! | @comic
+p ÖNÜME GELENİ BİÇTİM! | +kill
+c HARİTA BİRBİRİNE GİRDİ, KİMSE KAÇMIYOR!
+c {c} İLE SAVAŞIN ORTASINA DALDIM!
+c HERKES HERKESE VURUYOR, KAÇAN ÖLÜR!
+p {c} ORTALIĞI DAĞITTI! | +kill
+c BİR KİŞİYE BAKMAYA GİTTİK, SAVAŞ ÇIKTI!
+c {c} NEREDE, BEN NEREDEYİM?! NE BU?!
+c HERKES AYNI YERDE, KATLİAM VAR!
+p {c} İLE KAVGANIN İÇİNE DALIP BİÇTİM! | +kill
+c KİM ÖLDÜ KİM KALDI, SAYAMIYORUM!
+c HERKES KENDİNİ KURTARSIN, BURASI YANIYOR!
+p KAVGA ÇIKARSA EN ÖNDE BEN VARIM!
+c {c} DALDI, KIYAMET KOPTU!
+c {c} GİRDİ, ORTALIK MEZARLIĞA DÖNDÜ!
+t BU NASIL KAVGA?! EKRANDA YER KALMADI!
 """)
 
 _block("win", 66, "win_now", "win", """
-t NEXUS PATLADI, KULAKLIKTAN ZAFER SESİ GELDİ!
-t TERLEDİK, BAĞIRDIK, SONUNDA KAZANDIK!
-t BİTTİ DEMEDEN SEVİNMEDİK, BİTTİ, KAZANDIK!
-p ZAFER EKRANI GELDİ, TARTIŞMA KAPANDI!
-p MAÇ BİZDE, KEYİF BİZDE, SÖZ BİZDE!
-p NEXUS YERLE BİR, MAÇ BİZİM!
-p KAPIYI KAPATIN, BU MAÇI BİZ ALDIK!
-c KAZANDIK, ŞİMDİ HERKES BEN TAŞIDIM DİYECEK!
-c KAZANDIK, BİR MAÇ DAHA DEMEYEN KALMASIN!
-c ZAFER GELDİ, HÂLÂ BİRBİRİMİZE LAF SOKUYORUZ! | +argue
-c KAZANDIK, SES KANALINDA BAYRAM VAR!
-t {c} İLE GİRDİM, ZAFER EKRANIYLA ÇIKTIM!
-t {c} İLE GÖZÜMÜ KIRPTIM, NEXUS PATLADI!
-p {c} İLE SON NOKTAYI KOYDUK, MAÇ BİTTİ!
-p {c} İLE SÖZÜMÜ TUTTUM, MAÇI ALDIK!
-c {c} İLE KAZANDIK, KUPA NEREDE TESLİM EDİLİYOR?
-c {c} İLE KAZANINCA BOYUM UZADI!
-c {c} İLE MAÇI ALDIK, TERİM HÂLÂ SOĞUMADI!
+p MAÇI ALDIK, RAKİBİN FİŞİNİ ÇEKTİK!
+p {c} İLE NEXUS'U PARÇALADIK!
+p NEXUS YERLE BİR, HEPSİNİ EZDİK!
+c KAZANDIK, KİM TAŞIDI KAVGASI BAŞLASIN!
+p {c} İLE RAKİBİ ÜSSÜNE GÖMDÜK!
+p RAKİP DAĞILDI, MAÇ BİZİM!
+p {c} VE EKİP NEFES ALDIRMADI, KAZANDIK!
+p ZAFER BİZİM, AĞLAYAN ÇIKSIN!
+t TAKIM KÖSTEK OLDU, YİNE KAZANDIM!
+c HERKES BİRBİRİNE GİRDİ, YİNE KAZANDIK! | +argue
+p {c} GELDİ, MAÇ ELLERİNDEN GİTTİ!
+p NEXUS PATLADI, RAKİP KLAVYE KIRDI!
+p KAYBEDEN KLAVYEYİ BIRAKSIN!
+c {c} İLE KAZANDIRDIM, TEŞEKKÜR BEKLİYORUM! | +good
+t KAZANDIK AMA BENDE SİNİR KALMADI!
+p {c} İLE MAÇI SİLİP SÜPÜRDÜK!
+p {c} İLE ZAFER GELDİ, RAKİP TUZ BUZ!
+""")
+
+_block("carried", 130, "win carried", "win", """
+c HİÇBİR ŞEY YAPMADAN TAŞINDIM, BELEŞ LP! | +ranked =
+c HİÇBİR ŞEY YAPMADAN TAŞINDIM, BELEŞ GALİBİYET! | -ranked =
+c EKİP EZDİ, {c} SADECE TAŞINDI!
+c {c} İLE TAŞINMANIN KİTABINI YAZDIM!
+c SIFIR KATKI, TAM GALİBİYET, KIZMAYIN!
+c {c} UYUDU, TAKIM MAÇI KAZANDI!
+c BEN SEYRETTİM, EKİP RAKİBİ GÖMDÜ!
+c {c} İLE YATTIM, GALİBİYET AYAĞIMA GELDİ!
 """)
 
 _block("loss", 64, "loss_now", "sad", """
-t HER ŞEYİ DENEDİK, MAÇ YİNE ONLARA GİTTİ!
-t KAZANACAKTIK, KAYBETMEYİ NASIL BAŞARDIK!
-t MAÇ BİZİM SANIYORDUK, EKRANDA BOZGUN YAZDI!
-t NEXUS GİTTİ, LAFLAR ORTADA KALDI!
-p KAYBETTİK AMA KOLAY YEDİRMEDİK!
-p BU MAÇ GİTTİ, RÖVANŞI ŞİMDİDEN YAZIN!
-c KAYBETTİK, SUÇLU ARAMA ÇALIŞMALARI BAŞLADI!
-c MAÇI VERDİK, KDV DAHİL!
-c KAYBETTİK, İNTERNETİ SUÇLUYORUM!
-c KAYBETTİK, SON MAÇ DEMİŞTİM, YALANMIŞ!
-c BOZGUN EKRANINI EZBERE BİLİYORUM!
-t {c} İLE ELİMDEN GELENİ YAPTIM, MAÇ GELMEDİ!
-t {c} İLE ÜMİTLENDİM, MAÇ BENİ ÜZDÜ!
-p {c} İLE SONUNA KADAR DİRENDİK, OLMADI!
-c {c} İLE KAYBETTİM, FATURAYI ORMANCIYA KESTİM!
-c {c} İLE YENİLDİK, AYNAYA BAKMIYORUM!
-c {c} SUÇSUZ, KAYBEDEN BİZİZ!
+t BU TAKIMLA MAÇ KAZANILMAZ!
+t TAKIM SAĞ OLSUN, BEDAVA MAÇI VERDİK! | =
+t BU MAÇ NASIL KAYBEDİLİR?! SİNİR KRİZİ! | =
+t {c} İLE UĞRAŞTIM, TAKIM MAÇI HEDİYE ETTİ!
+c KAYBETTİK, SUÇLU KİM?! HERKES!
+t {c} YETMEDİ, BU TAKIM TAŞINMAZ!
+t NEXUS GİTTİ, KİMSE Mİ GÖRMEDİ?!
+t {c} İLE BİLE KURTARAMADIM, REZİLLİK!
+c MAÇI VERDİK, SES KANALI BİRBİRİNE GİRDİ! | +argue
+p KAYBETTİK, RÖVANŞTA HEPSİNİ GÖMERİZ!
+t {c} İLE KAYBETTİM, LP ÇÖPE GİTTİ! | +ranked
+t KAZANILACAK MAÇI ELİMİZLE VERDİK!
+t {c} ÇIRPINDI, TAKIM İZLEDİ, KAYBETTİK!
+t BENİ BU TAKIMA KİM VERDİ?! KAYBETTİK!
+c FF ATMAYALIM DEDİNİZ, ALIN KAYBETTİK! | +cue_ff
+p {c} GERİ GELECEK, BU HESAP KAPANMADI!
+t {c} İLE NEXUS'U BİLE KORUYAMADIK!
 """)
 
 _block("comeback", 88, "comeback win", "win", """
-t MAÇ BİTTİ DİYORDUK, GERİDEN GELİP ALDIK!
-t SKOR TABELASI ONLARDAYDI, ZAFER BİZDE KALDI!
-t GERİDEYDİK, ÜMİT YOKTU, MAÇI ÇEVİRDİK!
-t ERKEN SEVİNDİLER, GERİ DÖNÜŞÜ GÖRMEDİLER!
-t KİMSE ŞANS VERMİYORDU, MAÇI DÖNDÜRDÜK!
-p GERİDEN GELMEK BİZİM İŞİMİZ!
-p FARK AÇILDI, FARKI KAPATTIK, MAÇI ALDIK!
-p TESLİM YOK DEDİK, MAÇI GERİ ALDIK!
-c FF ATSAYDIK BU MAÇI ANLATAMAZDIK!
-c KAYBEDERKEN SUSTUK, KAZANINCA KONUŞUYORUZ!
-c KALBİM DAYANMAZ, BU NASIL GERİ DÖNÜŞ!
-c MAÇ BİZİ GÖMDÜ, BİZ MEZARDAN ÇIKTIK!
-t {c} PES DEMEDİ, SONUNDA GÜLEN BİZ OLDUK!
-t {c} İLE GERİDEYDİK, MAÇI YİNE ALDIK!
-t {c} İLE MAÇI ÇÖPTEN ÇIKARDIK, ZAFERE YAZDIK!
-p {c} DİRENDİ, KAYIP MAÇ GERİ GELDİ!
-p {c} İLE BATAN GEMİYİ YÜZDÜRDÜK!
-p {c} VARKEN ERKEN SEVİNDİLER!
-c {c} İLE GERİ DÖNDÜK, FF DİYENLER SUSSUN!
-c {c} İLE GERİDEN GELDİK, TANSİYONUM HÂLÂ YÜKSEK!
+p GERİDEN GELİP MAÇI SÖKE SÖKE ALDIK! | =
+p GERİDEN GELİP RAKİBE FF VERDİRDİK! | +enemy_ff =
+p KAZANDIK SANDINIZ, MAÇI ELİNİZDEN ALDIK!
+p MAÇ BİTTİ DİYORDUK, GERİDEN GELİP ALDIK!
+p {c} İLE BİTMİŞ MAÇI ÇEVİRDİK!
+p {c} VARKEN MAÇ BİTMEZ, GERİ ALDIK!
+t FF DİYENLER NEREDE?! MAÇI ÇEVİRDİK! | +cue_ff
+p ÖLÜ MAÇI MEZARDAN ÇIKARDIK!
+p {c} DİRİLDİ, RAKİP YIKILDI!
+p ERKEN SEVİNDİLER, SONRA GÖMDÜK!
+p {c} İLE GERİDEN GELİP HEPSİNİ EZDİK!
+c TAKIM DAĞILMIŞTI, SONRA ÜSLERİNİ DAĞITTIK!
+t BU MAÇ DÖNMEZ DEDİNİZ, DÖNDÜ!
+p {c} TUTTU, GİDEN MAÇI GERİ GETİRDİ!
+p FARKI KAPATTIK, RAKİP ÇÖKTÜ!
+p {c} İLE HEVESLERİNİ KURSAKLARINDA BIRAKTIK!
+p {c} İLE MAÇI TERSİNE DÖNDÜRDÜK, DAĞILDILAR!
 """)
 
 # ===================================================================== Shorts: how it felt (said / heard in the clip)
 
 _block("argue", 36, "argue", "rage", """
-t RAKİBİ BIRAKTIK, BİRBİRİMİZE GİRDİK!
-t OYUN BEŞE BEŞTİ, KAVGA BİZİM TAKIMDA ÇIKTI! | +lol
-t KONUŞARAK ÇÖZERİZ DEDİK, DAHA ÇOK BAĞIRDIK!
-t SUÇLUYU ARADIK, HERKES BAŞKASINI GÖSTERDİ!
-t SAKİNİM DEDİM, SESİM YAN ODADAN DUYULDU!
-p SÖZÜMÜ ESİRGEMEDİM, HAK EDEN DUYDU!
-p İÇİME ATMADIM, TAKIMIN YÜZÜNE SÖYLEDİM!
-c BU TAKIMA ORMANCI DEĞİL HAKEM LAZIM! | +lol @comic
-c TAKIM RUHU VAR, RUH ÇAĞIRMA GİBİ! | @comic
-c AİLE DİZİSİ DEĞİL, BİZİM SES KANALI! | @comic
-c KİMSE HATALI DEĞİL, HERKES HAKLI! | @comic
-c SES KANALI YANIYOR, SU GETİREN YOK! | @comic
-c BİZE RAKİP LAZIM DEĞİL, KENDİMİZE YETİYORUZ! | @comic
-c ÖZÜR BEKLİYORUM, HEDİYE PAKETİ OLSUN! | @comic
-t {c} OYNUYORUM, BİR YANDAN KAVGA EDİYORUM!
-t {c} İLE RAKİBE DEĞİL, TAKIMA KIZDIM!
+c TAKIM İÇİ SAVAŞ ÇIKTI, RAKİP İZLİYOR!
+c HERKES BAĞIRIYOR, KİMSE OYNAMIYOR!
+t OYUNU BİLMİYORSUN, BARİ SUS!
+c RAKİBE GEREK YOK, BİZ BİZİ YERİZ!
+t {c} OYNUYORUM, TAKIM BENİ ÇILDIRTIYOR!
+t BU TAKIMLA SINANIYORUM!
 t {c} İLE SABRETTİM, BİR YERE KADARMIŞ!
-p {c} İLE OYNADIM, ARADA HESAP SORDUM!
-c {c} BİLE BU TARTIŞMAYA GİRMEZ! | @comic
-c {c} İLE TAKIM İÇİ DERBİ VARDI! | @comic
-c {c} İLE GERGİNİM, KLAVYE UZAK DURSUN! | @comic
+c SES KANALI SAVAŞ ALANI!
+t KİM BU ADAMI TAKIMA ALDI?!
+t {c} İLE BİR YANDAN TAKIMLA KAVGADAYIM!
+t SUÇ BENDE DEĞİL, SİZ OYNAMAYI BİLMİYORSUNUZ!
+c HERKES SUÇLU ARIYOR, MAÇ ELDEN GİDİYOR! | -win -win_now
+t BENİ SUÇLAYAN KENDİ SKORUNA BAKSIN!
+c RAKİBİ BIRAKIN, ÖNCE BİZ KAPIŞALIM!
+t NE YAPIYORSUNUZ SİZ?! OYUN MU BU?!
+c {c} BİLE BU TAKIMDAN KAÇAR!
+t YETER ARTIK, BİRİ BU TAKIMI SUSTURSUN!
+p BANA LAF EDENİ OYUNDAN SOĞUTURUM!
+c {c} RAKİPLE Mİ TAKIMLA MI SAVAŞIYOR?!
 """)
 
 _block("laugh", 38, "laugh", "comic", """
-t CİDDİ OYNUYORDUK, BİR LAF HER ŞEYİ BİTİRDİ!
-t OYUNA ODAKLANALIM DEDİK, GÜLMEKTEN OYNAYAMADIK!
-t PLAN MAÇI ALMAKTI, KARNIMIZA AĞRI GİRDİ!
-t BİRİ BİR ŞEY DEDİ, OYUN ORADA KOPTU!
-p BU EKİPLE CİDDİYET EN FAZLA İKİ SANİYE!
-p KAHKAHA SEVİYESİ SKORU GEÇTİ!
-c GÜLERKEN FAREYİ DÜŞÜRÜYORDUM!
-c EKİP KAHKAHADA, MİNYONLAR SAHİPSİZ! | +lol
-c KOMŞULAR NEYE GÜLDÜĞÜMÜZÜ SORACAK!
-c GÜLME KRİZİ GELDİ, RAKİP BEKLESİN!
-c OYUN BAHANE, GEYİK ŞAHANE!
-c BU SES KANALI KAPATILSIN, KARNIM AĞRIDI!
-t {c} İLE GÜLDÜM, TUŞLAR BİRBİRİNE GİRDİ!
-t {c} İLE CİDDİYDİM, EKİP İZİN VERMEDİ!
-t {c} İLE KOMBO YAPACAKTIM, GÜLME KRİZİNE GİRDİM!
-p {c} CİDDİ, KULLANAN DEĞİL!
-c {c} SAHNEDE, KOMEDİ KULÜBÜ AÇILDI!
-c {c} EKRANDA, BEN GÜLMEKTEN YERDEYİM!
-c {c} GÜLMEDİ AMA BİZ KOPTUK!
+c GÜLMEKTEN TUŞLARA BASAMIYORUM!
+c GÜLMEKTEN YERE YATTIK!
+c BU EKİP BENİ ÖLDÜRECEK, NEFES ALAMIYORUM!
+c {c} OYNUYORUM GÜYA, GÜLMEKTEN ÖLÜYORUM!
+c KARNIM AĞRIDI, SUSUN ARTIK!
+c NE DEDİN SEN?! MAÇ BİTTİ BENİM İÇİN!
+c {c} İLE DÜZGÜN MAÇ OYNATMIYORLAR!
+t GÜLDÜRMEYİN, ADAMLAR GELİYOR!
+c EKİP KOPTU, RAKİP BİZİ BEKLİYOR!
+c GÖZÜMDEN YAŞ GELDİ, HARİTAYI GÖRMÜYORUM!
+c {c} DURDU, BEN GÜLMEKTEN YERDEYİM!
+c BU NASIL LAF?! OYUNU UNUTTUM!
+p GÜLERKEN BİLE SİZİ EZERİZ!
+c SES KANALI KOPTU, MAÇ UMURUMUZDA DEĞİL!
+c {c} İLE KRİZE GİRDİM, TUŞLAR KARIŞTI!
+c KAHKAHADAN OYUNU DUYMUYORUM!
+c {c} OYNAMAZ OLDU, HERKES KOPUYOR!
 """)
 
 _block("surprise", 34, "surprise", "shock", """
-t GÖZÜMLE GÖRDÜM, YİNE DE İNANMADIM!
-t OLMAZ DEDİĞİM ŞEY EKRANDA OLDU!
-t İKİ KERE BAKTIM, GERÇEKTEN OLMUŞ!
-t BİR SANİYE ÖNCE SAKİNDİM, ŞİMDİ AYAKTAYIM!
-t DAHA NE OLABİLİR DEDİM, OYUN GÖSTERDİ!
-p EKRANA KİLİTLENDİM, LAF ÇIKMADI!
-c AĞZIM AÇIK KALDI, SİNEK GİRECEK!
-c BU NEYDİ KANKA, TEKRARINI İSTİYORUM!
-c OYUN BANA ŞAKA YAPTI, GÜLEMEDİM!
-c GÖZLÜK ALMAM LAZIM, BU GERÇEK OLAMAZ!
-c BEYNİM YENİDEN BAŞLATILIYOR, BEKLEYİN!
-c FİZİK KURALLARI BU MAÇA UĞRAMAMIŞ!
-t {c} İLE ŞAŞIRMAM DERDİM, ÇENEM DÜŞTÜ!
-t {c} ELİMDEYDİ, AKLIM BAŞIMDAN GİTTİ!
-p {c} İLE ŞOK OLDUM, TUŞLARA BASAMADIM!
-c {c} BİLE DÖNÜP BANA BAKTI!
-c NE {c} ANLADI NE BEN, DEVAM EDİYORUZ!
-p BU SAHNENİN ŞAHİDİYİM, İMZA ATARIM!
-p SÖZ BİTTİ, BU SAHNE KONUŞSUN!
-p {c} MAÇINDA BİR AN GELDİ, BEN BİLE SUSTUM!
+c BU DA NE?! OYUN KAFAYI YEMİŞ!
+t NASIL YA?! BU OLAMAZ!
+t {c} İLE BÖYLE BİR ŞEY GÖRMEDİM!
+t GÖZÜMÜN ÖNÜNDE OLDU, HÂLÂ ANLAMADIM!
+c NE OLUYOR ORADA?! BİRİ ANLATSIN!
+t ŞAKA MISINIZ?! BU NASIL İŞ?!
+c {c} DONDU, BEN DONDUM, NE OLDU?!
+t OHA, BUNU HANGİ AKIL YAPTI?!
+t BU OYUNUN MANTIĞI ÇÖKTÜ!
+t {c} İLE EKRANA BAKAKALDIM, BU NEYDİ?!
+c BİR SANİYEDE ORTALIK KARIŞTI!
+t İMKÂNSIZ DEDİĞİM ŞEY OLDU!
+t KİMSE BANA BUNU AÇIKLAYAMAZ!
+t HAYATIMDA BÖYLE SAÇMALIK GÖRMEDİM!
+t {c} BİLE BUNA İNANMADI!
+t DUR BİR DAKİKA, BU NE?!
 """)
 
 _block("scream", 30, "scream", "shock", """
-t SAKİN BAŞLADIM, BAĞIRARAK BİTİRDİM!
-t BİR SANİYE SUSTUM, SONRA EVİ İNLETTİM!
-t MİKROFON BENDEN ŞİKÂYETÇİ, HAKLI!
-p BU SES BENDEN ÇIKTI, GERİ ALMIYORUM!
-p SES AYARINIZI KISIN, GELİYORUM!
-c KOMŞULAR DUYDUYSA KUSURA BAKMASIN!
-c SESİM KULAKLIKTAN DEĞİL CAMDAN GİTTİ!
-c MİKROFONU KISACAKTINIZ, GEÇ KALDINIZ!
-c BAĞIRMADIM, HEYECANLI KONUŞTUM!
-t {c} İLE OYNUYORDUM, SESİM BENDEN ÖNCE ÇIKTI!
-t {c} İLE FISILDAYACAKTIM, STADYUMA DÖNDÜ!
-p {c} SESİMİ AÇTI, NEFESİM BİTTİ!
-c {c} İLE BAĞIRDIM, DUVARLAR CEVAP VERDİ!
-c {c} İLE SES REKORUNU ZORLADIM!
-c {c} SESSİZ, BEN DEĞİLİM, KUSURA BAKMAYIN!
+t EVİ AYAĞA KALDIRDIM, SESİM GİTTİ!
+c KULAKLIĞI ÇIKARIN, BAĞIRIYORUM!
+t {c} YÜZÜNDEN SESİM KISILDI!
+t BAĞIRMADAN OYNANMIYOR BU OYUN!
+c {c} İLE ÇIĞLIK ATTIM, EKİP SAĞIR OLDU!
+p SESİMDEN KORKUN, GELİYORUM!
+c MİKROFON PATLADI, BEN HÂLÂ BAĞIRIYORUM!
+t {c} OYNARKEN SAKİN KALAMIYORUM!
+c BU ÇIĞLIĞI RAKİP BİLE DUYDU!
+t CİĞERİM SÖKÜLDÜ, BU NE MAÇ?!
+c {c} KUDURDU, BEN EVİ İNLETTİM!
+t BAĞIRA BAĞIRA CANIM ÇIKTI!
+c BOĞAZIM YIRTILDI, HÂLÂ BAĞIRIYORUM!
+c HAYKIRMAKTAN NEFES KALMADI!
+c {c} SAKİN, BEN KIYAMETİ KOPARDIM!
 """)
 
 _block("talk", 12, "talk", "talk", """
-t MAÇ ORADA DURUYOR, BİZ BURADA SOHBETTEYİZ!
-t OYUNA GİRDİK, KONU BAŞKA YERE GİTTİ!
-t FARM VAKTİYDİ, MUHABBET AĞIR BASTI! | +lol
-t İKİ KELİME EDECEKTİK, MAÇIN YARISI GEÇTİ!
-p EKİPLE SES AÇIKSA KONU BİTMEZ!
-p KORİDOR SESSİZ, SES KANALI DEĞİL! | +lol
-c MİNYONLAR ÖLÜYOR, MUHABBET ÖLMÜYOR! | +lol
-c KAYIT AÇIKMIŞ, ARTIK ÇOK GEÇ!
-c BU MUHABBETİN YAMA NOTU YOK!
-c OYNAMAK BEDAVA, BİZİ DİNLEMEK ÜCRETLİ!
-c KONUŞARAK LEVEL ATLADIK!
-t {c} İLE OYNUYORUM, ÇENEM DE OYNUYOR!
-t {c} İLE SUSACAKTIM, İKİ LAF ETMEDEN DURAMADIM!
-t {c} YOLDA, MUHABBET ÇOKTAN BAŞLADI!
-p {c} KORİDORDA, AKLIM MUHABBETTE! | +lol
-c {c} FARM YAPIYOR, BEN LAF YAPIYORUM! | +lol
-c {c} BENİ DİNLEMEKTEN YORULDU!
-c {c} İLE SOHBET PROGRAMI AÇTIM!
-t OYUNUN SESİNİ AÇTIK, BİZİ BASTIRAMADI!
-t RAKİP TAKTİK YAPIYOR, BİZ GÜNDEM KONUŞUYORUZ!
-t CİDDİ KONUŞACAKTIK, ÜÇ SANİYE SÜRDÜ!
-t MAÇ İZLEMEYE GELDİNİZ, SOHBETE DENK GELDİNİZ!
-t BİR CÜMLEYLE BAŞLADI, ROMANA DÖNDÜ!
-t OYUN ARKA PLANDA, BİZ YAYINDAYIZ!
-t SUSMAK ALTINMIŞ, BİZ FAKİR KALDIK!
-p SES KANALI AÇIK, DİLİMİZDE KİLİT YOK!
-p BU EKİP SUSARSA BİLİN Kİ İNTERNET GİTTİ!
-p MİKROFON BİZDE, SÖZÜ GERİ VERMEYİZ!
-c ÇENEMİZ YORULDU, PARMAKLAR DİNLENİYOR!
-c BU KONUYU AÇANI TAKIMDAN ATACAĞIZ!
-c PODCAST AÇALIM DEDİLER, ZATEN AÇIKMIŞ!
-c KULAKLIĞI TAKIN, BİZ ÇOK KONUŞUYORUZ!
-t {c} İLE OYUNA GELDİM, MUHABBETE KALDIM!
-t {c} İŞİNE BAKIYOR, BİZ LAFA DALDIK!
-p {c} OYNAR, EKİP YORUMLAR!
-c {c} KONUŞABİLSE BİZE SUS DERDİ!
-p LAF BİZDE BİTMEZ, MAÇ BİTER!
-p {c} MAÇINDA SES HİÇ KESİLMEDİ!
+c MAÇTAYIZ BİZ, BU NASIL MUHABBET?!
+c OYUN KİMSENİN UMURUNDA DEĞİL!
+c RAKİP GELİYOR, BİZ HÂLÂ LAF YETİŞTİRİYORUZ!
+c {c} OYNUYOR, BEN BOŞ YAPIYORUM!
+t BU NE BOŞ MUHABBET, OYNASANIZA!
+c {c} İLE MAÇTAYIM, AĞZIM DURMUYOR!
+t ODAKLANIN ARTIK, MAÇ ELDEN GİDİYOR! | -win -win_now -loss_now
+c LAF ÇOK, OYUN SIFIR!
+c {c} BİLE BU MUHABBETE DAYANAMAZ!
+c TAKTİK YOK, PLAN YOK, BOŞ YAPMAK VAR!
+t ŞU MAÇI BİR CİDDİYE ALIN!
+c {c} İLE HARİTADAYIM, KAFAM BAŞKA YERDE!
+c KONU NEREDEN NEREYE, MAÇ NEREDE?!
+p HEM KONUŞUR HEM EZERİZ!
+c {c} BEKLİYOR, LAF BİTMİYOR!
+c MİKROFONU ALAN BIRAKMIYOR!
+c BU MUHABBETİ DUYAN OYUNU SİLER!
+c MAÇI UNUTTUK, LAFA DALDIK!
+t YETER KONUŞTUĞUNUZ, BİRİ OYNASIN!
+c {c} FARMDA, BEN LAFTAYIM! | +lol
+c {c} BOŞA UĞRAŞIYOR, KİMSE OYNAMIYOR!
+t {c} KAVGA ARIYOR, SİZ LAF ARIYORSUNUZ!
+c {c} İLE OYNUYORUM GÜYA, DİNLEYEN KOPUYOR!
+p {c} KONUŞA KONUŞA DA KESER!
+c {c} KORİDORDA, MUHABBET ZIVANADAN ÇIKTI!
 """)
 
+# what the chat is about: only when the words prove it (bankfacts.TOPICS)
+_block("topic_food", 33, "talk topic_food", "talk", """
+c MAÇ ORTASINDA YEMEK Mİ KONUŞULUR?!
+c {c} KAVGA PEŞİNDE, BUNLAR YEMEK PEŞİNDE!
+t YEMEĞİ BIRAKIN, ÖLECEĞİZ BURADA! | -win_now
+c {c} İLE MAÇTAYIM, AKLIMIZ HÂLÂ YEMEKTE!
+""")
+_block("topic_money", 33, "talk topic_money", "talk", """
+c OYUNU BIRAKTIK, PARA KONUŞUYORUZ!
+t PARA DERDİNİ BIRAK, HARİTAYA BAK!
+c {c} ALTIN KASIYOR, BİZDE PARA KAVGASI! | +lol
+c {c} İLE OYNUYORUM, KAFAMIZ PARADA!
+""")
+_block("topic_school", 33, "talk topic_school", "talk", """
+t DERS KONUŞANI TAKIMDAN ATARIM!
+c MAÇIN ORTASINDA OKUL DERDİ Mİ OLUR?!
+c {c} SAVAŞIYOR, BİZ HÂLÂ OKULDAYIZ!
+t OKULU KARIŞTIRMAYIN, MAÇ VAR MAÇ!
+""")
+_block("topic_sleep", 33, "talk topic_sleep", "talk", """
+t UYKU MUYKU YOK, BİR MAÇ DAHA!
+c {c} AYAKTA, BİZİM EKİP UYKU DERDİNDE!
+t UYUYACAKSAN ÇIK, MAÇ OYNUYORUZ!
+c {c} İLE UYKUSUZ OYNAMAK BU KADAR!
+""")
+_block("topic_patch", 33, "talk topic_patch", "rage", """
+t BU YAMAYI YAPAN OYUNU OYNAMIYOR!
+p {c} NERF YESE DE SİZİ EZER!
+t HER YAMADA OYUNU DAHA ÇOK BOZUYORLAR!
+t {c} İÇİN BU YAMA TAM REZALET!
+""")
+_block("topic_team", 33, "talk topic_team", "rage", """
+c BU TAKIM KONUŞULMAZ, DAĞITILIR!
+t {c} BU TAKIMI NASIL TAŞISIN?!
+t TAKIM MI BU?! HERKES AYRI TELDEN!
+t {c} İLE YİNE TAKIM DERDİNDEYİM!
+""")
+
+# nothing is known about the clip: an attitude, never an event
 _block("general", 1, "", "talk", """
-t SİLMEYE GİTTİM, PAYLAŞMAYA KARAR VERDİM!
-t MONTAJDA GEÇECEKTİM, BURADA DURDUM!
-p BU SAHNEYİ KESMEYE KIYAMADIM!
-c KAYITTAN ÇIKTI, BEN DE UNUTMUŞTUM!
-c KLASÖRÜ KARIŞTIRDIM, BU SAHNE ÇIKTI!
-p MAÇTAN BENDE KALAN SAHNE BU!
-t {c} İLE KAYDI İZLEDİM, GERİ SARDIM!
-c {c} İLE ARŞİVE GİRDİM, ÇIKAMADIM!
-p {c} KLASÖRDE KALACAKTI, PAYLAŞTIM!
-t BU KLİBİ ATLAYACAKTIM, PARMAĞIM İZİN VERMEDİ!
-t ÇÖPE ATACAKTIM, SON ANDA VAZGEÇTİM!
-c DİSKTE YER KALMADI, BU KLİP YİNE KALDI!
-c EDİTÖR YOK, KESEN BENİM, SUÇ DA BENİM!
-t {c} MAÇI BİTTİ, BU SAHNE AKLIMDA KALDI!
+t YOK ARTIK, BU NASIL OLDU?! | +surprise
+c BU LOBİDE AKLI BAŞINDA KİMSE YOK!
+p {c} BENDE, KORKMASI GEREKEN SİZSİNİZ!
+t BU OYUN BENİ BİTİRECEK!
+p KORKAN LOBİDEN ÇIKSIN!
+p {c} SEÇTİM, SÖZ HAKKI BENDE!
+t BENİ BU OYUNA KİM SOKTU?!
+c TAKIM AYRI DERT, RAKİP AYRI DERT!
+p {c} GÖRÜNCE LOBİ DAĞILIR!
+t SAKİN MAÇ DİYE BİR ŞEY YOK!
+t {c} OYNAYANIN SİNİRİ KALMAZ!
+c BU OYUNU AKILLI ADAM OYNAMAZ!
+p BU LOBİ BANA DAR GELİR!
+c {c} İLE HUZUR YOK, KAOS VAR!
+t KİMSE BANA SAKİN OL DEMESİN!
 """)
 
 # --------------------------------------------------------------------- things that were really said
 
 _block("no_ulti", 56, "cue_no_ulti", "comic", """
-t ULTİM VAR SANDIM, YOKMUŞ!
-t ULTİYE BASTIM, BEKLEME SÜRESİ GÜLDÜ!
-t ULTİ HAZIR DEDİM, KENDİMİ KANDIRMIŞIM!
-c ULTİMİ BEKLEYEN VARSA BEN DE BEKLİYORUM!
-c ULTİ YOK, CESARET VAR, YETMEDİ! | +death
-p ULTİSİZ GİRDİM, PİŞMAN DEĞİLİM!
-t {c} İLE ULTİYE GÜVENDİM, ULTİ BANA GÜVENMEDİ!
-c {c} İLE DALDIM, ULTİ YOLDAYMIŞ!
-c {c} ULTİSİZ KALDI, BEN ÇARESİZ!
+t ULTİ YOK MU?! ŞAKA MI BU?!
+t {c} ULTİSİZMİŞ, BEN NEYE GÜVENDİM?!
+c {c} İLE ULTİSİZ KALDIM, YANDIK!
+t BU ULTİ NE ZAMAN GELECEK?! ÇÜRÜDÜM!
+p ULTİSİZ DE EZERİM, GELİN! | -death
+t {c} ULTİSİ NEREDE?! BASIYORUM, YOK!
 """)
 
 _block("sorry", 54, "cue_sorry", "comic", """
-t PARDON DEDİM AMA İŞ İŞTEN GEÇMİŞTİ!
-t HATA BENDE, BU SEFER İNKÂR ETMİYORUM!
-c ÖZRÜM KABUL EDİLDİ Mİ, BİLEN YOK!
-c PARDON DİYE BİR YETENEĞİM VAR, SÜRESİ YOK!
-p HATAMI KABUL ETTİM, KAYDA GEÇSİN!
-t {c} İLE HATA YAPTIM, PARDONU EKSİK ETMEDİM!
-c {c} ADINA BİR ÖZÜR BORCUM VAR!
+c HATA BENDE, BAĞIRMAYIN!
+c PARDON DEDİK YA, UZATMAYIN!
+t BU HATAYI NASIL YAPTIM?!
+c {c} İLE BATIRDIM, KIZMAYIN!
+c HER ŞEYİ BATIRDIM, PARDON!
+t {c} MASUM, BATIRAN BENİM!
 """)
 
 _block("sold", 54, "cue_sold", "rage", """
-t DESTEK BEKLERKEN SATIŞA GELDİK!
-t ARKAMDALAR SANDIM, SATILMIŞIM!
-c SATILDIK DA İNDİRİMDE MİYDİK? | @comic
-c BENİ SATTILAR, KOMİSYONUMU İSTERİM! | @comic
-c BENİ BIRAKIP GİTTİLER, HARİTADAN EL SALLADILAR!
-t {c} İLE YALNIZ KALDIM, TAKIM BENİ SATMIŞ!
-c {c} SATILIK DEĞİL, BİZİM TAKIM ÖYLE! | @comic
+t DUOM YİNE SATTI, SES KANALINDA KAVGA ÇIKTI! | +argue +cue_duo =
+t TAKIM YİNE SATTI, SES KANALINDA KAVGA ÇIKTI! | +argue -cue_duo =
+c BU TAKIM ADAM SATMAKTA BİR NUMARA!
+t BENİ SATAN ADAMLA AYNI TAKIMDAYIM!
+t SATIŞ YAPANI TAKIMDAN ATARIM!
+c {c} İLE TEK KALDIM, HEPSİ SATTI!
+t {c} YANIYOR, SİZ SATIP KAÇIYORSUNUZ!
+p SATSANIZ DA EZERİM! | -death
 """)
 
 _block("mute", 55, "cue_mute", "comic", """
-t MUTE ATTIM, MAÇ BİR ANDA GÜZELLEŞTİ!
-t DİNLEDİM, DİNLEDİM, SONUNDA MUTE ATTIM!
-c SESSİZE ALDIM, KULAKLARIM TATİLDE!
-c MUTE TUŞU BU MAÇIN EN İYİ OYUNCUSU!
-p LAFI UZATMADIM, MUTE ATIP DEVAM ETTİM!
-t {c} İLE MUTE ATTIM, KAFAM RAHATLADI!
-c {c} KONUŞMUYOR, ARTIK KİMSE KONUŞMUYOR!
+p KES SESİNİ, MUTE YEDİN!
+p MUTE ATTIM, KONUŞ BAKALIM ŞİMDİ!
+t KAFAM ŞİŞTİ, MUTE ATTIM GİTTİ!
+c {c} İLE OYNUYORUM, GEVEZEYİ SUSTURDUM!
+c LAFLA UĞRAŞAMAM, MUTE ATTIM!
+p ÇOK KONUŞAN MUTE YER!
+p {c} KONUŞMAZ, KONUŞANA MUTE ATAR!
 """)
 
 _block("swarm", 56, "cue_swarm", "shock", """
-t BİR KİŞİ BEKLİYORDUM, SÜRÜ GELDİ!
-t KAÇ KİŞİ BUNLAR DERKEN SAYMAYI BIRAKTIM!
-t ÜSTÜME GELEN ÇOK, KAÇACAK YER YOK!
-p SAYIYI BOŞ VERİN, BEN HÂLÂ BURADAYIM! | -death
-c BENİ ZİYARETE GELMİŞLER, HEPSİ BİRDEN! | @comic
-c BU KADAR İLGİYE ALIŞIK DEĞİLİM! | @comic
-t {c} BİR KİŞİYDİ, KARŞIDAKİ KALABALIKTI!
-c {c} HAYRANLARI KORİDORU BASTI! | +lol @comic
+t HEPSİ ÜSTÜME GELİYOR, TAKIM NEREDE?!
+t KAÇ KİŞİSİNİZ SİZ?! BİTMİYOR BUNLAR!
+c BİR KİŞİ BEKLİYORDUM, SÜRÜ GELDİ!
+p {c} TEK, KARŞISI SÜRÜ, YİNE DE GİRERİM! | -death
+t {c} YALNIZ, BÜTÜN HARİTA ÜSTÜNDE!
+p {c} İLE SÜRÜYE KARŞI TEK BAŞIMAYIM!
+c HEPSİ PEŞİMDE, YARDIM EDEN YOK MU?!
 """)
 
 _block("how_died", 56, "cue_how_died", "death", """
-t NASIL ÖLDÜM DİYE SORDUM, CEVAP GELMEDİ!
-t CANIM VARDI, SONRA YOKTU!
-c ÖLÜM SEBEBİM HÂLÂ ARAŞTIRILIYOR!
-c ÖLDÜM DE KATİL KİM, BİRİ SÖYLESİN!
-p NE OLDUĞUNU GÖRMEDİM, YİNE GİDERİM!
-t {c} İLE ÖLDÜM, NASIL OLDUĞUNU BEN DE İZLEDİM!
-c {c} DOSYASI KAPANDI, ÖLÜM NEDENİ BELİRSİZ!
+t NASIL ÖLDÜM BEN?! KİM VURDU?!
+t CANIM DOLUYDU, BİR ANDA YOK!
+t {c} NASIL ÖLDÜ?! BİRİ AÇIKLASIN!
+c KİMDEN YEDİM BİLMİYORUM, GRİ EKRANDAYIM!
+t {c} TEK SANİYEDE GİTTİ, KİM YAPTI BUNU?!
+t {c} İLE NE OLDUĞUNU GÖRMEDEN GİTTİM!
 """)
 
 _block("ff", 53, "cue_ff", "comic", """
-t FF DEDİK, OYUN DEVAM DEDİ!
-t TESLİM OLALIM DEDİK, HÂLÂ OYNUYORUZ!
-c FF TUŞUNA BAKA BAKA OYNUYORUZ!
-p TESLİM LAFI ÇIKTI, KLAVYEYİ BIRAKMADIM!
-c {c} ELİMDE, FF LAFI KULAĞIMDA!
-t {c} İLE OYNUYORUM, FF DİYEN BEKLESİN!
+t FF Mİ?! DAHA MAÇ BİTMEDİ! | -win_now -loss_now
+t FF DİYEN OYUNU KAPATSIN!
+c FF SESLERİ GELİYOR, TAKIM DAĞILDI! | -win_now
+p FF YOK, HEPSİNİ GÖMECEĞİZ! | -win_now -loss_now
+t {c} OYNUYORUM, FF NE DEMEK?!
+p {c} VARKEN FF ATILMAZ!
 """)
 
 _block("dodge", 57, "cue_dodge", "run", """
-t YETENEK GELDİ, BEN ORADA YOKTUM!
-p BİR ADIM YANA KAYDIM, HEPSİ BOŞA GİTTİ!
-c BENİ VURMAK İÇİN RANDEVU ALIN!
-p {c} İLE DODGE ATTIM, RAKİP BOŞLUĞA VURDU!
-c {c} DANS ETTİ, YETENEK ISKA GEÇTİ!
-t {c} İLE HEDEF BENDİM, VURULAN YER BOŞTU!
+p VURAMIYORSUNUZ, BOŞUNA DENEMEYİN! | -death
+p {c} İLE HEPSİNİ BOŞA VURDURDUM!
+p ADAM BASTI, BOŞLUĞU VURDU!
+p {c} HAYALET GİBİ, VURAMIYORLAR!
+p {c} BÜTÜN KOMBOYU BOŞA ÇIKARDI!
+c RAKİBİN KOMBOSU ÇÖPE GİTTİ!
 """)
 
 _block("ulti_hit", 57, "cue_ulti_hit", "power", """
-t BİR ULTİ ATTIM, KAVGANIN HAVASI DEĞİŞTİ!
-t ULTİYİ SAKLADIM, TAM YERİNE BIRAKTIM!
-p ULTİYE BAKIN, GERİSİNİ KONUŞMAYALIM!
-p {c} ULTİSİ GELDİ, ORTALIK SUSTU!
-c {c} İLE ULTİYİ ATTIM, ALKIŞ BEKLİYORUM!
-c BU ULTİYİ ÇERÇEVELETİP ODAYA ASIYORUM!
-t {c} İLE TEK TUŞA BASTIM, HERKES GÖRDÜ!
+p ULTİYİ BASTIM, ORTALIK YIKILDI!
+p {c} ULTİSİ GELDİ, KAÇAN KAÇTI!
+p BU ULTİYİ ÇERÇEVELETİP ODAYA ASIYORUM!
+p {c} İLE ULTİYİ ÇAKTIM, DAĞILDILAR!
+p {c} ULTİYE BASTI, EKRAN KARARDI!
+t BU ULTİYE DE LAF EDİN BAKALIM!
 """)
 
 _block("fear_steal", 55, "cue_fear_steal", "shock", """
-t RAHAT KESİYORDUK, ÇALACAKLAR DİYE ÖDÜM KOPTU!
-c ÇALINMASIN DİYE NEFES BİLE ALMADIM!
-p ÇALACAKLARINI BİLİYORDUM, NÖBETTEYDİM!
-t {c} İLE BAŞINDA BEKLEDİM, HIRSIZ BAKTIM!
-c {c} HIRSIZ ALARMI GİBİ BEKLEDİ!
+t ÇALACAKLAR DİYE AKLIM ÇIKTI!
+t ÇALDIRIRSANIZ OYUNU SİLERİM!
+p YAKLAŞANI KESERİM, ÇALAMAZSINIZ!
+p {c} İLE BAŞINDAYIM, ÇALANI GÖMERİM!
+t {c} İLE TETİKTEYİM, HIRSIZ NEREDE?!
+p {c} NÖBETTE, ÇALMAYA KALKAN ÖLÜR!
 """)
 
 _block("no_no", 50, "cue_no_no", "shock", """
-t HAYIR DİYE BAĞIRDIM, OYUN DİNLEMEDİ!
-t DUR DEDİM, YAPMA DEDİM, OLAN OLDU!
-c KAÇ KERE HAYIR DEDİM, SAYAMADIM!
-p HAYIR DEDİYSEM HAYIR, OYUN DA ÖĞRENSİN!
-c {c} İLE HAYIR REKORUNU KIRDIM!
-t {c} İLE HAYIR DEDİM, KADER EVET DEDİ!
+t HAYIR HAYIR HAYIR! NE YAPTINIZ?!
+t HAYIR DEDİM, KİM DİNLİYOR?!
+t {c} İLE HAYIR DİYE DİYE BİTTİM!
+c HAYIR! BUNU BANA YAPMAYIN!
+t BU OLAMAZ, HAYIR, OLAMAZ!
+c {c} GİTME, HAYIR, GERİ DÖN!
 """)
 
 _block("pray", 46, "cue_pray", "shock", """
-t KELİMELER BİTTİ, SADECE DUA KALDI!
-c BU SAHNEDE OYNAMADIM, DUA ETTİM!
-p DUAMI ETTİM, KLAVYEYE SARILDIM!
-t {c} İLE OYNUYORDUM, DUAYA BAŞLADIM!
-c {c} BU KADAR DUA DUYMAMIŞTIR!
+c DUALAR BİTTİ, BİR TEK ŞANS KALDI!
+t DUA ETMEKTEN OYNAYAMIYORUM!
+c {c} İÇİN DUA EDİN, İŞ ZOR!
+t TAKIMA GÜVENİM YOK, DUA EDİYORUM!
+t BU TAKIMI ANCAK DUA KURTARIR!
+c {c} İLE SON ÇARE DUA!
 """)
 
 _block("bug", 53, "cue_bug", "shock", """
-t BEN DOĞRU BASTIM, OYUN YANLIŞ ANLADI!
-c OYUN MU BOZUK BEN Mİ, KARAR VEREMEDİM!
-c YAPIMCIYA SELAM, BU NEDİR?
-p SUÇ BENDE DEĞİL, KAYIT ORTADA!
-c {c} MASUM, OYUN BOZUK!
-t {c} İLE KURALINA GÖRE OYNADIM, OYUN OYNAMADI!
+t BU OYUN BOZUK, BANA KIZMAYIN!
+t BUG YÜZÜNDEN YANDIM, BU NE REZALET?!
+t {c} TAKILDI, OYUN BENİMLE DALGA GEÇİYOR!
+t {c} ELİMDE BOZULDU, BU NE OYUN?!
+c RAKİP YETMEDİ, OYUN DA BANA KARŞI!
+t {c} İLE BUG YEDİM, SİNİRİM TAVAN!
 """)
 
 _block("teleport", 50, "cue_teleport", "shock", """
-t TAM ORADAYDI, BİR TELEPORT DEĞİŞTİRDİ HER ŞEYİ!
-c TELEPORT ATTI, GERİDE HATIRASI KALDI!
-p TELEPORT ATSINLAR, BİZ YİNE BURADAYIZ! | -death
-t {c} İLE BEKLİYORDUM, ADAM IŞINLANDI!
-c {c} YÜRÜYOR, ADAM TELEPORTLA GEZİYOR!
+t BU TELEPORT NEREDEN ÇIKTI?!
+t {c} BEKLEMİYORDU, ADAM IŞINLANDI!
+p TELEPORT ATSINLAR, GELENİ GÖMERİZ! | -death
+c HERKES IŞINLANIYOR, ORTALIK KARIŞTI!
+p {c} KARŞISINA IŞINLANAN ÖLÜR! | -death
+p {c} HEPİNİZE YETER, IŞINLANIN BAKALIM! | -death
 """)
 
 _block("said_kill", 56, "cue_said_kill", "power", """
-t BİR KILL BEKLİYORDUK, NİHAYET TESLİM EDİLDİ!
-t SONUNDA BİR KILL ALDIK, DÜNYA DEĞİŞTİ!
-c BİR KILL ALDIK, EVDE BAYRAM HAVASI!
-p KILL GELDİ, MORAL YERİNE OTURDU!
-t {c} İLE KILL GELDİ, ODANIN HAVASI DEĞİŞTİ!
-c {c} İLE BİR KILL, BİN ŞÜKÜR!
+p SONUNDA KILL GELDİ, ŞİMDİ YANDINIZ!
+p {c} UYANDI, KILL GELDİ!
+t BİR KILL İÇİN CANIMIZ ÇIKTI!
+p {c} KANI GÖRDÜ, DURMASI ZOR!
+c BİR KILL ALDIK, HERKES HAVAYA GİRDİ!
+p {c} İLE KILL GELDİ, SERİ BAŞLIYOR! | -death
 """)
 
 # --------------------------------------------------------------------- the other side did it / a team mate did it
 
 _block("baron_lost", 53, "baron_enemy", "sad", """
-t BARON BİZİM DİYORDUK, ADAMLAR ALDI GİTTİ!
-t BEN YERDEYKEN BARON DA ELDEN GİTTİ! | +death
-t BARONA GEÇ KALDIK, MORLARI ONLAR GİYDİ!
-c BARON ONLARA NASİP OLDU, DERDİ BİZE KALDI! | @comic
-c BARON GİTTİ, ARKASINDAN EL SALLADIK! | @comic
-p BARON GİTTİ, KAVGA BİTMEDİ! | -loss_now
-t {c} İLE BARONA YETİŞEMEDİM, RAKİP YETİŞTİ!
-c {c} EL SALLADI, BARON KARŞIYA GEÇTİ! | @comic
+t BARONU VERDİK, HERKES UYUYOR MU?!
+t {c} TEK BAŞINA NE YAPSIN?! BARON GİTTİ!
+t BARON GİDİYOR, BİZİMKİLER FARM KASIYOR!
+c BARONU HEDİYE ETTİK, BU TAKIM REZİL!
+t {c} İLE YETİŞEMEDİK, BARON YANDI!
+p BARONU ALDINIZ, MAÇI ALAMAZSINIZ! | -loss
+t BEN ÖLDÜM DİYE BARON MU VERİLİR?! | +death
+c {c} BURADA, BARON ORADA, KİM SUÇLU?!
+p {c} İLE BU BARONUN HESABI SORULUR! | -loss_now
 """)
 
 _block("dragon_lost", 32, "dragon_enemy", "sad", """
-t EJDER BURADAYDI, ONLARLA GİTTİ!
-c EJDERİ ONLAR ALDI, FOTOĞRAFI BİZDE! | @comic
-c EJDER BİZİ SEVMEDİ, KARŞIYA GEÇTİ! | @comic
-t {c} İLE EJDERE YÜRÜDÜM, EJDER BEKLEMEDİ!
-p EJDER ONLARIN OLSUN, SIRADAKİ BİZİM!
+t EJDERİ VERDİNİZ, GÖZÜNÜZ NEREDE?!
+t {c} İLE EJDERİ KAÇIRDIK, BU NE UYKU?!
+c EJDER GİTTİ, KİMSE ÜSTÜNE ALINMIYOR!
+p EJDER SİZİN OLSUN, KELLENİZ BİZİM! | -loss
+t BİR EJDERE DE Mİ SAHİP ÇIKAMADIK?!
+t {c} KUDURACAK, EJDERİ DE VERDİK!
+p {c} İLE SONRAKİ EJDERİ SÖKERİZ! | -loss_now
 """)
 
 _block("enemy_multi", 54, "enemy_multi", "sad", """
-t KARŞIDA BİRİ COŞTU, BİZE İZLEMEK DÜŞTÜ!
-t BİR KİŞİ ŞİŞTİ, HEPİMİZE YETTİ!
-t {x} BİZİ TEK TEK TOPLADI, SAYIYI KAÇIRDIM!
-c {x} BİZİ SIRAYA DİZDİ! | @comic
-c ADAMI BİZ BESLEDİK, ŞİMDİ BİZİ YİYOR! | @comic
-c {x} İÇİN AÇIK BÜFE KURMUŞUZ! | @comic
-p {x} COŞTU AMA BEN HÂLÂ BURADAYIM! | -death
-t {c} HAZIRDI, {x} DAHA HAZIRMIŞ!
+t {x} TAKIMI BİÇTİ, BUNU KİM BESLEDİ?!
+t {x} YASAKLANSIN, HEPİMİZİ SİLDİ!
+t {x} KARŞISINDA HEPİMİZ BİR ETMEDİK!
+c BU {x} KİMİN ESERİ?! BANA BAKMAYIN!
+t {c} YETMEDİ, {x} HEPSİNİ KESTİ!
+t {c} GÖMÜLDÜ, {x} KUDURDU! | +death
+c {c} BAKTI, {x} TAKIMI YEDİ! | -death
+t {c} BİLE DURDURAMADI, {x} DOYMADI!
 """)
 
 _block("enemy_ace", 53, "ace_enemy", "sad", """
-t KAVGAYA BEŞ GİRDİK, SIFIR ÇIKTIK!
-t BEŞİMİZ DE GRİ EKRANDA, SOHBET YERİNDE! | +lol
-c TOPLU MEZAR AÇTIK, İÇİNDE BİZ VARIZ! | @comic
-c RAKİP BİZİ TOPTAN ALDI! | @comic
-p HEPİMİZ DÜŞTÜK, MAÇ DAHA BİTMEDİ! | -loss_now
-t {c} DAHİL HEPİMİZ YERDEYİZ!
+t BEŞİMİZ DE ÖLDÜK, BU NE REZİLLİK?!
+t {c} DAHİL HEPİMİZ GÖMÜLDÜK!
+c TOPTAN SİLİNDİK, KONUŞAN YOK!
+t HEPİMİZ ÖLDÜK, BU KAVGAYI KİM AÇTI?!
+t {c} İLE KAVGAYA GİRDİK, ACE YEDİK!
+p ACE YEDİK AMA BU HESAP KAPANMADI! | -loss_now
+c {c} YERDE, TAKIM YERDE, REZİL OLDUK!
 """)
 
 _block("ally_multi", 57, "ally_multi", "power", """
-t {a} GİRDİ, KARŞI TARAF TARUMAR!
-t BEN BAKARKEN {a} HEPSİNİ YEDİ!
-t {a} BİR AÇILDI, KAPATANA AŞK OLSUN!
-p {a} COŞTU, BİZE YOL VERMEK KALDI!
-p BİZİM {a} BUGÜN KİMSEYİ TANIMIYOR!
-c {a} BENİ TAŞIYOR, SESİMİ ÇIKARMIYORUM! | @comic
-c {a} TOPLADI, BEN ALKIŞLADIM! | @comic
-c {a} MENAJERİYİM, RANDEVU BENDEN! | @comic
-t {c} İLE YETİŞTİM, {a} BANA KILL BIRAKMAMIŞ!
-c {c} İLE GELDİM, {a} SOFRAYI KALDIRMIŞ! | @comic
+c {a} KUDURDU, BEN SADECE İZLEDİM! | -kill
+c {a} HEPSİNİ KESTİ, BANA ADAM KALMADI! | -kill
+p {a} DURMUYOR, RAKİP DAĞILDI!
+p {c} VE {a} TAKIMI PARÇALADI! | +kill
+c {a} TAŞIYOR, {c} TAŞINIYOR! | -kill
+p BİZİM {a} KATLİAM YAPTI!
+c {c} İLE {a} ARKASINDA TAŞINIYORUM! | -kill
+p {a} GELDİ, RAKİBİN KLAVYESİ KIRILDI!
+p {a} VE {c} VARKEN YAŞAMAK ZOR!
 """)
 
 # ===================================================================== Shorts: two proven things together
 
 _block("good_loss", 200, "good loss", "sad", """
-t ÜÇÜNÜ DE ALDIM, MAÇI ALAMADIM! | +triple
-t PENTA GELDİ, GALİBİYET GELMEDİ! | +penta
-t QUADRA ATTIM, SONUNDA KAYBEDEN YİNE BİZ! | +quadra
-t ACE ATTIK, MAÇI YİNE DE VERDİK! | +ace
-t KAVGAYI ALDIK, MAÇI KAPTIRDIK! | +ace
-t BARONU ÇALDIK, MAÇI ONLAR ÇALDI! | +baron_steal
-t EJDERİ KAPTIK, MAÇI KAÇIRDIK! | +dragon_steal
-t BU OYNANIŞA BU SONUÇ YAKIŞMADI, KAYBETTİK!
-t BU KAVGA BİZE YAZILDI, MAÇ ONLARA!
-c KILL BOL, GALİBİYET YOK, BEN DELİRİYORUM! | +multi
-c TABELAYA BAKAN KAZANDIK SANIR, KAYBETTİK!
-p KAYBETTİK AMA O KAVGA BİZİMDİ! | +ace
-t {c} COŞTU, TABELA COŞMADI, KAYBETTİK! | +multi
-c {c} İLE DAHA NE YAPAYIM, YİNE YENİLDİK! | +multi
-c {c} İLE TAŞIMAYA ÇALIŞTIM, BELİM KOPTU! | +multi
-t {c} İLE BU SAHNE İYİYDİ, MAÇIN SONU DEĞİLDİ!
+t BEN ÜÇ KİŞİ KESTİM, SİZ MAÇI VERDİNİZ! | +triple
+t DAHA NE YAPABİLİRİM?! {c} İLE 1v9 AMA KAYBETTİK! | +multi =
+t {c} İLE ÜÇ KİŞİ KESTİM, YİNE KAYBETTİK! | +triple
+t PENTA ATTIM, YİNE DE KAYBETTİK! | +penta
+t {c} PENTA ATTI, TAKIM ÇÖPE ATTI! | +penta
+t QUADRA ATAN BENİM, KAYBEDEN YİNE BİZ! | +quadra
+t {c} İLE DÖRT KİŞİ GÖMDÜM, MAÇ GİTTİ! | +quadra
+t ACE ATTIK, MAÇI NASIL VERDİK?! | +ace
+t {c} İLE ACE ATTIK, SONUÇ YİNE ÇÖP! | +ace
+t BARONU ÇALDIK, YİNE KAYBETTİK! | +baron_steal
+t EJDERİ ÇALDIK, KAYBETTİK, BU NASIL İŞ?! | +dragon_steal
+t {c} SERİYİ BİTİRDİ, TAKIM MAÇI BİTİRDİ! | +shutdown
 """)
 
 _block("died_took", 190, "death took_after", "power", """
-t BEN ÖLDÜM, EJDER YİNE DE BİZE GELDİ! | +dragon_after
-t ÖLDÜM AMA BOŞUNA DEĞİL, EJDER BİZİM! | +dragon_after
-t BEN YERDEYDİM, EKİP BARONU ALDI! | +baron_after
-t BEN GİTTİM, ARKAMDAN BEŞİNİ DE GÖNDERDİLER! | +ace_after
-t BENİ ALDILAR, EKİP HESABINI SORDU! | +avenged
-t CANIMI VERDİM, KARŞILIĞINI EKİP ALDI! | +avenged
-c ÖLÜ TAKLİDİ YAPTIM, EKİP İŞİ BİTİRDİ! | @comic
-c YERDEN TAKTİK VERDİM, İŞE YARADI! | @comic
-p DÜŞEN BEN, KÂRLI ÇIKAN BİZ!
-t {c} İLE YEM OLDUM, EKİP BALIĞI TUTTU!
-t {c} DÜŞTÜ, İNTİKAMI EKİP ALDI! | +avenged
-t {c} İLE ÖLDÜM, KAVGA YİNE BİZE DÖNDÜ! | +ace_after
-c {c} İLE YERDE YATTIM, GANİMETE ORTAK ÇIKTIM! | @comic
-p {c} İLE KENDİMİ FEDA ETTİM, DEĞDİ!
+p BEN ÖLDÜM, EJDERİ YİNE DE SÖKTÜK! | +dragon_after
+p {c} GİTTİ AMA EJDER BİZİM! | +dragon_after
+c BEN GRİ EKRANDA, EKİP BARONU KESTİ! | +baron_after
+p {c} ÖLDÜ, BARON BİZE KALDI! | +baron_after
+p BENİ ALDINIZ, HEPİNİZ ÖLDÜNÜZ! | +ace_after
+p {c} YERDE, BEŞİ DE YANINDA! | +ace_after
+p BENİ ÖLDÜRENİ EKİP GÖMDÜ! | +avenged
+p {c} ÖLDÜ, KATİLİ ANINDA SİLİNDİ! | +avenged
+c BEN YERDEYİM, EKİP KATLİAMDA! | +ace_after
 """)
 
 _block("ace_baron", 230, "ace baron ace_then_baron", "power", """
-t ÖNCE ACE ATTIK, SONRA BARONU BELEŞE ALDIK!
-t RAKİP KALMADI, BARON YALNIZ KALDI, ALDIK!
-t BEŞİNİ DE YATIRDIK, BARONU UYANDIRDIK!
-t KAVGA ONLARI BİTİRDİ, BARON BİZİ DOYURDU!
-p ACE DE BİZİM, BARON DA BİZİM!
-p BEŞ KİŞİ VE BİR BARON, HEPSİ AYNI PAKETTE!
-c HAZIR KİMSE YOKKEN BARONA UĞRADIK!
-c ACE ALANA BARON HEDİYE!
-t {c} İLE KAVGAYI ALDIK, ÜSTÜNE BARONU KOYDUK!
-t {c} İLE TEMİZLİK YAPTIK, BARON AÇIKTA KALDI!
-p {c} İLE ACE, ARDINDAN BARON, DURAN YOK!
-c {c} İLE BARONA SIRA GELDİ, RAKİP UYUYOR!
+p ACE ATTIK, BARONU DA BELEŞE ALDIK!
+p {c} İLE BEŞİNİ GÖMDÜK, BARONU KESTİK!
+p RAKİP GRİ EKRANDA, BARON BİZDE!
+p {c} DURMADI: ÖNCE ACE, SONRA BARON!
+p HEPSİNİ SİLDİK, BARON ORTADA KALDI!
+p {c} İLE BARONU DA YEDİK, MAÇ BİTTİ SAY! | -loss
+p ACE BİZİM, BARON BİZİM, SIRA NEXUS'TA!
 """)
 
 _block("ace_dragon", 180, "ace dragon ace_then_dragon", "dragon", """
-t BEŞİ DE GİTTİ, EJDER SAHİPSİZ KALDI!
-t KARŞIDA KİMSE YOKTU, EJDERİ RAHAT RAHAT ALDIK!
-c RAKİP RESPAWN BEKLERKEN EJDER KESTİK!
-p KAVGAYI KAPATTIK, EJDERİ DE CEBE ATTIK!
-t {c} İLE ACE ATTIK, EJDER İKRAMI GELDİ!
-p {c} İLE MEYDANI BOŞALTTIK, EJDER BİZİM!
+p BEŞİ DE ÖLDÜ, EJDER BELEŞ!
+p {c} İLE ACE ATIP EJDERİ KESTİK!
+p KARŞIDA ADAM YOK, EJDERİ DE ALDIK!
+p {c} TEMİZLEDİ, EJDER SAHİPSİZ KALDI!
+p KATLİAM BİTTİ, SIRA EJDERDEYDİ!
+p {c} İLE ÖNCE TAKIMI, SONRA EJDERİ EZDİK!
 """)
 
 _block("multi_death", 185, "multi kills_then_death", "death", """
-t ÜÇÜNÜ İNDİRDİM, DÖRDÜNCÜ BENİ İNDİRDİ! | +triple
-t ÜÇ KILL ALDIM, SEVİNCİM GRİ EKRANDA BİTTİ! | +triple
-t İKİSİNİ ALDIM, ÜÇÜNCÜYE YEM OLDUM! | +double
-t İKİ KİŞİYİ GÖTÜRDÜM, DÖNÜŞ BİLETİM YOKTU! | +double
-t AÇGÖZLÜLÜK YAPTIM, BİR TANE DAHA DERKEN ÖLDÜM!
-t ONLARI UĞURLADIM, SONRA YOLCU BEN OLDUM!
-p GİDERKEN YANIMDA İKİ KİŞİ GÖTÜRDÜM! | +double
-p TRIPLE KILL ALDIM, BEDELİNE DE RAZIYIM! | +triple
-c ÖNCE ŞOV YAPTIM, SONRA ŞOV BİTTİ!
-c {c} İLE İKİ ALDIM BİR VERDİM, HÂLÂ KÂRDAYIM! | +double
-t {c} İLE TOPLADIM TOPLADIM, SONUNDA TOPLANDIM!
+t İKİSİNİ ALDIM, GAZA GELDİM, ÖLDÜM! | +double
+c AÇGÖZLÜLÜK YAPTIM, BİR TANE DAHA DERKEN ÖLDÜM!
+t {c} İLE ÜÇÜNÜ GÖMDÜM, SONRA BENİ GÖMDÜLER! | +triple
+p {c} ÖLDÜ AMA İKİSİNİ DE GÖTÜRDÜ! | +double
+p BENİ ALDINIZ AMA ÜÇÜNÜZ DE GİTTİNİZ! | +triple
+t {c} İLE KUDURDUM, DURMAYI BİLEMEDİM!
+t ÜÇ KİŞİ KESTİM, YARDIMA GELEN YOK MU?! | +triple
+p ÖLDÜM AMA ARKAMDA ENKAZ VAR!
 t {c} İLE İKİSİNİ SİLDİM, {e} BENİ SİLDİ! | +double
-t {c} İLE ÜÇLEDİM, ÇIKARKEN YAKALANDIM! | +triple
-c {c} İLE SEVİNDİM, KURSAĞIMDA KALDI!
-p {c} DÜŞTÜ, ARKASINDA ENKAZ BIRAKTI!
+p {c} İLE DÖRT KİŞİYİ YANIMDA GÖTÜRDÜM! | +quadra
+p {c} İLE PENTA ATTIM, SONRA ÖLDÜM, DEĞDİ! | +penta
 """)
 
 _block("kill_death", 150, "kill kills_then_death", "death", """
-t BEN ONU ALDIM, ARKADAŞI BENİ ALDI!
-t KILL ALDIM, KEYFİNİ GRİ EKRANDA SÜRDÜM! | +lol
-t SEVİNMEYE VAKTİM OLMADI, BEN DE DÜŞTÜM!
-t BİRİNİ İNDİRDİM, SIRADAKİ BEN ÇIKTIM!
-c GİTMEDEN BİRİNİ GÖTÜRDÜM, İÇİM RAHAT!
-c KILL BENDEN, CENAZE DE BENDEN!
-p ÖLÜRKEN BİLE BOŞ GEÇMEDİM!
-p BENİ ALDILAR AMA ÖNCE BEDELİNİ ÖDEDİLER!
-t {c} İLE ALDIM, {e} GERİ ALDI!
-t {c} İLE İŞİ BİTİRDİM, SONRA İŞİM BİTTİ!
-p {c} İLE DÜŞTÜM, BİRİNİ DE YANIMA ALDIM!
-c {c} İLE TAKAS YAPTIK, KİM KÂRLI BİLMİYORUM!
-c {c} İLE BİR KILL, BİR MEZAR, İKİSİ DE BENİM!
+p {r} ÖLDÜ, BEN DE ÖLDÜM, DEĞDİ!
+t {c} İLE KESTİM, {e} BENİ KESTİ!
+p ÖLDÜM AMA TEK GİTMEDİM!
+t KILL ALDIM, SEVİNEMEDEN GÖMDÜLER!
+p {c} YERE DÜŞTÜ AMA BİRİNİ BİÇTİ!
+t TAM KESTİM, BU SEFER BEN SİLİNDİM!
+p BENİ ÖLDÜRDÜNÜZ, ADAMINIZ DA GİTTİ!
+c {c} COŞTU, İKİ SANİYE SÜRDÜ!
+t {c} İLE ADAMI ALDIM, BEDELİ AĞIR OLDU!
 """)
 
 _block("steal_win", 240, "steal win", "steal", """
-t BARONU ÇALDIK, MAÇI DA ALIP ÇIKTIK! | +baron_steal
-t ÖNCE EJDERİ ÇALDIK, SONRA MAÇI! | +dragon_steal
-t BARON ONLARIN EMEĞİ, GALİBİYET BİZİM! | +baron_steal
-p ÇALDIK, KOŞTUK, KAZANDIK!
-c SUÇ İŞLEDİK, ÖDÜLÜ GALİBİYET OLDU!
-c ÇALINTI BARON, TEMİZ GALİBİYET! | +baron_steal
-c EJDER ÇALINTI, ZAFER ORİJİNAL! | +dragon_steal
-t {c} İLE ARAKLADIK, ÜSTÜNE MAÇI ALDIK!
-t {c} İLE SON VURUŞU KAPTIK, MAÇ DA BİZE KALDI!
-p {c} İLE SOYGUN DA TAMAM, ZAFER DE!
-c {c} İLE ÇALDIK, YANIMIZA KÂR KALDI, KAZANDIK!
-c {c} İLE ÇALDIK, KAZANDIK, HÂLÂ ARANIYORUZ!
+p TEK YETENEKLE BARONU ÇALIP MAÇI ÇEVİRDİK! | +baron_steal +comeback =
+p BARONU DA ÇALDIK, MAÇI DA! | +baron_steal
+p {c} İLE BARONU ÇALIP MAÇI BİTİRDİK! | +baron_steal
+p EJDERİ ÇALDIK, RAKİP MAÇTAN KOPTU! | +dragon_steal
+p {c} İLE EJDERİ SÖKTÜK, MAÇI DA ALDIK! | +dragon_steal
+p ÇALDIK, EZDİK, KAZANDIK!
+p {c} İLE ÖNCE ÇALDIK, SONRA GÖMDÜK!
 """)
 
 _block("fb_loss", 170, "first_blood loss", "sad", """
-t İLK KAN BİZDEN, SON GÜLEN ONLARDAN!
-t MAÇI İYİ AÇTIK, KÖTÜ KAPATTIK!
-t İLK KANI ALDIM, TABELA BENİ DİNLEMEDİ!
-t BAŞLANGIÇ ŞAHANEYDİ, SONUÇ EKRANINI KAPATIN!
-t ERKEN SEVİNDİM, İLK KAN YETMEDİ!
-c İLK KILL BENDEN, MAĞLUBİYET HEPİMİZDEN!
-c FRAGMAN GÜZELDİ, FİLM KÖTÜ BİTTİ!
-c İLK KANDAN SONRASINI SORMAYIN, KAYBETTİK!
-p İLK DARBE BİZDEN GELDİ, SONU GELMEDİ!
-t {c} İLE İLK KANI ALDIM, MAÇI VERDİK!
-t {c} İLE HIZLI BAŞLADIK, YOLDA KALDIK!
-p {c} İLK YUMRUĞU ATTI, MAÇI ONLAR ALDI!
-c {c} İLK KANI ALDI, KEŞKE ORADA BİTSEYDİ!
+t İLK KANI ALDIM, TAKIM MAÇI VERDİ!
+t {c} İLE İLK KAN, SONRA REZALET!
+t BÖYLE BAŞLAYAN MAÇ NASIL KAYBEDİLİR?!
+t {c} İLE AÇILIŞ ŞAHANE, SONUÇ ÇÖP!
+t İLK KANDAN SONRA KİMSE OYNAMADI!
+t {c} BAŞLADI, TAKIM BATIRDI, KAYBETTİK!
 """)
 
 _block("fb_win", 165, "first_blood win", "win", """
-t İLK KANI YAZDIRDIM, KAPANIŞI EKİP YAPTI, KAZANDIK!
-t İLK KANLA AÇTIK, ZAFERLE KAPATTIK!
-t SİFTAHI YAPTIK, KASAYI DA BİZ KAPATTIK!
-p İLK KANI DA ALDIK, GALİBİYETİ DE!
-p İLK KANDAN SON KULEYE, MAÇ BİZİM!
-c İLK KANDAN BELLİYDİ, BEN DEMİŞTİM!
-c İLK KANI ALAN KAZANIR DERLER, DOĞRUYMUŞ!
-t {c} İLE İLK KAN GELDİ, MAÇ DA PEŞİNDEN!
-t {c} İLE İLK YUMRUK BENDEN, MAÇ BİZDEN!
-p {c} AÇTI, EKİP KAPATTI, MAÇ BİZİM!
-c {c} İLE İLK KANI ALDIM, MAÇ BOYU ANLATTIM!
-c {c} İLE İLK KAN UĞURLU GELDİ, KAZANDIK!
+p İLK KANDAN SONRA NEFES ALDIRMADIK!
+p {c} İLK KANDAN NEXUS'A KADAR EZDİ!
+p DAHA BAŞTAN SİLDİK, MAÇ BİZİM!
+p {c} BAŞTAN SONA ACIMADI, KAZANDIK!
+p İLK KANLA TİLTLEDİLER, SONRA DAĞILDILAR!
+p {c} İLK KANLA GÖMDÜ, EKİP BİTİRDİ!
 """)
 
 _block("fb_death", 160, "first_blood kills_then_death", "death", """
-t İLK KANI ALDIM, ÇOK GEÇMEDEN BEN DE DÜŞTÜM!
-t İLK KAN KEYFİM GRİ EKRANA KADARMIŞ!
-c İLK KANI ALDIM, DİYETİNİ DE ÖDEDİM!
-p İLK KAN BENDE KALDI, CANIM FEDA OLSUN!
-t {c} İLE İLK KANI ALDIM, {e} HESABI GETİRDİ!
-c {c} İLE ERKEN HAVALANDIM, ERKEN DÜŞTÜM!
+t İLK KANI ALDIM, HAVAM İKİ SANİYE SÜRDÜ!
+t {c} İLE İLK KANI ALDIM, ANINDA GÖMDÜLER!
+p İLK KAN BENDE, ÖLDÜYSEM DE DEĞDİ!
+p {c} ÖLDÜ AMA İLK KANI KAPTI!
+t İLK KANDAN SONRA BENİ UNUTMADILAR!
+c {c} GAZA GELDİ, YERE ÇAKILDI!
 """)
 
 _block("ace_win", 235, "ace win_now", "win", """
-t ACE ATTIK, NEXUS KAPISI AÇIK KALDI!
-t BEŞİ DE ÖLÜYKEN MAÇI BİTİRDİK!
-t SON KAVGAYI ALDIK, MAÇ ORADA BİTTİ!
-t RAKİP RESPAWN BEKLERKEN NEXUS GİTTİ!
-p ACE GELDİ, ZAFER PEŞİNDEN KOŞTU!
-p BİR ACE, BİR NEXUS, MAÇ TAMAM!
-c DÖNDÜKLERİNDE OYNAYACAK MAÇ KALMADI!
-c EVE DÖNDÜLER, EV YOKTU!
-t {c} İLE KAVGAYI KAPATTIK, MAÇ DA KAPANDI!
-t {c} İLE BEŞİNİ YATIRDIK, NEXUS'U DEVİRDİK!
-p {c} İLE ACE ATTIK, ZAFERE YÜRÜDÜK!
-c {c} İLE BİTİRDİK, RAKİP HÂLÂ SÜRE SAYIYOR!
+p BEŞİNİ DE EZDİK, NEXUS'U PATLATTIK!
+p {c} İLE ACE ATIP MAÇI BİTİRDİK!
+p RAKİP GRİ EKRANDAYKEN NEXUS'U YIKTIK!
+p {c} VE EKİP KATLİAMLA KAPATTI!
+p SON KAVGADA SİLDİK, OYUN BİTTİ!
+p DÖNECEK ÜSLERİ KALMADI!
+p {c} İLE HEPSİNİ GÖMDÜK, MAÇ BİTTİ!
 """)
 
-_block("multi_win", 210, "good multi win", "win", """
-t PENTA DA GELDİ, MAÇ DA GELDİ! | +penta
-t QUADRA ALDIM, MAÇI DA YANINA KOYDUM! | +quadra
-t ÜÇ KİŞİYİ SİLDİM, MAÇI DA BİZE YAZDIRDIM! | +triple
-p BU SEFER KILL DE BİZDE MAÇ DA!
-p KAVGAYI BEN ALDIM, MAÇI HEP BERABER!
-c KAZANDIK, KİMİN TAŞIDIĞINI TABELA SÖYLESİN!
-c ÜÇ KILL, BİR GALİBİYET, SIFIR TEVAZU! | +triple
-t {c} İLE KAVGADA COŞTUM, SONUNDA KAZANDIK!
-t {c} İLE ÜÇLEDİM, SONUNDA GÜLEN DE BİZDİK! | +triple
-t {c} İLE KAVGAYI TOPLADIM, GALİBİYET GELDİ!
-p {c} İLE HEM ŞOV HEM GALİBİYET!
-c {c} İLE MAÇI SIRTLADIM, MASÖR ARIYORUM!
-c {c} İLE HEM ALDIM HEM KAZANDIM, ŞIMARIRIM!
+_block("multi_win", 210, "good win", "win", """
+p {c} İLE HEPSİNİ EZDİM, MAÇ BİZİM! | +multi
+p {c} İLE RAKİBİ OYUNDAN SOĞUTTUK! | =
+c KAZANDIK, KİMİN TAŞIDIĞINI TABELA SÖYLESİN! | +multi
+p PENTA DA BENİM, MAÇ DA! | +penta
+p {c} QUADRA ATTI, RAKİP DAĞILDI! | +quadra
+p ÜÇÜNÜ SİLDİM, MAÇI DA ALDIK! | +triple
+c TAKIMI SIRTLADIM, MAÇI KOPARDIM! | +multi
+p {c} TAŞIDI, RAKİP KLAVYE BIRAKTI! | +multi
+p {c} KATLİAM YAPTI, MAÇ DA GELDİ! | +multi
+p ACE ATTIK, MAÇI DA SÖKTÜK! | +ace
+t KAZANDIRAN BENİM, HÂLÂ LAF EDEN VAR! | +multi
 """)
 
 _block("death_win", 51, "death win", "win", """
-t BENİ ALDILAR AMA GALİBİYET BİZDE KALDI! | @death
-t BU ÖLÜMÜ GÖREN KAZANDIĞIMIZA İNANMAZ! | @death
-t BURADA DÜŞTÜM, SONUNDA AYAKTA KALAN BİZDİK! | @death
-t GRİ EKRANDAYDIM, SONRA ZAFER EKRANI GELDİ! | +lol
-p ÖLÜM BENDEN, GALİBİYET BİZDEN!
-c ÖLÜMÜM KÖTÜYDÜ, SONUCUMUZ İYİYDİ! | @comic
-c KAZANDIK DA BU ÖLÜMÜ KİM AÇIKLAYACAK? | @comic
-t {c} İLE ÖLDÜM, YİNE DE GÜLEN BİZİZ! | @death
-t {c} İLE YERE DÜŞTÜM, MAÇ DÜŞMEDİ! | @death
-p {c} BURADA ÖLDÜ, RAKİP MAÇI ALAMADI!
-c {c} İLE ÖLDÜM, TAKTİKMİŞ, KAZANDIK! | @comic
-c {c} İLE HEM ÖLDÜM HEM KAZANDIM, HAYAT GARİP! | @comic
+c BEN GRİ EKRANDA, TAKIM MAÇI BİTİRDİ! | +win_now
+p ÖLDÜM AMA MAÇI ALDIK, AĞLAYIN!
+c {c} GÖMÜLDÜ, TAKIM TAŞIDI!
+p {c} ÖLDÜ, RAKİP YİNE KAYBETTİ!
+p BENİ ÖLDÜRMEK YETMEDİ, KAZANDIK!
+c {c} İLE ÖLE ÖLE KAZANDIK!
+t ÖLÜMÜM REZALET, MAÇ BİZİM!
 """)
 
 _block("death_loss", 51, "death loss", "sad", """
-t ÖNCE BEN GİTTİM, SONRA MAÇ GİTTİ!
-t BENİ ALAN MAÇI DA ALDI GÖTÜRDÜ!
-t DÜŞTÜM, KALKTIM, MAÇI YİNE KAYBETTİK!
-p DÜŞTÜK, KAYBETTİK, YARIN YİNE BURADAYIZ!
-c ÖLDÜĞÜME DEĞİL, KAYBETTİĞİMİZE YANARIM!
-c HEM ÖLDÜM HEM KAYBETTİK, KOMBO TAMAM! | @comic
-t {c} İLE GERİ DÖNERİM DEDİM, MAÇ DÖNMEDİ!
-t {c} İLE ÖLDÜM, MAÇ BENİ BEKLEMEDİ!
-p {c} İLE ÖLDÜM, KAYBETTİK, RÖVANŞ VAR!
-c {c} İLE ÖNCE ÖLÜME, SONRA SKORA ÜZÜLDÜM!
-c {c} İLE BUGÜN BİZE YER YOKMUŞ, KAYBETTİK!
+t ÖLDÜM, KAYBETTİK, BU NE BİÇİM MAÇ?!
+t {c} GİTTİ, MAÇ DA GİTTİ!
+t BEN ÖLDÜM, TAKIM SERDİ, KAYBETTİK!
+t {c} İLE BURADA BİTTİK, MAÇI VERDİK!
+t HEM GÖMÜLDÜM HEM KAYBETTİK!
+p {c} DÖNECEK, RÖVANŞTA SİLECEĞİM!
 """)
 
 _block("ally_dragon", 175, "ally_multi dragon", "dragon", """
-t {a} TAKIMI DAĞITTI, EJDER BİZE KALDI!
-t {a} COŞTU, BİZ EJDERE YÜRÜDÜK!
-p {a} KAVGAYI ALDI, BİZ EJDERİ!
-c {a} TEMİZLİK YAPTI, EJDERİ BİZ GÖTÜRDÜK! | @comic
-c {a} ÇALIŞTI, EJDERİ BERABER YEDİK! | @comic
-t {a} KESTİ, {c} TOPLADI, EJDER BİZİM!
-p {c} VE {a} YAN YANA, EJDER ÇANTADA!
+p {a} TAKIMI EZDİ, EJDERİ BİZ ALDIK!
+p {c} VE {a} EJDERE ÇÖKTÜ!
+p {a} KATLİAM YAPTI, EJDER BELEŞ GELDİ!
+c {c} İLE EJDERİ ALDIK, SAĞ OLSUN {a}!
+p {a} YOLU AÇTI, EJDERİ SÖKTÜK!
+c {c} TAŞINDI, {a} BİÇTİ, EJDER BİZDE! | -kill
 """)
 
 _block("laugh_death", 145, "laugh death", "comic", """
-t ÖLDÜM, EKİP YARDIMA DEĞİL GÜLMEYE GELDİ!
-t BEN CAN VERDİM, ONLAR KAHKAHA ATTI!
-p ÖLDÜM AMA GÜLMEYİ BIRAKMADIM!
-c CENAZEMDE GÜLEN İLK EKİP BİZİMKİ!
-c ÖLÜMÜM KOMEDİ DALINDA ADAY!
-c ÖLDÜM DİYORUM, HÂLÂ GÜLÜYORLAR!
-c RESPAWN SÜREM KAHKAHAYLA GEÇTİ! | +lol
-t {c} İLE ÖLDÜM, KAHKAHAYI BASAN BASANA!
-t {c} İLE CİDDİ CİDDİ ÖLDÜM, KİMSE ACIMADI!
-c {c} İLE YERDEYİM, EKİP GÜLMEKTEN YERDE!
-c {c} YERDE YATARKEN BİZ KOPTUK!
-p {c} ÖLDÜ, NEŞEMİZ ÖLMEDİ!
+c ÖLDÜM, GÜLMEKTEN SİNİRLENEMEDİM BİLE!
+c {c} ÖLDÜ, BİZ KOPTUK!
+c BU ÖLÜME GÜLMEYEN BİZDEN DEĞİL!
+c {c} İLE REZİL OLDUM, SES KANALI YIKILDI!
+t GÜLMEYİN, ÖLDÜM BURADA!
+c GÜLERKEN GÖMÜLDÜM, HARİTAYI GÖRMEDİM!
+c {c} YERDE, KAHKAHALAR HAVADA!
 """)
 
 _block("argue_death", 140, "argue death", "rage", """
-t ÖLDÜM, SUÇLUYU DA HEMEN BULDUM!
-t ÖNCE ÖLDÜM, SONRA HESAP SORDUM!
-t RAKİP BENİ ÖLDÜRDÜ, TAKIM BENİ BİTİRDİ!
-p ÖLMEM SUSACAĞIM ANLAMINA GELMİYOR!
-c GRİ EKRANDA AVUKAT TUTTUM! | +lol @comic
-c KATİLİM KARŞIDA, SUÇ ORTAĞI BİZİM TAKIMDA! | @comic
-c ÖLDÜM, KİMSE ÜSTÜNE ALINMIYOR! | @comic
-c ÖLÜM RAPORUNDA TAKIMIN PARMAK İZİ VAR! | @comic
 t {c} İLE ÖLDÜM, ASIL KAVGA SONRA BAŞLADI!
-t {c} İLE YARDIM İSTEDİM, NASİHAT GELDİ!
-c {c} İLE YERDEN BAĞIRIYORUM, DUYAN YOK! | @comic
-p {c} YERDE, BEN HÂLÂ LAF ANLATIYORUM!
+t ÖLDÜM, ŞİMDİ HERKES BENİ DİNLESİN!
+t ÖLÜMÜMÜN SORUMLUSU BU TAKIM!
+t {c} GÖMÜLDÜ, SUÇLU BİZİM TAKIMDA!
+c GRİ EKRANDAN TAKIMA BAĞIRIYORUM!
+t {c} YALNIZ ÖLDÜ, BİR DE KONUŞUYORSUNUZ!
+c ÖLDÜM, EKİP BİRBİRİNE GİRDİ!
 """)
 
 _block("baron_win", 178, "baron win", "win", """
-t BARONU ALDIK, ARKASINDAN MAÇI GETİRDİK!
-t BARON KAPIYI AÇTI, BİZ İÇERİ GİRDİK!
-p ÖNCE BARON, SONRA NEXUS!
-c BARON BİZE UĞUR GETİRDİ, KAZANDIK!
-t {c} İLE BARONU ALDIK, GERİSİ ÇORAP SÖKÜĞÜ!
-p {c} VE BARON VARSA MAÇ BİZİM!
+p BARONU ALDIK, NEXUS'A KADAR EZDİK!
+p {c} İLE BARONU ALDIK, RAKİP ÇÖKTÜ!
+p BARONDAN SONRA BİZİ DURDURAMADILAR!
+p {c} MOR GÜÇLE GELDİ, NEXUS YIKILDI!
+p BARON GELDİ, MAÇI SÖKÜP ALDIK!
+p {c} VE BARON, RAKİP İÇİN KÂBUS!
 """)
 
 _block("shutdown_win", 172, "shutdown win", "gold", """
-t ÖDÜL BENİM CEPTE, GALİBİYET BİZİM HANEDE!
-t SERİSİNİ BİTİRDİM, MAÇINI DA BİTİRDİK!
-p SHUTDOWN GELDİ, ARDINDAN MAÇ GELDİ!
-c ALTINI ALDIM, MAÇI ALDIM, PARA ÜSTÜ KALSIN!
-t {c} İLE EN İYİLERİNİ DÜŞÜRDÜM, MAÇ BİZE KALDI!
-c {c} İLE ÖDÜLÜ KAPTIM, KAZANAN DA BİZDİK!
+p SERİSİNİ DE BİTİRDİK, MAÇINI DA!
+p {c} ŞİŞMİŞİ İNDİRDİ, MAÇ BİZE GELDİ!
+p EN GÜVENDİKLERİ ADAMI GÖMDÜK, KAZANDIK!
+p {c} İLE ADAMI PATLATTIM, RAKİP ÇÖZÜLDÜ!
+p ŞİŞMİŞ ADAM BİLE ONLARI KURTARAMADI!
+p {c} SERİYİ KESTİ, MAÇ BİZİM OLDU!
 """)
 
 # ===================================================================== Shorts: shooters
 
 _block("clutch", 92, "clutch shooter", "power", """
-t NEFESİMİ TUTTUM, CLUTCH GELDİ!
-t TAKIM DÜŞTÜ, BÜTÜN İŞ BANA KALDI!
-t TEK BAŞIMA KALDIM, PANİK ONLARDA BAŞLADI!
-t YALNIZDIM, SAYICA AZDIM, GERİ ADIM ATMADIM!
+p TAKIM YERDE, KALANLARI BEN BİÇERİM! | -death
+p {c} İLE TEK BAŞIMA LOBİYİ SİLDİM!
+p {v} KALDIM, HEPSİNE MEZAR OLDUM! | -death
+p {c} TEK KALDI, RAKİP KAÇACAK YER ARADI!
+t TAKIM ÖLDÜ, YİNE İŞ BANA KALDI!
+p CLUTCH ATTIM, LOBİ SUSTU!
+p {c} İLE SON ADAM BENİM, GELİN! | -death
+t YATIN SİZ, BEN HALLEDERİM!
+p HEPİNİZE TEK BAŞIMA YETERİM! | -death
+p {c} YALNIZ DA ÖLDÜRÜR!
 p CLUTCH DEDİĞİN BÖYLE ALINIR!
-p HERKES DÜŞTÜ, BEN HÂLÂ BURADAYIM!
-p SON KİŞİYE GÜVENİN, SON KİŞİ BENİM!
-c CLUTCH GELDİ, SANDALYEDEN DÜŞTÜM! | @comic
-c TAKIM İZLİYOR, ELLERİM TERLİYOR! | @comic
-c SEYİRCİ ÇOK, OYUNCU TEK: BEN! | @comic
-c KALBİM AYAK SESİMDEN YÜKSEK ATIYOR! | @comic
-t {v} DEDİLER, KOLAY SANDILAR!
-c {v} KALDIM, KİMSE ODAYA GİRMESİN! | @comic -death
-t {c} İLE TEK KALDIM, KAÇMAK AKLIMA GELMEDİ!
-t {c} İLE YALNIZ KALDIM, ODAYI BEN DOLDURDUM!
-p {c} İLE SON ADAM BENİM, BUYURUN GELİN!
-p {c} İLE CLUTCH, TAKIMA BEDAVA DERS!
-c {c} İLE TEK BAŞIMAYIM, EKİP YORUM YAPIYOR! | @comic
+c TAKIM YERDEN BAĞIRIYOR, BEN KESİYORUM!
+p {c} İLE CLUTCH, ADAMLAR ÇILDIRDI!
+p TEK KİŞİ KALDIM, YİNE ONLAR KORKTU!
+p {c} VARKEN TAKIM DÜŞSE DE BİTMEZ!
 """)
 
 _block("fps_multi", 86, "fps_multi shooter", "aim", """
-t BİRİ DAHA, BİRİ DAHA DERKEN {n} KILL OLDU!
-t SIRAYLA GELDİLER, SIRAYLA GİTTİLER!
-t MERMİM AZALDI, ONLAR DAHA ÇOK AZALDI!
-t BİR SES DUYDUM, DÖNDÜM, {n} KILL ALDIM!
-p {n} KILL, ŞARJÖR HÂLÂ SICAK!
-p KARŞIMA ÇIKAN LİSTEYE YAZILDI!
+p {n} KİŞİYİ TARADIM, LOBİ BOŞALDI!
+p TEK ŞARJÖRLE BÖLGEYİ TEMİZLEDİM! | =
 p TARADIM, DOLDURDUM, TEKRAR TARADIM!
-p BU AÇIYI BANA BIRAKMAYACAKTINIZ!
-p SİPERDEN KAFAYI ÇIKARAN DÜŞTÜ!
-c BU KADAR KILL İÇİN FAZLA MESAİ YAZIN! | @comic
-c KENDİ ADIMI OKUMAKTAN YORULDUM, {n} KILL! | @comic
-c ŞARJÖR BİTTİ, KEYFİM BİTMEDİ! | @comic
-t {c} İLE GİRDİM, BÖLGEDE SES KALMADI!
-p {c} İLE {n} KILL, MAHALLE BOŞALDI!
-c {c} İLE DOLDURDUM BOŞALTTIM, MESAİ BİTTİ! | @comic
+p {c} İLE LOBİYİ HARİTADAN SİLDİM!
+p {c} GELDİ, {n} KİŞİ GÖMÜLDÜ!
+p SİPERDEN ÇIKAN ÖLDÜ, ÇIKMAYAN DA!
+p {c} İLE {n} KILL, KATLİAM BU!
+p KARŞIMA ÇIKANI BİÇTİM!
+p {c} MERMİ SAYMIYOR, ADAM SAYIYOR!
+c {n} KİŞİ KESTİM, TAKIM HÂLÂ KORKUYOR!
+p LOBİDE NEFES ALAN KALMADI!
+p {c} İLE {n} KİŞİNİN FİŞİNİ ÇEKTİM!
+c KAÇ KİŞİ ÖLDÜRDÜM, BEN DE SAYAMADIM!
+p SIRAYLA GELİN, HEPİNİZE MERMİ VAR! | -death
+p {c} TARADI, BÖLGE SESSİZ!
 """)
 
 _block("headshot", 68, "headshot shooter", "aim", """
-t KASKA GÜVENDİ, KAFADAN GİTTİ!
-t KAFAYI ÇIKARDI, GERİ ÇEKEMEDİ!
-t BİR ANLIK BAKTI, SON BAKIŞI OLDU!
-t BENİ GÖRDÜ MÜ BİLMEM, BEN KAFASINI GÖRDÜM!
-p NOKTA ATIŞI, KAFADAN, KONU KAPANDI!
-p NİŞAN KAFADA, GERİSİ TEFERRUAT!
-p SELAM VERDİM, TAM ALNINDAN!
-p KAFA HİZASINI BULDUM, GERİSİ KOLAYDI!
-c KAFADAN VURDUM, KASK İADE EDİLSİN! | @comic
-c NİŞAN DEĞİL BU, RANDEVULU ATIŞ! | @comic
-p {c} İLE KAFADAN, KASKA BAKMADAN!
-t {c} İLE NİŞAN ALDIM, KAFAYI BULDUM!
-c {c} İLE HEADSHOT ALDIM, BERBERLİĞE BAŞLIYORUM! | @comic
+p KAFAYI ÇIKARAN KAFADAN YER!
+p {c} İLE KAFADAN TEK ATTIM!
+p KASK TAKSAN NE OLUR?! KAFADAN GİTTİN!
+p KAFASINI GÖRDÜĞÜMÜ İNDİRİRİM!
+p {c} NİŞAN ALDI, ADAM YIĞILDI!
+p TAM KAFADAN, KONUŞMAYA GEREK YOK!
+p {c} KAFADAN SİLİYOR!
+p ALNININ ORTASINA BIRAKTIM!
+t HİLE DİYEN GELSİN İZLESİN!
+p {c} İLE BİR MERMİ, BİR KAFA!
+p KAFA GÖSTERME, AFFETMEM!
+p TEK MERMİ YETTİ, ADAM YOK!
+p {c} KARŞISINDA KAFA ÇIKARILMAZ!
+c RAKİP HİLE DİYE AĞLIYOR!
+p {c} NEREDEN VURDU, ADAM GÖREMEDİ!
 """)
 
 _block("defense", 67, "defense shooter", "guard", """
-t GİRMEK İSTEDİLER, KAPIDA KALDILAR!
-t ÜSTÜMÜZE GELDİLER, YERİMİZDEN OYNAMADIK!
-t DALGA DALGA GELDİLER, DUVARA ÇARPTILAR!
-p BU NOKTADAN GEÇİŞ YOK, GERİ DÖNÜN!
-p KAPIYI TUTUYORUM, ANAHTAR BENDE!
-p HATTI TUTTUK, GELEN GERİ DÖNSÜN!
-c KAPIDAKİ GÜVENLİK BENİM, LİSTEDE ADINIZ YOK! | @comic
-c BURASI TAPULU ARAZİ, GİRMEYİN! | @comic
-c SİPERE KİRA SÖZLEŞMESİ YAPTIM! | @comic
-c MİSAFİR SEVERİM AMA BURAYA OLMAZ! | @comic
-t {c} İLE YERİMİ SEVDİM, BIRAKMADIM!
-p {c} İLE NÖBETTEYİM, GEÇEN YOK!
-c {c} İLE KAPICI OLDUM, KİMSEYE AÇMIYORUM! | @comic
+p BURADAN GEÇMEK İSTEYEN GÖMÜLÜR!
+p BURAYA GİRİŞ YASAK! TEK BAŞIMA SAVUNDUM! | =
+p {c} BURADAYSA GEÇEMEZSİNİZ!
+p ÜSTÜME GELEN GERİ DÖNEMİYOR!
+p {c} İLE DUVAR GİBİYİM, DENEYİN! | -death
+t TAKIM NEREDE?! HATTI BEN TUTUYORUM!
+p {c} MEVZİYİ BIRAKMAZ, GELENİ KESER!
+p BİR ADIM ATARSANIZ HEPİNİZİ TARARIM! | -death
+p BURASI BENİM, GİREN ÖLÜR!
+p {c} İLE KİMSEYİ İÇERİ SOKMADIM!
+c HER YERDEN GELİYORLAR, HÂLÂ TUTUYORUZ!
+p BU NOKTA DÜŞMEZ!
+p {c} VARKEN BU HAT YIKILMAZ!
+p SALDIRAN PİŞMAN OLDU!
+p {c} İLE DALGA DALGA GELENİ ERİTTİM! | +kill
 """)
 
 _block("extract", 65, "extract shooter", "run", """
-t ÇANTAYI DOLDURDUM, SAĞ SALİM ÇIKTIM!
-t ÇIKAMAYIZ DİYORDUK, TAHLİYE GELDİ!
-t DALDIĞIM YERDEN CANLI ÇIKTIM, BEN DE ŞAŞKINIM!
-p TAHLİYE TAMAM, GANİMET BENDE!
-p SESSİZCE GİRDİM, ZENGİN ÇIKTIM!
-c TAHLİYE OLDUM, ÜSTÜMÜ ARAMAYIN! | @comic
-c ÇANTAM AĞIR, VİCDANIM HAFİF! | @comic
-t {c} İLE KAÇIŞ YOLU ARADIM, TAHLİYE BULDUM! | -death
-p {c} İLE VURDUM, TOPLADIM, KAYBOLDUM!
-c {c} İLE ÇIKTIM, MÜZE SOYMUŞ GİBİYİM! | @comic
+p ÇIKIŞI ALDIM, KİMSE DURDURAMADI! | -death
+p {c} İLE GANİMETİ SÖKÜP ÇIKTIM!
+p LOBİYİ SOYDUM, ÇIKTIM GİTTİM!
+p {c} GİRDİ, ALDI, ÇIKTI! | -death
+p ÇIKIŞTA PUSU KURANA SELAM OLSUN! | -death
+t TAKIMI BEKLESEM ÇIKAMAZDIM! | -death
+p {c} İLE TAHLİYE TAMAM, LOBİ AĞLASIN! | -death
+c HERKES BENİ ARIYOR, BEN ÇIKTIM BİLE!
+p ÖLDÜREMEDİNİZ, ÇANTAYLA ÇIKTIM!
+p {c} SAĞ ÇIKTI, GANİMET BENDE! | -death
+p GANİMET BENİM, PEŞİME DÜŞMEYİN! | -death
+p {c} İLE ÇIKIŞA KADAR KİMSE DAYANAMADI! | -death
+p TAHLİYE BENİM, LOBİ SİZE KALSIN! | -death
+t KALBİM AĞZIMDA ÇIKTIM, BU NE LOBİ?!
+p {c} VARSA BAŞKASINA GANİMET YOK! | -death
 """)
 
 _block("extract_fail", 64, "extract_fail shooter", "sad", """
-t ÇANTA DOLDU, BEN ÇIKAMADIM!
-t KAPIYA KADAR GELDİM, KAPIDA KALDIM!
-c ÇANTAMI RAKİBE EMANET ETTİM! | @comic
-c ZENGİNLİĞİM TAHLİYEYE KADAR SÜRDÜ! | @comic
-p ÇIKAMADIM AMA KOLAY DA VERMEDİM!
-t {c} İLE ZENGİNDİM, BİR TAHLİYE UZAĞIMDAYDI!
+t HER ŞEYİM GİTTİ, KLAVYEYİ KIRACAĞIM!
+t {c} İLE ÇIKIŞA İKİ ADIM KALA YANDIM!
+t O KADAR TOPLADIM, HEPSİ ÇÖP OLDU!
+t {c} GİTTİ, ÇANTA GİTTİ, BİTTİM!
+p GANİMETİ GERİ ALACAĞIM, BEKLEYİN!
+c TAHLİYEYİ KİM KAÇIRDI?! BEN DEĞİLİM!
+t {c} YANIYOR, TAHLİYE NEREDE?!
 """)
 
 _block("revive", 56, "revive shooter", "power", """
-t ÖLDÜ SANDILAR, BEN AYAĞA KALDIRDIM!
-p YERDEKİNİ BIRAKMAM, KALDIRIR GİDERİM! | -death
-c DOKTOR GELDİ, SIRAYA GİRİN! | @comic
-c İLK YARDIM BENDEN, FATURA SONRA! | @comic
-t {c} İLE KURŞUNA GİRDİM, ARKADAŞIMI KALDIRDIM!
+p DÜŞENİ KALDIRDIM, SAVAŞ DEVAM! | -death
+c ÖLÜP DURMAYIN, KALDIRMAKTAN YORULDUM!
+p {c} VARKEN KİMSE YERDE KALMAZ!
+p {c} MERMİ ALTINDA ADAM KALDIRDI!
+t BİR DAHA KALDIRMAM, DİKKAT EDİN!
 """)
 
 # ===================================================================== what the voice channel says about a play
 
 _block("praise", 37, "cue_praise", "power", """
-t BİZ KOLAY KOLAY ÖVMEYİZ, BU SEFER ÖVDÜK!
-t LAF SOKMAYI BEKLEDİK, ÖVGÜ ÇIKTI!
-p SES KANALINDAN TAM NOT ÇIKTI!
-p ALKIŞI ALAN SAHNE BU, BUYURUN!
-c ÖVGÜYÜ KAYDETTİM, YARIN İNKÂR EDERLER! | @talk
-c EKİP ÖVDÜ, BU KLİP ÇERÇEVELENİR! | @talk
-t {c} MAÇINDA BİR ÖVGÜ DUYDUM, KAYDA ALDIM! | @talk
-c {c} İLE OYNADIK, ÖVGÜLER HAVADA UÇTU! | @talk
+c BU EKİP ÖVDÜYSE KIYAMET KOPACAK!
+p {c} İLE HERKESİ KONUŞTURDUM!
+p ÖVGÜYÜ ALDIK, RAKİP AĞLASIN!
+c {c} ÖVGÜ ALDI, EKİP KAFAYI YEMİŞ!
+p BÖYLE OYNAYANA LAF YOK!
+p EKİP BİLE ÖVDÜ, GERİSİNİ DÜŞÜNÜN!
 """)
 
 _block("nice_try", 50, "cue_nice_try", "comic", """
-t DENEDİ, OLMADI, NEZAKETEN TEBRİK ETTİK!
-p DENEMEK BEDAVA, BAŞARMAK AYRI İŞ!
-c ÇABAYA SAYGIM VAR, SONUCA YOK!
-t {c} MAÇINDA CESUR BİR DENEME, KÖTÜ BİR SONUÇ!
-c {c} İLE İZLEDİM, DENEME PUANI VERDİM!
+p İYİ DENEDİN, HÂLÂ KÖTÜSÜN!
+p BU HAMLE BİZE SÖKMEZ!
+p {c} KARŞISINDA BU NUMARA YEMEZ!
+p DENEDİ, ELİ BOŞ KALDI!
+p {c} BU OYUNA GELMEZ!
 """)
 
 _block("carry", 50, "cue_carry", "power", """
-t HERKES OYNUYOR, YÜK TEK KİŞİNİN SIRTINDA!
-p BU TAKIMIN BELİ AĞRIYOR, SEBEBİ BELLİ!
-c TAŞIMA ÜCRETİ AYRI, PARÇA BAŞI ALINIR! | @comic
-c NAKLİYE FİRMASI KURDUK, İLK YÜK BU MAÇ! | @comic
-t {c} İLE OYUNA GİRDİK, NAKLİYECİLİK BAŞLADI! | @comic
-p {c} MAÇINDA TAKIMI KİM TAŞIYOR, BELLİ!
+c HERKES OYNUYOR, YÜK TEK KİŞİNİN SIRTINDA!
+c BU TAKIMI TAŞIYANIN BELİ KIRILDI!
+t BU TAKIMI TAŞIMAK İŞKENCE!
+c {c} MAÇINDA BİRİ TAŞIYOR, KALANI UYUYOR!
+p {c} VARSA TAKIM TAŞINIR!
+c YATANLAR SUSSUN, TAŞIYAN KONUŞSUN!
 """)

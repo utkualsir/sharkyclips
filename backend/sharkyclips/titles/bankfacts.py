@@ -30,7 +30,8 @@ CUES = {
     "cue_no_ulti": r"\bulti\w* (?:var|hazir|geldi) (?:san|zan)\w*|\bultim? yok(?:mus)?\b|\bulti yoktu",
     "cue_sorry": r"\bpardon\b|\bozur dile\w*|\bkusura bakma|\bbenim hata\w*|\bhata bende\b",
     "cue_sold": r"\bsatti(?:n|lar|niz)?\b|\bsatiyor\w*|\bsatildi[km]\b|\bbeni sat\w*",
-    "cue_mute": r"\bmute\b|\bmutele\w*|\bsessize al\w*",
+    "cue_mute": r"\bmute (?:u )?(?:att?i[mk]|atiyorum|atiyoruz|bastim|yedin\w*)\b|\bmuteledi[mk]\b|\bmuteliyorum\b|\bsessize ald[iu][mk]\b",
+    "cue_duo": r"\bduom\w*|\bduo(?:mla|yla|muz)?\b",
     "cue_swarm": r"\bkac (?:tane|kisi) (?:geliyor|gelmis|geldi)|\b(?:iki|uc|dort|bes|\d) kisi (?:benim|bana|ustume|basimda)",
     "cue_tower_shot": r"\bkule\w* (?:\w+ )?(?:bana|beni) vur\w*",
     "tower": r"\bkule\w* alt\w* (?:\w+ ){0,2}(?:gir|dal|al|kes|vur|oel)\w*(?:d[iu][mk]|yorum|yoruz)\b|"
@@ -59,6 +60,25 @@ ARGUE = (r"\bmute\b", r"\btrash\b", r"\bsatiyor\w*", r"\b(?:niye|neden) gelm\w+"
          r"\bbana mi dedin\b", r"\breport\w*|\braporla\w*", r"\bsalak\w*", r"\bsifir fayda\b", r"\boynamayi bil\w+",
          r"\bniye (?:girdin|kactin|bekliyorsun)\b", r"\bugrasamam\b")
 LAUGH = r"\b(?:ha ){2,}|\bhaha\w*|\bkahkaha\w*|\bguldurme\w*|\bgulmekten\b"
+
+
+# 1.2.126: what a chat is ABOUT: only when it comes up at least twice in the clip (one word in passing is no topic)
+TOPICS = {
+    "topic_food": r"\byeme[kg]\w*|\bacikt\w+|\bpizza\w*|\bhamburger\w*|\blahmacun\w*|\bkebap\w*|\bkebab\w*|\bmakarna\w*|\bpilav\w*|"
+                  r"\btost\w*|\bkahvalti\w*|\bcorba\w*|\bboerek\w*|\bborek\w*|\bkarnim ac\b",
+    "topic_money": r"\bpara(?:m|n|si|yi|ya|dan|lar\w*|miz|yla)?\b|\blira\w*|\bmaas\w*|\bborc\w*|\bkredi\w*|\bbankaya\b|\bbankadan\b",
+    "topic_school": r"\bokul\w*|\bdersi?m?\b|\bdersler\w*|\bsinav\w*|\boedev\w*|\bodev\w*|\buniversite\w*|\bogretmen\w*|\boegretmen\w*|\bvizeler\w*",
+    "topic_sleep": r"\buyku\w*|\buyudu[mnk]\b|\buyuyama\w*|\buyuyac\w*|\buyandi[mnk]\b|\bsabahladi\w*|\byatac\w*",
+    "topic_patch": r"\bpatch\w*|\byama(?:da|yi|lar|si|dan|nin)?\b|\bnerf\w*|\bbuffla\w*|\bguncelleme\w*",
+    "topic_team": r"\btakim(?:im|imiz|in|a|da|dan|i)?\b|\bteam\w*",
+}
+TOPIC_MIN = {"topic_team": 3}
+# the enemy gave up: only when somebody says so about THEM ("rakip ff attı"); "ff atalım" is our own talk
+ENEMY_FF = (r"\b(?:rakip\w*|karsi\w*|adamlar|onlar|dusman\w*) (?:\w+ ){0,2}(?:ff|teslim|surrender) ?(?:e |a )?"
+            r"(?:att?i(?:lar)?|verdi(?:ler)?|bast?i(?:lar)?|oldu(?:lar)?|etti(?:ler)?|cekti(?:ler)?)\b|"
+            r"\b(?:rakibe|adamlara|onlara|karsiya) (?:\w+ )?ff (?:verdirdi[mk]|attirdi[mk]|bastirdi[mk])\b")
+RANKED = r"\bdereceli\w*|\branked\w*|\blp\b"  # only the creator's note: the game's own data doesn't name the queue
+CARRIED_KILLS, CARRIED_ASSISTS = 1, 3
 
 
 TELLING = (r"\bdikkat ed\w+|\bbana vur\w*|\byapamadim\b|\byardim ed\w*|\bgirmeyin\b|\bgelmeyin\b")
@@ -162,7 +182,25 @@ def _screen_events(c: dict) -> list[dict]:
     return sorted(out, key=lambda e: e["t"])
 
 
-def _events(f: Facts, evs: list[dict], from_match: bool) -> None:
+def _victims(f: Facts, evs: list[dict], names: dict[str, str]) -> None:
+    """{r}: a champion YOU killed (never one you only helped with). Unknown = no slot, never a guess."""
+    kills = [(e, e.get("victim_champion") or names.get(str(e.get("victim") or "").casefold())) for e in evs
+             if _my_kill(e) and e.get("victim")]
+    deaths = [e["t"] for e in evs if e["kind"] == "death"]
+    if "solo" in f:  # a line about the duel names the one you met there
+        kills = [k for k in kills if k[0].get("solo")]
+    elif deaths:  # "X öldü, ben de öldüm": the one that fell before you
+        kills = [k for k in kills if k[0]["t"] <= deaths[-1]]
+    if kills and kills[-1][1]:
+        f.give("r", kills[-1][1])
+
+
+def _names(tl: list[dict]) -> dict[str, str]:
+    """Player -> champion, as the match data itself says it somewhere."""
+    return {str(e["who"]).casefold(): str(e["champion"]) for e in tl if e.get("who") and e.get("champion")}
+
+
+def _events(f: Facts, evs: list[dict], from_match: bool, names: dict[str, str] | None = None) -> None:
     """The facts of the events of one clip (or of the whole match), and of their order."""
     mine = [e for e in evs if _my_kill(e)]
     deaths = [e for e in evs if e["kind"] == "death"]
@@ -198,6 +236,8 @@ def _events(f: Facts, evs: list[dict], from_match: bool) -> None:
                     f.add(f"{k}_mine")
                 if e.get("steal"):
                     f.add(f"{k}_steal", "steal")
+                    if e.get("last_hit"):  # yours was the last hit ("ÇALDIM"), not only the team's ("ÇALDIK")
+                        f.add(f"{k}_steal_mine")
             elif side == "enemy":
                 f.add(f"{k}_enemy")
         elif k == "multikill" and int(e.get("n") or 0) >= 3 and side == "ally" and "a" not in f.values:
@@ -210,6 +250,8 @@ def _events(f: Facts, evs: list[dict], from_match: bool) -> None:
         f.add("death")
         if from_match:
             f.give("e", deaths[-1].get("champion"))
+    if from_match:
+        _victims(f, evs, names or {})
     kills = [e["t"] for e in evs if e["kind"] in ("kill", "multikill")]
     if any(sum(1 for t in kills if s <= t <= s + FIGHT_S) >= FIGHT_KILLS for s in kills):
         f.add("fight")
@@ -286,6 +328,39 @@ def _champion(f: Facts, gid: str | None, match: dict | None, title: str, note: s
             return
 
 
+def _enemy_gave_up(*texts: str) -> bool:
+    return any(re.search(ENEMY_FF, part) for t in texts for part in (heard(x) for x in re.split(r"[.,;:!?\n]", str(t or ""))))
+
+
+def _note_words(f: Facts, note: str) -> None:
+    low = heard(note)
+    if re.search(RANKED, low):
+        f.add("ranked")
+    if re.search(CUES["cue_duo"], low):
+        f.add("cue_duo")
+
+
+def _whole_match(gd: dict, tl: list[dict], match: dict | None) -> bool:
+    """The recording saw the match from its start to its end: only then its numbers are the match's."""
+    if not match or not tl:
+        return False
+    late = float(tl[0].get("game_time") or 1e9) - float(tl[0].get("t") or 0)
+    return late <= LATE_START_S and any(str(e.get("code")) in ("lol_victory", "lol_defeat") for e in gd.get("events") or [])
+
+
+def _share(tl: list[dict]) -> tuple[int, int]:
+    """Your kills and assists."""
+    return (sum(1 for e in tl if _my_kill(e)),
+            sum(1 for e in tl if e["kind"] == "kill" and e.get("side") == "me" and e.get("assist")))
+
+
+def _was_carried(gd: dict, tl: list[dict], match: dict | None) -> bool:
+    if not _whole_match(gd, tl, match) or len(gd.get("matches") or []) != 1:
+        return False
+    kills, assists = _share(tl)
+    return kills <= CARRIED_KILLS and assists <= CARRIED_ASSISTS
+
+
 def _said(f: Facts, text: str, codes: set[str]) -> None:
     low = f" {heard(text)} "
     for name, rx in CUES.items():
@@ -311,6 +386,9 @@ def _said(f: Facts, text: str, codes: set[str]) -> None:
         f.add("scream")
     if len(low.split()) >= 12:
         f.add("talk")
+        for name, rx in TOPICS.items():
+            if len(re.findall(rx, low)) >= TOPIC_MIN.get(name, 2):
+                f.add(name)
 
 
 def _finish(f: Facts, gid: str | None) -> Facts:
@@ -341,7 +419,7 @@ def of_clip(c: dict, *, gid: str | None, project_dir=None, text: str = "", note:
     match = _match_at(gd, start, end)
     inside = [e for e in tl if seen(e["t"])]
     evs = inside if tl else _screen_events(c)
-    _events(f, evs, bool(tl))
+    _events(f, evs, bool(tl), _names(tl))
     _order(f, evs)
     if codes & {"lol_shutdown"}:
         f.add("shutdown")
@@ -357,6 +435,11 @@ def of_clip(c: dict, *, gid: str | None, project_dir=None, text: str = "", note:
     mtl = [e for e in tl if not match or e.get("match") in (None, match.get("file"))]
     if "win" in f and (_comeback(mtl) or _tells_comeback(note)):
         f.add("comeback")
+        if _enemy_gave_up(note, text):
+            f.add("enemy_ff")
+    if "win" in f and _was_carried(gd, mtl, match):
+        f.add("carried")
+    _note_words(f, note)
     _champion(f, gid, match, title, note)
     _said(f, text, codes)
     if gid in SHOOTERS:
@@ -461,8 +544,9 @@ def of_match(clips: list[dict], *, gid: str | None, project_dir=None, note: str 
     if tl:
         _events(f, seen, True)
         f.tokens.discard("solo")
-        f.values.pop("e", None)
-        f.tokens.discard("killer")
+        for slot, fact in (("e", "killer"), ("r", "victim_name")):  # one kill of many says nothing about the match
+            f.values.pop(slot, None)
+            f.tokens.discard(fact)
         if whole:
             _match_numbers(f, gd, tl, match)
     else:
@@ -479,6 +563,11 @@ def of_match(clips: list[dict], *, gid: str | None, project_dir=None, note: str 
     _result(f, match=match, codes=codes if len(ms) <= 1 else set(), note=note, title=title, now=False)
     if "win" in f and (_comeback(tl) or _tells_comeback(note)):
         f.add("comeback")
+        if _enemy_gave_up(note, *(texts or ())):
+            f.add("enemy_ff")
+    if whole and "win" in f and _was_carried(gd, tl, match):
+        f.add("carried")
+    _note_words(f, note)
     _champion(f, gid, match, title, note)
     moods: dict[str, int] = {}
     for c, text in zip(clips, texts or [""] * len(clips)):
@@ -513,14 +602,11 @@ def _match_numbers(f: Facts, gd: dict, tl: list[dict], match: dict | None) -> No
             f.give("e", who)
             f.give("en", n)
     # the final score only when the recording saw the whole match (its start and its end)
-    late = float(tl[0].get("game_time") or 1e9) - float(tl[0].get("t") or 0)
-    ended = any(str(e.get("code")) in ("lol_victory", "lol_defeat") for e in gd.get("events") or [])
     deaths = sum(1 for e in tl if e["kind"] == "death")
     if deaths >= 2:
         f.add("deaths_two")
-    if match and late <= LATE_START_S and ended:
-        kills = sum(1 for e in tl if _my_kill(e))
-        assists = sum(1 for e in tl if e["kind"] == "kill" and e.get("side") == "me" and e.get("assist"))
+    if _whole_match(gd, tl, match):
+        kills, assists = _share(tl)
         f.give("k", kills)
         f.give("d", deaths)
         f.give("as", assists)
