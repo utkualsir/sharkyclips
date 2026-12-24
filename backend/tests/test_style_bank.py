@@ -114,7 +114,7 @@ CLAIMS = {  # what a line says -> one of these facts has to be needed by it
     r"\bquadra": {"quadra", "penta"}, r"\btriple": {"triple", "quadra"}, r"\bdouble": {"double"},
     r"\bkazandik\b|\bgalibiyet\b(?! (?:yok|gelmedi|onlarda|yolda))|\bzafer ekran": {"win", "win_now", "loss", "comeback"},
     r"\bkaybettik\b|\bbozgun": {"loss", "loss_now"}, r"\bilk kan": {"first_blood", "fb_ally", "fb_enemy"},
-    r"\bff (?:gel|ver)": {"ace", "enemy_ff", "cue_ff"}, r"\blp\b": {"ranked"}, r"\bduom": {"cue_duo"}, r"\bcaldi[mk]\b": {"steal", "baron_steal", "dragon_steal", "baron_steal_mine",
+    r"\bff (?:gel|ver)": {"ace", "enemy_ff", "cue_ff"}, r"\blp\b": {"ranked"}, r"\bduom": {"cue_duo", "cue_duo_sold"}, r"\bcaldi[mk]\b": {"steal", "baron_steal", "dragon_steal", "baron_steal_mine",
                                                                                               "dragon_steal_mine"},
     r"\bbaronu? caldim": {"baron_steal_mine"}, r"\bejderi? caldim": {"dragon_steal_mine"},
     r"\bshutdown": {"shutdown"}, r"\bheadshot": {"headshot"}, r"\bclutch": {"clutch"},
@@ -216,8 +216,8 @@ def test_no_pun_no_poem_and_no_calm_sentence():
     for bad in ("KOMŞULAR POLİSİ ARAMAYIN!", "PROMOSYONLU PENTA!", "BU MAÇ ROMANA DÖNDÜ!", "SOHBET EDELİM BARİ!", "BARONU RAHAT RAHAT ALDIK!",
                 "BİR ÇAY KOYUN!", "KEYFİM BİTMEDİ!", "FATURASI AĞIR OLDU!"):
         assert any(re.search(rx, guidewrite.fold(bad)) for rx in stylebank.FORBIDDEN), bad
-    for good in ("ÇAYIR", "KİRALIK KATİL", "KIRACAĞIM"):  # (whole words only: "kiracağım" is a threat, no rent)
-        assert good == "KİRALIK KATİL" or not any(re.search(rx, guidewrite.fold(good)) for rx in stylebank.FORBIDDEN), good
+    for good in ("ÇAYIR", "KIRACAĞIM"):  # (whole words only: "kiracağım" is a threat, no rent)
+        assert not any(re.search(rx, guidewrite.fold(good)) for rx in stylebank.FORBIDDEN), good
 
 
 def test_a_title_is_short():
@@ -457,7 +457,9 @@ def test_the_match_file_says_who_fell_and_whose_last_hit_it_was():
 
 
 @pytest.mark.parametrize("note, yes", [("geriden geldik, rakip ff attı", True), ("geriden gelip kazandık, rakibe ff verdirdik", True),
-                                       ("geriden gelip kazandık, bizimkiler ff atalım diyordu", False), ("geriden gelip kazandık", False)])
+                                       ("geriden gelip kazandık, bizimkiler ff atalım diyordu", False), ("geriden gelip kazandık", False),
+                                       ("geriden geldik. rakip ff attı mı ya", False), ("geriden geldik, rakip ff attı?", False),
+                                       ("geriden geldik, rakip ff attı mı bilmiyorum", False), ("geriden geldik, rakip ff attı sandım", False)])
 def test_the_enemy_gave_up_only_when_somebody_says_so(tmp_path, note, yes):
     f = bankfacts.of_clip(CLIP, gid="lol", project_dir=_match(tmp_path, []), note=note)
     assert "comeback" in f and ("enemy_ff" in f) is yes
@@ -474,6 +476,53 @@ def test_a_free_win_needs_the_whole_match_and_next_to_nothing_from_you(tmp_path)
     assert "carried" not in of([{**START, "game_time": 900.0}])  # the start was not seen
     f = bankfacts.of_clip(CLIP, gid="lol", project_dir=_match(tmp_path, [START], **OVER), note="dereceli maç")
     assert {"carried", "ranked"} <= f.tokens
+    baron = {"kind": "baron", "side": "me", "t": 118.0, "steal": True}
+    assert "carried" not in of([START, {**baron, "last_hit": True}])  # the baron was yours
+    assert "carried" not in of([START, {"kind": "first_blood", "side": "me", "t": 150.0}])
+    lines = [ln for ln in bank.lines() if "carried" in ln.needs]
+    assert lines and all({"kill", "baron_mine", "dragon_mine"} <= ln.conflicts for ln in lines)  # never over a clip that shows you doing it
+
+
+def test_an_objective_of_the_team_is_not_your_champions_play(tmp_path):
+    def titles(kind, side):
+        f = bankfacts.of_clip(CLIP, gid="lol", project_dir=_match(tmp_path, [{"kind": kind, "side": side, "t": 118.0, "champion": "Jinx"}]))
+        return {ln.text for ln in bank.lines() if ln.situation == kind and ln.needs <= f.tokens and not ln.conflicts & f.tokens}
+
+    for kind, play in (("baron", "{c} VURDU, KOCA BARON YIKILDI!"), ("dragon", "{c} VURDU, EJDER YERE ÇAKILDI!")):
+        assert play in titles(kind, "me") and play not in titles(kind, "ally")
+        assert len(titles(kind, "ally")) >= 8 and any("{c}" in x for x in titles(kind, "ally"))
+    you = re.compile(r"^\{c\} (?:VURDU|DALDI|GELDİ|GİRDİ|YETİŞTİ|EJDERİ|BARONA|ÇUKURA|SON VURUŞ)")
+    for ln in bank.lines():
+        if ln.kind == "title" and ln.situation in ("baron", "dragon", "baron_steal", "dragon_steal") and you.search(ln.text):
+            assert any(n.endswith("_mine") for n in ln.needs), ln.text
+
+
+def test_two_matches_never_mix_who_plays_what(tmp_path):
+    tl = [{**KILL, "t": 115.0, "victim": "Foe", "match": "a.json"}, {"kind": "death", "side": "me", "t": 50.0, "who": "Foe", "champion": "Teemo", "match": "a.json"},
+          {"kind": "death", "side": "me", "t": 900.0, "who": "Foe", "champion": "Zed", "match": "b.json"}]
+    tl[0].pop("victim_champion", None)
+    ms = [{"file": "a.json", "champion": "Ahri"}, {"file": "b.json", "champion": "Ahri"}]
+    f = bankfacts.of_clip(CLIP, gid="lol", project_dir=_match(tmp_path, tl, matches=ms))
+    assert f.values.get("r") == "Teemo"
+
+
+@pytest.mark.parametrize("said", [
+    "param yetmiyor kanka item alamıyorum para lazım bana bir kill daha verin de çıkalım artık şuradan",
+    "hook yemekten bıktım artık ya ulti yemek istemiyorum kanka şu adamı biri tutsun lütfen ya",
+    "şimdi sana ders vereceğim gel buraya bu da sana ders olsun kanka bak nasıl vurdum adama",
+    "takım çok iyi oynuyor bizim takım süper kanka bu takım kazanır helal olsun hepinize valla"])
+def test_game_talk_is_no_topic(said):
+    f = bankfacts.of_clip(CLIP, gid="lol", text=said).tokens
+    assert not [ln.text for ln in bank.lines() if ln.situation.startswith("topic_") and ln.needs - {"champ"} <= f]
+
+
+def test_words_prove_only_what_they_say():
+    def f(said="", note=""):
+        return bankfacts.of_clip(CLIP, gid="lol", text=said, note=note).tokens
+
+    assert "cue_duo_sold" in f("ya duom beni sattı yine") and "cue_duo_sold" not in f("duom çok iyi oynadı. bizi sattılar ya")
+    assert "cue_no_ff" in f("ff atmayalım çeviririz") and "cue_no_ff" not in f("ff atalım bitsin")
+    assert "ranked" not in f(note="dereceli değil normal maç") and "ranked" in f(note="dereceli maç")
 
 
 @pytest.mark.parametrize("said, topic", [

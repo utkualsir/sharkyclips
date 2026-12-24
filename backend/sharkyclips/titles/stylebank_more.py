@@ -537,11 +537,11 @@ UYKUYU BIRAK, MAÇA BAK
 _hook("topic_patch", "talk topic_patch", "rage", """
 BU YAMA OYUNU BOZDU
 """)
-_hook("topic_team", "talk topic_team", "rage", """
+_hook("topic_team", "talk argue topic_team", "rage", """
 BU TAKIMI KİM KURDU
 """)
 _hook("carried", "win carried", "win", """
-HİÇBİR ŞEY YAPMADIM, KAZANDIK
+HİÇBİR ŞEY YAPMADIM, KAZANDIK | -kill -baron_mine -dragon_mine
 """)
 _hook("clutch", "clutch shooter", "power", """
 SON ADAM BENİM, İZLE | -death

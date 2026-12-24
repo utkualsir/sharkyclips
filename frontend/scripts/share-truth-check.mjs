@@ -56,6 +56,21 @@ try {
     if (await page.locator(id("shs-confirm")).count()) fail("a confirm line promises something");
     const [a, z] = [await page.locator(id("shs-why")).boundingBox(), await btn.boundingBox()];
     if (z.y - (a.y + a.height) > 200) fail(`the reason is ${Math.round(z.y - a.y - a.height)} px away`);
+    // the same clip already out on another picked platform (the server then says "already"): still the real reason
+    let mixed = 0;
+    await page.route("**/api/share/*/plan", async (route) => {
+      const res = await route.fetch();
+      const plan = await res.json();
+      for (const r of plan.rows) if (r.skipped === "cant" && r.dropped?.length) mixed += ((r.skipped = "already"), 1);
+      await route.fulfill({ response: res, json: plan });
+    });
+    const tile = page.locator(".shs-tile", { hasText: "TikTok" });
+    await tile.click();
+    await tile.click();
+    for (let i = 0; i < 40 && !mixed; i++) await page.waitForTimeout(150);
+    await page.waitForTimeout(500);
+    const now = [(await btn.textContent()).trim(), (await page.locator(id("shs-why")).textContent()).trim()];
+    if (!mixed || now[0] !== says || now[1] !== why) fail(`shared elsewhere already, the reason got lost: ${JSON.stringify(now)} (${mixed})`);
     await browser.close();
     process.exit(0);
   }

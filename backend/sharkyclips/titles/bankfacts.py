@@ -38,6 +38,7 @@ CUES = {
              r"\bdive (?:at|la)\w*(?:[dt][iu][mk]|yorum|yoruz)\b",  # you went in ("kule altında bekleyin" is no dive)
     "cue_how_died": r"\b(?:nasil|neden|niye|nereden) oeldum\b",
     "cue_ff": r"\bff\b|\bffley\w*|\bteslim olalim\b|\boyunu verelim\b",
+    "cue_no_ff": r"\b(?:ff|teslim) (?:atma\w*|basma\w*|verme\w*|olma\w*|yok)\b",
     "cue_dodge": r"\bdodge ?(?:ladim|attim|ledim|ettim)\b|\bhepsini dodge\w*|\b(?:sweet|guzel|temiz|iyi) dodge\b",
     "cue_praise": r"\bcok guzel\b|\bcok iyi(?:sin)?\b|\btemiz (?:is|boyle|oynadi\w*)\b|\bhelal\b|\bbravo\b|\bmukemmel\b|\beline saglik\b|"
                   r"\bguzel(?:di)? kanka\b|\bne guzel (?:yap|oyna|at)\w+",
@@ -73,10 +74,15 @@ TOPICS = {
     "topic_team": r"\btakim(?:im|imiz|in|a|da|dan|i)?\b|\bteam\w*",
 }
 TOPIC_MIN = {"topic_team": 3}
+# the same words about the GAME: "hook yemekten", "ders vereceğim", gold that is short for the next item
+GAME_TALK = (r"\b(?:(?:hook|ulti|stun|skill|yeteneg|yetenek|hasar|damage|dayak|tokat|sopa|cc|grab|kombo|mermi|kursun|headshot|gank|"
+             r"slow|root|combo|flash)\w{0,4}|[qwer]) (?:\w+ )?ye(?:mek|mey|me[ds])\w*|\bders\w* (?:ver|ol|al|cikar)\w*")
+GAME_MONEY = r"\bitem\w*|\bgold\w*|\baltin\w*|\besya\w*|\bfarm\w*|\bminyon\w*|\bbase\w*|\brecall\w*|\bcreep\w*|\bkule\w*|\bsilah\w*|\bloot\w*"
 # the enemy gave up: only when somebody says so about THEM ("rakip ff attı"); "ff atalım" is our own talk
 ENEMY_FF = (r"\b(?:rakip\w*|karsi\w*|adamlar|onlar|dusman\w*) (?:\w+ ){0,2}(?:ff|teslim|surrender) ?(?:e |a )?"
             r"(?:att?i(?:lar)?|verdi(?:ler)?|bast?i(?:lar)?|oldu(?:lar)?|etti(?:ler)?|cekti(?:ler)?)\b|"
             r"\b(?:rakibe|adamlara|onlara|karsiya) (?:\w+ )?ff (?:verdirdi[mk]|attirdi[mk]|bastirdi[mk])\b")
+UNSURE = r"\b(?:mi|mu|miydi|muydu|sandi\w*|saniyo\w*|zannet\w*|bilmi\w*|herhalde|galiba|belki|keske|olsa\w*|atsa\w*|verse\w*|yoksa)\b"
 RANKED = r"\bdereceli\w*|\branked\w*|\blp\b"  # only the creator's note: the game's own data doesn't name the queue
 CARRIED_KILLS, CARRIED_ASSISTS = 1, 3
 
@@ -329,15 +335,28 @@ def _champion(f: Facts, gid: str | None, match: dict | None, title: str, note: s
 
 
 def _enemy_gave_up(*texts: str) -> bool:
-    return any(re.search(ENEMY_FF, part) for t in texts for part in (heard(x) for x in re.split(r"[.,;:!?\n]", str(t or ""))))
+    """Said about them as a fact: a question ("rakip ff attı mı?") or a guess proves nothing."""
+    for t in texts:
+        for part, stop in re.findall(r"([^.,;:!?\n]+)([.,;:!?\n]?)", str(t or "")):
+            low = heard(part)
+            if stop != "?" and re.search(ENEMY_FF, low) and not re.search(UNSURE, low):
+                return True
+    return False
+
+
+def _duo_sold(text: str) -> bool:
+    """Your duo is the one who sold you: both in ONE sentence ("duom çok iyi oynadı. bizi sattılar" is about others)."""
+    return any(re.search(CUES["cue_duo"], x) and re.search(CUES["cue_sold"], x) for x in map(heard, re.split(r"[.,;:!?\n]", str(text or ""))))
 
 
 def _note_words(f: Facts, note: str) -> None:
     low = heard(note)
-    if re.search(RANKED, low):
+    if re.search(RANKED, low) and not re.search(r"\b(?:dereceli|ranked)\w* degil|\bnormal (?:mac|oyun)\w*", low):
         f.add("ranked")
     if re.search(CUES["cue_duo"], low):
         f.add("cue_duo")
+    if _duo_sold(note):
+        f.add("cue_duo_sold")
 
 
 def _whole_match(gd: dict, tl: list[dict], match: dict | None) -> bool:
@@ -357,6 +376,8 @@ def _share(tl: list[dict]) -> tuple[int, int]:
 def _was_carried(gd: dict, tl: list[dict], match: dict | None) -> bool:
     if not _whole_match(gd, tl, match) or len(gd.get("matches") or []) != 1:
         return False
+    if any(e.get("side") == "me" and (e["kind"] in ("first_blood", "ace") or e.get("last_hit") or e.get("steal")) for e in tl):
+        return False  # you took something for the team
     kills, assists = _share(tl)
     return kills <= CARRIED_KILLS and assists <= CARRIED_ASSISTS
 
@@ -366,6 +387,8 @@ def _said(f: Facts, text: str, codes: set[str]) -> None:
     for name, rx in CUES.items():
         if re.search(rx, low):
             f.add(name)
+    if _duo_sold(text):
+        f.add("cue_duo_sold")
     if len(re.findall(r"\bhayir\b", low)) >= 2:
         f.add("cue_no_no")
     if "cue_how_died" in f:
@@ -386,8 +409,11 @@ def _said(f: Facts, text: str, codes: set[str]) -> None:
         f.add("scream")
     if len(low.split()) >= 12:
         f.add("talk")
+        chat = re.sub(GAME_TALK, " ", low)
         for name, rx in TOPICS.items():
-            if len(re.findall(rx, low)) >= TOPIC_MIN.get(name, 2):
+            if name == "topic_money" and re.search(GAME_MONEY, low):
+                continue
+            if len(re.findall(rx, chat)) >= TOPIC_MIN.get(name, 2):
                 f.add(name)
 
 
@@ -419,7 +445,9 @@ def of_clip(c: dict, *, gid: str | None, project_dir=None, text: str = "", note:
     match = _match_at(gd, start, end)
     inside = [e for e in tl if seen(e["t"])]
     evs = inside if tl else _screen_events(c)
-    _events(f, evs, bool(tl), _names(tl))
+    # who plays what: only from this clip's own match (the same player can have another champion in the next one)
+    _events(f, evs, bool(tl), _names([e for e in tl if match and e.get("match") in (None, match.get("file"))]
+                                     if len(gd.get("matches") or []) > 1 else tl))
     _order(f, evs)
     if codes & {"lol_shutdown"}:
         f.add("shutdown")

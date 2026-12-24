@@ -254,14 +254,14 @@ _block("baron", 74, "baron", "power", """
 p BARON BİZDE, KAÇACAK DELİK ARAYIN!
 p {c} İLE BARONU PARÇALADIK!
 p BARONU DEVİRDİK, KULELERİ DE GÖMERİZ!
-p {c} BARONA DALDI, RAKİP BAKAKALDI!
+p {c} BARONA DALDI, RAKİP BAKAKALDI! | +baron_mine
 p BARON GÜCÜ BİZDE, KULELER YIKILACAK!
 p {c} MOR GÜÇLE GELİYOR, KAÇIN! | -death
 p BARONU ERİTTİK, HARİTA ARTIK BİZİM!
 p {c} İLE BARONU ALDIK, FF ATIN ARTIK!
 c BARONU ALDIK, HÂLÂ BİRBİRİMİZE BAĞIRIYORUZ! | +argue
 p BARONU KESTİK, YAKLAŞAN DA ÖLÜR!
-p {c} VURDU, KOCA BARON YIKILDI!
+p {c} VURDU, KOCA BARON YIKILDI! | +baron_mine
 p MOR MOR GELİYORUZ, HERKES GÖMÜLECEK!
 t BARONU BİZ KESTİK, SAKIN MAÇI VERMEYİN!
 p {c} İLE BARON, BU MAÇ BİTTİ SAYILIR! | -loss
@@ -271,19 +271,19 @@ p BARON CEPTE, KAPINIZA DAYANIYORUZ!
 
 _block("dragon", 58, "dragon", "dragon", """
 p EJDERİ ALDIK, YAKLAŞAN ÖLÜR!
-p {c} İLE EJDERİ TEK KOMBODA ERİTTİK!
+p {c} İLE EJDERİ TEK KOMBODA ERİTTİK! | +dragon_mine
 p EJDER BİZİM, ÇUKURA GİREN ÇIKAMAZ!
-p {c} EJDERİ PARÇALADI, SIRA SİZDE!
+p {c} EJDERİ PARÇALADI, SIRA SİZDE! | +dragon_mine
 p EJDERİ GÖZÜNÜZE BAKA BAKA ALDIK! | -ace
 p {c} İLE ÇUKURU EZİP GEÇTİK! | +lol
 p EJDER GİTTİ, RAKİP UZAKTAN BAKTI! | -ace
 c EJDERE KİM BAKACAK DERKEN BİZ ALMIŞIZ!
-p {c} GELDİ, EJDER KAÇACAK YER ARADI!
+p {c} GELDİ, EJDER KAÇACAK YER ARADI! | +dragon_mine
 t EJDERİ ALDIK, SİZ HÂLÂ FARMDA MISINIZ?!
 p {c} İLE EJDERİ ZORLA KOPARDIK!
 c EJDER BİZİM, HÂLÂ KİM KESTİ KAVGASI VAR! | +argue
 p {c} VARKEN EJDER BAŞKASINA GİTMEZ!
-p {c} VURDU, EJDER YERE ÇAKILDI!
+p {c} VURDU, EJDER YERE ÇAKILDI! | +dragon_mine
 p EJDERİ DEVİRDİK, SONRAKİ DE BİZİM!
 p EJDERİ KESTİK, HARİTAYI YAKACAĞIZ!
 p {c} EJDERLE GELİYOR, RAKİP KAÇIYOR! | -death
@@ -295,7 +295,7 @@ p BARONU BURUNLARININ DİBİNDEN ÇALDIM! | +baron_steal_mine =
 p BARONU KESTİNİZ, BİZ ALDIK, AĞLAYIN!
 p {c} İLE BARONU ÇALDIK, RAKİP YIKILDI!
 p ONLAR KESTİ, {c} KAPTI! | +baron_steal_mine
-p {c} DALDI, BARON TARAF DEĞİŞTİRDİ!
+p {c} DALDI, BARON TARAF DEĞİŞTİRDİ! | +baron_mine
 p BARON GİTTİ, RAKİP BİRBİRİNE GİRDİ!
 p {c} İLE SON SANİYEDE BARONU SÖKTÜK!
 p KUTLAMAYA HAZIRLANDILAR, BARONU ÇALDIK!
@@ -306,7 +306,7 @@ p {c} SON VURUŞU ÇAKTI, BARON BİZDE! | +baron_steal_mine
 p {c} İLE BARONA ÇÖKTÜK, HEPSİ BAKTI!
 p TEK VURUŞTA KOCA BARON BİZE GEÇTİ!
 p BELEŞ BARON! KESEN SİZ, ALAN BİZ!
-p {c} YETİŞTİ, BARONU AĞIZLARINDAN ALDIK!
+p {c} YETİŞTİ, BARONU AĞIZLARINDAN ALDIK! | +baron_mine
 """)
 
 _block("dragon_steal", 90, "dragon_steal", "steal", """
@@ -314,16 +314,16 @@ p EJDERİ ÇALDIK, HAZMEDEMEYEN ÇIKSIN!
 p EJDERİ ÇALDIK, RAKİP ORMANCI KLAVYEYİ KIRDI! | =
 p {c} İLE EJDERİ AĞIZLARINDAN ALDIK!
 p SİZ VURDUNUZ, EJDERİ BİZ ALDIK!
-p {c} ÇUKURA DALDI, EJDERLE ÇIKTI! | -death
+p {c} ÇUKURA DALDI, EJDERLE ÇIKTI! | -death +dragon_mine
 p EJDER GİTTİ, RAKİP TİLT OLDU!
 p {c} İLE EJDERİ ELLERİNDEN SÖKTÜK!
 p BOŞUNA KESTİNİZ, EJDER BİZİM!
 p {c} EJDERİ KAPTI, RAKİP ÇILDIRDI! | +dragon_steal_mine
 p EJDER ÇALMAK BENİM İŞİM! | +dragon_steal_mine
-p {c} İLE SON VURUŞ, EJDER BİZE GEÇTİ!
+p {c} İLE SON VURUŞ, EJDER BİZE GEÇTİ! | +dragon_steal_mine
 t EJDERİ ÇALDIK, BUNU DA MI GÖRMEDİNİZ?!
 p KAPTIK EJDERİ, HEPSİ PEŞİMİZE DÜŞTÜ! | -death
-c {c} GİRDİ, ORTALIK KARIŞTI, EJDER BİZİM!
+c {c} GİRDİ, ORTALIK KARIŞTI, EJDER BİZİM! | +dragon_mine
 p SANİYE KALA EJDERİ ÇALDIK, YIKILDILAR!
 """)
 
@@ -455,14 +455,14 @@ p {c} İLE ZAFER GELDİ, RAKİP TUZ BUZ!
 """)
 
 _block("carried", 130, "win carried", "win", """
-c HİÇBİR ŞEY YAPMADAN TAŞINDIM, BELEŞ LP! | +ranked =
-c HİÇBİR ŞEY YAPMADAN TAŞINDIM, BELEŞ GALİBİYET! | -ranked =
-c EKİP EZDİ, {c} SADECE TAŞINDI!
-c {c} İLE TAŞINMANIN KİTABINI YAZDIM!
-c SIFIR KATKI, TAM GALİBİYET, KIZMAYIN!
-c {c} UYUDU, TAKIM MAÇI KAZANDI!
-c BEN SEYRETTİM, EKİP RAKİBİ GÖMDÜ!
-c {c} İLE YATTIM, GALİBİYET AYAĞIMA GELDİ!
+c HİÇBİR ŞEY YAPMADAN TAŞINDIM, BELEŞ LP! | +ranked -kill -baron_mine -dragon_mine =
+c HİÇBİR ŞEY YAPMADAN TAŞINDIM, BELEŞ GALİBİYET! | -ranked -kill -baron_mine -dragon_mine =
+c EKİP EZDİ, {c} SADECE TAŞINDI! | -kill -baron_mine -dragon_mine
+c {c} İLE TAŞINMANIN KİTABINI YAZDIM! | -kill -baron_mine -dragon_mine
+c SIFIR KATKI, TAM GALİBİYET, KIZMAYIN! | -kill -baron_mine -dragon_mine
+c {c} UYUDU, TAKIM MAÇI KAZANDI! | -kill -baron_mine -dragon_mine
+c BEN SEYRETTİM, EKİP RAKİBİ GÖMDÜ! | -kill -baron_mine -dragon_mine
+c {c} İLE YATTIM, GALİBİYET AYAĞIMA GELDİ! | -kill -baron_mine -dragon_mine
 """)
 
 _block("loss", 64, "loss_now", "sad", """
@@ -480,7 +480,7 @@ t {c} İLE KAYBETTİM, LP ÇÖPE GİTTİ! | +ranked
 t KAZANILACAK MAÇI ELİMİZLE VERDİK!
 t {c} ÇIRPINDI, TAKIM İZLEDİ, KAYBETTİK!
 t BENİ BU TAKIMA KİM VERDİ?! KAYBETTİK!
-c FF ATMAYALIM DEDİNİZ, ALIN KAYBETTİK! | +cue_ff
+c FF ATMAYALIM DEDİNİZ, ALIN KAYBETTİK! | +cue_no_ff
 p {c} GERİ GELECEK, BU HESAP KAPANMADI!
 t {c} İLE NEXUS'U BİLE KORUYAMADIK!
 """)
@@ -635,7 +635,7 @@ t OKULU KARIŞTIRMAYIN, MAÇ VAR MAÇ!
 """)
 _block("topic_sleep", 33, "talk topic_sleep", "talk", """
 t UYKU MUYKU YOK, BİR MAÇ DAHA!
-c {c} AYAKTA, BİZİM EKİP UYKU DERDİNDE!
+c {c} AYAKTA, BİZİM EKİP UYKU DERDİNDE! | -death
 t UYUYACAKSAN ÇIK, MAÇ OYNUYORUZ!
 c {c} İLE UYKUSUZ OYNAMAK BU KADAR!
 """)
@@ -645,7 +645,7 @@ p {c} NERF YESE DE SİZİ EZER!
 t HER YAMADA OYUNU DAHA ÇOK BOZUYORLAR!
 t {c} İÇİN BU YAMA TAM REZALET!
 """)
-_block("topic_team", 33, "talk topic_team", "rage", """
+_block("topic_team", 33, "talk argue topic_team", "rage", """
 c BU TAKIM KONUŞULMAZ, DAĞITILIR!
 t {c} BU TAKIMI NASIL TAŞISIN?!
 t TAKIM MI BU?! HERKES AYRI TELDEN!
@@ -692,8 +692,8 @@ t {c} MASUM, BATIRAN BENİM!
 """)
 
 _block("sold", 54, "cue_sold", "rage", """
-t DUOM YİNE SATTI, SES KANALINDA KAVGA ÇIKTI! | +argue +cue_duo =
-t TAKIM YİNE SATTI, SES KANALINDA KAVGA ÇIKTI! | +argue -cue_duo =
+t DUOM YİNE SATTI, SES KANALINDA KAVGA ÇIKTI! | +argue +cue_duo_sold =
+t TAKIM YİNE SATTI, SES KANALINDA KAVGA ÇIKTI! | +argue -cue_duo_sold =
 c BU TAKIM ADAM SATMAKTA BİR NUMARA!
 t BENİ SATAN ADAMLA AYNI TAKIMDAYIM!
 t SATIŞ YAPANI TAKIMDAN ATARIM!
@@ -902,7 +902,7 @@ _block("ace_baron", 230, "ace baron ace_then_baron", "power", """
 p ACE ATTIK, BARONU DA BELEŞE ALDIK!
 p {c} İLE BEŞİNİ GÖMDÜK, BARONU KESTİK!
 p RAKİP GRİ EKRANDA, BARON BİZDE!
-p {c} DURMADI: ÖNCE ACE, SONRA BARON!
+p {c} DURMADI: ÖNCE ACE, SONRA BARON! | +baron_mine +ace_mine
 p HEPSİNİ SİLDİK, BARON ORTADA KALDI!
 p {c} İLE BARONU DA YEDİK, MAÇ BİTTİ SAY! | -loss
 p ACE BİZİM, BARON BİZİM, SIRA NEXUS'TA!
@@ -912,7 +912,7 @@ _block("ace_dragon", 180, "ace dragon ace_then_dragon", "dragon", """
 p BEŞİ DE ÖLDÜ, EJDER BELEŞ!
 p {c} İLE ACE ATIP EJDERİ KESTİK!
 p KARŞIDA ADAM YOK, EJDERİ DE ALDIK!
-p {c} TEMİZLEDİ, EJDER SAHİPSİZ KALDI!
+p {c} TEMİZLEDİ, EJDER SAHİPSİZ KALDI! | +ace_mine
 p KATLİAM BİTTİ, SIRA EJDERDEYDİ!
 p {c} İLE ÖNCE TAKIMI, SONRA EJDERİ EZDİK!
 """)
@@ -1025,7 +1025,7 @@ p {c} DÖNECEK, RÖVANŞTA SİLECEĞİM!
 
 _block("ally_dragon", 175, "ally_multi dragon", "dragon", """
 p {a} TAKIMI EZDİ, EJDERİ BİZ ALDIK!
-p {c} VE {a} EJDERE ÇÖKTÜ!
+p {c} VE {a} EJDERE ÇÖKTÜ! | +dragon_mine
 p {a} KATLİAM YAPTI, EJDER BELEŞ GELDİ!
 c {c} İLE EJDERİ ALDIK, SAĞ OLSUN {a}!
 p {a} YOLU AÇTI, EJDERİ SÖKTÜK!

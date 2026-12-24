@@ -271,7 +271,9 @@ export function ShareSheet({
   const where = names(goingPlats.length ? goingPlats : tg);
   const ways = shareWays(plan);
   const ttApi = view?.modes?.tiktok === "api" && tg.includes("tiktok");
-  const cantGo = !!plan && tg.length > 0 && plan.count === 0 && plan.rows.some((r) => r.skipped === "cant");
+  // ("already" too, when another picked platform had to be left out: YouTube has it, TikTok can't take it)
+  const cantGo =
+    !!plan && tg.length > 0 && plan.count === 0 && plan.rows.some((r) => r.skipped === "cant" || r.skipped === "no_platform" || !!r.dropped?.length);
   let label: string;
   if (!tg.length) label = t("ss.pick_where");
   // "Nothing new to share" only when everything really is out there already. 1.2.126: a clip that can go to none of
