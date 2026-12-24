@@ -1081,7 +1081,7 @@ def summary_md(p: dict, lang: str = "tr") -> str:
             L.append("")
     e = p.get("edits") or {}
     if e.get("notes") or e.get("extra_rules") or e.get("always_hashtags"):
-        L += [f"## {'Senin eklediklerin' if tr else 'Your edits'}", ""]
+        L += [f"## {'Sizin ekledikleriniz' if tr else 'Your edits'}", ""]
         if e.get("always_hashtags"):
             L.append(f"- {'Her zaman' if tr else 'Always'}: " + " ".join(e["always_hashtags"]))
         L += [f"- {r}" for r in e.get("extra_rules") or []]

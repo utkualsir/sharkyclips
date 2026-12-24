@@ -49,7 +49,7 @@ TEXT = {
            "disk": ("Not enough free space", "“{title}” needs about {need} GB, {free} GB are free. It waits until there is room."),
            "skipped": ("Stream skipped", "“{title}” can't be downloaded without an account (subscriber-only or age-restricted)."),
            "error": ("Stream download failed", "“{title}” couldn't be downloaded after several tries.")},
-    "tr": {"ready_own": ("Yayının bitti", "Yayının bitti, {n} klip hazır. ({title})"),
+    "tr": {"ready_own": ("Yayınınız bitti", "Yayınınız bitti, {n} klip hazır. ({title})"),
            "ready_other": ("{name} yayını bitti", "{name} yayını bitti, {n} klip hazır. ({title})"),
            "disk": ("Yeterli boş alan yok", "“{title}” için yaklaşık {need} GB gerekiyor, {free} GB boş. Yer açılınca devam eder."),
            "skipped": ("Yayın atlandı", "“{title}” hesap olmadan indirilemiyor (abonelere özel veya yaş sınırlı)."),

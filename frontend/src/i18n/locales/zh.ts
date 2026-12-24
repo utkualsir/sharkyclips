@@ -2916,7 +2916,7 @@ const zh: Record<string, string> = {
   "share.selection": "已选片段",
   "share.selected_other": "已选 {n} 个片段",
   "share.bar_fits": "使用今天剩余 {left} 次上传中的 {n} 次。",
-  "share.share_selected_other": "分享所选（{n}）",
+  "share.share_selected_other": "检查并分享（{n}）",
   "share.unscheduled_other": "{n} 个片段已移出计划",
   "share.undo_hint": "几秒后生效。按“撤销”可保留。",
   "share.undo": "撤销",

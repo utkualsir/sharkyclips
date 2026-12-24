@@ -10,7 +10,7 @@ gönderi bağlantısı) / Başarısız (tek dokunuşla Yeniden dene)**. Paylaş�
 Paylaşılmadı / Paylaşıldı sekmeleri var.
 
 - **Seçim:** her kartta onay kutusu, "Tümünü seç", "Paylaşılmayanları seç", altta büyük
-  "Seçilenleri paylaş (N)". Her kartın kendi "Paylaş" butonu da var. Klavye: Esc seçimi temizler,
+  "Kontrol edip paylaş (N)" (1.2.125). Her kartın kendi "Paylaş" butonu da var. Klavye: Esc seçimi temizler,
   Ctrl+A görünenlerin hepsini seçer.
 - **Günlük sınır:** varsayılan **günde 5**, Ayarlar'dan 1–6 (6 = YouTube ücretsiz kotası). Üst
   çubukta ve paylaşım ekranında her zaman "Bugün 5 hakkın, 3 kaldı". Kalandan fazlası seçilirse

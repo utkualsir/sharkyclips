@@ -3175,7 +3175,7 @@ const ja: Record<string, string> = {
   "share.selection": "選択中のクリップ",
   "share.selected_other": "{n} 本を選択中",
   "share.bar_fits": "今日の残り {left} 回のうち {n} 回を使います。",
-  "share.share_selected_other": "選択を共有（{n}）",
+  "share.share_selected_other": "確認して共有（{n}）",
   "share.unscheduled_other": "{n} 本を予定から外しました",
   "share.undo_hint": "数秒後に反映されます。残すなら「元に戻す」を押してください。",
   "share.undo": "元に戻す",

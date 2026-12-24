@@ -20,7 +20,7 @@
   bir kez uyarır ve bekler). Sonra normal Kolay mod hattı: sohbet tekrarı (heyecan sinyali), bipler ve
   render sonrası bip kontrolü, senin tarzında başlıklar, kapaklar, oyun algılama, Hafif ön ayar, governor.
 - Aynı VOD **asla iki kez** işlenmez (VOD kimlikleri kalıcı saklanır; kanal silinip yeniden eklense bile).
-- Klipler hazır olunca: **"Yayının bitti, 6 klip hazır."** (sistem tepsisi + eşleştirilmişse Telegram).
+- Klipler hazır olunca: **"Yayınınız bitti, 6 klip hazır."** (sistem tepsisi + eşleştirilmişse Telegram).
   Kütüphane her klibin hangi kanal ve yayından geldiğini gösterir.
 - Başkalarının kanalları: **"Benim değil"** işaretli, izin notu gösterilir, otomatik yayın varsayılan kapalı.
 
