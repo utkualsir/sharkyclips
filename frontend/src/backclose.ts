@@ -2,6 +2,33 @@ import { useEffect, useRef } from "react";
 
 let seq = 0;
 
+/** Takes the dialog's own step out of the history. The browser does that a moment later: a page somebody opened in
+ * that moment would be undone by it, so that page is opened once more. */
+function dropStep(): void {
+  const here = location.hash;
+  let went = "";
+  const end = () => {
+    window.clearTimeout(timer);
+    window.removeEventListener("hashchange", moved);
+    window.removeEventListener("popstate", landed);
+  };
+  const moved = (e: HashChangeEvent) => {
+    const to = new URL(e.newURL).hash;
+    if (to !== here) went = to;
+    else if (went) {
+      end();
+      location.hash = went;
+    }
+  };
+  const landed = () => {
+    if (!went && location.hash === here) end(); // nobody went anywhere
+  };
+  const timer = window.setTimeout(end, 1500);
+  window.addEventListener("hashchange", moved);
+  window.addEventListener("popstate", landed);
+  history.back();
+}
+
 /** 1.2.125: while a dialog is open, Back (the browser's, the mouse's, Alt+Left) closes the dialog instead of leaving the
  * page. The dialog gets its own step in the history with the same address, so the router never sees a change. */
 export function useBackCloses(onClose: () => void): void {
@@ -20,7 +47,7 @@ export function useBackCloses(onClose: () => void): void {
       window.removeEventListener("popstate", back);
       // closed another way: our step goes away too, unless a link already led to another page or a new dialog took it over
       window.setTimeout(() => {
-        if (history.state?.dialog === me) history.back();
+        if (history.state?.dialog === me) dropStep();
       }, 0);
     };
   }, []);

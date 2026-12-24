@@ -209,6 +209,7 @@ def test_import_marks_easy_and_detects_the_mode(cfg, monkeypatch):  # noqa: F811
 
     class J:
         project_id, kind, status, params = project.id, "import", "done", {"easy": True, "mode_auto": True}
+        created = 0.0
 
     WE.on_job_finished(J())
     assert project.load_meta()["mode"] == "study"

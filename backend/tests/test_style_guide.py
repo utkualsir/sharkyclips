@@ -154,9 +154,10 @@ def test_the_file_is_only_data():
 
 def test_save_backs_up_and_the_switch_only_applies_to_its_language(g):
     style.save({"examples": [{"title": "ESKİ BAŞLIK!", "format": "short"}]})  # an older My style file exists
+    before = {p.name for p in guide.folder().iterdir()}
     out = guide.save(g, enabled=False)
-    backups = [p for p in guide.folder().iterdir() if p.is_dir() and p.name.startswith("backup-")]
-    assert backups and (backups[0] / "profile.json").is_file()
+    new = [p for p in guide.folder().iterdir() if p.name.startswith("backup-") and p.name not in before]
+    assert len(new) == 1 and (new[0] / "profile.json").is_file()
     assert not out["enabled"] and guide.on("tr") is None
     guide.set_enabled(True)
     assert guide.on("tr") is not None and guide.on("en") is None and guide.on(None) is None

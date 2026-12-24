@@ -120,11 +120,10 @@ def backup() -> Path | None:
     files = [p for p in src.glob("*.json") if p.is_file()] if src.is_dir() else []
     if not files:
         return None
-    dst = src / ("backup-" + datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S"))
-    n = 1
-    while dst.exists():
-        n += 1
-        dst = dst.with_name(dst.name.split("_")[0] + f"_{n}")
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+    # several in one second: always the next number, never one that a tidied-up backup left free (it would count as old)
+    last = max((int(m[2] or 1) for p in src.iterdir() if (m := _BACKUP_RE.fullmatch(p.name)) and m[1] == stamp), default=0)
+    dst = src / (f"backup-{stamp}" + (f"_{last + 1}" if last else ""))
     dst.mkdir(parents=True)
     for p in files:
         shutil.copy2(p, dst / p.name)

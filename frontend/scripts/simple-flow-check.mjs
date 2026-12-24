@@ -197,6 +197,18 @@ try {
     check(!(await sheet.count()) && page.url().includes(`#/p/${P}`), "Edit: Back closes the window, the page stays");
     await fetch(`${base}/api/publish/${P}/c12`, { method: "PUT", headers: { ...H, "Content-Type": "application/json" }, body: JSON.stringify({ drafts: { youtube: { title: null } } }) });
     check((await now()).title === first, "the fixture's title is back");
+    // closed and at once on to another page: closing takes a step out of the history, which must not undo that page
+    const undone = [];
+    for (const ms of [0, 1, 2, 4, 8, 12, 15, 20, 30]) {
+      await page.goto(`${base}/#/p/${P}`);
+      await edit();
+      await page.keyboard.press("Escape");
+      if (ms) await page.waitForTimeout(ms);
+      await page.goto(`${base}/#/settings`);
+      await page.waitForTimeout(600);
+      if (!page.url().endsWith("#/settings")) undone.push(ms);
+    }
+    check(!undone.length, `Edit: closed and on to another page, that page stays (undone after ${undone.join(", ") || "-"} ms)`);
     check(!errors.length, `no page errors (${errors.slice(0, 2).join(" | ")})`);
     await ctx.close();
   }

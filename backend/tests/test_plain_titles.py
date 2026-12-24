@@ -126,7 +126,7 @@ def test_the_helper_line_only_when_it_helps(project, monkeypatch):
     monkeypatch.setattr(components, "llm_present", lambda m: have["model"])
     monkeypatch.setattr(llm, "server_version", lambda timeout=1.0: None)
     monkeypatch.setattr(perf, "knobs", lambda m=None: {"template_titles": False, "light": False, "llm_model": None})
-    monkeypatch.setattr(components.os, "name", "nt")
+    monkeypatch.setattr(components, "can_install_app", lambda: True)
     config.update(llm_enabled=True, title_helper_closed=None)
 
     def line(hl=None):

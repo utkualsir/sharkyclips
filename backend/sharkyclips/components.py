@@ -212,6 +212,11 @@ def forget_ready() -> None:
     _HELPER.update(at=0.0, value=None)
 
 
+def can_install_app() -> bool:
+    """The setup can put the free AI app on this computer (Windows; elsewhere the user installs it)."""
+    return os.name == "nt"
+
+
 _HELPER: dict = {"at": 0.0, "value": None}
 HELPER_TTL_S = 60
 
@@ -228,7 +233,7 @@ def title_helper() -> dict | None:
         model = llm.choose_model(ignore_fast=True)
         app = ollama_present() or llm.server_version(timeout=0.3) is not None
         missing = (0 if app else OLLAMA_MB) + (0 if llm_present(model) else LLM_MB.get(model, 4000))
-        _HELPER.update(at=now, value={"size_mb": round(missing)} if missing and (app or os.name == "nt") else None)
+        _HELPER.update(at=now, value={"size_mb": round(missing)} if missing and (app or can_install_app()) else None)
     return _HELPER["value"]
 
 

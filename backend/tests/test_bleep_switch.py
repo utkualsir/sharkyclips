@@ -194,6 +194,7 @@ def test_settings_decide_only_new_videos_and_survive_a_restart(tmp_path, monkeyp
 
             class J:
                 project_id = pid
+                created = 0.0
 
             J.params = params
             monkeypatch.setattr("sharkyclips.project.get_project", lambda _pid, p=made[-1]: p)

@@ -215,6 +215,6 @@ def test_only_the_last_five_style_backups_stay(tmp_path, monkeypatch):
     left = {p.name for p in d.iterdir() if p.is_dir()}
     assert left == {made.name, "backup-20260107-000000_10", "backup-20260107-000000_2", "backup-20260107-000000",
                     "backup-20260106-000000", "backup-20260101-000000", "backup-mine", "my notes"}
-    for _ in range(4):
-        guide.backup()
+    for _ in range(14):  # many within one second: the newest one always stays
+        assert (guide.backup() / "profile.json").is_file()
     assert len([p for p in d.iterdir() if p.name.startswith("backup-2") and p.name != "backup-20260101-000000"]) == 5
