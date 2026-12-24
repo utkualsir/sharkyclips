@@ -28,6 +28,40 @@ await page.addInitScript((l) => {
 }, want.lang);
 page.setDefaultTimeout(10000);
 const shot = (n) => page.screenshot({ path: join(shots, `${want.state}-${n}.png`) });
+/** 1.2.127: the app was closed before a share started: the window says so in your language, and "Try again" goes back
+ * to what you picked. (It used to send the clip to every connected platform at once.) */
+async function cutOff() {
+  let sent = 0;
+  const row = { clip_id: want.clip, title: "x", when: "now", state: "failed", platforms: want.ticked, results: {}, error: null };
+  const why = { code: "failed", message: "SharkyClips was closed before this was shared.", hint: "Share it again." };
+  const batch = { id: "cut", state: "stopped", go_at: null, finished_at: null, skipped: [], rows: [{ ...row, left: Object.fromEntries(want.ticked.map((p) => [p, why])) }] };
+  await page.route("**/api/share/*/publish", async (route) => {
+    sent++;
+    const plan = await (await fetch(`${app}/api/share/${pid}/plan`, { method: "POST", headers: { ...H, "Content-Type": "application/json" }, body: route.request().postData() })).json();
+    await route.fulfill({ json: { batch, plan } });
+  });
+  const board = (u) => u.pathname.endsWith(`/api/share/${pid}`);
+  await page.route(board, async (route) => {
+    const res = await route.fetch();
+    await route.fulfill({ response: res, json: { ...(await res.json()), ...(sent ? { batch } : {}) } });
+  });
+  await page.locator(id("shs-go")).click();
+  const line = page.locator(`${id(`shs-st-${want.ticked[0]}`)}[data-kind="left"]`);
+  await line.waitFor();
+  const says = (await line.textContent()).trim();
+  await shot("cut-off");
+  if (want.lang !== "en" && /closed before/.test(says)) fail(`the reason is in English: "${says}"`);
+  await line.locator("button").first().click();
+  await page.locator(id("shs-go")).waitFor();
+  await page.waitForTimeout(1200);
+  const on = [];
+  for (const tile of await page.locator(".shs-tile").all()) if ((await tile.getAttribute("aria-pressed")) === "true") on.push(await tile.textContent());
+  console.log(`[truth] ${want.state}: cut off "${says}" -> try again: ${JSON.stringify(on.map((x) => x.trim()))}, sent ${sent}`);
+  if (sent !== 1) fail(`"Try again" shared by itself (${sent - 1} more)`);
+  if (on.length !== want.ticked.length || !want.ticked.every((p) => on.some((x) => x.includes(NAME[p])))) fail(`"Try again" changed what you picked: ${on}`);
+  await page.unroute("**/api/share/*/publish");
+  await page.unroute(board);
+}
 try {
   const b = await (await fetch(`${app}/api/share/${pid}`, { headers: H })).json();
   const post = (body) => fetch(`${app}/api/deck/${pid}/check`, { method: "POST", headers: { ...H, "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -100,6 +134,7 @@ try {
   const long = await page.locator(id("shs-long")).allTextContents();
   console.log(`[truth] ${want.state}: long video ${JSON.stringify(long)}`);
   if ((long.length === 1 && long[0].includes("YouTube")) !== want.long) fail(`the long video's line: ${JSON.stringify(long)}`);
+  if (!want.long && want.ticked.length < 4) await cutOff();
   await page.locator(id("shs-go")).click();
   await page.locator(".shs-count-btns").waitFor();
   const titles = await page.locator(".shs-count-title").allTextContents();

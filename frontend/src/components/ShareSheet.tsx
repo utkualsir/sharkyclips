@@ -372,7 +372,7 @@ export function ShareSheet({
       }
       // TikTok's one line stands next to the button that started this, and in the countdown
       const r = await shareApi.publish(pid, { ...ask, consent: !!p.tiktok_line, undo_s: calm ? 0 : UNDO_S });
-      if (long && to.length === ORDER.length) {
+      if (long && !sentLong.current && to.length === ORDER.length) {
         sentLong.current = true;
         longApi.share(pid, UNDO_S).catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
       }
@@ -734,7 +734,10 @@ export function ShareSheet({
               onConnect={setConnect}
               onAgain={() => {
                 setPhase("compose");
-                goEverywhere();
+                // 1.2.127: never more than you picked. A share with your own choices goes back to them (platforms, day)
+                // and you press Share again; it used to go to every platform at once
+                if (every) goEverywhere();
+                else setBatch(null);
               }}
               onChoose={(p) => {
                 setTargets([p]);
@@ -1056,8 +1059,9 @@ function rowOf(c: ShareCard, p: Target, left: LeftOut | undefined, t: T): Row {
   if (s?.status === "scheduled") return { kind: "planned", when: s.publish_at ?? s.remind_at ?? null };
   if (left) {
     const code = left.code === "consent" ? "privacy_missing" : left.code;
-    const msg = code === "failed" ? left.message ?? null : problemText({ platform: p, code, fix: null, params: left.params ?? {} }, t);
-    return { kind: "left", code, msg, hint: code === "failed" ? left.hint ?? null : null };
+    const plain = plainError(left.message, left.hint);
+    const msg = code === "failed" ? plain.message || null : problemText({ platform: p, code, fix: null, params: left.params ?? {} }, t);
+    return { kind: "left", code, msg, hint: code === "failed" ? plain.hint : null };
   }
   return { kind: "wait" };
 }
