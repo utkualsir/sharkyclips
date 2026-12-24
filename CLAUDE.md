@@ -329,6 +329,12 @@ what a skill or agent says (safe deletes, no long jobs, no commit / push / tag o
   strong event > moment > plain; no repeat in a video or the last 100; learning + your own lines in `<settings>/style/bank.json`; the model may only tag and pick a NUMBER) ->
   `guidewrite.py` (form). A new line: it must say what happened, true whenever its `needs` hold, no suffix on a slot; `test_style_bank.py` opens every line with 5 champions.
   The owner's guide file is private: compare 4-grams before a commit. Off = as before.
+- Right words (1.2.125): what a share really does = `frontend/src/sharetruth.ts` (auto / hand / wait per clip and platform; confirm lines, button, undo note
+  and results all read it; never write such a text by hand). A title without the AI = `titles/plain.py` `now()` for EVERY fallback (bank -> template -> game +
+  moment -> "Clip 3"), never the spoken words. `project.save_meta` merges under a lock (a dict from `load_meta` writes only its own changes; the import keeps
+  `story`). Settings files are read with `config.read_text` (waits out a Windows lock; "can't open" is never "no settings"); `migrate.py` writes down what it could
+  not move and tries again. A bank line that says you came out alive never lands on a death clip (`bank.SURVIVED`, else `-death`). Turkish says "siz"
+  (`test_turkish_polite.py`). E2E: `share_truth_check.py` (golden-path action), `simple-flow-check.mjs` part 3b (edit window, Back closes it first).
 - Browser checks on a shared fixture server set up their own state and put it back (`frontend/scripts/fixture-state.mjs`:
   mode checked after setting, settings / review / clips made by hand restored, also on a crash); prove order
   independence with `node frontend/scripts/run-shuffled.mjs <url> <pid> [rounds] [seed]`.

@@ -9,6 +9,300 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.125] - 2026-12-24
+Before you share, SharkyClips now says exactly what will happen on each platform. You can change the title and the captions in the edit window, and clips get real titles even without the AI helper.
+
+### New
+- **Change a clip in one place**: type the title right in the edit window and correct a word in the captions there. The cover follows the title, and Undo brings the old title back.
+- **Your language from the start**: someone new sees SharkyClips in the display language of Windows or macOS, or in English when we don't have that language yet. If you already use the app, your language stays as it is.
+
+### Improved
+- The share window tells you per platform what happens: "will be uploaded" where SharkyClips does it for you, "will be prepared, the last step is yours" where you finish it. The main button and the undo note say the same.
+- The button under your clips now says "Check and share", because you always see everything once more before it goes out.
+- Without the AI helper, a title now comes from what happened in the clip, the game or the clip's number. The words you said are never used as a title, and no word is cut in half. One line offers the free helper, and you can close it for good.
+- The sample video has titles in 12 languages, and its camera and score fit into the tall picture. Sharing it now simply explains that it is only a sample.
+- In the Turkish titles, a clip in which you die never says that you came out alive. Ten weak titles are gone.
+
+### Fixed
+- What you write under "What happened in this match?" after you dropped the video is now kept and used.
+- With the edit window open, Back closes the window first instead of leaving the page.
+- Your settings stay safe when another program, such as an antivirus, holds the file for a moment.
+- "That's" stays "That's" in Turkish texts, and names like Kai'Sa keep their apostrophe.
+- Error messages are in plain words and in your language. The technical text only goes into the problem report.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Paylaşmadan önce SharkyClips artık her platformda tam olarak ne olacağını söylüyor. Düzenle penceresinde başlığı ve altyazıyı değiştirebilirsiniz; yapay zekâ yardımcısı kurulu olmasa da klipler gerçek başlıklar alır.
+
+### Yeni
+- **Klibi tek yerden değiştirin**: Başlığı doğrudan düzenle penceresinde yazın, altyazıdaki yanlış kelimeyi de orada düzeltin. Kapak yazısı başlığı izler, "Geri al" eski başlığı getirir.
+- **Baştan sizin dilinizde**: Yeni bir kullanıcı SharkyClips'i Windows'un ya da macOS'un görüntü dilinde görür; o dil bizde henüz yoksa İngilizce açılır. Uygulamayı zaten kullanıyorsanız diliniz değişmez.
+
+### İyileştirmeler
+- Paylaşım penceresi her platform için ne olacağını söyler: SharkyClips'in yaptığı yerde "yüklenecek", sizin bitirdiğiniz yerde "hazırlanacak, son adım sizde". Ana düğme ve geri alma notu da aynısını söyler.
+- Kliplerin altındaki düğme artık "Kontrol edip paylaş" diyor, çünkü gönderilmeden önce her şeyi bir kez daha görürsünüz.
+- Yapay zekâ yardımcısı yoksa başlık artık klipte olandan, oyundan ya da klibin numarasından gelir. Konuşmanız hiçbir zaman başlık olmaz ve hiçbir kelime ortadan kesilmez. Tek bir satır ücretsiz yardımcıyı önerir, isterseniz temelli kapatırsınız.
+- Örnek videonun başlıkları 12 dilde hazır; kamerası ve sayacı dikey görüntüye tam sığar. Paylaşmak isterseniz bunun yalnızca bir örnek olduğu açıkça yazar.
+- Türkçe başlıklarda, öldüğünüz bir klip artık sağ kaldığınızı söylemez. On zayıf başlık kaldırıldı.
+
+### Düzeltmeler
+- "Bu maçta ne oldu?" kutusuna videoyu bıraktıktan sonra yazdıklarınız artık kaybolmuyor ve kullanılıyor.
+- Düzenle penceresi açıkken Geri, sayfadan çıkmak yerine önce pencereyi kapatır.
+- Antivirüs gibi başka bir program ayar dosyasını bir anlığına tutsa bile ayarlarınız güvende kalır.
+- Türkçe metinlerde "That's" olduğu gibi kalır; Kai'Sa gibi adlar kesme işaretini korur.
+- Hata mesajları sade ve kendi dilinizde. Teknik metin yalnızca sorun raporuna gider.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Antes de compartir, SharkyClips ahora dice exactamente qué pasará en cada plataforma. Puedes cambiar el título y los subtítulos en la ventana de edición, y los clips tienen títulos de verdad incluso sin el ayudante de IA.
+
+### Nuevo
+- **Cambia un clip en un solo lugar**: escribe el título directamente en la ventana de edición y corrige allí una palabra de los subtítulos. La portada sigue al título, y Deshacer recupera el anterior.
+- **Tu idioma desde el principio**: quien es nuevo ve SharkyClips en el idioma de Windows o macOS, o en inglés si todavía no tenemos ese idioma. Si ya usas la aplicación, tu idioma no cambia.
+
+### Mejoras
+- La ventana para compartir te dice qué pasa en cada plataforma: "se subirá" donde lo hace SharkyClips, "se preparará, el último paso es tuyo" donde terminas tú. El botón principal y la nota para deshacer dicen lo mismo.
+- El botón bajo tus clips ahora dice "Revisar y compartir", porque siempre lo ves todo una vez más antes de que salga.
+- Sin el ayudante de IA, el título sale ahora de lo que pasó en el clip, del juego o del número del clip. Lo que dices nunca se usa como título y ninguna palabra queda cortada. Una línea ofrece el ayudante gratuito y puedes cerrarla para siempre.
+- El video de ejemplo tiene títulos en 12 idiomas, y su cámara y su marcador caben enteros en la imagen vertical. Si intentas compartirlo, te explica que es solo un ejemplo.
+- En los títulos en turco, un clip en el que mueres nunca dice que saliste vivo. Diez títulos flojos han desaparecido.
+
+### Correcciones
+- Lo que escribes en "¿Qué pasó en esta partida?" después de soltar el video ahora se guarda y se usa.
+- Con la ventana de edición abierta, Atrás cierra primero la ventana en vez de salir de la página.
+- Tus ajustes están a salvo aunque otro programa, como un antivirus, retenga el archivo un momento.
+- "That's" sigue siendo "That's" en los textos en turco, y nombres como Kai'Sa conservan su apóstrofo.
+- Los mensajes de error son sencillos y están en tu idioma. El texto técnico solo va al informe del problema.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Antes de compartilhar, o SharkyClips agora diz exatamente o que vai acontecer em cada plataforma. Você pode mudar o título e as legendas na janela de edição, e os clipes têm títulos de verdade mesmo sem o ajudante de IA.
+
+### Novo
+- **Mude um clipe em um só lugar**: digite o título direto na janela de edição e corrija ali uma palavra das legendas. A capa acompanha o título, e Desfazer traz o antigo de volta.
+- **Seu idioma desde o começo**: quem é novo vê o SharkyClips no idioma do Windows ou do macOS, ou em inglês se ainda não tivermos esse idioma. Se você já usa o aplicativo, seu idioma continua o mesmo.
+
+### Melhorias
+- A janela de compartilhar diz o que acontece em cada plataforma: "será enviado" onde o SharkyClips faz por você, "será preparado, o último passo é seu" onde você termina. O botão principal e o aviso de desfazer dizem o mesmo.
+- O botão embaixo dos clipes agora diz "Conferir e compartilhar", porque você sempre vê tudo mais uma vez antes de sair.
+- Sem o ajudante de IA, o título agora vem do que aconteceu no clipe, do jogo ou do número do clipe. O que você fala nunca vira título e nenhuma palavra é cortada ao meio. Uma linha oferece o ajudante gratuito, e você pode fechá-la de vez.
+- O vídeo de exemplo tem títulos em 12 idiomas, e a câmera e o placar cabem inteiros na imagem vertical. Ao compartilhar, ele explica que é só um exemplo.
+- Nos títulos em turco, um clipe em que você morre nunca diz que você saiu vivo. Dez títulos fracos foram embora.
+
+### Correções
+- O que você escreve em "O que aconteceu nesta partida?" depois de soltar o vídeo agora é guardado e usado.
+- Com a janela de edição aberta, Voltar fecha primeiro a janela em vez de sair da página.
+- Suas configurações ficam seguras mesmo quando outro programa, como um antivírus, segura o arquivo por um momento.
+- "That's" continua "That's" nos textos em turco, e nomes como Kai'Sa mantêm o apóstrofo.
+- As mensagens de erro são simples e no seu idioma. O texto técnico vai só para o relatório do problema.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Bevor du teilst, sagt SharkyClips jetzt genau, was auf jeder Plattform passiert. Titel und Untertitel änderst du im Bearbeiten-Fenster, und Clips bekommen auch ohne den KI-Helfer echte Titel.
+
+### Neu
+- **Einen Clip an einem Ort ändern**: Schreib den Titel direkt im Bearbeiten-Fenster und korrigiere dort auch ein Wort in den Untertiteln. Das Titelbild folgt dem Titel, und Rückgängig holt den alten zurück.
+- **Von Anfang an in deiner Sprache**: Wer neu ist, sieht SharkyClips in der Anzeigesprache von Windows oder macOS, oder auf Englisch, wenn wir diese Sprache noch nicht haben. Nutzt du die App schon, bleibt deine Sprache, wie sie ist.
+
+### Verbessert
+- Das Teilen-Fenster sagt dir für jede Plattform, was passiert: "wird hochgeladen", wo SharkyClips es für dich macht, "wird vorbereitet, der letzte Schritt ist deiner", wo du es fertig machst. Der Hauptknopf und der Hinweis zum Rückgängigmachen sagen dasselbe.
+- Der Knopf unter deinen Clips heißt jetzt "Prüfen und teilen", weil du immer alles noch einmal siehst, bevor es rausgeht.
+- Ohne den KI-Helfer kommt der Titel jetzt aus dem, was im Clip passiert ist, aus dem Spiel oder aus der Nummer des Clips. Was du sagst, wird nie zum Titel, und kein Wort wird mittendrin abgeschnitten. Eine Zeile bietet den kostenlosen Helfer an, und du kannst sie für immer schließen.
+- Das Beispielvideo hat Titel in 12 Sprachen, und Kamera und Punktestand passen ganz in das hohe Bild. Beim Teilen erklärt es jetzt einfach, dass es nur ein Beispiel ist.
+- Bei den türkischen Titeln sagt ein Clip, in dem du stirbst, nie mehr, dass du überlebt hast. Zehn schwache Titel sind weg.
+
+### Behoben
+- Was du nach dem Ablegen des Videos unter "Was ist in diesem Match passiert?" schreibst, bleibt jetzt erhalten und wird benutzt.
+- Ist das Bearbeiten-Fenster offen, schließt Zurück zuerst das Fenster, statt die Seite zu verlassen.
+- Deine Einstellungen bleiben sicher, auch wenn ein anderes Programm wie ein Virenschutz die Datei kurz festhält.
+- "That's" bleibt in türkischen Texten "That's", und Namen wie Kai'Sa behalten ihren Apostroph.
+- Fehlermeldungen sind einfach und in deiner Sprache. Der technische Text geht nur in den Problembericht.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Avant le partage, SharkyClips dit maintenant exactement ce qui va se passer sur chaque plateforme. Vous pouvez changer le titre et les sous-titres dans la fenêtre de modification, et les clips ont de vrais titres même sans l'assistant IA.
+
+### Nouveau
+- **Tout changer au même endroit** : tapez le titre directement dans la fenêtre de modification et corrigez-y un mot des sous-titres. La couverture suit le titre, et Annuler ramène l'ancien.
+- **Votre langue dès le début** : une nouvelle personne voit SharkyClips dans la langue de Windows ou de macOS, ou en anglais si nous n'avons pas encore cette langue. Si vous utilisez déjà l'application, votre langue ne change pas.
+
+### Améliorations
+- La fenêtre de partage dit ce qui se passe pour chaque plateforme : « sera envoyé » quand SharkyClips s'en charge, « sera préparé, la dernière étape est à vous » quand vous terminez. Le bouton principal et la note d'annulation disent la même chose.
+- Le bouton sous vos clips dit maintenant « Vérifier et partager », car vous revoyez toujours tout avant l'envoi.
+- Sans l'assistant IA, le titre vient maintenant de ce qui s'est passé dans le clip, du jeu ou du numéro du clip. Vos paroles ne servent jamais de titre et aucun mot n'est coupé en deux. Une ligne propose l'assistant gratuit, et vous pouvez la fermer pour de bon.
+- La vidéo d'exemple a des titres en 12 langues, et sa caméra et son score tiennent en entier dans l'image verticale. Au partage, elle explique simplement que ce n'est qu'un exemple.
+- Dans les titres en turc, un clip où vous mourez ne dit plus jamais que vous vous en êtes sorti. Dix titres faibles ont disparu.
+
+### Corrections
+- Ce que vous écrivez dans « Que s'est-il passé dans ce match ? » après avoir déposé la vidéo est maintenant gardé et utilisé.
+- Quand la fenêtre de modification est ouverte, Retour ferme d'abord la fenêtre au lieu de quitter la page.
+- Vos réglages restent en sécurité même si un autre programme, comme un antivirus, retient le fichier un instant.
+- « That's » reste « That's » dans les textes en turc, et les noms comme Kai'Sa gardent leur apostrophe.
+- Les messages d'erreur sont simples et dans votre langue. Le texte technique va seulement dans le rapport de problème.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Megosztás előtt a SharkyClips most már pontosan megmondja, mi történik az egyes platformokon. A címet és a feliratot a szerkesztőablakban is átírhatod, és a klipek MI-segéd nélkül is igazi címet kapnak.
+
+### Új
+- **Egy klip, egy hely**: írd be a címet közvetlenül a szerkesztőablakban, és ott javíts ki egy szót a feliratban is. A borító követi a címet, a Visszavonás pedig visszahozza a régit.
+- **A te nyelveden, az elejétől**: aki új, a Windows vagy a macOS megjelenítési nyelvén látja a SharkyClipset, vagy angolul, ha az a nyelv még nincs meg nálunk. Ha már használod az alkalmazást, a nyelved nem változik.
+
+### Fejlesztések
+- A megosztóablak platformonként megmondja, mi történik: "feltöltjük", ahol a SharkyClips intézi, "előkészítjük, az utolsó lépés a tiéd", ahol te fejezed be. A fő gomb és a visszavonási üzenet is ugyanezt mondja.
+- A klipek alatti gomb mostantól "Ellenőrzés és megosztás", mert mielőtt bármi kimegy, mindig látsz mindent még egyszer.
+- MI-segéd nélkül a cím mostantól abból jön, ami a klipben történt, a játékból vagy a klip számából. Amit mondasz, sosem lesz cím, és egyetlen szó sincs félbevágva. Egy sor felajánlja az ingyenes segédet, amit végleg bezárhatsz.
+- A mintavideónak 12 nyelven van címe, a kamerája és az állása pedig teljesen elfér az álló képen. Megosztáskor egyszerűen elmondja, hogy ez csak egy minta.
+- A török címek közt egy klip, amelyben meghalsz, soha nem mondja, hogy túlélted. Tíz gyenge cím eltűnt.
+
+### Javítások
+- Amit a videó bedobása után írsz a "Mi történt ebben a meccsben?" mezőbe, most már megmarad, és fel is használjuk.
+- Nyitott szerkesztőablaknál a Vissza először az ablakot zárja be, nem az oldalról lép ki.
+- A beállításaid akkor is biztonságban vannak, ha egy másik program, például egy vírusirtó, egy pillanatra lefoglalja a fájlt.
+- A "That's" a török szövegekben is "That's" marad, és az olyan nevek, mint Kai'Sa, megtartják az aposztrófjukat.
+- A hibaüzenetek egyszerűek, és a te nyelveden vannak. A technikai szöveg csak a hibajelentésbe kerül.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Перед публикацией SharkyClips теперь точно говорит, что произойдёт на каждой платформе. Название и субтитры можно менять в окне редактирования, а клипы получают настоящие названия даже без помощника с ИИ.
+
+### Новое
+- **Меняйте клип в одном месте**: введите название прямо в окне редактирования и там же исправьте слово в субтитрах. Обложка следует за названием, а «Отменить» возвращает прежнее.
+- **Ваш язык с самого начала**: новый пользователь видит SharkyClips на языке Windows или macOS, а если такого языка у нас ещё нет, то на английском. Если вы уже пользуетесь приложением, язык не изменится.
+
+### Улучшения
+- Окно публикации говорит, что будет на каждой платформе: «будет загружено», где всё делает SharkyClips, и «будет подготовлено, последний шаг за вами», где заканчиваете вы. Главная кнопка и подсказка об отмене говорят то же самое.
+- Кнопка под клипами теперь называется «Проверить и поделиться», потому что перед отправкой вы всегда видите всё ещё раз.
+- Без помощника с ИИ название теперь берётся из того, что случилось в клипе, из игры или из номера клипа. Ваша речь никогда не становится названием, и слова не обрываются на середине. Одна строка предлагает бесплатного помощника, её можно закрыть навсегда.
+- У видео-примера есть названия на 12 языках, а камера и счёт целиком помещаются в вертикальный кадр. При попытке поделиться оно просто объясняет, что это только пример.
+- В турецких названиях клип, в котором вы погибаете, больше никогда не говорит, что вы выжили. Десять слабых названий убраны.
+
+### Исправления
+- То, что вы пишете в поле «Что произошло в этом матче?» после того, как добавили видео, теперь сохраняется и используется.
+- Когда открыто окно редактирования, «Назад» сначала закрывает окно, а не уводит со страницы.
+- Ваши настройки в безопасности, даже если другая программа, например антивирус, на мгновение занимает файл.
+- «That's» в турецких текстах остаётся «That's», а имена вроде Kai'Sa сохраняют апостроф.
+- Сообщения об ошибках написаны простыми словами и на вашем языке. Технический текст попадает только в отчёт о проблеме.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+قبل أن تشارك، يخبرك SharkyClips الآن بدقة بما سيحدث على كل منصة. يمكنك تغيير العنوان والترجمة النصية في نافذة التعديل، وتحصل المقاطع على عناوين حقيقية حتى بدون مساعد الذكاء الاصطناعي.
+
+### جديد
+- **غيّر المقطع من مكان واحد**: اكتب العنوان مباشرة في نافذة التعديل، وصحّح هناك كلمة في الترجمة النصية. يتبع الغلاف العنوان، وزر التراجع يعيد العنوان القديم.
+- **لغتك من البداية**: يرى المستخدم الجديد SharkyClips بلغة عرض Windows أو macOS، أو بالإنجليزية إذا لم تكن تلك اللغة متوفرة لدينا بعد. إذا كنت تستخدم التطبيق من قبل فلن تتغير لغتك.
+
+### تحسينات
+- تخبرك نافذة المشاركة بما يحدث على كل منصة: "سيُرفع" حيث يقوم SharkyClips بالعمل، و"سيُجهَّز والخطوة الأخيرة لك" حيث تُكمل أنت. الزر الرئيسي وملاحظة التراجع يقولان الشيء نفسه.
+- الزر أسفل مقاطعك أصبح "راجِع ثم شارِك"، لأنك ترى كل شيء مرة أخرى دائمًا قبل أن يُرسل.
+- بدون مساعد الذكاء الاصطناعي يأتي العنوان الآن مما حدث في المقطع أو من اللعبة أو من رقم المقطع. كلامك لا يصبح عنوانًا أبدًا، ولا تُقطع أي كلمة من منتصفها. سطر واحد يعرض عليك المساعد المجاني، ويمكنك إغلاقه نهائيًا.
+- لفيديو المثال عناوين بـ12 لغة، والكاميرا والنتيجة تظهران كاملتين في الصورة الطولية. وعند مشاركته يوضح لك ببساطة أنه مجرد مثال.
+- في العناوين التركية، المقطع الذي تموت فيه لا يقول أبدًا إنك نجوت. أُزيلت عشرة عناوين ضعيفة.
+
+### إصلاحات
+- ما تكتبه في "ماذا حدث في هذه المباراة؟" بعد إضافة الفيديو يُحفظ الآن ويُستخدم.
+- عندما تكون نافذة التعديل مفتوحة، يغلق زر الرجوع النافذة أولًا بدل مغادرة الصفحة.
+- تبقى إعداداتك آمنة حتى لو حجز برنامج آخر، مثل مضاد الفيروسات، الملف للحظة.
+- تبقى "That's" كما هي في النصوص التركية، وتحتفظ أسماء مثل Kai'Sa بفاصلتها العليا.
+- رسائل الخطأ بكلمات بسيطة وبلغتك. النص التقني يذهب إلى تقرير المشكلة فقط.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+分享之前，SharkyClips 现在会准确告诉你每个平台会发生什么。你可以在编辑窗口里修改标题和字幕，没有 AI 助手时片段也会有真正的标题。
+
+### 新功能
+- **在一个地方修改片段**：直接在编辑窗口里输入标题，也可以在那里改正字幕里的一个词。封面会跟着标题变，点“撤销”就能找回旧标题。
+- **从一开始就是你的语言**：新用户会看到与 Windows 或 macOS 显示语言相同的 SharkyClips；如果我们还没有那种语言，就显示英语。如果你已经在使用，语言不会改变。
+
+### 改进
+- 分享窗口会说明每个平台的情况：由 SharkyClips 完成的写“将上传”，由你完成的写“会准备好，最后一步由你来”。主按钮和撤销提示也说同样的话。
+- 片段下方的按钮现在叫“检查并分享”，因为发出之前你总能再看一遍所有内容。
+- 没有 AI 助手时，标题现在来自片段里发生的事、游戏或片段编号。你说的话不会被当成标题，也不会有词被切断。会有一行提示推荐免费助手，你可以永久关闭它。
+- 示例视频有 12 种语言的标题，摄像头和比分完整显示在竖屏画面里。分享时会直接说明这只是一个示例。
+- 在土耳其语标题里，你阵亡的片段不会再说你活了下来。十个较弱的标题已删除。
+
+### 修复
+- 放入视频之后，你在“这场比赛发生了什么？”里写的内容现在会被保存并使用。
+- 编辑窗口打开时，“返回”会先关闭窗口，而不是离开页面。
+- 即使杀毒软件等其他程序短暂占用文件，你的设置也是安全的。
+- 土耳其语文本里的 "That's" 会保持原样，Kai'Sa 这样的名字也会保留撇号。
+- 错误信息使用简单的话和你的语言。技术内容只会进入问题报告。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+共有する前に、各プラットフォームで何が起こるかを SharkyClips が正確に伝えるようになりました。編集ウィンドウでタイトルと字幕を直せるほか、AI アシスタントがなくてもクリップにきちんとしたタイトルが付きます。
+
+### 新機能
+- **クリップの変更は一か所で**：編集ウィンドウでタイトルを直接入力し、字幕の単語もそこで直せます。カバーはタイトルに合わせて変わり、「元に戻す」で前のタイトルに戻ります。
+- **最初からあなたの言語で**：新しい人には Windows や macOS の表示言語で SharkyClips が開きます。まだ対応していない言語なら英語です。すでに使っている人の言語は変わりません。
+
+### 改善
+- 共有ウィンドウがプラットフォームごとに説明します。SharkyClips が行う場合は「アップロードされます」、あなたが仕上げる場合は「準備します。最後の操作はあなたです」と表示します。メインのボタンと取り消しの案内も同じ内容です。
+- クリップの下のボタンは「確認して共有」になりました。送る前に必ずもう一度すべてを確認できるからです。
+- AI アシスタントがない場合、タイトルはクリップで起きたこと、ゲーム、またはクリップの番号から作られます。話した言葉がタイトルになることはなく、単語が途中で切れることもありません。無料アシスタントの案内が一行表示され、完全に閉じることもできます。
+- サンプル動画のタイトルは 12 言語に対応し、カメラとスコアが縦長の画面に全部収まります。共有しようとすると、サンプルであることを分かりやすく説明します。
+- トルコ語のタイトルで、倒されたクリップに「生き残った」と書くことはなくなりました。弱いタイトルを 10 個削除しました。
+
+### 修正
+- 動画を入れた後に「この試合で何がありましたか？」へ書いた内容が、保存されて使われるようになりました。
+- 編集ウィンドウが開いているとき、「戻る」はページを離れずに、まずウィンドウを閉じます。
+- ウイルス対策ソフトなど別のプログラムが一瞬ファイルを使っていても、設定は守られます。
+- トルコ語の文章でも "That's" はそのまま残り、Kai'Sa のような名前のアポストロフィも残ります。
+- エラーメッセージは分かりやすい言葉で、あなたの言語で表示されます。技術的な内容は問題の報告にだけ入ります。
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Zanim udostępnisz, SharkyClips mówi teraz dokładnie, co stanie się na każdej platformie. Tytuł i napisy zmienisz w oknie edycji, a klipy dostają prawdziwe tytuły nawet bez pomocnika AI.
+
+### Nowe
+- **Zmień klip w jednym miejscu**: wpisz tytuł od razu w oknie edycji i popraw tam słowo w napisach. Okładka idzie za tytułem, a Cofnij przywraca poprzedni.
+- **Twój język od początku**: nowa osoba widzi SharkyClips w języku Windows lub macOS albo po angielsku, jeśli nie mamy jeszcze tego języka. Jeśli już korzystasz z aplikacji, Twój język się nie zmienia.
+
+### Ulepszenia
+- Okno udostępniania mówi, co stanie się na każdej platformie: „zostanie przesłane” tam, gdzie robi to SharkyClips, „zostanie przygotowane, ostatni krok należy do Ciebie” tam, gdzie kończysz Ty. Główny przycisk i informacja o cofnięciu mówią to samo.
+- Przycisk pod klipami nazywa się teraz „Sprawdź i udostępnij”, bo przed wysłaniem zawsze widzisz wszystko jeszcze raz.
+- Bez pomocnika AI tytuł bierze się teraz z tego, co stało się w klipie, z gry albo z numeru klipu. To, co mówisz, nigdy nie zostaje tytułem i żadne słowo nie jest ucięte w połowie. Jedna linijka proponuje darmowego pomocnika i możesz ją zamknąć na stałe.
+- Przykładowe wideo ma tytuły w 12 językach, a kamera i wynik mieszczą się w całości w pionowym obrazie. Przy udostępnianiu po prostu wyjaśnia, że to tylko przykład.
+- W tureckich tytułach klip, w którym giniesz, nigdy nie mówi, że przeżyłeś. Dziesięć słabych tytułów zniknęło.
+
+### Poprawki
+- To, co wpiszesz w polu „Co się stało w tym meczu?” po dodaniu wideo, jest teraz zapisywane i używane.
+- Gdy okno edycji jest otwarte, Wstecz najpierw zamyka okno, zamiast opuszczać stronę.
+- Twoje ustawienia są bezpieczne, nawet gdy inny program, na przykład antywirus, na chwilę zajmie plik.
+- „That's” zostaje w tureckich tekstach bez zmian, a imiona takie jak Kai'Sa zachowują apostrof.
+- Komunikaty o błędach są proste i w Twoim języku. Tekst techniczny trafia tylko do zgłoszenia problemu.
+
+</details>
+
 ## [1.2.124] - 2026-12-24
 With your own Turkish style guide and "My style" on, the local AI no longer writes your clip titles. They now come from more than 1,000 hand-written Turkish titles that fit what really happened in the clip.
 
