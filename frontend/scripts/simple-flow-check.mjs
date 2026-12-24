@@ -361,6 +361,15 @@ try {
     check((await now()).at === 0, `contrast/${theme}: arrow down opens it too`);
     await page.keyboard.press("Tab");
     check((await now()).n === 0, `contrast/${theme}: Tab leaves and closes it`);
+    await more.focus();
+    await page.keyboard.press("Enter");
+    for (let i = 0; i < f.n + 6 && (await now()).id !== "ce-new"; i++) await page.keyboard.press("ArrowDown");
+    check((await now()).id === "ce-new", `contrast/${theme}: the arrows reach "make a clip yourself"`);
+    await page.keyboard.press("Enter");
+    await page.locator('[role="dialog"]').first().waitFor({ timeout: 20000 });
+    await page.keyboard.press("Escape");
+    await page.locator('[role="dialog"]').first().waitFor({ state: "detached", timeout: 20000 });
+    check((await now()).id === "share-more", `contrast/${theme}: closing the window it opened puts the keyboard back on "More"`);
     await ctx.close();
   }
   {

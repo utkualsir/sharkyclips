@@ -9,6 +9,180 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.129] - 2026-12-24
+SharkyClips is easier to use with the keyboard, and you see better where the keyboard is.
+
+### Improved
+- In high contrast, a thick line shows where the keyboard is. It also works with the contrast themes of Windows.
+- The "More" menu above your clips works with the arrow keys.
+- With "My style" on, the first Turkish title after you open the app comes faster.
+
+### Fixed
+- In the sample clip, the word LIVE is no longer cut off at the start.
+
+<!-- lang:tr -->
+**Türkçe**
+
+SharkyClips'i klavyeyle kullanmak kolaylaştı, klavyenin nerede olduğu da daha iyi görünüyor.
+
+### İyileştirmeler
+- Yüksek karşıtlıkta kalın bir çizgi klavyenin nerede olduğunu gösterir. Windows'un karşıtlık temalarında da çalışır.
+- Kliplerin üstündeki "Daha fazla" menüsü ok tuşlarıyla çalışır.
+- "Benim tarzım" açıkken, uygulamayı açtıktan sonraki ilk Türkçe başlık daha çabuk gelir.
+
+### Düzeltmeler
+- Örnek klipte LIVE yazısı başta artık kesilmez.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+SharkyClips es más fácil de usar con el teclado y se ve mejor dónde está el teclado.
+
+### Mejoras
+- En alto contraste, una línea gruesa muestra dónde está el teclado. También funciona con los temas de contraste de Windows.
+- El menú «Más» sobre tus clips funciona con las flechas.
+- Con «Mi estilo» activado, el primer título en turco después de abrir la app llega antes.
+
+### Correcciones
+- En el clip de ejemplo, la palabra LIVE ya no aparece cortada al principio.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+O SharkyClips ficou mais fácil de usar com o teclado, e dá para ver melhor onde o teclado está.
+
+### Melhorias
+- No alto contraste, uma linha grossa mostra onde está o teclado. Também funciona com os temas de contraste do Windows.
+- O menu "Mais" acima dos clipes funciona com as setas.
+- Com "Meu estilo" ligado, o primeiro título em turco depois de abrir o app chega mais rápido.
+
+### Correções
+- No clipe de exemplo, a palavra LIVE não aparece mais cortada no começo.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+SharkyClips lässt sich leichter mit der Tastatur bedienen, und man sieht besser, wo die Tastatur ist.
+
+### Verbessert
+- Bei hohem Kontrast zeigt eine dicke Linie, wo die Tastatur ist. Das geht auch mit den Kontrastdesigns von Windows.
+- Das Menü „Mehr“ über den Clips lässt sich mit den Pfeiltasten bedienen.
+- Mit „Mein Stil“ kommt der erste türkische Titel nach dem Öffnen der App schneller.
+
+### Behoben
+- Im Beispielclip ist das Wort LIVE am Anfang nicht mehr abgeschnitten.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+SharkyClips est plus facile à utiliser au clavier, et on voit mieux où est le clavier.
+
+### Améliorations
+- En contraste élevé, un trait épais montre où est le clavier. Cela marche aussi avec les thèmes de contraste de Windows.
+- Le menu « Plus » au-dessus des clips marche avec les flèches.
+- Avec « Mon style », le premier titre en turc après l'ouverture de l'app arrive plus vite.
+
+### Corrections
+- Dans le clip d'exemple, le mot LIVE n'est plus coupé au début.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A SharkyClips könnyebben használható billentyűzettel, és jobban látszik, hol jár a billentyűzet.
+
+### Fejlesztések
+- Nagy kontrasztnál vastag vonal mutatja, hol jár a billentyűzet. A Windows kontrasztos témáival is működik.
+- A klipek feletti „Továbbiak” menü a nyilakkal is működik.
+- Ha „A stílusom” be van kapcsolva, az app megnyitása után gyorsabban jön az első török cím.
+
+### Javítások
+- A mintaklipben a LIVE szó már nincs levágva az elején.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+SharkyClips удобнее с клавиатуры, и лучше видно, где она сейчас.
+
+### Улучшения
+- При высоком контрасте толстая линия показывает, где сейчас клавиатура. Работает и с контрастными темами Windows.
+- Меню «Ещё» над клипами работает со стрелками.
+- С включённым «Мой стиль» первое турецкое название после запуска приложения появляется быстрее.
+
+### Исправления
+- В примере клипа слово LIVE больше не обрезано в начале.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+صار استخدام SharkyClips بلوحة المفاتيح أسهل، وصار موضعها أوضح.
+
+### تحسينات
+- في التباين العالي يُظهر خط سميك موضع لوحة المفاتيح، ويعمل ذلك أيضًا مع سمات التباين في Windows.
+- تعمل قائمة «المزيد» فوق المقاطع بمفاتيح الأسهم.
+- عند تشغيل «أسلوبي» يصل أول عنوان بالتركية بعد فتح التطبيق أسرع.
+
+### إصلاحات
+- في المقطع النموذجي لم تعد كلمة LIVE مقطوعة في البداية.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+用键盘操作 SharkyClips 更方便了，也更容易看清键盘所在的位置。
+
+### 改进
+- 高对比度下，粗线会显示键盘所在的位置，在 Windows 的对比度主题中也有效。
+- 短片上方的“更多”菜单可以用方向键操作。
+- 打开“我的风格”时，打开应用后的第一个土耳其语标题出现得更快。
+
+### 修复
+- 示例短片开头的 LIVE 字样不再被切掉。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+SharkyClips がキーボードで使いやすくなり、キーボードの位置も見やすくなりました。
+
+### 改善
+- ハイコントラストでは、太い線がキーボードの位置を示します。Windows のコントラスト テーマでも使えます。
+- クリップの上の「その他」メニューが矢印キーで使えます。
+- 「マイスタイル」がオンのとき、アプリを開いた後の最初のトルコ語タイトルが早く出ます。
+
+### 修正
+- サンプルのクリップで、最初の LIVE の文字が切れなくなりました。
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+SharkyClips łatwiej obsługiwać klawiaturą i lepiej widać, gdzie ona jest.
+
+### Ulepszenia
+- Przy wysokim kontraście gruba linia pokazuje, gdzie jest klawiatura. Działa to też z motywami kontrastowymi Windows.
+- Menu „Więcej” nad klipami działa ze strzałkami.
+- Gdy „Mój styl” jest włączony, pierwszy turecki tytuł po otwarciu aplikacji pojawia się szybciej.
+
+### Poprawki
+- W przykładowym klipie słowo LIVE nie jest już ucięte na początku.
+
+</details>
+
 ## [1.2.128] - 2026-12-24
 A care update. Many of the parts SharkyClips is built with are updated.
 

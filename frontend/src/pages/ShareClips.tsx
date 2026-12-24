@@ -912,6 +912,8 @@ function BoardMenu({
   }, [open]);
   if (!onQuickPick && !onNewClip && !onBleeps) return null;
   const pick = (fn: () => void) => () => {
+    // the chosen line goes away: its button takes the focus, so a window it opens gives it back there when it closes
+    box.current?.querySelector<HTMLButtonElement>(".sh-more-btn")?.focus();
     setOpen(false);
     fn();
   };
