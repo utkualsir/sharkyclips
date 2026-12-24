@@ -396,3 +396,14 @@ def test_a_long_video_text_about_the_streamer_becomes_the_plain_text(monkeypatch
     out = longmeta.write(p, kind="full", lang="tr", force=True)
     assert out["titles"] and "yayıncı" not in out["description"].casefold()
     assert out["body"].startswith("Selamlar! Bu bölümde League of Legends oynadık"), out["body"]
+    assert "Jax" not in out["body"], out["body"]  # only named in the talk: never "I played Jax"
+
+
+def test_a_plain_long_title_keeps_the_episode_number(monkeypatch):
+    from sharkyclips import longmeta
+    from sharkyclips.titles import quality
+
+    monkeypatch.setattr(quality, "score", lambda model, texts, lang: [0.0 for _ in texts])
+    mine = {"template": _tpl(episode=9)}
+    got = longmeta._with_plain(None, [{"style": "fact", "text": "x"}], ["Bitti"], mine, "tr", "skill", set())
+    assert [t["text"] for t in got] and got[0]["text"].endswith("(BÖLÜM 9)"), got

@@ -152,7 +152,9 @@ def write(project: Project, items: list[dict] | None = None, *, kind: str = "ful
             strong=strong)
         if mine.get("template") and d["text"] and style_mod.person_problem(d["text"].split("\n\n")[0], lang):
             # "the player on Kayle reacts ...": your own video is never told about you; the template's plain text instead
-            d["text"] = mytemplate.fallback_description(mine["template"], "long", lang, game["name"] if known else "", facts)
+            # (names only when the champion is certainly yours: the others were only talked about)
+            sure = facts if b["mine"] else {**facts, "terms": []}
+            d["text"] = mytemplate.fallback_description(mine["template"], "long", lang, game["name"] if known else "", sure)
     j = {"moment_type": moment}
     hashtags = style_mod.build_hashtags(mine, fmt="long", gid=gid if known else None,
                                         game_name=game["name"] if known else "", facts=facts, moment=moment,
@@ -260,7 +262,7 @@ def _with_plain(model, titles: list[dict], plain: list[str], mine: dict, lang: s
     ok = [t for t, x in zip(titles, quality.score(model, [t["text"] for t in titles], lang)) if x >= quality.SCORE_MIN]
     for core in plain:
         core = core.split(" | ")[0]
-        text = (mytemplate.finish_title(core, "long", mine, lang, moment, names=names) if mine.get("template")
+        text = (mytemplate.finish_title(core, "long", mine["template"], lang, moment, names=names) if mine.get("template")
                 else style_mod.fix_title(core, lang, moment, names=names))
         if text not in {t["text"] for t in ok}:
             ok.append({"style": "plain", "text": text})
