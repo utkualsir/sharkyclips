@@ -117,6 +117,16 @@ def test_settings_held_the_whole_time_come_with_the_next_start(homes, monkeypatc
     assert (old / "later.txt").is_file() and migrate.migrate_home() is None  # done now, for good
 
 
+def test_what_you_chose_after_an_unfinished_move_stays(homes):
+    """The old settings come one start later: they fill in, they never undo a newer choice."""
+    old, new = homes
+    new.mkdir()
+    (new / migrate.MARKER).write_text(json.dumps({"not_moved_yet": [str(old / "config.json")]}), encoding="utf-8")
+    config.update(glossary=["Baron"])  # every other value is only the default
+    migrate.migrate_home()
+    assert _cfg(new)["glossary"] == ["Baron"] and _cfg(new)["ui_language"] == "tr"
+
+
 def test_a_broken_old_config_stays_where_it_is(homes):
     old, new = homes
     new.mkdir()

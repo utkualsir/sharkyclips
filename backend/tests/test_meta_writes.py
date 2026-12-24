@@ -113,3 +113,31 @@ def test_a_note_typed_after_the_video_was_dropped_survives_the_import(tmp_path, 
     assert run("yeni not", None) == "yeni not"  # the same video again with a new note
     assert run("bir not", "") == ""  # emptied after the drop
     assert run(None, None) == ""
+
+
+def test_the_note_is_on_the_videos_page_while_the_import_still_runs(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from sharkyclips import ingest
+    from sharkyclips.highlights.signals import laughter
+    from sharkyclips.web import app as app_mod
+
+    p, seen, runs = _project(tmp_path), [], []
+
+    def importing(_source, mode=None, on_project=None):
+        on_project(p)
+        seen.append(p.load_meta().get("story"))
+        raise RuntimeError("the import goes on")
+
+    monkeypatch.setattr(ingest, "ingest", importing)
+    monkeypatch.setattr(laughter, "start_download", lambda: None)
+    monkeypatch.setattr(app_mod.jobs, "submit", lambda *a, **k: runs.append(a[4]) or SimpleNamespace(id="j1"))
+    monkeypatch.setattr(app_mod.jobs, "update", lambda *a, **k: None)
+    app_mod.submit_import("match.mp4", "gaming", "tr", "match")
+    for note in ("penta attım", "", None):
+        p.save_meta({"title": "a"})
+        try:
+            runs[0](SimpleNamespace(id="j1", project_id=None, params={"story": note}))
+        except RuntimeError:
+            pass
+    assert seen == ["penta attım", None, None]
