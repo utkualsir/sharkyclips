@@ -4322,6 +4322,8 @@ const hu: Record<string, string> = {
   "plainerr.net_do": "Ellenőrizze a kapcsolatot, és próbálja újra néhány perc múlva.",
   "plainerr.file": "Ez a fájl nem olvasható.",
   "plainerr.file_do": "Válasszon másik fájlt, például egy MP4 videót.",
+  "plainerr.stopped": "A munka ezen a videón leállt, még nincs kész.",
+  "plainerr.stopped_do": "Nyomja meg az „Újra” gombot, és folytatódik.",
   "plainerr.wait": "Ez még nincs kész.",
   "plainerr.wait_do": "Várjon egy kicsit, majd próbálja újra.",
   "plainerr.gone": "Ez már nincs itt.",

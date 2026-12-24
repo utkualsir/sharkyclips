@@ -2660,7 +2660,7 @@ export interface EasyView {
   pc?: { slow: boolean; light: boolean; reasons: string[] } | null;
   /** 1.2.102: games left open in the background that hold video memory (only while working) */
   stuck_games?: { name: string; vram_mb: number }[];
-  error: { kind: string; message: string; hint: string | null } | null;
+  error: { kind: string; message: string; hint: string | null; code?: string } | null;
   clips: EasyClip[];
   total: number;
   shown: number;

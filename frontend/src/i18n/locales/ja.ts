@@ -4528,6 +4528,8 @@ const ja: Record<string, string> = {
   "plainerr.net_do": "接続を確認して、数分後にお試しください。",
   "plainerr.file": "このファイルは読み込めません。",
   "plainerr.file_do": "別のファイル（例：MP4 動画）を選んでください。",
+  "plainerr.stopped": "この動画の作業は途中で止まり、まだ終わっていません。",
+  "plainerr.stopped_do": "「もう一度」を押すと続きから進みます。",
   "plainerr.wait": "まだ準備ができていません。",
   "plainerr.wait_do": "少し待ってから、もう一度お試しください。",
   "plainerr.gone": "これはもうここにありません。",

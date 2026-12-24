@@ -131,7 +131,7 @@ def _proxy_path(project: Project) -> Path:
 
 
 def submit_transcribe(project_id: str, language: str = "auto", force: bool = False,
-                      chain: bool = True) -> Job:
+                      chain: bool = True, job_id: str | None = None, attempt: int = 1) -> Job:
     def run(job: Job):
         from ..transcribe import transcribe_project
 
@@ -141,11 +141,13 @@ def submit_transcribe(project_id: str, language: str = "auto", force: bool = Fal
         return {"language": t.get("language"), "words": t["stats"]["words"]}
 
     then = (lambda _j: submit_highlights(project_id)) if chain else None
-    return jobs.submit("transcribe", "gpu", project_id, {"language": language, "force": force},
-                       run, then)
+    # persist (1.2.127): the app closed in the middle of it, the next start goes on (the video was stuck for ever)
+    return jobs.submit("transcribe", "gpu", project_id, {"language": language, "force": force, "chain": chain},
+                       run, then, persist=True, job_id=job_id, attempt=attempt)
 
 
-def submit_highlights(project_id: str, mode: str | None = None, force: bool = False) -> Job:
+def submit_highlights(project_id: str, mode: str | None = None, force: bool = False,
+                      job_id: str | None = None, attempt: int = 1) -> Job:
     def run(job: Job):
         from ..highlights import run_highlights
 
@@ -179,7 +181,8 @@ def submit_highlights(project_id: str, mode: str | None = None, force: bool = Fa
             # swear check and get its video while the other clips are still being analysed
             submit_analyze(project_id, first=True)
 
-    return jobs.submit("highlights", "gpu", project_id, {"mode": mode, "force": force}, run, then)
+    return jobs.submit("highlights", "gpu", project_id, {"mode": mode, "force": force}, run, then,
+                       persist=True, job_id=job_id, attempt=attempt)
 
 
 def _has_source(project) -> bool:
@@ -326,7 +329,9 @@ def _drop_upload(dest: Path) -> None:
 
 
 def submit_import(source: str, mode: str, language: str, title: str,
-                  cleanup: Path | None = None, extra: dict | None = None) -> Job:
+                  cleanup: Path | None = None, extra: dict | None = None, persist: bool = False,
+                  job_id: str | None = None, attempt: int = 1) -> Job:
+    """persist: a video you added yourself goes on after a restart (channels and recordings start theirs again)."""
     def run(job: Job):
         from ..highlights.signals import laughter
         from ..ingest import ingest
@@ -342,7 +347,7 @@ def submit_import(source: str, mode: str, language: str, title: str,
                 p.save_meta(meta)
             job.project_id = p.id
             import_log(f"job {job.id}: project {p.id} announced")
-            jobs.bump()
+            jobs.bump(job)  # (also saves it: after a restart its page shows that it goes on)
 
         try:
             project = ingest(source, mode=mode, on_project=early)
@@ -391,7 +396,7 @@ def submit_import(source: str, mode: str, language: str, title: str,
 
     job = jobs.submit("import", "io", None,
                       {"source": source, "title": title, "mode": mode, "language": language, **(extra or {})},
-                      run, then, dedupe=False)
+                      run, then, dedupe=False, persist=persist, job_id=job_id, attempt=attempt)
     import_log(f"job {job.id} queued: {title} (mode {mode}{', Easy' if (extra or {}).get('easy') else ''})")
     return job
 
@@ -990,9 +995,10 @@ def rebuild_job(saved: dict, attempt: int | None = None) -> Job | None:
         return submit_montage(pid, p.get("clip_ids") or [], bool(p.get("intro", True)), bool(p.get("outro", True)),
                               bool(p.get("cards", True)), p.get("lang"), job_id=keep_id, attempt=attempt)
     if kind == "transcribe":
-        return submit_transcribe(pid, p.get("language") or "auto", bool(p.get("force")))
+        return submit_transcribe(pid, p.get("language") or "auto", bool(p.get("force")), chain=p.get("chain", True),
+                                 job_id=keep_id, attempt=attempt)
     if kind == "highlights":
-        return submit_highlights(pid, p.get("mode"), bool(p.get("force")))
+        return submit_highlights(pid, p.get("mode"), bool(p.get("force")), job_id=keep_id, attempt=attempt)
     if kind == "analyze":
         return submit_analyze(pid, p.get("lang"), bool(p.get("force")), job_id=keep_id, attempt=attempt,
                               ranks=p.get("ranks") or None, meta_only=bool(p.get("meta_only")),
@@ -1056,11 +1062,16 @@ def rebuild_job(saved: dict, attempt: int | None = None) -> Job | None:
             return retention.submit_story_render(pid, p["story_id"], job_id=keep_id, attempt=attempt)
         return retention.submit_story(pid, p.get("lang"))
     if kind == "import":
-        from ..ingest import is_url
+        from ..ingest import is_url, is_upload
 
-        if is_url(p.get("source") or ""):
-            return submit_import(p["source"], p.get("mode") or "gaming", p.get("language") or "auto",
-                                 p.get("title") or p["source"])
+        src = str(p.get("source") or "")
+        if is_url(src) or (src and Path(src).is_file()):
+            job = submit_import(src, p.get("mode") or "gaming", p.get("language") or "auto", p.get("title") or src,
+                                cleanup=Path(src) if is_upload(Path(src)) else None,
+                                extra={k: v for k, v in p.items() if k not in ("source", "title", "mode", "language")} or None,
+                                persist=True, job_id=keep_id, attempt=attempt)
+            job.project_id = job.project_id or pid  # its page (open since the first try) shows that it goes on
+            return job
     return None
 
 
@@ -1879,7 +1890,7 @@ def api_create(body: dict, request: Request) -> dict:
             raise SharkyClipsError(f"File not found: {source}")
     title = source if is_url(source) else Path(source).name
     extra = {"full_upload": bool(body["full_upload"])} if "full_upload" in body else None
-    return submit_import(source, mode, language, title, extra=extra).to_dict()
+    return submit_import(source, mode, language, title, extra=extra, persist=True).to_dict()
 
 
 @app.put("/api/uploads")
@@ -1950,7 +1961,7 @@ async def api_upload(request: Request, filename: str = Query(...), mode: str = Q
         extra["full_upload"] = bool(full_upload)
     if languages.get(content_language):  # 1.2.99: the language picked at the top = this video's language
         extra["content_language"] = languages.get(content_language).code
-    return submit_import(str(dest), mode, language, name, cleanup=dest, extra=extra or None).to_dict()
+    return submit_import(str(dest), mode, language, name, cleanup=dest, extra=extra or None, persist=True).to_dict()
 
 
 @app.get("/api/projects/{project_id}")
@@ -3203,6 +3214,23 @@ def _cleanup_uploads() -> None:
 _cleanup_uploads()
 
 
+def _sweep_uploads() -> None:
+    """The waiting copies of dropped videos whose import was cancelled or never started (their originals are where you
+    dropped them from). One that an import still needs stays."""
+    from ..ingest import UPLOAD_BOX
+
+    needed = {str((j.params or {}).get("source") or "") for j in jobs.jobs() if j.kind == "import" and j.status in ACTIVE}
+    for box in (config.workspace_dir() / "_uploads").glob(f"{UPLOAD_BOX}*"):
+        try:
+            if box.is_symlink() or not box.is_dir() or time.time() - box.stat().st_mtime < 3600:
+                continue
+            for f in [p for p in box.iterdir() if p.is_file() and str(p) not in needed]:
+                f.unlink(missing_ok=True)
+            box.rmdir()  # (only when it is empty)
+        except OSError:
+            continue
+
+
 @app.on_event("startup")
 async def _quiet_log() -> None:
     """1.2.80: no traceback in the log when a browser tab drops its connection (WinError 10054)."""
@@ -3238,6 +3266,7 @@ def _restore_queue() -> None:
 
         g.on_change.append(_jobs_follow)
     n = jobs.restore(rebuild_job)
+    _sweep_uploads()
     _start_publishing()
     try:  # 1.2.107: a laughter model download the last run didn't finish goes on
         from ..highlights.signals import laughter

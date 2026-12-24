@@ -4300,6 +4300,8 @@ const ar: Record<string, string> = {
   "plainerr.net_do": "تحققوا من الاتصال وحاولوا بعد بضع دقائق.",
   "plainerr.file": "لا يمكن قراءة هذا الملف.",
   "plainerr.file_do": "اختاروا ملفًا آخر، مثل فيديو MP4.",
+  "plainerr.stopped": "توقف العمل على هذا الفيديو ولم يكتمل بعد.",
+  "plainerr.stopped_do": "اضغطوا على «إعادة المحاولة» ليستمر.",
   "plainerr.wait": "هذا ليس جاهزًا بعد.",
   "plainerr.wait_do": "انتظروا لحظة ثم حاولوا مرة أخرى.",
   "plainerr.gone": "لم يعد هذا موجودًا هنا.",

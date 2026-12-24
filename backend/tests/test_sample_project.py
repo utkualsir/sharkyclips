@@ -32,7 +32,7 @@ def test_api_prepares_the_transcript_and_starts_a_quick_import(monkeypatch):
         def to_dict(self):
             return {"id": "j1", "kind": "import"}
 
-    def fake_submit(source, mode, language, title, cleanup=None, extra=None):
+    def fake_submit(source, mode, language, title, cleanup=None, extra=None, **_kw):
         seen.update(source=source, mode=mode, title=title, extra=extra)
         return FakeJob()
 

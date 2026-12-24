@@ -60,7 +60,7 @@ def test_client_log_needs_the_token():
 def test_upload_logs_every_step(capsys, tmp_path, monkeypatch):
     seen = {}
 
-    def fake_submit(source, mode, language, title, cleanup=None, extra=None):
+    def fake_submit(source, mode, language, title, cleanup=None, extra=None, **_kw):
         seen.update(source=source, title=title, extra=extra)
         return A.jobs.submit("probe", "io", None, {"title": title}, lambda j: None)
 
@@ -178,7 +178,7 @@ def _drop(monkeypatch, name: str, data: bytes) -> dict:
     """What the page does with a dropped file; the import itself waits (its job is only written down)."""
     waiting: list[dict] = []
 
-    def fake_submit(source, mode, language, title, cleanup=None, extra=None):
+    def fake_submit(source, mode, language, title, cleanup=None, extra=None, **_kw):
         waiting.append({"source": Path(source), "cleanup": cleanup})
         return A.jobs.submit("probe", "io", None, {"title": title}, lambda j: None)
 

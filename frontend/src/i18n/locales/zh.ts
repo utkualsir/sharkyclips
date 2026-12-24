@@ -4269,6 +4269,8 @@ const zh: Record<string, string> = {
   "plainerr.net_do": "请检查连接，几分钟后重试。",
   "plainerr.file": "无法读取这个文件。",
   "plainerr.file_do": "请换一个文件，例如 MP4 视频。",
+  "plainerr.stopped": "这个视频的处理被中断了，还没有完成。",
+  "plainerr.stopped_do": "点击“重试”就会继续。",
   "plainerr.wait": "这个还没准备好。",
   "plainerr.wait_do": "请稍等，然后重试。",
   "plainerr.gone": "这个内容已经不在这里了。",

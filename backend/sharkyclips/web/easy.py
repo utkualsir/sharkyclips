@@ -963,6 +963,10 @@ def view(project: Project) -> dict:
     err = None
     if not active and last and last[-1].status == "error" and last[-1].kind in PIPE:
         err = {"kind": last[-1].kind, **(last[-1].error or {})}
+    elif not active and not top and not (project.dir / "highlights.json").is_file():
+        # 1.2.127: cancelled, or cut off by an older version: "no clips found" would be a lie, nobody has looked yet
+        err = {"kind": "highlights" if project.transcript_path.is_file() else "transcribe", "code": "stopped",
+               "message": "This video isn't finished: the work on it was stopped.", "hint": "Press Try again and it goes on."}
     # 1.2.100: a step that just finished frees the GPU and only then queues the next one; meanwhile nothing is
     # active, and the page said "no clips found" for a moment (the golden path caught it on the 1.2.100 tag)
     # 1.2.106: the next step was queued after `steps` was read: no clips yet, but not "no clips found" either
@@ -1093,7 +1097,7 @@ def api_create(body: dict, request: Request) -> dict:
 
     if languages.get(body.get("content_language")):  # 1.2.99: the language picked at the top
         extra["content_language"] = languages.get(body["content_language"]).code
-    job = A.submit_import(source, real, language, title, extra=extra)
+    job = A.submit_import(source, real, language, title, extra=extra, persist=True)
     return job.to_dict()
 
 

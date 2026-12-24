@@ -4562,6 +4562,8 @@ const pt: Record<string, string> = {
   "plainerr.net_do": "Confira a conexão e tente em alguns minutos.",
   "plainerr.file": "Este arquivo não pode ser lido.",
   "plainerr.file_do": "Escolha outro arquivo, por exemplo um vídeo MP4.",
+  "plainerr.stopped": "O trabalho neste vídeo foi interrompido e ainda não terminou.",
+  "plainerr.stopped_do": "Toque em \"Tentar novamente\" e ele continua.",
   "plainerr.wait": "Isto ainda não está pronto.",
   "plainerr.wait_do": "Espere um momento e tente de novo.",
   "plainerr.gone": "Isto não está mais aqui.",

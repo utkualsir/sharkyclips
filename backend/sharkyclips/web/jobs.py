@@ -10,7 +10,7 @@ Four lanes, each with its own worker:
   net  YouTube uploads and statistics - only the network, never waits for the GPU
 
 Each lane is an ordered list: queued jobs can be moved up and down (the Queue screen).
-Batch jobs (renders, best-of videos) are "persistent": they are written to
+Batch jobs (renders, best-of videos) and a video's own steps (import, captions, clip search: 1.2.127) are "persistent": they are written to
 <workspace>/_queue.json, so a server restart puts unfinished ones back in the queue.
 
 Progress comes from the pipeline's normal progress bars (see ui.set_progress_sink),
@@ -457,9 +457,11 @@ class JobManager:
                 job.detail = {**job.detail, **detail}
             self._bump()
 
-    def bump(self) -> None:
+    def bump(self, job: Job | None = None) -> None:
         with self._lock:
             self._bump()
+            if job is not None and job.persist:
+                self._save()
 
     # ------------------------------------------------------------ persistence
 

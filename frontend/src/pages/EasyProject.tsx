@@ -126,7 +126,7 @@ export default function EasyProject({ id, fromLibrary = false }: { id: string; f
           <Icon name="alert" />
           <div style={{ flex: 1 }}>
             <div className="notice-title">{t("easy.failed")}</div>
-            <div className="muted">{plainError(view?.error?.message, view?.error?.hint).message}</div>
+            <div className="muted">{plainError(view?.error?.message, view?.error?.hint, view?.error?.code).message}</div>
           </div>
           <button
             className="btn"

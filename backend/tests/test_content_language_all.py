@@ -103,7 +103,7 @@ def test_create_endpoints_pass_the_top_language(monkeypatch, tmp_path):
         def to_dict(self):
             return {"id": "j1"}
 
-    def fake_import(source, mode, language, title, cleanup=None, extra=None):
+    def fake_import(source, mode, language, title, cleanup=None, extra=None, **_kw):
         seen.update(extra or {})
         return J()
 

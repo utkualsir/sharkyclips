@@ -4319,6 +4319,8 @@ const tr: Record<string, string> = {
   "plainerr.net_do": "Bağlantınızı kontrol edip birkaç dakika sonra yeniden deneyin.",
   "plainerr.file": "Bu dosya okunamıyor.",
   "plainerr.file_do": "Başka bir dosya seçin, örneğin bir MP4 video.",
+  "plainerr.stopped": "Bu video yarıda kaldı, henüz bitmedi.",
+  "plainerr.stopped_do": "\"Tekrar dene\"ye basın, devam eder.",
   "plainerr.wait": "Bu henüz hazır değil.",
   "plainerr.wait_do": "Biraz bekleyip yeniden deneyin.",
   "plainerr.gone": "Bu artık burada değil.",

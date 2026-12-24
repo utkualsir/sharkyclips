@@ -65,10 +65,15 @@ def _link_or_copy(src: Path, dest: Path) -> str:
 UPLOAD_BOX = "in-"  # every dropped video waits in its own folder: <workspace>/_uploads/in-xxxx/<its name>
 
 
+def is_upload(src: Path) -> bool:
+    """A dropped video's waiting copy (never a file of yours)?"""
+    return src.parent.name.startswith(UPLOAD_BOX) and src.parent.parent.name == "_uploads"
+
+
 def _source_key(src: Path) -> str:
     """What a file's project id is made from: its path. A dropped video counts by its name, not by its waiting folder,
     so the same video dropped again still opens the same project."""
-    if src.parent.name.startswith(UPLOAD_BOX) and src.parent.parent.name == "_uploads":
+    if is_upload(src):
         return str(src.parent.parent / src.name)
     return str(src)
 

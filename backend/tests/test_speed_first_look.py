@@ -187,7 +187,8 @@ def test_the_next_step_queued_while_the_page_is_made_is_not_no_clips_found(monke
     monkeypatch.setattr(easy, "_steps", steps)
     assert easy.view(p)["state"] == "working"
     monkeypatch.setattr(easy, "_steps", real)
-    queue[1].status = "done"  # nothing left to do and no clips: now it is true
+    queue[1].status = "done"  # nothing left to do and no clips: now it is true (1.2.127: the search left its list)
+    (p.dir / "highlights.json").write_text('{"mode": "gaming", "candidates": []}', encoding="utf-8")
     assert easy.view(p)["state"] == "empty"
 
 

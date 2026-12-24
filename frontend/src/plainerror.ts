@@ -53,7 +53,7 @@ export function plainError(message: string | null | undefined, hint?: string | n
   if (!m || m === "aborted" || raws.has(m)) return same;
   const hungarian = langNow() === "hu" && /[áéíóöőúüű]/i.test(bare(all)); // "is" is a Hungarian word too
   if (!TECH.test(all) && (langNow() === "en" || hungarian || !ENGLISH.test(bare(all)))) return same;
-  const kind = code === "sample" ? code : (RULES.find(([re]) => re.test(m)) ?? RULES.find(([re]) => re.test(all)))?.[1];
+  const kind = code === "sample" || code === "stopped" ? code : (RULES.find(([re]) => re.test(m)) ?? RULES.find(([re]) => re.test(all)))?.[1];
   const text = tNow(`plainerr.${kind ?? "other"}`);
   const todo = tNow(`plainerr.${kind ?? "other"}_do`);
   if (raws.size > 300) raws.delete(raws.keys().next().value as string);
