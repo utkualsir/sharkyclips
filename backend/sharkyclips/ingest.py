@@ -361,7 +361,8 @@ def _set_aside(project: Project, src: Path) -> None:
 _early = threading.local()
 
 
-def _announce(project: Project, title: str, duration: float | None = None, media: dict | None = None) -> None:
+def _announce(project: Project, title: str, duration: float | None = None, media: dict | None = None,
+              source: dict | None = None) -> None:
     """1.2.98: tell the import job its project as soon as it exists (a dropped file: right after
     it is linked and probed; a link: before the download), so the project page opens at once. A
     first import gets a small preliminary meta.json ("importing"); the full one replaces it."""
@@ -375,7 +376,8 @@ def _announce(project: Project, title: str, duration: float | None = None, media
             write_json_atomic(project.meta_path, {
                 "id": project.id, "title": title, "mode": getattr(_early, "mode", "gaming"),
                 "duration": duration or m.get("duration"), "width": m.get("width"), "height": m.get("height"),
-                "importing": True, "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
+                "importing": True, **({"source": source} if source else {}),
+                "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
         fn(project)
     except Exception as exc:  # noqa: BLE001 - never stops the import
         console.print(f"[dim]early project notice failed: {exc}[/]")
@@ -400,7 +402,7 @@ def _ingest(source: str, mode: str) -> Project:
     assert src_path is not None
 
     media = audio.probe(src_path)
-    _announce(project, str(src_info.get("title") or project.id), media=media)
+    _announce(project, str(src_info.get("title") or project.id), media=media, source=src_info)
     if not media["has_audio"]:
         raise SharkyClipsError("This video has no audio track, so it can't be transcribed.")
     expected = src_info.pop("expected_duration", None)
@@ -449,7 +451,7 @@ def _ingest(source: str, mode: str) -> Project:
         "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "sharkyclips_version": __version__,
     }
-    project.save_meta(meta, keep=("story", "story_at"))  # 1.2.125: "What happened in this match?" typed meanwhile
+    project.save_meta(meta, keep=("story", "story_at", "restored_at"))  # 1.2.125: "What happened?" typed meanwhile
     if src_info.get("type") == "file":
         from .game import lolmatch
 

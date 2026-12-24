@@ -257,6 +257,33 @@ def _same_cut(project: Project, clip: dict | None, cand: dict, review: dict) -> 
         return False
 
 
+def _checks_first(project: Project, ids: list[str]) -> bool:
+    """1.2.127: the voice pass and the strict swear check are started by the clip search's end, so the app closing in
+    between lost them: the clips' videos were then made without them. Starts what is missing for clips without a video
+    (True: the renders follow when it is over). Once per clip and app start: one that fails never holds a video back."""
+    from .. import sample
+    from ..voices import pipeline
+    from .voices_api import submit_swearscan, submit_voices, unchecked
+
+    if not ids or sample.is_sample(project):
+        return False
+    jobs = _app().jobs.for_project(project.id)
+
+    def new(kind: str) -> list[str]:
+        had = [j.params.get("clip_ids") or [] for j in jobs if j.kind == kind and not j.params.get("long")]
+        return [i for i in ids if not any(i in h or not h for h in had)]
+
+    if _voices_ok() and not (pipeline.load(project) or {}).get("whole"):
+        cands = {c["id"]: c for c in _hl(project).get("candidates") or []}
+        todo = [i for i in new("voices") if pipeline.keep_of(project) is None or _no_voices(project, cands[i])]
+        if todo and submit_voices(project.id, clip_ids=todo).status in ACTIVE:
+            return True  # its end starts the swear check
+    if E.extras_settings()["swear_strict"] == "auto":
+        todo = [i for i in new("swearscan") if unchecked(project, i)]
+        return bool(todo) and submit_swearscan(project.id, clip_ids=todo).status in ACTIVE
+    return False
+
+
 def _ensure_renders(project: Project, auto: bool, only: str | None, explicit: bool,
                     keep_existing: bool = False, front: bool = False) -> list[str]:
     A = _app()
@@ -283,6 +310,9 @@ def _ensure_renders(project: Project, auto: bool, only: str | None, explicit: bo
             submit_shape(project.id, todo)
             return []
     clips = state.load_clips(project)
+    if keep_existing and not only and _checks_first(project, [c["id"] for c in top if not c.get("manual") and not has_video(
+            project, clips.get(c["id"]))]):
+        return []
     rj = _render_jobs(project.id)
     style, music_ok, lang = _hook_style(), _music_ok(), _lang(project)
     out = []
@@ -695,14 +725,14 @@ def on_job_finished(job: Job) -> None:
         else:
             submit_voices(pid)  # every speaker in the captions (only the clip ranges)
     first_voices = job.kind == "voices" and bool(job.params.get("first"))
-    if first_voices and job.status in ("done", "failed") and not quick:
+    if first_voices and job.status in ("done", "error") and not quick:
         from .voices_api import submit_voices
 
         others = [c["id"] for c in _hl(project).get("candidates") or [] if c["id"] not in job.params["clip_ids"]]
         if others:  # 1.2.100: the other clips' voices, added to the best clip's (after its chain is queued)
             submit_voices(pid, clip_ids=others)
     # 1.2.21 "Check swears strictly": the deep check on the clips Easy renders, before the renders
-    deep = (job.kind == "voices" or (job.kind == "highlights" and not _voices_ok())) and job.status in ("done", "failed")
+    deep = (job.kind == "voices" or (job.kind == "highlights" and not _voices_ok())) and job.status in ("done", "error")
     if deep and E.extras_settings()["swear_strict"] == "auto" and not quick:
         from .voices_api import submit_swearscan, unchecked
 

@@ -21,7 +21,7 @@ REAL = seg("İzlediğiniz için teşekkür ederim.", [1.4, 0.2, 0.02, 5.6], -0.8
 
 
 @pytest.mark.parametrize("s", [REAL, seg("Altyazı M.K.", [0.4, 0.5], -0.2), seg("Thanks for watching!", [0.3, 0.2, 4.0], -0.9),
-                               seg("Субтитры сделал DimaTorzok", [0.4, 0.4, 0.4], -0.1)])
+                               seg("Субтитры сделал TestAvtor", [0.4, 0.4, 0.4], -0.1)])
 def test_invented_sentences_are_dropped(s):
     assert T.invented(s)
 

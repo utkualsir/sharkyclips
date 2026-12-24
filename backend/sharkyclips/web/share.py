@@ -537,7 +537,8 @@ def _cut_off(project: Project, row: dict) -> dict:
     if row.get("state") not in ("queued", "starting"):
         return row
     why = {"message": "SharkyClips was closed before this was shared.", "hint": "Share it again."}
-    done = set(row.get("results") or {})
+    results = row.get("results") or {}
+    done = {p for p, r in results.items() if (r or {}).get("status") != "failed"}
     try:  # one that did start before the app closed goes on by itself (its own job was saved)
         posts = M.clip_states(project, row["clip_id"])
         done |= {p for p in row.get("platforms") or [] if posts[p]["status"] not in OPEN}
@@ -545,7 +546,8 @@ def _cut_off(project: Project, row: dict) -> dict:
         pass
     if set(row.get("platforms") or []) <= done:
         return {**row, "state": "done"}
-    left = {**(row.get("left") or {}), **{p: {**why, "code": "failed"} for p in row.get("platforms") or [] if p not in done}}
+    left = {**(row.get("left") or {}), **{
+        p: {**((results.get(p) or {}).get("error") or why), "code": "failed"} for p in row.get("platforms") or [] if p not in done}}
     return {**row, "state": "failed", "error": why, "left": left}
 
 

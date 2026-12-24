@@ -29,6 +29,7 @@ import contextlib
 import contextvars
 import json
 import os
+import shutil
 import threading
 import time
 import traceback
@@ -489,6 +490,10 @@ class JobManager:
             data = json.loads(config.read_text(self.store))
         except (OSError, ValueError):
             self.unreadable = True
+            try:  # the next save writes over it: what it held (its time too) stays known
+                shutil.copy2(self.store, self.store.with_name(self.store.stem + ".unreadable.json"))
+            except OSError:
+                pass
             return 0
         saved = data.get("jobs") or []
         with self._lock:

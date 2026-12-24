@@ -304,6 +304,11 @@ def test_an_unreadable_queue_never_costs_a_waiting_video(restart):
     restart()
     A._sweep_uploads()
     assert f.is_file()
+    A.jobs.bump()
+    A.jobs._save()  # the broken file is written over: the next start doesn't know it was broken
+    restart()
+    A._sweep_uploads()
+    assert f.is_file()
 
 
 def test_only_our_own_waiting_folder_counts(tmp_path):
@@ -311,3 +316,185 @@ def test_only_our_own_waiting_folder_counts(tmp_path):
 
     assert is_upload(config.workspace_dir() / "_uploads" / "in-a" / "v.mp4")
     assert not is_upload(tmp_path / "_uploads" / "in-a" / "v.mp4")
+
+
+# ------------------------------------------------------------------ the checks before a clip's video
+
+
+def test_the_voice_pass_and_the_swear_check_come_back_after_a_restart(restart, monkeypatch):
+    """Closed during the AI analysis: the voice pass and the strict swear check (started by the clip search's end) were
+    lost, and the clips' videos were made without them."""
+    from sharkyclips import easy as E
+
+    monkeypatch.setattr(EZ, "_voices_ok", lambda: True)
+    monkeypatch.setattr(E, "extras_settings", lambda *_a: {"swear_strict": "auto"})
+    p = project("chk-a", highlights={**HL, "candidates": [CLIP, {**CLIP, "id": "c02", "rank": 2, "start": 100.0, "end": 130.0}]})
+    p.transcript_path.write_text(json.dumps({"segments": [], "language": "tr"}), encoding="utf-8")
+    E.save(p, easy=True, v2=False, created_at="2026-12-24T10:00:00")
+
+    def step():
+        return sorted((j.kind, tuple(j.params.get("clip_ids") or ())) for j in A.jobs.jobs() if j.status == "queued")
+
+    def finish(status):
+        for j in A.jobs.jobs():
+            if j.status == "queued":
+                j.status = status
+                A.jobs._remove_from_lane(j)
+
+    EZ.api_prepare(p.id)
+    assert step() == [("voices", ("c01", "c02"))]
+    voices = next(j for j in A.jobs.jobs() if j.kind == "voices")
+    finish("error")
+    EZ.on_job_finished(voices)  # it failed: the swear check runs all the same
+    assert step() == [("swearscan", ("c01", "c02"))]
+    check = next(j for j in A.jobs.jobs() if j.kind == "swearscan")
+    finish("error")
+    EZ.on_job_finished(check)  # that one failed too: once is enough, the videos are made
+    assert [k for k, _ in step()] == ["render", "render"]
+
+
+def test_clips_with_a_video_are_not_checked_again(restart, monkeypatch):
+    from sharkyclips import easy as E
+
+    monkeypatch.setattr(EZ, "_voices_ok", lambda: True)
+    monkeypatch.setattr(E, "extras_settings", lambda *_a: {"swear_strict": "auto"})
+    p = project("chk-b", highlights=HL)
+    E.save(p, easy=True, v2=False, created_at="2026-12-24T10:00:00")
+    (p.dir / "clips").mkdir()
+    (p.dir / "clips" / "01_c01.mp4").write_bytes(b"x")
+    (p.dir / "clips.json").write_text(json.dumps({"version": 1, "clips": {"c01": {
+        "file": "01_c01.mp4", "start": 10.0, "end": 40.0, "options": {}, "rendered_at": "2026-12-24T10:00:00"}}}), encoding="utf-8")
+    EZ.api_prepare(p.id)
+    assert kinds(A.jobs) == []
+
+
+# ------------------------------------------------------------------ more ways a restored video could have gone out
+
+
+def ticks(monkeypatch):
+    """What the publish loop would start for the platforms right now."""
+    from sharkyclips import platforms as PF, services, trash, youtube
+    from sharkyclips.web import multipost as M
+    from sharkyclips.web.jobs import automatic
+
+    for mod, name in ((PF, "keep_fresh"), (youtube, "keep_fresh"), (services, "keep_fresh_soon")):
+        monkeypatch.setattr(mod, name, lambda *_a, **_k: [])
+    monkeypatch.setattr(trash, "purge_soon", lambda *_a: 0)
+    monkeypatch.setattr(PF, "meta_on", lambda *_a: True)
+    with automatic():
+        return [a for a in M.tick() if a.split(":")[0] in ("retry", "resume", "due", "late")]
+
+
+@pytest.mark.parametrize("mode", ["api", "service"])
+def test_a_failed_post_is_not_tried_again_after_a_restore(restart, monkeypatch, mode):
+    from sharkyclips import platforms as PF, trash
+
+    p = project(f"try-{mode}", highlights=HL)
+    PF.record(p, "c01", "tiktok", status="failed", mode=mode, attempts=1, next_try_at=time.time() - 5)
+    PF.record(p, "c01", "reels", status="uploading", mode="api")
+    trash.restore(trash.delete_project(p.id)["id"])
+    assert ticks(monkeypatch) == []
+    r = PF.records(p)["c01"]
+    assert r["tiktok"]["status"] == "failed" and r["reels"]["status"] == "cancelled"  # Share / Retry still work by hand
+
+
+def test_a_post_that_may_be_out_asks_you_to_look(restart, monkeypatch):
+    from sharkyclips import platforms as PF, trash
+
+    p = project("try-sent", highlights=HL)
+    PF.record(p, "c01", "tiktok", status="uploading", mode="service", service={"name": "zernio", "sent": time.time() - 5})
+    trash.restore(trash.delete_project(p.id)["id"])
+    r = PF.records(p)["c01"]["tiktok"]
+    assert r["status"] == "failed" and r["error"]["code"] == "check_first" and r["service"]["sent"]
+    assert ticks(monkeypatch) == []
+
+
+def test_an_upload_put_off_until_tomorrow_is_gone_after_a_restore(restart):
+    from sharkyclips import trash, youtube
+
+    p = project("defer-a", highlights=HL)
+    youtube.defer_upload(p.id, "c01", {})
+    youtube.defer_upload("another-video", "c01", {})
+    trash.restore(trash.delete_project(p.id)["id"])
+    assert [d["project_id"] for d in youtube.deferred_list()] == ["another-video"]
+    youtube.cancel_deferred("another-video", "c01")
+
+
+def test_a_restored_clip_is_not_posted_and_its_video_goes_on(restart, monkeypatch):
+    from sharkyclips import platforms as PF, trash
+
+    two = {**HL, "candidates": [CLIP, {**CLIP, "id": "c02", "rank": 2, "start": 100.0, "end": 130.0}]}
+    p = project("one-clip", highlights=two)
+    PF.record(p, "c01", "tiktok", status="failed", mode="api", attempts=1, next_try_at=time.time() - 5)
+    A.submit_render_clip(p.id, "c01", {}, "", {"easy": True})
+    trash.restore(trash.delete_clips(p.id, ["c01"])["id"])
+    assert ticks(monkeypatch) == []
+    assert kinds(A.jobs) == [("render", p.id)]
+
+
+def test_keeping_the_planned_posts_keeps_only_those(restart, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+
+    from sharkyclips import fullvideo, platforms as PF, trash
+    from sharkyclips.web import multipost as M
+
+    p = project("keep-a", highlights=HL)
+    (p.dir / "clips").mkdir()
+    f = p.dir / "clips" / "x.mp4"
+    f.write_bytes(b"x")
+    monkeypatch.setattr(M, "_file_for", lambda *_a, **_k: f)
+    fullvideo.patch(p, status="review", share=True, share_at=0)
+    at = (datetime.now(timezone.utc) + timedelta(days=3)).isoformat()
+    PF.record(p, "c01", "reels", status="scheduled", mode="api", publish_at=at, file=str(f))
+    A.submit_transcribe(p.id)
+    rec = trash.delete_project(p.id, pending="keep")
+    trash.restore(rec["id"])
+    assert not fullvideo.load(p)["share"] and p.load_meta()["restored_at"]
+    r = PF.records(p)["c01"]
+    assert r["reels"]["status"] == "scheduled" and r["reels"]["publish_at"] == at
+    assert kinds(A.jobs) == [("transcribe", p.id)]
+
+
+def test_a_delete_that_fails_changes_nothing(restart, monkeypatch):
+    """A file was in use: nothing is deleted, so the share on its way and the running work are still there."""
+    from sharkyclips import easy as E, publishing as P, trash
+    from sharkyclips.errors import SharkyClipsError
+
+    p = project("in-use", highlights=HL)
+    key = P.key_of(p.id, "c01")
+    P.put({**P.unschedule(EZ._plan_meta(p, CLIP, E.clip_prefs(E.load(p), "c01"))), "now": True})
+    A.submit_transcribe(p.id)
+
+    def busy(*_a, **_k):
+        raise SharkyClipsError("in use")
+
+    monkeypatch.setattr(trash, "_move_dir", busy)
+    with pytest.raises(SharkyClipsError):
+        trash.delete_project(p.id)
+    assert P.get(key)["now"] is True and kinds(A.jobs) == [("transcribe", p.id)] and "restored_at" not in p.load_meta()
+    P.remove(key)
+
+
+def test_try_again_keeps_a_restored_video_from_posting_by_itself(restart, monkeypatch):
+    from sharkyclips import ingest, trash
+
+    p = project("again-a")
+    p.save_meta({**p.load_meta(), "importing": True, "source": {"type": "file", "value": "x.mp4", "file_times": {"mtime": 5}}})
+    (p.dir / "source.mp4").write_bytes(b"x")
+    trash.restore(trash.delete_project(p.id)["id"])
+    monkeypatch.setattr(ingest.audio, "probe", lambda _f: {"duration": 60.0, "width": 1, "height": 1, "fps": 30, "video_codec": "h",
+                                                           "audio_codec": "a", "has_audio": True})
+    monkeypatch.setattr(ingest.audio, "extract_audio", lambda _s, dst, *_a, **_k: Path(dst).write_bytes(b"x"))
+    ingest.ingest(str(p.dir / "source.mp4"))
+    meta = p.load_meta()
+    assert meta["restored_at"] and not meta.get("importing") and meta["source"]["file_times"] == {"mtime": 5}
+
+
+def test_a_platform_that_failed_before_the_app_closed_says_why(restart, monkeypatch):
+    from sharkyclips.web import share
+
+    p = project("cut-k")
+    monkeypatch.setattr(share.M, "clip_states", lambda *_a, **_k: {"youtube": {"status": "failed"}})
+    r = share._cut_off(p, {"clip_id": "c01", "state": "starting", "platforms": ["youtube"], "left": {},
+                           "results": {"youtube": {"status": "failed", "error": {"message": "No room", "hint": None}}}})
+    assert r["state"] == "failed" and r["left"]["youtube"]["message"] == "No room"

@@ -318,15 +318,39 @@ def _go_on(project: Project, stopped: list[dict]) -> None:
             pass
 
 
-def _never_by_itself(project: Project) -> None:
+def _stop_posts(project: Project, cids: list[str], kept: tuple[str, ...] = ()) -> None:
+    """Posts of these clips that were on their way when they were deleted: no try goes on by itself after a Restore
+    (an automatic retry, one cut off half way, a YouTube upload put off until tomorrow). What may be out there already
+    says "look at your account". `kept` ("clip:platform"): the posts you chose to keep go on."""
+    from . import platforms as PF, youtube
+    from .web import servicepost
+
+    for cid in cids:
+        youtube.cancel_deferred(project.id, cid)
+        for plat, r in (PF.records(project).get(cid) or {}).items():
+            st = (r or {}).get("status")
+            if f"{cid}:{plat}" in kept or st not in ("uploading", "preparing", "failed"):
+                continue
+            if servicepost.in_flight(r):
+                servicepost._check_first(project, cid, plat)
+            elif st != "failed":
+                PF.record(project, cid, plat, status="cancelled", next_try_at=None)
+            elif r.get("next_try_at"):
+                PF.record(project, cid, plat, next_try_at=None)
+
+
+def _never_by_itself(project: Project, kept: tuple[str, ...] = ()) -> None:
     """1.2.127: a video that comes back from the trash (after seconds or weeks) is never posted by itself: a share that
-    was on its way is not picked up again, the long video waits for your Share, and no auto-publish rule applies."""
-    from . import fullvideo
+    was on its way is not picked up again, the long video waits for your Share, and no auto-publish rule applies. (Only a time you planned yourself still counts.)"""
+    from . import fullvideo, platforms as PF, youtube
     from .web import share
 
     meta = project.load_meta()
-    meta["restored_at"] = _iso(_now())
-    project.save_meta(meta)
+    if meta:
+        meta["restored_at"] = _iso(_now())
+        project.save_meta(meta)
+    _stop_posts(project, sorted({c["id"] for c in _candidates(project)} | set(PF.records(project))
+                                | {d["clip_id"] for d in youtube.deferred_list() if d["project_id"] == project.id}), kept)
     if (fullvideo.load(project) or {}).get("share"):
         fullvideo.patch(project, share=False)
     b = share.load_batch(project)
@@ -358,18 +382,19 @@ def _take_plans(project: Project, cids: list[str]) -> dict:
     return out
 
 
-def _put_plans_back(project: Project, plans: dict) -> None:
+def _put_plans_back(project: Project, plans: dict, undeleted: bool = False) -> None:
+    """undeleted: the delete itself failed (a file in use), so everything is as it was, a share on its way too."""
     from . import platforms as PF, publishing as P
 
     now = _now()
     for item in (plans.get("youtube") or {}).values():
         at = P.parse(item.get("publish_at"))
-        if not item.get("now") and at is not None and at > now:  # (1.2.127: "now" is over, press Share again)
+        if undeleted or not item.get("now") and at is not None and at > now:  # (1.2.127: "now" is over, press Share again)
             P.put(item)
     for cid, plats in (plans.get("social") or {}).items():
         for p, r in plats.items():
             at = _parse(r.get("publish_at"))
-            if r.get("status") == "preparing" or r.get("status") == "scheduled" and (at is None or at <= now):
+            if not undeleted and (r.get("status") == "preparing" or r.get("status") == "scheduled" and (at is None or at <= now)):
                 continue  # its time has passed while it was in the trash: plan it again yourself
             PF.record(project, cid, p, **{k: v for k, v in r.items() if k != "at"})
 
@@ -600,7 +625,8 @@ def delete_project(project_id: str, with_original: bool = False, with_posts: boo
             _move_dir(project.dir, home / project.id)
         except BaseException:
             shutil.rmtree(home, ignore_errors=True)
-            _put_plans_back(project, plans)
+            _put_plans_back(project, plans, undeleted=True)
+            _go_on(project, stopped)
             raise
         if with_original and original is not None:
             try:
@@ -643,7 +669,7 @@ def _move_rest(base: Path, keep: set[Path], dest: Path) -> list[dict]:
     return moved
 
 
-def _cancel_jobs_but_posts(project_id: str) -> int:
+def _cancel_jobs_but_posts(project_id: str, stopped: list[dict]) -> int:
     """Like _cancel_jobs, but an upload running right now goes on (it is one of the kept posts)."""
     try:
         from .web import app as A
@@ -653,6 +679,8 @@ def _cancel_jobs_but_posts(project_id: str) -> int:
     n = 0
     for j in list(A.jobs.for_project(project_id)):
         if j.status in ACTIVE and j.kind != "post":
+            if j.kind in GOES_ON:
+                stopped.append({"id": j.id, "kind": j.kind, "params": dict(j.params or {})})
             A.jobs.cancel(j.id)
             n += 1
     if n:
@@ -685,7 +713,8 @@ def keep_posts(project: Project, with_original: bool = False, with_posts: bool =
     if not info["keep_possible"]:
         raise SharkyClipsError("A YouTube upload of this project isn't finished yet.",
                                "Try again once the Library shows it planned on YouTube, or cancel the posts.")
-    _cancel_jobs_but_posts(project.id)
+    stopped: list[dict] = []
+    _cancel_jobs_but_posts(project.id, stopped)
     from .web import multipost as M
 
     keep: set[Path] = set()
@@ -713,13 +742,15 @@ def keep_posts(project: Project, with_original: bool = False, with_posts: bool =
             moved = _move_rest(project.dir, keep, home / "files")
         except BaseException:
             shutil.rmtree(home, ignore_errors=True)
+            _go_on(project, stopped)
             raise
         kept = [{k: r[k] for k in ("platform", "clip_id", "title", "publish_at")} for r in local]
         rec = {"id": tid, "kind": "project", "partial": True, "project_id": project.id,
                "project_title": meta.get("title") or project.id, "clip_ids": [], "titles": [],
                "deleted_at": _iso(_now()), "expires_at": _iso(_now() + timedelta(days=keep_days())),
                "bytes": sum(size_of(home / m["to"]) for m in moved), "plans": {}, "original": original,
-               "posts": posts, "files": moved, "kept_posts": kept, "kept_bytes": size_of(project.dir)}
+               "posts": posts, "files": moved, "kept_posts": kept, "kept_bytes": size_of(project.dir),
+               "stopped_jobs": stopped}
         if with_original and original is not None:
             try:
                 _move(Path(original["path"]), home / "original" / Path(original["path"]).name, seconds=4)
@@ -816,7 +847,8 @@ def delete_clips(project_id: str, cids: list[str], with_posts: bool = False, kin
         if missing:
             raise SharkyClipsError(f"No clip {missing[0]} in this project.")
         cset = set(want)
-        _cancel_jobs(project.id, cset)
+        stopped: list[dict] = []
+        _cancel_jobs(project.id, cset, stopped)
         posts = _delete_posts(project, want) if with_posts else None
         plans = _take_plans(project, want)
         tid = _new_id()
@@ -832,7 +864,8 @@ def delete_clips(project_id: str, cids: list[str], with_posts: bool = False, kin
             for m in moved:  # all or nothing
                 _move(home / m["to"], project.dir / m["from"])
             shutil.rmtree(home, ignore_errors=True)
-            _put_plans_back(project, plans)
+            _put_plans_back(project, plans, undeleted=True)
+            _go_on(project, stopped)
             raise
         review = state.load_review(project, hl)
         all_clips = (json.loads((project.dir / "clips.json").read_text(encoding="utf-8")).get("clips") or {}) \
@@ -863,7 +896,7 @@ def delete_clips(project_id: str, cids: list[str], with_posts: bool = False, kin
                "project_title": project.load_meta().get("title") or project.id, "clip_ids": want, "titles": titles,
                "deleted_at": _iso(_now()), "expires_at": _iso(_now() + timedelta(days=keep_days())),
                "bytes": sum(size_of(home / m["to"]) for m in moved), "files": moved, "data": data, "plans": plans,
-               "posts": posts, "original": None}
+               "posts": posts, "original": None, "stopped_jobs": stopped}
         return _finish(rec)
 
 
@@ -878,6 +911,8 @@ def restore(tid: str) -> dict:
             _restore_partial(rec, home)
         elif rec["kind"] == "project":
             dest = config.workspace_dir() / rec["project_id"]
+            if (home / rec["project_id"]).is_dir():
+                _never_by_itself(Project(rec["project_id"], home / rec["project_id"]))  # before anything can see it
             _place_back(home / rec["project_id"], dest)
             orig = rec.get("original") or {}
             if orig.get("moved"):
@@ -888,7 +923,6 @@ def restore(tid: str) -> dict:
                     except (OSError, SharkyClipsError):
                         pass
             project = Project(rec["project_id"], dest)
-            _never_by_itself(project)
             _put_plans_back(project, rec.get("plans") or {})
             _go_on(project, rec.get("stopped_jobs") or [])
         else:
@@ -905,6 +939,10 @@ def _restore_partial(rec: dict, home: Path) -> None:
     from . import platforms as PF
 
     dest = config.workspace_dir() / rec["project_id"]
+    rest = home / "rest" / rec["project_id"] if rec.get("rest_moved") else dest
+    if rest.is_dir():  # the posts you kept still go at their time, nothing else
+        _never_by_itself(Project(rec["project_id"], rest), () if rec.get("rest_cancelled") else tuple(
+            f"{k['clip_id']}:{k['platform']}" for k in rec.get("kept_posts") or []))
     if rec.get("rest_moved"):
         _place_back(home / "rest" / rec["project_id"], dest)
     if not dest.is_dir():
@@ -930,6 +968,7 @@ def _restore_partial(rec: dict, home: Path) -> None:
                     PF.record(project, cid, plat, file_fixed=None, file=None)
     except Exception:  # noqa: BLE001
         pass
+    _go_on(project, rec.get("stopped_jobs") or [])
 
 
 def _restore_clips(project: Project, rec: dict, home: Path) -> None:
@@ -943,6 +982,7 @@ def _restore_clips(project: Project, rec: dict, home: Path) -> None:
     if clash:
         raise SharkyClipsError(f"This project has a clip {clash[0]} again (the clips were found anew).",
                                "These clips can't come back next to the new ones; delete them for good instead.")
+    _stop_posts(project, rec.get("clip_ids") or [])
     for m in rec.get("files") or []:
         src, dest = home / m["to"], project.dir / m["from"]
         if src.exists() and not dest.exists():
@@ -971,6 +1011,7 @@ def _restore_clips(project: Project, rec: dict, home: Path) -> None:
 
         M.put_clip_store(project, data["multipost"])
     _put_plans_back(project, rec.get("plans") or {})
+    _go_on(project, rec.get("stopped_jobs") or [])
 
 
 # ===================================================================== delete for good

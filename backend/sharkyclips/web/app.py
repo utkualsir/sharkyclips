@@ -3225,10 +3225,13 @@ def _sweep_uploads() -> None:
 
     if jobs.unreadable:
         return  # nobody knows what still waits: keep all of them
+    bad = jobs.store.with_name(jobs.store.stem + ".unreadable.json") if jobs.store else None
+    lost = bad.stat().st_mtime if bad is not None and bad.is_file() else 0.0  # copies from before that: never guessed away
     needed = {str((j.params or {}).get("source") or "") for j in jobs.jobs() if j.kind == "import" and j.status in ACTIVE}
     for box in (config.workspace_dir() / "_uploads").glob(f"{UPLOAD_BOX}*"):
         try:
-            if box.is_symlink() or not box.is_dir() or time.time() - box.stat().st_mtime < 3600:
+            if box.is_symlink() or not box.is_dir() or time.time() - box.stat().st_mtime < 3600 \
+                    or box.stat().st_mtime <= lost:
                 continue
             for f in [p for p in box.iterdir() if p.is_file() and str(p) not in needed]:
                 f.unlink(missing_ok=True)
