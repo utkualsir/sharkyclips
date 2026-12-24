@@ -9,6 +9,120 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.128] - 2026-12-24
+A care update. The parts SharkyClips is built with are up to date.
+
+### Improved
+- The parts that read, listen to and make your videos are the newest safe versions. Your clips look and sound the same as before. We compared clips made before and after.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Bir bakım sürümü. SharkyClips'in içindeki parçalar güncellendi.
+
+### İyileştirmeler
+- Videolarınızı okuyan, dinleyen ve hazırlayan parçalar en yeni güvenli sürümlerinde. Klipleriniz eskisiyle aynı görünür ve aynı duyulur. Önce ve sonra yapılan klipleri karşılaştırdık.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Una versión de mantenimiento. Las piezas con las que está hecho SharkyClips están al día.
+
+### Mejoras
+- Las piezas que leen, escuchan y crean tus vídeos son las versiones seguras más nuevas. Tus clips se ven y suenan igual que antes. Comparamos clips hechos antes y después.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Uma versão de manutenção. As peças que formam o SharkyClips estão em dia.
+
+### Melhorias
+- As peças que leem, ouvem e criam seus vídeos são as versões seguras mais novas. Seus clipes têm a mesma imagem e o mesmo som de antes. Comparamos clipes feitos antes e depois.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Ein Pflege-Update. Die Bausteine von SharkyClips sind auf dem neuesten Stand.
+
+### Verbessert
+- Die Teile, die Videos lesen, anhören und erstellen, sind die neuesten sicheren Versionen. Die Clips sehen aus und klingen wie vorher. Wir haben Clips von vorher und nachher verglichen.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Une version d'entretien. Les éléments dont SharkyClips est fait sont à jour.
+
+### Améliorations
+- Les éléments qui lisent, écoutent et créent vos vidéos sont les versions sûres les plus récentes. Vos clips ont la même image et le même son qu'avant. Nous avons comparé des clips faits avant et après.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Karbantartó frissítés. A SharkyClips részei naprakészek.
+
+### Fejlesztések
+- A videókat olvasó, hallgató és készítő részek a legújabb biztonságos változatok. A klipek ugyanúgy néznek ki és szólnak, mint eddig. Összehasonlítottuk a korábbi és a mostani klipeket.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Обновление для порядка. Части, из которых сделан SharkyClips, обновлены.
+
+### Улучшения
+- Части, которые читают, слушают и создают видео, теперь в новейших безопасных версиях. Клипы выглядят и звучат как раньше. Мы сравнили клипы до и после.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+تحديث صيانة. الأجزاء التي بُني منها SharkyClips صارت محدّثة.
+
+### تحسينات
+- الأجزاء التي تقرأ مقاطعكم وتستمع إليها وتصنعها هي أحدث الإصدارات الآمنة. تبدو مقاطعكم وتُسمع كما كانت. وقد قارنّا مقاطع صُنعت قبل التحديث وبعده.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+这是一次维护更新，没有新的功能。构成 SharkyClips 的各个部件都已更新到最新版本。
+
+### 改进
+- 读取、收听和制作视频的部件都是最新的安全版本。您的短片画面和声音与以前一样。我们比较了更新前后制作的短片。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+手入れのための更新です。SharkyClips を作っている部品が新しくなりました。
+
+### 改善
+- 動画を読み、聞き、作る部品が最新の安全な版になりました。クリップの見た目と音は前と同じです。更新の前と後に作ったクリップを比べて確かめました。
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Aktualizacja porządkowa. Części, z których zbudowany jest SharkyClips, są aktualne.
+
+### Ulepszenia
+- Części, które czytają, słuchają i tworzą filmy, to najnowsze bezpieczne wersje. Klipy wyglądają i brzmią tak samo jak wcześniej. Porównaliśmy klipy zrobione przed i po.
+
+</details>
+
 ## [1.2.127] - 2026-12-24
 We used SharkyClips for hours with real videos and closed it in the middle of its work. It now goes on where it stopped, and several mistakes we found are gone.
 
