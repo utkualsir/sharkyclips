@@ -498,3 +498,81 @@ def test_a_platform_that_failed_before_the_app_closed_says_why(restart, monkeypa
     r = share._cut_off(p, {"clip_id": "c01", "state": "starting", "platforms": ["youtube"], "left": {},
                            "results": {"youtube": {"status": "failed", "error": {"message": "No room", "hint": None}}}})
     assert r["state"] == "failed" and r["left"]["youtube"]["message"] == "No room"
+
+
+@pytest.mark.parametrize("plat,extra,after", [
+    ("reels", {"container_id": "C1", "bytes_sent": True, "publish_sent": False}, "cancelled"),  # Instagram has the file, not posted yet
+    ("reels", {"container_id": "C1", "publish_sent": True}, "processing"),  # posted: only its link is looked up
+    ("facebook", {"video_id": "V1", "publish_sent": False}, "cancelled"),
+    ("facebook", {"video_id": "V1", "publish_sent": True}, "failed"),  # may be out: you look
+    ("tiktok", {"publish_id": "T1"}, "processing")])
+def test_a_half_way_post_is_not_finished_after_a_restore(restart, monkeypatch, plat, extra, after):
+    from sharkyclips import platforms as PF, trash
+
+    p = project(f"half-{plat}-{after}", highlights=HL)
+    PF.record(p, "c01", plat, status="processing", mode="api", checked_at=time.time(), **extra)
+    trash.restore(trash.delete_project(p.id)["id"])
+    r = PF.records(p)["c01"][plat]
+    assert r["status"] == after and (after != "cancelled" or not (r.get("container_id") or r.get("video_id")))
+    assert ticks(monkeypatch) == []
+
+
+def test_a_planned_post_that_comes_back_can_go_out_at_its_time(restart):
+    from datetime import datetime, timedelta, timezone
+
+    from sharkyclips import easy as E, publishing as P, trash
+
+    p = project("plan-a", highlights=HL)
+    key = P.key_of(p.id, "c01")
+    P.put({**P.unschedule(EZ._plan_meta(p, CLIP, E.clip_prefs(E.load(p), "c01"))),
+           "publish_at": (datetime.now(timezone.utc) + timedelta(days=3)).isoformat()})
+    A.jobs.submit("export", "share", p.id, {"clip_id": "c01", "plan_key": key}, lambda _j: None, key="export:plan-a:c01")
+    trash.restore(trash.delete_project(p.id)["id"])
+    assert P.get(key)["publish_at"] and not A.jobs.blocks_clip(p.id, "c01", key)
+    P.remove(key)
+
+
+def test_keeping_posts_that_fails_leaves_the_work_running(restart, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+
+    from sharkyclips import platforms as PF, trash
+    from sharkyclips.errors import SharkyClipsError
+    from sharkyclips.web import multipost as M
+
+    p = project("keep-b", highlights=HL)
+    A.submit_transcribe(p.id)
+    PF.record(p, "c01", "reels", status="scheduled", mode="api", publish_at=(datetime.now(timezone.utc) + timedelta(days=3)).isoformat())
+
+    def busy(*_a, **_k):
+        raise SharkyClipsError("no room")
+
+    monkeypatch.setattr(M, "_file_for", busy)
+    with pytest.raises(SharkyClipsError):
+        trash.delete_project(p.id, pending="keep")
+    assert kinds(A.jobs) == [("transcribe", p.id)]
+
+
+def test_a_restore_that_is_refused_leaves_the_other_project_alone(restart):
+    from sharkyclips import trash, youtube
+    from sharkyclips.errors import SharkyClipsError
+
+    rec = trash.delete_project(project("clash-a", highlights=HL).id)
+    project("clash-a", highlights=HL)
+    youtube.defer_upload("clash-a", "c01", {})
+    with pytest.raises(SharkyClipsError):
+        trash.restore(rec["id"])
+    assert youtube.cancel_deferred("clash-a", "c01") is True
+
+
+def test_a_voice_pass_you_cancelled_stays_cancelled(restart, monkeypatch):
+    from sharkyclips import easy as E
+    from sharkyclips.web import voices_api
+
+    monkeypatch.setattr(EZ, "_voices_ok", lambda: True)
+    monkeypatch.setattr(E, "extras_settings", lambda *_a: {"swear_strict": "normal"})
+    p = project("chk-c", highlights=HL)
+    E.save(p, easy=True, v2=False, created_at="2026-12-24T10:00:00")
+    A.jobs.cancel(voices_api.submit_voices(p.id, clip_ids=["c09"], first=True).id)
+    restart()
+    EZ.api_prepare(p.id)
+    assert [k for k, _ in kinds(A.jobs)] == ["render"]

@@ -270,6 +270,8 @@ def _checks_first(project: Project, ids: list[str]) -> bool:
     jobs = _app().jobs.for_project(project.id)
 
     def new(kind: str) -> list[str]:
+        if _app().jobs.cancelled_kind(project.id, kind):
+            return []  # you stopped it: that stays so
         had = [j.params.get("clip_ids") or [] for j in jobs if j.kind == kind and not j.params.get("long")]
         return [i for i in ids if not any(i in h or not h for h in had)]
 

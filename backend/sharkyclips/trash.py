@@ -263,9 +263,14 @@ def summary() -> dict:
 GOES_ON = ("import", "transcribe", "highlights", "analyze", "facecam", "proxy", "voices", "proofread", "swearscan", "shape", "render", "long_video")
 
 
+def _note(job) -> dict:
+    p = job.params or {}
+    return {"id": job.id, "kind": job.kind, "params": dict(p) if job.kind in GOES_ON else {"clip_id": p.get("clip_id")}}
+
+
 def _cancel_jobs(project_id: str, cids: set[str] | None = None, stopped: list[dict] | None = None) -> int:
-    """Cancel the queued / running jobs of a project (all of them, or the ones of these clips). `stopped` gets the
-    ones that go on after a Restore."""
+    """Cancel the queued / running jobs of a project (all of them, or the ones of these clips). `stopped` gets them
+    for _go_on."""
     try:
         from .web import app as A
         from .web.jobs import ACTIVE
@@ -283,8 +288,8 @@ def _cancel_jobs(project_id: str, cids: set[str] | None = None, stopped: list[di
             many = p.get("clip_ids") or p.get("cids")
             if not ((one and one in cids) or (many and set(many) <= cids)):
                 continue
-        if stopped is not None and j.kind in GOES_ON:
-            stopped.append({"id": j.id, "kind": j.kind, "params": dict(p)})
+        if stopped is not None:
+            stopped.append(_note(j))
         A.jobs.cancel(j.id)
         n += 1
     if n:
@@ -292,10 +297,11 @@ def _cancel_jobs(project_id: str, cids: set[str] | None = None, stopped: list[di
     return n
 
 
-def _go_on(project: Project, stopped: list[dict]) -> None:
+def _go_on(project: Project, stopped: list[dict], planned: set[str] | None = None) -> None:
     """1.2.127: the work on the video that the delete stopped starts again (after Undo it stayed unfinished for ever: a
     cancel is final for every automatic step, and the delete had cancelled them). What you cancelled yourself before
-    stays cancelled. Nothing is posted by this: see _never_by_itself, which runs first."""
+    stays cancelled. Nothing is posted by this: see _never_by_itself, which runs first. planned: the clips whose planned
+    post came back (it needs its export again); None: nothing was deleted at all, so every one of those cancels goes."""
     if not stopped:
         return
     try:
@@ -303,9 +309,10 @@ def _go_on(project: Project, stopped: list[dict]) -> None:
         from .web.jobs import automatic
     except Exception:  # noqa: BLE001 - no web app (CLI)
         return
-    A.jobs.forget_cancels([s.get("id") for s in stopped])
+    A.jobs.forget_cancels([s.get("id") for s in stopped if planned is None or s["kind"] in GOES_ON
+                           or (s.get("params") or {}).get("clip_id") in planned])
     with automatic():
-        for s in stopped:
+        for s in [s for s in stopped if s["kind"] in GOES_ON]:
             try:  # (a video that was still being added: its page offers "Try again")
                 if s["kind"] != "import":
                     A.rebuild_job({"id": "", "kind": s["kind"], "project_id": project.id, "params": s.get("params") or {}}, attempt=1)
@@ -328,15 +335,24 @@ def _stop_posts(project: Project, cids: list[str], kept: tuple[str, ...] = ()) -
     for cid in cids:
         youtube.cancel_deferred(project.id, cid)
         for plat, r in (PF.records(project).get(cid) or {}).items():
-            st = (r or {}).get("status")
-            if f"{cid}:{plat}" in kept or st not in ("uploading", "preparing", "failed"):
+            r = r or {}
+            st = r.get("status")
+            if f"{cid}:{plat}" in kept or st not in ("uploading", "preparing", "processing", "failed") \
+                    or (st == "failed" and not r.get("next_try_at")):
                 continue
-            if servicepost.in_flight(r):
+            api = plat in ("reels", "facebook") and r.get("mode") in (None, "api")
+            if st == "processing":  # it is out and only its link is looked up: that goes on
+                if servicepost.in_flight(r) and (r.get("service") or {}).get("post"):
+                    continue
+                if not servicepost.in_flight(r) and (not api or plat == "reels" and r.get("publish_sent")):
+                    continue
+            if servicepost.in_flight(r) or r.get("publish_sent"):
                 servicepost._check_first(project, cid, plat)
-            elif st != "failed":
-                PF.record(project, cid, plat, status="cancelled", next_try_at=None)
-            elif r.get("next_try_at"):
+            elif st == "failed":
                 PF.record(project, cid, plat, next_try_at=None)
+            else:  # (Meta has the file, but nobody told it to post it: that file is forgotten)
+                PF.record(project, cid, plat, status="cancelled", next_try_at=None,
+                          **({"container_id": None, "video_id": None, "bytes_sent": False} if api else {}))
 
 
 def _never_by_itself(project: Project, kept: tuple[str, ...] = ()) -> None:
@@ -382,21 +398,24 @@ def _take_plans(project: Project, cids: list[str]) -> dict:
     return out
 
 
-def _put_plans_back(project: Project, plans: dict, undeleted: bool = False) -> None:
-    """undeleted: the delete itself failed (a file in use), so everything is as it was, a share on its way too."""
+def _put_plans_back(project: Project, plans: dict, undeleted: bool = False) -> set[str]:
+    """The clips that are planned again. undeleted: the delete itself failed (a file in use), so everything is as it was, a share on its way too."""
     from . import platforms as PF, publishing as P
 
-    now = _now()
-    for item in (plans.get("youtube") or {}).values():
+    now, back = _now(), set()
+    for cid, item in (plans.get("youtube") or {}).items():
         at = P.parse(item.get("publish_at"))
         if undeleted or not item.get("now") and at is not None and at > now:  # (1.2.127: "now" is over, press Share again)
             P.put(item)
+            back.add(cid)
     for cid, plats in (plans.get("social") or {}).items():
         for p, r in plats.items():
             at = _parse(r.get("publish_at"))
             if not undeleted and (r.get("status") == "preparing" or r.get("status") == "scheduled" and (at is None or at <= now)):
                 continue  # its time has passed while it was in the trash: plan it again yourself
             PF.record(project, cid, p, **{k: v for k, v in r.items() if k != "at"})
+            back.add(cid)
+    return back
 
 
 # ===================================================================== posts on the platforms
@@ -679,8 +698,7 @@ def _cancel_jobs_but_posts(project_id: str, stopped: list[dict]) -> int:
     n = 0
     for j in list(A.jobs.for_project(project_id)):
         if j.status in ACTIVE and j.kind != "post":
-            if j.kind in GOES_ON:
-                stopped.append({"id": j.id, "kind": j.kind, "params": dict(j.params or {})})
+            stopped.append(_note(j))
             A.jobs.cancel(j.id)
             n += 1
     if n:
@@ -722,7 +740,11 @@ def keep_posts(project: Project, with_original: bool = False, with_posts: bool =
         if r["no_file"]:
             continue
         rec = (PF.records(project).get(r["clip_id"]) or {}).get(r["platform"]) or {}
-        f = M._file_for(project, r["clip_id"], r["platform"], rec, job)  # may export (needs the stream video)
+        try:
+            f = M._file_for(project, r["clip_id"], r["platform"], rec, job)  # may export (needs the stream video)
+        except BaseException:
+            _go_on(project, stopped)
+            raise
         PF.record(project, r["clip_id"], r["platform"], file=str(f), file_fixed=True)
         keep.add(Path(f))
     with _lock:
@@ -911,7 +933,7 @@ def restore(tid: str) -> dict:
             _restore_partial(rec, home)
         elif rec["kind"] == "project":
             dest = config.workspace_dir() / rec["project_id"]
-            if (home / rec["project_id"]).is_dir():
+            if (home / rec["project_id"]).is_dir() and not (dest.is_dir() and any(dest.iterdir())):
                 _never_by_itself(Project(rec["project_id"], home / rec["project_id"]))  # before anything can see it
             _place_back(home / rec["project_id"], dest)
             orig = rec.get("original") or {}
@@ -923,8 +945,7 @@ def restore(tid: str) -> dict:
                     except (OSError, SharkyClipsError):
                         pass
             project = Project(rec["project_id"], dest)
-            _put_plans_back(project, rec.get("plans") or {})
-            _go_on(project, rec.get("stopped_jobs") or [])
+            _go_on(project, rec.get("stopped_jobs") or [], _put_plans_back(project, rec.get("plans") or {}))
         else:
             project = get_project(rec["project_id"])
             _restore_clips(project, rec, home)
@@ -940,7 +961,7 @@ def _restore_partial(rec: dict, home: Path) -> None:
 
     dest = config.workspace_dir() / rec["project_id"]
     rest = home / "rest" / rec["project_id"] if rec.get("rest_moved") else dest
-    if rest.is_dir():  # the posts you kept still go at their time, nothing else
+    if rest.is_dir() and not (rest != dest and dest.is_dir() and any(dest.iterdir())):  # the posts you kept still go at their time, nothing else
         _never_by_itself(Project(rec["project_id"], rest), () if rec.get("rest_cancelled") else tuple(
             f"{k['clip_id']}:{k['platform']}" for k in rec.get("kept_posts") or []))
     if rec.get("rest_moved"):
@@ -968,7 +989,7 @@ def _restore_partial(rec: dict, home: Path) -> None:
                     PF.record(project, cid, plat, file_fixed=None, file=None)
     except Exception:  # noqa: BLE001
         pass
-    _go_on(project, rec.get("stopped_jobs") or [])
+    _go_on(project, rec.get("stopped_jobs") or [], {k["clip_id"] for k in rec.get("kept_posts") or []})
 
 
 def _restore_clips(project: Project, rec: dict, home: Path) -> None:
@@ -1010,8 +1031,7 @@ def _restore_clips(project: Project, rec: dict, home: Path) -> None:
         from .web import multipost as M
 
         M.put_clip_store(project, data["multipost"])
-    _put_plans_back(project, rec.get("plans") or {})
-    _go_on(project, rec.get("stopped_jobs") or [])
+    _go_on(project, rec.get("stopped_jobs") or [], _put_plans_back(project, rec.get("plans") or {}))
 
 
 # ===================================================================== delete for good

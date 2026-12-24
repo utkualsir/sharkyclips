@@ -317,6 +317,8 @@ class JobManager:
                     g.job_cancelled()
                 killed = running
                 self._changed(job)
+                if not job.persist:
+                    self._save()  # 1.2.127: the cancel itself is final after a restart too
                 self._cv.notify_all()
         if killed:
             from .. import procs
@@ -351,6 +353,11 @@ class JobManager:
             return any(self._tombstoned(k) and ((plan_key and v.get("plan_key") == plan_key) or (
                 v.get("project_id") == project_id and v.get("clip_id") == clip_id and v.get("kind") in CLIP_KINDS))
                 for k, v in self._tombs.items())
+
+    def cancelled_kind(self, project_id: str, kind: str) -> bool:
+        """Did you cancel a job of this kind in this project (whatever clips it was for)?"""
+        with self._lock:
+            return any(v.get("project_id") == project_id and v.get("kind") == kind for v in self._tombs.values())
 
     def forget_cancels(self, job_ids: list[str | None]) -> int:
         """1.2.127: only these jobs' cancels (a delete that was undone); what you cancelled yourself stays so."""
