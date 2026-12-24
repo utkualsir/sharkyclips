@@ -16,6 +16,7 @@ import bisect
 import contextlib
 import gc
 import importlib.metadata
+import re
 import shutil
 import time
 from collections import Counter
@@ -748,6 +749,28 @@ def transcribe_project(project: Project, lang: str = "auto", model: str = "auto"
     return transcript
 
 
+# 1.2.127: what Whisper writes into silence (YouTube goodbyes, subtitle credits)
+_CREDITS = re.compile(r"^\W*(altyaz[ıi]\W+(m\W*k|amara)|subtitles? by|(ondertitels?|untertitel\w*|sous-titres?|subt[ií]tulos)\b.*"
+                      r"\b(amara|zdf|ard|von|par|por)\b|субтитры (сделал|создавал|делал)|字幕(由|by)|.{0,40}amara\.org)", re.I)
+_GOODBYE = re.compile(r"izledi[gğ]iniz i[cç]in|abone ol|bir sonraki video|thanks? (you )?for watching|gracias por ver|"
+                      r"obrigad[oa] por assistir|danke f[uü]rs zuschauen|merci d.avoir regard|k[oö]sz[oö]n[oö]m a figyelmet|"
+                      r"спасибо за просмотр|продолжение следует|شكرا للمشاهدة|谢谢观看|ご視聴ありがとう|dzi[eę]kuj[eę] za (ogl|uwag)", re.I)
+
+
+def invented(seg: dict) -> bool:
+    """Nobody said this: a subtitle credit, or a goodbye to the viewers that Whisper wasn't sure of and whose words
+    don't fit any speech (one lasts seconds, the next no time at all). A goodbye you really said stays."""
+    text = str(seg.get("text") or "").strip()
+    if _CREDITS.search(text):
+        return True
+    words = seg.get("words") or []
+    if len(words) > 12 or not _GOODBYE.search(text):
+        return False
+    lens = [float(w["end"]) - float(w["start"]) for w in words]
+    odd = any(x > 2.5 or x < 0.03 for x in lens)
+    return float(seg.get("avg_logprob") or 0) < -0.6 and (odd or not words)
+
+
 def _assemble(project: Project, cache: Path, chunks: list, lang: str, model: str,
               locked: str | None, duration: float) -> dict:
     segments, models, votes = [], Counter(), Counter()
@@ -759,6 +782,8 @@ def _assemble(project: Project, cache: Path, chunks: list, lang: str, model: str
         compute_seconds += data.get("elapsed", 0)
         models[f"{data['model']} ({data['backend']}, {data['device']}, {data['compute_type']})"] += 1
         for seg in data["segments"]:
+            if invented(seg):
+                continue
             seg = {"id": len(segments), **seg}
             segments.append(seg)
             if data.get("language"):
