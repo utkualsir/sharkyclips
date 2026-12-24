@@ -177,15 +177,42 @@ def config_path() -> Path:
 def load() -> dict[str, Any]:
     cfg = dict(DEFAULTS)
     path = config_path()
-    if path.is_file():
-        try:
-            # utf-8-sig: Windows editors sometimes save JSON with a BOM.
-            data = json.loads(path.read_text(encoding="utf-8-sig"))
-            if isinstance(data, dict):
-                cfg.update(data)
-        except (OSError, json.JSONDecodeError):
-            pass  # a broken config falls back to defaults; it is rewritten on next save
+    try:
+        data = json.loads(read_text(path))
+        if isinstance(data, dict):
+            cfg.update(data)
+    except FileNotFoundError:
+        cfg["ui_language"] = _first_language()
+    except (OSError, ValueError):
+        pass  # a broken config falls back to defaults; update() keeps a copy of it
     return cfg
+
+
+def read_text(path: Path, seconds: float = 2.0) -> str:
+    """A settings file's text. On Windows a file can't be opened for a moment while it is being replaced or checked by
+    an antivirus: that is waited out (1.2.125), because "can't open" was taken for "no settings yet" and the next
+    save then wrote the defaults over the user's own. utf-8-sig: Windows editors sometimes save JSON with a BOM."""
+    end = time.monotonic() + seconds
+    while True:
+        try:
+            return path.read_text(encoding="utf-8-sig")
+        except PermissionError:
+            if time.monotonic() >= end:
+                raise
+            time.sleep(0.02)
+
+
+def _first_language() -> str:
+    """1.2.125: no settings at all = somebody new: the language Windows / macOS shows. The first save keeps it. Settings
+    that exist never change (they carry a language, or stay English), nor does someone whose videos are already here."""
+    from . import appinstall
+
+    try:
+        if any(appinstall.default_workspace().glob("*/meta.json")):
+            return languages.DEFAULT_UI_LANGUAGE
+    except OSError:
+        pass
+    return languages.system_language()
 
 
 _lock = threading.RLock()
@@ -216,6 +243,13 @@ def get(key: str) -> Any:
 
 def update(**values: Any) -> dict[str, Any]:
     with _lock:
+        path = config_path()
+        if path.is_file():
+            text = read_text(path)  # still locked after 2 s: this change fails, the user's settings stay
+            try:
+                json.loads(text)
+            except ValueError:  # a broken file: its text is kept next to it before it is written new
+                path.with_name("config.broken.json").write_text(text, encoding="utf-8")
         cfg = load()
         cfg.update(values)
         save(cfg)

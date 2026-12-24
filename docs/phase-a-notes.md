@@ -50,7 +50,7 @@ Work was unattended; every choice that would normally be a question is recorded 
 - Found the default was already English since 1.2.53 (`languages.DEFAULT_UI_LANGUAGE = "en"`, i18n
   `DEFAULT = "en"`). Existing users keep their choice because `config.save()` always writes the full
   config, so anyone who ever saved has `ui_language` stored. No migration needed; added regression
-  tests (`test_english_default.py`) instead of changing behaviour.
+  tests (`test_first_language.py`, 1.2.125: a new user starts in the system language) instead of changing behaviour.
 - Changed the two remaining UI-text fallbacks that still defaulted to Turkish (`pubqueue.calendar_md`,
   `fullvideo.link_line` with no language). Left content-language fallbacks in the Turkish-only
   Channel style feature alone (it is Turkish by design).

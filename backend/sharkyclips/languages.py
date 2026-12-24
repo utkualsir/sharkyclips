@@ -50,9 +50,39 @@ ALIASES = {"pt-br": "pt", "pt_br": "pt", "es-es": "es", "es-419": "es", "es-mx":
 # Spanish has two variants for titles / hashtags / YouTube locale (config "spanish_variant").
 SPANISH_VARIANTS = {"es-419": ("es-419", "MX"), "es-ES": ("es", "ES")}
 
-# First launch: English, unless a language was already chosen (1.2.53).
+# 1.2.125: someone brand new starts in the language Windows / macOS shows (system_language); this is the language when
+# that is none of ours, and of anyone who already has settings without a chosen language.
 DEFAULT_UI_LANGUAGE = "en"
 DEFAULT_OUTPUT_LANGUAGE = "en"
+
+
+# Windows' primary language numbers (LANGID & 0x3FF)
+_WIN_PRIMARY = {0x01: "ar", 0x04: "zh", 0x07: "de", 0x09: "en", 0x0A: "es", 0x0C: "fr", 0x0E: "hu", 0x11: "ja",
+                0x15: "pl", 0x16: "pt", 0x19: "ru", 0x1F: "tr"}
+
+
+def system_language() -> str:
+    """The display language of Windows / macOS when it is one of ours, else English. SHARKYCLIPS_SYSTEM_LANGUAGE
+    ("tr", "de-DE", "sv") plays it in tests, so no test depends on the computer it runs on."""
+    import os
+    import re
+    import subprocess
+    import sys
+
+    said = os.environ.get("SHARKYCLIPS_SYSTEM_LANGUAGE")
+    try:
+        if said is None and os.name == "nt":
+            import ctypes
+
+            said = _WIN_PRIMARY.get(ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF)
+        elif said is None and sys.platform == "darwin":
+            out = subprocess.run(["/usr/bin/defaults", "read", "-g", "AppleLanguages"], capture_output=True, text=True, timeout=5)
+            m = re.search(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9-]+)?", out.stdout)
+            said = m.group(0) if m else None
+    except Exception:  # noqa: BLE001 - an odd system: English
+        said = None
+    lang = get(re.split(r"[-_.]", said or "")[0])
+    return lang.code if lang else DEFAULT_UI_LANGUAGE
 
 
 def codes() -> list[str]:

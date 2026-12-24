@@ -20,6 +20,7 @@ _home = Path(tempfile.mkdtemp(prefix="sharkyclips-test-home-"))
                                                "llm_enabled": False}), encoding="utf-8")
 os.environ["SHARKYCLIPS_HOME"] = str(_home)
 os.environ["SHARKYCLIPS_NO_MIGRATE"] = "1"  # never touch the real shortcuts / ~/.clipforge
+os.environ["SHARKYCLIPS_SYSTEM_LANGUAGE"] = "en"  # 1.2.125: never this computer's display language in a test
 os.environ["SHARKYCLIPS_NO_UPDATE_CHECK"] = "1"  # 1.2.97: no GitHub / git fetch from a test server
 os.environ["SHARKYCLIPS_WINDOW"] = "0"  # 1.2.97: tests never open the app window
 os.environ["SHARKYCLIPS_PUBLISH_LOOP"] = "0"  # tests tick the publish scheduler themselves

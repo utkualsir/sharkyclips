@@ -42,7 +42,8 @@ export const UI_LANGUAGES = [
   { code: "pl", name: "Polski", flag: "pl" },
 ];
 export const RTL = new Set(["ar"]);
-// First launch: English, unless a language was already chosen (1.2.53).
+// The language before anything is known. A new user starts in the system's language (1.2.125): the server puts it into
+// the page (<meta name="sharkyclips-lang">).
 const DEFAULT = "en";
 
 /** 1.2.119: the text of a key in the language shown now, for code outside React (plainerror.ts) */
@@ -65,14 +66,22 @@ interface I18n {
 
 const Ctx = createContext<I18n | null>(null);
 
+function fromServer(): string | null {
+  const l = document.querySelector('meta[name="sharkyclips-lang"]')?.getAttribute("content");
+  return l && SUPPORTED.has(l) ? l : null;
+}
+
 function stored(): string {
   try {
+    // picked in this browser > the app's setting > what this browser showed last
     const l = localStorage.getItem("cf-lang");
+    if (l && SUPPORTED.has(l) && localStorage.getItem("cf-lang-set") === "1") return l;
+    if (fromServer()) return fromServer()!;
     if (l && SUPPORTED.has(l)) return l;
   } catch {
     /* private mode */
   }
-  return DEFAULT;
+  return fromServer() ?? DEFAULT;
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {

@@ -236,7 +236,11 @@ BASE_HEADERS = [
 
 def render_index(raw: bytes) -> tuple[bytes, str]:
     """index.html with the API token for the UI, and its CSP."""
-    meta = f'<meta name="sharkyclips-token" content="{token()}" />'.encode()
+    from .. import config
+
+    # 1.2.125: the page starts in the app's language at once (a new user's = the system's), without an English flash
+    lang = "".join(ch for ch in str(config.get("ui_language") or "en") if ch.isalpha())[:3]
+    meta = f'<meta name="sharkyclips-token" content="{token()}" /><meta name="sharkyclips-lang" content="{lang}" />'.encode()
     html = raw.replace(b"<head>", b"<head>\n    " + meta, 1) if b"<head>" in raw else meta + raw
     return html, csp_for(raw)
 

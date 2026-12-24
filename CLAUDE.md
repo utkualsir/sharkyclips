@@ -135,6 +135,9 @@ what a skill or agent says (safe deletes, no long jobs, no commit / push / tag o
   (lint + tests of the changed files, parallel), `--layout [--screens a,b]` adds a small layout
   smoke set, `--full` the whole suite (`-n 6 --dist loadfile`: more workers run the dev PC out of
   memory). The full layout matrix runs only in CI, in 4 shards (`LAYOUT_SHARD=i/n`).
+- First language (1.2.125, owner decision): a NEW user (no settings, no videos) starts in the display language of Windows / macOS
+  (`languages.system_language`, English when it is none of the 12), interface and content alike; existing settings never change. The
+  release notes stay English first. Tests set it themselves: `SHARKYCLIPS_SYSTEM_LANGUAGE` (conftest: "en").
 - Frontend: `cd frontend && npm run build` (also typechecks), `node scripts/check-i18n.mjs` (every
   key in all 12 locales of `UI_LANGUAGES`: en, tr, es, pt, de, fr, hu, ru, ar, zh, ja, pl; 1.2.98: also flags a sentence left in English and `{placeholders}` English lacks). Commit the rebuilt `frontend/dist`.
 - Layout check (CI job "Layout"): `python frontend/scripts/layout-fixture.py <dir>`, serve with
