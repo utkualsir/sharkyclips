@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -3246,6 +3247,27 @@ async def _quiet_log() -> None:
     from . import quietlog
 
     quietlog.install()
+
+
+WARM_AFTER_S = 8.0
+
+
+def _warm_titles() -> None:
+    from ..titles import bankpick, guide
+
+    try:
+        if guide.on("tr"):
+            bankpick.warm()
+    except Exception:  # noqa: BLE001 - only a head start: the first title loads what is missing
+        pass
+
+
+@app.on_event("startup")
+def _warm_soon() -> None:
+    """1.2.129: "My style" on: its title bank is made ready in the background once the start is over."""
+    t = threading.Timer(WARM_AFTER_S, _warm_titles)
+    t.daemon = True
+    t.start()
 
 
 @app.on_event("startup")

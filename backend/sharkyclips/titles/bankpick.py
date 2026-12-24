@@ -220,6 +220,19 @@ def _by_id() -> dict[str, Line]:
     return {ln.id: ln for ln in bank.lines()}
 
 
+def warm() -> None:
+    """1.2.129: everything the first title loads (the word list, the names, the bank): once, before anybody waits for it."""
+    from .. import vocab
+    from . import trdict
+
+    trdict.known("ev")
+    vocab.game_terms("lol", "tr")
+    style.is_swear("ev", "tr")
+    _index()
+    _ranks()
+    bank.version()
+
+
 def _slot_pattern(text: str) -> re.Pattern:
     """A line with names left open. A name is 1-24 letters, so a text that doesn't fit is given up quickly."""
     return re.compile(r"\s?(.{1,24}?)\s?".join(re.escape(_words(p)) for p in bank.SLOT.split(text)[::2]))

@@ -912,3 +912,23 @@ def test_the_weak_lines_are_gone():
     for bad in ("BEDAVA TERAPİ", "KARŞISI BOŞ KALDI", "OYUN DEĞİL BEN", "BU SAHNEYİ SAKLADIK", "BENDE UZUN BİR YERİ", "MAÇIN BU PARÇASI", "BENİ SATAN ÇIKTI",
                 "KULE HÂKİM", "MAÇ YAPMADI", "BİRAZ TESADÜF", "PROMOSYON", "KAPICI", "MİSAFİR", "KUMBARA", "İMZAYI", "HAKEMLİK", "TASMA", "PİKNİK"):
         assert bad not in text
+
+
+def test_the_bank_is_made_ready_only_when_my_style_is_on(monkeypatch):
+    """1.2.129: the first title waited for the word list; the start itself only sets a timer (nothing is loaded in it)."""
+    from sharkyclips.titles import bankpick, guide, trdict
+    from sharkyclips.web import app as A
+
+    ran = []
+    monkeypatch.setattr(bankpick, "warm", lambda: ran.append(1))
+    monkeypatch.setattr(guide, "on", lambda _lang: None)
+    A._warm_titles()
+    assert ran == [] and A.WARM_AFTER_S >= 5
+    monkeypatch.setattr(guide, "on", lambda _lang: {"enabled": True})
+    A._warm_titles()
+    assert ran == [1]
+    monkeypatch.undo()
+    trdict._load.cache_clear()
+    bankpick._index.cache_clear()
+    bankpick.warm()
+    assert trdict._load.cache_info().currsize == 1 and bankpick._index.cache_info().currsize == 1
