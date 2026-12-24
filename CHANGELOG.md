@@ -14,6 +14,7 @@ A care update. The parts SharkyClips is built with are up to date.
 
 ### Improved
 - The parts that read, listen to and make your videos are the newest safe versions. Your clips look and sound the same as before. We compared clips made before and after.
+- The install script no longer picks an old Python (3.11). It is too old for the new parts, and the installation stopped.
 
 <!-- lang:tr -->
 **Türkçe**
@@ -22,6 +23,7 @@ Bir bakım sürümü. SharkyClips'in içindeki parçalar güncellendi.
 
 ### İyileştirmeler
 - Videolarınızı okuyan, dinleyen ve hazırlayan parçalar en yeni güvenli sürümlerinde. Klipleriniz eskisiyle aynı görünür ve aynı duyulur. Önce ve sonra yapılan klipleri karşılaştırdık.
+- Kurulum betiği artık eski Python'u (3.11) seçmiyor. Yeni parçalar için fazla eskiydi ve kurulum yarıda kalıyordu.
 
 <details><summary>Español</summary>
 
@@ -30,6 +32,7 @@ Una versión de mantenimiento. Las piezas con las que está hecho SharkyClips es
 
 ### Mejoras
 - Las piezas que leen, escuchan y crean tus vídeos son las versiones seguras más nuevas. Tus clips se ven y suenan igual que antes. Comparamos clips hechos antes y después.
+- El script de instalación ya no elige un Python antiguo (3.11). Es demasiado viejo para las piezas nuevas y la instalación se detenía.
 
 </details>
 
@@ -40,6 +43,7 @@ Uma versão de manutenção. As peças que formam o SharkyClips estão em dia.
 
 ### Melhorias
 - As peças que leem, ouvem e criam seus vídeos são as versões seguras mais novas. Seus clipes têm a mesma imagem e o mesmo som de antes. Comparamos clipes feitos antes e depois.
+- O script de instalação não escolhe mais um Python antigo (3.11). Ele é velho demais para as peças novas, e a instalação parava.
 
 </details>
 
@@ -50,6 +54,7 @@ Ein Pflege-Update. Die Bausteine von SharkyClips sind auf dem neuesten Stand.
 
 ### Verbessert
 - Die Teile, die Videos lesen, anhören und erstellen, sind die neuesten sicheren Versionen. Die Clips sehen aus und klingen wie vorher. Wir haben Clips von vorher und nachher verglichen.
+- Das Installationsskript wählt kein altes Python (3.11) mehr. Es ist zu alt für die neuen Teile, und die Installation brach ab.
 
 </details>
 
@@ -60,6 +65,7 @@ Une version d'entretien. Les éléments dont SharkyClips est fait sont à jour.
 
 ### Améliorations
 - Les éléments qui lisent, écoutent et créent vos vidéos sont les versions sûres les plus récentes. Vos clips ont la même image et le même son qu'avant. Nous avons comparé des clips faits avant et après.
+- Le script d'installation ne choisit plus un ancien Python (3.11). Il est trop vieux pour les nouveaux éléments, et l'installation s'arrêtait.
 
 </details>
 
@@ -70,6 +76,7 @@ Karbantartó frissítés. A SharkyClips részei naprakészek.
 
 ### Fejlesztések
 - A videókat olvasó, hallgató és készítő részek a legújabb biztonságos változatok. A klipek ugyanúgy néznek ki és szólnak, mint eddig. Összehasonlítottuk a korábbi és a mostani klipeket.
+- A telepítő szkript már nem választ régi Pythont (3.11). Az új részekhez túl régi, és a telepítés megállt.
 
 </details>
 
@@ -80,6 +87,7 @@ Karbantartó frissítés. A SharkyClips részei naprakészek.
 
 ### Улучшения
 - Части, которые читают, слушают и создают видео, теперь в новейших безопасных версиях. Клипы выглядят и звучат как раньше. Мы сравнили клипы до и после.
+- Скрипт установки больше не выбирает старый Python (3.11). Он слишком стар для новых частей, и установка останавливалась.
 
 </details>
 
@@ -90,6 +98,7 @@ Karbantartó frissítés. A SharkyClips részei naprakészek.
 
 ### تحسينات
 - الأجزاء التي تقرأ مقاطعكم وتستمع إليها وتصنعها هي أحدث الإصدارات الآمنة. تبدو مقاطعكم وتُسمع كما كانت. وقد قارنّا مقاطع صُنعت قبل التحديث وبعده.
+- لم يعد نص التثبيت يختار نسخة قديمة من Python (3.11). فهي قديمة جدًا على الأجزاء الجديدة، وكان التثبيت يتوقف.
 
 </details>
 
@@ -100,6 +109,7 @@ Karbantartó frissítés. A SharkyClips részei naprakészek.
 
 ### 改进
 - 读取、收听和制作视频的部件都是最新的安全版本。您的短片画面和声音与以前一样。我们比较了更新前后制作的短片。
+- 安装脚本不再选择旧的 Python（3.11）。它对新部件来说太旧，安装会中断。
 
 </details>
 
@@ -110,6 +120,7 @@ Karbantartó frissítés. A SharkyClips részei naprakészek.
 
 ### 改善
 - 動画を読み、聞き、作る部品が最新の安全な版になりました。クリップの見た目と音は前と同じです。更新の前と後に作ったクリップを比べて確かめました。
+- インストール用スクリプトは古い Python（3.11）を選ばなくなりました。新しい部品には古すぎて、インストールが止まっていました。
 
 </details>
 
@@ -120,6 +131,7 @@ Aktualizacja porządkowa. Części, z których zbudowany jest SharkyClips, są a
 
 ### Ulepszenia
 - Części, które czytają, słuchają i tworzą filmy, to najnowsze bezpieczne wersje. Klipy wyglądają i brzmią tak samo jak wcześniej. Porównaliśmy klipy zrobione przed i po.
+- Skrypt instalacyjny nie wybiera już starego Pythona (3.11). Jest za stary dla nowych części i instalacja się zatrzymywała.
 
 </details>
 

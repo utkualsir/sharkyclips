@@ -91,14 +91,14 @@ function Python-Version([string]$exe, [string[]]$pre = @()) {
 function Python-Ok([string]$version) {
     if (-not $version) { return $false }
     $p = $version.Split('.')
-    return ([int]$p[0] -eq 3 -and [int]$p[1] -ge 11 -and [int]$p[1] -le 13)
+    return ([int]$p[0] -eq 3 -and [int]$p[1] -ge 12 -and [int]$p[1] -le 13)
 }
 
-# Returns the full path of a Python 3.11-3.13 (3.12 preferred), or $null.
+# Returns the full path of a Python 3.12 or 3.13 (3.12 preferred; numpy and librosa need 3.12), or $null.
 function Find-Python {
     $py = Find-Exe 'py' @("$env:LOCALAPPDATA\Programs\Python\Launcher\py.exe", "$env:WINDIR\py.exe")
     if ($py) {
-        foreach ($minor in '3.12', '3.11', '3.13') {
+        foreach ($minor in '3.12', '3.13') {
             if (Python-Ok (Python-Version $py @("-$minor"))) {
                 try { $exe = & $py "-$minor" -c "import sys; print(sys.executable)" 2>$null } catch { $exe = $null }
                 if ($exe) { return "$exe".Trim() }

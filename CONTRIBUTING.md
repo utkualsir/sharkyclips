@@ -17,7 +17,7 @@ to [SECURITY.md](SECURITY.md) instead of a public issue.
 
 ## Setting up
 
-You need Python 3.11-3.13, FFmpeg, Git and Node.js 20+ (only for UI work).
+You need Python 3.12 or 3.13, FFmpeg, Git and Node.js 20+ (only for UI work).
 
 ```bash
 git clone https://github.com/utkualsir/sharkyclips.git SharkyClips

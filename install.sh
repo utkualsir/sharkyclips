@@ -77,16 +77,16 @@ for b in /opt/homebrew/bin/brew /usr/local/bin/brew "$(command -v brew 2>/dev/nu
 done
 if [ -n "$BREW" ]; then eval "$("$BREW" shellenv)"; fi
 
-py_ok() {  # prints the version if $1 is Python 3.11-3.13
+py_ok() {  # prints the version if $1 is Python 3.12 or 3.13 (numpy and librosa need 3.12)
   v="$("$1" -c 'import sys; print("%d.%d.%d" % sys.version_info[:3])' 2>/dev/null)" || return 1
-  case "$v" in 3.11.*|3.12.*|3.13.*) echo "$v"; return 0 ;; esac
+  case "$v" in 3.12.*|3.13.*) echo "$v"; return 0 ;; esac
   return 1
 }
 VENV_VERSION=""
 if [ -x "$VPY" ]; then VENV_VERSION="$(py_ok "$VPY")" || VENV_VERSION=""; fi
 PYTHON=""
 if [ -z "$VENV_VERSION" ]; then
-  for p in python3.12 python3.11 python3.13 python3; do
+  for p in python3.12 python3.13 python3; do
     c="$(command -v "$p" 2>/dev/null)" || continue
     if py_ok "$c" >/dev/null; then PYTHON="$c"; break; fi
   done
@@ -152,7 +152,7 @@ if [ -n "$TO_INSTALL" ]; then
 fi
 if [ -z "$VENV_VERSION" ]; then
   PYTHON=""
-  for p in "$("$BREW" --prefix)/bin/python3.12" python3.12 python3.11 python3.13 python3; do
+  for p in "$("$BREW" --prefix)/bin/python3.12" python3.12 python3.13 python3; do
     c="$(command -v "$p" 2>/dev/null)" || continue
     if py_ok "$c" >/dev/null; then PYTHON="$c"; break; fi
   done

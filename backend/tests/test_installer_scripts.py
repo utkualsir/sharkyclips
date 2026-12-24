@@ -60,3 +60,14 @@ def test_every_release_gets_install_sh():
 def test_scripts_use_lf_line_endings():
     for script in SCRIPTS:
         assert b"\r\n" not in script.read_bytes(), f"{script.name} has CRLF line endings (breaks bash)"
+
+
+def test_the_scripts_never_pick_a_python_too_old_for_the_packages():
+    """1.2.128: numpy and librosa need Python 3.12, but the scripts still took a 3.11 they found (even with 3.13 next
+    to it): pip found no numpy and the installation stopped."""
+    ps1 = (ROOT / "installer" / "windows" / "install.ps1").read_text(encoding="utf-8-sig")
+    low, high = re.search(r"-ge (\d+) -and \[int\]\$p\[1\] -le (\d+)", ps1).groups()
+    sh = (ROOT / "install.sh").read_text(encoding="utf-8")
+    assert (low, high) == ("12", "13")
+    assert re.findall(r"3\.(\d+)\.\*", sh) == ["12", "13"]
+    assert "'3.11'" not in ps1 and "python3.11" not in sh
