@@ -19,6 +19,7 @@ SharkyClips is easier to use with the keyboard, and you see better where the key
 
 ### Fixed
 - In the sample clip, the word LIVE is no longer cut off at the start.
+- When you open all tools and go back right away, the simple view stays. Sometimes the full view came back.
 
 <!-- lang:tr -->
 **Türkçe**
@@ -32,6 +33,7 @@ SharkyClips'i klavyeyle kullanmak kolaylaştı, klavyenin nerede olduğu da daha
 
 ### Düzeltmeler
 - Örnek klipte LIVE yazısı başta artık kesilmez.
+- Bütün araçları açıp hemen geri dönünce artık sade görünüm kalıyor. Bazen tam görünüm geri geliyordu.
 
 <details><summary>Español</summary>
 
@@ -45,6 +47,7 @@ SharkyClips es más fácil de usar con el teclado y se ve mejor dónde está el 
 
 ### Correcciones
 - En el clip de ejemplo, la palabra LIVE ya no aparece cortada al principio.
+- Si abres todas las herramientas y vuelves enseguida, la vista sencilla se queda. A veces volvía la vista completa.
 
 </details>
 
@@ -60,6 +63,7 @@ O SharkyClips ficou mais fácil de usar com o teclado, e dá para ver melhor ond
 
 ### Correções
 - No clipe de exemplo, a palavra LIVE não aparece mais cortada no começo.
+- Quando você abre todas as ferramentas e volta logo, a tela simples continua. Às vezes a tela completa voltava.
 
 </details>
 
@@ -75,6 +79,7 @@ SharkyClips lässt sich leichter mit der Tastatur bedienen, und man sieht besser
 
 ### Behoben
 - Im Beispielclip ist das Wort LIVE am Anfang nicht mehr abgeschnitten.
+- Wer alle Werkzeuge öffnet und sofort zurückgeht, bleibt jetzt in der einfachen Ansicht. Manchmal kam die volle Ansicht zurück.
 
 </details>
 
@@ -90,6 +95,7 @@ SharkyClips est plus facile à utiliser au clavier, et on voit mieux où est le 
 
 ### Corrections
 - Dans le clip d'exemple, le mot LIVE n'est plus coupé au début.
+- Si vous ouvrez tous les outils et revenez tout de suite, la vue simple reste. Parfois, la vue complète revenait.
 
 </details>
 
@@ -105,6 +111,7 @@ A SharkyClips könnyebben használható billentyűzettel, és jobban látszik, h
 
 ### Javítások
 - A mintaklipben a LIVE szó már nincs levágva az elején.
+- Ha megnyitod az összes eszközt, és rögtön visszalépsz, az egyszerű nézet marad. Néha a teljes nézet jött vissza.
 
 </details>
 
@@ -120,6 +127,7 @@ SharkyClips удобнее с клавиатуры, и лучше видно, г
 
 ### Исправления
 - В примере клипа слово LIVE больше не обрезано в начале.
+- Если открыть все инструменты и сразу вернуться, остаётся простой вид. Иногда возвращался полный вид.
 
 </details>
 
@@ -135,6 +143,7 @@ SharkyClips удобнее с клавиатуры, и лучше видно, г
 
 ### إصلاحات
 - في المقطع النموذجي لم تعد كلمة LIVE مقطوعة في البداية.
+- عند فتح كل الأدوات ثم الرجوع فورًا تبقى الواجهة البسيطة. كانت الواجهة الكاملة تعود أحيانًا.
 
 </details>
 
@@ -150,6 +159,7 @@ SharkyClips удобнее с клавиатуры, и лучше видно, г
 
 ### 修复
 - 示例短片开头的 LIVE 字样不再被切掉。
+- 打开全部工具后立刻返回，现在会停留在简单视图。以前有时会变回完整视图。
 
 </details>
 
@@ -165,6 +175,7 @@ SharkyClips がキーボードで使いやすくなり、キーボードの位�
 
 ### 修正
 - サンプルのクリップで、最初の LIVE の文字が切れなくなりました。
+- すべてのツールを開いてすぐに戻っても、シンプルな画面のままになります。前は全機能の画面に戻ることがありました。
 
 </details>
 
@@ -180,6 +191,7 @@ SharkyClips łatwiej obsługiwać klawiaturą i lepiej widać, gdzie ona jest.
 
 ### Poprawki
 - W przykładowym klipie słowo LIVE nie jest już ucięte na początku.
+- Po otwarciu wszystkich narzędzi i szybkim powrocie zostaje prosty widok. Czasem wracał pełny widok.
 
 </details>
 

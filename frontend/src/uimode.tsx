@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { easyApi, type EasySettings, type UiMode } from "./api";
 
 // Easy mode (default) or Pro mode (every tool). Remembered on the server (config ui_mode) and in
@@ -26,6 +26,10 @@ const UiCtx = createContext<Ctx>({ mode: "easy", settings: null, setMode: () => 
 export function UiModeProvider({ children }: { children: ReactNode }) {
   const [mode, setModeState] = useState<UiMode>(stored);
   const [settings, setSettings] = useState<EasySettings | null>(null);
+  // 1.2.129: one save after the other. Two at once ("Open all tools", then "Back" right away) could reach the server
+  // the other way round: the older choice won, and its late answer switched the screen back too.
+  const line = useRef<Promise<unknown>>(Promise.resolve());
+  const last = useRef(0);
 
   const apply = useCallback((s: EasySettings) => {
     setSettings(s);
@@ -39,7 +43,7 @@ export function UiModeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    easyApi.settings().then(apply).catch(() => {});
+    easyApi.settings().then((s) => last.current === 0 && apply(s)).catch(() => {}); // (a choice made meanwhile is newer)
   }, [apply]);
 
   useEffect(() => {
@@ -53,8 +57,13 @@ export function UiModeProvider({ children }: { children: ReactNode }) {
     async (s: Partial<Omit<EasySettings, "downloads">>) => {
       if (s.mode) setModeState(s.mode);
       setSettings((cur) => (cur ? { ...cur, ...s } : cur));
+      const my = ++last.current;
+      const before = Promise.race([line.current, new Promise((f) => window.setTimeout(f, 10000))]); // (one that hangs never holds the rest)
+      const sent = before.then(() => easyApi.saveSettings(s));
+      line.current = sent.catch(() => {});
       try {
-        apply(await easyApi.saveSettings(s));
+        const now = await sent;
+        if (my === last.current) apply(now); // the newest answer knows every save before it
       } catch {
         /* offline: the local choice stays for this session */
       }

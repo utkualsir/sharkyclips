@@ -278,6 +278,20 @@ try {
     check(gone, "Back returns to the simple screen");
     for (let i = 0; i < 30 && (await (await fetch(`${base}/api/easy/settings`)).json()).mode !== "easy"; i++) await page.waitForTimeout(300);
     check((await (await fetch(`${base}/api/easy/settings`)).json()).mode === "easy", "the server has the simple screen again");
+    // 1.2.129: the save of "open all tools" is slow, "Back" comes at once: the newer choice wins, on the server too
+    let saves = 0;
+    await page.route("**/api/easy/settings", async (route) => {
+      const put = route.request().method() === "PUT";
+      if (put && ++saves === 1) await new Promise((r) => setTimeout(r, 1200));
+      await route.continue();
+    });
+    await page.goto(`${base}/#/settings?advanced=1`);
+    await page.locator('[data-testid="open-all-tools"]').click();
+    await page.locator('[data-testid="simple-back"]').click();
+    for (let i = 0; i < 40 && saves < 2; i++) await page.waitForTimeout(100);
+    await page.waitForTimeout(1500);
+    const kept = (await (await fetch(`${base}/api/easy/settings`)).json()).mode;
+    check(saves === 2 && kept === "easy" && !(await page.locator('[data-testid="simple-back"]').count()), `"Back" right after "open all tools" stays (${saves} saves, server: ${kept})`);
     await ctx.close();
   }
 
