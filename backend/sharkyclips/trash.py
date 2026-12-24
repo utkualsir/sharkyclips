@@ -309,8 +309,8 @@ def _go_on(project: Project, stopped: list[dict], planned: set[str] | None = Non
         from .web.jobs import automatic
     except Exception:  # noqa: BLE001 - no web app (CLI)
         return
-    A.jobs.forget_cancels([s.get("id") for s in stopped if planned is None or s["kind"] in GOES_ON
-                           or (s.get("params") or {}).get("clip_id") in planned])
+    A.jobs.forget_cancels(project.id, {(s.get("id"), s["kind"]) for s in stopped if planned is None or s["kind"] in GOES_ON
+                                       or (s.get("params") or {}).get("clip_id") in planned})
     with automatic():
         for s in [s for s in stopped if s["kind"] in GOES_ON]:
             try:  # (a video that was still being added: its page offers "Try again")
@@ -340,19 +340,19 @@ def _stop_posts(project: Project, cids: list[str], kept: tuple[str, ...] = ()) -
             if f"{cid}:{plat}" in kept or st not in ("uploading", "preparing", "processing", "failed") \
                     or (st == "failed" and not r.get("next_try_at")):
                 continue
-            api = plat in ("reels", "facebook") and r.get("mode") in (None, "api")
-            if st == "processing":  # it is out and only its link is looked up: that goes on
-                if servicepost.in_flight(r) and (r.get("service") or {}).get("post"):
-                    continue
-                if not servicepost.in_flight(r) and (not api or plat == "reels" and r.get("publish_sent")):
-                    continue
-            if servicepost.in_flight(r) or r.get("publish_sent"):
+            api = r.get("mode") in (None, "api")
+            if st == "processing" and not api and not servicepost.in_flight(r):
+                continue  # posted in the browser: only looked up, never sent again
+            # it may be out (TikTok posts what it has got; Meta only when told to): you look, and only your Retry sends it
+            if servicepost.in_flight(r) or r.get("publish_sent") or r.get("upload_done") \
+                    or (st == "processing" and plat not in PF.META):
                 servicepost._check_first(project, cid, plat)
             elif st == "failed":
                 PF.record(project, cid, plat, next_try_at=None)
             else:  # (Meta has the file, but nobody told it to post it: that file is forgotten)
                 PF.record(project, cid, plat, status="cancelled", next_try_at=None,
-                          **({"container_id": None, "video_id": None, "bytes_sent": False} if api else {}))
+                          **({"container_id": None, "video_id": None, "publish_id": None, "upload": None, "bytes_sent": False}
+                             if api else {}))
 
 
 def _never_by_itself(project: Project, kept: tuple[str, ...] = ()) -> None:

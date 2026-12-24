@@ -502,10 +502,10 @@ def test_a_platform_that_failed_before_the_app_closed_says_why(restart, monkeypa
 
 @pytest.mark.parametrize("plat,extra,after", [
     ("reels", {"container_id": "C1", "bytes_sent": True, "publish_sent": False}, "cancelled"),  # Instagram has the file, not posted yet
-    ("reels", {"container_id": "C1", "publish_sent": True}, "processing"),  # posted: only its link is looked up
+    ("reels", {"container_id": "C1", "publish_sent": True}, "failed"),  # may be out: you look
     ("facebook", {"video_id": "V1", "publish_sent": False}, "cancelled"),
     ("facebook", {"video_id": "V1", "publish_sent": True}, "failed"),  # may be out: you look
-    ("tiktok", {"publish_id": "T1"}, "processing")])
+    ("tiktok", {"publish_id": "T1"}, "failed")])  # (TikTok saying "failed" later would have posted it again)
 def test_a_half_way_post_is_not_finished_after_a_restore(restart, monkeypatch, plat, extra, after):
     from sharkyclips import platforms as PF, trash
 
@@ -514,7 +514,26 @@ def test_a_half_way_post_is_not_finished_after_a_restore(restart, monkeypatch, p
     trash.restore(trash.delete_project(p.id)["id"])
     r = PF.records(p)["c01"][plat]
     assert r["status"] == after and (after != "cancelled" or not (r.get("container_id") or r.get("video_id")))
-    assert ticks(monkeypatch) == []
+    assert after != "failed" or r["error"]["code"] == "check_first"
+    assert ticks(monkeypatch) == [] and kinds(A.jobs) == []
+
+
+def test_a_restore_never_frees_another_videos_cancelled_upload(restart):
+    """Job numbers start again after a restart: another video's cancelled upload had the number of a stopped job."""
+    from sharkyclips import trash
+
+    p, other = project("nr-a", highlights=HL), project("nr-b", highlights=HL)
+    A.submit_facecam(p.id)
+    rec = trash.delete_project(p.id)
+    up = A.jobs.submit("upload", "net", other.id, {"clip_id": "c01"}, lambda _j: None, key="up:nr-b:c01")
+    A.jobs.cancel(up.id)
+    for t in A.jobs._tombs.values():
+        t["job"] = "j1"
+    saved = trash.load(rec["id"])
+    saved["stopped_jobs"] = [{**s, "id": "j1"} for s in saved["stopped_jobs"]]
+    trash._save(saved)
+    trash.restore(rec["id"])
+    assert A.jobs.is_cancelled("upload", other.id, "up:nr-b:c01") and kinds(A.jobs) == [("facecam", p.id)]
 
 
 def test_a_planned_post_that_comes_back_can_go_out_at_its_time(restart):
@@ -566,13 +585,16 @@ def test_a_restore_that_is_refused_leaves_the_other_project_alone(restart):
 
 def test_a_voice_pass_you_cancelled_stays_cancelled(restart, monkeypatch):
     from sharkyclips import easy as E
-    from sharkyclips.web import voices_api
+    from sharkyclips.web import longedit_api, voices_api
 
     monkeypatch.setattr(EZ, "_voices_ok", lambda: True)
     monkeypatch.setattr(E, "extras_settings", lambda *_a: {"swear_strict": "normal"})
     p = project("chk-c", highlights=HL)
     E.save(p, easy=True, v2=False, created_at="2026-12-24T10:00:00")
     A.jobs.cancel(voices_api.submit_voices(p.id, clip_ids=["c09"], first=True).id)
+    longedit_api.submit_check(p.id, [[1, 2]])
+    A.jobs.cancel(next(j.id for j in A.jobs.jobs() if j.kind == "swearscan"))
+    assert A.jobs.cancelled_kind(p.id, "voices") and not A.jobs.cancelled_kind(p.id, "swearscan")
     restart()
     EZ.api_prepare(p.id)
     assert [k for k, _ in kinds(A.jobs)] == ["render"]

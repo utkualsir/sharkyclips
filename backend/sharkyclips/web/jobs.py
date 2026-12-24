@@ -357,12 +357,14 @@ class JobManager:
     def cancelled_kind(self, project_id: str, kind: str) -> bool:
         """Did you cancel a job of this kind in this project (whatever clips it was for)?"""
         with self._lock:
-            return any(v.get("project_id") == project_id and v.get("kind") == kind for v in self._tombs.values())
+            return any(v.get("project_id") == project_id and v.get("kind") == kind for k, v in self._tombs.items()
+                       if not k.endswith(":long"))  # (the long video's own check is another one)
 
-    def forget_cancels(self, job_ids: list[str | None]) -> int:
-        """1.2.127: only these jobs' cancels (a delete that was undone); what you cancelled yourself stays so."""
+    def forget_cancels(self, project_id: str, stopped: set[tuple[str | None, str]]) -> int:
+        """1.2.127: only the cancels of these (job id, kind) of this project (a delete that was undone); what you cancelled
+        yourself stays so. (A job's id alone says nothing: the ids start again after a restart.)"""
         with self._lock:
-            gone = [k for k, v in self._tombs.items() if v.get("job") and v["job"] in job_ids]
+            gone = [k for k, v in self._tombs.items() if v.get("project_id") == project_id and (v.get("job"), v.get("kind")) in stopped]
             for k in gone:
                 self._tombs.pop(k, None)
             if gone:
