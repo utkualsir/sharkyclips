@@ -536,8 +536,23 @@ def _view(c, p) -> dict:
     return r.json()
 
 
+def _moving(c, p, ok, still: float = 90.0):
+    """Waits until ok(view). 1.2.126: a slow Mac needs over 90 s for the real encode, so the clock is not the judge: it
+    fails when nothing at all moved for `still` seconds, and says where it stood."""
+    import time
+
+    seen, moved = None, time.time()
+    while not ok(v := _view(c, p)):
+        now = (v["job"], v.get("status"), v.get("error"), bool(v.get("file")), bool(v.get("texts")), v["upload"])
+        if now != seen:
+            seen, moved = now, time.time()
+        assert time.time() - moved < still, f"the long video stands still: {seen}"
+        time.sleep(0.15)
+    return v
+
+
 def _ready(c, p) -> dict:
-    return _until(lambda: (v := _view(c, p))["job"] is None and v.get("file") and v.get("texts") and v)
+    return _moving(c, p, lambda v: v["job"] is None and v.get("file") and v.get("texts"))
 
 
 def test_made_changed_and_shared_as_a_normal_video(app_project, yt):  # noqa: F811
@@ -570,7 +585,7 @@ def test_made_changed_and_shared_as_a_normal_video(app_project, yt):  # noqa: F8
     # Share: scheduled, a normal video (never a Short), exactly the file the card played
     played = c.get(first).content
     assert c.post(f"/api/projects/{p.id}/long/share", json={}).status_code == 200
-    v = _until(lambda: (x := _view(c, p))["upload"]["status"] == "scheduled" and x)
+    v = _moving(c, p, lambda x: x["upload"]["status"] == "scheduled")
     vid = v["upload"]["url"].rsplit("/", 1)[1]
     up = yt.videos[vid]
     assert "#shorts" not in (up["snippet"]["title"] + up["snippet"]["description"]).casefold()
@@ -589,7 +604,7 @@ def test_share_before_it_is_ready_goes_up_by_itself(app_project, yt):  # noqa: F
     p, c, A = app_project
     v = c.post(f"/api/projects/{p.id}/long/share", json={}).json()
     assert v["upload"]["share"] and v["upload"]["status"] == "wanted"
-    _until(lambda: _view(c, p)["upload"]["status"] == "scheduled", 120)
+    _moving(c, p, lambda x: x["upload"]["status"] == "scheduled")
 
 
 def test_undo_and_the_tick(app_project, yt):  # noqa: F811
@@ -619,7 +634,7 @@ def test_undo_and_the_tick(app_project, yt):  # noqa: F811
     finally:
         youtube.connected = real
     assert f"full_share:{p.id}" in fullvideo_api.tick()
-    _until(lambda: _view(c, p)["upload"]["status"] == "scheduled")
+    _moving(c, p, lambda x: x["upload"]["status"] == "scheduled")
 
 
 def test_goes_on_after_a_restart_unless_you_stopped_it(app_project, monkeypatch):
@@ -757,7 +772,7 @@ def test_the_same_recording_never_goes_up_twice_unasked(app_project, yt):  # noq
             submit_upload(p.id)
         assert len(yt.videos) == before
         assert c.post(f"/api/projects/{p.id}/long/share", json={"again": True}).status_code == 200  # you said yes
-        _until(lambda: _view(c, p)["upload"]["status"] == "scheduled")
+        _moving(c, p, lambda x: x["upload"]["status"] == "scheduled")
         assert len(yt.videos) == before + 1
         assert c.post(f"/api/projects/{p.id}/long/share", json={"again": True}).status_code >= 400  # never this one twice
     finally:
@@ -775,10 +790,10 @@ def test_clips_go_up_before_the_long_video(app_project, yt, monkeypatch):  # noq
     monkeypatch.setattr(fullvideo_api, "clips_waiting", lambda: busy[0])
     monkeypatch.setattr(fullvideo_api, "CLIPS_POLL_S", 0.05)
     c.post(f"/api/projects/{p.id}/long/share", json={})
-    _until(lambda: _view(c, p)["upload"]["waits"])
+    _moving(c, p, lambda x: x["upload"]["waits"])
     assert _view(c, p)["upload"]["status"] == "uploading"
     busy[0] = 0
-    _until(lambda: _view(c, p)["upload"]["status"] == "scheduled")
+    _moving(c, p, lambda x: x["upload"]["status"] == "scheduled")
     # a restart that can't go on with it asks again later, instead of "uploading" for ever
     fullvideo.patch(p, status="uploading", upload=None, draft={**fullvideo.load(p)["draft"], "publish_at": "2020-01-01T10:00:00Z"})
     assert fullvideo_api.resume_upload(p.id, None, 2) is None
