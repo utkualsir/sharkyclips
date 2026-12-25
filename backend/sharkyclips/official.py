@@ -42,7 +42,7 @@ RELAY = "https://utkualsir.github.io/sharkyclips-site/connect/instagram.html"
 # The Facebook Login for Business configuration of SharkyClips' Meta app. Meta: "The config_id isn't a secret."
 REELS_CONFIG = "2405857586618657"
 # Public ids (they stand in the address of every sign-in page). Never a secret here: build_installer.py refuses it.
-IDS = {"tiktok": {"client_key": ""}, "reels": {"app_id": "1174552165136738", "config_id": REELS_CONFIG}}
+IDS = {"tiktok": {"client_key": "aw4277c4827h2wid"}, "reels": {"app_id": "1174552165136738", "config_id": REELS_CONFIG}}
 
 
 def _forced() -> set[str] | None:
