@@ -24,6 +24,9 @@ You can now connect your TikTok account with one click. Your clips go to TikTok 
 - If you post to TikTok with your own Zernio key, nothing changes for you.
 - The privacy policy explains the sign-in in your language.
 
+### Fixed
+- A clip could stay at "Rendering" for ever when SharkyClips had paused for a moment, because of a game or a busy computer. It goes on now.
+
 <!-- lang:tr -->
 **Türkçe**
 
@@ -41,6 +44,9 @@ Artık TikTok hesabınızı tek tıkla bağlayabilirsiniz. Klipleriniz TikTok'a 
 - TikTok'a kendi Zernio anahtarınızla paylaşıyorsanız sizin için hiçbir şey değişmez.
 - Gizlilik politikası girişin nasıl yapıldığını kendi dilinizde anlatır.
 
+### Düzeltmeler
+- SharkyClips bir oyun ya da meşgul bir bilgisayar yüzünden kısa süre duraklayınca bir klip sonsuza kadar hazırlanıyor görünebiliyordu. Artık kaldığı yerden devam ediyor.
+
 <details><summary>Español</summary>
 
 <!-- lang:es -->
@@ -57,6 +63,9 @@ Ahora puedes conectar tu cuenta de TikTok con un clic. Tus clips llegan a TikTok
 - Si este servicio no responde, las cuentas conectadas siguen funcionando un tiempo y la página de subida se abre con todo listo.
 - Si publicas en TikTok con tu propia clave de Zernio, no cambia nada para ti.
 - La política de privacidad explica el inicio de sesión en tu idioma.
+
+### Correcciones
+- Un clip podía quedarse preparándose para siempre si SharkyClips se había pausado un momento por un juego o un ordenador ocupado. Ahora sigue adelante.
 
 </details>
 
@@ -77,6 +86,9 @@ Agora você pode conectar sua conta do TikTok com um clique. Seus clipes vão pa
 - Se você publica no TikTok com a sua própria chave do Zernio, nada muda para você.
 - A política de privacidade explica o login no seu idioma.
 
+### Correções
+- Um clipe podia ficar sendo preparado para sempre quando o SharkyClips tinha pausado um momento por causa de um jogo ou de um computador ocupado. Agora ele continua.
+
 </details>
 
 <details><summary>Deutsch</summary>
@@ -95,6 +107,9 @@ Du kannst dein TikTok-Konto jetzt mit einem Klick verbinden. Deine Clips gehen a
 - Antwortet dieser Dienst nicht, funktionieren verbundene Konten noch eine Weile weiter, und die Upload-Seite öffnet sich wie bisher fertig vorbereitet.
 - Wenn du mit deinem eigenen Zernio-Schlüssel auf TikTok postest, ändert sich für dich nichts.
 - Die Datenschutzerklärung erklärt die Anmeldung in deiner Sprache.
+
+### Behoben
+- Ein Clip konnte für immer in Arbeit bleiben, wenn SharkyClips wegen eines Spiels oder eines ausgelasteten Computers kurz pausiert hatte. Jetzt geht es weiter.
 
 </details>
 
@@ -115,6 +130,9 @@ Tu peux maintenant connecter ton compte TikTok en un clic. Tes clips arrivent da
 - Si tu publies sur TikTok avec ta propre clé Zernio, rien ne change pour toi.
 - La politique de confidentialité explique la connexion dans ta langue.
 
+### Corrections
+- Un clip pouvait rester en préparation pour toujours quand SharkyClips avait fait une courte pause à cause d'un jeu ou d'un ordinateur occupé. Maintenant, il reprend.
+
 </details>
 
 <details><summary>Magyar</summary>
@@ -133,6 +151,9 @@ Mostantól egy kattintással csatlakoztathatod a TikTok-fiókodat. A klipjeid pi
 - Ha ez a szolgáltatás nem válaszol, a csatlakoztatott fiókok még egy ideig működnek, és a feltöltő oldal továbbra is előkészítve nyílik meg.
 - Ha a saját Zernio-kulcsoddal posztolsz a TikTokra, neked semmi sem változik.
 - Az adatvédelmi szabályzat a te nyelveden elmagyarázza a bejelentkezést.
+
+### Javítások
+- Egy klip örökre készülő állapotban maradhatott, ha a SharkyClips egy játék vagy egy leterhelt gép miatt rövid időre szünetet tartott. Most már folytatódik.
 
 </details>
 
@@ -153,6 +174,9 @@ Mostantól egy kattintással csatlakoztathatod a TikTok-fiókodat. A klipjeid pi
 - Если вы публикуете в TikTok через свой ключ Zernio, для вас ничего не меняется.
 - Политика конфиденциальности объясняет вход на вашем языке.
 
+### Исправления
+- Клип мог навсегда остаться в подготовке, если SharkyClips ненадолго делал паузу из-за игры или загруженного компьютера. Теперь работа продолжается.
+
 </details>
 
 <details><summary>العربية</summary>
@@ -171,6 +195,9 @@ Mostantól egy kattintással csatlakoztathatod a TikTok-fiókodat. A klipjeid pi
 - إذا لم تستجب هذه الخدمة، تستمر الحسابات المربوطة في العمل لبعض الوقت، وتظل صفحة الرفع تُفتح وكل شيء جاهز.
 - إذا كنت تنشر على TikTok بمفتاح Zernio الخاص بك، فلن يتغير شيء بالنسبة إليك.
 - تشرح سياسة الخصوصية تسجيل الدخول بلغتك.
+
+### إصلاحات
+- كان من الممكن أن يبقى المقطع قيد التجهيز إلى الأبد إذا توقف SharkyClips لحظة بسبب لعبة أو حاسوب مشغول. الآن يكمل العمل.
 
 </details>
 
@@ -191,6 +218,9 @@ Mostantól egy kattintással csatlakoztathatod a TikTok-fiókodat. A klipjeid pi
 - 如果你用自己的 Zernio 密钥发布到 TikTok，对你来说没有任何变化。
 - 隐私政策用你的语言说明了登录过程。
 
+### 修复
+- SharkyClips 因为游戏或电脑繁忙而短暂暂停后，片段可能会一直停在制作中。现在会继续完成。
+
 </details>
 
 <details><summary>日本語</summary>
@@ -210,6 +240,9 @@ TikTok アカウントをワンクリックで接続できるようになりま�
 - ご自分の Zernio キーで TikTok に投稿している場合、何も変わりません。
 - プライバシーポリシーで、サインインの仕組みをあなたの言語で説明しています。
 
+### 修正
+- ゲーム中やコンピューターが忙しいときに SharkyClips が一時停止すると、クリップの作成がずっと終わらないことがありました。今は続きから進みます。
+
 </details>
 
 <details><summary>Polski</summary>
@@ -228,6 +261,9 @@ Teraz połączysz konto TikTok jednym kliknięciem. Twoje klipy trafiają do Tik
 - Gdy ta usługa nie odpowiada, połączone konta działają jeszcze przez jakiś czas, a strona wysyłania nadal otwiera się ze wszystkim gotowym.
 - Jeśli publikujesz na TikToku własnym kluczem Zernio, nic się dla ciebie nie zmienia.
 - Polityka prywatności wyjaśnia logowanie w twoim języku.
+
+### Poprawki
+- Klip mógł na zawsze zostać w przygotowaniu, gdy SharkyClips zatrzymał się na chwilę z powodu gry albo zajętego komputera. Teraz praca idzie dalej.
 
 </details>
 

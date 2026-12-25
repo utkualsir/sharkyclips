@@ -294,18 +294,16 @@ def track(proc: subprocess.Popen) -> subprocess.Popen:
     """Register a long-running child: suspended while the governor pauses, killed on exit and
     when the job that started it is cancelled."""
     job = _current_job()
+    cancelled = job is not None and getattr(job, "cancel_requested", False)
     with _lock:
         _tracked.add(proc)
         if job is not None:
             _owner[proc.pid] = str(job.id)
-        paused = _paused and not (job is not None and _keep is not None and _keep(job))
-        if job is not None:
             _jobs[proc.pid] = job
-    if job is not None and getattr(job, "cancel_requested", False):
+        if _paused and not cancelled and not (job is not None and _keep is not None and _keep(job)):
+            _suspend(proc)
+    if cancelled:
         _kill_tree(proc)  # started after its job was cancelled
-        return proc
-    if paused:
-        _suspend(proc)
     return proc
 
 
@@ -359,7 +357,7 @@ def untrack(proc: subprocess.Popen) -> None:
         _owner.pop(proc.pid, None)
         _jobs.pop(proc.pid, None)
         _tracked.discard(proc)
-        _suspended.discard(proc.pid)
+        _resume(proc.pid)  # paused between its last output and its end: nobody would wake it up again
 
 
 _paused = False
@@ -367,12 +365,26 @@ _keep = None  # 1.2.108: keep(job) -> True: this job's children run on during th
 _jobs: dict[int, object] = {}  # pid -> the web job that started it
 
 
+# 1.2.132: pausing and waking up happen under _lock, start to end. A process that was being paused while resume_all()
+# ran wasn't in _suspended yet: it was paused right after and stayed so for ever (a render that never ended).
 def _suspend(proc: subprocess.Popen) -> None:
-    if proc.poll() is not None:
+    """Called with _lock held. Once per process: Windows counts, two pauses need two wake-ups."""
+    if proc.pid in _suspended or proc.poll() is not None:
         return
     try:
         psutil.Process(proc.pid).suspend()
         _suspended.add(proc.pid)
+    except (psutil.Error, OSError):
+        pass
+
+
+def _resume(pid: int) -> None:
+    """Called with _lock held."""
+    if pid not in _suspended:
+        return
+    _suspended.discard(pid)
+    try:
+        psutil.Process(pid).resume()
     except (psutil.Error, OSError):
         pass
 
@@ -382,8 +394,7 @@ def suspend_all(keep=None) -> int:
     with _lock:
         _paused, _keep = True, keep
         procs = [p for p in _tracked if not (keep is not None and p.pid in _jobs and keep(_jobs[p.pid]))]
-    for p in procs:
-        if p.pid not in _suspended:
+        for p in procs:
             _suspend(p)
     return len(procs)
 
@@ -392,14 +403,8 @@ def resume_all() -> None:
     global _paused
     with _lock:
         _paused = False
-        procs = list(_tracked)
-    for p in procs:
-        if p.pid in _suspended:
-            try:
-                psutil.Process(p.pid).resume()
-            except (psutil.Error, OSError):
-                pass
-            _suspended.discard(p.pid)
+        for pid in list(_suspended):
+            _resume(pid)
 
 
 def resume_pid(pid: int) -> None:

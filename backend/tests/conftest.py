@@ -170,6 +170,35 @@ def _no_leaked_targets():
         config.update(publish_targets=before)
 
 
+def _calm_computer() -> None:
+    """1.2.132: the governor of an app a test starts sees a calm computer. With the real sensors the parallel workers were
+    "another program needs the CPU" for each other: they paused each other's ffmpeg until a test ran out of time (or, with
+    the bug of test_frozen_child.py, for ever: CI's hung Linux job). test_governor.py makes its own Governor()."""
+    from dataclasses import replace
+
+    from sharkyclips import governor, sysmon
+
+    orig = governor.install
+
+    def install(busy=lambda: False, start=True):
+        new = governor._gov is None
+        g = orig(busy, start=False)
+        if new:
+            real = g.monitor.sample
+            g.monitor.sample = lambda *a, **kw: replace(
+                real(*a, **kw), cpu=5.0, cpu_ours=0.0, gpu=None, gpu_ours=None, gpu_temp=None, cpu_temp=None, video_decode=False,
+                video_apps=set(), video_encode_pids=[], gpu_pids={}, user=sysmon.UserState(idle_seconds=0.0))
+            g._scan_processes = lambda cfg: None  # no game / OBS of this computer
+            if start:
+                g.start()
+        return g
+
+    governor.install = install
+
+
+_calm_computer()
+
+
 @pytest.fixture(autouse=True)
 def _no_leaked_pause():
     """A test that ticks a real Governor reads this PC's real state: while someone plays a game or
@@ -184,7 +213,7 @@ def _no_leaked_pause():
         procs.resume_all()
     if governor._gov is not gov:
         if governor._gov is not None:
-            governor._gov._go.set()
+            governor._gov.stop()  # its thread too: every app a test started left one behind, and it went on pausing
         governor._gov = gov
     governor.set_current_job(None)
 
