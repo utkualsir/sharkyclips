@@ -13,6 +13,7 @@ const GOOD = {
   "/v1/tiktok/refresh": { client_key: "our-key", refresh_token: "RT-1!x" },
   "/v1/tiktok/revoke": { client_key: "our-key", token: "AT-1" },
   "/v1/meta/token": { app_id: "123", code: "AQB", redirect_uri: META_BACK },
+  "/v1/meta/check": { app_id: "123" },
 };
 
 /** One request; `reply` is what the platform says. Returns [status, body, calls to the platform]. */
@@ -58,6 +59,50 @@ test("Meta: code -> token", async () => {
   const [, d, calls] = await ask("/v1/meta/token", GOOD["/v1/meta/token"], { reply: { status: 200, json: { access_token: "EAA", expires_in: 5 } } });
   assert.deepEqual(d.data, { access_token: "EAA", expires_in: 5 });
   assert.ok(calls[0].url.startsWith("https://graph.facebook.com/v27.0/oauth/access_token?"));
+});
+
+test("is the Meta key right: one word, and never Meta's answer or token", async () => {
+  const path = "/v1/meta/check";
+  const err = (code, message, status = 400) => ({ status, json: { error: { code, message, type: "OAuthException", fbtrace_id: "TRACE" } } });
+  for (const [reply, word] of [
+    [{ status: 200, json: { access_token: "123|APP-TOKEN", token_type: "bearer" } }, "right"],
+    [err(1, "Error validating client secret."), "wrong"], // Meta's real words (2026-12-26)
+    [err(101, "Invalid Client ID"), "wrong"],
+    [err(100, "Invalid verification code format."), "unreachable"], // says nothing about the key: the old check's mistake
+    [err(1, "An unknown error occurred"), "unreachable"],
+    [err(4, "Application request limit reached"), "unreachable"],
+    [err(2, "Service temporarily unavailable", 503), "unreachable"],
+    [err(1, "Error validating client secret.", 500), "unreachable"],
+    [{ status: 200, json: {} }, "unreachable"],
+    [{ status: 200, json: { access_token: "" } }, "unreachable"],
+    [{ status: 200, text: "<html>" }, "unreachable"],
+    [{ status: 200, text: "x".repeat(70000) }, "unreachable"],
+    [{ status: 302, text: "", headers: { Location: "https://evil.example" } }, "unreachable"],
+    [new Error("connect https://x?client_secret=META-SECRET-1"), "unreachable"],
+  ]) {
+    const [status, d, calls] = await ask(path, GOOD[path], { reply });
+    assert.deepEqual([status, d], [200, { from: "relay", key: word }], JSON.stringify(reply).slice(0, 90));
+    assert.equal(calls.length, 1);
+    const to = new URL(calls[0].url);
+    assert.equal(to.origin + to.pathname, "https://graph.facebook.com/v27.0/oauth/access_token");
+    assert.deepEqual(Object.fromEntries(to.searchParams), { client_id: "123", client_secret: "META-SECRET-1", grant_type: "client_credentials" });
+    assert.equal(calls[0].redirect, "manual");
+  }
+});
+
+test("the key check has the same limits and the same closed doors", async () => {
+  const path = "/v1/meta/check";
+  const no = { limit: async () => ({ success: false }) };
+  for (const [body, opt, want] of [
+    [{ app_id: "123" }, { headers: { Origin: "https://a.example" } }, 403], [{ app_id: "123" }, { method: "GET" }, 405],
+    [{ app_id: "123" }, { env: { ...ENV, PER_ADDRESS: no } }, 429], [{ app_id: "123" }, { env: { ...ENV, ALL: no } }, 429],
+    [{ app_id: "123" }, { env: { ...ENV, ALL: undefined } }, 503], [{ app_id: "123" }, { env: { ...ENV, META_APP_SECRET: "" } }, 503],
+    [{ app_id: "123" }, { headers: { "Content-Type": "text/plain" } }, 415], [{ app_id: "123" }, { raw: "x".repeat(9000) }, 413],
+    [{ app_id: "999" }, {}, 403], [{}, {}, 400], [{ app_id: "123", client_secret: "guess" }, {}, 400], [{ app_id: "123", app_secret: "guess" }, {}, 400]]) {
+    const [status, d, calls] = await ask(path, body, opt);
+    assert.deepEqual([status, d.from, calls.length, "key" in d], [want, "relay", 0, false], JSON.stringify([body, opt]).slice(0, 90));
+  }
+  assert.equal((await ask("/v1/tiktok/check", { client_key: "our-key" }))[0], 404);
 });
 
 test("the platform's refusal comes back as what it is", async () => {

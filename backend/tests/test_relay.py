@@ -413,6 +413,66 @@ def test_the_front_page_answers(platforms_fake):  # noqa: F811
     assert d == {"service": "sharkyclips-relay", "version": 1, "tiktok": "sc-official-ck", "meta": "sc-official-ig"}
 
 
+def test_a_wrong_meta_key_is_caught(monkeypatch, capsys):
+    """scripts/relay_check.py against the real worker and a Meta that answers as the real one does: the code first, then the
+    key. The old check sent a made-up code only, so it called every key right (2026-12-26)."""
+    import sys
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from urllib.parse import parse_qsl, urlparse
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import relay_check as C
+
+    says = {"key": "sc-official-igs", "down": False}  # the key Meta knows; the relay of the tests holds sc-official-igs
+
+    class Platforms(BaseHTTPRequestHandler):
+        def _say(self, status, data):
+            body = json.dumps(data).encode()
+            self.send_response(status)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_POST(self):
+            self.rfile.read(int(self.headers["Content-Length"]))
+            self._say(200, {"error": "invalid_grant", "error_description": "Authorization code is expired."})
+
+        def do_GET(self):
+            q = dict(parse_qsl(urlparse(self.path).query))
+            if says["down"]:
+                return self._say(503, {"error": {"code": 2, "message": "Service temporarily unavailable"}})
+            if q.get("grant_type") != "client_credentials":
+                return self._say(400, {"error": {"code": 100, "message": "Invalid verification code format."}})
+            if q["client_secret"] != says["key"]:
+                return self._say(400, {"error": {"code": 1, "message": "Error validating client secret."}})
+            self._say(200, {"access_token": "sc-official-ig|APP-TOKEN", "token_type": "bearer"})
+
+        def log_message(self, *a):
+            pass
+
+    web = HTTPServer(("127.0.0.1", 0), Platforms)
+    threading.Thread(target=web.serve_forever, daemon=True).start()
+    server = RelayServer(f"http://127.0.0.1:{web.server_port}")
+    real, live = C.call, "https://relay.test"
+    values = {"URL": live, "REELS_CONFIG": "", "IDS": {"tiktok": {"client_key": "sc-official-ck"}, "reels": {"app_id": "sc-official-ig"}}}
+    monkeypatch.setattr(C, "constant", lambda file, name, known=None: values[name])
+    monkeypatch.setattr(C, "call", lambda url, *a: real(url.replace(live, server.url), *a))
+    try:
+        for change, code, words in (({}, 0, "ok   Meta says the key at the relay is right"),
+                                    ({"key": "a-new-key"}, 1, "FAIL Meta says the key at the relay is WRONG"),
+                                    ({"down": True}, 1, "FAIL Meta could not be asked")):
+            says.update(change)
+            assert C.main([]) == code
+            out = capsys.readouterr().out
+            assert words in out and out.count("FAIL") == code, out
+            assert "igs" not in out and "TOKEN" not in out
+    finally:
+        server.close()
+        web.shutdown()
+        web.server_close()
+
+
 def test_the_release_gate_reads_what_the_app_uses():
     """scripts/relay_check.py (installer.yml, before a release) compares the live relay with exactly these."""
     import sys

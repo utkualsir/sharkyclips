@@ -2,7 +2,7 @@
 //
 // TikTok and Meta only hand out or renew a sign-in when the request carries the app's secret, and a secret inside a
 // desktop app is no secret. So the app sends that one request here, this Worker adds the secret and passes the answer
-// back. It keeps nothing (no database, no cache, no log line) and it is no general proxy: four fixed actions, fixed
+// back. It keeps nothing (no database, no cache, no log line) and it is no general proxy: five fixed actions, fixed
 // addresses, only SharkyClips' own apps. Videos, texts and posts never come here: the app sends them to the platform.
 //
 //   GET  /                   which apps this relay serves (their public ids), for a check before signing in
@@ -10,6 +10,7 @@
 //   POST /v1/tiktok/refresh  { client_key, refresh_token }
 //   POST /v1/tiktok/revoke   { client_key, token }
 //   POST /v1/meta/token      { app_id, code, redirect_uri }
+//   POST /v1/meta/check      { app_id }      is the Meta key here right? Only { "from": "relay", "key": "right" | "wrong" | "unreachable" }
 //
 // Answers of the relay itself: { "from": "relay", "error": <code> }. Answers of the platform: { "from": "platform",
 // "status": <its HTTP status>, "data": <only the fields the app needs> }.
@@ -64,8 +65,23 @@ const ACTIONS = {
       redirect_uri: b.redirect_uri, code: b.code }),
     keep: ["access_token", "token_type", "expires_in"],
   },
+  // A made-up sign-in code proves nothing: Meta refuses its form before it looks at the secret. This question needs no code.
+  "/v1/meta/check": {
+    app: "meta",
+    fields: {},
+    send: (b, k) => query(`${META}/oauth/access_token`, { client_id: k.id, client_secret: k.secret, grant_type: "client_credentials" }),
+    verdict: metaKey,
+  },
 };
 const ID_FIELD = { tiktok: "client_key", meta: "app_id" };
+
+/** One word about the key. The token Meta made for this ends here: it is looked at, never handed on or kept. */
+function metaKey(status, d) {
+  if (status === 200 && d && !d.error && typeof d.access_token === "string" && d.access_token) return "right";
+  const e = d?.error;
+  const wrong = e && typeof e === "object" && (Number(e.code) === 101 || /client secret/i.test(String(e.message)));
+  return status >= 400 && status < 500 && wrong ? "wrong" : "unreachable"; // anything else says nothing about the key
+}
 
 function form(url, fields) {
   return [url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -180,6 +196,7 @@ export async function handle(request, env, send = fetch) {
   for (const [f, rule] of Object.entries(action.fields)) {
     if (!(rule instanceof RegExp ? rule.test(body[f]) : rule(body[f]))) return refuse(400, `bad_${f}`);
   }
+  const verdict = (word) => answer(200, { from: "relay", key: word });
   let status, data;
   try {
     const [to, init] = action.send(body, app);
@@ -188,8 +205,10 @@ export async function handle(request, env, send = fetch) {
     const text = await read(r.body, MAX_ANSWER);
     data = text === "" ? {} : text === null ? null : parse(text);
   } catch {
+    if (action.verdict) return verdict("unreachable");
     return refuse(504, "platform_unreachable"); // the error itself may hold the address, the secret with it
   }
+  if (action.verdict) return verdict(action.verdict(status, data));
   if (status >= 300 && status < 400) return refuse(502, "platform_unreachable");
   if (!data) {
     if (status < 400 && action.keep.length > 0) return refuse(502, "platform_unreachable");

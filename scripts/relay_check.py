@@ -67,8 +67,8 @@ def main(argv: list[str]) -> int:
     s3, _ = call(base + "/v1/tiktok/token", made_up, {"Origin": "https://example.com"})
     s4, _ = call(base + "/v1/anything", {})
     s5, a5 = call(base + "/v1/tiktok/token", made_up)
-    s6, a6 = call(base + "/v1/meta/token", {"app_id": meta, "code": "relay-check-made-up",
-                                            "redirect_uri": "https://utkualsir.github.io/sharkyclips-site/connect/instagram.html"})
+    _, a6 = call(base + "/v1/meta/check", {"app_id": meta})
+    key = a6.get("key") if a6.get("from") == "relay" else None
     checks = [
         ("it answers", status == 200 and front.get("service") == "sharkyclips-relay"),
         ("this build names a TikTok and a Meta app", bool(tk) and bool(meta)),
@@ -78,12 +78,12 @@ def main(argv: list[str]) -> int:
         ("another redirect address is refused", s2 == 400 and a2.get("error") == "bad_redirect_uri"),
         ("a web page is refused", s3 == 403),
         ("there is no other way in", s4 == 404),
-        # TikTok itself says no to a made-up code; "invalid_client" would mean a wrong key or secret at the relay
-        ("TikTok knows the key and secret", s5 == 200 and a5.get("from") == "platform"
+        # TikTok refuses a made-up code before it looks at the secret: this can't show a wrong secret, only a real Connect can
+        ("TikTok answers through the relay (its secret is not checked here)", s5 == 200 and a5.get("from") == "platform"
          and "client" not in str((a5.get("error") or {}).get("code") or "client").lower()),
-        # Meta answers a wrong secret with "Error validating client secret", a made-up code with something about the code
-        ("Meta knows the app and its secret", s6 == 200 and a6.get("from") == "platform" and bool(a6.get("error"))
-         and "secret" not in str((a6.get("error") or {}).get("message") or "secret").lower()),
+        # the relay asks Meta a question that needs no code, only the key, and says one word
+        ("Meta says the key at the relay is right" if key == "right" else "Meta says the key at the relay is WRONG" if key == "wrong"
+         else "Meta could not be asked about the key: try again later" if key == "unreachable" else "the relay can check Meta's key", key == "right"),
     ]
     for what, ok in checks:
         print(("ok   " if ok else "FAIL ") + what)

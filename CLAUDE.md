@@ -363,7 +363,7 @@ what a skill or agent says (safe deletes, no long jobs, no commit / push / tag o
   key, never a half-sent Direct Post finished as a draft or the other way round. Tests: `test_tiktok_draft.py`. The review video:
   `docs/platform-approval/record_real.py record tiktok` (first `--dry-run`), storyboard `screencast.md`, `consent_windows.py` = the owner's key and "Filme al" windows.
 - Sign-in relay + TikTok for everybody (1.2.132): no app secret in the app, the repo, CI or the installer (`build_installer.check_secrets` stops the
-  build). `relay/worker.js` (Cloudflare Worker, free plan, `relay/README.md`) adds it to four fixed requests and keeps nothing; the app's side is
+  build). `relay/worker.js` (Cloudflare Worker, free plan, `relay/README.md`) adds it to five fixed requests (`/v1/meta/check` = is our Meta key right, one word; a made-up code proves no key) and keeps nothing; the app's side is
   `relay.py` (`RelayDown` = "not now", never "signed out"). Only OUR apps use it; a user's own developer app goes to the platform directly.
   `official.SWITCH` = approved (everybody may connect), `official.AUDITED` = may post for everybody to see. While `AUDITED["tiktok"]` is False every
   clip through our connection is a draft (`platforms.tiktok_drafts_only`; last door `tiktok_init`), no `creator_info`, no direct-post choices; when TikTok's
