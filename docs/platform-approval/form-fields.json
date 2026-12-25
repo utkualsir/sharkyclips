@@ -30,7 +30,7 @@
       "how_the_api_is_used": "SharkyClips is a free desktop app for streamers (Windows, macOS, Linux). The user imports their own stream recording; the app finds highlights on the user's computer and makes vertical clips. When the user opens the share screen for a clip with TikTok switched on, SharkyClips reads creator_info and shows TikTok's posting questions on that screen, above the Share button: the creator's username, nickname and profile picture, \"Who can view this video\" with no preselected value (only the options creator_info returns), checkboxes for comments, duet and stitch (all off at first, and disabled when the creator turned them off in TikTok), the commercial content disclosure (off at first; \"Your brand\" / \"Branded content\" with the matching labels), a preview of the clip, the editable caption, and TikTok's Music Usage Confirmation (plus the Branded Content Policy for branded content), which the user has to tick. Nothing is sent to TikTok before the user presses Share. The app's optional Autopilot is off by default and shares to YouTube only, never to TikTok. After Share there are 10 seconds to undo. The clip is uploaded with Direct Post (FILE_UPLOAD, chunked). Instead of a Direct Post, the user can tick \"Send to TikTok as a draft\" (off by default): the video then goes to the user's TikTok inbox with the inbox upload, the app says that the last step is the user's, and the user edits and posts it in TikTok. The app says that TikTok can take a few minutes to process the video, checks the status with /v2/post/publish/status/fetch/ and shows when the post is live or why it failed. The app adds no watermark or promotional text of its own. The user can disconnect at any time, which revokes the token and deletes it and the profile picture from the computer. The app reads no views, likes or lists of videos from TikTok.",
       "expected_volume": "Under 1,000 users, about 1-5 posts per user per day",
       "content_source": "Only content the user created (clips from their own stream recordings). The app does not copy or re-upload other people's TikTok posts, and nothing is posted to TikTok without the user pressing Share.",
-      "demo_video": "SharkyClips-TikTok-demo.mp4 in the owner's Videos folder (= docs/platform-approval/videos/real/sharkyclips-tiktok-demo-final.mp4, recorded on 25 December 2026 by record_real.py with TikTok's own permission page; all three permissions, storyboard: screencast.md, TikTok part). Don't upload docs/platform-approval/videos/sharkyclips-tiktok-demo.mp4: it is from before the drafts"
+      "demo_video": "SharkyClips-TikTok-demo.mp4 from the owner's Videos folder (25 December 2026, all three permissions). videos/sharkyclips-tiktok-demo.mp4 is older"
     }
   },
   "meta": {
@@ -96,7 +96,7 @@
   "videos": {
     "_note": "Made by record_demos.py from the real app with the synthetic sample stream and local fake platform servers (the consent pages are tagged stand-ins). MP4, H.264, 1920x1080, no sound.",
     "tiktok": {
-      "file": "docs/platform-approval/videos/real/sharkyclips-tiktok-demo-final.mp4",
+      "file": "videos/real/sharkyclips-tiktok-demo-final.mp4",
       "note": "On the owner's computer only (also as SharkyClips-TikTok-demo.mp4 in the Videos folder)",
       "form": "TikTok for Developers > the SharkyClips app > Content Posting API > Audit (demo video upload)"
     },

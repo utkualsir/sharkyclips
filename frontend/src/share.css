@@ -357,6 +357,17 @@
   margin-inline-start: auto;
   white-space: nowrap;
 }
+/* 1.2.131: name + state + "Share it again" don't fit on one line of a card: the button goes below */
+.sh-plats li:has(> .link-btn) {
+  flex-wrap: wrap;
+}
+.sh-plats li > .link-btn {
+  flex-basis: 100%;
+  min-height: 24px;
+  margin-inline-start: 21px;
+  text-align: start;
+  white-space: normal;
+}
 .sh-plats a {
   display: inline-flex;
   align-items: center;

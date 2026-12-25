@@ -143,6 +143,7 @@ def test_form_fields_and_documents_are_in_step(who, doc):
 def test_files_the_forms_name_exist():
     for s in strings(FIELDS):
         for f in re.findall(r"docs/platform-approval/[\w./-]+\.(?:mp4|md|py)", s):
+            assert "/videos/real/" not in f, f"{f} is only on the owner's computer (git-ignored): CI has no such file"
             assert (REPO / f).is_file(), f
     for doc in FORMS.glob("*.md"):
         for f in re.findall(r"`((?:[\w-]+/)*[\w-]+\.(?:md|py|mjs))`", doc.read_text(encoding="utf-8")):
