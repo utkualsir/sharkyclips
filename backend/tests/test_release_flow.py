@@ -128,12 +128,18 @@ def test_wrong_files_keep_it_a_draft(rel, tmp_path):
 
 
 def _github(rel, monkeypatch, tmp_path, release: dict | None, src: Path):
-    calls = []
+    calls, made = [], [release] if release else []
 
     def gh(*a):
         calls.append(a)
         if a[:2] == ("api", "--paginate"):
-            return json.dumps([[release] if release else []])
+            return json.dumps([made])
+        if a[:2] == ("release", "create"):
+            made.append({"id": 9, "tag_name": a[2], "name": f"SharkyClips {V}", "draft": True, "target_commitish": a[a.index("--target") + 1], "assets": []})
+        if "PATCH" in a:  # as GitHub does it: a draft changed without its tag name loses it
+            new = dict(x.split("=", 1) for x in a if isinstance(x, str) and "=" in x and not x.startswith("body="))
+            made[0].update(tag_name=new.get("tag_name", "untagged-f008da13"), draft=new.get("draft", "true") == "true",
+                           **({"target_commitish": new["target_commitish"]} if "target_commitish" in new else {}))
         if a[:2] == ("release", "download"):
             for f in src.iterdir():
                 shutil.copy(f, a[-1])
@@ -191,6 +197,18 @@ def test_a_draft_never_replaces_a_public_release(rel, monkeypatch, tmp_path):
     _github(rel, monkeypatch, tmp_path, {"id": 3, "tag_name": f"v{V}", "draft": False}, tmp_path)
     with pytest.raises(SystemExit, match="already published"):
         rel.draft(SHA)
+
+
+@pytest.mark.parametrize("name", [f"v{V}", "untagged-f008da13"])
+def test_the_draft_of_a_stopped_release_is_used_again(rel, monkeypatch, tmp_path, name):
+    """1.2.132: the second try found the first one's draft, and GitHub took its tag name away: no file could be attached."""
+    monkeypatch.setattr(rel, "notes", lambda v: "x\n")
+    left = {"id": 3, "tag_name": name, "name": f"SharkyClips {V}", "draft": True, "target_commitish": "b" * 40, "assets": [{"id": 7, "name": "install.sh"}]}
+    calls = _github(rel, monkeypatch, tmp_path, left, tmp_path)
+    rel.draft(SHA)
+    assert not any(c[:2] == ("release", "create") for c in calls) and any("DELETE" in c for c in calls)
+    d = rel.own_draft(SHA)
+    assert d["id"] == 3 and d["tag_name"] == f"v{V}" and d["draft"]
 
 
 # ------------------------------------------------------------------ afterwards

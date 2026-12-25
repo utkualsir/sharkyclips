@@ -125,10 +125,14 @@ def gate(sha: str, wait_s: float = 5400, api=None, sleep=time.sleep, clock=time.
 # ------------------------------------------------------------------ draft / publish
 
 
-def find(tag: str) -> dict | None:
-    """The release of a tag, drafts too (only the list knows them)."""
+def find(tag: str, lost: bool = False) -> dict | None:
+    """The release of a tag, drafts too (only the list knows them). `lost`: also our draft that has no tag name any more
+    (GitHub calls it "untagged-..." after a change that didn't name the tag)."""
     pages = json.loads(gh("api", "--paginate", "--slurp", f"repos/{REPO}/releases?per_page=100"))
-    return next((r for page in pages for r in page if r.get("tag_name") == tag), None)
+    rels = [r for page in pages for r in page]
+    return next((r for r in rels if r.get("tag_name") == tag), None) or next(
+        (r for r in rels if lost and r.get("draft") and r.get("name") == f"SharkyClips {tag[1:]}"
+         and str(r.get("tag_name")).startswith("untagged-")), None)
 
 
 def no_tag(tag: str) -> None:
@@ -163,7 +167,7 @@ def draft(sha: str) -> None:
     v = version()
     tag = f"v{v}"
     text = notes(v)
-    rel = find(tag)
+    rel = find(tag, lost=True)
     if rel and not rel["draft"]:
         raise SystemExit(f"{tag} is already published: raise VERSION for a new release")
     no_tag(tag)
@@ -173,9 +177,17 @@ def draft(sha: str) -> None:
         if rel:
             for a in rel.get("assets") or []:  # files of an earlier try belong to another build
                 gh("api", "-X", "DELETE", f"repos/{REPO}/releases/assets/{a['id']}")
-            gh("api", "-X", "PATCH", f"repos/{REPO}/releases/{rel['id']}", "-f", f"target_commitish={sha}", "-F", f"body=@{f}")
+            gh("api", "-X", "PATCH", f"repos/{REPO}/releases/{rel['id']}", "-f", f"tag_name={tag}", "-f", f"target_commitish={sha}",
+               "-F", "draft=true", "-F", f"body=@{f}")
         else:
             gh("release", "create", tag, "--repo", REPO, "--draft", "--target", sha, "--title", f"SharkyClips {v}", "--notes-file", str(f))
+    for k in range(5):  # the next jobs look it up by its tag: say so here, not after the installer is built
+        now = find(tag)
+        if now and now["draft"] and now["target_commitish"] == sha:
+            break
+        time.sleep(3 * k)
+    else:
+        raise SystemExit(f"the draft {tag} can't be found after it was made")
     print(f"draft release {tag} at {sha[:10]} (nobody sees it yet)")
 
 
@@ -226,7 +238,7 @@ def publish(sha: str) -> None:
     if bad:
         raise SystemExit(f"{tag} stays a draft:\n" + "\n".join(f"  - {b}" for b in bad))
     try:
-        gh("api", "-X", "PATCH", f"repos/{REPO}/releases/{rel['id']}", "-F", "draft=false", "-F", "prerelease=false", "-f", "make_latest=true")
+        gh("api", "-X", "PATCH", f"repos/{REPO}/releases/{rel['id']}", "-f", f"tag_name={tag}", "-F", "draft=false", "-F", "prerelease=false", "-f", "make_latest=true")
     except SystemExit as exc:  # the workflow's own token may not make a tag when main got newer workflow files meanwhile
         raise SystemExit(f"{exc}\nEverything is checked. Publish it by hand, then re-run this job:\n"
                          f"  gh release edit {tag} --draft=false --latest") from exc
