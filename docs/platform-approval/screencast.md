@@ -7,7 +7,7 @@ built-in sample project can't be shared). Keep each video 2-4 minutes. Speak or 
 
 Setup before recording: a fresh Windows user or a fresh settings folder, SharkyClips installed from
 the website, the dev build with the platform switched on (`SHARKYCLIPS_OFFICIAL_API=tiktok` or
-`=reels`, sandbox / tester keys in `official_apps.json`). Log out of TikTok / Instagram in the
+`=reels`, sandbox / tester keys in `official_apps.json`, which only the relay on this computer reads). Log out of TikTok / Instagram in the
 browser first, so the login and consent screens are shown.
 
 `record_real.py` does all of this (see `real-consent.md`); the tables below are its storyboard.

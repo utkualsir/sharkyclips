@@ -3,8 +3,8 @@
 > **Türkçe özet:** Bu klasör, TikTok denetimi ve Meta incelemesi için formlara girilecek metinleri
 > içerir. Kullanıcılar hiçbir başvuru yapmaz; bu iş SharkyClips'in. Formları Claude in Chrome
 > doldurabilir: her alanın metni `tiktok.md`, `meta.md` ve `form-fields.json` içinde hazır. Onay
-> gelince `backend/sharkyclips/official.py` içindeki `SWITCH` açılır, uygulama anahtarları CI
-> secret'ına (`SHARKYCLIPS_OFFICIAL_APPS_JSON`) girilir ve yeni sürüm çıkar; gerisi hazır.
+> gelince `backend/sharkyclips/official.py` içindeki `SWITCH` açılır ve yeni sürüm çıkar; gerisi hazır.
+> Gizli anahtarlar yalnızca aracıda (`relay/`) durur, uygulamada ve CI'da asla.
 
 Users never apply for anything. SharkyClips registers its own TikTok and Meta apps once, passes the
 platform reviews once, and every user then just presses **Connect** (the platform's own page,
@@ -47,12 +47,14 @@ platform reviews once, and every user then just presses **Connect** (the platfor
 
 ## What is already built (and tested against fake servers)
 
-* `backend/sharkyclips/official.py`: one switch per platform (`SWITCH = {"tiktok": False, "reels": False, "facebook": False}`)
-  and the app keys, read from the CI secret `SHARKYCLIPS_OFFICIAL_APPS_JSON` (written into the
-  installer by `installer/windows/build_installer.py`; never in the repo).
+* `backend/sharkyclips/official.py`: per platform `SWITCH` (the app is approved: everybody may connect), `AUDITED` (it may
+  post for everybody to see) and the app's public id. No secret is in the repo, in CI or in the installer
+  (`installer/windows/build_installer.py` stops when it finds one).
+* `relay/`: a small Cloudflare Worker that adds the app's secret to the sign-in request and keeps nothing
+  (`relay/README.md`); `backend/sharkyclips/relay.py` is the app's side.
 * Connect: TikTok Login Kit for Desktop with PKCE and the loopback redirect
   `http://127.0.0.1:*/api/platforms/tiktok/callback`; Instagram through Meta's Unified Login (`config_id`, login with Instagram or Facebook) with the website relay above
-  (the app's port travels in the OAuth `state`, the code is useless without the app secret).
+  (the app's port travels in the OAuth `state`, the code works once and only together with the app's secret, which the relay adds).
 * Posting: TikTok Direct Post (`/v2/post/publish/video/init/`, chunked upload, status fetch) or a draft (`/v2/post/publish/inbox/video/init/`),
   Instagram Reels (resumable container, status, `media_publish`), retries, rate limits, token refresh
   in the background, one-click "Reconnect" when a sign-in really ends.
@@ -65,10 +67,9 @@ platform reviews once, and every user then just presses **Connect** (the platfor
 
 ## When a platform approves
 
-1. Put the approved app's keys into the repository secret `SHARKYCLIPS_OFFICIAL_APPS_JSON`:
-   `{"tiktok": {"client_key": "...", "client_secret": "..."}, "reels": {"app_id": "...", "app_secret": "..."}}`
-   (only the approved platform's entry is needed).
-2. Set that platform to `True` in `official.SWITCH`.
+1. The relay must have the app's keys (`npx wrangler secret put ...`, see `relay/README.md`), and the public id in
+   `official.IDS` must be the same one: `python scripts/relay_check.py` compares them.
+2. Set that platform to `True` in `official.SWITCH`. TikTok's posting audit is a second yes: `official.AUDITED`.
 3. Release as usual (patch bump, changelog). Nothing else changes: users see a **Connect** button for
    that platform in Settings > Accounts, and from then on Share posts there by itself.
 

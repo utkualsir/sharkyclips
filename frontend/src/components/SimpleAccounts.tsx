@@ -7,11 +7,17 @@ import { api, type YoutubeStatus } from "../api";
 import { useI18n } from "../i18n";
 import { useMeta } from "../meta";
 import { accountsApi, TARGET_NAME, type SimpleAccount, type SimpleAccounts as Simple, type Social, type Target } from "../multipost";
+import { plainError } from "../plainerror";
 import { useToast } from "../toast";
 import { AccountPicture, accountsChanged } from "./Accounts";
 import { OwnKeys } from "./OwnKeys";
 import { PlatformIcon } from "./PlatformIcons";
 import { ConnectYoutube, setTipSeen, useYoutubeConnect, WarningTip } from "./YoutubeConnect";
+
+const noteText = (n: { message: string | null; hint: string | null }) => {
+  const e = plainError(n.message, n.hint);
+  return [e.message, e.hint].filter(Boolean).join(" ");
+};
 
 const ORDER: Target[] = ["youtube", "reels", "facebook", "tiktok"];
 
@@ -191,9 +197,15 @@ export function SimpleAccounts() {
                     <bdi>{x.service_account}</bdi> · {t("svc.via", { service: x.service })}
                   </span>
                 )}
-                {x && !x.connected && !x.service && p !== "youtube" && (
+                {/* 1.2.132: what a connected TikTok does (drafts, until TikTok's audit), before and after Connect */}
+                {x?.drafts_only && !x.note?.message && (
+                  <span className="muted sacc-note" data-testid="sacc-draft-note">
+                    {t("mp.tt_draft_only")}
+                  </span>
+                )}
+                {x && !x.connected && !x.service && p !== "youtube" && (!x.drafts_only || x.note?.message) && (
                   <span className="muted sacc-note" data-testid={`sacc-note-${p}`}>
-                    {x.note?.message ? [x.note.message, x.note.hint].filter(Boolean).join(" ") : t(x.filled_page ? "acc.simple_filled" : "acc.simple_helped")}
+                    {x.note?.message ? noteText(x.note) : t(x.filled_page ? "acc.simple_filled" : "acc.simple_helped")}
                   </span>
                 )}
               </div>
@@ -204,6 +216,10 @@ export function SimpleAccounts() {
           );
         })}
       </ul>
+      {/* 1.2.132: said where you press Connect, not only in the privacy policy */}
+      <p className="muted sacc-relay" data-testid="sacc-relay">
+        {t("acc.relay_note")}
+      </p>
       <OwnKeys />
     </div>
   );

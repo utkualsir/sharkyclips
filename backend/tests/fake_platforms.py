@@ -46,7 +46,7 @@ class FakePlatforms:
         self.state = {"tiktok_uploads": {}, "tiktok_posts": [], "ig_uploads": {}, "ig_posts": [], "codes": {},
                       "account_type": "MEDIA_CREATOR", "privacy_options": ["SELF_ONLY"], "status_polls": 0,
                       "refreshes": 0, "tt_audited": True, "tt_processing_polls": 0, "tt_fail_status": None,
-                      "tt_rate_limit": 0, "tt_expire_token": False, "tt_token": "TT-ACCESS", "tt_daily_cap": 99,
+                      "tt_rate_limit": 0, "tt_expire_token": False, "tt_token": "TT-ACCESS", "tt_refresh": "TT-REFRESH", "tt_daily_cap": 99,
                       "tt_status": {}, "tt_comment_disabled": False, "tt_max_seconds": 600,
                       "ig_processing_polls": 0, "ig_rate_limit": 0, "ig_fail_publish": 0, "ig_media": [],
                       "ig_codes": {}, "ig_deleted": [], "ig_container_polls": {}, "calls": [],
@@ -88,7 +88,7 @@ class FakePlatforms:
                 st = fake.state
                 st["fb_calls"].append((method, path))
                 if path == "/v27.0/oauth/access_token":  # Unified Login: code -> system-user token
-                    if not (q.get("client_id") and q.get("client_secret") and q.get("redirect_uri")) \
+                    if not (q.get("client_id") and q.get("client_secret") == "sc-official-igs" and q.get("redirect_uri")) \
                             or not st["fb_codes"].pop(q.get("code"), None):
                         self._json(400, {"error": {"code": 100, "message": "Invalid verification code format."}})
                     else:
@@ -97,8 +97,6 @@ class FakePlatforms:
                     return None
                 if token == PAGE_TOKEN and not st["fb_revoked"]:
                     return self._page(method, path.removeprefix("/v27.0/"), q)
-                if path == "/v27.0/debug_token" and token == "sc-official-ig|sc-official-igs":
-                    token = FB_TOKEN
                 if st["fb_revoked"] or token != FB_TOKEN:
                     msg = "Error validating access token: The session has been invalidated" if st["fb_revoked"] \
                         else "Invalid OAuth access token - Cannot parse access token"
@@ -186,6 +184,15 @@ class FakePlatforms:
                     if path is None:
                         return
                     u = u._replace(path=path)
+                if u.path == "/v2/auth/authorize/":  # TikTok's page, with "Authorize" pressed at once (1.2.132, browser check)
+                    code = f"PAGE{len(st['codes']) + 1}"
+                    st["codes"][code] = q["code_challenge"]
+                    if not re.fullmatch(r"http://127\.0\.0\.1:\d+/api/platforms/tiktok/callback", q["redirect_uri"]):
+                        return self._json(400, {"error": "redirect_uri"})
+                    self.send_response(302)
+                    self.send_header("Location", f"{q['redirect_uri']}?code={code}&state={q['state']}&scopes={q['scope']}")
+                    self.send_header("Content-Length", "0")
+                    return self.end_headers()
                 if u.path == "/v2/user/info/":
                     return self._json(200, {"data": {"user": {"display_name": "demo", "avatar_url": st.get("avatar_url", "")}}, "error": {"code": "ok"}})
                 if u.path == "/access_token":  # IG short -> long token
@@ -265,6 +272,9 @@ class FakePlatforms:
                 if u.path.startswith("/video-upload/"):  # a Facebook Reel's bytes
                     st["fb_reels"][u.path.split("/")[-1]]["bytes"] = len(raw)
                     return self._json(200, {"success": True})
+                if u.path.startswith("/v2/oauth/") and form.get("client_key") == "sc-official-ck" \
+                        and form.get("client_secret") != "sc-official-cs":  # only the relay knows it
+                    return self._json(400, {"error": "invalid_client", "error_description": "Client secret is wrong"})
                 if u.path == "/v2/oauth/revoke/":
                     st.setdefault("tt_revoked", []).append(form.get("token"))
                     return self._json(200, {})
@@ -277,10 +287,12 @@ class FakePlatforms:
                             return self._json(400, {"error": "invalid_grant", "error_description": "bad code or verifier"})
                     else:
                         st["refreshes"] += 1
-                        if form.get("refresh_token") == "REVOKED":
+                        # TikTok gives a new refresh token every time; the old one is dead from then on
+                        if form.get("refresh_token") != st["tt_refresh"]:
                             return self._json(400, {"error": "invalid_grant", "error_description": "refresh token revoked"})
-                    return self._json(200, {"access_token": st["tt_token"], "refresh_token": "TT-REFRESH", "expires_in": 86400,
-                                            "refresh_expires_in": 31536000, "open_id": "o1",
+                        st["tt_refresh"] = f"TT-REFRESH-{st['refreshes']}"
+                    return self._json(200, {"access_token": st["tt_token"], "refresh_token": st["tt_refresh"], "expires_in": 7200,
+                                            "refresh_expires_in": 15552000, "open_id": "o1",
                                             "scope": st.get("tt_scope", "user.info.basic,video.upload,video.publish")})
                 if u.path == "/oauth/access_token":  # Instagram Login: code -> short-lived token
                     if form.get("code") not in st["ig_codes"]:

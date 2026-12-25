@@ -60,6 +60,10 @@ YouTube: tek tık. TikTok, Instagram, Facebook: video, kapak ve metin hazır, so
 şirketin hizmetidir ve isteğe bağlıdır: ilk iki hesabınız orada ücretsizdir, videonuz paylaşılırken
 onun sunucusundan geçer.
 
+TikTok hesabınızı bağlarsanız video TikTok'a taslak olarak gider: metni buradan kopyalar,
+telefonunuzdaki TikTok'ta yapıştırır ve orada paylaşırsınız. TikTok ve Instagram girişi, hiçbir şey
+saklamayan küçük bir hizmetimizden geçer; videolarınız oradan hiç geçmez.
+
 ### Kick, Twitch ve YouTube bağlantıları
 Geçmiş bir yayının bağlantısını yapıştırın. SharkyClips gerçek uzunluğu kontrol eder, reklamları
 atlar ve yarıda kalan indirmeye kaldığı yerden devam eder. Sadece abonelere açık videolar için
@@ -191,6 +195,9 @@ Google uygulaması hâlâ Google'ın doğrulamasını bekliyor; bu yüzden izin 
 uyarı ekranı gösterebilir. Uygulama Google'ın test modundayken Google en fazla 100 kişinin
 bağlanmasına izin verir. Bağlanamazsanız kendi ücretsiz Google projenizi kullanın: Ayarlar > YouTube >
 **Gelişmiş: kendi Google projenizi kullanın**. Onun kendi sınırları vardır.
+
+TikTok hesabınızı bağlarsanız video TikTok'a taslak olarak gider: metni buradan kopyalar,
+telefonunuzdaki TikTok'ta yapıştırır ve orada paylaşırsınız.
 
 **Hangi oyunları tanıyor?**
 League of Legends (maç verisiyle) ve Delta Force, oyun ekranından okunur. Valorant, CS2, Fortnite,

@@ -14,7 +14,7 @@ import json
 import pytest
 
 from fake_platforms import FB_IG_ID, FB_TOKEN, PAGE_ID
-from sharkyclips import config, official, platforms as PF
+from sharkyclips import config, platforms as PF
 from sharkyclips.errors import SharkyClipsError
 from test_multipost import _client, _rec, _rendered
 from test_one_click_publish import _connect_tiktok, _drive_yt, _q, platforms_fake  # noqa: F401
@@ -75,7 +75,7 @@ def test_owner_mode_connect_shows_without_a_switch_and_one_sign_in_serves_both(o
     simple = c.get("/api/accounts/simple").json()
     for p in ("reels", "facebook"):
         assert simple[p]["can_connect"] and not simple[p]["connected"] and simple[p]["approved"] is False
-    assert not simple["tiktok"]["can_connect"]  # TikTok has no "people with a role" way: its switch decides
+    assert simple["tiktok"]["can_connect"] and simple["tiktok"]["approved"] is True  # 1.2.132: approved, for everybody
     page = _connect_meta(c, owner)
     assert "connected" in page.text, page.text
     simple = c.get("/api/accounts/simple").json()
@@ -156,7 +156,8 @@ def test_one_platform_says_no_and_the_others_go(yt, owner, helped, monkeypatch, 
 def test_a_platform_that_cant_take_the_clip_stays_back_with_the_reason(yt, owner, monkeypatch):  # noqa: F811
     from sharkyclips.web import multipost as M
 
-    monkeypatch.setenv("SHARKYCLIPS_OFFICIAL_API", "tiktok,reels,facebook")  # TikTok connected: it asks who may see it
+    monkeypatch.setenv("SHARKYCLIPS_OFFICIAL_API", "tiktok,reels,facebook")
+    monkeypatch.setenv("SHARKYCLIPS_OFFICIAL_AUDITED", "tiktok")  # after TikTok's audit it asks who may see the clip
     c = _client()
     _connect_tiktok(c, owner)
     real = M.problems
@@ -217,7 +218,7 @@ def test_meta_refuses_an_account_without_a_role(owner):
     ("reels", "https://www.instagram.com/"), ("facebook", "https://www.facebook.com/reels/create"),
     ("tiktok", "https://www.tiktok.com/tiktokstudio/upload")])
 def test_helped_sharing_is_never_an_empty_page(cfg, helped, monkeypatch, platform, page):  # noqa: F811
-    monkeypatch.setattr(official, "FILE", "no_such_official_apps.json")
+    monkeypatch.setenv("SHARKYCLIPS_OFFICIAL_APPS", "none.json")
     for p in SOCIAL:
         PF.forget(p)
     config.update(platform_modes={"tiktok": "semi", "reels": "semi"})

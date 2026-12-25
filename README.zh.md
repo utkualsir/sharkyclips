@@ -54,6 +54,8 @@
 ### 分享：YouTube 一键上传，TikTok 和 Instagram 自动填好
 YouTube：一键发布。TikTok、Instagram、Facebook：视频、封面和文案都已备好，最后一步由你完成。如果连接你自己的免费 Zernio 账号，Instagram 和 TikTok 也会自动发布。Zernio 是另一家公司的服务，可用可不用：前两个账号免费，视频会经过它的服务器。
 
+如果连接你的 TikTok 账号，视频会以草稿形式发送到 TikTok：在这里复制文案，在手机上的 TikTok 中粘贴并发布。TikTok 和 Instagram 的登录会经过我们的一个小服务，它不保存任何内容；你的视频绝不会经过它。
+
 ### Kick、Twitch 和 YouTube 链接
 粘贴一场过往直播的链接。SharkyClips 会核对真实时长、跳过广告，并从中断的地方继续下载。对于仅限订阅者的视频，它可以使用你浏览器中的登录状态。聊天回放能帮助找到弹幕刷屏的时刻。
 
@@ -151,6 +153,8 @@ SharkyClips 每次启动都会检查你的硬件，并选择能运行的最快�
 
 **它会自动发布到 TikTok 和 Instagram 吗？**
 YouTube：一键发布。TikTok、Instagram、Facebook：视频、封面和文案都已备好，最后一步由你完成。如果连接你自己的免费 Zernio 账号，Instagram 和 TikTok 也会自动发布。SharkyClips 的 Google 应用仍在等待 Google 的验证，所以在你授权之前，Google 可能会显示一个警告页面。在应用处于 Google 测试模式期间，Google 最多只允许 100 人通过它连接。如果你无法连接，可以改用你自己的免费 Google 项目：设置 > YouTube > **高级：使用你自己的 Google 项目**。它有自己的限额。
+
+如果连接你的 TikTok 账号，视频会以草稿形式发送到 TikTok：在这里复制文案，在手机上的 TikTok 中粘贴并发布。
 
 **它认识哪些游戏？**
 英雄联盟（带对局数据）和 Delta Force，会从游戏画面中识别。Valorant、CS2、Fortnite、Apex Legends、Overwatch、PUBG、Warzone、Marvel Rivals、Dota 2、Minecraft、EA FC、GTA V 和 ARC Raiders 处于测试阶段。其他任何游戏以及聊天类直播，都能通过你的声音、游戏声音和聊天来识别。

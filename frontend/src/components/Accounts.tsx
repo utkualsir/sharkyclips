@@ -368,7 +368,7 @@ function SocialCard({ a, quota, onChange }: { a: Account; quota: Quota | null | 
         <div className="acc-who">
           <AccountPicture platform={a.platform} name={a.handle} has={a.avatar} stamp={a.connected_at} />
           <div className="acc-who-text">
-            <b dir="auto">{a.handle ? `@${a.handle.replace(/^@/, "")}` : t("acc.connected")}</b>
+            <b dir="auto">{a.handle ? (a.plain ? a.handle : `@${a.handle.replace(/^@/, "")}`) : t("acc.connected")}</b>
             {a.name && a.name !== a.handle && <span className="muted" dir="auto">{a.name}</span>}
             <span className="acc-meta">
               <Icon name="lock" size={12} /> {t("acc.encrypted")}
@@ -386,7 +386,7 @@ function SocialCard({ a, quota, onChange }: { a: Account; quota: Quota | null | 
       )}
       {p === "tiktok" && a.connected && !viaBrowser && !a.audited && (
         <p className="acc-note" role="note">
-          <Icon name="eye" size={14} /> {t("acc.tt_unaudited")}
+          <Icon name="eye" size={14} /> {t(a.official ? "mp.tt_draft_only" : "acc.tt_unaudited")}
         </p>
       )}
       {p === "reels" && a.connected && !a.audited && a.meta_off === false && (
@@ -407,7 +407,7 @@ function SocialCard({ a, quota, onChange }: { a: Account; quota: Quota | null | 
           </button>
         </div>
       )}
-      {a.connected && !viaBrowser && !(p === "reels" && a.meta_off !== false) && (
+      {a.connected && !viaBrowser && !a.official && !(p === "reels" && a.meta_off !== false) && (
         <label className="acc-audit">
           <input
             type="checkbox"

@@ -40,6 +40,12 @@ have to press Connect again in your own app).
 `official_apps.json`:
 `{"tiktok": {"client_key": "...", "client_secret": "..."}, "reels": {"app_id": "...", "app_secret": "..."}}`
 
+The app itself never reads this file (1.2.132): `record_real.py` starts the relay on this computer with it and gives the
+app the public ids only.
+
+**TikTok before the audit:** the app sends drafts only, so a new recording shows Connect and the draft. The scenes with a
+direct post are in the video of 25 December 2026 (`videos/real/`, kept on the owner's computer).
+
 ## 2. Recording (about 10 minutes each)
 
 ```

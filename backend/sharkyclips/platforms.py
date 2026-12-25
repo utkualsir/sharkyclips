@@ -72,8 +72,9 @@ def meta_on() -> bool:
 def _endpoint(env: str, default: str) -> str:
     url = os.environ.get(env)
     if url:
-        host = urlparse(url).hostname or ""
-        if host not in ("127.0.0.1", "localhost", "::1"):
+        from . import official
+
+        if not official.is_here(url):
             raise SharkyClipsError(f"{env} may only point at this computer.")
         return url.rstrip("/")
     return default
@@ -164,6 +165,7 @@ def forget(name: str, everything: bool = True) -> None:
         _tiktok_revoke()
     if name in META:
         _meta_revoke(name)
+    _connect_note.pop(name, None)
     _token_path(name).unlink(missing_ok=True)
     try:  # 1.2.103: the numbers read from the platform go too (privacy policy)
         purge_stats(name, everything=True)
@@ -202,6 +204,14 @@ def _tiktok_revoke() -> None:
     token = tok.get("access_token")
     if not token or not app.get("client_key"):
         return
+    if tok.get("official"):  # SharkyClips' own app: its secret is only at the relay
+        from . import relay
+
+        try:
+            relay.ask("tiktok", "tiktok/revoke", client_key=app["client_key"], token=token)
+        except SharkyClipsError:
+            pass
+        return
     try:
         _http().post(f"{tiktok_api()}/v2/oauth/revoke/", timeout=10, data={
             "client_key": app.get("client_key"), "client_secret": app.get("client_secret") or "", "token": token})
@@ -211,13 +221,30 @@ def _tiktok_revoke() -> None:
 
 def load_app(name: str) -> dict | None:
     app = secretstore.load(folder(name) / "app.enc")
-    if app and app.get("official"):  # SharkyClips' own app: always this build's keys (they may rotate)
+    if app and app.get("official"):  # SharkyClips' own app: this build's ids, and what this build knows about the audit
         from . import official
 
-        keys = official.app(name)
-        if keys:
-            app = {**app, **keys}
+        app = {**_no_secrets(app), **(official.app(name) or {}), "audited": official.audited(name)}
     return app
+
+
+SECRETS = ("client_secret", "app_secret")
+
+
+def _no_secrets(app: dict) -> dict:
+    return {k: v for k, v in app.items() if k not in SECRETS}
+
+
+def drop_old_secrets() -> None:
+    """1.2.132: up to 1.2.131 the secret of SharkyClips' own Meta app was kept next to the sign-in: it goes. The secret of
+    a developer app of the user's own stays (that way talks to the platform directly)."""
+    for name in META + ("tiktok",):
+        try:
+            app = secretstore.load(folder(name) / "app.enc")
+            if app and app.get("official") and any(k in app for k in SECRETS):
+                save_app(name, _no_secrets(app))
+        except Exception:  # noqa: BLE001 - tried again at the next start
+            pass
 
 
 def save_app(name: str, data: dict) -> None:
@@ -269,13 +296,39 @@ def mode(name: str) -> str:
     upload page in your browser and you click Post; else 'semi' (by hand)."""
     if name == "youtube":
         return "api"
-    if official_connected(name):  # 1.2.103: connected through SharkyClips' own approved app: automatic
+    if official_connected(name) and not _key_first(name):  # 1.2.103: connected through SharkyClips' own approved app
         return "api"
+    return _own_mode(name)
+
+
+def _own_mode(name: str) -> str:
     from . import services
 
     if services.ready(name):  # 1.2.119: your own free key at Zernio / Upload-Post (a working own developer app goes first)
-        return "api" if hand_mode(name) == "api" else "service"
+        own_app = hand_mode(name) == "api" and not (load_token(name) or {}).get("official")
+        return "api" if own_app else "service"
     return hand_mode(name)
+
+
+def _key_first(name: str) -> bool:
+    """1.2.132: until TikTok's audit our own connection only sends drafts. Somebody whose own key already posts TikTok
+    clips keeps exactly that."""
+    from . import official, services
+
+    return name == "tiktok" and not official.audited(name) and services.ready(name)
+
+
+def _drafts_only() -> PlatformError:
+    return PlatformError("TikTok only takes drafts from SharkyClips for now.", "Share the clip again: it goes to your TikTok inbox.",
+                         "tiktok", "drafts_only", "fatal")
+
+
+def tiktok_drafts_only() -> bool:
+    """1.2.132: connected through SharkyClips' own TikTok app, and TikTok hasn't audited its posting yet: every clip goes
+    as a draft, whatever a setting, an old plan or a request says (tiktok_init is the last door)."""
+    from . import official
+
+    return bool((load_token("tiktok") or {}).get("official")) and not official.audited("tiktok")
 
 
 def hand_mode(name: str) -> str:
@@ -320,18 +373,16 @@ def official_start(name: str, port: int) -> str:
     if not official.enabled(name):
         raise SharkyClipsError("This platform can't be connected yet.",
                                "When you share, its upload page opens ready for you.")
+    from . import relay
+
     keys = official.app(name) or {}
-    app = load_app(name) or {}
-    if not app.get("official"):  # replaces an own developer app (it can be set up again in Advanced)
-        app = {}
-    save_app(name, {**app, **keys, "official": True, "audited": True})
+    _connect_note.pop(name, None)
+    relay.check(name, keys["client_key" if name == "tiktok" else "app_id"])  # not there: said before you allow anything
+    # what is saved now (a developer app of your own, too) is only replaced once the new sign-in worked
     if name == "tiktok":
-        return tiktok_start("", "", port, official=True)
-    if name == "facebook":  # app.enc of "reels" holds the Meta app for both
-        save_app("reels", {**(load_app("reels") or {}), **keys, "official": True, "audited": True})
-    state = f"{int(port)}.{secrets.token_urlsafe(16)}"  # the relay page reads the port from the state
+        return _tiktok_sign_in(keys["client_key"], port, {**keys, "official": True})
+    state = f"{int(port)}.{secrets.token_urlsafe(16)}"  # the website's page reads the port from the state
     redirect = official.relay()
-    save_app("reels", {**(load_app("reels") or {}), "redirect": redirect})
     with _plock:
         _pending["ig"] = {"state": state, "redirect": redirect, "at": time.time(), "official": True, "for": name}
         _connect_note.pop(name, None)
@@ -376,6 +427,12 @@ def approval_error() -> SharkyClipsError:
     return SharkyClipsError(*(_APPROVAL.get(lang) or _APPROVAL["en"]), code="approval")
 
 
+def tiktok_failed(exc: SharkyClipsError | None = None, denied: bool = False) -> None:
+    """1.2.132: a Connect at TikTok ended without an account: remembered for the waiting Settings page."""
+    _connect_note["tiktok"] = {"code": "denied" if denied else getattr(exc, "code", None) or "error",
+                               "message": exc.message if exc else None, "hint": exc.hint if exc else None}
+
+
 def connect_failed(exc: SharkyClipsError | None = None, denied: bool = False) -> SharkyClipsError | None:
     """A Connect at Meta ended without an account: remembered for the waiting Settings page. Before the approval
     Meta refuses everybody without a role on the app; that refusal is told as what it is."""
@@ -384,7 +441,7 @@ def connect_failed(exc: SharkyClipsError | None = None, denied: bool = False) ->
     with _plock:
         name = (_pending.get("ig") or {}).get("for") or _last_for.get("name") or "reels"
     refused = exc is None or getattr(exc, "kind", None) in ("auth", "account", "fatal")
-    if not denied and refused and not official.switched_on(name):
+    if not denied and refused and getattr(exc, "code", None) != "relay" and not official.switched_on(name):
         exc = approval_error()
     _connect_note[name] = {"code": "denied" if denied else getattr(exc, "code", None) or "error",
                            "message": exc.message if exc else None, "hint": exc.hint if exc else None}
@@ -409,8 +466,15 @@ def simple(name: str) -> dict:
     conn = official_connected(name)
     tok = load_token(name) or {}
     lost = on and bool(tok.get("official")) and not conn
-    own = services.account(name) if not conn and mode(name) == "service" else None  # 1.2.119: your own key
-    return {"platform": name, "connected": conn, "reconnect": lost, "can_connect": on,
+    own = services.account(name) if mode(name) == "service" else None  # 1.2.119: your own key
+    if own:
+        conn = False
+    if name == "tiktok" and not conn and not own and mode(name) == "api":  # your own developer app does it
+        conn, on, lost = True, False, False
+    return {"platform": name, "connected": conn, "reconnect": lost,
+            # 1.2.132: your key posts to TikTok already, our own connection would only send drafts: nothing to press
+            "can_connect": on and not (own and _key_first(name)),
+            "drafts_only": name == "tiktok" and not official.audited(name) and on and not own,
             "approved": official.switched_on(name), "note": None if conn else _connect_note.get(name),
             "service": services.SERVICES[services.OF[name]]["name"] if own else None, "service_account": own["name"] if own else None,
             "filled_page": not conn and mode(name) == "assist", **(_who(name, tok) if conn else {"account": None, "avatar": False,
@@ -465,6 +529,8 @@ def set_mode(name: str, value: str) -> dict:
 
 def set_audited(name: str, audited: bool) -> dict:
     app = load_app(name) or {}
+    if app.get("official"):
+        raise SharkyClipsError("SharkyClips' own app can't be changed here.")
     app["audited"] = bool(audited)
     save_app(name, app)
     return status(name)
@@ -535,20 +601,24 @@ def tiktok_redirect(port: int) -> str:
     return f"http://127.0.0.1:{port}/api/platforms/tiktok/callback"
 
 
-def tiktok_start(client_key: str, client_secret: str, port: int, official: bool = False) -> str:
-    """Save the user's app and return the TikTok sign-in URL (PKCE). official: SharkyClips' own app
-    (already saved by official_start)."""
+def tiktok_start(client_key: str, client_secret: str, port: int) -> str:
+    """The user's own developer app: keep it and return the TikTok sign-in URL (PKCE)."""
     client_key, client_secret = client_key.strip(), client_secret.strip()
     saved = load_app("tiktok") or {}
-    if not client_key and not client_secret and saved.get("client_key"):  # Reconnect: the saved app
-        client_key, client_secret = saved["client_key"], saved.get("client_secret") or ""
+    if not client_key and not client_secret and saved.get("client_secret"):  # Reconnect: the saved app
+        client_key, client_secret = saved["client_key"], saved["client_secret"]
     if not client_key or not client_secret:
         raise SharkyClipsError("Enter the Client key and Client secret of your TikTok app.",
                                "developers.tiktok.com -> Manage apps -> your app -> Credentials.")
-    app = load_app("tiktok") or {}
-    if not official:
-        app.pop("official", None)
-    save_app("tiktok", {**app, "client_key": client_key, "client_secret": client_secret})
+    was_ours = bool(saved.get("official"))
+    app = {"client_key": client_key, "client_secret": client_secret, "audited": bool(saved.get("audited")) and not was_ours}
+    if not (was_ours and connected("tiktok")):  # else kept with the new sign-in: the running connection needs its own app
+        save_app("tiktok", app)
+    return _tiktok_sign_in(client_key, port, app)
+
+
+def _tiktok_sign_in(client_key: str, port: int, app: dict) -> str:
+    """TikTok's sign-in page; `app` is saved when it worked."""
     verifier = secrets.token_urlsafe(48)
     # hex, not the usual base64url: "You must use hex encoding of SHA256" (TikTok, Login Kit for Desktop). With base64url
     # the permission page still opens, and TikTok refuses only afterwards (found with the real Sandbox, 2026-12-25)
@@ -556,8 +626,7 @@ def tiktok_start(client_key: str, client_secret: str, port: int, official: bool 
     state = secrets.token_urlsafe(16)
     with _plock:
         _pending.clear()
-        _pending[state] = {"verifier": verifier, "redirect": tiktok_redirect(port), "at": time.time(),
-                           "official": official}
+        _pending[state] = {"verifier": verifier, "redirect": tiktok_redirect(port), "at": time.time(), "app": app}
     q = {"client_key": client_key, "scope": TIKTOK_SCOPES, "response_type": "code",
          "redirect_uri": tiktok_redirect(port), "state": state, "code_challenge": challenge,
          "code_challenge_method": "S256"}
@@ -569,12 +638,28 @@ def tiktok_finish(code: str, state: str) -> dict:
         p = _pending.pop(state, None)
     if p is None or time.time() - p["at"] > 900:
         raise SharkyClipsError("This TikTok sign-in expired.", "Start the connection again.")
-    app = load_app("tiktok") or {}
-    r = _http().post(f"{tiktok_api()}/v2/oauth/token/", timeout=30, data={
-        "client_key": app.get("client_key"), "client_secret": app.get("client_secret"), "code": code,
-        "grant_type": "authorization_code", "redirect_uri": p["redirect"], "code_verifier": p["verifier"]})
-    tok = _tiktok_json(r, "sign-in")
-    _save_tiktok_token(tok)
+    app = p["app"]
+    if app.get("official"):  # 1.2.132: the relay adds our app's secret
+        from . import official, relay
+
+        r = relay.ask("tiktok", "tiktok/token", client_key=app["client_key"], code=code, redirect_uri=p["redirect"],
+                      code_verifier=p["verifier"])
+        tok = _tiktok_json(r, "sign-in")
+        if not official.audited("tiktok") and "video.upload" not in str(tok.get("scope") or "").split(","):
+            try:  # drafts are all we may send, and this sign-in may not: it isn't kept, here or at TikTok
+                relay.ask("tiktok", "tiktok/revoke", client_key=app["client_key"], token=tok["access_token"])
+            except SharkyClipsError:
+                pass
+            raise SharkyClipsError("TikTok is only connected when SharkyClips may send drafts.",
+                                   "Press Connect again and leave every switch on TikTok's page on.")
+    else:
+        r = _http().post(f"{tiktok_api()}/v2/oauth/token/", timeout=30, data={
+            "client_key": app.get("client_key"), "client_secret": app.get("client_secret"), "code": code,
+            "grant_type": "authorization_code", "redirect_uri": p["redirect"], "code_verifier": p["verifier"]})
+        tok = _tiktok_json(r, "sign-in")
+    with _refresh_lock:
+        save_app("tiktok", app)
+        _save_tiktok_token(tok, official=bool(app.get("official")))
     try:
         info = tiktok_call("GET", "/v2/user/info/?fields=open_id,display_name,avatar_url")
         user = (info.get("data") or {}).get("user") or {}
@@ -585,25 +670,32 @@ def tiktok_finish(code: str, state: str) -> dict:
     t = load_token("tiktok") or {}
     t["account"] = name
     t["connected_at"] = time.time()
-    t["official"] = bool(p.get("official"))
     save_token("tiktok", t)
     note_problem("tiktok", None)
+    _connect_note.pop("tiktok", None)
     _creator_cache.clear()
-    try:
-        tiktok_creator_info(fresh=True)  # handle + avatar
-    except SharkyClipsError:
-        pass
+    if not tiktok_drafts_only():  # 1.2.132: that is video.publish, which isn't used before TikTok's audit
+        try:
+            tiktok_creator_info(fresh=True)  # handle + avatar
+        except SharkyClipsError:
+            pass
     return status("tiktok")
 
 
-def _save_tiktok_token(tok: dict) -> None:
+def _save_tiktok_token(tok: dict, **more) -> None:
+    if not tok.get("access_token"):  # an answer without a token is no answer
+        raise PlatformError("TikTok didn't answer as expected.", "Try again in a few minutes.", "tiktok", "no_token",
+                            "transient", 60.0)
     now = time.time()
     old = load_token("tiktok") or {}
-    save_token("tiktok", {**old, "access_token": tok["access_token"],
+    if tok.get("open_id") and old.get("open_id") != tok["open_id"]:  # another account (or another app): nothing of the old one stays
+        old.pop("handle", None)
+        old.pop("account", None)
+    save_token("tiktok", {**old, **more, "lifetime": float(tok.get("expires_in") or 86400), "access_token": tok["access_token"],
                           "refresh_token": tok.get("refresh_token") or old.get("refresh_token"),
                           "expires_at": now + float(tok.get("expires_in") or 86400),
                           "refresh_expires_at": now + float(tok.get("refresh_expires_in") or 31536000),
-                          "scope": tok.get("scope") or old.get("scope") or "", "open_id": tok.get("open_id")})
+                          "scope": tok.get("scope") or old.get("scope") or "", "open_id": tok.get("open_id") or old.get("open_id")})
 
 
 def _tiktok_json(r, what: str) -> dict:
@@ -647,21 +739,51 @@ def _tiktok_access() -> str:
     tok = load_token("tiktok")
     if not tok or not tok.get("access_token"):
         raise SharkyClipsError("TikTok isn't connected.", "Connect it in Settings, or use the semi-automatic mode.")
-    if tok.get("expires_at", 0) - time.time() < 120:
-        refresh_tiktok()
+    left = tok.get("expires_at", 0) - time.time()
+    if left < 120:
+        try:
+            refresh_tiktok(tok["access_token"])
+        except SharkyClipsError as exc:
+            if getattr(exc, "code", None) != "relay" or left < 10:
+                raise
+            return tok["access_token"]  # the relay isn't there: this one still works for a moment
         tok = load_token("tiktok") or {}
+        if not tok.get("access_token"):  # disconnected meanwhile
+            raise SharkyClipsError("TikTok isn't connected.", "Connect it in Settings, or use the semi-automatic mode.")
     return tok["access_token"]
 
 
-def refresh_tiktok() -> None:
-    """New access token from the refresh token (TikTok: 24 h access, 365 days refresh)."""
-    tok = load_token("tiktok") or {}
+_refresh_lock = threading.RLock()
+
+
+def refresh_tiktok(old: str | None = None) -> None:
+    """New access token from the refresh token (TikTok, Dec 2026: 2 h access, 180 days refresh). The refresh token changes
+    every time and the old one is dead then, so only one renewal runs at a time. old: the access token that didn't work;
+    when another thread has renewed it meanwhile there is nothing left to do."""
+    asked = time.time()
+    with _refresh_lock:
+        tok = load_token("tiktok") or {}
+        if old and tok.get("access_token") and tok.get("expires_at", 0) - time.time() > 120 \
+                and (tok["access_token"] != old or float(tok.get("renewed_at") or 0) >= asked):
+            return
+        _refresh_tiktok(tok)
+
+
+def _refresh_tiktok(tok: dict) -> None:
     app = load_app("tiktok") or {}
     try:
-        r = _http().post(f"{tiktok_api()}/v2/oauth/token/", timeout=30, data={
-            "client_key": app.get("client_key"), "client_secret": app.get("client_secret"),
-            "grant_type": "refresh_token", "refresh_token": tok.get("refresh_token")})
-        _save_tiktok_token(_tiktok_json(r, "refresh"))
+        if tok.get("official"):
+            from . import relay
+
+            r = relay.ask("tiktok", "tiktok/refresh", client_key=app.get("client_key"), refresh_token=tok.get("refresh_token"))
+        else:
+            r = _http().post(f"{tiktok_api()}/v2/oauth/token/", timeout=30, data={
+                "client_key": app.get("client_key"), "client_secret": app.get("client_secret"),
+                "grant_type": "refresh_token", "refresh_token": tok.get("refresh_token")})
+        new = _tiktok_json(r, "refresh")
+        if not (load_token("tiktok") or {}).get("access_token"):
+            return  # disconnected while TikTok answered: it stays disconnected
+        _save_tiktok_token(new, renewed_at=time.time())
         note_problem("tiktok", None)
     except SharkyClipsError as exc:
         if getattr(exc, "code", "") in ("invalid_grant", "access_token_invalid", "400", "401"):
@@ -672,14 +794,17 @@ def refresh_tiktok() -> None:
 def tiktok_call(method: str, path: str, body: dict | None = None) -> dict:
     """One API call; an access token TikTok says is invalid / expired is refreshed once."""
     for attempt in (1, 2):
+        access = _tiktok_access()
+        if path == "/v2/post/publish/video/init/" and tiktok_drafts_only():  # connected again while this waited for its token
+            raise _drafts_only()
         r = _http().request(method, f"{tiktok_api()}{path}", timeout=60, json=body,
-                            headers={"Authorization": f"Bearer {_tiktok_access()}",
+                            headers={"Authorization": f"Bearer {access}",
                                      "Content-Type": "application/json; charset=UTF-8"})
         try:
             return _tiktok_json(r, "request")
         except SharkyClipsError as exc:
             if attempt == 1 and getattr(exc, "code", "") in ("access_token_invalid", "access_token_expired"):
-                refresh_tiktok()
+                refresh_tiktok(access)
                 continue
             raise
     raise SharkyClipsError("TikTok request failed.")
@@ -689,6 +814,10 @@ def tiktok_post(file: Path, text: str, on_progress: ProgressFn | None = None,
                 poll: float = 3.0, cancel: threading.Event | None = None, ai_label: bool = False) -> dict:
     """Direct Post (FILE_UPLOAD) -> {"publish_id", "status", "privacy"}. Private until audited.
     ai_label: TikTok's "AI-generated content" label (post_info.is_aigc, 1.2.20)."""
+    if tiktok_drafts_only():  # 1.2.132: into the inbox, the last step is the user's
+        up = tiktok_init(file, None)
+        tiktok_send(file, up, lambda f: on_progress and on_progress(0.9 * f), cancel)
+        return {"publish_id": up["publish_id"], "status": "drafted", "privacy": None, "drafted_at": time.time()}
     info = tiktok_call("POST", "/v2/post/publish/creator_info/query/")
     opts = (info.get("data") or {}).get("privacy_level_options") or ["SELF_ONLY"]
     audited = bool((load_app("tiktok") or {}).get("audited"))
@@ -1030,8 +1159,8 @@ def adopt_official() -> bool:
             or not tok.get("access_token") or tok.get("adopt_asked"):
         return False
     try:
-        info = _fb_get("debug_token", f"{keys['app_id']}|{keys['app_secret']}", "check",
-                       input_token=tok["access_token"]).get("data") or {}
+        # 1.2.132: the token itself says whose it is, no app secret needed (checked with a real one)
+        info = _fb_get("debug_token", tok["access_token"], "check", input_token=tok["access_token"]).get("data") or {}
     except PlatformError as exc:
         if exc.kind in ("transient", "rate_limit"):
             return False
@@ -1042,7 +1171,7 @@ def adopt_official() -> bool:
         and "instagram_content_publish" in (info.get("scopes") or [])
     save_token("reels", {**tok, "adopt_asked": True, "official": ours})
     if ours:
-        save_app("reels", {**(load_app("reels") or {}), **keys, "official": True, "audited": True})
+        save_app("reels", {**keys, "official": True})
         note_problem("reels", None)
     return ours
 
@@ -1384,7 +1513,7 @@ def health(name: str) -> dict:
         return {"pill": "signed_out", "reason": "signed_out", "message": prob.get("message")}
     if name == "tiktok":
         scope = str(tok.get("scope") or "")
-        if scope and "video.publish" not in scope:
+        if scope and ("video.upload" if tiktok_drafts_only() else "video.publish") not in scope:
             return {"pill": "attention", "reason": "scope", "message": None}
         if float(tok.get("refresh_expires_at") or now + 1e9) - now < 7 * 86400:
             return {"pill": "attention", "reason": "expires", "message": None}
@@ -1396,19 +1525,28 @@ def health(name: str) -> dict:
     return {"pill": "ok", "reason": None, "message": None}
 
 
+_fresh: dict[str, float] = {}
+
+
 def keep_fresh() -> list[str]:
     """Background (publish loop): refresh tokens before they run out. Returns what it did."""
     acts = []
     now = time.time()
+    if not _fresh.get("scrubbed"):
+        _fresh["scrubbed"] = 1.0
+        drop_old_secrets()
     if adopt_official():
         acts.append("adopted:reels")
     tok = load_token("tiktok") or {}
-    if tok.get("access_token") and float(tok.get("expires_at") or 0) - now < 2 * 3600 and \
+    # 1.2.132: TikTok's tokens last 2 hours now: renewed in the last quarter of their life, not all the time
+    early = min(2 * 3600.0, float(tok.get("lifetime") or 86400) / 4)
+    if tok.get("access_token") and float(tok.get("expires_at") or 0) - now < early and now >= _fresh.get("again", 0) and \
             (problem("tiktok") or {}).get("kind") != "signed_out":
         try:
-            refresh_tiktok()
+            refresh_tiktok(tok["access_token"])
             acts.append("refresh:tiktok")
-        except SharkyClipsError:
+        except Exception:  # noqa: BLE001 - whatever TikTok or the relay answers: the posts after this still go
+            _fresh["again"] = now + 300  # not every minute at a service that isn't answering
             acts.append("refresh_failed:tiktok")
     tok = (load_token("reels") or {}) if meta_on() else {}
     if tok.get("access_token") and tok.get("graph") != "facebook" and \
@@ -1428,8 +1566,9 @@ def account(name: str) -> dict:
     app = load_app(name) or {}
     out = {"platform": name, "connected": bool(tok.get("access_token")),
            "handle": tok.get("handle") or tok.get("account"), "name": tok.get("account"),
+           "plain": name == "tiktok" and not tok.get("handle"),  # 1.2.132: only the display name is known: no @ in front
            "avatar": avatar_path(name).is_file(), "health": health(name), "audited": bool(app.get("audited")),
-           "has_app": bool(app.get("client_key") or app.get("app_id")),
+           "official": bool(tok.get("official")), "has_app": bool(app.get("client_key") or app.get("app_id")),
            "app_id": app.get("client_key") or app.get("app_id"), "expires_at": tok.get("expires_at"),
            "connected_at": tok.get("connected_at") or tok.get("saved_at"), "encrypted": True,
            "mode": mode(name), "upload_page": UPLOAD_PAGE.get(name)}
@@ -1519,6 +1658,8 @@ def tiktok_init(file: Path, post_info: dict | None) -> dict:
     size = file.stat().st_size
     chunk = size if size <= 64 * 1024 * 1024 else CHUNK
     count = max(1, size // chunk)
+    if post_info is not None and tiktok_drafts_only():  # 1.2.132: the last door: nothing gets past it before the audit
+        raise _drafts_only()
     source = {"source": "FILE_UPLOAD", "video_size": size, "chunk_size": chunk, "total_chunk_count": count}
     if post_info is None:
         try:
@@ -1574,19 +1715,12 @@ UNIFIED_SCOPES = "instagram_basic,instagram_content_publish,instagram_manage_ins
 
 
 def _unified_finish(code: str, p: dict) -> dict:
-    """code -> the person's Business Integration System User token (Meta app id + secret) -> the Instagram
-    account they shared."""
-    import requests
+    """code -> the person's Business Integration System User token (1.2.132: through the relay, which adds the Meta app's
+    secret) -> the Instagram account they shared."""
+    from . import official, relay
 
-    keys = load_app("reels") or {}
-    try:
-        r = _http().get(f"{fb_api()}/{FB_VERSION}/oauth/access_token", timeout=30, params={
-            "client_id": keys.get("app_id"), "client_secret": keys.get("app_secret"),
-            "redirect_uri": p["redirect"], "code": code})
-    except requests.RequestException:  # its text holds the whole address, the secret too: never pass it on
-        raise PlatformError("Instagram can't be reached.", "Check the internet connection and press Connect again.",
-                            "reels", "network", "transient", 60.0) from None
-    d = _ig_json(r, "sign-in")
+    keys = official.app("reels") or {}
+    d = _ig_json(relay.ask("reels", "meta/token", app_id=keys.get("app_id"), code=code, redirect_uri=p["redirect"]), "sign-in")
     with _plock:
         _last_for["name"] = p.get("for") or "reels"
         _pending.pop("ig", None)
@@ -1595,9 +1729,13 @@ def _unified_finish(code: str, p: dict) -> dict:
     from . import fbpage
 
     token, ends = str(d["access_token"]), float(d.get("expires_in") or 0)
+    ours = {**keys, "official": True, "redirect": p["redirect"]}
     if p.get("for") == "facebook":
-        return fbpage.connect(token, ends)
+        out = fbpage.connect(token, ends)
+        save_app("facebook", ours)
+        return out
     out = _fb_connect(token, official=True, expires_in=ends)
+    save_app("reels", ours)  # only now: a developer app of your own stays when this sign-in ended without an account
     try:  # the same sign-in shared a Facebook Page too: both are connected
         fbpage.connect(token, ends)
     except SharkyClipsError:
@@ -1632,14 +1770,13 @@ def ig_start(app_id: str, app_secret: str, port: int, redirect: str | None = Non
     meta_guard()
     app_id, app_secret = app_id.strip(), app_secret.strip()
     saved = load_app("reels") or {}
-    if not app_id and not app_secret and saved.get("app_id"):  # Reconnect: the saved app
-        app_id, app_secret = saved["app_id"], saved.get("app_secret") or ""
+    if not app_id and not app_secret and saved.get("app_secret"):  # Reconnect: the saved app
+        app_id, app_secret = saved["app_id"], saved["app_secret"]
     if not app_id or not app_secret:
         raise SharkyClipsError("Enter the Instagram app ID and app secret of your Meta app.",
                                "developers.facebook.com → your app → Instagram → API setup with Instagram login → "
                                "3. Set up Instagram business login → Business login settings.")
-    app = load_app("reels") or {}
-    app.pop("official", None)  # your own Meta app replaces SharkyClips' one
+    app = {} if saved.get("official") else dict(saved)  # your own Meta app replaces SharkyClips' one
     redirect = (redirect or "").strip() or ig_redirect(port)
     save_app("reels", {**app, "app_id": app_id, "app_secret": app_secret, "redirect": redirect})
     state = secrets.token_urlsafe(16)

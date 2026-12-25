@@ -570,13 +570,19 @@ def _problem(platform: str, code: str, fix: str | None = None, **params) -> dict
 
 def is_draft(settings: dict | None) -> bool:
     """1.2.131: this clip goes to the TikTok inbox as a draft (and this sign-in may do that)."""
-    return bool((settings or {}).get("draft")) and PF.tiktok_can_draft()
+    return PF.tiktok_drafts_only() or bool((settings or {}).get("draft")) and PF.tiktok_can_draft()
 
 
 def _tiktok_view(settings: dict, fresh: bool = False) -> dict:
     """creator info + the rules the post screen needs (or why it isn't available)."""
     if not PF.connected("tiktok"):
         return {"ok": False, "audited": False}
+    if PF.tiktok_drafts_only():  # 1.2.132: TikTok asks for everything else when the draft is posted there
+        tok = PF.load_token("tiktok") or {}
+        return {"ok": True, "audited": False, "creator": {"username": tok.get("handle"), "nickname": tok.get("account")},
+                "privacy_options": [], "comment_disabled": False, "duet_disabled": False, "stitch_disabled": False,
+                "max_seconds": LIMITS["tiktok"]["max_seconds"], "settings": settings, "privacy": None,
+                "can_draft": True, "draft": True, "draft_only": True, "music_url": MUSIC_URL, "branded_url": BRANDED_URL}
     audited = bool((PF.load_app("tiktok") or {}).get("audited"))
     try:
         info = PF.tiktok_creator_info(fresh=fresh)  # fresh: the post screen opens (TikTok's rule)
@@ -589,7 +595,7 @@ def _tiktok_view(settings: dict, fresh: bool = False) -> dict:
             "duet_disabled": info["duet_disabled"], "stitch_disabled": info["stitch_disabled"],
             "max_seconds": info["max_seconds"], "settings": settings,
             "privacy": settings.get("privacy") if audited else "SELF_ONLY",
-            "can_draft": PF.tiktok_can_draft(), "draft": is_draft(settings),
+            "can_draft": PF.tiktok_can_draft(), "draft": is_draft(settings), "draft_only": False,
             "music_url": MUSIC_URL, "branded_url": BRANDED_URL}
 
 
@@ -833,7 +839,7 @@ def clip_modes(project: Project, cid: str, modes: dict) -> dict:
     """1.2.131: a clip you ticked as a draft never goes out through your own key (that posts it publicly, and it knows no
     drafts): when your TikTok sign-in is gone it is prepared, and you finish it yourself."""
     if modes.get("tiktok") == "service" and clip_store(project, cid)["tiktok"].get("draft"):  # the tick itself: signed out, nothing can draft
-        return {**modes, "tiktok": PF.hand_mode("tiktok")}
+        return {**modes, "tiktok": "api" if PF.official_connected("tiktok") else PF.hand_mode("tiktok")}
     return modes
 
 
@@ -924,7 +930,7 @@ def start(project: Project, cid: str, body: dict) -> dict:
     with _start_lock:
         def look() -> dict:
             got = view(project, cid, want, by_hand=hands)
-            if got["modes"]["tiktok"] == "service" and not body.get("consent"):
+            if got["modes"]["tiktok"] == "service" and (not body.get("consent") or "tiktok" in (body.get("no_key") or [])):
                 got["modes"]["tiktok"] = PF.hand_mode("tiktok")  # 1.2.119: never posted without the line about TikTok's rules
             return got
 
@@ -1243,6 +1249,8 @@ def run_post(project_id: str, cid: str, platform: str, job: Job | None = None) -
         try:
             return {"tiktok": _run_tiktok, "reels": _run_reels, "facebook": _run_facebook}[platform](project, cid, file, rec, job)
         except PF.PlatformError as exc:
+            if platform == "tiktok" and exc.code == "relay":
+                return _tiktok_no_relay(project, cid, file, exc)
             if not _service_instead(project, cid, platform, exc):
                 raise
             return servicepost.run(project, cid, platform, file, PF.record(project, cid, platform, mode="service"), job)
@@ -1268,19 +1276,37 @@ def run_post(project_id: str, cid: str, platform: str, job: Job | None = None) -
         raise
 
 
+def _tiktok_no_relay(project: Project, cid: str, file: Path, exc: PF.PlatformError) -> dict:
+    """1.2.132: TikTok's sign-in ran out and the relay that renews it isn't answering. A video that is at TikTok already is
+    only asked about later; else it is prepared for TikTok's upload page (never sent another way by itself)."""
+    r = _rec(project, cid, "tiktok")
+    if r.get("publish_id") and r.get("upload_done"):
+        PF.record(project, cid, "tiktok", status="processing", checked_at=time.time(), error=None)
+        return {"status": "processing"}
+    if r.get("publish_id") and not (r.get("settings") or {}).get("draft"):
+        raise exc  # half sent: the same upload goes on when the sign-in works again
+    # a half-sent draft never reached the inbox: it is over, the clip is made ready like the others
+    PF.record(project, cid, "tiktok", publish_id=None, upload=None, upload_done=False)
+    r = PF.record(project, cid, "tiktok", mode="semi", consent_at=None, next_try_at=None,
+                  service_note={"code": "relay", "service": "SharkyClips", "at": time.time()})
+    return _run_semi(project, cid, "tiktok", file, r)
+
+
 def _service_instead(project: Project, cid: str, platform: str, exc: PF.PlatformError) -> bool:
     """1.2.119: the platform's own connection said no (signed out, today's limit) before anything was sent, and the
     user's own key works: the post goes that way. Never after a platform stopped the account or when something is out."""
     from .. import services
 
     r = _rec(project, cid, platform)
-    if platform == "tiktok" and (r.get("settings") or {}).get("draft"):
-        return False  # 1.2.131: a draft is never posted for everyone through the key instead
+    if platform == "tiktok":
+        # the key's TikTok connections post for everyone only: never a draft (1.2.131) or a private post, and never because
+        # the sign-in is gone (1.2.132). What stays: your public post, with your yes, on a day TikTok's own limit is reached
+        s = r.get("settings") or {}
+        if PF.tiktok_drafts_only() or s.get("draft") or exc.kind != "quota" or not r.get("consent_at") or \
+                s.get("privacy") != "PUBLIC_TO_EVERYONE":
+            return False
     return exc.kind in ("auth", "quota") and services.ready(platform) and \
-        not (r.get("publish_id") or r.get("publish_sent") or r.get("media_id") or r.get("video_id")) and \
-        (platform != "tiktok" or (bool(r.get("consent_at")) and
-                                  # the key's TikTok connections post for everyone only: never a private post
-                                  (r.get("settings") or {}).get("privacy") == "PUBLIC_TO_EVERYONE"))
+        not (r.get("publish_id") or r.get("publish_sent") or r.get("media_id") or r.get("video_id"))
 
 
 def _run_semi(project: Project, cid: str, platform: str, file: Path, rec: dict) -> dict:
@@ -1419,6 +1445,18 @@ def _run_tiktok(project: Project, cid: str, file: Path, rec: dict, job: Job | No
     A = _app()
     pid = rec.get("publish_id")
     draft = bool((rec.get("settings") or {}).get("draft"))
+    if not draft and PF.tiktok_drafts_only():  # 1.2.132: planned or failed before it was connected this way: a draft too
+        rec = PF.record(project, cid, "tiktok", settings={**(rec.get("settings") or {}), "draft": True}, consent_at=None)
+        draft = True
+    ours = bool((PF.load_token("tiktok") or {}).get("official"))
+    if pid and bool(rec.get("ours")) != ours:  # 1.2.132: sent through another TikTok app: this one can't ask about it
+        if rec.get("upload_done") and not rec.get("other_app"):
+            from . import servicepost
+
+            PF.record(project, cid, "tiktok", other_app=True)  # it may be out: you look first, your own Retry sends it again
+            return servicepost._check_first(project, cid, "tiktok")
+        rec = PF.record(project, cid, "tiktok", publish_id=None, upload=None, upload_done=False, other_app=None)
+        pid = None
     if pid:  # resuming: where does this post stand?
         st = PF.tiktok_status(pid)
         # 1.2.131: it went to the inbox as a draft (or is on its way there), and now you want it posted: that is a new upload
@@ -1443,7 +1481,7 @@ def _run_tiktok(project: Project, cid: str, file: Path, rec: dict, job: Job | No
     if not pid and draft:  # 1.2.131: the inbox upload: the video alone, no text, no settings
         _check_cancel(job)
         up = PF.tiktok_init(file, None)
-        rec = PF.record(project, cid, "tiktok", publish_id=up["publish_id"], upload=up, init_at=time.time(),
+        rec = PF.record(project, cid, "tiktok", publish_id=up["publish_id"], upload=up, init_at=time.time(), ours=ours,
                         upload_done=False, privacy=None, handle=(PF.load_token("tiktok") or {}).get("handle"))
         _check_cancel(job)
         PF.tiktok_send(file, up, _progress(job, 0.05, 0.9))
@@ -1460,7 +1498,7 @@ def _run_tiktok(project: Project, cid: str, file: Path, rec: dict, job: Job | No
         _check_cancel(job)
         up = PF.tiktok_init(file, post_info)
         _check_cancel(job)  # (the init is written down before anything else can stop us)
-        rec = PF.record(project, cid, "tiktok", publish_id=up["publish_id"], upload=up, init_at=time.time(),
+        rec = PF.record(project, cid, "tiktok", publish_id=up["publish_id"], upload=up, init_at=time.time(), ours=ours,
                         upload_done=False, privacy=post_info["privacy_level"].lower(),
                         handle=info.get("username"))
         PF.tiktok_send(file, up, _progress(job, 0.05, 0.9))
@@ -2398,7 +2436,8 @@ def api_account_check(platform: str) -> dict:
     """Reconnect test: refresh the token now and read the profile again."""
     if platform == "tiktok" and PF.connected("tiktok"):
         PF.refresh_tiktok()
-        PF.tiktok_creator_info(fresh=True)
+        if not PF.tiktok_drafts_only():
+            PF.tiktok_creator_info(fresh=True)
     elif platform == "reels" and PF.connected("reels"):
         PF.refresh_ig()
     return accounts()

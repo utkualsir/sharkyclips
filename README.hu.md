@@ -60,6 +60,10 @@ utolsó lépés a tiéd. Ha bekötöd a saját ingyenes Zernio-fiókodat, az Ins
 automatikusan megy ki. A Zernio egy másik cég szolgáltatása, és nem kötelező: ott az első két fiók
 ingyenes, a videó pedig az ő szerverükön halad át.
 
+Ha csatlakoztatod a TikTok-fiókodat, a videó vázlatként kerül a TikTokra: itt kimásolod a szöveget,
+a telefonodon beilleszted a TikTokba, és ott teszed közzé. A TikTok- és Instagram-bejelentkezés egy
+kis szolgáltatásunkon megy át, amely semmit sem tárol; a videóid soha nem mennek át rajta.
+
 ### Kick-, Twitch- és YouTube-linkek
 Illeszd be egy korábbi stream linkjét. A SharkyClips ellenőrzi a valódi hosszt, kihagyja a
 reklámokat, és folytatja a félbeszakadt letöltést. A csak előfizetőknek szóló videókhoz a böngésződ
@@ -196,6 +200,9 @@ Google figyelmeztető képernyőt mutathat, mielőtt engedélyezed. Amíg az alk
 tesztmódjában van, a Google legfeljebb 100 embert enged csatlakozni. Ha nem tudsz csatlakozni,
 használd a saját ingyenes Google-projektedet: Beállítások > YouTube > **Speciális: saját
 Google-projekt használata**. Ennek saját korlátai vannak.
+
+Ha csatlakoztatod a TikTok-fiókodat, a videó vázlatként kerül a TikTokra: itt kimásolod a szöveget,
+a telefonodon beilleszted a TikTokba, és ott teszed közzé.
 
 **Milyen játékokat ismer?**
 A League of Legendst (meccsadatokkal) és a Delta Force-t, a játék képernyőjéről olvasva. A Valorant,

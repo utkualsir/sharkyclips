@@ -60,6 +60,10 @@ the last step is yours. If you connect your own free Zernio account, Instagram a
 automatically too. Zernio is another company's service and optional: your first two accounts are
 free there, and the video passes through its server on the way.
 
+If you connect your TikTok account, the video goes to TikTok as a draft: you copy the text here,
+paste it in TikTok on your phone and post it there. The sign-in to TikTok and Instagram passes
+through a small service of ours that keeps nothing; your videos never do.
+
 ### Kick, Twitch and YouTube links
 Paste the link of a past stream. SharkyClips checks the real length, leaves out ads and continues a
 download that stopped. For subscriber-only videos it can use your browser's sign-in. The chat
@@ -193,6 +197,9 @@ automatically too. SharkyClips' Google app is still waiting for Google's verific
 show a warning screen before you allow it. While the app is in Google's test mode, Google lets at
 most 100 people connect with it. If you can't connect, use your own free Google project instead:
 Settings > YouTube > **Advanced: use your own Google project**. It has its own limits.
+
+If you connect your TikTok account, the video goes to TikTok as a draft: you copy the text here,
+paste it in TikTok on your phone and post it there.
 
 **Which games does it know?**
 League of Legends (with match data) and Delta Force, read from the game screen. Valorant, CS2,

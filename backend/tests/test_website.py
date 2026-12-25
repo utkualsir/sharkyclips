@@ -375,3 +375,20 @@ def test_pages_are_built_without_pillow(monkeypatch):
             assert mod.webp_size(f) == im.size, f.name
     monkeypatch.setitem(sys.modules, "PIL", None)
     assert 'width="' in mod.picture("en", shots[0].name.rsplit("-", 1)[0], "x", 1280, 800)
+
+
+def test_every_language_tells_what_the_sign_in_service_gets(site):
+    """1.2.132: codes and tokens of TikTok / Meta pass through our relay; no page may say there is no server at all."""
+    import json
+
+    mod, out = site
+    for lang in mod.load_texts():
+        t = json.loads((SITEGEN / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
+        assert t["privacy"]["relay"].count("<li>") == 5 and "Cloudflare" in t["privacy"]["relay"] and t["privacy"]["relay_h"], lang
+        page = (out / ("" if lang == "en" else lang) / "privacy.html").read_text(encoding="utf-8")
+        assert 'id="sign-in-service"' in page and "sharkyclips-relay.utkualsir.workers.dev" in page, lang
+        if lang != "en":  # in the reader's language, above the binding English text
+            assert page.index(mod.esc(t["privacy"]["relay_h"])) < page.index('<div lang="en">'), lang
+    for old in (r"[Tt]here is no SharkyClips server(?! in between)", r"It has no server"):  # "in between": said of YouTube, true
+        for f in [*out.rglob("*.html"), ROOT / "README.md", ROOT / "docs/sitegen/legal/terms.html"]:
+            assert not re.search(old, " ".join(f.read_text(encoding="utf-8").split())), (old, f.name)

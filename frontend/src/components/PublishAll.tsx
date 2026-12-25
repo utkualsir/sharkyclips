@@ -315,7 +315,7 @@ function hashtags(text: string): number {
   return (text.match(/(?<![\w#])#[^\s#]+/g) || []).length;
 }
 
-function Phone({ p, view, video, handle }: { p: Target; view: PublishView; video?: string | null; handle: string | null }) {
+function Phone({ p, view, video, handle, plain }: { p: Target; view: PublishView; video?: string | null; handle: string | null; plain?: boolean }) {
   const { t } = useI18n();
   const d = view.drafts;
   const [noVideo, setNoVideo] = useState(!video);
@@ -338,7 +338,7 @@ function Phone({ p, view, video, handle }: { p: Target; view: PublishView; video
             <span />
           </div>
           <div className="mp-ui-bottom">
-            <b>@{(handle || "you").replace(/^@/, "")}</b>
+            <b>{plain && handle ? handle : `@${(handle || "you").replace(/^@/, "")}`}</b>
             <span className="mp-ui-cap" dir="auto">
               {text}
             </span>
@@ -452,11 +452,17 @@ export function TikTokPanel({ view, onSet, innerRef }: { view: PublishView; onSe
       </legend>
       <p className="mp-tt-who">
         <AccountPicture platform="tiktok" name={tt.creator?.username} has={view.accounts?.tiktok?.avatar} stamp={view.accounts?.tiktok?.connected_at} small />{" "}
-        {t("mp.tt_posting_as")} <b>@{tt.creator?.username}</b>
-        {tt.creator?.nickname && <span className="muted"> ({tt.creator.nickname})</span>}
+        {t("mp.tt_posting_as")} <b>{tt.creator?.username ? `@${tt.creator.username}` : tt.creator?.nickname}</b>
+        {tt.creator?.username && tt.creator.nickname && <span className="muted"> ({tt.creator.nickname})</span>}
       </p>
       {/* 1.2.131: TikTok's inbox upload: who sees it, comments and the rest are chosen in TikTok then */}
-      {tt.can_draft && (
+      {tt.draft_only && (
+        <p className="mp-tt-only" data-testid="tt-draft-only">
+          {t("mp.tt_draft_only")}
+          {view.ai_voice?.dub && <> {t("platform.ai_remind.tiktok")}</>}
+        </p>
+      )}
+      {tt.can_draft && !tt.draft_only && (
         <label className="mp-check mp-tt-draft">
           <input type="checkbox" checked={!!tt.draft} data-testid="tt-draft" onChange={(e) => onSet({ draft: e.target.checked })} />
           <span>
@@ -853,7 +859,7 @@ export function PublishDialog({
                     </span>
                   )}
                 </header>
-                <Phone p={p} view={view} video={video} handle={handle(p)} />
+                <Phone p={p} view={view} video={video} handle={handle(p)} plain={acc?.[p].plain} />
                 {pending.includes(p) ? <Editor p={p} view={view} onSave={(d) => save({ drafts: d })} /> : <PostBadge s={view.states[p]} pid={pid} cid={cid} onChanged={load} />}
               </section>
             ))}

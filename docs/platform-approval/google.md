@@ -57,7 +57,7 @@ SharkyClips asks for nothing else (no YouTube Analytics scope since 1.2.81, no G
 > clips to the user's own YouTube channel. The app deletes a video only when the user cancels a
 > scheduled clip or ticks "also delete the posts" while deleting a clip. All data stays on the
 > user's computer: the token is stored encrypted there, the app talks straight to googleapis.com,
-> and there is no SharkyClips server. Disconnect in Settings > Accounts revokes the token and
+> and no SharkyClips server is involved. Disconnect in Settings > Accounts revokes the token and
 > deletes the numbers and the Channel style data at once; data that was not refreshed for 30 days is
 > deleted too. The user can also remove the app in their Google Account at any time.
 
@@ -71,8 +71,8 @@ Short version (if a field is limited to about 1,000 characters):
 > SharkyClips (videos.list). Optional, started by the user, read-only: titles, descriptions, tags
 > and views of their own channel's videos, so suggested titles match their style; and their own live
 > chat for "!clip" markers. youtube.upload can't do the edits or reads, and youtube.readonly can't
-> upload. Data stays on the user's computer and is deleted on Disconnect; there is no SharkyClips
-> server.
+> upload. Data stays on the user's computer and is deleted on Disconnect; no SharkyClips
+> server is involved.
 
 ## API calls, by feature (for the reviewer's questions)
 
@@ -95,7 +95,7 @@ Short version (if a field is limited to about 1,000 characters):
 > SharkyClips' use and transfer of information received from Google APIs adheres to the Google API
 > Services User Data Policy, including the Limited Use requirements. Data is used only to provide the
 > features the user sees in the app, is stored only on the user's own computer, is never sold, never
-> used for ads, never transferred to anyone, and never read by people (there is no SharkyClips server).
+> used for ads, never transferred to anyone, and never read by people (no SharkyClips server is involved).
 
 ## Demo video (the "YouTube video link" field)
 

@@ -24,8 +24,9 @@ Portal: https://developers.tiktok.com/apps/ (log in with the SharkyClips owner a
 > SharkyClips is a free, open-source desktop app for streamers. It finds the best moments in the
 > user's own stream recording on their own computer, cuts them into vertical short clips with
 > captions, and lets the user share a clip to TikTok, YouTube Shorts and Instagram Reels from one
-> share screen. Everything runs locally; there is no SharkyClips server. TikTok is used only to post
-> the clips the user chooses to share and to show which account a clip goes to.
+> share screen. The videos are made locally and go straight from the user's computer to the platform; SharkyClips has
+> no server for them. Only the sign-in passes through a small stateless service that adds the app's secret key and
+> stores nothing. TikTok is used only to post the clips the user chooses to share and to show which account a clip goes to.
 
 ## 2. Products
 
@@ -68,9 +69,8 @@ tell the user to open the notification in the TikTok inbox: all three are said i
 ## 4. Sandbox test (before the audit)
 
 1. In the app's **Sandbox**, add the owner's TikTok account as a target user.
-2. Put the sandbox keys into `%USERPROFILE%\.sharkyclips\official_apps.json`
-   (`{"tiktok": {"client_key": "...", "client_secret": "..."}}`) and start the app with
-   `SHARKYCLIPS_OFFICIAL_API=tiktok` (dev only; never a user step).
+2. Since 1.2.132 the app never holds a secret: `record_real.py` starts the relay on this computer with the sandbox keys
+   from `%USERPROFILE%\.sharkyclips\official_apps.json` and gives the app the public key only (dev only; never a user step).
 3. Settings > Accounts > TikTok > **Connect** -> TikTok's page -> **Authorize**.
 4. Set the test account to **private** (TikTok's rule for apps before the audit) and share one clip with
    "Only me": other choices are refused until the audit is done.
@@ -127,6 +127,13 @@ Checked against TikTok's Content Sharing Guidelines (last updated 30 November 20
 | Drafts: tell the user to open the inbox notification to finish and post | the line under "Send to TikTok as a draft", the confirm line above Share, and "Draft sent. Open the notification in your TikTok inbox to post it." |
 | No watermarks / promotional branding added to user content | SharkyClips adds none (the user's own brand kit is optional and off) |
 
-## 7. After approval
+## 7. Where we stand
 
-Follow "When a platform approves" in `README.md` (secret + `SWITCH["tiktok"] = True` + release).
+* **Approved on 25 December 2026** (Login Kit, Content Posting API; the three scopes above): everybody can connect since
+  1.2.132 (`official.SWITCH["tiktok"]`).
+* **The Content Posting API audit is still open.** Until it is passed, a Direct Post would only work for a private account
+  with "Only me", so SharkyClips sends every clip as a draft (`official.AUDITED["tiktok"] = False`,
+  `platforms.tiktok_drafts_only`), and the app shows no direct-post choices.
+* **When the audit is passed:** set `AUDITED["tiktok"] = True` and release. The posting questions of section 6 come back by
+  themselves, and "Send to TikTok as a draft" is a choice again.
+* The app's secret is only in the relay (`relay/README.md`). TikTok's rules forbid giving it to users.

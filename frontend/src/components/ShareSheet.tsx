@@ -52,7 +52,7 @@ function localInput(d: Date) {
 /** The connected account a platform posts to by itself ("" = by hand, or not connected). */
 function whoOf(p: SharePlatform): string {
   if ((!p.connected && !p.service) || p.by_hand || p.assist || !p.handle) return "";
-  return p.platform === "youtube" || (p.service && p.platform === "facebook") ? p.handle : `@${p.handle.replace(/^@/, "")}`;
+  return p.platform === "youtube" || p.plain || (p.service && p.platform === "facebook") ? p.handle : `@${p.handle.replace(/^@/, "")}`;
 }
 
 const handDraft = (plan: SharePlan) => {
@@ -177,6 +177,7 @@ export function ShareSheet({
     clips: cards.map((c) => c.id),
     platforms: tg,
     consent: consent || !!plan?.tiktok_line,
+    own_key: !!plan?.tiktok_line,
     when,
     ...(plan && plan.over > 0 && !later ? { overflow } : {}),
     ...extra,
@@ -386,7 +387,7 @@ export function ShareSheet({
         return;
       }
       // TikTok's one line stands next to the button that started this, and in the countdown
-      const r = await shareApi.publish(pid, { ...ask, consent: !!p.tiktok_line, undo_s: calm ? 0 : UNDO_S });
+      const r = await shareApi.publish(pid, { ...ask, consent: !!p.tiktok_line, own_key: !!p.tiktok_line, undo_s: calm ? 0 : UNDO_S });
       longNow.current = !!long && !sentLong.current && to.length === ORDER.length;
       if (longNow.current) {
         sentLong.current = true;
@@ -455,7 +456,7 @@ export function ShareSheet({
           ) : phase === "compose" ? (
             <div className="shs-grid">
               <div className="shs-left">
-                <Preview pid={pid} card={card} view={view} platform={shown} handle={view?.accounts?.[shown]?.handle ?? null} />
+                <Preview pid={pid} card={card} view={view} platform={shown} handle={view?.accounts?.[shown]?.handle ?? null} plain={view?.accounts?.[shown]?.plain} />
                 {!many && (board.has_source && board.kind !== "slideshow" || card.viral_score != null || card.manual) && (
                   <div className="shs-tools">
                     {board.has_source && board.kind !== "slideshow" && (
@@ -808,7 +809,7 @@ export function ShareSheet({
 
 // ---------------------------------------------------------------- the preview (how it looks)
 
-function Preview({ pid, card, view, platform, handle }: { pid: string; card: ShareCard; view: PublishView | null; platform: Target; handle: string | null }) {
+function Preview({ pid, card, view, platform, handle, plain }: { pid: string; card: ShareCard; view: PublishView | null; platform: Target; handle: string | null; plain?: boolean }) {
   const { t } = useI18n();
   const vid = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -857,7 +858,7 @@ function Preview({ pid, card, view, platform, handle }: { pid: string; card: Sha
       <div className={`shs-ui shs-ui-${platform}`} aria-hidden="true">
         <span className="shs-ui-top">{platform === "youtube" ? "Shorts" : platform === "reels" ? "Reels" : t("mp.tt_for_you")}</span>
         <div className="shs-ui-bottom">
-          <b>@{(handle || "you").replace(/^@/, "")}</b>
+          <b>{plain && handle ? handle : `@${(handle || "you").replace(/^@/, "")}`}</b>
           <span className="shs-ui-cap" dir="auto">
             {text}
           </span>

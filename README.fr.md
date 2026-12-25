@@ -60,6 +60,10 @@ la dernière étape est à toi. Si tu connectes ton propre compte Zernio gratuit
 sont aussi publiés automatiquement. Zernio est le service d'une autre entreprise et il est
 facultatif : tes deux premiers comptes y sont gratuits, et la vidéo passe par son serveur.
 
+Si tu connectes ton compte TikTok, la vidéo arrive dans TikTok comme brouillon : tu copies le texte
+ici, tu le colles dans TikTok sur ton téléphone et tu publies là-bas. La connexion à TikTok et
+Instagram passe par un petit service à nous qui ne garde rien ; tes vidéos n'y passent jamais.
+
 ### Liens Kick, Twitch et YouTube
 Colle le lien d'un ancien live. SharkyClips vérifie la vraie durée, laisse de côté les pubs et reprend
 un téléchargement qui s'est arrêté. Pour les vidéos réservées aux abonnés, il peut utiliser la
@@ -200,6 +204,9 @@ Google, donc Google peut afficher un écran d'avertissement avant que tu donnes 
 l'appli est en mode test chez Google, Google laisse au plus 100 personnes s'y connecter. Si tu
 n'arrives pas à te connecter, utilise ton propre projet Google gratuit : Paramètres > YouTube >
 **Avancé : utilise ton propre projet Google**. Il a ses propres limites.
+
+Si tu connectes ton compte TikTok, la vidéo arrive dans TikTok comme brouillon : tu copies le texte
+ici, tu le colles dans TikTok sur ton téléphone et tu publies là-bas.
 
 **Quels jeux connaît-il ?**
 League of Legends (avec les données de partie) et Delta Force, lus à l'écran du jeu. Valorant, CS2,

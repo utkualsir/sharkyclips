@@ -9,6 +9,228 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.132] - 2026-12-25
+You can now connect your TikTok account with one click. Your clips go to TikTok as drafts, and you do the last step on your phone.
+
+### New
+- Settings > Accounts has a "Connect" button for TikTok, for everybody.
+- When you share, the video goes to your TikTok inbox as a draft. Copy the text here, paste it in TikTok and post it there.
+- For now, TikTok only takes drafts from SharkyClips. Direct posts can come after TikTok's next check.
+- TikTok allows 5 waiting drafts in 24 hours. SharkyClips tells you when you reach this limit.
+
+### Improved
+- The secret keys of SharkyClips are no longer inside the app. The sign-in to TikTok and Instagram now passes through a small service of ours that keeps nothing. Your videos still go straight from your computer to the platform.
+- When this service doesn't answer, connected accounts work on for a while, and the upload page still opens with everything ready.
+- If you post to TikTok with your own Zernio key, nothing changes for you.
+- The privacy policy explains the sign-in in your language.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Artık TikTok hesabınızı tek tıkla bağlayabilirsiniz. Klipleriniz TikTok'a taslak olarak gider, son adımı telefonunuzda siz yaparsınız.
+
+### Yeni
+- Ayarlar > Hesaplar'da TikTok için herkese açık bir "Bağla" düğmesi var.
+- Paylaştığınızda video, taslak olarak TikTok gelen kutunuza gider. Metni buradan kopyalayın, TikTok'ta yapıştırın ve orada paylaşın.
+- TikTok şimdilik SharkyClips'ten yalnızca taslak alıyor. Doğrudan paylaşım, TikTok'un bir sonraki incelemesinden sonra gelebilir.
+- TikTok 24 saatte en fazla 5 bekleyen taslağa izin veriyor. Bu sınıra ulaştığınızda SharkyClips size söyler.
+
+### İyileştirmeler
+- SharkyClips'in gizli anahtarları artık uygulamanın içinde değil. TikTok ve Instagram girişi, hiçbir şey saklamayan küçük bir hizmetimizden geçer. Videolarınız yine bilgisayarınızdan doğrudan platforma gider.
+- Bu hizmet yanıt vermezse bağlı hesaplar bir süre daha çalışır, yükleme sayfası da her şey hazır olarak açılmaya devam eder.
+- TikTok'a kendi Zernio anahtarınızla paylaşıyorsanız sizin için hiçbir şey değişmez.
+- Gizlilik politikası girişin nasıl yapıldığını kendi dilinizde anlatır.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Ahora puedes conectar tu cuenta de TikTok con un clic. Tus clips llegan a TikTok como borradores y el último paso lo haces en tu móvil.
+
+### Nuevo
+- En Configuración > Cuentas hay un botón "Conectar" para TikTok, para todo el mundo.
+- Al compartir, el vídeo va a tu bandeja de entrada de TikTok como borrador. Copia el texto aquí, pégalo en TikTok y publícalo allí.
+- Por ahora TikTok solo acepta borradores de SharkyClips. Publicar directamente podrá llegar tras la próxima revisión de TikTok.
+- TikTok permite 5 borradores pendientes en 24 horas. SharkyClips te avisa cuando llegas a ese límite.
+
+### Mejoras
+- Las claves secretas de SharkyClips ya no están dentro de la aplicación. El inicio de sesión en TikTok e Instagram pasa ahora por un pequeño servicio nuestro que no guarda nada. Tus vídeos siguen yendo directamente de tu ordenador a la plataforma.
+- Si este servicio no responde, las cuentas conectadas siguen funcionando un tiempo y la página de subida se abre con todo listo.
+- Si publicas en TikTok con tu propia clave de Zernio, no cambia nada para ti.
+- La política de privacidad explica el inicio de sesión en tu idioma.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Agora você pode conectar sua conta do TikTok com um clique. Seus clipes vão para o TikTok como rascunhos, e o último passo você faz no celular.
+
+### Novo
+- Em Configurações > Contas há um botão "Conectar" para o TikTok, para todo mundo.
+- Ao compartilhar, o vídeo vai para a sua caixa de entrada do TikTok como rascunho. Copie o texto aqui, cole no TikTok e publique lá.
+- Por enquanto, o TikTok só aceita rascunhos do SharkyClips. Publicar direto pode vir depois da próxima análise do TikTok.
+- O TikTok permite 5 rascunhos pendentes em 24 horas. O SharkyClips avisa quando você chega a esse limite.
+
+### Melhorias
+- As chaves secretas do SharkyClips não ficam mais dentro do aplicativo. O login no TikTok e no Instagram agora passa por um pequeno serviço nosso que não guarda nada. Seus vídeos continuam indo direto do seu computador para a plataforma.
+- Se esse serviço não responder, as contas conectadas continuam funcionando por um tempo, e a página de envio ainda abre com tudo pronto.
+- Se você publica no TikTok com a sua própria chave do Zernio, nada muda para você.
+- A política de privacidade explica o login no seu idioma.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Du kannst dein TikTok-Konto jetzt mit einem Klick verbinden. Deine Clips gehen als Entwürfe zu TikTok, den letzten Schritt machst du auf dem Handy.
+
+### Neu
+- Unter Einstellungen > Konten gibt es für alle einen Knopf "Verbinden" für TikTok.
+- Beim Teilen landet das Video als Entwurf in deinem TikTok-Posteingang. Kopiere den Text hier, füge ihn in TikTok ein und poste dort.
+- TikTok nimmt von SharkyClips vorerst nur Entwürfe an. Direktes Posten kann nach der nächsten Prüfung durch TikTok kommen.
+- TikTok erlaubt 5 offene Entwürfe in 24 Stunden. SharkyClips sagt dir, wenn du diese Grenze erreichst.
+
+### Verbessert
+- Die geheimen Schlüssel von SharkyClips stecken nicht mehr in der App. Die Anmeldung bei TikTok und Instagram läuft jetzt über einen kleinen Dienst von uns, der nichts speichert. Deine Videos gehen weiterhin direkt von deinem Computer zur Plattform.
+- Antwortet dieser Dienst nicht, funktionieren verbundene Konten noch eine Weile weiter, und die Upload-Seite öffnet sich wie bisher fertig vorbereitet.
+- Wenn du mit deinem eigenen Zernio-Schlüssel auf TikTok postest, ändert sich für dich nichts.
+- Die Datenschutzerklärung erklärt die Anmeldung in deiner Sprache.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Tu peux maintenant connecter ton compte TikTok en un clic. Tes clips arrivent dans TikTok comme brouillons, et tu fais la dernière étape sur ton téléphone.
+
+### Nouveau
+- Dans Paramètres > Comptes, il y a un bouton « Connecter » pour TikTok, pour tout le monde.
+- Quand tu partages, la vidéo arrive comme brouillon dans ta boîte de réception TikTok. Copie le texte ici, colle-le dans TikTok et publie là-bas.
+- Pour l'instant, TikTok n'accepte que des brouillons de SharkyClips. La publication directe pourra venir après le prochain contrôle de TikTok.
+- TikTok autorise 5 brouillons en attente en 24 heures. SharkyClips te prévient quand tu atteins cette limite.
+
+### Améliorations
+- Les clés secrètes de SharkyClips ne sont plus dans l'application. La connexion à TikTok et Instagram passe maintenant par un petit service à nous qui ne garde rien. Tes vidéos vont toujours directement de ton ordinateur à la plateforme.
+- Si ce service ne répond pas, les comptes connectés fonctionnent encore un moment, et la page d'envoi s'ouvre toujours avec tout prêt.
+- Si tu publies sur TikTok avec ta propre clé Zernio, rien ne change pour toi.
+- La politique de confidentialité explique la connexion dans ta langue.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Mostantól egy kattintással csatlakoztathatod a TikTok-fiókodat. A klipjeid vázlatként kerülnek a TikTokra, az utolsó lépést a telefonodon teszed meg.
+
+### Új
+- A Beállítások > Fiókok alatt mindenkinek van "Csatlakoztatás" gomb a TikTokhoz.
+- Megosztáskor a videó vázlatként a TikTok-postaládádba kerül. Másold ki itt a szöveget, illeszd be a TikTokba, és ott tedd közzé.
+- A TikTok egyelőre csak vázlatokat fogad a SharkyClipstől. A közvetlen közzététel a TikTok következő ellenőrzése után jöhet.
+- A TikTok 24 óra alatt 5 várakozó vázlatot enged. A SharkyClips szól, ha eléred ezt a határt.
+
+### Fejlesztések
+- A SharkyClips titkos kulcsai már nincsenek az alkalmazásban. A TikTok- és Instagram-bejelentkezés most egy kis szolgáltatásunkon megy át, amely semmit sem tárol. A videóid továbbra is közvetlenül a gépedről mennek a platformra.
+- Ha ez a szolgáltatás nem válaszol, a csatlakoztatott fiókok még egy ideig működnek, és a feltöltő oldal továbbra is előkészítve nyílik meg.
+- Ha a saját Zernio-kulcsoddal posztolsz a TikTokra, neked semmi sem változik.
+- Az adatvédelmi szabályzat a te nyelveden elmagyarázza a bejelentkezést.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Теперь аккаунт TikTok подключается одним кликом. Клипы попадают в TikTok как черновики, а последний шаг вы делаете на телефоне.
+
+### Новое
+- В разделе «Настройки > Аккаунты» у всех есть кнопка «Подключить» для TikTok.
+- При публикации видео попадает во входящие TikTok как черновик. Скопируйте текст здесь, вставьте его в TikTok и опубликуйте там.
+- Пока TikTok принимает от SharkyClips только черновики. Прямая публикация может появиться после следующей проверки TikTok.
+- TikTok разрешает 5 ожидающих черновиков за 24 часа. SharkyClips скажет, когда вы дойдёте до этого предела.
+
+### Улучшения
+- Секретных ключей SharkyClips больше нет внутри приложения. Вход в TikTok и Instagram теперь проходит через наш небольшой сервис, который ничего не хранит. Видео по-прежнему идут с вашего компьютера прямо на платформу.
+- Если этот сервис не отвечает, подключённые аккаунты ещё какое-то время работают, а страница загрузки по-прежнему открывается со всем готовым.
+- Если вы публикуете в TikTok через свой ключ Zernio, для вас ничего не меняется.
+- Политика конфиденциальности объясняет вход на вашем языке.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+يمكنك الآن ربط حسابك في TikTok بنقرة واحدة. تصل مقاطعك إلى TikTok كمسودات، وتقوم أنت بالخطوة الأخيرة على هاتفك.
+
+### جديد
+- في الإعدادات > الحسابات يوجد زر «ربط» لـ TikTok متاح للجميع.
+- عند المشاركة يصل الفيديو كمسودة إلى صندوق الوارد في TikTok. انسخ النص من هنا والصقه في TikTok وانشره من هناك.
+- في الوقت الحالي لا يقبل TikTok من SharkyClips إلا المسودات. قد يأتي النشر المباشر بعد المراجعة القادمة من TikTok.
+- يسمح TikTok بخمس مسودات منتظرة خلال 24 ساعة. ويخبرك SharkyClips عندما تصل إلى هذا الحد.
+
+### تحسينات
+- لم تعد المفاتيح السرية لـ SharkyClips داخل التطبيق. يمر تسجيل الدخول إلى TikTok و Instagram الآن عبر خدمة صغيرة لنا لا تحفظ شيئًا. وما زالت فيديوهاتك تنتقل من حاسوبك مباشرة إلى المنصة.
+- إذا لم تستجب هذه الخدمة، تستمر الحسابات المربوطة في العمل لبعض الوقت، وتظل صفحة الرفع تُفتح وكل شيء جاهز.
+- إذا كنت تنشر على TikTok بمفتاح Zernio الخاص بك، فلن يتغير شيء بالنسبة إليك.
+- تشرح سياسة الخصوصية تسجيل الدخول بلغتك.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+现在一键就能连接你的 TikTok 账号。片段会以草稿形式发送到 TikTok，最后一步在手机上由你完成。
+
+### 新功能
+- “设置 > 账号”里有 TikTok 的“连接”按钮，所有人都能使用。
+- 分享时，视频会作为草稿进入你的 TikTok 收件箱。在这里复制文案，粘贴到 TikTok，然后在那里发布。
+- 目前 TikTok 只接受来自 SharkyClips 的草稿。TikTok 下一次审核之后，才可能支持直接发布。
+- TikTok 在 24 小时内最多允许 5 个待处理草稿。达到上限时，SharkyClips 会告诉你。
+
+### 改进
+- SharkyClips 的密钥不再放在应用里。TikTok 和 Instagram 的登录现在会经过我们的一个小服务，它不保存任何内容。你的视频仍然从电脑直接发送到平台。
+- 如果这个服务没有响应，已连接的账号还能继续使用一段时间，上传页面也仍会打开并准备好所有内容。
+- 如果你用自己的 Zernio 密钥发布到 TikTok，对你来说没有任何变化。
+- 隐私政策用你的语言说明了登录过程。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+TikTok アカウントをワンクリックで接続できるようになりました。クリップは下書きとして TikTok に届き、最後の操作はスマホで行います。
+
+### 新機能
+- 「設定 > アカウント」に TikTok の「接続」ボタンがあり、どなたでも使えます。
+- 共有すると、動画が下書きとして TikTok の受信トレイに届きます。ここでテキストをコピーし、TikTok に貼り付けて投稿してください。
+- 今のところ、TikTok が SharkyClips から受け付けるのは下書きだけです。直接投稿は、TikTok の次の審査のあとに使えるようになる可能性があります。
+- TikTok で待機できる下書きは 24 時間に 5 件までです。上限に達すると SharkyClips がお知らせします。
+
+### 改善
+- SharkyClips の秘密鍵はアプリの中に入らなくなりました。TikTok と Instagram へのサインインは、何も保存しない当方の小さなサービスを通ります。動画はこれまでどおり、あなたのコンピューターからプラットフォームへ直接送られます。
+- このサービスが応答しないときも、接続済みのアカウントはしばらく使えます。アップロード画面も、必要なものがそろった状態で開きます。
+- ご自分の Zernio キーで TikTok に投稿している場合、何も変わりません。
+- プライバシーポリシーで、サインインの仕組みをあなたの言語で説明しています。
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Teraz połączysz konto TikTok jednym kliknięciem. Twoje klipy trafiają do TikToka jako szkice, a ostatni krok robisz na telefonie.
+
+### Nowości
+- W Ustawieniach > Konta jest przycisk "Połącz" dla TikToka, dla wszystkich.
+- Gdy udostępniasz, film trafia jako szkic do twojej skrzynki w TikToku. Skopiuj tekst tutaj, wklej go w TikToku i opublikuj tam.
+- Na razie TikTok przyjmuje od SharkyClips tylko szkice. Bezpośrednie publikowanie może pojawić się po następnej kontroli TikToka.
+- TikTok pozwala na 5 czekających szkiców w ciągu 24 godzin. SharkyClips powie ci, gdy dojdziesz do tego limitu.
+
+### Ulepszenia
+- Tajnych kluczy SharkyClips nie ma już w aplikacji. Logowanie do TikToka i Instagrama przechodzi teraz przez naszą małą usługę, która niczego nie przechowuje. Twoje filmy nadal idą prosto z twojego komputera na platformę.
+- Gdy ta usługa nie odpowiada, połączone konta działają jeszcze przez jakiś czas, a strona wysyłania nadal otwiera się ze wszystkim gotowym.
+- Jeśli publikujesz na TikToku własnym kluczem Zernio, nic się dla ciebie nie zmienia.
+- Polityka prywatności wyjaśnia logowanie w twoim języku.
+
+</details>
+
 ## [1.2.131] - 2026-12-25
 You can now send a clip to TikTok as a draft and finish it there yourself. For now this is only for people who connected their own TikTok developer app in Settings and chose "Automatic".
 

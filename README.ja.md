@@ -54,6 +54,8 @@
 ### 共有：YouTube はワンクリック、TikTok と Instagram は入力済み
 YouTube：ワンクリック。TikTok、Instagram、Facebook：動画・カバー・テキストは準備済みで、最後の操作だけご自身で行います。ご自分の無料 Zernio アカウントをつなげば、Instagram と TikTok にも自動で投稿されます。Zernio は別の会社のサービスで、使うかどうかは自由です。最初の 2 アカウントは無料で、動画はそのサーバーを通ります。
 
+TikTok アカウントを接続すると、動画は下書きとして TikTok に届きます。ここでテキストをコピーし、スマホの TikTok に貼り付けて投稿してください。TikTok と Instagram へのサインインは、何も保存しない当方の小さなサービスを通ります。動画が通ることはありません。
+
 ### Kick、Twitch、YouTube のリンク
 過去の配信のリンクを貼り付けるだけ。SharkyClips は本当の長さを確認し、広告を除き、止まったダウンロードを続きから再開します。サブスク限定の動画では、ブラウザのログイン情報を使えます。チャットのリプレイから、チャットが盛り上がった瞬間も見つけます。
 
@@ -151,6 +153,8 @@ SharkyClips は起動のたびにハードウェアを確認し、動く中で�
 
 **TikTok と Instagram に自動で投稿しますか？**
 YouTube：ワンクリック。TikTok、Instagram、Facebook：動画・カバー・テキストは準備済みで、最後の操作だけご自身で行います。ご自分の無料 Zernio アカウントをつなげば、Instagram と TikTok にも自動で投稿されます。SharkyClips の Google アプリはまだ Google の審査待ちのため、許可する前に Google の警告画面が表示されることがあります。アプリが Google のテストモードにある間は、Google はこのアプリで接続できる人数を最大 100 人に制限しています。接続できない場合は、自分の無料の Google プロジェクトを使ってください：設定 > YouTube > **詳細設定：独自の Google プロジェクトを使用**。こちらには独自の上限があります。
+
+TikTok アカウントを接続すると、動画は下書きとして TikTok に届きます。ここでテキストをコピーし、スマホの TikTok に貼り付けて投稿してください。
 
 **どのゲームに対応していますか？**
 League of Legends（試合データ付き）と Delta Force は、ゲーム画面から読み取ります。Valorant、CS2、Fortnite、Apex Legends、Overwatch、PUBG、Warzone、Marvel Rivals、Dota 2、Minecraft、EA FC、GTA V、ARC Raiders はベータ対応です。ほかのゲームや雑談配信も、声、ゲーム音、チャットで見どころを見つけます。

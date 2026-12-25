@@ -190,7 +190,8 @@ def _platforms_view() -> dict:
         out[p] = {"platform": p, "name": M.NAMES[p], "usable": bool(usable), "connected": bool(a["connected"]),
                   "mode": modes[p], "by_hand": by_hand, "manual": by_hand, "assist": assisted,
                   "service": services.SERVICES[services.OF[p]]["name"] if service else None,
-                  "handle": service["name"] if service else a.get("handle"), "avatar": bool(a["connected"] and a.get("avatar")),
+                  "handle": service["name"] if service else a.get("handle"),
+                  "plain": bool(not service and a.get("plain")), "avatar": bool(a["connected"] and a.get("avatar")),
                   "connected_at": a.get("connected_at"), "pill": "ok" if service else a["health"]["pill"], "waits_reconnect": waits,
                   # 1.2.68, said honestly: automatic TikTok drives TikTok Studio and can stop at a
                   # TikTok check (CAPTCHA, login); Instagram has no automatic posting at all
@@ -606,6 +607,11 @@ def publish(project: Project, body: dict) -> dict:
         if body.get("everywhere"):
             _fix_all(project, body)
         p = plan(project, body)
+        if p["tiktok_line"] and body.get("own_key") is False:
+            # 1.2.132: the window showed another way for TikTok (its sign-in went away since): the key posts for everybody to
+            # see, so it is never used unasked: this clip is made ready for you instead
+            body = {**body, "by_hand": [*(body.get("by_hand") or []), "tiktok"]}
+            p = plan(project, body)
         going = [r for r in p["rows"] if r["platforms"]]
         if not going:
             why = next((x for r in p["rows"] for x in r.get("left", {}).values()), None)
@@ -665,6 +671,8 @@ def _run_batch_inner(project_id: str, batch_id: str, consent: bool) -> None:
     for row in b["rows"]:
         row["state"] = "starting"
         _save_batch(project, b)
+        # 1.2.132: a clip planned without your own key never goes through it when the sign-in is lost on the way
+        no_key = [x["platform"] for x in row["plan"] if x["platform"] == "tiktok" and x.get("mode") != "service"]
         try:
             # by hand because of a platform's mode (TikTok / Instagram "semi"): multipost makes the
             # file + texts itself; force_manual = over today's limit: the manual-upload files
@@ -676,7 +684,7 @@ def _run_batch_inner(project_id: str, batch_id: str, consent: bool) -> None:
             for plat in now_plats:  # one by one (YouTube first): what stops one never stops the others
                 try:
                     res = M.start(project, row["clip_id"], {"platforms": [plat], "when": "now", "consent": consent,
-                                                            "remember": False, "by_hand": b.get("by_hand")})
+                                                            "remember": False, "by_hand": b.get("by_hand"), "no_key": no_key})
                     row["results"].update(res.get("results") or {})
                 except SharkyClipsError as exc:
                     err = {"message": exc.message, "hint": exc.hint}
@@ -689,7 +697,7 @@ def _run_batch_inner(project_id: str, batch_id: str, consent: bool) -> None:
             if sched:
                 res = M.start(project, row["clip_id"], {"platforms": [x["platform"] for x in sched],
                                                         "when": sched[0]["when"], "consent": consent,
-                                                        "remember": False})
+                                                        "remember": False, "no_key": no_key})
                 row["results"].update(res.get("results") or {})
             for x in later:  # "tomorrow" / a picked day: uploads after Google's reset, public at once
                 res = M.start(project, row["clip_id"], {"platforms": ["youtube"], "when": "now",

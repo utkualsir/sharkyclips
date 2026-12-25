@@ -178,6 +178,8 @@ export interface SharePlatform {
   by_hand: boolean;
   manual: boolean;
   handle: string | null;
+  /** the handle is only a display name: no @ in front (TikTok before its audit) */
+  plain?: boolean;
   avatar?: boolean;
   connected_at?: string | number | null;
   pill: string;
@@ -315,6 +317,8 @@ export interface ShareBody {
   /** 1.2.116: every platform at once, nothing is asked */
   everywhere?: boolean;
   consent?: boolean;
+  /** 1.2.132: the window said that TikTok goes through your own key; false = never use it for this share */
+  own_key?: boolean;
   overflow?: Overflow;
   overflow_date?: string;
   /** 1.2.117: the user finishes these platforms themselves this time (to add music there) */

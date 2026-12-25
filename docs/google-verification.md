@@ -100,7 +100,7 @@ The scope is not restricted, so no CASA security assessment is needed.
 > clips to the user's own YouTube channel. The app deletes a video only when the user cancels a
 > scheduled clip or ticks "also delete the posts" while deleting a clip. All data stays on the
 > user's computer: the token is stored encrypted there, the app talks straight to googleapis.com,
-> and there is no SharkyClips server. Disconnect in Settings > Accounts revokes the token and
+> and no SharkyClips server is involved. Disconnect in Settings > Accounts revokes the token and
 > deletes the numbers and the Channel style data at once; data that was not refreshed for 30 days is
 > deleted too. The user can also remove the app in their Google Account at any time.
 

@@ -119,6 +119,14 @@ runs:
         GOLDEN_ARTIFACTS: ${{ runner.temp }}/golden
         LAYOUT_CHANNEL: msedge
       run: python backend/tests/e2e/share_truth_check.py --shots "${{ runner.temp }}/golden/share-truth"
+    - name: TikTok for everybody (Connect through the real relay, every clip a draft, no direct post, relay away)
+      if: inputs.only == ''
+      # 1.2.132: backend/tests/e2e/tiktok_connect_check.py
+      shell: bash
+      env:
+        GOLDEN_ARTIFACTS: ${{ runner.temp }}/golden
+        LAYOUT_CHANNEL: msedge
+      run: python backend/tests/e2e/tiktok_connect_check.py --shots "${{ runner.temp }}/golden/tiktok-connect"
     - name: First start and Easy mode (two people on empty settings, every screen with big letters)
       if: inputs.only == ''
       # 1.2.119: backend/tests/e2e/first_start_check.py

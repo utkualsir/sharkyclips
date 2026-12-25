@@ -232,7 +232,7 @@ def test_the_workflow_publishes_last():
     on = wf.get("on") or wf[True]
     text = (ROOT / ".github" / "workflows" / "installer.yml").read_text(encoding="utf-8")
     assert "gh release upload" not in text and text.count("release.py attach") == 3  # only with the draft's own commit
-    assert text.count("${{ inputs.release && secrets.") == text.count("secrets.") == 2  # a test build gets no keys
+    assert text.count("${{ inputs.release && secrets.") == text.count("secrets.") == 1  # a test build gets no keys; 1.2.132: only Google's client is left
     assert set(on) == {"workflow_dispatch"}  # never by a tag: the tag comes from publishing
     jobs = wf["jobs"]
     assert jobs["draft"]["needs"] == ["gate"] and jobs["build-test-release"]["needs"] == jobs["macos-script"]["needs"] == ["draft"]

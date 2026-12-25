@@ -33,7 +33,14 @@ SharkyClips is a local app: a web server on your own computer that your browser 
 - **Your accounts' tokens** (YouTube, Instagram, TikTok, Telegram bot) live only in your settings
   folder (`~/.sharkyclips`), encrypted with Windows DPAPI / the macOS Keychain. They are never sent
   to the UI, never logged (a redaction filter masks anything token-like in logs and error
-  messages) and only ever sent to the platform they belong to.
+  messages) and only ever sent to the platform they belong to; the sign-in, renewal and disconnect of
+  SharkyClips' own TikTok and Meta apps pass through the relay below.
+- **The sign-in relay** (since 1.2.132, [relay/](relay/)): TikTok and Meta finish a sign-in only with the
+  app's secret key. No build of SharkyClips holds one: it is a secret of a small Cloudflare Worker that adds
+  it to exactly four requests (TikTok code, renewal, revoke; Meta code) and passes the answer back. It
+  accepts only SharkyClips' own app ids, fixed redirect addresses, PKCE for TikTok and small requests, limits
+  requests per minute, refuses browsers, stores and logs nothing, and never sees videos, posts or YouTube.
+  The installer build stops when it finds an app secret in the package.
 - **YouTube** uses *your own* Google project (SharkyClips ships no Google client); see
   [docs/youtube-own-project.md](docs/youtube-own-project.md). Sign-in: OAuth with PKCE + `state`,
   redirect to `127.0.0.1` only.

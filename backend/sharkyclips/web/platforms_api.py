@@ -285,11 +285,13 @@ def api_tiktok_redirect(request: Request) -> dict:
 def api_tiktok_callback(code: str = "", state: str = "", error: str = "", error_description: str = "") -> HTMLResponse:
     if error or not code:
         msg, ok = (error_description or error or "TikTok didn't connect."), False
+        PF.tiktok_failed(None, denied=True)
     else:
         try:
             PF.tiktok_finish(code, state)
             msg, ok = "TikTok is connected. You can close this tab.", True
         except SharkyClipsError as exc:
+            PF.tiktok_failed(exc)
             msg, ok = f"{exc.message} {exc.hint or ''}", False
     from .. import welcome as W
 

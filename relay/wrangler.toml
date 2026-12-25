@@ -1,0 +1,33 @@
+# SharkyClips relay (docs: relay/README.md). No secret belongs in this file: `npx wrangler secret put <NAME>`.
+name = "sharkyclips-relay"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+# Without its four secrets the Worker answers nothing but "not_set_up".
+
+# Nothing is written down: no logs, no traces, no request list.
+[observability]
+enabled = false
+
+[observability.logs]
+enabled = false
+invocation_logs = false
+
+# Requests per minute, counted by Cloudflare per location: one address, and everybody together.
+[[ratelimits]]
+name = "PER_ADDRESS"
+namespace_id = "13201"
+
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
+[[ratelimits]]
+name = "ALL"
+namespace_id = "13202"
+
+  [ratelimits.simple]
+  limit = 600
+  period = 60

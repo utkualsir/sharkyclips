@@ -23,6 +23,7 @@ import pytest
 from fake_platforms import FakePlatforms
 from sharkyclips import assist, config, official, platforms as PF, publishing as P, youtube
 from sharkyclips.errors import SharkyClipsError
+from relay_server import RelayServer
 from test_multipost import _client, _rec, _rendered
 from test_publishing import _clean_projects, _drive, _idle, _project, _ready, _wait, cfg, yt  # noqa: F401
 
@@ -216,10 +217,11 @@ def platforms_fake(monkeypatch, tmp_path, cfg):  # noqa: F811
     monkeypatch.setenv("SHARKYCLIPS_IG_ENDPOINT", f.url)
     monkeypatch.setenv("SHARKYCLIPS_FB_ENDPOINT", f.url)
     keys = tmp_path / "official_apps.json"
-    keys.write_text(json.dumps({"tiktok": {"client_key": "sc-official-ck", "client_secret": "sc-official-cs"},
-                                "reels": {"app_id": "sc-official-ig", "app_secret": "sc-official-igs"}}))
+    keys.write_text(json.dumps({"tiktok": {"client_key": "sc-official-ck"}, "reels": {"app_id": "sc-official-ig"}}))
     monkeypatch.setenv("SHARKYCLIPS_OFFICIAL_APPS", str(keys))
-    monkeypatch.setenv("SHARKYCLIPS_OFFICIAL_RELAY", f"{f.url}/relay/instagram")
+    f.relay = RelayServer(f.url)  # the real worker.js: only it knows the secrets
+    monkeypatch.setenv("SHARKYCLIPS_RELAY_ENDPOINT", f.relay.url)
+    PF._fresh.clear()
     monkeypatch.setattr(MP, "POLL_S", 0.01)
     monkeypatch.setattr(MP.igpace, "MIN_GAP_HOURS", 0.0)
     for p in ("tiktok", "reels"):
@@ -230,9 +232,11 @@ def platforms_fake(monkeypatch, tmp_path, cfg):  # noqa: F811
     _clean_projects()
     yield f
     _wait(_idle, 60)
-    f.close()
-    for p in ("tiktok", "reels"):
+    f.relay.up()
+    for p in ("tiktok", "reels"):  # (the relay still there: Disconnect ends the access)
         PF.forget(p)
+    f.relay.close()
+    f.close()
     PF._creator_cache.clear()
     PF._connect_note.clear()
     config.update(platform_modes={}, publish_targets=None)
@@ -241,9 +245,9 @@ def platforms_fake(monkeypatch, tmp_path, cfg):  # noqa: F811
 
 def test_switch_off_nothing_talks_to_tiktok_or_instagram(platforms_fake, monkeypatch):
     monkeypatch.delenv("SHARKYCLIPS_OFFICIAL_API", raising=False)
-    assert official.SWITCH == {"tiktok": False, "reels": False, "facebook": False}  # until the platforms approve the app
-    monkeypatch.setenv("SHARKYCLIPS_OFFICIAL_APPS", "none.json")  # an installation without the keys
-    monkeypatch.setattr(official, "FILE", "no_such_official_apps.json")
+    assert official.SWITCH == {"tiktok": True, "reels": False, "facebook": False}  # TikTok approved the app, Meta not yet
+    assert official.AUDITED["tiktok"] is False  # TikTok's audit of the posting is a yes of its own
+    monkeypatch.setenv("SHARKYCLIPS_OFFICIAL_APPS", "none.json")  # a build without our apps
     assert not official.enabled("tiktok") and not official.enabled("reels") and not PF.meta_on()
     c = _client()
     simple = c.get("/api/accounts/simple").json()
@@ -260,7 +264,6 @@ def test_switch_off_nothing_talks_to_tiktok_or_instagram(platforms_fake, monkeyp
 def test_keys_missing_means_off_even_with_the_switch_on(monkeypatch, tmp_path):
     monkeypatch.setenv("SHARKYCLIPS_OFFICIAL_API", "tiktok,reels")
     monkeypatch.setenv("SHARKYCLIPS_OFFICIAL_APPS", str(tmp_path / "none.json"))
-    monkeypatch.setattr(official, "FILE", "no_such_official_apps.json")
     assert official.switched_on("tiktok") and not official.enabled("tiktok")
 
 
@@ -279,6 +282,7 @@ def _connect_tiktok(c, fake) -> None:
 def test_switch_on_tiktok_connect_post_status_errors_and_refresh(platforms_fake, monkeypatch):
     fake = platforms_fake
     monkeypatch.setenv("SHARKYCLIPS_OFFICIAL_API", "tiktok")
+    monkeypatch.setenv("SHARKYCLIPS_OFFICIAL_AUDITED", "tiktok")
     fake.state["privacy_options"] = ["PUBLIC_TO_EVERYONE", "SELF_ONLY"]
     c = _client()
     assert c.get("/api/accounts/simple").json()["tiktok"]["can_connect"] is True
@@ -286,7 +290,7 @@ def test_switch_on_tiktok_connect_post_status_errors_and_refresh(platforms_fake,
     assert PF.mode("tiktok") == "api"  # no mode to pick: connected = automatic
     simple = c.get("/api/accounts/simple").json()["tiktok"]
     assert simple["connected"] is True and simple["reconnect"] is False
-    assert (PF.load_app("tiktok") or {}).get("audited") is True  # approved app: public posts allowed
+    assert (PF.load_app("tiktok") or {}).get("audited") is True  # past the audit: public posts allowed
     project = _project("pub-official-tt", 2)
     _rendered(project, "c01")
     _rendered(project, "c02")
@@ -361,7 +365,7 @@ def test_switch_on_instagram_unified_login_through_the_relay_post_and_disconnect
     port, _, nonce = q.pop("state").partition(".")
     assert port.isdigit() and nonce  # the website relay reads the port from the state
     assert q == {"client_id": "sc-official-ig", "config_id": official.REELS_CONFIG, "response_type": "code",
-                 "redirect_uri": f"{fake.url}/relay/instagram"}
+                 "redirect_uri": official.RELAY}
     tok = PF.load_token("reels")
     assert (tok["graph"], tok["user_id"], tok["official"], tok["expires_at"]) == ("facebook", FB_IG_ID, True, 0)
     simple = c.get("/api/accounts/simple").json()["reels"]
@@ -405,15 +409,16 @@ def test_instagram_unified_login_that_ends_or_goes_wrong(platforms_fake, monkeyp
     assert c.get("/api/accounts/simple").json()["reels"]["reconnect"] is True
 
 
-def test_the_app_secret_is_never_in_an_error(platforms_fake, monkeypatch):
-    """requests puts the whole address (with the secret) into its connection errors."""
+def test_no_code_and_no_secret_in_an_error(platforms_fake, monkeypatch):
+    """requests puts what it was doing into its connection errors."""
     monkeypatch.setenv("SHARKYCLIPS_OFFICIAL_API", "reels")
     c = _client()
     q = _q(c.post("/api/platforms/reels/official/connect", json={"open": False}).json()["url"])
-    monkeypatch.setenv("SHARKYCLIPS_FB_ENDPOINT", "http://127.0.0.1:9")
+    platforms_fake.relay.down()
     with pytest.raises(SharkyClipsError) as exc:
-        PF.ig_finish("AQB", q["state"], require_state=True)
-    assert "sc-official-igs" not in f"{exc.value} {exc.value.hint}" and exc.value.__suppress_context__
+        PF.ig_finish("AQB-CODE", q["state"], require_state=True)
+    assert exc.value.code == "relay" and exc.value.__cause__ is None and exc.value.__context__ is None
+    assert "AQB-CODE" not in f"{exc.value} {exc.value.hint} {exc.value.why}"
 
 
 def test_the_instagram_messages_exist_in_every_language():

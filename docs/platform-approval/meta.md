@@ -110,12 +110,12 @@ Where: **Use cases > Manage messaging & content on Instagram > Customize > API s
   (the app needs the use case **Manage everything on your Page** for them). Without them nothing breaks: Facebook goes
   the helped way. Source: Meta, "Video API > Reels Publishing API" (Reels up to 90 s through
   `/{page-id}/video_reels`, 30 a day; longer clips go up as a video through `/{page-id}/videos`).
-* **Before the approval (1.2.116).** Connect shows in every build that has the Meta keys, without a switch: Meta itself
+* **Before the approval (1.2.116).** Connect shows in every build, without a switch: Meta itself
   lets only people with a role on the app (owner, testers) through. Anybody else sees Meta's refusal; SharkyClips then
   says "Waiting for Meta's approval" and shares with help (text copied, video shown, upload page open).
-* Deauthorize callback URL and Data deletion request URL: leave empty if the form allows it (no
-  server stores anything); otherwise use the privacy page URL above. No webhooks are needed.
-* The keys for the CI secret are the **Meta app ID and Meta app secret** (App settings > Basic), not the Instagram
+* Deauthorize callback URL and Data deletion request URL: leave empty if the form allows it (our sign-in
+  relay stores nothing); otherwise use the privacy page URL above. No webhooks are needed.
+* The keys for the relay (`relay/README.md`; never CI, never the app) are the **Meta app ID and Meta app secret** (App settings > Basic), not the Instagram
   app ID and secret.
 * Add the owner's Instagram professional account as an **Instagram tester** (**Generate access tokens > Add
   account**) and accept the invitation in Instagram on the web (Settings > Website permissions > Apps and websites >
@@ -124,7 +124,8 @@ Where: **Use cases > Manage messaging & content on Instagram > Customize > API s
 What the app calls (all on `graph.facebook.com`, uploads on `rupload.facebook.com`):
 
 1. `https://www.facebook.com/dialog/oauth?client_id=...&config_id=...&redirect_uri=...&response_type=code&state=<port>.<random>`
-2. `GET /oauth/access_token` with the Meta app ID, the app secret, the redirect URL and the code
+2. `GET /oauth/access_token` with the Meta app ID, the app secret, the redirect URL and the code: this one step goes
+   through the relay, which adds the secret and keeps nothing
 3. `GET /me/assigned_instagram_accounts`, then the account's username and picture
 4. `POST /{ig-user-id}/media`, the upload, `POST /{ig-user-id}/media_publish`; `GET /{media-id}/insights?metric=views`
 5. Disconnect: `DELETE /me/permissions`, then the token and the numbers are deleted on the computer. Proven with a
@@ -199,7 +200,7 @@ the test instructions (and in this permission's own field, if the form insists o
   removed. Can we go live with Advanced Access to the other three permissions only?"
 * If Meta says no: try a configuration under **Facebook Login for Business > Configurations** (system-user token,
   Instagram account, only the three permissions). It may lack the label **Instagram Login Compatible**; then people could log
-  in with Facebook only. Not tried yet. A new ID goes into the secret as `"config_id"` or into
+  in with Facebook only. Not tried yet. A new ID goes into
   `official.REELS_CONFIG`; nothing else in the code changes.
 
 **Platform / test instructions for the reviewer:**
@@ -217,9 +218,8 @@ the test instructions (and in this permission's own field, if the form insists o
 > shows the link and later the views. 5) Settings > Accounts > Disconnect removes the access. The
 > screencast shows the same steps.
 
-Before sending the form: put the app's keys into the CI secret (`README.md`, "When a platform approves",
-step 1) and release a version, with the switch still off. Without the keys in the installer there is no
-Connect button.
+Before sending the form: the relay must hold the app's keys (`python scripts/relay_check.py`). Every release since
+1.2.132 shows the Connect button, with the switch still off.
 
 ## 5. Business Verification and access level
 
@@ -233,6 +233,6 @@ Connect button.
 
 ## 6. After approval
 
-Follow "When a platform approves" in `README.md` (secret `reels` entry + `SWITCH["reels"] = True` +
+Follow "When a platform approves" in `README.md` (`SWITCH["reels"] = True` +
 release). Keep posting volume modest at first (SharkyClips already spaces Instagram posts, see
 `web/igpace.py`), and never re-enable any browser automation that clicks Share.

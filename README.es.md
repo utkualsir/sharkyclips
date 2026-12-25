@@ -60,6 +60,10 @@ YouTube: un clic. TikTok, Instagram, Facebook: el video, la portada y el texto e
 publican automáticamente. Zernio es un servicio de otra empresa y es opcional: allí tus dos primeras
 cuentas son gratis, y el video pasa por su servidor.
 
+Si conectas tu cuenta de TikTok, el video llega a TikTok como borrador: copias el texto aquí, lo
+pegas en TikTok en tu móvil y lo publicas allí. El inicio de sesión en TikTok e Instagram pasa por
+un pequeño servicio nuestro que no guarda nada; tus videos, nunca.
+
 ### Enlaces de Kick, Twitch y YouTube
 Pega el enlace de un directo pasado. SharkyClips comprueba la duración real, deja fuera los anuncios
 y continúa una descarga que se detuvo. Para videos solo para suscriptores puede usar la sesión de tu
@@ -196,6 +200,9 @@ así que Google puede mostrar una pantalla de aviso antes de que des permiso. Mi
 el modo de prueba de Google, Google deja conectarse como máximo a 100 personas. Si no puedes
 conectarte, usa tu propio proyecto gratuito de Google: Configuración > YouTube > **Avanzado: usa tu
 propio proyecto de Google**. Tiene sus propios límites.
+
+Si conectas tu cuenta de TikTok, el video llega a TikTok como borrador: copias el texto aquí, lo
+pegas en TikTok en tu móvil y lo publicas allí.
 
 **¿Qué juegos conoce?**
 League of Legends (con datos de partida) y Delta Force, leídos desde la pantalla del juego. Valorant,

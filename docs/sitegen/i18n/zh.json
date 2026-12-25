@@ -127,7 +127,7 @@
       {
         "icon": "share",
         "h": "一个分享按钮",
-        "p": "YouTube：一键发布。TikTok、Instagram、Facebook：视频、封面和文案都已备好，最后一步由你完成。如果连接你自己的免费 Zernio 账号，Instagram 和 TikTok 也会自动发布。"
+        "p": "YouTube：一键发布。TikTok、Instagram、Facebook：视频、封面和文案都已备好，最后一步由你完成。如果连接你自己的免费 Zernio 账号，Instagram 和 TikTok 也会自动发布。如果连接你的 TikTok 账号，视频会以草稿形式发送到 TikTok：在这里复制文案，在手机上的 TikTok 中粘贴并发布。"
       },
       {
         "icon": "puzzle",
@@ -151,7 +151,7 @@
     "yt_h": "SharkyClips 如何使用 YouTube",
     "yt_short": "连接 YouTube 是可选的。连接后，SharkyClips 只使用官方 YouTube API 服务来上传和管理你选择的短视频，并向你显示它们的数据。你的 YouTube 数据保存在你的电脑上。",
     "yt_show": "查看权限以及你的 YouTube 数据如何被使用",
-    "yt_html": "<p>上传到 YouTube 是可选的。如果你在<b>设置 → 账号</b> 中连接频道，SharkyClips 会使用官方 YouTube API 服务做以下这些事，而且只在你要求时才做：</p><div class='tablewrap'><table><thead><tr><th scope='col'>操作</th><th scope='col'>权限（范围）</th><th scope='col'>何时</th></tr></thead><tbody><tr><td>上传你设置好的短片（标题、描述、标签、隐私、发布时间、播放列表、缩略图）；修改其信息或发布时间，提前发布，或在公开前取消时删除；显示已连接的频道；读取<i>通过 SharkyClips</i> 上传的视频的观看次数、点赞数和隐私状态</td><td><code>youtube</code></td><td>当你点击<b>分享</b>或安排一个短片（电脑开着时提前上传）、在资料库中编辑或取消、打开设置时，以及应用运行期间大约每 6 小时一次</td></tr><tr><td>频道风格（可选）：读取<i>你自己</i>频道上视频的标题、说明、标签、观看次数、时长、类别和发布日期（包括不是通过 SharkyClips 上传的视频），让建议的标题更像你写的。只读</td><td><code>youtube</code></td><td>当你在<b>工作室 → 品牌套件 → 频道风格</b>中开始分析时，之后在 YouTube 保持连接期间每周一次</td></tr><tr><td>直播聊天（可选，默认关闭）：读取<i>你自己</i>直播的聊天，用于“!clip”标记。只读</td><td><code>youtube</code></td><td>仅在你开启之后，且正在直播时</td></tr></tbody></table></div><p>在你点击<b>分享</b>或自己开启<b>自动驾驶</b>之前，不会分享任何内容。自动驾驶默认关闭，并且只分享到 YouTube。</p><p class='callout'>这些数据只保存在你的电脑上，只用于向你展示结果、为<i>你的</i>频道改进短片评分，以及（如果你启用了频道风格）建议更像你写的标题。SharkyClips 没有服务器：开发者从不接收、查看或分享你的 YouTube 数据，也不会把任何数据用于广告。SharkyClips 从不读取他人的频道、你的评论、订阅者或观看记录。它只会修改或删除通过 SharkyClips 上传的视频，而且只在你要求时（例如编辑或取消已安排的短片时）。</p><p>你可以随时在设置 → 账号 中断开连接（这会在 Google 撤销访问令牌），或在 <a href='https://myaccount.google.com/permissions'>Google 账号权限</a>中移除访问权限。连接即表示你同意 <a href='https://www.youtube.com/t/terms'>YouTube 服务条款</a>；Google 依据 <a href='https://policies.google.com/privacy'>Google 隐私权政策</a>处理你的数据。请阅读完整的<a href='{privacy}'>隐私政策</a>和<a href='{terms}'>使用条款</a>。</p>",
+    "yt_html": "<p>上传到 YouTube 是可选的。如果你在<b>设置 → 账号</b> 中连接频道，SharkyClips 会使用官方 YouTube API 服务做以下这些事，而且只在你要求时才做：</p><div class='tablewrap'><table><thead><tr><th scope='col'>操作</th><th scope='col'>权限（范围）</th><th scope='col'>何时</th></tr></thead><tbody><tr><td>上传你设置好的短片（标题、描述、标签、隐私、发布时间、播放列表、缩略图）；修改其信息或发布时间，提前发布，或在公开前取消时删除；显示已连接的频道；读取<i>通过 SharkyClips</i> 上传的视频的观看次数、点赞数和隐私状态</td><td><code>youtube</code></td><td>当你点击<b>分享</b>或安排一个短片（电脑开着时提前上传）、在资料库中编辑或取消、打开设置时，以及应用运行期间大约每 6 小时一次</td></tr><tr><td>频道风格（可选）：读取<i>你自己</i>频道上视频的标题、说明、标签、观看次数、时长、类别和发布日期（包括不是通过 SharkyClips 上传的视频），让建议的标题更像你写的。只读</td><td><code>youtube</code></td><td>当你在<b>工作室 → 品牌套件 → 频道风格</b>中开始分析时，之后在 YouTube 保持连接期间每周一次</td></tr><tr><td>直播聊天（可选，默认关闭）：读取<i>你自己</i>直播的聊天，用于“!clip”标记。只读</td><td><code>youtube</code></td><td>仅在你开启之后，且正在直播时</td></tr></tbody></table></div><p>在你点击<b>分享</b>或自己开启<b>自动驾驶</b>之前，不会分享任何内容。自动驾驶默认关闭，并且只分享到 YouTube。</p><p class='callout'>这些数据只保存在你的电脑上，只用于向你展示结果、为<i>你的</i>频道改进短片评分，以及（如果你启用了频道风格）建议更像你写的标题。使用 YouTube 时，中间没有 SharkyClips 服务器：开发者从不接收、查看或分享你的 YouTube 数据，也不会把任何数据用于广告。SharkyClips 从不读取他人的频道、你的评论、订阅者或观看记录。它只会修改或删除通过 SharkyClips 上传的视频，而且只在你要求时（例如编辑或取消已安排的短片时）。</p><p>你可以随时在设置 → 账号 中断开连接（这会在 Google 撤销访问令牌），或在 <a href='https://myaccount.google.com/permissions'>Google 账号权限</a>中移除访问权限。连接即表示你同意 <a href='https://www.youtube.com/t/terms'>YouTube 服务条款</a>；Google 依据 <a href='https://policies.google.com/privacy'>Google 隐私权政策</a>处理你的数据。请阅读完整的<a href='{privacy}'>隐私政策</a>和<a href='{terms}'>使用条款</a>。</p>",
     "oss_h": "免费、开源、私密",
     "oss_p": "SharkyClips 采用 MIT 许可：没有订阅，没有点数，没有水印。没有账号也没有追踪，除非你分享，否则视频一直留在你的电脑上。源代码和每个版本都在 <a href='{gh}'>GitHub</a> 上。"
   },
@@ -334,7 +334,7 @@
         "id": "share",
         "eyebrow": "分享",
         "h": "YouTube 一键发布，其他平台都已备好",
-        "p": "YouTube：一键发布。TikTok、Instagram、Facebook：视频、封面和文案都已备好，最后一步由你完成。如果连接你自己的免费 Zernio 账号，Instagram 和 TikTok 也会自动发布。",
+        "p": "YouTube：一键发布。TikTok、Instagram、Facebook：视频、封面和文案都已备好，最后一步由你完成。如果连接你自己的免费 Zernio 账号，Instagram 和 TikTok 也会自动发布。如果连接你的 TikTok 账号，视频会以草稿形式发送到 TikTok：在这里复制文案，在手机上的 TikTok 中粘贴并发布。",
         "items": [
           "每个平台一份文案，并检查其限制",
           "立即分享或选择时间",
@@ -420,7 +420,7 @@
         "id": "private",
         "eyebrow": "隐私",
         "h": "从设计上就注重隐私",
-        "p": "不存在 SharkyClips 服务器。",
+        "p": "没有接收你视频的 SharkyClips 服务器；只有 TikTok 和 Instagram 的登录会经过我们的一个小服务，它不保存任何内容。",
         "items": [
           "语音识别和 AI 在你的电脑上运行",
           "没有账号、没有统计、没有广告",
@@ -563,7 +563,7 @@
       {
         "id": "privacy",
         "q": "SharkyClips 会把我的视频上传到别处吗？",
-        "a": "<p>不会。一切都在你的电脑上运行：语音识别、AI、寻找精彩时刻和制作短片。没有 SharkyClips 服务器，也没有追踪。只有你自己把短片分享到 YouTube、TikTok 或 Instagram 时，视频才会离开电脑。详情见<a href='{privacy}'>隐私政策</a>。</p>"
+        "a": "<p>不会。一切都在你的电脑上运行：语音识别、AI、寻找精彩时刻和制作短片。没有接收你视频的 SharkyClips 服务器，也没有追踪。只有当你连接 TikTok 或 Instagram 时，登录才会经过我们的一个小服务，它不保存任何内容。只有你自己把短片分享到 YouTube、TikTok 或 Instagram 时，视频才会离开电脑。详情见<a href='{privacy}'>隐私政策</a>。</p>"
       },
       {
         "id": "google",
@@ -603,7 +603,7 @@
       {
         "id": "posting",
         "q": "它会替我发布到 TikTok 和 Instagram 吗？",
-        "a": "<p>YouTube：一键发布。TikTok、Instagram、Facebook：视频、封面和文案都已备好，最后一步由你完成。如果连接你自己的免费 Zernio 账号，Instagram 和 TikTok 也会自动发布。</p><p>Zernio 是另一家公司的服务，可用可不用：前两个账号免费，视频会经过它的服务器。</p>"
+        "a": "<p>YouTube：一键发布。TikTok、Instagram、Facebook：视频、封面和文案都已备好，最后一步由你完成。如果连接你自己的免费 Zernio 账号，Instagram 和 TikTok 也会自动发布。</p><p>如果连接你的 TikTok 账号，视频会以草稿形式发送到 TikTok：在这里复制文案，在手机上的 TikTok 中粘贴并发布。TikTok 和 Instagram 的登录会经过我们的一个小服务，它不保存任何内容；你的视频绝不会经过它。</p><p>Zernio 是另一家公司的服务，可用可不用：前两个账号免费，视频会经过它的服务器。</p>"
       },
       {
         "id": "mac",
@@ -674,12 +674,14 @@
   },
   "privacy": {
     "title": "隐私政策：SharkyClips",
-    "desc": "SharkyClips 如何处理你的数据：一切都留在你的电脑上，没有服务器，没有追踪。并说明 YouTube API 数据的使用方式。",
+    "desc": "SharkyClips 如何处理你的数据：一切都留在你的电脑上，没有追踪，并说明我们的小型登录服务做什么。并说明 YouTube API 数据的使用方式。",
     "h1": "隐私政策",
     "summary_h": "简而言之",
-    "summary": "<ul><li>SharkyClips 在你的电脑上运行。没有服务器、没有账号、没有追踪。</li><li>你的视频、文字稿、短片和 YouTube 数据都留在你的电脑上。SharkyClips 的开发者不会收到任何这些内容。</li><li>应用只在你发起的操作时联网：下载、更新，以及分享到 YouTube、TikTok 或 Instagram。</li><li>YouTube 是可选的。可在设置中断开连接，或在 Google 账号中移除访问权限。</li><li>在你点击<b>分享</b>或自己开启<b>自动驾驶</b>之前，不会分享任何内容。自动驾驶默认关闭，并且只分享到 YouTube。</li></ul>",
+    "summary": "<ul><li>SharkyClips 在你的电脑上运行。没有账号、没有追踪，也没有接收你视频的服务器。</li><li>你的视频、文字稿、短片和 YouTube 数据都留在你的电脑上。SharkyClips 的开发者不会收到任何这些内容。</li><li>应用只在你发起的操作时联网：下载、更新，以及分享到 YouTube、TikTok 或 Instagram。</li><li>YouTube 是可选的。可在设置中断开连接，或在 Google 账号中移除访问权限。</li><li>在你点击<b>分享</b>或自己开启<b>自动驾驶</b>之前，不会分享任何内容。自动驾驶默认关闭，并且只分享到 YouTube。</li></ul>",
     "channel_h": "频道风格：会从你的 YouTube 频道读取什么",
     "channel": "<ul><li><b>读取什么：</b>你自己频道上视频的标题、说明、标签、观看次数、时长、类别、发布日期和公开范围（包括不是通过 SharkyClips 上传的视频），以及频道的名称、ID 和视频数量。不会读取你的评论、订阅者、观看记录或他人的频道，也不会更改任何内容。</li><li><b>为什么：</b>了解你的写作方式，让 SharkyClips 建议的标题、说明和标签更像你写的。没有其他用途。</li><li><b>什么时候：</b>只有在你自己于工作室 → 品牌套件 → 频道风格中开始分析之后。之后在 YouTube 保持连接期间每周更新一次。</li><li><b>权限：</b><code>youtube</code>，这是 SharkyClips 向 Google 申请的唯一权限。</li><li><b>保存在哪里：</b>只保存在你的电脑上的 SharkyClips 设置文件夹里。我们从不接收这些数据。</li><li><b>什么时候删除：</b>你断开 YouTube 连接时立即删除；如果 Google 结束了登录而你没有重新连接，7 天后删除；只要 30 天没有更新，也会删除。由它生成的一切（分析、摘要和示例标题）会一起删除。只保留你自己输入的备注和规则。</li></ul>",
+    "relay_h": "登录 TikTok 和 Instagram：我们的小型登录服务",
+    "relay": "<ul><li><b>为什么需要它：</b>TikTok 和 Meta 只有在使用应用的密钥时才会完成登录。这个密钥不能放在你电脑上的应用里，所以保存在我们的一个小服务中（Cloudflare Worker）。</li><li><b>哪些内容会经过它：</b>当你连接 TikTok、Instagram 或 Facebook 时：一次性登录代码，以及平台返回的访问令牌。对于 TikTok，还包括更新登录时（应用运行期间每隔几小时一次）和你点击“断开连接”时。</li><li><b>它保存什么：</b>什么都不保存。代码和令牌只是转交，不会存储，也不会写入日志。为我们运行该服务的 Cloudflare 会像任何网站一样看到你的 IP 地址；我们只用它来限制每分钟的请求次数。</li><li><b>哪些内容绝不会经过它：</b>你的视频、文字、帖子和密码，以及任何与 YouTube 有关的内容。你的电脑会把片段直接发送给平台。</li><li><b>令牌保存在哪里：</b>只在你的电脑上，并且经过加密。</li></ul>",
     "own_h": "您自己的 Zernio 或 Upload-Post 密钥（可选）",
     "own": "<p>如果您愿意，SharkyClips 可以通过 Zernio 发布到 Instagram 和 TikTok，通过 Upload-Post 发布到 Facebook 主页。在您自己开通账号并把密钥粘贴到“设置 → 账号”之前，此功能是关闭的。</p><ul><li><b>发送什么：</b>仅在您分享到那里时：视频、封面图片、带话题标签的文字、您为该帖子所做的选择以及目标账号。</li><li><b>读取什么：</b>您在那里连接了哪些账号、还剩多少次免费发布，以及您的帖子是否已上线。</li><li><b>您的 YouTube 数据绝不会经过这条路径。</b></li><li><b>密钥</b>加密保存在您的电脑上，只会发送给它自己的服务。</li><li><b>如何关闭：</b>在“设置 → 账号”的卡片上点击“断开连接”。密钥会立即从您的电脑上删除。</li><li><b>它们的隐私政策：</b> <a href=\"https://zernio.com/privacy-policy\">Zernio</a>, <a href=\"https://www.upload-post.com/data-and-privacy-policy/\">Upload-Post</a></li></ul>"
   },

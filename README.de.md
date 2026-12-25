@@ -60,6 +60,10 @@ Schritt machst du. Wenn du dein eigenes kostenloses Zernio-Konto verbindest, wer
 und TikTok automatisch gepostet. Zernio ist der Dienst einer anderen Firma und freiwillig: Die
 ersten zwei Konten sind dort kostenlos, und das Video läuft über deren Server.
 
+Wenn du dein TikTok-Konto verbindest, geht das Video als Entwurf zu TikTok: Du kopierst den Text
+hier, fügst ihn in TikTok auf dem Handy ein und postest dort. Die Anmeldung bei TikTok und Instagram
+läuft über einen kleinen Dienst von uns, der nichts speichert; deine Videos laufen nie darüber.
+
 ### Kick-, Twitch- und YouTube-Links
 Füge den Link eines vergangenen Streams ein. SharkyClips prüft die echte Länge, lässt Werbung weg und
 setzt einen abgebrochenen Download fort. Für Videos nur für Abonnenten kann es die Anmeldung deines
@@ -198,6 +202,9 @@ Google, deshalb kann Google einen Warnhinweis zeigen, bevor du zustimmst. Solang
 Testmodus von Google ist, lässt Google höchstens 100 Personen verbinden. Klappt das Verbinden nicht,
 nimm dein eigenes kostenloses Google-Projekt: Einstellungen > YouTube > **Erweitert: eigenes
 Google-Projekt verwenden**. Es hat seine eigenen Grenzen.
+
+Wenn du dein TikTok-Konto verbindest, geht das Video als Entwurf zu TikTok: Du kopierst den Text
+hier, fügst ihn in TikTok auf dem Handy ein und postest dort.
 
 **Welche Spiele kennt es?**
 League of Legends (mit Matchdaten) und Delta Force, vom Spielbildschirm gelesen. Valorant, CS2,

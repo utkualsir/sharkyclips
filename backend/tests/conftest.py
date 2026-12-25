@@ -34,6 +34,10 @@ os.environ["SHARKYCLIPS_VOD_COOKIES"] = "none"  # 1.2.95: never read a real brow
 os.environ["SHARKYCLIPS_VOD_CAPTURE"] = "0"  # 1.2.95: no background browser for Kick / Twitch pages
 os.environ["SHARKYCLIPS_YTDLP_AUTOUPDATE"] = "0"  # 1.2.95: no yt-dlp update on server start
 os.environ["SHARKYCLIPS_LOL_DEFAULT_PORT"] = "0"  # never read a real game on 127.0.0.1:2999 from a test
+# 1.2.132: no SharkyClips TikTok / Meta app and never the real sign-in relay, unless a test brings its own
+os.environ["SHARKYCLIPS_OFFICIAL_APPS"] = str(_home / "no-official-apps.json")
+os.environ["SHARKYCLIPS_RELAY_ENDPOINT"] = "http://127.0.0.1:9"
+os.environ.pop("SHARKYCLIPS_OFFICIAL_AUDITED", None)
 os.environ["SHARKYCLIPS_STUCK_GAMES"] = "0"  # 1.2.102: never report the real PC's games from a test
 os.environ.pop("SHARKYCLIPS_STUCK_GAMES_FAKE", None)
 os.environ.pop("SHARKYCLIPS_TG_ENDPOINT", None)

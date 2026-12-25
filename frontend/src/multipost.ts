@@ -88,10 +88,14 @@ export interface Account {
   /** 1.2.50: Instagram automation is off (Manual mode only) */
   meta_off?: boolean;
   handle: string | null;
+  /** the handle is only a display name: no @ in front (TikTok before its audit) */
+  plain?: boolean;
   name: string | null;
   avatar: boolean;
   health: { pill: Pill; reason: string | null; message: string | null };
   audited: boolean;
+  /** connected through SharkyClips' own app: nothing about a review to set here */
+  official?: boolean;
   has_app: boolean;
   app_id?: string | null;
   expires_at?: number | null;
@@ -153,6 +157,8 @@ export interface TikTokView {
   /** 1.2.131: this sign-in allows drafts, and: this clip goes as one */
   can_draft?: boolean;
   draft?: boolean;
+  /** 1.2.132: before TikTok's audit every clip goes as a draft: no choice, no posting questions */
+  draft_only?: boolean;
   settings?: TikTokSettings;
   privacy?: string | null;
   music_url?: string;
@@ -280,6 +286,8 @@ export type SimpleAccount = {
   reconnect: boolean;
   can_connect: boolean;
   filled_page?: boolean;
+  /** 1.2.132 TikTok before its audit: clips only go as drafts */
+  drafts_only?: boolean;
   /** 1.2.119: shared by itself with your own key at this service */
   service?: string | null;
   service_account?: string | null;

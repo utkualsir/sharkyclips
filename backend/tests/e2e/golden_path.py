@@ -56,15 +56,19 @@ def log(msg: str) -> None:
     print(f"[golden {time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
-def env_for(home: Path, google: str, meta: str = "") -> dict:
-    """`meta` = the fake Instagram / Facebook (only the golden path connects them)."""
+def env_for(home: Path, google: str, meta: str = "", relay: str = "") -> dict:
+    """`meta` = the fake TikTok / Instagram / Facebook, `relay` = the real sign-in relay in front of it
+    (relay_server.py). Without them this server knows no app of ours and no relay."""
+    from relay_server import RelayServer
+
+    ids = home / "official-ids.json"
     if meta:
-        (home / "official_apps.json").write_text(json.dumps({"reels": {"app_id": "sc-official-ig", "app_secret": "sc-official-igs"}}),
-                                                 encoding="utf-8")
+        RelayServer.ids(ids)
     env = {k: v for k, v in os.environ.items() if not k.startswith("SHARKYCLIPS_OFFICIAL")}  # owner mode needs no switch
     fake = {"SHARKYCLIPS_TIKTOK_ENDPOINT": meta, "SHARKYCLIPS_IG_ENDPOINT": meta, "SHARKYCLIPS_FB_ENDPOINT": meta,
             "SHARKYCLIPS_OFFICIAL_RELAY": f"{meta}/relay/instagram"} if meta else {}
-    return {**env, **fake, "SHARKYCLIPS_HELP_LOG": str(home / "helped.jsonl"),
+    return {**env, **fake, "SHARKYCLIPS_OFFICIAL_APPS": str(ids),
+            "SHARKYCLIPS_RELAY_ENDPOINT": relay or "http://127.0.0.1:9",  # never the real one "SHARKYCLIPS_HELP_LOG": str(home / "helped.jsonl"),
             "SHARKYCLIPS_ASSIST_DEFAULT": "semi",  # never the real TikTok / Instagram page in this computer's browser
             "SHARKYCLIPS_HOME": str(home), "SHARKYCLIPS_NO_MIGRATE": "1",
             "SHARKYCLIPS_PHONE_LINK_IP": "127.0.0.1",  # the phone of the check is on this computer
@@ -150,6 +154,7 @@ def main() -> int:
 
     from fake_platforms import FakePlatforms
     from fake_youtube import FakeYouTube
+    from relay_server import RelayServer
     from safe_delete import safe_rmtree
 
     t0 = time.time()
@@ -178,7 +183,8 @@ def main() -> int:
     google = fake.start()
     meta = FakePlatforms()
     meta.state.update(fb_pages="pages", fb_page_post=True, fb_codes={"GOLDEN": True}, fb_fail_post=1)
-    env = env_for(home, google, meta.url)
+    relay = RelayServer(meta.url)
+    env = env_for(home, google, meta.url, relay.url)
     proc = None
     server_log = root / "server.log"
     ok = False
@@ -355,6 +361,7 @@ def main() -> int:
                     proc.kill()
             proc.wait(timeout=30)
         fake.stop()
+        relay.close()
         meta.close()
         if not ok:
             try:

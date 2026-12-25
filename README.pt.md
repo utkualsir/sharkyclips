@@ -60,6 +60,10 @@ passo é seu. Se você conectar sua própria conta gratuita do Zernio, o Instagr
 são publicados automaticamente. O Zernio é um serviço de outra empresa e é opcional: lá, suas duas
 primeiras contas são grátis, e o vídeo passa pelo servidor dele.
 
+Se você conectar sua conta do TikTok, o vídeo vai para o TikTok como rascunho: você copia o texto
+aqui, cola no TikTok do celular e publica lá. O login no TikTok e no Instagram passa por um pequeno
+serviço nosso que não guarda nada; seus vídeos nunca passam por ele.
+
 ### Links da Kick, da Twitch e do YouTube
 Cole o link de uma live passada. O SharkyClips confere a duração real, deixa os anúncios de fora e
 continua um download que parou. Para vídeos só para inscritos, ele pode usar o login do seu
@@ -196,6 +200,9 @@ Google, então o Google pode mostrar uma tela de aviso antes de você permitir. 
 modo de teste do Google, o Google deixa no máximo 100 pessoas se conectarem. Se você não conseguir
 conectar, use seu próprio projeto Google gratuito: Configurações > YouTube > **Avançado: use seu
 próprio projeto Google**. Ele tem limites próprios.
+
+Se você conectar sua conta do TikTok, o vídeo vai para o TikTok como rascunho: você copia o texto
+aqui, cola no TikTok do celular e publica lá.
 
 **Quais jogos ele conhece?**
 League of Legends (com dados da partida) e Delta Force, lidos pela tela do jogo. Valorant, CS2,

@@ -873,6 +873,7 @@ def page_legal(code: str, texts: dict, which: str) -> str:
         english = english.replace("<h1>", '<h2 style="font-size:30px">', 1).replace("</h1>", "</h2>", 1)
         # 1.2.105: what Channel style reads, in full in the reader's language (the English text has it in section 4)
         own = (f'<h2>{esc(k["channel_h"])}</h2>{fill(k["channel"], c)}'
+               f'<h2>{esc(k["relay_h"])}</h2>{fill(k["relay"], c)}'  # 1.2.132: what our sign-in service gets and keeps
                f'<h2>{esc(k["own_h"])}</h2>{fill(k["own"], c)}' if which == "privacy" else "")
         body = (f'<div class="wrap narrow doc"><div class="page-head" style="padding-bottom:0"><h1>{esc(k["h1"])}</h1></div>'
                 f'<div class="callout"><h2 style="margin-top:0;font-size:20px">{esc(k["summary_h"])}</h2>{fill(k["summary"], c)}'

@@ -7,6 +7,7 @@ import { langNow, tNow } from "./i18n";
 const RULES: [RegExp, string][] = [
   [/this is the sample project/i, "sample"],
   [/drafts are already waiting in your tiktok/i, "tt_drafts"],
+  [/only connected when sharkyclips may send drafts/i, "tt_allow"],
   [/was closed before this was shared/i, "cutoff"],
   [/closed several times while working on this video/i, "stopped"],
   [/failed to fetch|networkerror when|^load failed/i, "app"],

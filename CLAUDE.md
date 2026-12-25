@@ -262,8 +262,8 @@ what a skill or agent says (safe deletes, no long jobs, no commit / push / tag o
   `game/stuckgame.py` (VRAM per process, no window / match over, never closes; env `SHARKYCLIPS_STUCK_GAMES=0` / `_FAKE`).
   E2E: `frontend/scripts/simple-flow-check.mjs` (fixture c11 has a big moment) + golden path's tick -> Share step.
 - One-click share everywhere (1.2.103) = `official.py` (SharkyClips' own TikTok / Instagram apps: `SWITCH` per platform,
-  OFF until the platform approves; keys only from the CI secret `SHARKYCLIPS_OFFICIAL_APPS_JSON` -> installer, never the
-  repo; tests: env `SHARKYCLIPS_OFFICIAL_API=tiktok,reels` + `SHARKYCLIPS_OFFICIAL_APPS`) + `platforms.official_start` /
+  OFF until the platform approves; public ids only, the secrets are at the relay (1.2.132 below);
+  tests: env `SHARKYCLIPS_OFFICIAL_API=tiktok,reels` + `SHARKYCLIPS_OFFICIAL_APPS` = an ids file) + `platforms.official_start` /
   `official_connected` / `simple` / `meta_on()` (every old `META_AUTOMATION` read) / `purge_stats` (30 days, all on
   Disconnect: the privacy policy promises it). Instagram's redirect = the website relay `docs/sitegen/connect/` (port in
   the OAuth state). Instagram defaults to "assist" like TikTok. YouTube signed out = queued (`waiting.reason
@@ -307,7 +307,7 @@ what a skill or agent says (safe deletes, no long jobs, no commit / push / tag o
 - Instagram sign-in (1.2.114) = Meta's Unified Login (new apps can't have "Instagram Login"): `platforms.official_start` opens
   facebook.com/dialog/oauth with `official.REELS_CONFIG` (no scope: the configuration holds the permissions, `UNIFIED_SCOPES` = what the
   texts and the policy name), relay -> callback -> `_unified_finish` (code exchange on graph.facebook.com with the META app id + secret) ->
-  `me/assigned_instagram_accounts` -> a `graph: "facebook"` token. The keys in the CI secret are the Meta app's, not the Instagram app's.
+  `me/assigned_instagram_accounts` -> a `graph: "facebook"` token. The keys (at the relay since 1.2.132) are the Meta app's, not the Instagram app's.
   The old Instagram Login (`ig_start`, own developer app) stays. Facts and links: `docs/platform-approval/meta.md`, section 3.
 - Share everywhere (1.2.116): board button `share-everywhere` -> `ShareSheet everywhere` (no compose; undo -> one result screen) ->
   `/api/share/{p}/publish {"everywhere": true}`: `share._fix_all`, a platform that can't go is left out (`left`: code + params), each
@@ -360,8 +360,16 @@ what a skill or agent says (safe deletes, no long jobs, no commit / push / tag o
   never "fix" such a check by moving a frame limit. `repeat-check.yml` runs it 5x, 5x on a busy machine, and once with a slow card that must fail.
 - TikTok drafts (1.2.131): "Send to TikTok as a draft" = `platforms.tiktok_init(file, None)` (inbox upload, `video.upload`, the video only, no text), TikTok setting
   `draft` in `web/multipost.py`, post status `drafted` (= in the inbox, never "shared"; followed for 3 days until TikTok says it was posted). Never through the Zernio
-  key, never a half-sent Direct Post finished as a draft or the other way round. Official TikTok stays off for users. Tests: `test_tiktok_draft.py`. The review video:
+  key, never a half-sent Direct Post finished as a draft or the other way round. Tests: `test_tiktok_draft.py`. The review video:
   `docs/platform-approval/record_real.py record tiktok` (first `--dry-run`), storyboard `screencast.md`, `consent_windows.py` = the owner's key and "Filme al" windows.
+- Sign-in relay + TikTok for everybody (1.2.132): no app secret in the app, the repo, CI or the installer (`build_installer.check_secrets` stops the
+  build). `relay/worker.js` (Cloudflare Worker, free plan, `relay/README.md`) adds it to four fixed requests and keeps nothing; the app's side is
+  `relay.py` (`RelayDown` = "not now", never "signed out"). Only OUR apps use it; a user's own developer app goes to the platform directly.
+  `official.SWITCH` = approved (everybody may connect), `official.AUDITED` = may post for everybody to see. While `AUDITED["tiktok"]` is False every
+  clip through our connection is a draft (`platforms.tiktok_drafts_only`; last door `tiktok_init`), no `creator_info`, no direct-post choices; when TikTok's
+  audit is passed: that one line + a release. A user whose Zernio key posts to TikTok keeps that and sees no Connect. Never send a TikTok clip another way
+  by itself. TikTok tokens: 2 h, the refresh token changes every time (`_refresh_lock`). `scripts/relay_check.py` = live relay against `official.IDS`, a gate
+  of installer.yml. Tests: `test_relay.py` (the real worker through node, `relay_server.py`), E2E `tiktok_connect_check.py` (golden-path action).
 - Icons/logo come from `installer/make_icons.py` (one geometry; `frontend/src/components/Brand.tsx`
   and `backend/sharkyclips/web/splash.html` copy the same paths).
 - Settings folder: `~/.sharkyclips` (`config.config_dir()`); `migrate.py` moves an old `~/.clipforge`

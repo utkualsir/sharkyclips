@@ -419,6 +419,7 @@ def permissions(wait_s: float) -> int:
     """Connect Instagram once on a throwaway settings folder, list what was granted, then end the access at Meta and
     prove that it is gone. 0 = the right permissions, 2 = wrong ones. The token is never printed."""
     import requests
+    from relay_server import RelayServer
     from safe_delete import safe_rmtree
 
     from sharkyclips import platforms
@@ -428,6 +429,10 @@ def permissions(wait_s: float) -> int:
     home.mkdir()
     (home / "config.json").write_text(json.dumps({"workspace_dir": str(root / "ws"), "onboarding_done": True,
                                                   "ui_language": "en"}), encoding="utf-8")
+    # 1.2.132: the app knows the public id only; the owner's key file is read by a relay on this computer
+    relay = RelayServer(keys=keys_file("instagram"))
+    own = json.loads(keys_file("instagram").read_text(encoding="utf-8"))
+    ids = RelayServer.ids(root / "official-ids.json", reels={"app_id": own["reels"]["app_id"]})
     ok_cmd = root / "no_browser.py"
     ok_cmd.write_text("", encoding="utf-8")
     env = {**os.environ, "SHARKYCLIPS_HOME": str(home), "SHARKYCLIPS_NO_MIGRATE": "1",
@@ -435,7 +440,7 @@ def permissions(wait_s: float) -> int:
            "SHARKYCLIPS_NO_BROWSER": "1", "SHARKYCLIPS_NO_KEYCHAIN": "1", "SHARKYCLIPS_SUPERVISED": "1",
            "SHARKYCLIPS_LOL_EVENTS": "0", "SHARKYCLIPS_LOL_DEFAULT_PORT": "0", "SHARKYCLIPS_STUCK_GAMES": "0",
            "SHARKYCLIPS_YTDLP_AUTOUPDATE": "0", "SHARKYCLIPS_NO_LAUGH_DOWNLOAD": "1",
-           "SHARKYCLIPS_OFFICIAL_API": "reels", "SHARKYCLIPS_OFFICIAL_APPS": str(keys_file("instagram")),
+           "SHARKYCLIPS_OFFICIAL_API": "reels", "SHARKYCLIPS_OFFICIAL_APPS": str(ids), "SHARKYCLIPS_RELAY_ENDPOINT": relay.url,
            "BROWSER": f'"{Path(sys.executable).as_posix()}" "{ok_cmd.as_posix()}" %s',
            "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8"}
     os.environ.update({k: v for k, v in env.items() if k.startswith("SHARKYCLIPS_")})
@@ -465,6 +470,7 @@ def permissions(wait_s: float) -> int:
             D.log("the access is gone at Meta (error 190)" if code == 190 else
                   f"THE ACCESS MAY STILL EXIST (HTTP {r.status_code}, error {code})")
         srv.stop()
+        relay.close()
         safe_rmtree(root)
 
 

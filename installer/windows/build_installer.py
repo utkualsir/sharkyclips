@@ -236,21 +236,29 @@ def build_launcher(stage: Path, ver: str) -> None:
 # ------------------------------------------------------------------ checks + 5 ISCC
 
 
-def add_official_apps(stage: Path) -> None:
-    """1.2.103: SharkyClips' own TikTok / Instagram app keys (official.py) come only from the CI secret
-    SHARKYCLIPS_OFFICIAL_APPS_JSON, never from the repo. Without it the build simply has none (the
-    platforms then open their filled-in upload pages, as before approval)."""
-    import json as _json
+# 1.2.132: the secrets of SharkyClips' TikTok / Meta apps live at the relay only (relay/README.md)
+SECRET_VALUE = re.compile(r"""(?i)(?:client|app)[_-]?secret["']?\s*(?::|=|=>)\s*["'`]([A-Za-z0-9_\-]{16,})["'`]""")
+# the same without quotes, as settings files write it (a whole line NAME = value)
+SECRET_LINE = re.compile(r"(?im)^\s*[\w.-]*(?:client|app|tiktok|meta)[\w.-]*secret[\w.-]*\s*[=:]\s*([A-Za-z0-9_\-]{16,})\s*$")
+SETTINGS_TEXT = (".txt", ".toml", ".ini", ".cfg", ".yml", ".yaml", ".env", "")
+APP_TEXT = (".py", ".json", ".js", ".mjs", ".html", ".md", ".txt", ".toml", ".ini", ".cfg", ".yml", ".yaml", ".env", ".ps1", "")
 
-    raw = os.environ.get("SHARKYCLIPS_OFFICIAL_APPS_JSON", "").strip()
-    if not raw:
-        log("official apps: none in this build")
-        return
-    data = _json.loads(raw)
-    if not isinstance(data, dict) or not set(data) <= {"tiktok", "reels"}:
-        raise SystemExit("SHARKYCLIPS_OFFICIAL_APPS_JSON: expected {\"tiktok\": {...}, \"reels\": {...}}")
-    (stage / "backend" / "sharkyclips" / "official_apps.json").write_text(_json.dumps(data), encoding="utf-8")
-    log(f"official apps: {', '.join(sorted(data))}")
+
+def check_secrets(stage: Path) -> None:
+    """No TikTok / Meta app secret may ever ship: the build stops (and names the file, never the value)."""
+    if os.environ.get("SHARKYCLIPS_OFFICIAL_APPS_JSON", "").strip():
+        raise SystemExit("SHARKYCLIPS_OFFICIAL_APPS_JSON is set: app secrets belong to the relay only, never to a build")
+    bad = [p.relative_to(stage) for p in stage.rglob("official_apps*")]
+    for p in stage.rglob("*"):
+        if not p.is_file() or p.relative_to(stage).parts[0] in ("python", "ffmpeg") or p.suffix.lower() not in APP_TEXT:
+            continue
+        if p.name == GOOGLE_BUILTIN and p.parent == stage / "backend" / "sharkyclips":
+            continue  # Google's "Desktop app" client: public by Google's own rules, add_google_client
+        text = p.read_text(encoding="utf-8", errors="replace")
+        if SECRET_VALUE.search(text) or (p.suffix.lower() in SETTINGS_TEXT and SECRET_LINE.search(text)):
+            bad.append(p.relative_to(stage))
+    if bad:
+        raise SystemExit(f"refusing to ship an app secret: {sorted({b.as_posix() for b in bad})}")
 
 
 def add_google_client(stage: Path) -> None:
@@ -278,6 +286,7 @@ GOOGLE_BUILTIN = "builtin_google_client.json"
 
 def check_stage(stage: Path) -> None:
     """No secret may ever ship: no Google client, no token-like text in the app's own files."""
+    check_secrets(stage)
     bad = [p for p in stage.rglob("google_client.json")] + [p for p in stage.rglob("*.env")]
     if bad:
         raise SystemExit(f"refusing to ship: {bad}")
@@ -358,7 +367,6 @@ def main() -> None:
             head, sep, rest = text.partition("\n## [")
             log_md.write_text(f"{head}\n## [{ver}] - {time.strftime('%Y-%m-%d')}\n\nTest update {ver}.\n\n"
                               f"### Improved\n\n- Test update {ver}.\n{sep}{rest}", encoding="utf-8")
-    add_official_apps(stage)
     add_google_client(stage)
     check_stage(stage)
     log(f"stage: {dir_size(stage) / 1e6:.0f} MB in {time.time() - t0:.0f} s")

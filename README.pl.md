@@ -60,6 +60,10 @@ krok należy do ciebie. Jeśli połączysz własne darmowe konto Zernio, Instagr
 publikowane automatycznie. Zernio to usługa innej firmy i jest opcjonalna: pierwsze dwa konta są tam
 darmowe, a film przechodzi przez jej serwer.
 
+Jeśli połączysz konto TikTok, film trafia do TikToka jako szkic: kopiujesz tekst tutaj, wklejasz go
+w TikToku na telefonie i tam publikujesz. Logowanie do TikToka i Instagrama przechodzi przez naszą
+małą usługę, która niczego nie przechowuje; twoje filmy nigdy przez nią nie przechodzą.
+
 ### Linki z Kicka, Twitcha i YouTube
 Wklej link do minionego streamu. SharkyClips sprawdza prawdziwą długość, pomija reklamy i wznawia
 przerwane pobieranie. Do filmów tylko dla subskrybentów może użyć logowania z twojej przeglądarki.
@@ -194,6 +198,9 @@ więc Google może pokazać ekran ostrzeżenia, zanim udzielisz zgody. Dopóki a
 testowym Google, Google pozwala połączyć się najwyżej 100 osobom. Jeśli nie możesz się połączyć,
 użyj własnego darmowego projektu Google: Ustawienia > YouTube > **Zaawansowane: użyj własnego
 projektu Google**. Ma on własne limity.
+
+Jeśli połączysz konto TikTok, film trafia do TikToka jako szkic: kopiujesz tekst tutaj, wklejasz go
+w TikToku na telefonie i tam publikujesz.
 
 **Jakie gry zna?**
 League of Legends (z danymi meczu) i Delta Force, odczytywane z ekranu gry. Valorant, CS2, Fortnite,

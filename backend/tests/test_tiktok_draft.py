@@ -22,6 +22,7 @@ LANGS = ("en", "tr", "es", "pt", "de", "fr", "hu", "ru", "ar", "zh", "ja", "pl")
 @pytest.fixture
 def tt(platforms_fake, monkeypatch):  # noqa: F811
     monkeypatch.setenv("SHARKYCLIPS_OFFICIAL_API", "tiktok")
+    monkeypatch.setenv("SHARKYCLIPS_OFFICIAL_AUDITED", "tiktok")  # drafts next to posts; before the audit: test_relay.py
     platforms_fake.state["privacy_options"] = ["PUBLIC_TO_EVERYONE", "SELF_ONLY"]
     c = _client()
     _connect_tiktok(c, platforms_fake)
@@ -135,7 +136,7 @@ def test_a_draft_never_becomes_a_public_post_through_the_own_key(tt, monkeypatch
     exc = PF.api_error("tiktok", "x", None, "access_token_invalid", 401)
     assert not MP._service_instead(project, "c01", "tiktok", exc)
     PF.record(project, "c01", "tiktok", settings={"privacy": "PUBLIC_TO_EVERYONE", "draft": False})
-    assert MP._service_instead(project, "c01", "tiktok", exc)
+    assert not MP._service_instead(project, "c01", "tiktok", exc)  # 1.2.132: nor a post
 
 
 def test_the_share_board_plans_a_draft_without_the_music_confirmation(tt):
@@ -160,11 +161,11 @@ def test_the_share_board_plans_a_draft_without_the_music_confirmation(tt):
     assert _done(project)["status"] == "published" and len(fake.state["tt_drafts"]) == 1
 
 
-def test_the_official_connection_stays_closed_for_users(monkeypatch):
+def test_approved_is_not_audited(monkeypatch):
     monkeypatch.delenv("SHARKYCLIPS_OFFICIAL_API", raising=False)
-    assert official.SWITCH["tiktok"] is False and "tiktok" not in official.BEFORE_APPROVAL
-    monkeypatch.setattr(official, "app", lambda p: {"client_key": "k", "client_secret": "s"})
-    assert not official.enabled("tiktok")  # keys alone open nothing
+    monkeypatch.setenv("SHARKYCLIPS_OFFICIAL_APPS", "")
+    monkeypatch.setitem(official.IDS, "tiktok", {"client_key": "k"})
+    assert official.enabled("tiktok") and not official.audited("tiktok")  # everybody connects, only drafts go
 
 
 def test_words_in_12_languages():
@@ -206,6 +207,7 @@ def test_signed_out_a_ticked_draft_is_prepared_and_never_goes_through_the_own_ke
     MP.save_clip_store(project, "c01", tiktok={"draft": True})
     monkeypatch.setattr(PF, "mode", lambda p: "service" if p == "tiktok" else "semi")
     monkeypatch.setattr(PF, "tiktok_can_draft", lambda: False)
+    monkeypatch.setattr(PF, "official_connected", lambda p: False)
     monkeypatch.setattr(servicepost, "run", lambda *a, **k: pytest.fail("sent through the own key"), raising=False)
     plan = SH.plan(project, {"clips": ["c01"], "platforms": ["tiktok"]})
     assert plan["rows"][0]["platforms"][0]["by_hand"] and not plan["tiktok_line"]

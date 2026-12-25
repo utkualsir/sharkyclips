@@ -41,6 +41,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: The live sign-in relay serves the apps this version names (1.2.132)
+        run: python3 scripts/relay_check.py
       - name: Wait for CI
         run: python3 scripts/release.py gate
 
@@ -188,8 +190,6 @@ jobs:
           & $iscc /? | Select-Object -First 2
       - name: Build the installer
         env:
-          # 1.2.103: SharkyClips' own TikTok / Instagram app keys (empty until the platforms approve the app)
-          SHARKYCLIPS_OFFICIAL_APPS_JSON: ${{ inputs.release && secrets.SHARKYCLIPS_OFFICIAL_APPS_JSON || '' }}
           # 1.2.104: SharkyClips' own Google client: one-click YouTube for everyone who installs (never in the repo)
           SHARKYCLIPS_GOOGLE_CLIENT_JSON: ${{ inputs.release && secrets.SHARKYCLIPS_GOOGLE_CLIENT_JSON || '' }}
         run: python installer/windows/build_installer.py

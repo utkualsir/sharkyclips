@@ -13,7 +13,7 @@ import pytest
 
 import shortfile
 from fake_services import UKEY, ZKEY, FakeServices, account
-from sharkyclips import config, platforms as PF, services as SV, shortsfmt
+from sharkyclips import config, official, platforms as PF, services as SV, shortsfmt
 from test_multipost import _client, _rec, _rendered, _tick
 from test_publishing import _idle, _project, _ready, _wait, cfg, yt  # noqa: F401
 from test_share_everywhere import _done, _everywhere, helped  # noqa: F401
@@ -221,7 +221,9 @@ def test_a_signed_out_account_is_noticed_once(fake):
 
 def test_the_order_official_then_the_key_then_the_helped_way(fake, monkeypatch):
     assert PF.mode("reels") == PF.mode("tiktok") == PF.mode("facebook") == "service"
-    monkeypatch.setattr(PF, "official_connected", lambda n: n == "tiktok")  # our TikTok app gets approved one day
+    monkeypatch.setattr(PF, "official_connected", lambda n: n == "tiktok")
+    assert PF.mode("tiktok") == "service"  # 1.2.132: our own connection only sends drafts yet: your key keeps posting
+    monkeypatch.setitem(official.AUDITED, "tiktok", True)  # TikTok's audit is passed one day
     assert PF.mode("tiktok") == "api" and PF.mode("reels") == "service"
     monkeypatch.undo()
     SV.forget("zernio")
@@ -363,10 +365,9 @@ def test_too_late_to_cancel_is_never_called_cancelled(fake, monkeypatch):
     assert r["status"] == "failed" and r["error"]["code"] == "check_first" and SP.in_flight(r)
 
 
-@pytest.mark.parametrize("privacy,goes", [("SELF_ONLY", False), ("MUTUAL_FOLLOW_FRIENDS", False),
-                                          ("PUBLIC_TO_EVERYONE", True), (None, False)])
-def test_a_private_tiktok_never_falls_back_to_the_public_only_key(monkeypatch, privacy, goes):
-    """1.2.121: TikTok's own connection signed out -> the own key took over, but Zernio's TikTok connections
+@pytest.mark.parametrize("privacy", ["SELF_ONLY", "MUTUAL_FOLLOW_FRIENDS", "PUBLIC_TO_EVERYONE", None])
+def test_tiktok_never_falls_back_to_the_public_only_key(monkeypatch, privacy):
+    """1.2.132: never, whatever was chosen. 1.2.121: TikTok's own connection signed out -> the own key took over, but Zernio's TikTok connections
     post for everyone only: an "only me" post went out public without the "everybody can see it" line."""
     from sharkyclips.web import multipost as MP
 
@@ -374,7 +375,8 @@ def test_a_private_tiktok_never_falls_back_to_the_public_only_key(monkeypatch, p
     monkeypatch.setattr(MP, "_rec", lambda p, c, pf: rec)
     monkeypatch.setattr(SV, "ready", lambda pf: True)
     exc = PF.PlatformError("Signed out.", None, "tiktok", "auth", "auth", None)
-    assert MP._service_instead(None, "c01", "tiktok", exc) is goes
+    assert MP._service_instead(None, "c01", "tiktok", exc) is False
+    assert MP._service_instead(None, "c01", "reels", exc) is True  # the others as before
 
 
 def test_a_cancel_while_the_post_is_on_its_way_never_deletes_it(fake, monkeypatch):

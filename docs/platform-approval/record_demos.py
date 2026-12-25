@@ -514,6 +514,7 @@ def main(argv: list[str] | None = None, consent=None) -> int:
             return 4
     from fake_platforms import FakePlatforms
     from fake_youtube import FakeYouTube
+    from relay_server import RelayServer
     from safe_delete import safe_rmtree
 
     t0 = time.time()
@@ -539,9 +540,7 @@ def main(argv: list[str] | None = None, consent=None) -> int:
         "perf_pause_video": False, "perf_pause_fullscreen": False, "perf_pause_busy": False,
         "full_upload_default": False, **({"publish_targets": ["tiktok"]} if only == ["tiktok"] else {})}}), encoding="utf-8")
     real = consent is not None and not consent.dry
-    keys = root / "official_apps.json"
-    keys.write_text(json.dumps({"tiktok": {"client_key": "sbawdemo0000", "client_secret": "demo"},
-                                "reels": {"app_id": "100000000000000", "app_secret": "demo"}}), encoding="utf-8")
+    keys = root / "official-ids.json"  # 1.2.132: public ids only; the secret is at the relay, here a local one
     google_client = root / "google_client.json"
     google_client.write_text(json.dumps({"installed": {"client_id": "100000000000-demo.apps.googleusercontent.com",
                                                        "client_secret": "demo", "project_id": "sharkyclips"},
@@ -567,6 +566,13 @@ def main(argv: list[str] | None = None, consent=None) -> int:
     global PICTURE, RECORDER_KEY, AUTO
     if consent is not None and consent.dry:
         RECORDER_KEY, AUTO = None, True  # the plain window shows the stand-ins, and they press their own button
+    if real and only != ["google"]:  # the owner's keys stay in their own file: only the relay on this computer reads it
+        relay = RelayServer(keys=consent.keys)
+        own = json.loads(consent.keys.read_text(encoding="utf-8"))
+        RelayServer.ids(keys, **{p: {f: own[p][f]} for p, f in (("tiktok", "client_key"), ("reels", "app_id")) if p in own})
+    else:
+        relay = RelayServer(pf_front.url)
+        RelayServer.ids(keys)
     PICTURE = picture()
     fake.state["avatar_url"] = f"{pf_front.url}/demo/avatar.png"
     yt.avatar = fake.state["avatar_url"]
@@ -576,7 +582,8 @@ def main(argv: list[str] | None = None, consent=None) -> int:
            "SHARKYCLIPS_LOL_EVENTS": "0", "SHARKYCLIPS_LOL_DEFAULT_PORT": "0", "SHARKYCLIPS_STUCK_GAMES": "0",
            "SHARKYCLIPS_YTDLP_AUTOUPDATE": "0", "SHARKYCLIPS_VOD_COOKIES": "none", "SHARKYCLIPS_VOD_CAPTURE": "0",
            "SHARKYCLIPS_OFFICIAL_API": "tiktok" if only == ["tiktok"] else "tiktok,reels",
-           "SHARKYCLIPS_OFFICIAL_APPS": str(keys),
+           "SHARKYCLIPS_OFFICIAL_APPS": str(keys), "SHARKYCLIPS_RELAY_ENDPOINT": relay.url,
+           "SHARKYCLIPS_OFFICIAL_AUDITED": "tiktok",  # counts on the fake TikTok only: the direct-post scenes
            "SHARKYCLIPS_OFFICIAL_RELAY": f"{pf_front.url}/relay/instagram",
            "SHARKYCLIPS_TIKTOK_ENDPOINT": pf_front.url, "SHARKYCLIPS_IG_ENDPOINT": pf_front.url,
            "SHARKYCLIPS_FB_ENDPOINT": pf_front.url, "SHARKYCLIPS_YT_ENDPOINT": g_front.url,
@@ -586,7 +593,8 @@ def main(argv: list[str] | None = None, consent=None) -> int:
         for k in ("TIKTOK_ENDPOINT", "IG_ENDPOINT", "FB_ENDPOINT", "YT_ENDPOINT", "OFFICIAL_RELAY"):
             env.pop(f"SHARKYCLIPS_{k}")
             os.environ.pop(f"SHARKYCLIPS_{k}", None)
-        env["SHARKYCLIPS_SHARED_CLIENT" if only == ["google"] else "SHARKYCLIPS_OFFICIAL_APPS"] = str(consent.keys)
+        if only == ["google"]:
+            env["SHARKYCLIPS_SHARED_CLIENT"] = str(consent.keys)
         env["SHARKYCLIPS_OFFICIAL_API"] = {"tiktok": "tiktok", "instagram": "reels"}.get(only[0], "")
     # this process too (signed_out() revokes tokens): only ever the fake servers
     os.environ.update({k: v for k, v in env.items() if k.startswith("SHARKYCLIPS_")})
@@ -633,6 +641,7 @@ def main(argv: list[str] | None = None, consent=None) -> int:
         if consent is not None:
             consent.sign_out(srv)
         srv.stop()
+        relay.close()
         pf_front.close()
         g_front.close()
         fake.close()
