@@ -132,6 +132,33 @@ function SocialButton({ a, onDone }: { a: SimpleAccount; onDone: () => void }) {
   );
 }
 
+/** 1.2.132: SharkyClips' own connection on the cards of the full Settings and the connect window; nothing when it can't be used. */
+export function OfficialConnect({ p, onDone }: { p: Social; onDone: () => void }) {
+  const { t } = useI18n();
+  const [a, setA] = useState<SimpleAccount | null>(null);
+  const load = useCallback(() => {
+    accountsApi
+      .simple()
+      .then((x) => setA(x[p]))
+      .catch(() => {});
+  }, [p]);
+  useEffect(() => {
+    load();
+    window.addEventListener("sc-accounts", load);
+    return () => window.removeEventListener("sc-accounts", load);
+  }, [load]);
+  if (!a || a.connected || !a.can_connect) return null;
+  return (
+    <div className="acc-official" data-testid={`acc-official-${p}`}>
+      {(a.note?.message || a.drafts_only) && <p className="acc-note">{a.note?.message ? noteText(a.note) : t("mp.tt_draft_only")}</p>}
+      <div className="acc-actions">
+        <SocialButton a={a} onDone={() => (load(), onDone())} />
+      </div>
+      <p className="acc-note">{t("acc.relay_note")}</p>
+    </div>
+  );
+}
+
 function Disconnect({ p, onDone }: { p: Target; onDone: () => void }) {
   const { t } = useI18n();
   const toast = useToast();

@@ -2160,7 +2160,7 @@ const zh: Record<string, string> = {
   // 1.2.36 accounts + one Publish button for three platforms
   "acc.guide": "设置指南",
   "acc.title": "账号",
-  "acc.simple_lede": "连接一次，YouTube 一键发布。其他平台都已备好，最后一步由您完成。有了免费的 Zernio 账号，Instagram 和 TikTok 也会自动发布。",
+  "acc.simple_lede": "连接一次，YouTube 一键发布。其他平台都已备好，最后一步由你完成。有了免费的 Zernio 账号，Instagram 和 TikTok 也会自动发布。",
   "acc.relay_note": "连接 TikTok、Instagram 或 Facebook 时，登录代码和访问密钥会经过 SharkyClips 的小型登录服务。它不保存任何内容。你的视频会从电脑直接发送到平台。",
   "acc.simple_disconnect_q": "断开 {name}？SharkyClips 将不再在那里发布，并从这台电脑删除从 {name} 读取的数据。",
   "acc.simple_connect": "连接",
@@ -2170,7 +2170,7 @@ const zh: Record<string, string> = {
   "acc.simple_filled": "分享时会打开已填好的上传页面，你只需点“发布”。",
   "ss.yt_waits": "重新连接后上传",
   "ytc.signed_out_waits": "你的分享会等待，然后自动发布。",
-  "acc.lede": "连接一次，YouTube 一键发布。其他平台都已备好，最后一步由您完成。有了免费的 Zernio 账号，Instagram 和 TikTok 也会自动发布。登录信息在这台电脑上加密保存。",
+  "acc.lede": "连接一次，YouTube 一键发布。其他平台都已备好，最后一步由你完成。有了免费的 Zernio 账号，Instagram 和 TikTok 也会自动发布。登录信息在这台电脑上加密保存。",
   "acc.yt_body": "连接你的频道：用 Google 一键完成。",
   "acc.pill_ok": "已连接",
   "acc.pill_attention_expires": "即将过期",

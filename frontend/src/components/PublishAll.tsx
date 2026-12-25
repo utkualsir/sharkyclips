@@ -853,7 +853,11 @@ export function PublishDialog({
                 <header className="mp-preview-head">
                   <PlatformIcon p={p} size={16} /> <b>{TARGET_NAME[p]}</b>
                   <LengthChip p={p} view={view} />
-                  {p !== "youtube" && (
+                  {p === "tiktok" && view.modes?.[p] === "api" && (view.tiktok?.draft_only || view.tiktok?.draft) ? (
+                    <span className="mp-chip mp-mode-semi" title={t("mp.tt_draft_only")}>
+                      <Icon name="copy" size={12} /> {t("pub.status.draft")}
+                    </span>
+                  ) : p !== "youtube" && (
                     <span className={`mp-chip mp-mode-${isAuto(view.modes?.[p]) ? "api" : "semi"}`} title={t(view.modes?.[p] === "browser" ? "tts.chip_hint" : view.modes?.[p] === "api" ? "mp.mode_api_hint" : "mp.mode_semi_hint", { name: TARGET_NAME[p] })}>
                       <Icon name={isAuto(view.modes?.[p]) ? "zap" : "copy"} size={12} /> {t(isAuto(view.modes?.[p]) ? "mp.mode_api" : "mp.mode_semi")}
                     </span>

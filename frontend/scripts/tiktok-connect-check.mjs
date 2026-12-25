@@ -40,7 +40,7 @@ async function readable(sel) {
     const out = [];
     for (const el of document.querySelectorAll(`${s} *`)) {
       const b = el.getBoundingClientRect();
-      if (!b.width || el.closest("svg, .sr-only")) continue;
+      if (!b.width || el.closest("svg, .sr-only, .visually-hidden")) continue;
       const cut = getComputedStyle(el).overflowX !== "visible" && el.scrollWidth > el.clientWidth + 1;
       if (cut && el.textContent.trim()) out.push(`cut off: ${el.textContent.trim().slice(0, 50)}`);
     }
@@ -63,6 +63,37 @@ await page.route("**/api/platforms/tiktok/official/connect", async (route) => {
   const r = await route.fetch({ postData: JSON.stringify({ open: false }) });
   return route.fulfill({ response: r });
 });
+/** The full Settings (all tools): the same promise there, and never "Automatic" while clips only go as drafts. */
+async function fullCard(connected) {
+  const mode = (m) => fetch(`${base}/api/easy/settings`, { method: "PUT", headers: { ...H, "Content-Type": "application/json" }, body: JSON.stringify({ mode: m }) });
+  check((await mode("pro")).ok, "the full tools are on");
+  try {
+    await page.goto("about:blank");
+    await page.goto(`${base}/#/settings`);
+    const card = page.locator("article.acc-card.pf-accent-tiktok");
+    await card.scrollIntoViewIfNeeded();
+    if (connected) {
+      const draft = card.getByRole("radio", { name: say("pub.status.draft"), exact: true });
+      await draft.waitFor();
+      check((await draft.getAttribute("aria-checked")) === "true" && (await card.innerText()).includes(say("mp.tt_draft_only")), "the full card says: as a draft");
+      check(!(await card.getByRole("radio", { name: say("tts.auto"), exact: true }).count()), "and never Automatic");
+      const [tab] = await Promise.all([context.waitForEvent("page"), card.getByRole("button", { name: say("acc.reconnect"), exact: true }).click()]);
+      check(/authorize|callback/.test(await tab.waitForURL(/authorize|callback/).then(() => tab.url())), "Reconnect opens TikTok's page, no developer form");
+      await tab.close();
+    } else {
+      await id("acc-official-tiktok").getByRole("button", { name: say("acc.simple_connect"), exact: true }).waitFor();
+      check((await id("acc-official-tiktok").innerText()).includes(say("mp.tt_draft_only")), "the full card has Connect, and says: as a draft");
+    }
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await card.screenshot({ path: join(shots, `${lang}-card-${connected ? "on" : "off"}-${width}.png`) });
+      await readable("article.acc-card.pf-accent-tiktok");
+    }
+  } finally {
+    await mode("easy");
+    await page.goto("about:blank");
+  }
+}
 const connect = () => row().getByRole("button", { name: say("acc.simple_connect"), exact: true });
 
 try {
@@ -75,6 +106,7 @@ try {
     check(/SharkyClips/.test(await page.locator(".toast").first().innerText()), `and it says why: ${(await page.locator(".toast").first().innerText()).replace(/\s+/g, " ")}`);
     check(await connect().isVisible(), "Connect is there for another try");
     await shot("toast");
+    await fullCard(false);
   }
   if (step === "connect") {
     await accounts();
@@ -89,6 +121,7 @@ try {
       await page.locator(".sacc").screenshot({ path: join(shots, `${lang}-accounts-${width}.png`) });
       await readable(".sacc");
     }
+    await fullCard(true);
   }
   if (step === "share" || step === "expired") {
     const b = await (await fetch(`${base}/api/share/${PID}`, { headers: H })).json();

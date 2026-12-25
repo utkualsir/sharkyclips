@@ -2190,7 +2190,7 @@ const hu: Record<string, string> = {
   // 1.2.36 accounts + one Publish button for three platforms
   "acc.guide": "Beállítási útmutató",
   "acc.title": "Fiókok",
-  "acc.simple_lede": "Egyszer kösse be, és a YouTube egy kattintással megy. A többinél minden készen áll, az utolsó lépés az Öné. Ingyenes Zernio-fiókkal az Instagram és a TikTok is magától megy ki.",
+  "acc.simple_lede": "Egyszer kösd be, és a YouTube egy kattintással megy. A többinél minden készen áll, az utolsó lépés a tiéd. Ingyenes Zernio-fiókkal az Instagram és a TikTok is magától megy ki.",
   "acc.relay_note": "Amikor a TikTokot, az Instagramot vagy a Facebookot csatlakoztatod, a bejelentkezési kód és a hozzáférési kulcs a SharkyClips kis bejelentkezési szolgáltatásán megy át. Ez semmit sem tárol. A videóid közvetlenül a gépedről mennek a platformra.",
   "acc.simple_disconnect_q": "Leválasztod: {name}? A SharkyClips nem tesz közzé többé ott, és törli erről a gépről, amit a(z) {name} oldalról olvasott.",
   "acc.simple_connect": "Csatlakoztatás",
@@ -2200,7 +2200,7 @@ const hu: Record<string, string> = {
   "acc.simple_filled": "Megosztáskor a feltöltési oldal kitöltve nyílik meg. Csak a Közzététel gombot kell megnyomnod.",
   "ss.yt_waits": "Újracsatlakozás után feltöltődik",
   "ytc.signed_out_waits": "A megosztásaid várnak, és maguktól mennek ki.",
-  "acc.lede": "Egyszer kösse be, és a YouTube egy kattintással megy. A többinél minden készen áll, az utolsó lépés az Öné. Ingyenes Zernio-fiókkal az Instagram és a TikTok is magától megy ki. A bejelentkezések titkosítva maradnak ezen a gépen.",
+  "acc.lede": "Egyszer kösd be, és a YouTube egy kattintással megy. A többinél minden készen áll, az utolsó lépés a tiéd. Ingyenes Zernio-fiókkal az Instagram és a TikTok is magától megy ki. A bejelentkezések titkosítva maradnak ezen a gépen.",
   "acc.yt_body": "Kösd össze a csatornádat: egy kattintás a Google-lel.",
   "acc.pill_ok": "Csatlakoztatva",
   "acc.pill_attention_expires": "Hamarosan lejár",

@@ -9,6 +9,7 @@ import { useToast } from "../toast";
 import { Icon } from "./Icons";
 import { OwnKeys } from "./OwnKeys";
 import { PlatformIcon } from "./PlatformIcons";
+import { OfficialConnect } from "./SimpleAccounts";
 import { AutoSwitch, TikTokStudioBox } from "./TikTokStudio";
 import { CopyButton, Modal, Sep } from "./ui";
 import { ConnectYoutube, YoutubeAccount } from "./YoutubeConnect";
@@ -346,6 +347,15 @@ function SocialCard({ a, quota, onChange }: { a: Account; quota: Quota | null | 
       toast({ kind: "err", text: e.message, hint: e.hint });
     }
   };
+  // 1.2.132: our own connection is renewed on the platform's page, never with a developer app's keys
+  const again = async () => {
+    try {
+      const r = await accountsApi.officialConnect(p);
+      if (!r.opened) window.open(r.url, "_blank", "noopener");
+    } catch (e: any) {
+      toast({ kind: "err", text: e.message, hint: e.hint });
+    }
+  };
   const check = async () => {
     try {
       await accountsApi.check(p);
@@ -363,6 +373,7 @@ function SocialCard({ a, quota, onChange }: { a: Account; quota: Quota | null | 
         <h3 id={`acc-${p}`}>{TARGET_NAME[p]}</h3>
         <StatusPill a={a} />
       </header>
+      {!a.connected && <OfficialConnect p={p} onDone={onChange} />}
       {p === "tiktok" && <TikTokStudioBox a={a} onChange={() => (accountsChanged(), onChange())} />}
       {a.connected && !viaBrowser && (
         <div className="acc-who">
@@ -384,9 +395,9 @@ function SocialCard({ a, quota, onChange }: { a: Account; quota: Quota | null | 
           <Icon name="alert" size={14} /> {a.health.message || t(`acc.why_${a.health.reason === "expires" ? "expires" : a.health.reason === "scope" ? "scope" : "attention"}`, { name: TARGET_NAME[p] })}
         </p>
       )}
-      {p === "tiktok" && a.connected && !viaBrowser && !a.audited && (
+      {p === "tiktok" && a.connected && !viaBrowser && !a.audited && !a.official && (
         <p className="acc-note" role="note">
-          <Icon name="eye" size={14} /> {t(a.official ? "mp.tt_draft_only" : "acc.tt_unaudited")}
+          <Icon name="eye" size={14} /> {t("acc.tt_unaudited")}
         </p>
       )}
       {p === "reels" && a.connected && !a.audited && a.meta_off === false && (
@@ -396,7 +407,7 @@ function SocialCard({ a, quota, onChange }: { a: Account; quota: Quota | null | 
       )}
       {a.connected && !viaBrowser && (
         <div className="acc-actions">
-          <button className="btn btn-sm" onClick={() => setSetup((v) => !v)} aria-expanded={setup}>
+          <button className="btn btn-sm" onClick={a.official ? again : () => setSetup((v) => !v)} aria-expanded={a.official ? undefined : setup}>
             <Icon name="refresh" /> {t("acc.reconnect")}
           </button>
           <button className="btn btn-sm btn-ghost" onClick={check}>

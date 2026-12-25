@@ -4404,6 +4404,7 @@ a.edit-note:hover { text-decoration: underline; }
 .acc-note { margin: 0; font-size: var(--fs-sm); display: flex; gap: 6px; align-items: flex-start; color: var(--muted); }
 .acc-note-warn { color: var(--warn); }
 .acc-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.acc-official { display: grid; gap: 10px; }
 .acc-audit { display: flex; gap: 7px; align-items: flex-start; font-size: var(--fs-sm); color: var(--muted); cursor: pointer; }
 .acc-audit input { accent-color: var(--gold); margin-top: 2px; }
 .acc-setup { display: grid; gap: 10px; min-width: 0; }

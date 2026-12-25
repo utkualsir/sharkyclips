@@ -1,6 +1,6 @@
 """Golden path (1.2.80, docs/core-flow-fix.md): the app's main job, end to end, on the real app.
 
-    python backend/tests/e2e/golden_path.py [--port 8191] [--model base] [--timeout 1500]
+    python backend/tests/e2e/golden_path.py [--port 8191] [--model small] [--timeout 1500]
 
 Starts the real SharkyClips server (cli.py serve) on a throwaway settings folder whose job list
 already holds a finished job (as every real install's does: that is what broke the Easy drop in
@@ -65,10 +65,10 @@ def env_for(home: Path, google: str, meta: str = "", relay: str = "") -> dict:
     if meta:
         RelayServer.ids(ids)
     env = {k: v for k, v in os.environ.items() if not k.startswith("SHARKYCLIPS_OFFICIAL")}  # owner mode needs no switch
-    fake = {"SHARKYCLIPS_TIKTOK_ENDPOINT": meta, "SHARKYCLIPS_IG_ENDPOINT": meta, "SHARKYCLIPS_FB_ENDPOINT": meta,
-            "SHARKYCLIPS_OFFICIAL_RELAY": f"{meta}/relay/instagram"} if meta else {}
+    fake = {"SHARKYCLIPS_TIKTOK_ENDPOINT": meta, "SHARKYCLIPS_IG_ENDPOINT": meta, "SHARKYCLIPS_FB_ENDPOINT": meta} if meta else {}
     return {**env, **fake, "SHARKYCLIPS_OFFICIAL_APPS": str(ids),
-            "SHARKYCLIPS_RELAY_ENDPOINT": relay or "http://127.0.0.1:9",  # never the real one "SHARKYCLIPS_HELP_LOG": str(home / "helped.jsonl"),
+            "SHARKYCLIPS_RELAY_ENDPOINT": relay or "http://127.0.0.1:9",  # never the real one
+            "SHARKYCLIPS_HELP_LOG": str(home / "helped.jsonl"),
             "SHARKYCLIPS_ASSIST_DEFAULT": "semi",  # never the real TikTok / Instagram page in this computer's browser
             "SHARKYCLIPS_HOME": str(home), "SHARKYCLIPS_NO_MIGRATE": "1",
             "SHARKYCLIPS_PHONE_LINK_IP": "127.0.0.1",  # the phone of the check is on this computer
@@ -92,7 +92,7 @@ def connect_channel() -> None:
     st = youtube.finish_auth(q["code"], q["state"])
     assert st["connected"], st
     print("connected", st["channel"]["title"], flush=True)
-    if not os.environ.get("SHARKYCLIPS_OFFICIAL_RELAY"):
+    if not os.environ.get("SHARKYCLIPS_FB_ENDPOINT"):
         return
     from sharkyclips import platforms as PF
 
@@ -371,7 +371,8 @@ def main() -> int:
             dest = os.environ.get("GOLDEN_ARTIFACTS")
             if dest:
                 shutil.copytree(shots, Path(dest) / "shots", dirs_exist_ok=True)
-                shutil.copy(server_log, Path(dest) / "server.log")
+                if server_log.exists():
+                    shutil.copy(server_log, Path(dest) / "server.log")
         if not args.keep:
             safe_rmtree(root)
         else:

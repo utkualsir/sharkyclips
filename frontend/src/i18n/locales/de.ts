@@ -2215,7 +2215,7 @@ const de: Record<string, string> = {
   // 1.2.36 accounts + one Publish button for three platforms
   "acc.guide": "Einrichtungsanleitung",
   "acc.title": "Konten",
-  "acc.simple_lede": "Einmal verbinden, dann geht YouTube mit einem Klick. Bei den anderen ist alles fertig, den letzten Schritt machen Sie. Mit einem kostenlosen Zernio-Konto gehen auch Instagram und TikTok von selbst raus.",
+  "acc.simple_lede": "Einmal verbinden, dann geht YouTube mit einem Klick. Bei den anderen ist alles fertig, den letzten Schritt machst du. Mit einem kostenlosen Zernio-Konto gehen auch Instagram und TikTok von selbst raus.",
   "acc.relay_note": "Wenn du TikTok, Instagram oder Facebook verbindest, laufen der Anmeldecode und der Zugriffsschlüssel über den kleinen Anmeldedienst von SharkyClips. Er speichert nichts. Deine Videos gehen direkt von deinem Computer zur Plattform.",
   "acc.simple_disconnect_q": "{name} trennen? SharkyClips postet dort nicht mehr und löscht, was es von {name} gelesen hat, von diesem Computer.",
   "acc.simple_connect": "Verbinden",
@@ -2225,7 +2225,7 @@ const de: Record<string, string> = {
   "acc.simple_filled": "Beim Teilen öffnet sich die Upload-Seite fertig ausgefüllt. Du drückst nur noch Posten.",
   "ss.yt_waits": "Geht hoch, sobald du neu verbindest",
   "ytc.signed_out_waits": "Deine Beiträge warten und gehen von selbst raus.",
-  "acc.lede": "Einmal verbinden, dann geht YouTube mit einem Klick. Bei den anderen ist alles fertig, den letzten Schritt machen Sie. Mit einem kostenlosen Zernio-Konto gehen auch Instagram und TikTok von selbst raus. Anmeldungen bleiben verschlüsselt auf diesem PC.",
+  "acc.lede": "Einmal verbinden, dann geht YouTube mit einem Klick. Bei den anderen ist alles fertig, den letzten Schritt machst du. Mit einem kostenlosen Zernio-Konto gehen auch Instagram und TikTok von selbst raus. Anmeldungen bleiben verschlüsselt auf diesem PC.",
   "acc.yt_body": "Verbinde deinen Kanal: ein Klick mit Google.",
   "acc.pill_ok": "Verbunden",
   "acc.pill_attention_expires": "Läuft bald ab",

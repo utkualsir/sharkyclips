@@ -86,7 +86,7 @@ Du kannst dein TikTok-Konto jetzt mit einem Klick verbinden. Deine Clips gehen a
 
 ### Neu
 - Unter Einstellungen > Konten gibt es für alle einen Knopf "Verbinden" für TikTok.
-- Beim Teilen landet das Video als Entwurf in deinem TikTok-Posteingang. Kopiere den Text hier, füge ihn in TikTok ein und poste dort.
+- Beim Teilen landet das Video als Entwurf in deinem TikTok-Postfach. Kopiere den Text hier, füge ihn in TikTok ein und poste dort.
 - TikTok nimmt von SharkyClips vorerst nur Entwürfe an. Direktes Posten kann nach der nächsten Prüfung durch TikTok kommen.
 - TikTok erlaubt 5 offene Entwürfe in 24 Stunden. SharkyClips sagt dir, wenn du diese Grenze erreichst.
 
@@ -120,13 +120,13 @@ Tu peux maintenant connecter ton compte TikTok en un clic. Tes clips arrivent da
 <details><summary>Magyar</summary>
 
 <!-- lang:hu -->
-Mostantól egy kattintással csatlakoztathatod a TikTok-fiókodat. A klipjeid vázlatként kerülnek a TikTokra, az utolsó lépést a telefonodon teszed meg.
+Mostantól egy kattintással csatlakoztathatod a TikTok-fiókodat. A klipjeid piszkozatként kerülnek a TikTokra, az utolsó lépést a telefonodon teszed meg.
 
 ### Új
 - A Beállítások > Fiókok alatt mindenkinek van "Csatlakoztatás" gomb a TikTokhoz.
-- Megosztáskor a videó vázlatként a TikTok-postaládádba kerül. Másold ki itt a szöveget, illeszd be a TikTokba, és ott tedd közzé.
-- A TikTok egyelőre csak vázlatokat fogad a SharkyClipstől. A közvetlen közzététel a TikTok következő ellenőrzése után jöhet.
-- A TikTok 24 óra alatt 5 várakozó vázlatot enged. A SharkyClips szól, ha eléred ezt a határt.
+- Megosztáskor a videó piszkozatként a TikTok-postaládádba kerül. Másold ki itt a szöveget, illeszd be a TikTokba, és ott tedd közzé.
+- A TikTok egyelőre csak piszkozatokat fogad a SharkyClipstől. A közvetlen közzététel a TikTok következő ellenőrzése után jöhet.
+- A TikTok 24 óra alatt 5 várakozó piszkozatot enged. A SharkyClips szól, ha eléred ezt a határt.
 
 ### Fejlesztések
 - A SharkyClips titkos kulcsai már nincsenek az alkalmazásban. A TikTok- és Instagram-bejelentkezés most egy kis szolgáltatásunkon megy át, amely semmit sem tárol. A videóid továbbra is közvetlenül a gépedről mennek a platformra.

@@ -149,6 +149,7 @@ export function AutoSwitch({ a, onChange }: { a: Account; onChange: () => void }
   const mode: PostMode = a.mode ?? "semi";
   const assist = mode === "assist";
   const auto = isAuto(mode);
+  const drafts = p === "tiktok" && !viaBrowser && Boolean(a.official) && !a.audited; // 1.2.132: nothing is posted by itself
   const set = async (m: PostMode) => {
     try {
       await accountsApi.setMode(p, m);
@@ -169,7 +170,7 @@ export function AutoSwitch({ a, onChange }: { a: Account; onChange: () => void }
         </button>
         {!metaOff && (
           <button type="button" role="radio" aria-checked={auto} disabled={!canAuto && !auto} onClick={() => set(autoMode)}>
-            <Icon name="zap" size={14} /> {t("tts.auto")}
+            <Icon name={drafts ? "phone" : "zap"} size={14} /> {t(drafts ? "pub.status.draft" : "tts.auto")}
           </button>
         )}
       </div>
@@ -177,7 +178,9 @@ export function AutoSwitch({ a, onChange }: { a: Account; onChange: () => void }
         {assist
           ? t("assist.mode_note", { name: TARGET_NAME[p] })
           : auto
-            ? t(p === "tiktok" && a.mode === "browser" ? "tts.auto_browser" : "platform.mode_api", { name: TARGET_NAME[p] })
+            ? drafts && a.mode === "api"
+              ? t("mp.tt_draft_only")
+              : t(p === "tiktok" && a.mode === "browser" ? "tts.auto_browser" : "platform.mode_api", { name: TARGET_NAME[p] })
             : t("platform.mode_semi", { name: TARGET_NAME[p] })}
         {!assist && !auto && !metaOff && !canAuto && <> {t(p === "tiktok" ? "tts.auto_needs_login" : "tts.auto_needs_connect")}</>}
         {metaOff && !assist && <> {t("igm.auto_off")}</>}
