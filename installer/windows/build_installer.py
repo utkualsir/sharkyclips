@@ -240,6 +240,8 @@ def build_launcher(stage: Path, ver: str) -> None:
 SECRET_VALUE = re.compile(r"""(?i)(?:client|app)[_-]?secret["']?\s*(?::|=|=>)\s*["'`]([A-Za-z0-9_\-]{16,})["'`]""")
 # the same without quotes, as settings files write it (a whole line NAME = value)
 SECRET_LINE = re.compile(r"(?im)^\s*[\w.-]*(?:client|app|tiktok|meta)[\w.-]*secret[\w.-]*\s*[=:]\s*([A-Za-z0-9_\-]{16,})\s*$")
+# words joined with - or _ ("YOUR-CLIENT-SECRET", a translated label) are no key: those have digits, or no such joins
+WORDS = re.compile(r"[A-Za-z]{1,15}(?:[-_][A-Za-z]{1,15})+")
 SETTINGS_TEXT = (".txt", ".toml", ".ini", ".cfg", ".yml", ".yaml", ".env", "")
 APP_TEXT = (".py", ".json", ".js", ".mjs", ".html", ".md", ".txt", ".toml", ".ini", ".cfg", ".yml", ".yaml", ".env", ".ps1", "")
 
@@ -255,7 +257,8 @@ def check_secrets(stage: Path) -> None:
         if p.name == GOOGLE_BUILTIN and p.parent == stage / "backend" / "sharkyclips":
             continue  # Google's "Desktop app" client: public by Google's own rules, add_google_client
         text = p.read_text(encoding="utf-8", errors="replace")
-        if SECRET_VALUE.search(text) or (p.suffix.lower() in SETTINGS_TEXT and SECRET_LINE.search(text)):
+        found = SECRET_VALUE.findall(text) + (SECRET_LINE.findall(text) if p.suffix.lower() in SETTINGS_TEXT else [])
+        if any(not WORDS.fullmatch(v) for v in found):
             bad.append(p.relative_to(stage))
     if bad:
         raise SystemExit(f"refusing to ship an app secret: {sorted({b.as_posix() for b in bad})}")

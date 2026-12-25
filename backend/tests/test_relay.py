@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import json
 import re
-import shutil
 import subprocess
 import threading
 import time
@@ -387,13 +386,13 @@ def test_no_secret_in_the_repo_or_the_package(tmp_path, monkeypatch):
     stage = tmp_path / "stage"
     app = stage / "backend" / "sharkyclips"
     app.mkdir(parents=True)
-    for f in ("official.py", "relay.py", "platforms.py", "redact.py", "youtube.py"):
-        shutil.copy(ROOT / "backend/sharkyclips" / f, app / f)
-    B.check_secrets(stage)  # the code as it is
+    B.stage_app(stage, "0.0.0")  # every file of the package, as the build takes them
+    assert (app / "relay.py").is_file() and (stage / "frontend/dist/index.html").is_file()
+    B.check_secrets(stage)  # the app as it is: it stopped the first 1.2.132 build at an example and a German label
     fake = "0123456789abcdef" * 2
     for name, text in (("official_apps.json", json.dumps({"tiktok": {"client_key": "x"}})),
                        ("notes.json", json.dumps({"reels": {"app_secret": fake}})),
-                       ("x.py", f'APP = {{"client_secret": "{fake}"}}'), ("y.py", f"META_APP_SECRET = '{fake}'"),
+                       ("x.py", f'APP = {{"client_secret": "{fake}"}}'), ("l.js", 'clientSecret:"abcdefghijklmnopqrstuvwxyzabcdef"'), ("y.py", f"META_APP_SECRET = '{fake}'"),
                        ("z.js", f"clientSecret:\"{fake}\""), ("s.txt", f"TIKTOK_CLIENT_SECRET={fake}"), ("t.yml", f"meta_secret: {fake}"), ("conf.toml", f"TIKTOK_CLIENT_SECRET = \"{fake}\"")):
         p = app / name
         p.write_text(text, encoding="utf-8")
