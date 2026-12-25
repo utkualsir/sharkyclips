@@ -91,3 +91,27 @@ def test_a_child_is_paused_once_and_goes_on_after_one_resume(child):
     assert _frozen(p)
     procs.resume_all()
     assert not _frozen(p)
+
+
+def test_a_pause_ends_with_the_last_job(child, monkeypatch):
+    """Paused, then the job ends or is cancelled: nobody works any more, so the pause is over. It used to stay on while the
+    app was idle, and an ffmpeg started without a job (a cover picture, a preview) was frozen until the next job."""
+    from sharkyclips import governor
+
+    state = {"busy": True}
+    g = governor.Governor(busy=lambda: state["busy"])  # not started: driven by hand
+    monkeypatch.setattr(governor, "decide", lambda *a, **k: governor.Decision("paused", "busy"))
+    monkeypatch.setattr(g, "_scan_processes", lambda cfg: None)
+    monkeypatch.setattr(governor, "_unload_llm", lambda: None)
+    try:
+        g.tick()
+        assert g.paused and procs._paused
+        state["busy"], g._viewer_at = False, -1e9
+        g.tick()
+        assert g.light and not g.paused and not procs._paused
+        assert not _frozen(procs.track(child()))
+        state["busy"] = True  # the next job is held back again as long as the reason is there
+        g.tick()
+        assert g.paused
+    finally:
+        g.stop()

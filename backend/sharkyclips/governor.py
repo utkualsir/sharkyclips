@@ -438,6 +438,7 @@ class Governor:
                 s = self.monitor.sample(set(self._ours), light=True)
                 self.sample, self.light = s, True
                 self.decision = Decision("idle", priority=self.decision.priority, cores=self.decision.cores)
+                self._set_paused(False, busy)  # 1.2.132: the paused job is gone (done, cancelled): so is the pause
                 row = s.to_dict()
                 row["state"] = "idle"
                 self.history.append(row)
