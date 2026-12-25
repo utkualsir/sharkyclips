@@ -149,7 +149,7 @@ export function AutoSwitch({ a, onChange }: { a: Account; onChange: () => void }
   const mode: PostMode = a.mode ?? "semi";
   const assist = mode === "assist";
   const auto = isAuto(mode);
-  const drafts = p === "tiktok" && !viaBrowser && Boolean(a.official) && !a.audited; // 1.2.132: nothing is posted by itself
+  const drafts = p === "tiktok" && !viaBrowser && Boolean(a.official) && !a.audited && mode !== "browser"; // 1.2.132: nothing is posted by itself
   const set = async (m: PostMode) => {
     try {
       await accountsApi.setMode(p, m);
@@ -158,7 +158,7 @@ export function AutoSwitch({ a, onChange }: { a: Account; onChange: () => void }
     }
     onChange();
   };
-  const autoMode: PostMode = p === "tiktok" && (viaBrowser || a.browser?.logged_in) ? "browser" : "api";
+  const autoMode: PostMode = p === "tiktok" && !drafts && (viaBrowser || a.browser?.logged_in) ? "browser" : "api";
   return (
     <div className="tts-switch">
       <div className="segmented block" role="radiogroup" aria-label={t("tts.mode_label", { name: TARGET_NAME[p] })}>
@@ -178,7 +178,7 @@ export function AutoSwitch({ a, onChange }: { a: Account; onChange: () => void }
         {assist
           ? t("assist.mode_note", { name: TARGET_NAME[p] })
           : auto
-            ? drafts && a.mode === "api"
+            ? drafts
               ? t("mp.tt_draft_only")
               : t(p === "tiktok" && a.mode === "browser" ? "tts.auto_browser" : "platform.mode_api", { name: TARGET_NAME[p] })
             : t("platform.mode_semi", { name: TARGET_NAME[p] })}
