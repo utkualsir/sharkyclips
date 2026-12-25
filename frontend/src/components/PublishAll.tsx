@@ -132,6 +132,9 @@ export function PostBadge({ s, pid, cid, onChanged }: { s: PostState; pid: strin
     case "ready":
       text = t("mp.st_ready");
       break;
+    case "drafted":
+      text = t("mp.st_drafted");
+      break;
     case "failed":
       text = s.next_try_at ? t("mp.st_retrying") : t("mp.st_failed");
       break;
@@ -452,6 +455,20 @@ export function TikTokPanel({ view, onSet, innerRef }: { view: PublishView; onSe
         {t("mp.tt_posting_as")} <b>@{tt.creator?.username}</b>
         {tt.creator?.nickname && <span className="muted"> ({tt.creator.nickname})</span>}
       </p>
+      {/* 1.2.131: TikTok's inbox upload: who sees it, comments and the rest are chosen in TikTok then */}
+      {tt.can_draft && (
+        <label className="mp-check mp-tt-draft">
+          <input type="checkbox" checked={!!tt.draft} data-testid="tt-draft" onChange={(e) => onSet({ draft: e.target.checked })} />
+          <span>
+            {t("mp.tt_draft")}
+            <span className="field-hint" style={{ display: "block" }}>
+              {t("mp.tt_draft_hint")}
+              {tt.draft && view.ai_voice?.dub && <> {t("platform.ai_remind.tiktok")}</>}
+            </span>
+          </span>
+        </label>
+      )}
+      {!tt.draft && (<>
       <label className="field">
         <span className="field-label">{t("mp.tt_privacy")}</span>
         <select
@@ -535,6 +552,7 @@ export function TikTokPanel({ view, onSet, innerRef }: { view: PublishView; onSe
           </div>
         )}
       </div>
+      </>)}
     </fieldset>
   );
 }
@@ -648,7 +666,7 @@ function useView(pid: string, cid: string, targets: Target[]) {
 
 function summary(r: Awaited<ReturnType<typeof publishApi.start>>, t: (k: string, v?: Record<string, string | number>) => string): string {
   const parts = Object.entries(r.results).map(([p, x]) =>
-    `${TARGET_NAME[p as Target]}: ${t(x?.error ? "mp.st_failed" : x?.mode === "semi" ? "mp.r_by_hand" : x?.status === "scheduled" ? "mp.r_planned" : x?.skipped ? "mp.r_already" : "mp.r_started")}`,
+    `${TARGET_NAME[p as Target]}: ${t(x?.error ? "mp.st_failed" : x?.mode === "semi" ? "mp.r_by_hand" : x?.status === "scheduled" ? "mp.r_planned" : x?.skipped ? "mp.r_already" : p === "tiktok" && r.view.tiktok?.draft ? "ss.counting_draft" : "mp.r_started")}`,
   );
   return parts.join(", ");
 }
@@ -664,7 +682,7 @@ function afterStart(
   toast: ReturnType<typeof useToast>,
 ) {
   const tt = r.results.tiktok;
-  if (tt && !tt.error && !tt.skipped && tt.mode !== "semi" && tt.mode !== "assist") toast({ kind: "info", text: t("mp.tt_after") });
+  if (tt && !tt.error && !tt.skipped && tt.mode !== "semi" && tt.mode !== "assist" && !r.view.tiktok?.draft) toast({ kind: "info", text: t("mp.tt_after") });
   // 1.2.62 safe pace: an Instagram post asked for too soon after the last one waits (reminder later)
   const ig = r.results.reels;
   if (ig?.paced_to) {
@@ -779,13 +797,13 @@ export function PublishDialog({
       onClose={onClose}
       footer={
         <>
-          {targets.includes("tiktok") && pending.includes("tiktok") && ttApi && <TikTokDeclaration view={view} branded={branded} />}
+          {targets.includes("tiktok") && pending.includes("tiktok") && ttApi && !view?.tiktok?.draft && <TikTokDeclaration view={view} branded={branded} />}
           <button className="btn btn-ghost" onClick={onClose}>
             {t("common.cancel")}
           </button>
           <button className="btn btn-primary" disabled={blocked} onClick={go}>
             {busy ? <span className="spinner" /> : <Icon name={when === "now" ? "upload" : "calendar"} />}{" "}
-            {when === "now" ? t("mp.publish_n", { n: pending.length }) : t("mp.plan_n", { n: pending.length })}
+            {when === "now" && pending.length === 1 && pending[0] === "tiktok" && ttApi && view?.tiktok?.draft ? t("mp.tt_draft") : when === "now" ? t("mp.publish_n", { n: pending.length }) : t("mp.plan_n", { n: pending.length })}
           </button>
         </>
       }

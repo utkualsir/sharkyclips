@@ -10,7 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, easyApi, urls } from "../api";
 import { fmtTime } from "../format";
 import { useI18n } from "../i18n";
-import { TARGET_NAME, type Target } from "../multipost";
+import { publishApi, TARGET_NAME, type Target } from "../multipost";
 import { href } from "../router";
 import { gb, shareApi, shareChanged, whenText, type Batch, type ShareBoard, type ShareCard, type ShareKind } from "../share";
 import { useToast } from "../toast";
@@ -413,7 +413,12 @@ export function ShareBoardView({
               pending={c.id in pending}
               onEdit={() => openCard(c.id)}
               onRetry={() => retry([c.id])}
-              onUnschedule={() => unschedule([c.id])}
+              onUnschedule={() =>
+                // a sent draft can't be called back: the clip only becomes free to share again, nothing to undo
+                c.status.kind === "scheduled" && c.status.planned.every((x) => x.draft)
+                  ? shareApi.unschedule(id, [c.id]).then(shareChanged).catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }))
+                  : unschedule([c.id])
+              }
               onScoreChanged={load}
               bleepOk={canCut}
             />
@@ -656,10 +661,12 @@ function Tile({
     if (!sound) onPlay(false);
   };
 
+  // 1.2.131: nothing planned, only a draft waiting in the TikTok inbox: not a plan, not shared
+  const drafted = kind === "scheduled" && s.planned.length > 0 && s.planned.every((x) => x.draft);
   let label: string;
   if (kind === "shared") label = t("share.kind_shared");
   else if (kind === "scheduled")
-    label = s.next_at
+    label = drafted ? t("mp.st_drafted") : s.next_at
       ? t("share.kind_scheduled_at", { when: whenText(s.next_at, lang) })
       : s.planned.some((x) => x.by_hand)
         ? t("share.kind_by_hand")
@@ -762,6 +769,8 @@ function Tile({
                   ? t("share.p_failed")
                   : busyP
                     ? t("share.p_busy")
+                    : plan?.draft
+                      ? t("mp.st_drafted")
                     : plan?.at
                       ? whenText(plan.at, lang)
                       : t("share.p_by_hand");
@@ -776,6 +785,17 @@ function Tile({
                     <span>{TARGET_NAME[p]}</span>
                   )}
                   <span className="muted">{what}</span>
+                  {/* 1.2.131: the clip is out elsewhere, the draft was deleted in TikTok: only the draft is freed */}
+                  {plan?.draft && !out && kind !== "scheduled" && (
+                    <button
+                      type="button"
+                      className="link-btn"
+                      data-testid="sh-draft-again"
+                      onClick={() => publishApi.unplan(pid, c.id, p).then(onScoreChanged).catch(() => onScoreChanged())}
+                    >
+                      {t("share.draft_again")}
+                    </button>
+                  )}
                 </li>
               );
             })}
@@ -840,7 +860,7 @@ function Tile({
           )}
           {kind === "scheduled" && (
             <button type="button" className="btn" onClick={onUnschedule}>
-              <Icon name="x" /> {t("share.unschedule")}
+              <Icon name={drafted ? "refresh" : "x"} /> {t(drafted ? "share.draft_again" : "share.unschedule")}
             </button>
           )}
           {kind === "working" && (
@@ -989,8 +1009,8 @@ function BatchPanel({
   const done = rows.filter((r) => r.state === "done" || r.state === "failed").length;
   const running = batch.state === "running" || batch.state === "waiting";
   const cancelable = rows.filter((r) => {
-    const k = by.get(r.clip_id)?.status.kind;
-    return k === "scheduled" || k === "working";
+    const s = by.get(r.clip_id)?.status;
+    return (s?.kind === "scheduled" && !s.planned.every((x) => x.draft)) || s?.kind === "working"; // a sent draft can't be called back
   });
   return (
     <section className={`share-batch${running ? " is-running" : ""}`} aria-label={t("share.batch_title")}>
@@ -1049,6 +1069,8 @@ function BatchPanel({
                     const txt =
                       status === "published"
                         ? t("share.p_out")
+                        : status === "drafted"
+                          ? t("mp.st_drafted")
                         : status === "failed"
                           ? t("share.p_failed")
                           : ["preparing", "uploading", "processing"].includes(status)

@@ -25,7 +25,6 @@ Instagram account sits behind FB_IG_ID; the Reels routes are shared with the Ins
 
 from __future__ import annotations
 
-import base64
 import hashlib
 import http.server
 import json
@@ -272,8 +271,8 @@ class FakePlatforms:
                 if u.path == "/v2/oauth/token/":
                     if form.get("grant_type") == "authorization_code":
                         want = st["codes"].get(form.get("code"))
-                        ok = want and base64.urlsafe_b64encode(hashlib.sha256(form["code_verifier"].encode()).digest()
-                                                              ).rstrip(b"=").decode() == want
+                        # TikTok wants the hex text of the SHA-256, not base64url like everybody else (its Login Kit for Desktop page)
+                        ok = want and hashlib.sha256(form["code_verifier"].encode()).hexdigest() == want
                         if not ok:
                             return self._json(400, {"error": "invalid_grant", "error_description": "bad code or verifier"})
                     else:
@@ -282,7 +281,7 @@ class FakePlatforms:
                             return self._json(400, {"error": "invalid_grant", "error_description": "refresh token revoked"})
                     return self._json(200, {"access_token": st["tt_token"], "refresh_token": "TT-REFRESH", "expires_in": 86400,
                                             "refresh_expires_in": 31536000, "open_id": "o1",
-                                            "scope": "user.info.basic,video.upload,video.publish"})
+                                            "scope": st.get("tt_scope", "user.info.basic,video.upload,video.publish")})
                 if u.path == "/oauth/access_token":  # Instagram Login: code -> short-lived token
                     if form.get("code") not in st["ig_codes"]:
                         return self._json(400, {"error_type": "OAuthException", "code": 400,
@@ -321,6 +320,21 @@ class FakePlatforms:
                     port = self.server.server_address[1]
                     return self._json(200, {"data": {"publish_id": pid, "upload_url": f"http://127.0.0.1:{port}/upload/{pid}"},
                                             "error": {"code": "ok"}})
+                if u.path == "/v2/post/publish/inbox/video/init/":  # 1.2.131: a draft: source_info and nothing else
+                    body = json.loads(raw)
+                    if set(body) != {"source_info"}:
+                        return self._json(400, {"error": {"code": "invalid_param", "message": "unknown field"}})
+                    if "video.upload" not in st.get("tt_scope", "video.upload"):
+                        return self._json(401, {"error": {"code": "scope_not_authorized", "message": "video.upload not granted"}})
+                    drafts = st.setdefault("tt_drafts", [])
+                    if len([d for d in drafts if d["id"] not in st.get("tt_drafts_posted", ())]) >= 5:
+                        return self._json(403, {"error": {"code": "spam_risk_too_many_pending_share", "message": "pending"}})
+                    pid = f"v_inbox_file~v2.{len(drafts) + 1}"
+                    drafts.append({"id": pid, **body})
+                    st["tt_status"][pid] = "init"
+                    port = self.server.server_address[1]
+                    return self._json(200, {"data": {"publish_id": pid, "upload_url": f"http://127.0.0.1:{port}/upload/{pid}"},
+                                            "error": {"code": "ok"}})
                 if u.path == "/v2/post/publish/status/fetch/":
                     st["status_polls"] += 1
                     pid = json.loads(raw).get("publish_id")
@@ -335,6 +349,8 @@ class FakePlatforms:
                     if st["tt_processing_polls"] > 0:
                         st["tt_processing_polls"] -= 1
                         return self._json(200, {"data": {"status": "PROCESSING_DOWNLOAD"}, "error": {"code": "ok"}})
+                    if pid.startswith("v_inbox") and pid not in st.get("tt_drafts_posted", ()):
+                        return self._json(200, {"data": {"status": "SEND_TO_USER_INBOX"}, "error": {"code": "ok"}})
                     return self._json(200, {"data": {"status": "PUBLISH_COMPLETE"}, "error": {"code": "ok"}})
                 if u.path == "/v2/video/list/":  # 1.2.106: the app no longer asks for video.list
                     st["tt_video_list_calls"] = st.get("tt_video_list_calls", 0) + 1

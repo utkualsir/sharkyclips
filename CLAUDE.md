@@ -358,6 +358,10 @@ what a skill or agent says (safe deletes, no long jobs, no commit / push / tag o
 - Smoothness in CI (1.2.130): a runner has no graphics card, frames come in steps of 16.7 ms there and say how busy the machine is. So
   `swipe-check.mjs` judges the page's own processor time per move there (`threadTicks`, <= 12 ms; healthy 4.4-6.7, a slow card 17) and keeps the 60 fps rule for a real card;
   never "fix" such a check by moving a frame limit. `repeat-check.yml` runs it 5x, 5x on a busy machine, and once with a slow card that must fail.
+- TikTok drafts (1.2.131): "Send to TikTok as a draft" = `platforms.tiktok_init(file, None)` (inbox upload, `video.upload`, the video only, no text), TikTok setting
+  `draft` in `web/multipost.py`, post status `drafted` (= in the inbox, never "shared"; followed for 3 days until TikTok says it was posted). Never through the Zernio
+  key, never a half-sent Direct Post finished as a draft or the other way round. Official TikTok stays off for users. Tests: `test_tiktok_draft.py`. The review video:
+  `docs/platform-approval/record_real.py record tiktok` (first `--dry-run`), storyboard `screencast.md`, `consent_windows.py` = the owner's key and "Filme al" windows.
 - Icons/logo come from `installer/make_icons.py` (one geometry; `frontend/src/components/Brand.tsx`
   and `backend/sharkyclips/web/splash.html` copy the same paths).
 - Settings folder: `~/.sharkyclips` (`config.config_dir()`); `migrate.py` moves an old `~/.clipforge`

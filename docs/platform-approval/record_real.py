@@ -7,6 +7,8 @@
     .venv/Scripts/python docs/platform-approval/record_real.py permissions instagram   (nothing is filmed or posted:
                                         connect once, list what Meta granted, take the access back, prove it's gone)
     .venv/Scripts/python docs/platform-approval/record_real.py go       (the consent page is on the screen: film it)
+    .venv/Scripts/python docs/platform-approval/record_real.py keys tiktok   (a small window with two boxes: the owner
+                                        pastes the Sandbox keys there; every other entry of the file stays)
     .venv/Scripts/python docs/platform-approval/record_real.py clean    (removes the browser profiles it made)
 
 The same storyboard as record_demos.py (the app's scenes are driven by it), but with the real platform:
@@ -20,7 +22,7 @@ The same storyboard as record_demos.py (the app's scenes are driven by it), but 
   test sign-in is disconnected (revoked) and the folder with its token is deleted.
 
 WHAT GETS POSTED on the test account: Google = one private, scheduled video that is cancelled (deleted) again in
-the video; TikTok = one "Only me" post; Instagram = one PUBLIC Reel (Meta has no private one; delete it by hand).
+the video; TikTok = one "Only me" post and one draft in the TikTok inbox; Instagram = one PUBLIC Reel (Meta has no private one; delete it by hand).
 
 --own-account = recorded on the owner's everyday account (Google: when no test account can be added any more):
 the owner signs in with "login" first, so the film starts by itself at the account chooser, without "go" (a
@@ -55,7 +57,7 @@ PLATFORM = {"google": "youtube", "tiktok": "tiktok", "instagram": "reels"}
 LOGIN = {"google": "https://accounts.google.com/", "tiktok": "https://www.tiktok.com/login",
          "instagram": "https://www.instagram.com/accounts/login/"}
 CAPTION = {"google": "Google's own consent screen. The one permission asked for: Manage your YouTube account (.../auth/youtube).",
-           "tiktok": "TikTok's own consent screen: user.info.basic, video.upload, video.publish.",
+           "tiktok": "TikTok's own permission page. Asked for: user.info.basic, video.publish, video.upload.",
            "instagram": "Meta's own consent screen. Meta adds the messages permission by itself: SharkyClips doesn't use it."}
 BASE = Path(tempfile.gettempdir()) / "sharkyclips-consent"
 GO = BASE / "go"
@@ -213,14 +215,17 @@ def is_page(hwnd: int) -> bool:
     return r.right - r.left > 600 and r.bottom - r.top > 400
 
 
-def open_window(name: str, url: str) -> None:
+def open_window(name: str, url: str, bare: bool = False) -> None:
+    """bare: a window without an address bar. TikTok's address holds the app's client key, and the page after it the
+    one-time code: neither may be on the video (the title bar still says whose page it is)."""
     from sharkyclips import procs
 
     prof = profile(name)
     prof.mkdir(parents=True, exist_ok=True)
     procs.launch_app([browser(), f"--user-data-dir={prof}", "--no-first-run", "--no-default-browser-check",
                       "--lang=en-US", "--disable-features=Translate", "--window-size=1600,940", "--window-position=60,40",
-                      *([f"--proxy-server=http://{ipv4_only()}"] if name == "instagram" else []), "--new-window", url])
+                      *([f"--proxy-server=http://{ipv4_only()}"] if name == "instagram" else []),
+                      *([f"--app={url}"] if bare else ["--new-window", url])])
 
 
 def close_windows(name: str) -> None:
@@ -325,7 +330,7 @@ class Consent:
             url += "&hl=en"  # the account's own language would win otherwise, and Chrome's translation looks wrong
         if self.name == "instagram" and not self.dry:
             url += "&locale=en_US"  # the reviewer reads English
-        open_window(self.name, url)
+        open_window(self.name, url, bare=self.name == "tiktok")
         hwnd = D.wait("the consent window", lambda: next(
             (h for h in windows_of(profile(self.name)) if h not in before and is_page(h)), None), 40, 0.5)
         if self.dry or self.own:
@@ -333,7 +338,13 @@ class Consent:
         else:
             D.log("WAITING FOR THE OWNER: sign in if asked (not filmed). When the consent page shows, don't press "
                   "Allow yet: run  record_real.py go")
-            D.wait("\"go\" (the consent page is ready)", GO.exists, self.wait_s, 0.5)
+            button = subprocess.Popen([sys.executable, str(D.HERE / "consent_windows.py"), "go", str(GO)],
+                                      creationflags=D.FLAGS) if self.name == "tiktok" else None
+            try:
+                D.wait("\"go\" (the consent page is ready)", GO.exists, self.wait_s, 0.5)
+            finally:
+                if button is not None and button.poll() is None:  # "go" came from the command line, or nobody was there
+                    button.terminate()
             GO.unlink(missing_ok=True)
         if self.connected(app):
             raise RuntimeError("already connected before the filming started; start again and wait for \"go\"")
@@ -461,7 +472,7 @@ def main() -> int:
     for s in (sys.stdout, sys.stderr):
         s.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=("check", "login", "record", "permissions", "go", "clean"))
+    ap.add_argument("step", choices=("check", "login", "record", "permissions", "go", "keys", "clean"))
     ap.add_argument("platform", nargs="?", choices=tuple(PLATFORM))
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--own-account", action="store_true", help="the owner's everyday account (see the top)")
@@ -485,6 +496,12 @@ def main() -> int:
         return 0
     if not a.platform:
         ap.error("which platform?")
+    if a.step == "keys":
+        if a.platform != "tiktok":
+            ap.error("keys is for tiktok only")
+        import consent_windows
+
+        return consent_windows.keys(keys_file("tiktok"))
     bad = [] if a.dry_run else problems(a.platform)
     for b in bad:
         print("MISSING: " + b)

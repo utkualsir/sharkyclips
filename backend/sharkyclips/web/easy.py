@@ -1880,7 +1880,7 @@ def api_library() -> dict:
             if "published" in st and not row["views"]:
                 row["views"] = posts.get("total_views")
             tabs["live"].append(row)
-        elif r["status"] in ("scheduled", "failed") or st & {"scheduled", "failed", "preparing", "uploading", "processing"}:
+        elif r["status"] in ("scheduled", "failed") or st & {"scheduled", "failed", "preparing", "uploading", "processing"}:  # a draft alone stays under "ready"
             tabs["planned"].append(row)
         elif r.get("rendered"):
             tabs["ready"].append(row)

@@ -28,6 +28,7 @@ import { TitleOptions } from "./TitleOptions";
 import LiveClip from "./LiveClip";
 import { ScoreBadge } from "./ScoreWhy";
 import { TikTokLine } from "./OwnKeys";
+import { CopyButton } from "./ui";
 import { SampleNote } from "./SampleNote";
 import { PlatformIcon } from "./PlatformIcons";
 import { problemText, TikTokDeclaration, TikTokPanel } from "./PublishAll";
@@ -53,6 +54,11 @@ function whoOf(p: SharePlatform): string {
   if ((!p.connected && !p.service) || p.by_hand || p.assist || !p.handle) return "";
   return p.platform === "youtube" || (p.service && p.platform === "facebook") ? p.handle : `@${p.handle.replace(/^@/, "")}`;
 }
+
+const handDraft = (plan: SharePlan) => {
+  const { auto, hand, draft } = shareWays(plan);
+  return { auto, hand, draft };
+};
 
 /** "YouTube and TikTok" in the reader's language. */
 export function listNames(names: string[], lang: string): string {
@@ -114,7 +120,7 @@ export function ShareSheet({
   const [every, setEvery] = useState(everywhere);
   const [left, setLeft] = useState<Record<string, Partial<Record<Target, LeftOut>>>>({});
   const everyBusy = useRef(false);
-  const [batch, setBatch] = useState<{ id: string; goAt: number; ids: string[]; plats: Target[]; hand: Target[] } | null>(null);
+  const [batch, setBatch] = useState<{ id: string; goAt: number; ids: string[]; plats: Target[]; auto: Target[]; hand: Target[]; draft: Target[] } | null>(null);
   const [nowMs, setNowMs] = useState(Date.now());
   const [connect, setConnect] = useState<Target | null>(null);
   const [tab, setTab] = useState<Target | null>(null);
@@ -284,7 +290,11 @@ export function ShareSheet({
   // the picked platforms (too short ...) never gets a "Share to ..." button: it says so, and the reason stands above it
   else if (plan && plan.count === 0) label = t(cantGo ? "ss.cant_go" : "ss.nothing_left");
   // 1.2.125: the button says what really happens: shared by itself, or only prepared (sharetruth.ts)
-  else if (later) label = ways.hand.length ? t("ss.plan_at", { when: whenText(when, lang) }) : t("ss.schedule_to", { where, when: whenText(when, lang) });
+  else if (later) label = ways.hand.length || ways.draft.length ? t("ss.plan_at", { when: whenText(when, lang) }) : t("ss.schedule_to", { where, when: whenText(when, lang) });
+  // 1.2.131: a draft is never called shared: it goes to the TikTok inbox
+  else if (ways.draft.length && !ways.auto.length && !ways.hand.length) label = t("mp.tt_draft");
+  else if (ways.draft.length && ways.auto.length) label = t(ways.hand.length ? "ss.share_and_rest" : "ss.share_and_draft", { auto: names(ways.auto) });
+  else if (ways.draft.length) label = `${t("mp.tt_draft")} + ${t("ss.prepare_for", { where: names(ways.hand) })}`;
   else if (ways.auto.length && ways.hand.length)
     label = ways.hand.length > 1 ? t("ss.share_and_rest", { auto: names(ways.auto) }) : t("ss.share_and_prepare", { auto: names(ways.auto), hand: names(ways.hand) });
   else if (ways.hand.length) label = many ? t("ss.prepare_n_for", { n: num(plan?.count ?? cards.length), where }) : t("ss.prepare_for", { where });
@@ -343,7 +353,7 @@ export function ShareSheet({
       }
       const ids = r.plan.rows.filter((x) => x.platforms.length).map((x) => x.clip_id);
       const plats = ORDER.filter((x) => r.plan.rows.some((row) => row.platforms.some((y) => y.platform === x)));
-      setBatch({ id: r.batch.id, goAt: (r.batch.go_at ?? Date.now() / 1000) * 1000, ids, plats, hand: shareWays(r.plan).hand });
+      setBatch({ id: r.batch.id, goAt: (r.batch.go_at ?? Date.now() / 1000) * 1000, ids, plats, ...handDraft(r.plan) });
       setNowMs(Date.now());
       setPhase(r.batch.state === "waiting" ? "countdown" : "progress");
       shareChanged();
@@ -384,7 +394,7 @@ export function ShareSheet({
       }
       noteLeft(r.plan.rows);
       const plats = ORDER.filter((x) => r.plan.rows.some((row) => row.platforms.some((y) => y.platform === x)));
-      setBatch({ id: r.batch.id, goAt: (r.batch.go_at ?? Date.now() / 1000) * 1000, ids: cards.map((c) => c.id), plats, hand: shareWays(r.plan).hand });
+      setBatch({ id: r.batch.id, goAt: (r.batch.go_at ?? Date.now() / 1000) * 1000, ids: cards.map((c) => c.id), plats, ...handDraft(r.plan) });
       setNowMs(Date.now());
       setPhase(r.batch.state === "waiting" ? "countdown" : "progress");
       shareChanged();
@@ -529,6 +539,8 @@ export function ShareSheet({
                         ? t("ss.yt_waits")
                       : on && dropped.length === cards.length
                         ? t("ss.cant_here")
+                        : on && ways.draft.includes(p) && !ways.auto.includes(p)
+                          ? t("mp.tt_draft")
                         : pl.assist
                           ? t("ss.mode_assist")
                           : pl.by_hand
@@ -642,7 +654,7 @@ export function ShareSheet({
                     {shareGroups(plan).map((g) => (
                       <p key={`${g.way}-${g.n}`} className="shs-confirm" data-way={g.way}>
                         <Icon name={g.way === "hand" ? "copy" : "check"} size={14} />{" "}
-                        {t(g.way === "wait" ? "ss.confirm_wait" : `ss.confirm_${g.way === "hand" ? "hand" : "line"}${later ? "_later" : ""}`, {
+                        {g.way === "draft" ? `${later ? `${whenText(when, lang)}: ` : ""}${t(g.n > 1 ? "ss.confirm_drafts" : "ss.confirm_draft")}` : t(g.way === "wait" ? "ss.confirm_wait" : `ss.confirm_${g.way === "hand" ? "hand" : "line"}${later ? "_later" : ""}`, {
                           n: num(g.n),
                           where: names(g.platforms),
                           when: later ? whenText(when, lang) : "",
@@ -664,7 +676,7 @@ export function ShareSheet({
                 </button>
                 {!disabled && (
                   <p className="shs-reassure muted">
-                    <Icon name="refresh" size={13} /> {t(ways.hand.length && !ways.auto.length ? "ss.undo_note_hand" : "ss.undo_note", { s: num(UNDO_S) })}
+                    <Icon name="refresh" size={13} /> {t(ways.hand.length && !ways.auto.length && !ways.draft.length ? "ss.undo_note_hand" : "ss.undo_note", { s: num(UNDO_S) })}
                   </p>
                 )}
 
@@ -726,7 +738,7 @@ export function ShareSheet({
               </div>
             </div>
           ) : phase === "countdown" && batch ? (
-            <Countdown tiktok={!!board.platforms.tiktok.service && batch.plats.includes("tiktok")} left={Math.max(0, batch.goAt - nowMs) / 1000} auto={names(batch.plats.filter((p) => !batch.hand.includes(p)))} hand={names(batch.hand)} n={batch.ids.length} onUndo={undo} onNow={() => shareApi.go(pid, batch.id).then(() => setPhase("progress")).catch(() => setPhase("progress"))} />
+            <Countdown tiktok={!!board.platforms.tiktok.service && batch.plats.includes("tiktok")} left={Math.max(0, batch.goAt - nowMs) / 1000} auto={names(batch.auto)} hand={names(batch.hand)} draft={batch.draft.length > 0} n={batch.ids.length} onUndo={undo} onNow={() => shareApi.go(pid, batch.id).then(() => setPhase("progress")).catch(() => setPhase("progress"))} />
           ) : (
             <Result
               pid={pid}
@@ -1016,7 +1028,7 @@ function LanguagePick({ pid, value, onChanged }: { pid: string; value: string; o
 
 // ---------------------------------------------------------------- the 10 seconds
 
-function Countdown({ left, auto, hand, n, tiktok, onUndo, onNow }: { tiktok: boolean; left: number; auto: string; hand: string; n: number; onUndo: () => void; onNow: () => void }) {
+function Countdown({ left, auto, hand, draft, n, tiktok, onUndo, onNow }: { tiktok: boolean; draft: boolean; left: number; auto: string; hand: string; n: number; onUndo: () => void; onNow: () => void }) {
   const { t, num } = useI18n();
   const s = Math.ceil(left);
   const frac = Math.max(0, Math.min(1, left / UNDO_S));
@@ -1030,9 +1042,10 @@ function Countdown({ left, auto, hand, n, tiktok, onUndo, onNow }: { tiktok: boo
         </text>
       </svg>
       {auto && <p className="shs-count-title">{n > 1 ? t("ss.counting_n", { n: num(n), where: auto }) : t("ss.counting", { where: auto })}</p>}
+      {draft && <p className="shs-count-title">{t("ss.counting_draft")}</p>}
       {hand && <p className="shs-count-title">{t("ss.preparing_for", { where: hand })}</p>}
       <p className="muted" style={{ margin: 0 }}>
-        {t(auto ? "ss.undo_note" : "ss.undo_note_hand", { s: num(UNDO_S) })}
+        {t(auto || draft ? "ss.undo_note" : "ss.undo_note_hand", { s: num(UNDO_S) })}
       </p>
       {tiktok && <TikTokLine />}
       <div className="shs-count-btns">
@@ -1040,7 +1053,7 @@ function Countdown({ left, auto, hand, n, tiktok, onUndo, onNow }: { tiktok: boo
           <Icon name="refresh" /> {t("ss.undo")}
         </button>
         <button type="button" className="btn btn-ghost" onClick={onNow}>
-          {t(auto ? "ss.now" : "ss.now_hand")}
+          {t(auto || draft ? "ss.now" : "ss.now_hand")}
         </button>
       </div>
     </div>
@@ -1049,12 +1062,13 @@ function Countdown({ left, auto, hand, n, tiktok, onUndo, onNow }: { tiktok: boo
 
 // ---------------------------------------------------------------- after Share: one line per platform
 
-type Row = { /** only prepared here: the user posts it */ hand?: boolean; kind: "out" | "busy" | "wait" | "held" | "left" | "planned" | "hand" | "assist" | "confirm" | "failed"; url?: string | null; when?: string | null; msg?: string | null; hint?: string | null; code?: string; pct?: number | null; assistId?: string };
+type Row = { /** only prepared here: the user posts it */ hand?: boolean; kind: "out" | "draft" | "busy" | "wait" | "held" | "left" | "planned" | "hand" | "assist" | "confirm" | "failed"; url?: string | null; when?: string | null; msg?: string | null; hint?: string | null; code?: string; pct?: number | null; assistId?: string };
 
 function rowOf(c: ShareCard, p: Target, left: LeftOut | undefined, t: T): Row {
   const s = c.posts?.[p];
   const a = (c.status.assist ?? []).find((x) => x.platform === p);
   if (s?.status === "published") return { kind: "out", url: s.url };
+  if (s?.status === "drafted") return { kind: "draft" };
   if (s?.status === "failed") return { kind: "failed", msg: plainError(s?.error?.message, s?.error?.hint).message || null, hint: plainError(s?.error?.message, s?.error?.hint).hint ?? null };
   if (a && (a.state === "confirm" || a.state === "tab_closed")) return { kind: "confirm", assistId: a.id };
   if (a && a.state !== "fallback") return { kind: "assist", code: a.state }; // given up on the page: the two steps by hand
@@ -1076,6 +1090,8 @@ function rowText(r: Row, p: Target, t: T, lang: string, num: (n: number) => stri
   switch (r.kind) {
     case "out":
       return t("ss.st_out");
+    case "draft":
+      return t("ss.st_drafted");
     case "busy":
       if (r.hand) return t("ss.st_prep");
       return r.pct != null ? t("ss.st_busy_pct", { pct: num(Math.round(r.pct * 100)) }) : t("ss.st_busy");
@@ -1136,15 +1152,16 @@ function Result({
   const all = cs.flatMap((c) => plats.map((p) => ({ key: `${c.id}/${p}`, c, p, r: rowOf(c, p, reason(c.id, p), t) })))
     .filter((x) => !calm || x.r.code !== "not_connected"); // it was never offered there: nothing to worry about
   const rows = all.map((x) => x.r);
-  const settled = rows.every((r) => ["out", "planned", "hand", "failed", "left", "held"].includes(r.kind));
+  const settled = rows.every((r) => ["out", "draft", "planned", "hand", "failed", "left", "held"].includes(r.kind));
   const allOut = rows.length > 0 && rows.every((r) => r.kind === "out" || r.kind === "planned");
-  const yours = rows.some((r) => r.kind === "hand");
+  const yours = rows.some((r) => r.kind === "hand" || r.kind === "draft");
   const act = (fn: Promise<unknown>) => fn.then(onChanged).catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
   // one clipboard: the by-hand platforms go one after the other, in this order
   const hands = all.filter((x) => x.r.kind === "hand");
   const now = opened ? hands.find((x) => x.key === opened) : auto ? hands.find((x) => !later.includes(x.key)) : undefined;
   // TikTok's rule: say that its processing takes a moment (posted by the app, not by hand)
-  const ttApi = plats.includes("tiktok") && board.platforms.tiktok.connected && !board.platforms.tiktok.by_hand && !board.platforms.tiktok.assist && !board.platforms.tiktok.service;
+  const ttApi = plats.includes("tiktok") && board.platforms.tiktok.connected && !board.platforms.tiktok.by_hand && !board.platforms.tiktok.assist && !board.platforms.tiktok.service
+    && all.some((x) => x.p === "tiktok" && x.r.kind !== "draft"); // a draft isn't on the profile
   return (
     <div className="shs-result" data-testid="shs-result" data-share-result="">
       <div className={`shs-result-head${allOut ? " is-happy" : ""}`}>
@@ -1177,7 +1194,7 @@ function Result({
                       <PlatformIcon p={p} size={calm ? 28 : 20} />
                       {!(calm && (r.kind === "out" || r.kind === "hand")) && <b className="shs-st-name">{TARGET_NAME[p]}</b>}
                       <span className="shs-st-mark" aria-hidden="true">
-                        {r.kind === "out" ? <Icon name="check" size={16} /> : bad || (calm && r.kind === "hand") ? <Icon name="alert" size={16} /> : r.kind === "busy" || r.kind === "wait" ? <span className="spinner spinner-xs" /> : null}
+                        {r.kind === "out" || r.kind === "draft" ? <Icon name="check" size={16} /> : bad || (calm && r.kind === "hand") ? <Icon name="alert" size={16} /> : r.kind === "busy" || r.kind === "wait" ? <span className="spinner spinner-xs" /> : null}
                       </span>
                       <span className="shs-st-text" dir="auto">
                         {calm && r.kind === "out" ? t("slideshow.res_out", { where: whereText([TARGET_NAME[p]], lang) }) : calm && r.kind === "hand" ? t("slideshow.res_hand", { name: TARGET_NAME[p] }) : rowText(r, p, t, lang, num)}
@@ -1193,6 +1210,8 @@ function Result({
                           <Icon name="link" size={13} /> {calm ? t("slideshow.see") : t("ss.open_post")}
                         </a>
                       )}
+                      {/* TikTok's draft takes no text: it is here to copy, until the post is made */}
+                      {r.kind === "draft" && <DraftText pid={pid} cid={c.id} />}
                       {r.kind === "hand" && now?.key !== key && (
                         <button type="button" className={`btn btn-sm${calm && (now || hands[0]?.key !== key) ? "" : " btn-primary"}`} onClick={() => setOpened(key)}>
                           {calm ? t("slideshow.show") : t("ss.post_it")}
@@ -1255,6 +1274,19 @@ function Result({
       )}
     </div>
   );
+}
+
+/** 1.2.131: the text of a clip that went to TikTok as a draft, with a Copy button. */
+function DraftText({ pid, cid }: { pid: string; cid: string }) {
+  const { t } = useI18n();
+  const [text, setText] = useState("");
+  useEffect(() => {
+    publishApi
+      .handoff(pid, cid, ["tiktok"])
+      .then((h) => setText(h.platforms.tiktok?.caption ?? ""))
+      .catch(() => {}); // the text is on the share window too
+  }, [pid, cid]);
+  return text ? <CopyButton text={text} label={t("ss.copy_text")} /> : null;
 }
 
 /** 1.2.116: the two steps of a platform SharkyClips can't post to by itself, right in the result list. */

@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import time
 from urllib.parse import parse_qs, urlparse
@@ -269,6 +270,7 @@ def _connect_tiktok(c, fake) -> None:
     q = _q(r.json()["url"])
     assert q["client_key"] == "sc-official-ck" and q["code_challenge_method"] == "S256"
     assert q["redirect_uri"].startswith("http://127.0.0.1:") and q["redirect_uri"].endswith("/api/platforms/tiktok/callback")
+    assert re.fullmatch(r"[0-9a-f]{64}", q["code_challenge"])  # TikTok: hex, not base64url (refused by the real one)
     fake.state["codes"]["OK1"] = q["code_challenge"]
     page = c.get("/api/platforms/tiktok/callback", params={"code": "OK1", "state": q["state"]})
     assert page.status_code == 200 and "TikTok is connected" in page.text

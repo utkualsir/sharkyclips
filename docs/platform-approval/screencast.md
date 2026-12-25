@@ -14,17 +14,23 @@ browser first, so the login and consent screens are shown.
 
 ## TikTok (Login Kit + Content Posting API)
 
-| # | Show | Caption |
+Every scene names the permission it uses, in a white box next to the caption. The video is about TikTok only: the
+recorder leaves the rows, tiles and lines of the other platforms out of the picture (it changes nothing on the TikTok
+parts) and stops when one is still on the screen. Real run: the TikTok account must be **private** (TikTok's rule for
+an app that is not audited yet), and the permission page opens in a window without an address bar, because the address
+holds the client key.
+
+| # | Show | Permission in the box |
 |---|---|---|
-| 1 | The SharkyClips home screen, then the website's privacy policy and terms (scroll to "TikTok data") | "SharkyClips is a free desktop app for streamers. Privacy policy and terms." |
-| 2 | Settings > Accounts: TikTok "Not connected", press **Connect** | "The user connects TikTok once." |
-| 3 | TikTok's own login and authorisation page with the three scopes, press **Authorize** | "TikTok's consent screen: user.info.basic, video.upload, video.publish." |
-| 4 | Back in the app: TikTok "Connected" with the account's name and picture | "user.info.basic: the app shows which account is connected. The token is stored encrypted on this computer." |
-| 5 | Open the sample project, pick a clip, press **Share**, keep TikTok on | "The user picks a clip and presses Share." |
-| 6 | The TikTok panel on the share screen, above the Share button: picture, username and nickname, "Who can see this video" (empty, then chosen), comment / duet / stitch boxes (all off), commercial content disclosure (turn it on, show the labels, turn it off), the preview, the Music Usage Confirmation line | "TikTok's posting rules: creator info, privacy chosen by the user, interactions, disclosure, music confirmation, preview." |
-| 7 | Confirm and Share; the status goes Processing -> Shared with the link | "video.publish: Direct Post with FILE_UPLOAD. video.upload / video.publish: the app checks the status." |
-| 8 | Open the link in TikTok: the post on the account (in the sandbox it is "Only me") | "The clip is on the user's TikTok." |
-| 9 | Settings > Accounts > TikTok > **Disconnect** | "Disconnect revokes the token and deletes the data on this computer." |
+| 1 | The SharkyClips home screen: what the app is | none yet |
+| 2 | Settings > Accounts: TikTok "Not connected", press **Connect** | none yet |
+| 3 | TikTok's own permission page with the three permissions, press **Authorize** | all three |
+| 4 | Back in the app: TikTok "Connected" with the account's name and picture | user.info.basic |
+| 5 | Pick a clip, **Share**. The TikTok panel: account, "Who can view this video" (empty, then "Only me"), comment / duet / stitch (all off), commercial content disclosure (on, labels, off), the preview, the Music Usage Confirmation | user.info.basic, video.publish |
+| 6 | Share: Direct Post, "Only me", until TikTok says it is posted: "Shared" | video.publish |
+| 7 | A second clip: tick **Send to TikTok as a draft** | video.upload |
+| 8 | Share: "Draft sent. Open the notification in your TikTok inbox to post it." The board shows one clip "Shared", one "Draft sent" | video.upload |
+| 9 | Settings > Accounts > TikTok > **Disconnect** | all three end here |
 
 ## Instagram (Instagram API with Unified Login)
 
@@ -70,7 +76,7 @@ tables, so nobody is surprised:
 * The platform's login / consent pages are local **stand-ins** showing the real scopes, each with a visible
   "Demo recording" tag. For the reviewers, record them again with the platform's own consent screen
   (`record_real.py`, `real-consent.md`).
-* "Open the link in TikTok / Instagram" (TikTok 8, Instagram 7) is not shown: the fake post has no real
+* "Open the link" (Instagram 7) is not shown: the fake post has no real
   page. The video shows the app's "Shared" line with its **Open post** button instead.
 * When the post waits for the app's next publishing round, that idle time is cut out and the caption says
   so.

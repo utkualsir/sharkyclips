@@ -20,7 +20,7 @@ platform reviews once, and every user then just presses **Connect** (the platfor
 | `real-consent.md` | **Read before recording:** the videos with the platforms' real consent screens: what to set up, who does what, when the owner signs in |
 | `form-fields.json` | The same form texts as plain field -> text pairs, for Claude in Chrome |
 | `google.md` | Google OAuth verification: why SharkyClips asks for the `youtube` scope, API calls per feature, Channel style, limited-use statement |
-| `videos/` | The demo videos: `sharkyclips-tiktok-demo.mp4` (TikTok audit), `sharkyclips-instagram-demo.mp4` (Meta App Review), `sharkyclips-google-demo.mp4` (Google verification, as an unlisted YouTube link); `form-fields.json` > `videos` says which form takes which |
+| `videos/` | The demo videos: `real/sharkyclips-tiktok-demo-final.mp4` (TikTok review, only on the owner's computer; `sharkyclips-tiktok-demo.mp4` is an older stand-in without the drafts), `sharkyclips-instagram-demo.mp4` (Meta App Review), `sharkyclips-google-demo.mp4` (Google verification, as an unlisted YouTube link); `form-fields.json` > `videos` says which form takes which |
 | `record_demos.py` + `.mjs` | Remakes the three videos from the real app (sample stream, fake platform servers, tagged consent stand-ins): `.venv/Scripts/python docs/platform-approval/record_demos.py [--only tiktok,instagram,google]` |
 | `record_real.py` | The same videos with the platform's own consent page, into `videos/real/` (`real-consent.md`). Send these to the reviewers |
 
@@ -53,7 +53,7 @@ platform reviews once, and every user then just presses **Connect** (the platfor
 * Connect: TikTok Login Kit for Desktop with PKCE and the loopback redirect
   `http://127.0.0.1:*/api/platforms/tiktok/callback`; Instagram through Meta's Unified Login (`config_id`, login with Instagram or Facebook) with the website relay above
   (the app's port travels in the OAuth `state`, the code is useless without the app secret).
-* Posting: TikTok Direct Post (`/v2/post/publish/video/init/`, chunked upload, status fetch),
+* Posting: TikTok Direct Post (`/v2/post/publish/video/init/`, chunked upload, status fetch) or a draft (`/v2/post/publish/inbox/video/init/`),
   Instagram Reels (resumable container, status, `media_publish`), retries, rate limits, token refresh
   in the background, one-click "Reconnect" when a sign-in really ends.
 * Settings shows per platform "Connected" (with the account's name and picture) or "Not connected". Nothing about reviews or apps is

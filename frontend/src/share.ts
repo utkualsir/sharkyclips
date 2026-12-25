@@ -8,7 +8,7 @@ export type ShareKind = "not_shared" | "scheduled" | "working" | "shared" | "fai
 export interface ShareStatus {
   kind: ShareKind;
   shared: { platform: Target; url: string | null }[];
-  planned: { platform: Target; at: string | null; by_hand: boolean }[];
+  planned: { platform: Target; at: string | null; by_hand: boolean; /** 1.2.131: waits in the TikTok inbox */ draft?: boolean }[];
   failed: { platform: Target; message: string | null; hint: string | null }[];
   busy: Target[];
   next_at: string | null;
@@ -253,6 +253,8 @@ export interface PlanPlatform {
   /** over today's YouTube uploads: "ask" until a choice is made */
   over: "ask" | "manual" | "tomorrow" | "date" | null;
   force_manual?: boolean;
+  /** 1.2.131: goes to the TikTok inbox as a draft */
+  draft?: boolean;
   /** 1.2.79: goes at the time picked in the share sheet's "More options" */
   scheduled?: boolean;
 }

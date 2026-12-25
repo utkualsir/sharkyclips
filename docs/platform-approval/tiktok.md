@@ -45,7 +45,7 @@ the callback route then has to move to `/`.)
 
 ### Content Posting API
 
-* Turn on **Direct Post**.
+* Turn on **Direct Post** (clips the user posts). "Send to TikTok as a draft" uses the product's inbox upload.
 * Upload method: **FILE_UPLOAD** (the clip is a local file on the user's computer; no URL ownership
   verification needed).
 
@@ -54,16 +54,16 @@ the callback route then has to move to `/`.)
 | Scope | Reason |
 |---|---|
 | `user.info.basic` | To show the user which TikTok account is connected (name and profile picture in Settings) and which account a clip will be posted to (shown on the share screen before posting), as TikTok's posting guidelines require. |
-| `video.upload` | TikTok adds video.upload automatically together with the Content Posting API; it can't be removed in the developer portal. SharkyClips makes no draft or inbox uploads and doesn't send drafts to the user's TikTok inbox. Sharing uses video.publish: every clip goes out as a Direct Post, only after the user presses Share. The app uses no feature of its own for video.upload; TikTok's status check (/v2/post/publish/status/fetch/), which the app calls after Share to show that the clip is live or why it failed, accepts either of the two permissions. |
+| `video.upload` | To send a short clip to the user's own TikTok inbox as a draft (/v2/post/publish/inbox/video/init/, FILE_UPLOAD). This happens only when the user ticks "Send to TikTok as a draft" on the share screen (off by default) and presses Share. Only the video file is sent. SharkyClips tells the user to open the notification in their TikTok inbox, where they edit the video and post it themselves. It then checks the status (/v2/post/publish/status/fetch/) and shows "Draft sent"; a draft is never shown as shared before TikTok reports that the user posted it. Without the tick, a clip goes out as a Direct Post with video.publish. |
 | `video.publish` | To read the creator's posting options (creator_info) and to post the short clip the user chose to share directly to their own TikTok account, with the privacy level, interaction and disclosure settings the user picks on the share screen. Nothing is shared until the user presses Share or turns on Autopilot themselves. Autopilot is off by default and shares to YouTube only, so nothing is ever posted to TikTok without the user pressing Share. |
 
 **Not asked for:** `video.list` (taken out on 12 December 2026, SharkyClips 1.2.106). The app shows no views or likes
 of TikTok posts.
 
-**`video.upload` stays** (checked by the owner in the portal on 12 December 2026): TikTok adds it automatically with
-the Content Posting API and the portal offers no way to take it out. `platforms.TIKTOK_SCOPES`, the policy and these
-texts name it for that reason, and say openly that SharkyClips makes no draft / inbox uploads and shares with
-`video.publish` (Direct Post). TikTok's consent screen in the demo video shows all three scopes.
+**`video.upload` is used since SharkyClips 1.2.131** (25 December 2026) for "Send to TikTok as a draft". The review asks
+that every chosen scope is shown in the demo video, and the portal adds this one together with the Content Posting API.
+The inbox upload takes the video only (no caption, no settings), at most 5 drafts may wait in 24 hours, and the app has to
+tell the user to open the notification in the TikTok inbox: all three are said in the app. The demo video shows it.
 
 ## 4. Sandbox test (before the audit)
 
@@ -92,7 +92,9 @@ texts name it for that reason, and say openly that SharkyClips makes no draft / 
 > Policy for branded content), which the user has to tick. Nothing is sent to TikTok before the user
 > presses Share. The app's optional Autopilot is off by default and shares to YouTube only, never to
 > TikTok. After Share there are 10 seconds to undo. The clip is uploaded with Direct Post
-> (FILE_UPLOAD, chunked). The app says that TikTok can take a few minutes to process the video,
+> (FILE_UPLOAD, chunked). Instead of a Direct Post, the user can tick "Send to TikTok as a draft" (off by
+> default): the video then goes to the user's TikTok inbox with the inbox upload, the app says that the
+> last step is the user's, and the user edits and posts it in TikTok. The app says that TikTok can take a few minutes to process the video,
 > checks the status with /v2/post/publish/status/fetch/ and shows when the post is live or why it
 > failed. The app adds no watermark or promotional text of its own. The user can disconnect at any
 > time, which revokes the token and deletes it and the profile picture from the computer. The app reads no
@@ -122,6 +124,7 @@ Checked against TikTok's Content Sharing Guidelines (last updated 30 November 20
 | Preview of the content | the big clip preview on the share screen |
 | Nothing is sent before consent | Share is blocked until the box is ticked; then 10 seconds to undo |
 | Tell the user the post may take a few minutes and show the result | note under the result, clip status (Processing -> Shared, link) |
+| Drafts: tell the user to open the inbox notification to finish and post | the line under "Send to TikTok as a draft", the confirm line above Share, and "Draft sent. Open the notification in your TikTok inbox to post it." |
 | No watermarks / promotional branding added to user content | SharkyClips adds none (the user's own brand kit is optional and off) |
 
 ## 7. After approval

@@ -30,6 +30,7 @@ import json
 import os
 import secrets
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -507,6 +508,10 @@ def main(argv: list[str] | None = None, consent=None) -> int:
 
     if game_guard.check("the approval demo videos (sample renders + browser recording)") != 0:
         return 3
+    with socket.socket() as probe:  # another recording still at work (or writing its video) would mix with this one
+        if probe.connect_ex(("127.0.0.1", args.port)) == 0:
+            log(f"port {args.port} is in use: another recording still runs. Nothing was started.")
+            return 4
     from fake_platforms import FakePlatforms
     from fake_youtube import FakeYouTube
     from safe_delete import safe_rmtree
@@ -530,7 +535,9 @@ def main(argv: list[str] | None = None, consent=None) -> int:
         "workspace_dir": str(ws), "onboarding_done": True, "ui_mode": "easy", "ui_language": "en",
         "content_language": "en", "seen_version": version, "updates_seen": [version], "easy_tour_done": True,
         "ui_simple_flow": True, "auto_analyze": False, "ig_paused_at": 1.0,
-        "full_upload_default": False}}), encoding="utf-8")
+        # this throwaway app doesn't wait while the owner watches a video or works on the PC (a game is asked for above)
+        "perf_pause_video": False, "perf_pause_fullscreen": False, "perf_pause_busy": False,
+        "full_upload_default": False, **({"publish_targets": ["tiktok"]} if only == ["tiktok"] else {})}}), encoding="utf-8")
     real = consent is not None and not consent.dry
     keys = root / "official_apps.json"
     keys.write_text(json.dumps({"tiktok": {"client_key": "sbawdemo0000", "client_secret": "demo"},
@@ -568,7 +575,8 @@ def main(argv: list[str] | None = None, consent=None) -> int:
            "SHARKYCLIPS_NO_BROWSER": "1", "SHARKYCLIPS_NO_KEYCHAIN": "1", "SHARKYCLIPS_SUPERVISED": "1",
            "SHARKYCLIPS_LOL_EVENTS": "0", "SHARKYCLIPS_LOL_DEFAULT_PORT": "0", "SHARKYCLIPS_STUCK_GAMES": "0",
            "SHARKYCLIPS_YTDLP_AUTOUPDATE": "0", "SHARKYCLIPS_VOD_COOKIES": "none", "SHARKYCLIPS_VOD_CAPTURE": "0",
-           "SHARKYCLIPS_OFFICIAL_API": "tiktok,reels", "SHARKYCLIPS_OFFICIAL_APPS": str(keys),
+           "SHARKYCLIPS_OFFICIAL_API": "tiktok" if only == ["tiktok"] else "tiktok,reels",
+           "SHARKYCLIPS_OFFICIAL_APPS": str(keys),
            "SHARKYCLIPS_OFFICIAL_RELAY": f"{pf_front.url}/relay/instagram",
            "SHARKYCLIPS_TIKTOK_ENDPOINT": pf_front.url, "SHARKYCLIPS_IG_ENDPOINT": pf_front.url,
            "SHARKYCLIPS_FB_ENDPOINT": pf_front.url, "SHARKYCLIPS_YT_ENDPOINT": g_front.url,

@@ -6,7 +6,7 @@ export type Social = Exclude<Target, "youtube">;
 export const TARGETS: Target[] = ["youtube", "tiktok", "reels", "facebook"];
 export const TARGET_NAME: Record<Target, string> = { youtube: "YouTube", tiktok: "TikTok", reels: "Instagram", facebook: "Facebook" };
 
-export type PostStatus = "idle" | "scheduled" | "preparing" | "uploading" | "processing" | "ready" | "published" | "failed" | "cancelled" | "paused";
+export type PostStatus = "idle" | "scheduled" | "preparing" | "uploading" | "processing" | "ready" | "drafted" | "published" | "failed" | "cancelled" | "paused"; // drafted (1.2.131): in the TikTok inbox, not out yet
 
 /** 1.2.39: semi (default for TikTok / Instagram) = SharkyClips makes the file + copies the caption,
  *  you paste and share; api = posted by itself (automatic posting on + a working token). */
@@ -136,6 +136,8 @@ export interface TikTokSettings {
   disclose: boolean;
   brand_organic: boolean;
   brand_content: boolean;
+  /** 1.2.131: "Send to TikTok as a draft": the video goes to the TikTok inbox, the user posts it there */
+  draft?: boolean;
 }
 
 export interface TikTokView {
@@ -148,6 +150,9 @@ export interface TikTokView {
   duet_disabled?: boolean;
   stitch_disabled?: boolean;
   max_seconds?: number;
+  /** 1.2.131: this sign-in allows drafts, and: this clip goes as one */
+  can_draft?: boolean;
+  draft?: boolean;
   settings?: TikTokSettings;
   privacy?: string | null;
   music_url?: string;

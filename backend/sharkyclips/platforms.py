@@ -19,7 +19,6 @@ SHARKYCLIPS_FB_ENDPOINT (loopback only).
 
 from __future__ import annotations
 
-import base64
 import hashlib
 import hmac
 import json
@@ -551,7 +550,9 @@ def tiktok_start(client_key: str, client_secret: str, port: int, official: bool 
         app.pop("official", None)
     save_app("tiktok", {**app, "client_key": client_key, "client_secret": client_secret})
     verifier = secrets.token_urlsafe(48)
-    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
+    # hex, not the usual base64url: "You must use hex encoding of SHA256" (TikTok, Login Kit for Desktop). With base64url
+    # the permission page still opens, and TikTok refuses only afterwards (found with the real Sandbox, 2026-12-25)
+    challenge = hashlib.sha256(verifier.encode()).hexdigest()
     state = secrets.token_urlsafe(16)
     with _plock:
         _pending.clear()
@@ -621,12 +622,18 @@ def _tiktok_json(r, what: str) -> dict:
     return d
 
 
+# TikTok: "a user can have at most 5 uploads in any 24-hour period that they haven't yet posted"
+DRAFTS_FULL = ("Five drafts are already waiting in your TikTok inbox.",
+               "Post or delete one of them in the TikTok app, then share again.")
+
+
 def _tiktok_hint(code: str) -> str | None:
     return {
         "access_token_invalid": "Connect TikTok again in Settings.",
         "scope_not_authorized": "Your TikTok app needs the Content Posting API with video.publish: add it in the developer portal.",
         "unaudited_client_can_only_post_to_private_accounts": "Until TikTok reviews your app, set your TikTok account to private or use the semi-automatic mode.",
         "spam_risk_too_many_posts": "TikTok's daily posting limit is reached: try again tomorrow.",
+        "spam_risk_too_many_pending_share": DRAFTS_FULL[1],
         "rate_limit_exceeded": "Too many requests: wait a minute and try again.",
         "invalid_grant": "Connect TikTok again in Settings.",
         "reached_active_user_cap": "TikTok lets an app that isn't reviewed yet post for 5 accounts a day: try again tomorrow.",
@@ -1294,7 +1301,8 @@ _TT_KIND = {"rate_limit_exceeded": "rate_limit", "spam_risk_too_many_posts": "qu
             "spam_risk_user_banned_from_posting": "account", "reached_active_user_cap": "quota",
             "access_token_invalid": "auth", "access_token_expired": "auth", "invalid_grant": "auth",
             "scope_not_authorized": "auth", "unaudited_client_can_only_post_to_private_accounts": "fatal",
-            "privacy_level_option_mismatch": "fatal", "internal_error": "transient"}
+            "privacy_level_option_mismatch": "fatal", "internal_error": "transient",
+            "spam_risk_too_many_pending_share": "fatal"}  # only the user can make room: never tried again by itself
 
 
 # 1.2.62: Meta refusals that are about the account, not this post: permissions (10, 200-299), the
@@ -1500,18 +1508,34 @@ def tiktok_post_info(text: str, settings: dict, audited: bool, info: dict, ai_la
     return out
 
 
-def tiktok_init(file: Path, post_info: dict) -> dict:
+def tiktok_can_draft() -> bool:
+    """1.2.131: this sign-in may send drafts (video.upload; TikTok lets you say no to a single permission)."""
+    return "video.upload" in str((load_token("tiktok") or {}).get("scope") or "").split(",")
+
+
+def tiktok_init(file: Path, post_info: dict | None) -> dict:
+    """Start an upload. post_info None (1.2.131) = a draft: TikTok's inbox upload (video.upload) takes the video and
+    nothing else, no text and no settings; the user finishes it from the notification in their TikTok inbox."""
     size = file.stat().st_size
     chunk = size if size <= 64 * 1024 * 1024 else CHUNK
     count = max(1, size // chunk)
-    init = tiktok_call("POST", "/v2/post/publish/video/init/", {
-        "post_info": post_info,
-        "source_info": {"source": "FILE_UPLOAD", "video_size": size, "chunk_size": chunk, "total_chunk_count": count}})
+    source = {"source": "FILE_UPLOAD", "video_size": size, "chunk_size": chunk, "total_chunk_count": count}
+    if post_info is None:
+        try:
+            init = tiktok_call("POST", "/v2/post/publish/inbox/video/init/", {"source_info": source})
+        except PlatformError as exc:
+            if exc.code == "spam_risk_too_many_pending_share":
+                exc.message, exc.hint = DRAFTS_FULL
+            elif exc.code == "scope_not_authorized":
+                exc.hint = "Connect TikTok again in Settings and allow drafts on TikTok's page."
+            raise
+    else:
+        init = tiktok_call("POST", "/v2/post/publish/video/init/", {"post_info": post_info, "source_info": source})
     data = init.get("data") or {}
     if not data.get("upload_url") or not data.get("publish_id"):
         raise api_error("tiktok", "TikTok didn't give an upload address.", "SharkyClips tries again.", "no_url", 500)
     return {"publish_id": data["publish_id"], "upload_url": data["upload_url"], "chunk": chunk, "count": count,
-            "size": size}
+            "size": size, "draft": post_info is None}
 
 
 def tiktok_send(file: Path, up: dict, on_progress: ProgressFn | None = None,

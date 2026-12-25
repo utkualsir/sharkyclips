@@ -9,6 +9,192 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.131] - 2026-12-25
+You can now send a clip to TikTok as a draft and finish it there yourself. For now this is only for people who connected their own TikTok developer app in Settings and chose "Automatic".
+
+### New
+- On the share screen, tick "Send to TikTok as a draft". The video goes to your TikTok inbox, and the last step is yours.
+- TikTok takes only the video for a draft. SharkyClips has a button that copies the text for you.
+- A draft is never shown as shared. It says "Draft sent", and for three days the app checks if you posted it.
+- The TikTok connection of SharkyClips itself is not open yet. TikTok has to check it first.
+
+### Fixed
+- Signing in with your own TikTok developer app failed at the last step. It works now.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Artık bir klibi TikTok'a taslak olarak gönderip orada kendiniz tamamlayabilirsiniz. Bu, şimdilik yalnızca Ayarlar'da kendi TikTok geliştirici uygulamasını bağlayıp "Otomatik" seçenler için.
+
+### Yeni
+- Paylaşım ekranında "TikTok'a taslak gönder" kutusunu işaretleyin. Video TikTok gelen kutunuza gider, son adım sizde.
+- TikTok taslakta yalnızca videoyu alıyor. SharkyClips'te metni sizin için kopyalayan bir düğme var.
+- Taslak hiçbir zaman paylaşılmış gibi görünmez. "Taslak gönderildi" yazar, uygulama da üç gün boyunca paylaşıp paylaşmadığınıza bakar.
+- SharkyClips'in kendi TikTok bağlantısı henüz açık değil. Önce TikTok'un incelemesi gerekiyor.
+
+### Düzeltmeler
+- Kendi TikTok geliştirici uygulamanızla giriş son adımda hata veriyordu. Artık çalışıyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Ahora puedes enviar un clip a TikTok como borrador y terminarlo allí. Por ahora es solo para quienes conectaron su propia app de desarrollador de TikTok en Ajustes y eligieron "Automático".
+
+### Nuevo
+- En la pantalla de compartir, marca "Enviar a TikTok como borrador". El vídeo va a tu bandeja de entrada de TikTok y el último paso es tuyo.
+- Para un borrador, TikTok solo acepta el vídeo. SharkyClips tiene un botón que copia el texto por ti.
+- Un borrador nunca aparece como compartido. Dice "Borrador enviado", y durante tres días la app comprueba si lo publicaste.
+- La conexión de TikTok propia de SharkyClips aún no está abierta. TikTok tiene que revisarla primero.
+
+### Correcciones
+- El inicio de sesión con tu propia app de desarrollador de TikTok fallaba en el último paso. Ahora funciona.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Agora você pode enviar um clipe ao TikTok como rascunho e terminar por lá. Por enquanto, isso é só para quem conectou o próprio app de desenvolvedor do TikTok nos Ajustes e escolheu "Automático".
+
+### Novo
+- Na tela de compartilhar, marque "Enviar ao TikTok como rascunho". O vídeo vai para a sua caixa de entrada do TikTok e o último passo é seu.
+- Para um rascunho, o TikTok aceita só o vídeo. O SharkyClips tem um botão que copia o texto para você.
+- Um rascunho nunca aparece como compartilhado. Ele mostra "Rascunho enviado", e por três dias o app verifica se você publicou.
+- A conexão do TikTok do próprio SharkyClips ainda não está aberta. O TikTok precisa revisá-la antes.
+
+### Correções
+- A entrada com o seu próprio app de desenvolvedor do TikTok falhava no último passo. Agora funciona.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Du kannst einen Clip jetzt als Entwurf an TikTok senden und dort selbst fertig machen. Das geht vorerst nur, wenn du in den Einstellungen deine eigene TikTok-Entwickler-App verbunden und "Automatisch" gewählt hast.
+
+### Neu
+- Setze beim Teilen den Haken bei "Als Entwurf an TikTok senden". Das Video kommt in dein TikTok-Postfach, der letzte Schritt liegt bei dir.
+- TikTok nimmt bei einem Entwurf nur das Video an. SharkyClips hat einen Knopf, der den Text für dich kopiert.
+- Ein Entwurf wird nie als geteilt angezeigt. Dort steht "Entwurf gesendet", und drei Tage lang prüft die App, ob du ihn gepostet hast.
+- Die eigene TikTok-Verbindung von SharkyClips ist noch nicht offen. TikTok muss sie zuerst prüfen.
+
+### Behoben
+- Die Anmeldung mit deiner eigenen TikTok-Entwickler-App schlug im letzten Schritt fehl. Jetzt klappt sie.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Tu peux maintenant envoyer un clip à TikTok comme brouillon et le terminer là-bas. Pour l'instant, c'est seulement pour ceux qui ont connecté leur propre app développeur TikTok dans les réglages et choisi "Automatique".
+
+### Nouveau
+- Sur l'écran de partage, coche "Envoyer à TikTok comme brouillon". La vidéo arrive dans ta boîte de réception TikTok et la dernière étape est à toi.
+- Pour un brouillon, TikTok accepte seulement la vidéo. SharkyClips a un bouton qui copie le texte pour toi.
+- Un brouillon n'est jamais affiché comme partagé. Il indique "Brouillon envoyé", et pendant trois jours l'app vérifie si tu l'as publié.
+- La connexion TikTok propre à SharkyClips n'est pas encore ouverte. TikTok doit d'abord la vérifier.
+
+### Corrections
+- La connexion avec ta propre app développeur TikTok échouait à la dernière étape. Elle marche maintenant.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Mostantól piszkozatként is elküldhetsz egy klipet a TikTokra, és ott fejezheted be. Ez egyelőre csak azoknak szól, akik a beállításokban a saját TikTok fejlesztői alkalmazásukat kapcsolták össze, és az "Automatikus" módot választották.
+
+### Új
+- A megosztásnál jelöld be a "Küldés a TikTokra piszkozatként" lehetőséget. A videó a TikTok-postaládádba kerül, az utolsó lépés a tiéd.
+- Piszkozatnál a TikTok csak a videót fogadja el. A SharkyClipsben egy gomb kimásolja neked a szöveget.
+- A piszkozat soha nem látszik megosztottnak. A "Piszkozat elküldve" felirat áll ott, és az app három napig figyeli, hogy közzétetted-e.
+- A SharkyClips saját TikTok-kapcsolata még nem érhető el. Előbb a TikToknak kell ellenőriznie.
+
+### Javítások
+- A saját TikTok fejlesztői alkalmazással való bejelentkezés az utolsó lépésnél hibát adott. Most már működik.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Możesz teraz wysłać klip do TikToka jako szkic i dokończyć go tam samodzielnie. Na razie działa to tylko wtedy, gdy w ustawieniach masz połączoną własną aplikację deweloperską TikTok i wybrany tryb "Automatycznie".
+
+### Nowości
+- Na ekranie udostępniania zaznacz "Wyślij do TikToka jako szkic". Film trafia do twojej skrzynki odbiorczej TikToka, a ostatni krok należy do ciebie.
+- Przy szkicu TikTok przyjmuje tylko film. SharkyClips ma przycisk, który kopiuje tekst za ciebie.
+- Szkic nigdy nie jest pokazany jako udostępniony. Widnieje przy nim "Szkic wysłany", a przez trzy dni aplikacja sprawdza, czy został opublikowany.
+- Własne połączenie SharkyClips z TikTokiem nie jest jeszcze otwarte. Najpierw musi je sprawdzić TikTok.
+
+### Poprawki
+- Logowanie przez własną aplikację deweloperską TikTok kończyło się błędem w ostatnim kroku. Teraz działa.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Теперь клип можно отправить в TikTok как черновик и закончить его уже там. Пока это только для тех, кто подключил в настройках своё приложение разработчика TikTok и выбрал режим "Автоматически".
+
+### Новое
+- На экране публикации отметьте "Отправить в TikTok как черновик". Видео придёт во входящие TikTok, последний шаг за вами.
+- Для черновика TikTok принимает только видео. В SharkyClips есть кнопка, которая копирует текст за вас.
+- Черновик никогда не показан как опубликованный. Там стоит "Черновик отправлен", и три дня приложение проверяет, опубликован ли он.
+- Собственное подключение SharkyClips к TikTok ещё не открыто. Сначала его должен проверить TikTok.
+
+### Исправления
+- Вход через своё приложение разработчика TikTok обрывался на последнем шаге. Теперь он работает.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+يمكنك الآن إرسال مقطع إلى TikTok كمسودة وإكماله هناك بنفسك. هذا متاح حاليًا فقط لمن ربط تطبيق مطوّر TikTok الخاص به في الإعدادات واختار "تلقائي".
+
+### جديد
+- في شاشة المشاركة، ضع علامة على "إرسال إلى TikTok كمسودة". يصل الفيديو إلى صندوق الوارد في TikTok، والخطوة الأخيرة لك.
+- في المسودة يقبل TikTok الفيديو فقط. يوجد في SharkyClips زر ينسخ النص لك.
+- لا تظهر المسودة أبدًا كأنها منشورة. تظهر عبارة "أُرسلت المسودة"، ويتحقق التطبيق لمدة ثلاثة أيام مما إذا كنت قد نشرتها.
+- اتصال TikTok الخاص بـ SharkyClips نفسه غير متاح بعد. يجب أن يراجعه TikTok أولًا.
+
+### إصلاحات
+- كان تسجيل الدخول عبر تطبيق مطوّر TikTok الخاص بك يفشل في الخطوة الأخيرة. أصبح يعمل الآن.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+现在可以把片段以草稿发送到 TikTok，再由你自己在那里完成。目前只适用于在设置中连接了自己的 TikTok 开发者应用并选择“自动”的用户。
+
+### 新功能
+- 在分享界面勾选“以草稿发送到 TikTok”。视频会进入你的 TikTok 收件箱，最后一步由你完成。
+- 发送草稿时，TikTok 只接收视频。SharkyClips 有一个按钮可以帮你复制文字。
+- 草稿不会显示为已分享。它会显示“草稿已发送”，应用会在三天内查看你是否已发布。
+- SharkyClips 自己的 TikTok 连接尚未开放，需要先通过 TikTok 的审核。
+
+### 修复
+- 用自己的 TikTok 开发者应用登录时，最后一步会失败。现在可以正常登录了。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+クリップを下書きとして TikTok に送り、仕上げを TikTok で行えるようになりました。今のところ、設定で自分の TikTok 開発者アプリを接続し、「自動」を選んだ人だけが使えます。
+
+### 新機能
+- 共有画面で「TikTok に下書きとして送る」にチェックを入れます。動画は TikTok の受信トレイに届き、最後の操作はあなたが行います。
+- 下書きでは、TikTok は動画だけを受け取ります。SharkyClips には文章をコピーするボタンがあります。
+- 下書きが共有済みと表示されることはありません。「下書きを送信しました」と表示され、アプリは 3 日間、投稿されたかどうかを確認します。
+- SharkyClips 自体の TikTok 接続はまだ使えません。先に TikTok の審査が必要です。
+
+### 修正
+- 自分の TikTok 開発者アプリでログインすると、最後の手順で失敗していました。今は使えます。
+
+</details>
+
 ## [1.2.130] - 2026-12-25
 Short clips are now as loud as long videos, and a title says that you died only when it is true.
 

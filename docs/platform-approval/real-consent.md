@@ -65,7 +65,7 @@ The consent page has to be answered within 10 minutes after it opened; otherwise
 | Platform | On the test account | Afterwards |
 |---|---|---|
 | Google | one **private** video with a release time on the next day | the video itself shows how it is cancelled: it is deleted |
-| TikTok | one post with "Only me" | delete it in TikTok if you like |
+| TikTok | one post with "Only me" and one draft in the TikTok inbox | delete both in TikTok if you like |
 | Instagram | one **public** Reel, also in Development mode | delete it in Instagram |
 
 The test sign-in is disconnected at the end, also after an error, and the throwaway folder with the token is deleted.

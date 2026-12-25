@@ -2,12 +2,13 @@
  * button, the undo note and the countdown all speak from here, so none of them promises an upload that isn't one:
  *   auto  goes up by itself (YouTube, a connected account, your own Zernio key)
  *   hand  SharkyClips prepares the video and the text, the last step is the user's
+ *   draft 1.2.131: the video goes to the TikTok inbox, the user posts it there
  *   wait  YouTube is signed out: it goes up by itself once it is connected again
  * Types only are imported: test_share_truth.py runs this file in Node. */
 import type { SharePlan, PlanPlatform } from "./share";
 import type { Target } from "./multipost";
 
-export type Way = "auto" | "hand" | "wait";
+export type Way = "auto" | "hand" | "wait" | "draft";
 export interface WayGroup {
   way: Way;
   /** clips */
@@ -16,10 +17,11 @@ export interface WayGroup {
 }
 
 const ORDER: Target[] = ["youtube", "tiktok", "reels", "facebook"];
-const WAYS: Way[] = ["auto", "wait", "hand"];
+const WAYS: Way[] = ["auto", "wait", "draft", "hand"];
 
 export function wayOf(x: PlanPlatform, plats: SharePlan["platforms"]): Way {
   if (x.by_hand || x.manual || x.force_manual || x.over === "manual" || x.mode === "semi" || x.mode === "assist") return "hand";
+  if (x.draft) return "draft";
   return plats[x.platform]?.waits_reconnect ? "wait" : "auto";
 }
 
@@ -40,10 +42,11 @@ export function shareGroups(plan: SharePlan | null): WayGroup[] {
   return out;
 }
 
-/** The platforms of a share by what happens there: `auto` goes by itself (now or after the reconnect), `hand` is prepared. */
-export function shareWays(plan: SharePlan | null): { auto: Target[]; hand: Target[] } {
+/** The platforms of a share by what happens there: `auto` goes by itself (now or after the reconnect), `draft` goes to the
+ * TikTok inbox, `hand` is prepared. */
+export function shareWays(plan: SharePlan | null): { auto: Target[]; hand: Target[]; draft: Target[] } {
   const gs = shareGroups(plan);
-  const of = (hand: boolean) => ORDER.filter((p) => gs.some((g) => (g.way === "hand") === hand && g.platforms.includes(p)));
-  const auto = of(false);
-  return { auto, hand: of(true).filter((p) => !auto.includes(p)) };
+  const of = (...ways: Way[]) => ORDER.filter((p) => gs.some((g) => ways.includes(g.way) && g.platforms.includes(p)));
+  const auto = of("auto", "wait");
+  return { auto, hand: of("hand").filter((p) => !auto.includes(p)), draft: of("draft") };
 }

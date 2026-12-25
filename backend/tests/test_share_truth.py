@@ -33,6 +33,8 @@ CASES = {
                                   [("auto", 2, ["youtube"]), ("auto", 1, ["reels"])], (["youtube", "reels"], [])),
     "over today's uploads, by hand": (plan([x("youtube")], [x("youtube", "semi", over="manual", force_manual=True)]),
                                       [("auto", 1, ["youtube"]), ("hand", 1, ["youtube"])], (["youtube"], [])),
+    "a TikTok draft": (plan([x("youtube"), x("tiktok", draft=True)], [x("youtube"), x("tiktok")]),
+                       [("auto", 2, ["youtube"]), ("auto", 1, ["tiktok"]), ("draft", 1, ["tiktok"])], (["youtube", "tiktok"], [])),
     "signed out": (plan([x("youtube"), x("tiktok", "semi")], waits=("youtube",)),
                    [("wait", 1, ["youtube"]), ("hand", 1, ["tiktok"])], (["youtube"], ["tiktok"])),
     "no plan yet": (None, [], ([], [])),

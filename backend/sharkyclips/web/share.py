@@ -54,7 +54,7 @@ router = APIRouter()
 
 PLATFORMS = M.PLATFORMS
 DONE = ("published",)
-PLANNED = ("scheduled", "ready")
+PLANNED = ("scheduled", "ready", "drafted")  # "drafted" (1.2.131): in your TikTok inbox, the last step is yours
 BUSY = ("preparing", "uploading", "processing")
 OPEN = ("idle", "failed", "cancelled", "paused")
 MAX_CLIPS = 200
@@ -114,7 +114,8 @@ def _status(posts: dict) -> dict:
     rows = [posts[p] for p in PLATFORMS]
     shared = [{"platform": s["platform"], "url": s.get("url")} for s in rows if s["status"] in DONE]
     planned = [{"platform": s["platform"], "at": s.get("publish_at") or s.get("remind_at"),
-                "by_hand": s.get("mode") == "semi" and s["status"] == "ready"} for s in rows if s["status"] in PLANNED]
+                "by_hand": s.get("mode") == "semi" and s["status"] == "ready",
+                "draft": s["status"] == "drafted"} for s in rows if s["status"] in PLANNED]
     failed = [{"platform": s["platform"], "message": (s.get("error") or {}).get("message"),
                "hint": (s.get("error") or {}).get("hint")} for s in rows if s["status"] == "failed"]
     busy = [s["platform"] for s in rows if s["status"] in BUSY]
@@ -404,7 +405,7 @@ def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
     at = when_at(body, now)
     ig = igpace.events(A, fresh=True)
     ig_batch: list[datetime] = []
-    modes = {**M.modes_now(), **dict.fromkeys(hands, "semi")}
+    all_modes = {**M.modes_now(), **dict.fromkeys(hands, "semi")}
     review = state.load_review(project)
     acc = M.accounts()
     quota = M.quotas(fetch=False)
@@ -416,6 +417,7 @@ def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
         except SharkyClipsError:
             rows.append({"clip_id": cid, "skipped": "missing", "platforms": [], "already": []})
             continue
+        modes = M.clip_modes(project, cid, all_modes)
         posts = M.clip_states(project, cid)
         twin = _twin_posts(project, cid)
         want = _wanted(body, cid, default)
@@ -451,7 +453,7 @@ def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
             row["problems"] = [x for x in row["problems"] if x not in hand]
             row["warnings"] += [{"code": "hand_fix", "platform": x["platform"], "problem": x["code"]} for x in hand]
             if every:  # nobody is asked: what still can't go stays back alone
-                if "tiktok" in todo and modes["tiktok"] == "api" and not body.get("consent"):
+                if "tiktok" in todo and modes["tiktok"] == "api" and not body.get("consent") and not (tt or {}).get("draft"):
                     row["problems"].append({"platform": "tiktok", "code": "consent", "fix": None, "params": {}})
                 for x in row["dropped"] + [x for x in row["problems"] if x["fix"] not in M.AUTO_FIXES + TITLE_FIXES]:
                     for p in (todo if x["platform"] == "all" else [x["platform"]]):
@@ -466,7 +468,8 @@ def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
             continue
         for p in todo:
             entry = {"platform": p, "when": "now", "moved": None, "mode": modes[p],
-                     "by_hand": modes[p] in M.HAND_MODES, "manual": modes[p] == "semi", "over": None}
+                     "by_hand": modes[p] in M.HAND_MODES, "manual": modes[p] == "semi", "over": None,
+                     "draft": p == "tiktok" and bool((tt or {}).get("draft"))}  # 1.2.131: to the TikTok inbox
             if at is not None:  # 1.2.79: a time the user picked: everything goes then (the scheduler
                 entry.update(when=P.iso(at), scheduled=True)  # checks YouTube's uploads on that day)
             elif p == "youtube":
@@ -495,7 +498,7 @@ def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
         row["rolled"] = False
         rows.append(row)
     going = [r for r in rows if r["platforms"]]
-    needs_consent = any(p["platform"] == "tiktok" and p["mode"] == "api" for r in going for p in r["platforms"])
+    needs_consent = any(p["platform"] == "tiktok" and p["mode"] == "api" and not p["draft"] for r in going for p in r["platforms"])
     # 1.2.119: TikTok through your own key: one line next to the button instead of TikTok's post screen
     line = any(p["platform"] == "tiktok" and p["mode"] == "service" for r in going for p in r["platforms"])
     return {"rows": rows, "tiktok_line": line, "limit": lv, "uses_today": used_today, "left_after": max(0, lv["left"] - used_today),
@@ -785,7 +788,8 @@ def unschedule(project: Project, cids: list[str]) -> dict:
                 if p == "youtube" and st in ("scheduled", "preparing", "uploading"):
                     pub.api_cancel(project.id, cid)
                     done.append({"clip_id": cid, "platform": p})
-                elif p != "youtube" and st == "scheduled":
+                elif p != "youtube" and (st == "scheduled" or st == "drafted" and all(  # a draft: only when you ask for just that
+                        posts[x]["status"] in (*OPEN, "drafted") for x in PLATFORMS)):
                     M.unplan(project, cid, p)
                     done.append({"clip_id": cid, "platform": p})
                 elif p != "youtube" and st in ("preparing", "uploading", "ready"):

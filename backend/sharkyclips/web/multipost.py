@@ -80,7 +80,9 @@ MAX_TRIES = 1 + PF.AUTO_RETRY_MAX  # 1.2.50: the first try + one automatic retry
 STATS_EVERY_S = 6 * 3600
 TIKTOK_PRIVACY = ("PUBLIC_TO_EVERYONE", "MUTUAL_FOLLOW_FRIENDS", "FOLLOWER_OF_CREATOR", "SELF_ONLY")
 TIKTOK_DEFAULTS = {"privacy": None, "allow_comment": False, "allow_duet": False, "allow_stitch": False,
-                   "disclose": False, "brand_organic": False, "brand_content": False}
+                   "disclose": False, "brand_organic": False, "brand_content": False,
+                   "draft": False}  # 1.2.131: "Send to TikTok as a draft" (only TikTok's own connection reads it)
+DRAFT_CHECK_S, DRAFT_FOLLOW_S = 600, 3 * 86400  # was the draft posted in TikTok? asked this often, this long
 MUSIC_URL = "https://www.tiktok.com/legal/page/global/music-usage-confirmation/en"
 BRANDED_URL = "https://www.tiktok.com/legal/page/global/bc-policy/en"
 TIKTOK_STUDIO = "https://www.tiktok.com/tiktokstudio/content"
@@ -566,6 +568,11 @@ def _problem(platform: str, code: str, fix: str | None = None, **params) -> dict
     return {"platform": platform, "code": code, "fix": fix, "params": params}
 
 
+def is_draft(settings: dict | None) -> bool:
+    """1.2.131: this clip goes to the TikTok inbox as a draft (and this sign-in may do that)."""
+    return bool((settings or {}).get("draft")) and PF.tiktok_can_draft()
+
+
 def _tiktok_view(settings: dict, fresh: bool = False) -> dict:
     """creator info + the rules the post screen needs (or why it isn't available)."""
     if not PF.connected("tiktok"):
@@ -582,6 +589,7 @@ def _tiktok_view(settings: dict, fresh: bool = False) -> dict:
             "duet_disabled": info["duet_disabled"], "stitch_disabled": info["stitch_disabled"],
             "max_seconds": info["max_seconds"], "settings": settings,
             "privacy": settings.get("privacy") if audited else "SELF_ONLY",
+            "can_draft": PF.tiktok_can_draft(), "draft": is_draft(settings),
             "music_url": MUSIC_URL, "branded_url": BRANDED_URL}
 
 
@@ -638,6 +646,8 @@ def problems(project: Project, cand: dict, want: list[str], d: dict, tt: dict | 
                     out.append(_problem(p, "cannot_post", None, message=tt["error"]["message"]))
                 continue
             s = tt["settings"]
+            if tt.get("draft"):
+                continue  # who sees it, comments, disclosure: chosen in TikTok, when the draft is posted
             if tt["audited"] and not s.get("privacy"):
                 out.append(_problem(p, "privacy_missing", "choose_privacy"))
             elif tt["audited"] and s.get("privacy") not in tt["privacy_options"]:
@@ -786,7 +796,7 @@ def view(project: Project, cid: str, want: list[str] | None = None, fresh: bool 
     d = drafts(project, cand)
     acc = accounts()
     store = clip_store(project, cid)
-    modes = {**modes_now(), **dict.fromkeys(by_hand, "semi")}  # 1.2.117: you finish these yourself this time
+    modes = clip_modes(project, cid, {**modes_now(), **dict.fromkeys(by_hand, "semi")})  # 1.2.117: you finish these yourself this time
     tt = _tiktok_view(store["tiktok"], fresh) if modes["tiktok"] == "api" and "tiktok" in want else None
     q = quotas(fetch="reels" in want)  # 1.2.116: YouTube alone never waits for an answer from Meta
     states = clip_states(project, cid)
@@ -817,6 +827,14 @@ def modes_now() -> dict:
     """semi (default): SharkyClips makes the file, copies the caption and opens the upload page,
     you paste and post; api: posted by itself (automatic posting on + a working token)."""
     return {"youtube": "api", **{p: PF.mode(p) for p in SOCIAL}}
+
+
+def clip_modes(project: Project, cid: str, modes: dict) -> dict:
+    """1.2.131: a clip you ticked as a draft never goes out through your own key (that posts it publicly, and it knows no
+    drafts): when your TikTok sign-in is gone it is prepared, and you finish it yourself."""
+    if modes.get("tiktok") == "service" and clip_store(project, cid)["tiktok"].get("draft"):  # the tick itself: signed out, nothing can draft
+        return {**modes, "tiktok": PF.hand_mode("tiktok")}
+    return modes
 
 
 # ===================================================================== start
@@ -912,7 +930,8 @@ def start(project: Project, cid: str, body: dict) -> dict:
 
         v = look()
         todo = [p for p in want if v["states"][p]["status"] in ("idle", "failed", "cancelled")]
-        if "tiktok" in todo and v["modes"]["tiktok"] == "api" and not body.get("consent"):
+        if "tiktok" in todo and v["modes"]["tiktok"] == "api" and not body.get("consent") \
+                and not (v["tiktok"] or {}).get("draft"):  # a draft isn't posted here: TikTok asks when it is
             raise SharkyClipsError("Confirm TikTok's Music Usage Confirmation first.")
         # 1.2.70: a platform you finish by hand (semi / assist) never holds up the automatic ones:
         # its own problems are fixed where SharkyClips can, else only that platform stays back
@@ -1033,12 +1052,18 @@ def _social_start(project: Project, cand: dict, platform: str, when: datetime | 
         return _browser_start(project, cand, when, v, caption)
     if platform == "reels" and not PF.meta_on():  # 1.2.50: never through Meta's API
         raise SharkyClipsError("Automatic Instagram posting is switched off.", "Instagram is in Manual mode.")
+    if platform == "tiktok" and rec.get("status") == "cancelled" and (rec.get("upload") or {}).get("draft"):
+        # 1.2.131: a draft you stopped is not looked up again: the clip may be another one by now (at worst two drafts wait)
+        PF.record(project, cid, platform, publish_id=None, upload=None, upload_done=False)
     settings = dict(v["tiktok"]["settings"]) if platform == "tiktok" and v.get("tiktok") else None
     if platform == "tiktok" and settings is not None and not v["tiktok"]["audited"]:
         settings["privacy"] = "SELF_ONLY"
+    draft = platform == "tiktok" and bool((v.get("tiktok") or {}).get("draft"))
+    if settings is not None:
+        settings["draft"] = draft
     PF.record(project, cid, platform, mode="api", caption=caption, settings=settings, ai_label=bool(ai["label"]),
               error=None, attempts=0, next_try_at=None, late=False, cover_ms=v["cover_ms"],
-              intent=f"{int(time.time() * 1000)}", consent_at=time.time() if platform == "tiktok" else None,
+              intent=f"{int(time.time() * 1000)}", consent_at=time.time() if platform == "tiktok" and not draft else None,
               status="scheduled" if when else "preparing", publish_at=_iso(when) if when else None,
               file=None if rec.get("status") != "failed" and not rec.get("file_fixed") else rec.get("file"))
     if when:
@@ -1249,6 +1274,8 @@ def _service_instead(project: Project, cid: str, platform: str, exc: PF.Platform
     from .. import services
 
     r = _rec(project, cid, platform)
+    if platform == "tiktok" and (r.get("settings") or {}).get("draft"):
+        return False  # 1.2.131: a draft is never posted for everyone through the key instead
     return exc.kind in ("auth", "quota") and services.ready(platform) and \
         not (r.get("publish_id") or r.get("publish_sent") or r.get("media_id") or r.get("video_id")) and \
         (platform != "tiktok" or (bool(r.get("consent_at")) and
@@ -1391,18 +1418,37 @@ def _progress(job: Job | None, lo: float, hi: float):
 def _run_tiktok(project: Project, cid: str, file: Path, rec: dict, job: Job | None) -> dict:
     A = _app()
     pid = rec.get("publish_id")
+    draft = bool((rec.get("settings") or {}).get("draft"))
     if pid:  # resuming: where does this post stand?
         st = PF.tiktok_status(pid)
-        if st["status"] in ("PUBLISH_COMPLETE", "SEND_TO_USER_INBOX"):
+        # 1.2.131: it went to the inbox as a draft (or is on its way there), and now you want it posted: that is a new upload
+        only_draft = not draft and st["status"] != "PUBLISH_COMPLETE" and \
+            (st["status"] == "SEND_TO_USER_INBOX" or bool((rec.get("upload") or {}).get("draft")))
+        if st["status"] in ("PUBLISH_COMPLETE", "SEND_TO_USER_INBOX") and not only_draft:
             return _tiktok_done(project, cid, rec, st)
-        if st["status"] == "FAILED":  # that attempt is dead on TikTok's side: a new one is safe
+        if only_draft:
+            rec = PF.record(project, cid, "tiktok", publish_id=None, upload=None, upload_done=False)
+            pid = None
+        elif st["status"] == "FAILED":  # that attempt is dead on TikTok's side: a new one is safe
             rec = PF.record(project, cid, "tiktok", publish_id=None, upload=None, upload_done=False,
                             last_fail=st.get("fail_reason"))
+            pid = None
+        elif not rec.get("upload_done") and bool((rec.get("upload") or {}).get("draft")) != draft:
+            # 1.2.131: you changed your mind (draft <-> post) and that upload never finished: never go on with the old kind
+            rec = PF.record(project, cid, "tiktok", publish_id=None, upload=None, upload_done=False)
             pid = None
         elif not rec.get("upload_done") and rec.get("upload") and time.time() - float(rec.get("init_at") or 0) < 3000:
             PF.tiktok_send(file, rec["upload"], _progress(job, 0.05, 0.9))
             rec = PF.record(project, cid, "tiktok", upload_done=True)
-    if not pid:
+    if not pid and draft:  # 1.2.131: the inbox upload: the video alone, no text, no settings
+        _check_cancel(job)
+        up = PF.tiktok_init(file, None)
+        rec = PF.record(project, cid, "tiktok", publish_id=up["publish_id"], upload=up, init_at=time.time(),
+                        upload_done=False, privacy=None, handle=(PF.load_token("tiktok") or {}).get("handle"))
+        _check_cancel(job)
+        PF.tiktok_send(file, up, _progress(job, 0.05, 0.9))
+        rec = PF.record(project, cid, "tiktok", upload_done=True)
+    elif not pid:
         info = PF.tiktok_creator_info(fresh=True)
         dur = float(state.effective_cand(A._cand(project, cid), state.load_review(project))["duration"])
         if dur > info["max_seconds"]:
@@ -1443,6 +1489,10 @@ def _tiktok_poll(project: Project, cid: str, rec: dict, job: Job | None) -> dict
 
 
 def _tiktok_done(project: Project, cid: str, rec: dict, st: dict) -> dict:
+    if st["status"] == "SEND_TO_USER_INBOX":  # 1.2.131: a draft: it waits for the user in TikTok, it is NOT out
+        PF.record(project, cid, "tiktok", status="drafted", url=None, post_id=None, posted_at=None,
+                  drafted_at=rec.get("drafted_at") or time.time(), checked_at=time.time(), error=None, next_try_at=None)
+        return {"status": "drafted"}
     handle = rec.get("handle") or (PF.load_token("tiktok") or {}).get("handle")
     ids = st.get("post_ids") or []
     url = f"https://www.tiktok.com/@{handle}/video/{ids[0]}" if ids and handle else (
@@ -1450,6 +1500,24 @@ def _tiktok_done(project: Project, cid: str, rec: dict, st: dict) -> dict:
     out = PF.record(project, cid, "tiktok", status="published", url=url, post_id=ids[0] if ids else None,
                     posted_at=rec.get("posted_at") or _iso(_now()), error=None, next_try_at=None)
     return {"status": "published", "url": out.get("url"), "privacy": out.get("privacy")}
+
+
+def _draft_posted(project: Project, cid: str, rec: dict) -> bool:
+    """A draft SharkyClips sent: did the user post it in TikTok meanwhile? Asked now and then for three days (publish
+    loop); a "no" or no answer changes nothing."""
+    now = time.time()
+    if not rec.get("publish_id") or now - float(rec.get("drafted_at") or 0) > DRAFT_FOLLOW_S or \
+            now - float(rec.get("checked_at") or 0) < DRAFT_CHECK_S or not PF.connected("tiktok"):
+        return False
+    PF.record(project, cid, "tiktok", checked_at=now)
+    try:
+        st = PF.tiktok_status(rec["publish_id"])
+    except Exception:  # noqa: BLE001 - no internet, signed out: the next round asks again
+        return False
+    if st["status"] != "PUBLISH_COMPLETE":
+        return False
+    _tiktok_done(project, cid, rec, st)
+    return True
 
 
 def _norm(text: str) -> str:
@@ -1791,6 +1859,8 @@ def retry(project: Project, cid: str, platform: str) -> dict:
     rec = _rec(project, cid, platform)
     if rec.get("status") == "published":
         raise SharkyClipsError("This clip is already out there.")
+    if rec.get("status") == "drafted":
+        raise SharkyClipsError("This draft is already in your TikTok inbox.", "Open the notification there to post it.")
     if active_job(project.id, cid, platform) is not None:
         return {"status": "uploading"}
     if not rec:
@@ -1807,6 +1877,9 @@ def retry(project: Project, cid: str, platform: str) -> dict:
         rec = PF.record(project, cid, platform, mode="assist", assist_fallback=None, fallback=None)
     if rec.get("mode") == "assist":  # 1.2.70: a fresh assisted upload (the old tab / answer is done)
         PF.record(project, cid, platform, assist=None)
+    if platform == "tiktok" and rec.get("mode") == "api" and not is_draft(rec.get("settings")) and PF.tiktok_can_draft() \
+            and is_draft(clip_store(project, cid)["tiktok"]):  # 1.2.131: ticked after it failed (never the other way: a post needs your yes)
+        PF.record(project, cid, platform, settings={**(rec.get("settings") or {}), "draft": True}, consent_at=None)
     PF.record(project, cid, platform, status="preparing", error=None, next_try_at=None, fallback=None)
     # 1.2.70: your Retry overrides an earlier Cancel of this post (a cancelled job never comes back
     # by itself), and it always answers with a real job or a clear error
@@ -1823,6 +1896,9 @@ def retry(project: Project, cid: str, platform: str) -> dict:
 def unplan(project: Project, cid: str, platform: str) -> dict:
     """Take a planned TikTok / Instagram post off the plan (YouTube: the Library's Cancel)."""
     rec = _rec(project, cid, platform)
+    if rec.get("status") == "drafted":  # 1.2.131: deleted in TikTok (or wanted differently): it can be shared again
+        PF.record(project, cid, platform, status="idle", publish_id=None, upload=None, upload_done=False, drafted_at=None)
+        return clip_states(project, cid)
     if rec.get("status") != "scheduled":
         raise SharkyClipsError("This post isn't planned.")
     if rec.get("remote"):
@@ -2038,6 +2114,10 @@ def tick(now: datetime | None = None) -> list[str]:
                     elif _pausable(r) and active_job(project.id, cid, p) is None:
                         pause_meta(project, cid, r)
                         acts.append(f"paused:reels:{project.id}:{cid}")
+                    continue
+                if p == "tiktok" and st == "drafted":
+                    if _draft_posted(project, cid, r):
+                        acts.append(f"draft_posted:{p}:{project.id}:{cid}")
                     continue
                 if st == "published" and r.get("mode") == "service":
                     from . import servicepost

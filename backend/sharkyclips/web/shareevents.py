@@ -184,6 +184,28 @@ def assist(project, cid: str, platform: str, kind: str) -> dict:
     return E.push_notice(kind, table[kind].format(p=p), body, None)
 
 
+# 1.2.131: a clip went to the TikTok inbox as a draft: it is not out, the user finishes it there
+DRAFT_TEXT = {
+    "en": ("Draft sent", "{t} - Open the notification in your TikTok inbox to post it."),
+    "tr": ("Taslak gönderildi", "{t} - Paylaşmak için TikTok gelen kutunuzdaki bildirimi açın."),
+    "es": ("Borrador enviado", "{t} - Abre la notificación en tu bandeja de entrada de TikTok para publicarlo."),
+    "pt": ("Rascunho enviado", "{t} - Abra a notificação na sua caixa de entrada do TikTok para publicar."),
+    "de": ("Entwurf gesendet", "{t} - Öffne die Benachrichtigung in deinem TikTok-Postfach, um ihn zu posten."),
+    "fr": ("Brouillon envoyé", "{t} - Ouvre la notification dans ta boîte de réception TikTok pour le publier."),
+    "hu": ("Piszkozat elküldve", "{t} - A közzétételhez nyisd meg az értesítést a TikTok-postaládádban."),
+    "ru": ("Черновик отправлен", "{t} - Чтобы опубликовать его, откройте уведомление во входящих TikTok."),
+    "ar": ("أُرسلت المسودة", "{t} - افتح الإشعار في صندوق الوارد في TikTok لنشرها."),
+    "zh": ("草稿已发送", "{t} - 请打开 TikTok 收件箱中的通知来发布。"),
+    "ja": ("下書きを送信済み", "{t} - TikTok の受信トレイの通知を開いて投稿してください。"),
+    "pl": ("Szkic wysłany", "{t} - Otwórz powiadomienie w skrzynce odbiorczej TikToka, aby go opublikować."),
+}
+
+
+def draft_sent(project, cid: str) -> dict:
+    head, body = DRAFT_TEXT.get(str(config.get("ui_language") or "en"), DRAFT_TEXT["en"])
+    return E.push_notice("draft_sent", f"TikTok: {head}", body.format(t=_title(project, cid)), None)
+
+
 def on_record(project, cid: str, platform: str, before: dict, after: dict) -> None:
     """platforms.record hook: a TikTok / Instagram post changed state."""
     old, new = before.get("status"), after.get("status")
@@ -194,6 +216,8 @@ def on_record(project, cid: str, platform: str, before: dict, after: dict) -> No
             shared(project, cid, platform, after.get("url"), manual=bool(after.get("manual")))
         elif new == "ready" and after.get("mode") == "semi":
             manual_ready(project, cid, platform)
+        elif new == "drafted":
+            draft_sent(project, cid)
         elif new == "failed" and not after.get("next_try_at"):
             err = after.get("error") or {}
             failed(project, cid, platform, str(err.get("message") or "Something went wrong."), err.get("hint"),
