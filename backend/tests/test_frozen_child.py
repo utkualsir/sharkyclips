@@ -50,8 +50,22 @@ def slow_suspend(monkeypatch):
     return inside
 
 
-def _frozen(p: subprocess.Popen) -> bool:
+def _stopped(p: subprocess.Popen) -> bool:
     return psutil.Process(p.pid).status() == psutil.STATUS_STOPPED
+
+
+def _frozen(p: subprocess.Popen) -> bool:
+    """It stands still. On Linux "stop" is a signal the process takes a moment later (busy CI machine)."""
+    end = time.monotonic() + 10
+    while not _stopped(p) and time.monotonic() < end:
+        time.sleep(0.02)
+    return _stopped(p)
+
+
+def _runs(p: subprocess.Popen) -> bool:
+    """It goes on, also a moment later: a "stop" still on its way would show by then."""
+    time.sleep(0.3)
+    return not _stopped(p)
 
 
 def test_a_pause_that_ends_while_it_begins_leaves_nothing_frozen(child, slow_suspend):
@@ -61,7 +75,7 @@ def test_a_pause_that_ends_while_it_begins_leaves_nothing_frozen(child, slow_sus
     assert slow_suspend.wait(5)
     procs.resume_all()
     t.join(10)
-    assert not _frozen(p) and p.pid not in procs._suspended
+    assert _runs(p) and p.pid not in procs._suspended
 
 
 def test_a_child_started_as_the_pause_ends_is_not_frozen(child, slow_suspend):
@@ -72,7 +86,7 @@ def test_a_child_started_as_the_pause_ends_is_not_frozen(child, slow_suspend):
     assert slow_suspend.wait(5)
     procs.resume_all()
     t.join(10)
-    assert not _frozen(p) and p.pid not in procs._suspended
+    assert _runs(p) and p.pid not in procs._suspended
 
 
 def test_a_child_paused_in_its_last_moment_still_ends(child):
@@ -90,7 +104,7 @@ def test_a_child_is_paused_once_and_goes_on_after_one_resume(child):
     procs.suspend_all()
     assert _frozen(p)
     procs.resume_all()
-    assert not _frozen(p)
+    assert _runs(p)
 
 
 def test_a_pause_ends_with_the_last_job(child, monkeypatch):
@@ -109,7 +123,7 @@ def test_a_pause_ends_with_the_last_job(child, monkeypatch):
         state["busy"], g._viewer_at = False, -1e9
         g.tick()
         assert g.light and not g.paused and not procs._paused
-        assert not _frozen(procs.track(child()))
+        assert _runs(procs.track(child()))
         state["busy"] = True  # the next job is held back again as long as the reason is there
         g.tick()
         assert g.paused
