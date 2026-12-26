@@ -4537,6 +4537,8 @@ const pl: Record<string, string> = {
   "plainerr.stopped_do": "Proszę nacisnąć „Spróbuj ponownie”, a ruszy dalej.",
   "plainerr.cutoff": "SharkyClips został zamknięty, zanim to udostępniono.",
   "plainerr.cutoff_do": "Proszę udostępnić to jeszcze raz.",
+  "plainerr.look": "Film może już tam być.",
+  "plainerr.look_do": "Proszę najpierw zajrzeć na swoje konto. Proszę spróbować ponownie tylko wtedy, gdy go nie ma.",
   "plainerr.wait": "To jeszcze nie jest gotowe.",
   "plainerr.wait_do": "Proszę chwilę poczekać i spróbować ponownie.",
   "plainerr.gone": "Tego już tu nie ma.",

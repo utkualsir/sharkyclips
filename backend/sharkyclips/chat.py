@@ -158,7 +158,7 @@ def parse_file(path: Path) -> tuple[str, list[tuple[float, str, str]]]:
 
 def import_file(project: Project, path: Path) -> dict:
     if not path.is_file():
-        raise SharkyClipsError(f"File not found: {path}")
+        raise SharkyClipsError(f"File not found: {path}", user_fix=True)
     source, rows = parse_file(path)
     data = _save(project, f"{source}:{path.name}", rows)
     console.print(f"Chat imported: {data['count']} messages from {data['authors']} people.")
@@ -228,7 +228,7 @@ def _twitch_page(http, video_id: str, offset: float | None = None, cursor: str |
             data = r.json()[0].get("data") or {}
             video = data.get("video")
             if video is None:
-                raise SharkyClipsError("Twitch returned no video (deleted, sub-only or wrong id).")
+                raise SharkyClipsError("Twitch returned no video (deleted, sub-only or wrong id).", user_fix=True)
             return video.get("comments") or {}
         except SharkyClipsError:
             raise

@@ -338,10 +338,10 @@ class MicSource:
         devs = list_devices()
         name = (device or "").strip()
         if name and LOOPBACK.search(name):
-            raise SharkyClipsError("That device plays what the PC plays, it isn't a microphone.")
+            raise SharkyClipsError("That device plays what the PC plays, it isn't a microphone.", user_fix=True)
         if not name or (devs and name not in {d["id"] for d in devs}):
             if not devs:
-                raise SharkyClipsError("No microphone was found.", "Plug one in, then try again.")
+                raise SharkyClipsError("No microphone was found.", "Plug one in, then try again.", user_fix=True)
             name = devs[0]["id"]
         self.device = name
         self.cmd = capture_command(require_tool("ffmpeg"), name)

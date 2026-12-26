@@ -149,6 +149,13 @@
   border-color: var(--select);
   box-shadow: inset 0 0 0 2px var(--select);
 }
+/* 1.2.133: the clip you clicked in the Library (inside the card: its cut corner clips an outline) */
+.sh-card.is-asked,
+.sh-card.is-asked:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
 /* shared: dimmed so it is never posted twice by mistake */
 .sh-card.is-shared .sh-media img,
 .sh-card.is-shared .sh-media video {

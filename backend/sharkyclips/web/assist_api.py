@@ -653,7 +653,7 @@ def api_settings(body: dict) -> dict:
         try:
             changes["assist_pause_s"] = max(assist.PAUSE_MIN, min(assist.PAUSE_MAX, int(body["pause_s"])))
         except (TypeError, ValueError):
-            raise SharkyClipsError("Pick a number of seconds.") from None
+            raise SharkyClipsError("Pick a number of seconds.", user_fix=True) from None
     if changes:
         config.update(**changes)
     return view()
@@ -692,7 +692,7 @@ def api_task(tid: str, action: str, body: dict | None = Body(default=None)) -> d
 
     t = get(tid)
     if t is None:
-        raise SharkyClipsError("This post isn't waiting any more.")
+        raise SharkyClipsError("This post isn't waiting any more.", user_fix=True)
     A = _app()
     project = A.get_project(t["project_id"])
     cid, platform = t["clip_id"], t["platform"]

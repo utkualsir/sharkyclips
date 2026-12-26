@@ -112,7 +112,7 @@ def api_story_propose(project_id: str, body: dict | None = None) -> dict:
     A = _app()
     project = A._project(project_id)
     if not (project.dir / "highlights.json").is_file():
-        raise SharkyClipsError("Find the highlights first; stories are built from them.")
+        raise SharkyClipsError("Find the highlights first; stories are built from them.", user_fix=True)
     return submit_story(project_id, (body or {}).get("lang") or None).to_dict()
 
 
@@ -139,7 +139,7 @@ def api_story_video(project_id: str, sid: str, download: bool = False):
     s = story_mod.get(project, sid)
     path = project.dir / "stories" / f"{sid}.mp4"
     if not s.get("render") or not path.is_file():
-        raise SharkyClipsError("Render this story first.")
+        raise SharkyClipsError("Render this story first.", user_fix=True)
     name = f"{project.id}_story_{sid}.mp4" if download else None
     return FileResponse(path, media_type="video/mp4", filename=name)
 

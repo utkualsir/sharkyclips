@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { api, type GovernorView, type Job, type ResourceSample, type ShutdownState } from "./api";
+import { api, markUserFix, type GovernorView, type Job, type ResourceSample, type ShutdownState } from "./api";
 
 interface JobsState {
   jobs: Job[];
@@ -37,6 +37,7 @@ export function JobsProvider({ children }: { children: ReactNode }) {
       let tick = 0;
       let last: Job | null = null;
       for (const j of jobs) {
+        if (j.error?.user_fix) markUserFix(j.error.message); // 1.2.133: no "Report" for a step that is yours (#46, #53)
         const before = prev.current.get(j.id);
         const ended = j.status === "done" || j.status === "error" || j.status === "cancelled";
         if (ended && before && before !== j.status) {
@@ -75,6 +76,7 @@ export function JobsProvider({ children }: { children: ReactNode }) {
       };
     };
     api.jobs().then((jobs) => {
+      for (const j of jobs) if (j.error?.user_fix) markUserFix(j.error.message);
       prev.current = new Map(jobs.map((j) => [j.id, j.status]));
     }).catch(() => {});
     api.governor(true).then((g) => {

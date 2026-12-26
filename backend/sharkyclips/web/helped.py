@@ -186,13 +186,14 @@ def api_help(project_id: str, cid: str, platform: str, request: Request) -> dict
     from . import multipost as M
 
     if not M._app()._is_local(request):
-        raise SharkyClipsError("Do this step on the computer running SharkyClips.")
+        raise SharkyClipsError("Do this step on the computer running SharkyClips.", user_fix=True)
     if platform not in M.SOCIAL:
         raise SharkyClipsError("Unknown platform.")
     project = M._project(project_id)
     h = M.handoff(project, cid, [platform])["platforms"][platform]
     if h["status"] != "ready" or not h.get("file") or not Path(h["file"]).is_file():
-        raise SharkyClipsError("The video for this platform isn't ready yet.", "Press Retry to make it again.")
+        raise SharkyClipsError("The video for this platform isn't ready yet.", "Press Retry to make it again.",
+            user_fix=True)
     out = help_out(Path(h["file"]), h["caption"] or "", PF.UPLOAD_PAGE[platform])
     PF.record(project, cid, platform, helped_at=time.time())
     return {**out, "file": h["file"], "page": PF.UPLOAD_PAGE[platform], "caption": h["caption"]}

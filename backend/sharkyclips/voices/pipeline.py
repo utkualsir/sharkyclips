@@ -251,11 +251,11 @@ def run_voice_pass(project: Project, *, whole: bool = False, engines: Engines | 
     duration = float(meta.get("duration") or 0)
     base, lang = base_words(project)
     if not base and not project.transcript_path.is_file():
-        raise SharkyClipsError("Transcribe the video first.")
+        raise SharkyClipsError("Transcribe the video first.", user_fix=True)
     if ranges is None:
         ranges = whole_ranges(duration) if whole else clip_ranges(project, duration)
     if not ranges:
-        raise SharkyClipsError("No clips yet: find highlights first, or run it on the whole video.")
+        raise SharkyClipsError("No clips yet: find highlights first, or run it on the whole video.", user_fix=True)
     progress = on_progress or (lambda stage, f: None)
     old = keep_of(project) if merge and not whole else None
     if old is not None:

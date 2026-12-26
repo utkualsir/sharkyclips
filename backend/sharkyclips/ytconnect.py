@@ -50,7 +50,7 @@ def get(flow_id: str) -> dict:
     with _lock:
         flow = _flows.get(flow_id)
     if flow is None:
-        raise SharkyClipsError("This sign-in isn't running any more.", "Click Connect again.")
+        raise SharkyClipsError("This sign-in isn't running any more.", "Click Connect again.", user_fix=True)
     return _view(flow)
 
 

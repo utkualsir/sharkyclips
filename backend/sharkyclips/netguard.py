@@ -47,9 +47,9 @@ def check_public_url(url: str, resolve=None) -> str:
     parts = urlsplit(text)
     if parts.scheme.lower() not in ("http", "https") or not parts.hostname:
         raise SharkyClipsError("Only http:// and https:// links can be imported.",
-                               "Paste the address of the video page, e.g. https://www.twitch.tv/videos/...")
+                               "Paste the address of the video page, e.g. https://www.twitch.tv/videos/...", user_fix=True)
     if parts.username or parts.password:
-        raise SharkyClipsError("Links with a user name or password in them can't be imported.")
+        raise SharkyClipsError("Links with a user name or password in them can't be imported.", user_fix=True)
     if config.get("import_allow_private") is True:
         return text
     host = parts.hostname.strip("[]").lower()
@@ -61,7 +61,8 @@ def check_public_url(url: str, resolve=None) -> str:
     except ValueError:
         addrs = (resolve or _resolve)(host)
     if not addrs:
-        raise SharkyClipsError(f"Couldn't find {host} on the internet.", "Check the link and your connection.")
+        raise SharkyClipsError(f"Couldn't find {host} on the internet.", "Check the link and your connection.",
+            user_fix=True)
     for a in addrs:
         try:
             ip = ipaddress.ip_address(a.split("%")[0])
@@ -74,4 +75,4 @@ def check_public_url(url: str, resolve=None) -> str:
 
 def _private() -> SharkyClipsError:
     return SharkyClipsError("This link points at this computer or your local network, so it can't be imported.",
-                            "Import a public video link, or choose the file itself.")
+                            "Import a public video link, or choose the file itself.", user_fix=True)

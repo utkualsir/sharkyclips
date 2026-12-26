@@ -121,7 +121,8 @@ def _move(src: Path, dest: Path, seconds: float = 8.0) -> None:
         except PermissionError:
             if time.monotonic() >= end:
                 raise SharkyClipsError(f"\"{src.name}\" is in use.",
-                                       "Close the video player or the folder that shows it, then try again.") from None
+                                       "Close the video player or the folder that shows it, then try again.",
+                                       user_fix=True) from None
             time.sleep(delay)
             delay = min(0.5, delay * 2)
         except OSError as exc:  # another disk: EXDEV / WinError 17
@@ -186,9 +187,9 @@ def set_keep_days(n) -> int:
     try:
         n = int(n)
     except (TypeError, ValueError):
-        raise SharkyClipsError("The number of days must be a whole number.") from None
+        raise SharkyClipsError("The number of days must be a whole number.", user_fix=True) from None
     if not 0 <= n <= MAX_KEEP_DAYS:
-        raise SharkyClipsError(f"Pick 0 to {MAX_KEEP_DAYS} days.", "0 deletes for good at once (no undo).")
+        raise SharkyClipsError(f"Pick 0 to {MAX_KEEP_DAYS} days.", "0 deletes for good at once (no undo).", user_fix=True)
     config.update(trash_keep_days=n)
     return n
 
@@ -223,7 +224,7 @@ def _save(rec: dict) -> None:
 def load(tid: str) -> dict:
     rec = read_json_shared(_record_path(tid), None)
     if not isinstance(rec, dict):
-        raise SharkyClipsError("That item isn't in the trash any more.")
+        raise SharkyClipsError("That item isn't in the trash any more.", user_fix=True)
     return rec
 
 
@@ -861,7 +862,7 @@ def delete_clips(project_id: str, cids: list[str], with_posts: bool = False, kin
     project = get_project(project_id)
     want = [str(c) for c in dict.fromkeys(cids or [])]
     if not want:
-        raise SharkyClipsError("Pick at least one clip.")
+        raise SharkyClipsError("Pick at least one clip.", user_fix=True)
     with _lock:
         hl = state.load_highlights(project) or {}
         cands = {c["id"]: c for c in hl.get("candidates") or []}
@@ -1044,7 +1045,8 @@ def purge(tid: str) -> int:
         n = int(rec.get("bytes") or 0)
         shutil.rmtree(home, ignore_errors=True)
         if home.exists():
-            raise SharkyClipsError("Some files couldn't be deleted (in use).", "Close the video player, then try again.")
+            raise SharkyClipsError("Some files couldn't be deleted (in use).", "Close the video player, then try again.",
+                user_fix=True)
         return n
 
 
@@ -1131,7 +1133,7 @@ def cleanup(project_id: str, what: list[str]) -> dict:
     project = get_project(project_id)
     what = [w for w in what if w in ("rejected", "previews", "caches")]
     if not what:
-        raise SharkyClipsError("Pick what to clean up.")
+        raise SharkyClipsError("Pick what to clean up.", user_fix=True)
     freed_now = 0
     trashed = None
     with _lock:

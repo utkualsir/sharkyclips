@@ -65,10 +65,11 @@ def _guide_text(body: dict) -> tuple[str, str]:
     if not isinstance(text, str):
         raise HTTPException(400, "No text")
     if len(text.encode("utf-8", errors="replace")) > guide.MAX_BYTES:
-        raise SharkyClipsError("This file is too big for a style guide.", "Use a .md or .txt file under 250 KB.")
+        raise SharkyClipsError("This file is too big for a style guide.", "Use a .md or .txt file under 250 KB.",
+            user_fix=True)
     name = str(body.get("name") or "")[:120]
     if name and not name.lower().endswith((".md", ".txt", ".markdown")):
-        raise SharkyClipsError("Only .md or .txt files can be a style guide.")
+        raise SharkyClipsError("Only .md or .txt files can be a style guide.", user_fix=True)
     return text, name
 
 
@@ -93,7 +94,7 @@ def api_guide_preview(body: dict | None = Body(default=None)) -> dict:
 def _guide_error(exc: ValueError) -> SharkyClipsError:
     if str(exc) == "not_turkish":  # 1.2.123: My style follows a guide written in Turkish (Turkish texts) for now
         return SharkyClipsError("For now a style file has to be written in Turkish.",
-                                "Your texts in other languages are written as before.")
+                                "Your texts in other languages are written as before.", user_fix=True)
     return SharkyClipsError("Nothing usable was found in this file.", "Upload your style guide as a .md or .txt file.")
 
 
@@ -119,7 +120,7 @@ def api_guide_switch(body: dict | None = Body(default=None)) -> dict:
     if not isinstance(v, bool):
         raise HTTPException(400, "enabled must be true or false")
     if not guide.exists():
-        raise SharkyClipsError("Upload your style file first.")
+        raise SharkyClipsError("Upload your style file first.", user_fix=True)
     guide.set_enabled(v)
     return _guide_view()
 
@@ -205,7 +206,7 @@ def api_regenerate_field(project_id: str, cid: str, field: str) -> dict:
     from .. import question
 
     if not llm_available() and not question.guided_here(project):
-        raise SharkyClipsError("The local LLM isn't installed.", "Run: python cli.py doctor")
+        raise SharkyClipsError("The local LLM isn't installed.", "Run: python cli.py doctor", user_fix=True)
     if field == "title":
         return {"field": field, "job": submit_titles(project.id, cid).to_dict()}
 

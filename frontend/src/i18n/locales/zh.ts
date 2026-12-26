@@ -4274,6 +4274,8 @@ const zh: Record<string, string> = {
   "plainerr.stopped_do": "点击“重试”就会继续。",
   "plainerr.cutoff": "SharkyClips 在分享之前被关闭了。",
   "plainerr.cutoff_do": "请重新分享。",
+  "plainerr.look": "视频可能已经在那里了。",
+  "plainerr.look_do": "请先查看您的账号。只有在没有时才再试一次。",
   "plainerr.wait": "这个还没准备好。",
   "plainerr.wait_do": "请稍等，然后重试。",
   "plainerr.gone": "这个内容已经不在这里了。",

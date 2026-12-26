@@ -70,7 +70,7 @@ def api_settings(body: dict) -> dict:
 @router.delete("/api/covers/ai/model")
 def api_remove_model() -> dict:
     if any(j.kind == "ai_cover" and j.status in ACTIVE for j in _app().jobs.jobs()):
-        raise SharkyClipsError("AI covers are being made right now.", "Remove the model when they're done.")
+        raise SharkyClipsError("AI covers are being made right now.", "Remove the model when they're done.", user_fix=True)
     return {"freed_bytes": imagegen.remove_model(), **imagegen.plan()}
 
 
@@ -95,7 +95,7 @@ def api_choose(project_id: str, cid: str, body: dict) -> dict:
     try:
         seed = int(body.get("seed"))
     except (TypeError, ValueError):
-        raise SharkyClipsError("Pick one of the cover pictures.") from None
+        raise SharkyClipsError("Pick one of the cover pictures.", user_fix=True) from None
     return aicovers.choose(project, cid, str(body.get("frame") or "tall"), seed)
 
 

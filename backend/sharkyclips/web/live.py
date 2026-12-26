@@ -361,16 +361,16 @@ def api_watch_put(body: dict, request: Request) -> dict:
     changes: dict = {}
     if "folders" in body:
         if not _app()._is_local(request):
-            raise SharkyClipsError("Folders can only be changed on the computer running SharkyClips.")
+            raise SharkyClipsError("Folders can only be changed on the computer running SharkyClips.", user_fix=True)
         fl = [str(f).strip() for f in body.get("folders") or [] if str(f).strip()]
         for f in fl:
             if not Path(f).expanduser().is_dir():
-                raise SharkyClipsError(f"Folder not found: {f}", "Pick the folder OBS records into.")
+                raise SharkyClipsError(f"Folder not found: {f}", "Pick the folder OBS records into.", user_fix=True)
         changes["watch_folders"] = fl or None
     if "render_top" in body:
         n = int(body["render_top"])
         if not 1 <= n <= 30:
-            raise SharkyClipsError("Render between 1 and 30 clips.")
+            raise SharkyClipsError("Render between 1 and 30 clips.", user_fix=True)
         changes["watch_render_top"] = n
     if body.get("publish") in watch.PUBLISH:
         changes["watch_publish"] = body["publish"]
@@ -415,7 +415,8 @@ def api_markers_put(body: dict, request: Request) -> dict:
         try:
             changes["marker_hotkey"] = markers.normalize_hotkey(str(body["hotkey"]))
         except ValueError as exc:
-            raise SharkyClipsError("That shortcut can't be used.", "Use Ctrl / Alt / Shift + a letter, e.g. Ctrl+Alt+C.") \
+            raise SharkyClipsError("That shortcut can't be used.", "Use Ctrl / Alt / Shift + a letter, e.g. Ctrl+Alt+C.",
+                user_fix=True) \
                 from exc
     if "hotkey_enabled" in body:
         changes["marker_hotkey_enabled"] = bool(body["hotkey_enabled"])
@@ -428,18 +429,18 @@ def api_markers_put(body: dict, request: Request) -> dict:
             if not x:
                 continue
             if len(x) > 40 or len(x.split()) > 4:
-                raise SharkyClipsError("A marker phrase is short: 1 to 4 words, e.g. clip it.")
+                raise SharkyClipsError("A marker phrase is short: 1 to 4 words, e.g. clip it.", user_fix=True)
             if x.casefold() not in (q.casefold() for q in phrases):
                 phrases.append(x)
         if len(phrases) > 8:
-            raise SharkyClipsError("At most 8 marker phrases.")
+            raise SharkyClipsError("At most 8 marker phrases.", user_fix=True)
         changes["marker_phrases"] = phrases
     if "phrases_enabled" in body:
         changes["marker_phrases_enabled"] = bool(body["phrases_enabled"])
     if "command" in body:
         cmd = str(body["command"] or "").strip()
         if not cmd.startswith("!") or " " in cmd or len(cmd) > 20:
-            raise SharkyClipsError("A chat command starts with ! and has no spaces, e.g. !clip.")
+            raise SharkyClipsError("A chat command starts with ! and has no spaces, e.g. !clip.", user_fix=True)
         changes["live_clip_command"] = cmd
     if "twitch_channel" in body:
         ch = str(body["twitch_channel"] or "").strip().lstrip("#@").lower()
@@ -448,7 +449,7 @@ def api_markers_put(body: dict, request: Request) -> dict:
         import re
 
         if ch and not re.fullmatch(r"[a-z0-9_]{3,25}", ch):
-            raise SharkyClipsError("That isn't a Twitch channel name.", "Just the name, e.g. yourchannel.")
+            raise SharkyClipsError("That isn't a Twitch channel name.", "Just the name, e.g. yourchannel.", user_fix=True)
         changes["live_twitch_channel"] = ch
     if "youtube_chat" in body:
         changes["live_youtube_chat"] = bool(body["youtube_chat"])
@@ -507,16 +508,16 @@ def api_voiceclip_put(body: dict, request: Request) -> dict:
     changes: dict = {}
     if "enabled" in body:
         if body["enabled"] and not _app()._is_local(request):
-            raise SharkyClipsError("The microphone can only be switched on at the PC SharkyClips runs on.")
+            raise SharkyClipsError("The microphone can only be switched on at the PC SharkyClips runs on.", user_fix=True)
         changes["voice_clip_enabled"] = bool(body["enabled"])
     if "device" in body:
         dev = " ".join(str(body["device"] or "").split())[:200]
         if dev and voiceclip.LOOPBACK.search(dev):
-            raise SharkyClipsError("That device plays what the PC plays, it isn't a microphone.")
+            raise SharkyClipsError("That device plays what the PC plays, it isn't a microphone.", user_fix=True)
         changes["voice_clip_device"] = dev
     if "sensitivity" in body:
         if body["sensitivity"] not in voiceclip.SENSITIVITY:
-            raise SharkyClipsError("Pick low, normal or high.")
+            raise SharkyClipsError("Pick low, normal or high.", user_fix=True)
         changes["voice_clip_sensitivity"] = body["sensitivity"]
     if "sound" in body:
         changes["voice_clip_sound"] = bool(body["sound"])

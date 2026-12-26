@@ -35,12 +35,12 @@ def api_setup_plan() -> dict:
 def api_setup_download(request: Request, body: dict | None = Body(default=None)) -> dict:
     A = _app()
     if not A._is_local(request):
-        raise SharkyClipsError("Downloads can only be started on the computer running SharkyClips.")
+        raise SharkyClipsError("Downloads can only be started on the computer running SharkyClips.", user_fix=True)
     ids = [str(i) for i in ((body or {}).get("ids") or []) if isinstance(i, str)]
     known = {"whisper", "whisper_tiny", "cuda", "deno", "ollama", "llm"}
     ids = [i for i in ids if i in known]
     if not ids:
-        raise SharkyClipsError("Nothing to download was picked.")
+        raise SharkyClipsError("Nothing to download was picked.", user_fix=True)
 
     def run(job: Job):
         def report(d: dict) -> None:
@@ -65,7 +65,7 @@ def api_diag(request: Request) -> dict:
 
     A = _app()
     if not A._is_local(request):
-        raise SharkyClipsError("The diagnostic report is only shown on the computer running SharkyClips.")
+        raise SharkyClipsError("The diagnostic report is only shown on the computer running SharkyClips.", user_fix=True)
     return {"text": diag.report_text()}
 
 
@@ -77,5 +77,5 @@ def api_feedback_report(request: Request) -> dict:
 
     A = _app()
     if not A._is_local(request):
-        raise SharkyClipsError("The bug report details are only shown on the computer running SharkyClips.")
+        raise SharkyClipsError("The bug report details are only shown on the computer running SharkyClips.", user_fix=True)
     return feedback.bug_report(A.jobs.list())

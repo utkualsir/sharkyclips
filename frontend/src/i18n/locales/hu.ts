@@ -4327,6 +4327,8 @@ const hu: Record<string, string> = {
   "plainerr.stopped_do": "Nyomja meg az „Újra” gombot, és folytatódik.",
   "plainerr.cutoff": "A SharkyClips bezárult, mielőtt ez kikerült volna.",
   "plainerr.cutoff_do": "Ossza meg újra.",
+  "plainerr.look": "Lehet, hogy a videó már ott van.",
+  "plainerr.look_do": "Kérjük, először nézze meg a fiókját. Csak akkor próbálja újra, ha nincs ott.",
   "plainerr.wait": "Ez még nincs kész.",
   "plainerr.wait_do": "Várjon egy kicsit, majd próbálja újra.",
   "plainerr.gone": "Ez már nincs itt.",

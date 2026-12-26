@@ -556,8 +556,7 @@ def upload(project: Project, cid: str, when: str) -> dict:
     if any(j.kind == "upload" for j in pub._plan_jobs().get(key, [])):
         return {"status": "uploading"}
     if not youtube.connected():
-        e = SharkyClipsError("Connect YouTube first.")
-        e.code = "not_connected"  # type: ignore[attr-defined]
+        e = SharkyClipsError("Connect YouTube first.", code="not_connected")
         raise e
     held = state.bleep_hold(project, cid)
     if held:
@@ -570,7 +569,7 @@ def upload(project: Project, cid: str, when: str) -> dict:
     # 1.2.68: always now (no automatic plan over the next days); a full day says so
     if youtube.uploads_left() < 1:
         e = SharkyClipsError(f"Today's YouTube uploads are used up ({youtube.daily_uploads()} a day).",
-                             "Upload it by hand now, or put it on tomorrow.")
+                             "Upload it by hand now, or put it on tomorrow.", user_fix=True)
         e.code = "over_limit"  # type: ignore[attr-defined]
         raise e
     step, info = clip_step(project, cand)
@@ -599,7 +598,7 @@ def download(project: Project, cid: str, folder: Path | None = None) -> dict:
     if src is None or not src.is_file() or bleep_stale(project, cid, clip):  # 1.2.122: never the old sound
         if src is not None and src.is_file():
             ensure_renders(project, auto=False, only=cid, explicit=True)
-        raise SharkyClipsError("This clip is still being prepared.", "Try again when its preview plays.")
+        raise SharkyClipsError("This clip is still being prepared.", "Try again when its preview plays.", user_fix=True)
     prefs = E.clip_prefs(E.load(project), cid)
     meta = pub.prefill(project, cand)
     from .share import _title as share_title
@@ -1107,7 +1106,7 @@ def api_create(body: dict, request: Request) -> dict:
     if mode != "auto" and mode not in MODES:
         raise SharkyClipsError(f"Unknown mode '{mode}'.")
     if not source:
-        raise SharkyClipsError("Paste a video link or drop a file.")
+        raise SharkyClipsError("Paste a video link or drop a file.", user_fix=True)
     from ..ingest import is_url
     from ..netguard import check_public_url
 
@@ -1116,9 +1115,9 @@ def api_create(body: dict, request: Request) -> dict:
     if not is_url(source):
         if not A._is_local(request):
             raise SharkyClipsError("Local file paths only work on the computer running SharkyClips.",
-                                   "Drop the file instead.")
+                                   "Drop the file instead.", user_fix=True)
         if not Path(source).expanduser().is_file():
-            raise SharkyClipsError(f"File not found: {source}")
+            raise SharkyClipsError(f"File not found: {source}", user_fix=True)
     real = mode if mode != "auto" else (config.get("default_mode") or "gaming")
     title = source if is_url(source) else Path(source).name
     extra = {"easy": True, "mode_auto": mode == "auto"}
@@ -1336,7 +1335,7 @@ def api_bleep_many(project_id: str, body: dict) -> dict:
     known = {c["id"] for c in hl.get("candidates") or []}
     ids = [str(x) for x in body.get("clip_ids") or [] if str(x) in known][:200]
     if not ids:
-        raise SharkyClipsError("Tick the clips first.")
+        raise SharkyClipsError("Tick the clips first.", user_fix=True)
     data = E.load(project)
     changed = [cid for cid in ids if E.bleep_on(data, cid) != on]
     from . import multipost
@@ -1680,8 +1679,9 @@ def api_nudge(project_id: str, cid: str, body: dict) -> dict:
 
 
 def caption_words(project: Project, cand: dict, review: dict) -> list[dict]:
-    """The clip's caption words as the render shows them (AI + your fixes), swears masked."""
-    from ..edit import profanity, proof
+    """The clip's caption words as the render shows them (AI + your fixes), swears masked. A word you un-bleeped in this
+    clip is no swear here either: the video shows it as it is, so it can be retyped like any other (#38)."""
+    from ..edit import profanity, proof, swears
     from ..edit.plan import transcript_words
 
     eff = state.effective_cand(cand, review)
@@ -1689,7 +1689,8 @@ def caption_words(project: Project, cand: dict, review: dict) -> list[dict]:
     mine = dict(eff["edit"].get("captions") or {})
     fixed = proof.fix_words(words, lang, {**proof.cached_fixes(project, cand["id"]), **mine},
                             vocab=proof.project_vocab(project, lang))
-    swear = set(profanity.find_words(words, lang))
+    free = eff["edit"].get("unbleep") or []
+    swear = {i for i in profanity.find_words(words, lang) if not swears.in_ranges(words[i]["start"], words[i]["end"], free)}
     out = []
     for i, (w, f) in enumerate(zip(words, fixed)):
         k = proof.key(w)
@@ -1719,9 +1720,10 @@ def api_caption_fix(project_id: str, cid: str, body: dict) -> dict:
     cand = A._cand(project, cid)
     key, new = str((body or {}).get("key") or ""), " ".join(str((body or {}).get("word") or "").split())
     if not new:
-        raise SharkyClipsError("Type the right word.", "To hide a word, cut it in Pro mode's transcript editor.")
+        raise SharkyClipsError("Type the right word.", "To hide a word, cut it in Pro mode's transcript editor.",
+            user_fix=True)
     if len(new) > 40:
-        raise SharkyClipsError("That's too long for one caption word.")
+        raise SharkyClipsError("That's too long for one caption word.", user_fix=True)
     review = state.load_review(project)
     eff = state.effective_cand(cand, review)
     words, lang = transcript_words(project, eff["start"], eff["end"])

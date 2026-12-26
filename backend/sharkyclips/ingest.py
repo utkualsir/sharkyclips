@@ -87,7 +87,7 @@ def _ingest_file(path_text: str) -> tuple[Project, dict]:
     src = Path(path_text).expanduser()
     if not src.is_file():
         raise SharkyClipsError(f"File not found: {src}",
-                               "Check the path. Wrap paths that contain spaces in quotes.")
+                               "Check the path. Wrap paths that contain spaces in quotes.", user_fix=True)
     src = src.resolve()
     st = src.stat()
     own = Project(src.parent.name, src.parent) if src.parent.parent == config.workspace_dir().resolve() else None
@@ -277,10 +277,10 @@ def _ingest_url(url: str) -> tuple[Project, dict]:
         console.print("[dim]yt-dlp couldn't read this Kick link; asking Kick directly.[/]")
         info = kick.resolve(lookup)
     if info.get("_type") == "playlist":
-        raise SharkyClipsError("That URL is a playlist/channel.", "Pass a single video or VOD URL.")
+        raise SharkyClipsError("That URL is a playlist/channel.", "Pass a single video or VOD URL.", user_fix=True)
     if info.get("is_live"):
         raise SharkyClipsError("This stream is live right now.",
-                               "Wait until the stream ends and use the VOD/replay URL.")
+                               "Wait until the stream ends and use the VOD/replay URL.", user_fix=True)
     title = info.get("title") or info.get("id") or "video"
     canonical = info.get("webpage_url") or lookup
     media = info.get("media_url") or canonical  # the Kick fallback downloads its HLS playlist

@@ -484,7 +484,7 @@ def api_phone(pid: str, body: dict | None = Body(default=None)) -> dict:
     shape = S.shapes(data)[0]
     clip = _clip(project, shape)
     if not clip:
-        raise SharkyClipsError("Make the video first.")
+        raise SharkyClipsError("Make the video first.", user_fix=True)
     from . import multipost as M
 
     t = W.final(project, data)
@@ -662,7 +662,7 @@ def save_copy(project: Project) -> dict:
     """The MP4 + a .txt with the title, description and hashtags, in Downloads/SharkyClips/<title>/."""
     clip = _clip(project)
     if not clip:
-        raise SharkyClipsError("Make the video first.")
+        raise SharkyClipsError("Make the video first.", user_fix=True)
     from ..edit import brand
     from ..project import replace_retry
 

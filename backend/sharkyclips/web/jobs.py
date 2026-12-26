@@ -38,7 +38,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .. import governor, gpugate
-from ..errors import SharkyClipsError
+from ..errors import SharkyClipsError, is_user_fix
 from ..governor import JobCancelled  # noqa: F401 - re-exported, raised from governor checkpoints
 from ..redact import redact
 from ..ui import console, set_progress_sink
@@ -705,6 +705,8 @@ class JobManager:
                 job.error = {"message": redact(exc.message), "hint": redact(exc.hint)}
                 if getattr(exc, "code", None):  # 1.2.78: the UI offers the matching fix (e.g. YouTube sign-in)
                     job.error["code"] = exc.code  # type: ignore[attr-defined]
+                if is_user_fix(exc):  # 1.2.133: no "Report" for a failed job either (#46, #53)
+                    job.error["user_fix"] = True
             except Exception as exc:  # noqa: BLE001 - shown in the UI, full trace in the terminal
                 if job.cancel_requested:
                     job.status = "cancelled"

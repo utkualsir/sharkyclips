@@ -1009,7 +1009,7 @@ def build_body(title: str, description: str, tags: list[str], privacy: str, publ
         raise SharkyClipsError(f"Unknown privacy '{privacy}'.")
     title = clean_text(censor_text(title, language), 100)
     if not title:
-        raise SharkyClipsError("The video needs a title.")
+        raise SharkyClipsError("The video needs a title.", user_fix=True)
     description = censor_text(description, language)
     tags = [t for t in tags if not _has_swear(t, language)]
     status: dict = {"privacyStatus": privacy, "selfDeclaredMadeForKids": bool(made_for_kids),
@@ -1234,7 +1234,7 @@ def create_playlist(title: str, privacy: str = "public") -> dict:
     _need_manage()
     title = clean_text(title, 150)
     if not title:
-        raise SharkyClipsError("The playlist needs a name.")
+        raise SharkyClipsError("The playlist needs a name.", user_fix=True)
     privacy = privacy if privacy in PRIVACY else "public"
     data = _call("POST", "playlists", {"part": "snippet,status"},
                  {"snippet": {"title": title}, "status": {"privacyStatus": privacy}},

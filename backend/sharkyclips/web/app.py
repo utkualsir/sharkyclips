@@ -26,7 +26,7 @@ from fastapi.staticfiles import StaticFiles
 from .. import __version__, config, feedback, governor, gpugate, languages, shortscheck, shortsfmt, startup
 from ..clips import LAYOUTS, SUBTITLE_STYLES, ClipOptions, Facecam, render_clip
 from ..edit import bleepcheck
-from ..errors import SharkyClipsError, require_tool
+from ..errors import SharkyClipsError, is_user_fix, require_tool
 from ..highlights.modes import MODES as MODE_PRESETS
 from ..titles import plain
 from ..project import MODES, Project, get_project, list_projects, read_json, slugify
@@ -93,9 +93,7 @@ async def _sharkyclips_error(_req: Request, exc: SharkyClipsError):
         body["code"] = exc.code  # type: ignore[attr-defined]
     if getattr(exc, "problems", None):
         body["problems"] = exc.problems  # type: ignore[attr-defined]  (1.2.36 publish checks)
-    from .shareevents import USER_FIX
-
-    if getattr(exc, "code", None) in USER_FIX or getattr(exc, "reason", None) in USER_FIX             or getattr(exc, "code", None) == "not_retryable":
+    if is_user_fix(exc):
         body["user_fix"] = True  # issues #24 / #28: the app offers no "Report" for these (not bugs)
     return JSONResponse(body, status_code=400)
 
@@ -514,7 +512,7 @@ def submit_montage(project_id: str, clip_ids: list[str], intro: bool = True, out
     by_id = {c["id"]: c for c in hl.get("candidates", [])}
     ids = [c for c in clip_ids if c in by_id][: montage.MAX_CLIPS]
     if len(ids) < 2:
-        raise SharkyClipsError("Pick at least two clips for a best-of video.")
+        raise SharkyClipsError("Pick at least two clips for a best-of video.", user_fix=True)
     video_s = (sum(by_id[c]["duration"] for c in ids) + len(ids) * montage.CARD_S * cards
                + montage.INTRO_S * intro + montage.OUTRO_S * outro)
 
@@ -543,7 +541,8 @@ def submit_benchmark() -> Job:
                         if (p.dir / "highlights.json").is_file() and p.transcript_path.is_file() and not p.posts_only),
                        None)
         if project is None:
-            raise SharkyClipsError("Import a video and find its highlights first; the speed test uses its best clip.")
+            raise SharkyClipsError("Import a video and find its highlights first; the speed test uses its best clip.",
+                user_fix=True)
 
         def progress(profile: str, i: int, n: int) -> None:
             jobs.update(job, stage=f"benchmark_{profile}", progress=i / n)
@@ -627,7 +626,7 @@ def _upload_source(project: Project, cid: str, source: str) -> Path:
     if source == "clip":
         clip = state.load_clips(project).get(cid)
         if not clip:
-            raise SharkyClipsError("Render this clip first (or export it with a YouTube preset).")
+            raise SharkyClipsError("Render this clip first (or export it with a YouTube preset).", user_fix=True)
         from .easy import bleep_stale
 
         if bleep_stale(project, cid, clip):  # 1.2.122: made with the other "Bleep swears" choice: never uploaded
@@ -636,7 +635,7 @@ def _upload_source(project: Project, cid: str, source: str) -> Path:
         return project.dir / "clips" / clip["file"]
     path = export.file_path(project, source)
     if path is None or path.suffix.lower() not in (".mp4", ".mov", ".webm"):
-        raise SharkyClipsError("Pick a video file of this clip to upload.")
+        raise SharkyClipsError("Pick a video file of this clip to upload.", user_fix=True)
     return path
 
 
@@ -701,7 +700,7 @@ def submit_upload(project_id: str, cid: str, body: dict, job_id: str | None = No
         live = state.live_upload(project, cid)
         if live:  # e.g. the other A/B variant was uploaded meanwhile
             raise SharkyClipsError("This clip is already on YouTube: SharkyClips uploads each clip once.",
-                                   f"It is here: {live.get('url')}")
+                                   f"It is here: {live.get('url')}", user_fix=True)
 
         send = path
         fixed: list[str] = []
@@ -797,11 +796,12 @@ def _never_twice(project: Project, cid: str, job_id: str | None) -> None:
     live = state.live_upload(project, cid)
     if live:
         raise SharkyClipsError("This clip is already on YouTube: SharkyClips uploads each clip once.",
-                               f"It is here: {live.get('url')} (the A/B test compares hook styles across different clips).")
+                               f"It is here: {live.get('url')} (the A/B test compares hook styles across different clips).",
+                               user_fix=True)
     for j in jobs.jobs():
         if (j.kind == "upload" and j.project_id == project.id and j.params.get("clip_id") == cid
                 and j.status in ("queued", "running") and j.id != job_id):
-            raise SharkyClipsError("This clip is already being uploaded.", "See the queue.")
+            raise SharkyClipsError("This clip is already being uploaded.", "See the queue.", user_fix=True)
 
 
 def _thumbnail_file(project: Project, cid: str, cand: dict, kind: str, title: str | None = None) -> Path:
@@ -1399,7 +1399,7 @@ def api_settings_put(body: dict) -> dict:
     if "full_upload_time" in body:
         t = str(body["full_upload_time"] or "").strip()
         if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", t):
-            raise SharkyClipsError("Write the release time as HH:MM, e.g. 20:00.")
+            raise SharkyClipsError("Write the release time as HH:MM, e.g. 20:00.", user_fix=True)
         changes["full_upload_time"] = t
     if "fast_analysis" in body:
         changes["fast_analysis"] = bool(body["fast_analysis"])
@@ -1569,7 +1569,7 @@ def api_llm() -> dict:
 def api_llm_benchmark() -> dict:
     """Speed test: the best clip of the latest project, once normal and once fast."""
     if not llm_available():
-        raise SharkyClipsError("The local LLM isn't installed.", "Run: python cli.py doctor")
+        raise SharkyClipsError("The local LLM isn't installed.", "Run: python cli.py doctor", user_fix=True)
     return submit_benchmark().to_dict()
 
 
@@ -1757,7 +1757,7 @@ def api_queue_render(body: dict) -> dict:
     ids = [str(x) for x in body.get("project_ids") or []]
     include_current = bool(body.get("rerender"))
     if not ids:
-        raise SharkyClipsError("Choose at least one project.")
+        raise SharkyClipsError("Choose at least one project.", user_fix=True)
     out: list[Job] = []
     for pid in ids:
         project = _project(pid)
@@ -1811,7 +1811,7 @@ def api_queue_clear() -> dict:
 def api_shutdown(body: dict, request: Request) -> dict:
     enabled = bool(body.get("enabled"))
     if enabled and not _is_local(request):
-        raise SharkyClipsError("Only the computer running SharkyClips can turn on automatic shutdown.")
+        raise SharkyClipsError("Only the computer running SharkyClips can turn on automatic shutdown.", user_fix=True)
     return power.set_enabled(enabled)
 
 
@@ -1880,7 +1880,7 @@ def api_create(body: dict, request: Request) -> dict:
     if language != "auto":
         languages.require(language)
     if not source:
-        raise SharkyClipsError("Paste a video URL or choose a file.")
+        raise SharkyClipsError("Paste a video URL or choose a file.", user_fix=True)
     from ..ingest import is_url
 
     if is_url(source):
@@ -1890,9 +1890,9 @@ def api_create(body: dict, request: Request) -> dict:
     if not is_url(source):
         if not _is_local(request):
             raise SharkyClipsError("Local file paths only work on the computer running SharkyClips.",
-                                   "Upload the file instead.")
+                                   "Upload the file instead.", user_fix=True)
         if not Path(source).expanduser().is_file():
-            raise SharkyClipsError(f"File not found: {source}")
+            raise SharkyClipsError(f"File not found: {source}", user_fix=True)
     title = source if is_url(source) else Path(source).name
     extra = {"full_upload": bool(body["full_upload"])} if "full_upload" in body else None
     return submit_import(source, mode, language, title, extra=extra, persist=True).to_dict()
@@ -1916,7 +1916,7 @@ async def api_upload(request: Request, filename: str = Query(...), mode: str = Q
     stem, suffix = Path(name).stem, Path(name).suffix.lower()
     if suffix not in {".mp4", ".mkv", ".mov", ".webm", ".m4v", ".avi", ".flv", ".ts", ".wmv",
                       ".mpg", ".mpeg", ".mp3", ".m4a", ".wav"}:
-        raise SharkyClipsError(f"Unsupported file type '{suffix}'.", "Use a video file such as .mp4 or .mkv.")
+        raise SharkyClipsError(f"Unsupported file type '{suffix}'.", "Use a video file such as .mp4 or .mkv.", user_fix=True)
     up_dir = config.workspace_dir() / "_uploads"
     up_dir.mkdir(parents=True, exist_ok=True)
     # Keep the original name (it becomes the project title), but make it filesystem-safe.
@@ -1937,7 +1937,7 @@ async def api_upload(request: Request, filename: str = Query(...), mode: str = Q
     if declared and shutil.disk_usage(up_dir).free - declared < keep_free:
         _drop_upload(dest)
         raise SharkyClipsError("Not enough free disk space for this video.",
-                               "Free some space (Settings > Storage) and try again.")
+                               "Free some space (Settings > Storage) and try again.", user_fix=True)
     import_log(f"receiving {name} ({declared / 1024**2:.0f} MB)" if declared else f"receiving {name}")
     try:
         with open(part, "wb") as f:
@@ -1946,7 +1946,7 @@ async def api_upload(request: Request, filename: str = Query(...), mode: str = Q
                 size += len(chunk)
                 if size % (256 * 1024**2) < len(chunk) and shutil.disk_usage(up_dir).free < keep_free:
                     raise SharkyClipsError("The disk is almost full, so the upload stopped.",
-                                           "Free some space (Settings > Storage) and try again.")
+                                           "Free some space (Settings > Storage) and try again.", user_fix=True)
     except BaseException as exc:
         _drop_upload(dest)
         import_log(f"upload of {name} stopped after {size / 1024**2:.0f} MB: {getattr(exc, 'message', None) or type(exc).__name__}")
@@ -1954,7 +1954,7 @@ async def api_upload(request: Request, filename: str = Query(...), mode: str = Q
     if size == 0:
         _drop_upload(dest)
         import_log(f"upload of {name} was empty")
-        raise SharkyClipsError("The uploaded file is empty.")
+        raise SharkyClipsError("The uploaded file is empty.", user_fix=True)
     part.replace(dest)
     import_log(f"received {name} ({size / 1024**2:.0f} MB)")
     extra = {"easy": True, "mode_auto": mode_auto} if easy else {}
@@ -2090,7 +2090,7 @@ def api_highlights(project_id: str, body: dict | None = None) -> dict:
     if mode and mode not in MODE_PRESETS:
         raise SharkyClipsError(f"Unknown mode '{mode}'.")
     if not project.transcript_path.is_file():
-        raise SharkyClipsError("Transcribe the video first.")
+        raise SharkyClipsError("Transcribe the video first.", user_fix=True)
     return submit_highlights(project.id, mode, bool(body.get("force"))).to_dict()
 
 
@@ -2165,7 +2165,7 @@ def api_game_rescan(project_id: str) -> dict:
     project = _project(project_id)
     (project.cache_dir / "game" / "scan.json").unlink(missing_ok=True)
     if not project.transcript_path.is_file():
-        raise SharkyClipsError("Transcribe the video first.")
+        raise SharkyClipsError("Transcribe the video first.", user_fix=True)
     return submit_highlights(project.id, None, False).to_dict()
 
 
@@ -2177,7 +2177,7 @@ def api_game_probe(project_id: str, body: dict) -> dict:
     project = _project(project_id)
     gid = body.get("game") or game_mod.resolve(project)["game"]
     if gid not in game_mod.presets.GAMES:
-        raise SharkyClipsError("Pick the game first (Delta Force or League of Legends).")
+        raise SharkyClipsError("Pick the game first (Delta Force or League of Legends).", user_fix=True)
     if project.source_path is None:
         raise SharkyClipsError("This project has no video file.")
     try:
@@ -2214,7 +2214,7 @@ def api_render(project_id: str, body: dict) -> dict:
     project = _project(project_id)
     clip_ids = [str(c) for c in body.get("clip_ids") or []]
     if not clip_ids:
-        raise SharkyClipsError("Accept at least one clip first.")
+        raise SharkyClipsError("Accept at least one clip first.", user_fix=True)
     review = state.load_review(project)
     options = ClipOptions.from_dict({**review["options"], **(body.get("options") or {})})
     hooks = {**review["hooks"], **(body.get("hooks") or {})}
@@ -2226,7 +2226,7 @@ def api_publish_regenerate(project_id: str, cid: str) -> dict:
     """New title suggestions for one clip (local LLM, runs in the GPU lane)."""
     project = _project(project_id)
     if not llm_available():
-        raise SharkyClipsError("The local LLM isn't installed.", "Run: python cli.py doctor")
+        raise SharkyClipsError("The local LLM isn't installed.", "Run: python cli.py doctor", user_fix=True)
     return submit_titles(project.id, cid).to_dict()
 
 
@@ -2317,7 +2317,7 @@ def api_long_metadata(project_id: str) -> dict:
 def api_long_metadata_make(project_id: str, body: dict | None = None) -> dict:
     project = _project(project_id)
     if not llm_available():
-        raise SharkyClipsError("The local LLM isn't installed.", "Run: python cli.py doctor")
+        raise SharkyClipsError("The local LLM isn't installed.", "Run: python cli.py doctor", user_fix=True)
     return submit_long_metadata(project.id, bool((body or {}).get("force"))).to_dict()
 
 
@@ -2329,9 +2329,9 @@ def api_analyze(project_id: str, body: dict | None = None) -> dict:
     if lang:
         languages.require(lang)
     if not (project.dir / "highlights.json").is_file():
-        raise SharkyClipsError("Find highlights first.")
+        raise SharkyClipsError("Find highlights first.", user_fix=True)
     if not llm_available():
-        raise SharkyClipsError("The local LLM isn't installed.", "Run: python cli.py doctor")
+        raise SharkyClipsError("The local LLM isn't installed.", "Run: python cli.py doctor", user_fix=True)
     ranks = [int(r) for r in body.get("ranks") or [] if str(r).isdigit()] or None  # only these clips
     return submit_analyze(project.id, lang, bool(body.get("force")), ranks=ranks,
                           meta_only=bool(body.get("meta_only"))).to_dict()
@@ -2354,7 +2354,7 @@ def api_metadata_game(project_id: str, body: dict) -> dict:
     hl = state.load_highlights(project) or {}
     if body.get("rerun", True) and any((c.get("publish") or {}).get("available") for c in hl.get("candidates", [])):
         if not llm_available():
-            raise SharkyClipsError("The local LLM isn't installed.", "Run: python cli.py doctor")
+            raise SharkyClipsError("The local LLM isn't installed.", "Run: python cli.py doctor", user_fix=True)
         job = submit_analyze(project.id, None, False, meta_only=True).to_dict()
     return {"metadata_game": _metadata_game_summary(project), "job": job}
 
@@ -2435,7 +2435,7 @@ def api_performance(project_id: str, cid: str, body: dict) -> dict:
 
     project = _project(project_id)
     if cid not in state.load_clips(project):
-        raise SharkyClipsError("Render this clip first; views can only be added to rendered clips.")
+        raise SharkyClipsError("Render this clip first; views can only be added to rendered clips.", user_fix=True)
     hl = state.load_highlights(project) or {}
     cand = next((c for c in hl.get("candidates", []) if c["id"] == cid), None)
     if cand is None:
@@ -2445,9 +2445,9 @@ def api_performance(project_id: str, cid: str, body: dict) -> dict:
         likes = body.get("likes")
         likes = None if likes in (None, "") else int(str(likes).replace(",", "").replace(".", "").strip())
     except ValueError:
-        raise SharkyClipsError("Views and likes must be whole numbers.") from None
+        raise SharkyClipsError("Views and likes must be whole numbers.", user_fix=True) from None
     if views < 0 or views > 10_000_000_000 or (likes is not None and likes < 0):
-        raise SharkyClipsError("That view count doesn't look right.")
+        raise SharkyClipsError("That view count doesn't look right.", user_fix=True)
     published = str(body.get("published_at") or "").strip() or None
     if published:
         from datetime import datetime
@@ -2544,7 +2544,7 @@ def api_export(project_id: str, body: dict) -> dict:
     project = _project(project_id)
     clip_ids = [str(c) for c in body.get("clip_ids") or []]
     if not clip_ids:
-        raise SharkyClipsError("Choose at least one clip.")
+        raise SharkyClipsError("Choose at least one clip.", user_fix=True)
     request = {k: body.get(k) for k in ("format", "preset", "burn_captions", "subtitles", "subtitle_lang",
                                         "editors", "gif_max_mb")}
     batch = f"x{int(time.time() * 1000)}"
@@ -2609,7 +2609,7 @@ async def api_youtube_client(request: Request) -> dict:
     raw = await request.body()
     if len(raw) > 64 * 1024:
         raise SharkyClipsError("That file is too big for an OAuth client JSON.",
-                               "Use the client_secret_....json file Google downloads (about 400 bytes).")
+                               "Use the client_secret_....json file Google downloads (about 400 bytes).", user_fix=True)
     youtube.set_client(raw)
     return _yt_view()
 
@@ -2656,7 +2656,7 @@ def api_youtube_connect(request: Request, body: dict | None = None) -> dict:
 
     if not _is_local(request):
         raise SharkyClipsError("Connect YouTube on the computer running SharkyClips.",
-                               "Google sends the sign-in back to that computer's own address.")
+                               "Google sends the sign-in back to that computer's own address.", user_fix=True)
     return ytconnect.start(open_browser=(body or {}).get("open", True) is not False)
 
 
@@ -2719,7 +2719,7 @@ def api_youtube_stats() -> dict:
     from .. import youtube
 
     if not youtube.connected():
-        raise SharkyClipsError("Connect YouTube first (Settings > YouTube).")
+        raise SharkyClipsError("Connect YouTube first (Settings > YouTube).", code="not_connected")
     return submit_youtube_stats(force=True).to_dict()
 
 
@@ -2734,7 +2734,7 @@ def api_upload_clip(project_id: str, cid: str, body: dict) -> dict:
 
     project = _project(project_id)
     if not youtube.connected():
-        raise SharkyClipsError("Connect YouTube first (Settings > YouTube).")
+        raise SharkyClipsError("Connect YouTube first (Settings > YouTube).", code="not_connected")
     _cand(project, cid)
     if youtube.uploads_left() < 1:
         # 1.2.52: today's quota is (nearly) used up: queue it for after Google's reset
@@ -2751,9 +2751,9 @@ async def api_thumbnail_upload(project_id: str, cid: str, request: Request) -> d
     _cand(project, cid)
     raw = await request.body()
     if len(raw) > 2 * 1024 * 1024:
-        raise SharkyClipsError("YouTube thumbnails can be at most 2 MB.")
+        raise SharkyClipsError("YouTube thumbnails can be at most 2 MB.", user_fix=True)
     if not (raw[:3] == b"\xff\xd8\xff" or raw[:8] == b"\x89PNG\r\n\x1a\n"):
-        raise SharkyClipsError("Use a JPEG or PNG image.")
+        raise SharkyClipsError("Use a JPEG or PNG image.", user_fix=True)
     dest = project.cache_dir / "thumbnails" / f"{cid}.jpg"
     dest.parent.mkdir(parents=True, exist_ok=True)
     if raw[:4] == b"\x89PNG":  # store as JPEG (smaller, one name)
@@ -2823,7 +2823,7 @@ async def api_chat_import(project_id: str, request: Request, filename: str = Que
         async for chunk in request.stream():
             size += len(chunk)
             if size > 500 * 1024**2:
-                raise SharkyClipsError("Chat file too large (max 500 MB).")
+                raise SharkyClipsError("Chat file too large (max 500 MB).", user_fix=True)
             f.write(chunk)
     await asyncio.to_thread(import_file, project, dest)  # big logs: don't block the event loop
     return _chat_summary(project) or {}
@@ -2868,7 +2868,7 @@ def api_clip_video(project_id: str, cid: str, request: Request, download: bool =
         if EZ.bleep_stale(project, cid, clip):
             EZ.ensure_renders(project, auto=False, only=cid, explicit=True)
             raise SharkyClipsError("This clip is still being prepared with your bleep choice.",
-                                   "Try again in a moment.")
+                                   "Try again in a moment.", user_fix=True)
     opentrace.record("clip", project_id, project, path, "clips.json", clip=cid, referer=ref)
     title = slugify(project.load_meta().get("title") or project.id, 50)
     return FileResponse(path, media_type="video/mp4",
@@ -2975,7 +2975,7 @@ def api_update_apply(request: Request, body: dict | None = None) -> dict:
     from .. import updater
 
     if not _is_local(request):
-        raise SharkyClipsError("Updates can only be started on the computer running SharkyClips.")
+        raise SharkyClipsError("Updates can only be started on the computer running SharkyClips.", user_fix=True)
     body = body or {}
     busy = [j for j in jobs.jobs() if j.status in ACTIVE and j.kind != "update"]
     if busy and not body.get("when_idle"):
@@ -3104,7 +3104,7 @@ def api_update_restart(request: Request) -> dict:
     from .. import procs, updater
 
     if not _is_local(request):
-        raise SharkyClipsError("Only the computer running SharkyClips can restart it.")
+        raise SharkyClipsError("Only the computer running SharkyClips can restart it.", user_fix=True)
     if not _supervised():
         return {"restarting": False}
     # A hard exit (ffmpeg & co. first): a normal one could hang with Whisper on the GPU, and

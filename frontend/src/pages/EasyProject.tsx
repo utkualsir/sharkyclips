@@ -20,7 +20,7 @@ import MatchTimeline from "../components/MatchTimeline";
 import { LongCard } from "../components/LongVideo";
 import { useLong } from "../long";
 
-export default function EasyProject({ id, fromLibrary = false }: { id: string; fromLibrary?: boolean }) {
+export default function EasyProject({ id, fromLibrary = false, clip }: { id: string; fromLibrary?: boolean; clip?: string }) {
   const { t } = useI18n();
   const toast = useToast();
   const { finishedTick } = useJobs();
@@ -150,7 +150,7 @@ export default function EasyProject({ id, fromLibrary = false }: { id: string; f
           <p style={{ maxWidth: "46ch", margin: 0 }}>{t("easy.no_clips_body")}</p>
         </div>
       )}
-      {hasClips && <ShareBoardView id={id} easy />}
+      {hasClips && <ShareBoardView id={id} easy at={clip} />}
       {view.state === "empty" && !working && <LongOnly pid={id} />}
       {/* 1.2.102: the full video + match timeline is there when you want it, folded away from the main screen */}
       {view.state !== "error" && (

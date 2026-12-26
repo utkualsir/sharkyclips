@@ -65,7 +65,7 @@ def api_view(project_id: str) -> dict:
 def api_free(project_id: str, body: dict | None = Body(default=None)) -> dict:
     body = body or {}
     if body.get("confirm") is not True:
-        raise SharkyClipsError("Confirm first: this deletes the video files for good.")
+        raise SharkyClipsError("Confirm first: this deletes the video files for good.", user_fix=True)
     project = _project(project_id)
     v = view(project)
     if v["waiting"]:

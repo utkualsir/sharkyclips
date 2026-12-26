@@ -294,7 +294,7 @@ def parse(text: str, platform: str | None = None) -> tuple[str, str]:
     """(platform, handle) from a URL or a name. A bare name uses `platform` (Kick by default)."""
     t = str(text or "").strip()
     if not t:
-        raise SharkyClipsError("Type a channel link or name.", "e.g. kick.com/yourname")
+        raise SharkyClipsError("Type a channel link or name.", "e.g. kick.com/yourname", user_fix=True)
     if not re.match(r"^https?://", t, re.I) and re.match(r"^(www\.|m\.)?(kick\.com|twitch\.tv|youtube\.com|youtu\.be)/", t, re.I):
         t = "https://" + t
     if re.match(r"^https?://", t, re.I):
@@ -313,7 +313,7 @@ def parse(text: str, platform: str | None = None) -> tuple[str, str]:
             if parts[0] in ("c", "user") and len(parts) > 1:
                 return "youtube", _check("youtube", f"{parts[0]}/{parts[1]}")
         raise SharkyClipsError("That isn't a Kick, Twitch or YouTube channel link.",
-                               "e.g. kick.com/name, twitch.tv/name or youtube.com/@name")
+                               "e.g. kick.com/name, twitch.tv/name or youtube.com/@name", user_fix=True)
     p = platform if platform in PLATFORMS else "kick"
     name = t.lstrip("#")
     if p == "youtube" and not name.startswith(("@", "UC")):
@@ -327,7 +327,7 @@ def _check(platform: str, handle: str) -> str:
           "youtube": r"(@[\w.\-]{2,60}|UC[\w-]{22}|(c|user)/[\w.\-]{1,80})"}[platform]
     if not re.fullmatch(ok, h, re.UNICODE):
         raise SharkyClipsError(f"'{handle}' isn't a {platform.capitalize()} channel name.",
-                               "Check the spelling, or paste the channel's link.")
+                               "Check the spelling, or paste the channel's link.", user_fix=True)
     return h if platform == "youtube" else h.lower()
 
 
@@ -364,10 +364,10 @@ class Kick:
     def lookup(self, handle: str) -> dict:
         r = HTTP.get(f"{_kick_site()}/api/v2/channels/{quote(handle)}", headers={"Accept": "application/json"})
         if r.status == 404:
-            raise SharkyClipsError(f"Kick has no channel called '{handle}'.", "Check the spelling.")
+            raise SharkyClipsError(f"Kick has no channel called '{handle}'.", "Check the spelling.", user_fix=True)
         d = _json(r, "Kick")
         if not isinstance(d, dict) or not d.get("id"):
-            raise SharkyClipsError(f"Kick has no channel called '{handle}'.", "Check the spelling.")
+            raise SharkyClipsError(f"Kick has no channel called '{handle}'.", "Check the spelling.", user_fix=True)
         user = d.get("user") or {}
         slug = str(d.get("slug") or handle).lower()
         return {"handle": slug, "name": user.get("username") or slug, "avatar": user.get("profile_pic"),
@@ -439,7 +439,7 @@ class Twitch:
     def lookup(self, handle: str) -> dict:
         u = self._user(handle)
         if not u.get("id"):
-            raise SharkyClipsError(f"Twitch has no channel called '{handle}'.", "Check the spelling.")
+            raise SharkyClipsError(f"Twitch has no channel called '{handle}'.", "Check the spelling.", user_fix=True)
         login = str(u.get("login") or handle).lower()
         return {"handle": login, "name": u.get("displayName") or login, "avatar": u.get("profileImageURL"),
                 "url": f"https://www.twitch.tv/{login}", "live": bool(u.get("stream")), "ext_id": u.get("id")}
@@ -506,13 +506,15 @@ class Youtube:
         path = f"/channel/{handle}" if handle.startswith("UC") else f"/{handle}"
         r = HTTP.get(_yt_site() + path, cookies={"SOCS": "CAI", "CONSENT": "YES+"})
         if r.status == 404:
-            raise SharkyClipsError(f"YouTube has no channel '{handle}'.", "Check the @name or paste the channel link.")
+            raise SharkyClipsError(f"YouTube has no channel '{handle}'.", "Check the @name or paste the channel link.",
+                user_fix=True)
         if r.status >= 400:
             raise NetError(f"YouTube: HTTP {r.status}")
         html = r.text
         m = re.search(r'"externalId":"(UC[\w-]{22})"', html) or re.search(r'channel/(UC[\w-]{22})', html)
         if not m:
-            raise SharkyClipsError("YouTube didn't show that channel.", "Paste the channel's link (youtube.com/@name).")
+            raise SharkyClipsError("YouTube didn't show that channel.", "Paste the channel's link (youtube.com/@name).",
+                user_fix=True)
         cid = m.group(1)
         title = _meta(html, "og:title") or handle
         return {"handle": cid, "name": title, "avatar": _meta(html, "og:image"),
@@ -648,11 +650,11 @@ def apply_options(ch: dict, opts: dict) -> dict:
     if "keep_days" in opts and opts["keep_days"] is not None:
         k = int(opts["keep_days"])
         if k not in (-1, 0, 1, 3, 7, 14, 30):
-            raise SharkyClipsError("Keep the source video for 0, 1, 3, 7, 14 or 30 days, or forever.")
+            raise SharkyClipsError("Keep the source video for 0, 1, 3, 7, 14 or 30 days, or forever.", user_fix=True)
         ch["keep_days"] = k
     if "yt_kinds" in opts and opts["yt_kinds"] is not None:
         if opts["yt_kinds"] not in ("both", "live", "uploads"):
-            raise SharkyClipsError("Pick live streams, uploads or both.")
+            raise SharkyClipsError("Pick live streams, uploads or both.", user_fix=True)
         ch["yt_kinds"] = opts["yt_kinds"]
     if "own" in opts and opts["own"] is not None:
         ch["own"] = bool(opts["own"])

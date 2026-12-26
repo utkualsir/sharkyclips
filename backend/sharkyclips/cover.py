@@ -314,7 +314,7 @@ def make_cover(project: Project, cand: dict, facecam: Facecam | None, kind: str,
     if kind == "custom":
         custom = project.cache_dir / "thumbnails" / f"{cand['id']}.jpg"
         if not custom.is_file():
-            raise SharkyClipsError("Choose your own image first.")
+            raise SharkyClipsError("Choose your own image first.", user_fix=True)
         return custom
     if kind == "ai":
         if ai_image is None:
@@ -322,7 +322,7 @@ def make_cover(project: Project, cand: dict, facecam: Facecam | None, kind: str,
 
             ai_image = aicovers.chosen_file(project, cand["id"], frame)
         if ai_image is None or not ai_image.is_file():
-            raise SharkyClipsError("Make the AI covers first.", "Or pick another cover.")
+            raise SharkyClipsError("Make the AI covers first.", "Or pick another cover.", user_fix=True)
         return _ai_cover(project, cand, ai_image, text, frame, lang)
     if kind not in ("peak", "action", "face"):
         raise SharkyClipsError(f"Unknown cover kind '{kind}'.")

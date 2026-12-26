@@ -495,12 +495,12 @@ def render_montage(project: Project, clip_ids: list[str], *, lang: str | None = 
         raise SharkyClipsError("The project's source video is missing.")
     hl_path = project.dir / "highlights.json"
     if not hl_path.is_file():
-        raise SharkyClipsError("Find highlights first.")
+        raise SharkyClipsError("Find highlights first.", user_fix=True)
     hl = read_json(hl_path)
     by_id = {c["id"]: c for c in hl["candidates"]}
     items = [{"cand": by_id[c]} for c in clip_ids if c in by_id][:MAX_CLIPS]
     if len(items) < 2:
-        raise SharkyClipsError("Pick at least two clips for a best-of video.")
+        raise SharkyClipsError("Pick at least two clips for a best-of video.", user_fix=True)
     lang = languages.content_language(lang, project)
     meta = project.load_meta()
     has_audio = bool(meta.get("audio_codec")) or meta.get("audio_codec") is None

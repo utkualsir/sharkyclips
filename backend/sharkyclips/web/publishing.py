@@ -223,7 +223,7 @@ def clean_meta(m: dict, base: dict) -> dict:
     if "source" in m:
         out["source"] = "export" if m.get("source") == "export" else "auto"
     if not out.get("title"):
-        raise SharkyClipsError("The video needs a title.")
+        raise SharkyClipsError("The video needs a title.", user_fix=True)
     return out
 
 
@@ -419,7 +419,7 @@ def schedule(clips: list[dict], mode: str, dry_run: bool = False, now: datetime 
             continue
         if wanted < P.earliest(now):
             raise SharkyClipsError("Pick a time at least 15 minutes from now.",
-                                   "YouTube needs time to take the upload before it goes public.")
+                                   "YouTube needs time to take the upload before it goes public.", code="too_soon")
         result.append((k, i, wanted, False))
     for k, item, t, moved in result:
         planned.append({"key": k, "publish_at": iso(t) if t else None, "now": t is None, "moved": moved})
@@ -536,7 +536,7 @@ def submit_cover_burn(key: str, info: dict, job_id: str | None = None, attempt: 
     def run(job: Job):
         it = P.get(key)
         if it is None:
-            raise SharkyClipsError("This clip isn't scheduled any more.")
+            raise SharkyClipsError("This clip isn't scheduled any more.", user_fix=True)
         meta = it["meta"]
         project = A.get_project(pid)
         review = state.load_review(project)
@@ -1056,7 +1056,7 @@ def api_library_settings_put(body: dict) -> dict:
     if "times" in body:
         times = sorted({t for t in (P._hhmm(x) for x in body.get("times") or []) if t})
         if not times:
-            raise SharkyClipsError("Add at least one release time.")
+            raise SharkyClipsError("Add at least one release time.", user_fix=True)
         changes["publish_times"] = times
     if "learn_times" in body:
         changes["publish_learn_times"] = bool(body["learn_times"])
@@ -1168,7 +1168,7 @@ def api_reschedule(project_id: str, cid: str, body: dict) -> dict:
     _restart_clip(project.id, cid)
     wanted = P.parse(body.get("publish_at"))
     if wanted is None:
-        raise SharkyClipsError("Pick a date and time.")
+        raise SharkyClipsError("Pick a date and time.", user_fix=True)
     rel = releases()
     t, moved = P.place(key, wanted, rel, strict=bool(body.get("strict", True)))
     live = state.live_upload(project, cid)
@@ -1176,7 +1176,7 @@ def api_reschedule(project_id: str, cid: str, body: dict) -> dict:
     if live:
         pa = P.parse(live.get("publish_at"))
         if not pa or pa <= P.now_utc():
-            raise SharkyClipsError("This clip is already out; it can't be rescheduled.")
+            raise SharkyClipsError("This clip is already out; it can't be rescheduled.", user_fix=True)
         zulu = t.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
         youtube.update_video(live["video_id"], status={"privacyStatus": "private", "publishAt": zulu,
                                                        "selfDeclaredMadeForKids": bool(item["meta"].get("made_for_kids"))})
@@ -1200,12 +1200,12 @@ def api_publish_now(project_id: str, cid: str) -> dict:
         today = P.day_counts(rel, {key}).get(P.local_day(P.now_utc()), 0)
         if today >= P.effective_limit():
             raise SharkyClipsError(f"Today is full ({today}/{P.effective_limit()} releases).",
-                                   "That is YouTube's upload limit for one day: schedule it for another day.")
+                                   "That is YouTube's upload limit for one day: schedule it for another day.", user_fix=True)
     live = state.live_upload(project, cid)
     if live:
         pa = P.parse(live.get("publish_at"))
         if not pa or pa <= P.now_utc():
-            raise SharkyClipsError("This clip is already out.")
+            raise SharkyClipsError("This clip is already out.", user_fix=True)
         res = youtube.update_video(live["video_id"], status={"privacyStatus": privacy,
                                                              "selfDeclaredMadeForKids": bool(item["meta"].get("made_for_kids"))})
         got = (res.get("status") or {}).get("privacyStatus") or privacy
@@ -1216,7 +1216,7 @@ def api_publish_now(project_id: str, cid: str) -> dict:
         P.put({**item, "publish_at": None, "now": False, "video_id": live["video_id"]})
         return {"ok": True, "privacy": got}
     if not youtube.connected():
-        raise SharkyClipsError("Connect YouTube first (Settings > YouTube).")
+        raise SharkyClipsError("Connect YouTube first (Settings > YouTube).", code="not_connected")
     P.put({**P.unschedule(item), "meta": item["meta"], "prep": item.get("prep") or {}, "now": True})
     scheduler.poke()
     return {"ok": True, "queued": True}
@@ -1236,7 +1236,8 @@ def api_cancel(project_id: str, cid: str) -> dict:
     if live:
         pa = P.parse(live.get("publish_at"))
         if not pa or pa <= P.now_utc():
-            raise SharkyClipsError("This clip is already out on YouTube.", "Delete it in YouTube Studio if you want it gone.")
+            raise SharkyClipsError("This clip is already out on YouTube.", "Delete it in YouTube Studio if you want it gone.",
+                user_fix=True)
         deleted = youtube.delete_video(live["video_id"])
         state.patch_upload(project, cid, live["video_id"], {"missing": True, "cancelled": True,
                                                             "cancelled_at": iso(P.now_utc())})
@@ -1293,7 +1294,7 @@ def api_retry(project_id: str, cid: str) -> dict:
     _restart_clip(project.id, cid)
     item = P.get(key)
     if item is None:
-        raise SharkyClipsError("This clip isn't scheduled.")
+        raise SharkyClipsError("This clip isn't scheduled.", user_fix=True)
     fix = (item.get("error") or {}).get("fix")
     nxt = {**item, "attention": False, "attempts": 0, "next_try_at": None, "error": None}
     if fix == "rerender":
@@ -1317,7 +1318,7 @@ def kick(key: str) -> dict:
     A = _app()
     item = P.get(key)
     if item is None:
-        raise SharkyClipsError("This clip isn't scheduled.")
+        raise SharkyClipsError("This clip isn't scheduled.", user_fix=True)
     js = [j for j in _plan_jobs().get(key, []) if j.status in ACTIVE]
     if js:
         return {"status": "working", "job": js[0].id}
@@ -1342,7 +1343,7 @@ def kick(key: str) -> dict:
         return {"status": "rendering", "job": submit_cover_burn(key, info).id}
     if youtube.uploads_left() < 1:
         raise SharkyClipsError(f"Today's YouTube uploads are used up ({youtube.daily_uploads()} a day).",
-                               "Upload it by hand now, or it goes up tomorrow by itself.")
+                               "Upload it by hand now, or it goes up tomorrow by itself.", user_fix=True)
     if item.get("publish_at"):
         t = P.parse(item["publish_at"])
         if t is not None and t < P.earliest():
@@ -1357,7 +1358,7 @@ def api_forget(project_id: str, cid: str) -> dict:
     project, cand, key = _key_parts(project_id, cid)
     item = P.get(key)
     if item and (item.get("publish_at") or item.get("now") or item.get("video_id")):
-        raise SharkyClipsError("Cancel the schedule first.")
+        raise SharkyClipsError("Cancel the schedule first.", user_fix=True)
     P.remove(key)
     return {"ok": True}
 

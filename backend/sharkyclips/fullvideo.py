@@ -219,10 +219,10 @@ def check_time(publish_at: str | None, now: datetime | None = None) -> str:
     """Always a FUTURE release (never at once): at least an hour ahead."""
     t = _parse(publish_at)
     if t is None:
-        raise SharkyClipsError("Pick the release date and time.", "A full video is always scheduled.")
+        raise SharkyClipsError("Pick the release date and time.", "A full video is always scheduled.", user_fix=True)
     if t - (now or _now()) < MIN_LEAD:
         raise SharkyClipsError("The release time must be at least an hour ahead.",
-                               "A full video is always scheduled, never published at once.")
+                               "A full video is always scheduled, never published at once.", user_fix=True)
     return _iso(t)
 
 
@@ -502,9 +502,9 @@ def change_cover(project: Project, text: str | None = None, t: float | None = No
     d = load(project) or {}
     draft = d.get("draft")
     if not draft:
-        raise SharkyClipsError("Prepare the full video first.")
+        raise SharkyClipsError("Prepare the full video first.", user_fix=True)
     if d.get("status") in ("uploading", "scheduled", "published"):
-        raise SharkyClipsError("This full video is already on YouTube: change it in YouTube Studio.")
+        raise SharkyClipsError("This full video is already on YouTube: change it in YouTube Studio.", user_fix=True)
     at = draft.get("cover_t")
     if t is not None:
         plan = longedit.load(project).get("plan") if longfacts.mode() == "edited" else None
@@ -537,7 +537,7 @@ def clean_draft(old: dict, new: dict) -> dict:
     if "use_thumbnail" in new:
         d["use_thumbnail"] = bool(new["use_thumbnail"])
     if not d.get("title"):
-        raise SharkyClipsError("The video needs a title.")
+        raise SharkyClipsError("The video needs a title.", user_fix=True)
     return d
 
 
@@ -560,7 +560,7 @@ def source_file(project: Project) -> Path:
 
         p = ready_file(project)
         if p is None:
-            raise SharkyClipsError("The long video isn't ready yet.", "It goes up as soon as it is made.")
+            raise SharkyClipsError("The long video isn't ready yet.", "It goes up as soon as it is made.", user_fix=True)
         return p
     if src is None or not Path(src).is_file():
         raise SharkyClipsError("The original video of this project is missing.",

@@ -13,6 +13,7 @@ platforms.record (TikTok / Instagram status changes) and the manual-upload "I po
 from __future__ import annotations
 
 from .. import config, easy as E, history
+from ..errors import USER_FIX
 
 NAMES = {"youtube": "YouTube", "tiktok": "TikTok", "reels": "Instagram", "facebook": "Facebook"}
 
@@ -118,15 +119,31 @@ def manual_ready(project, cid: str, platform: str) -> dict:
     return E.push_notice("manual_ready", _t("manual_ready", p=p), _t("manual_body", t=_title(project, cid)), None)
 
 
-# Issues #24 / #28: failures the user fixes (or simply waits out) themselves: a limit for the day, an
-# account to connect again. The app shows them without the "Report" button (they are not bugs).
-USER_FIX = frozenset({"quotaExceeded", "uploadLimitExceeded", "uploads_full", "not_connected", "signed_out",
-                      "auth", "quota", "account", "rate_limit", "sample", "project_gone"})
+# 1.2.133 (#51): "not shared" would be a guess, and the reason to post it twice
+LOOK_TEXT = {
+    "en": ("please look at your account", "{t} - the video may already be there. Post it again only if it isn't."),
+    "tr": ("lütfen hesabınıza bakın", "{t} - video orada olabilir. Yalnızca orada yoksa yeniden paylaşın."),
+    "es": ("mire su cuenta, por favor", "{t} - puede que el video ya esté allí. Publíquelo de nuevo solo si no está."),
+    "pt": ("olhe a sua conta, por favor", "{t} - o vídeo talvez já esteja lá. Publique de novo só se não estiver."),
+    "de": ("bitte sehen Sie in Ihrem Konto nach", "{t} - das Video ist vielleicht schon da. Teilen Sie es nur noch einmal, wenn es fehlt."),
+    "fr": ("regardez votre compte, s'il vous plaît", "{t} - la vidéo y est peut-être déjà. Republiez-la seulement si elle n'y est pas."),
+    "hu": ("kérjük, nézze meg a fiókját", "{t} - lehet, hogy a videó már ott van. Csak akkor tegye ki újra, ha nincs ott."),
+    "pl": ("proszę zajrzeć na swoje konto", "{t} - film może już tam być. Proszę opublikować go ponownie tylko wtedy, gdy go nie ma."),
+    "ru": ("посмотрите свой аккаунт", "{t} - возможно, видео уже там. Публикуйте его ещё раз, только если его нет."),
+    "ar": ("يرجى النظر في حسابكم", "{t} - قد يكون الفيديو هناك بالفعل. انشروه مرة أخرى فقط إذا لم يكن موجودًا."),
+    "zh": ("请查看您的账号", "{t} - 视频可能已经在那里了。只有在没有时才重新发布。"),
+    "ja": ("アカウントをご確認ください", "{t} - 動画はもう公開されているかもしれません。ない場合だけ、もう一度投稿してください。"),
+}
 
 
 def failed(project, cid: str, platform: str, message: str, hint: str | None = None,
            reason: str | None = None) -> dict:
     p = NAMES.get(platform, platform)
+    if reason == "check_first":
+        head, body = LOOK_TEXT.get(str(config.get("ui_language") or "en"), LOOK_TEXT["en"])
+        n = E.push_notice("share_failed", f"{p}: {head}", body.format(t=_title(project, cid)), None)
+        n["user_fix"] = True
+        return n
     m = message + (f" {hint}" if hint else "")
     n = E.push_notice("share_failed", _t("failed", p=p), _t("failed_body", t=_title(project, cid), m=m[:300]), None)
     if reason in USER_FIX:

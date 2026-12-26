@@ -243,9 +243,9 @@ def ensure(path: Path, platform: str, folder: Path, on_progress=None) -> tuple[P
                                    code="bad_file")
         if "too_short" in res["problems"]:
             raise SharkyClipsError(f"This clip is too short for {rule['name']} (at least {int(MIN_S)} s).",
-                                   "Make the clip a little longer, then share it again.")
+                                   "Make the clip a little longer, then share it again.", user_fix=True)
         raise SharkyClipsError(f"This clip is too long for {rule['name']} ({int(dur)} s, at most {int(rule['max_s'])} s).",
-                               "Trim the clip, or leave this platform out for it.")
+                               "Trim the clip, or leave this platform out for it.", user_fix=True)
     out = _fixed_path(path, platform, folder)
     if out.is_file() and _fits(out, platform):
         return out, res["problems"]

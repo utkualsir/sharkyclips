@@ -244,7 +244,7 @@ def api_simple_accounts() -> dict:
 def api_official_connect(platform: str, request: Request, body: dict | None = Body(default=None)) -> dict:
     """"Connect" -> the platform's own page -> "Allow": SharkyClips' own app (official.py)."""
     if not _app()._is_local(request):
-        raise SharkyClipsError("Connect it on the computer running SharkyClips.")
+        raise SharkyClipsError("Connect it on the computer running SharkyClips.", user_fix=True)
     url = PF.official_start(_check(platform), request.url.port or 8000)
     opened = False
     if (body or {}).get("open", True):
@@ -270,7 +270,7 @@ def api_official_give_up(platform: str) -> dict:
 @router.post("/api/platforms/tiktok/connect")
 def api_tiktok_connect(body: dict, request: Request) -> dict:
     if not _app()._is_local(request):
-        raise SharkyClipsError("Connect TikTok on the computer running SharkyClips.")
+        raise SharkyClipsError("Connect TikTok on the computer running SharkyClips.", user_fix=True)
     port = request.url.port or 8000
     return {"url": PF.tiktok_start(str(body.get("client_key") or ""), str(body.get("client_secret") or ""), port),
             "redirect_uri": PF.tiktok_redirect(port)}
@@ -354,5 +354,5 @@ def api_reveal(body: dict, request: Request) -> dict:
     try:
         path.resolve().relative_to(root)
     except ValueError:
-        raise SharkyClipsError("Only files in the SharkyClips downloads folder can be shown.") from None
+        raise SharkyClipsError("Only files in the SharkyClips downloads folder can be shown.", user_fix=True) from None
     return {"opened": E.reveal_file(path)}

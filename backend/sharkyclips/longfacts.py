@@ -58,7 +58,7 @@ def save_settings(body: dict) -> dict:
     changes: dict = {}
     if "mode" in body:
         if body["mode"] not in MODES:
-            raise SharkyClipsError("Pick edited, raw or don't upload.")
+            raise SharkyClipsError("Pick edited, raw or don't upload.", user_fix=True)
         changes["long_video"] = body["mode"]
         changes["full_upload_default"] = body["mode"] != "off"  # (the import's switch follows)
     for k in LIMITS:
@@ -66,13 +66,13 @@ def save_settings(body: dict) -> dict:
             try:
                 changes[f"long_{k}"] = float(body[k])
             except (TypeError, ValueError):
-                raise SharkyClipsError("Write a number.") from None
+                raise SharkyClipsError("Write a number.", user_fix=True) from None
     if "cold_open" in body:
         changes["long_cold_open"] = bool(body["cold_open"])
     if "time" in body:
         t = str(body["time"] or "").strip()
         if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", t):
-            raise SharkyClipsError("Write the release time as HH:MM, e.g. 20:00.")
+            raise SharkyClipsError("Write the release time as HH:MM, e.g. 20:00.", user_fix=True)
         changes["full_upload_time"] = t
     if changes:
         config.update(**changes)

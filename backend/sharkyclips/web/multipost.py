@@ -912,7 +912,7 @@ def start(project: Project, cid: str, body: dict) -> dict:
     A = _app()
     want = [p for p in (body.get("platforms") or []) if p in PLATFORMS]
     if not want:
-        raise SharkyClipsError("Switch on at least one platform.")
+        raise SharkyClipsError("Switch on at least one platform.", user_fix=True)
     if body.get("remember", True):
         set_targets(want)
     if isinstance(body.get("drafts"), dict) or isinstance(body.get("tiktok"), dict):
@@ -923,9 +923,10 @@ def start(project: Project, cid: str, body: dict) -> dict:
         when_raw = "now"
     when = None if when_raw == "now" else P.parse(when_raw)
     if when_raw != "now" and when is None:
-        raise SharkyClipsError("Pick a date and time for the plan.")
+        raise SharkyClipsError("Pick a date and time for the plan.", user_fix=True)
     if when is not None and when < _now() + timedelta(seconds=LEAD_S - 5):
-        raise SharkyClipsError("The planned time has to be a few minutes ahead.", "Pick a later time, or post now.")
+        raise SharkyClipsError("The planned time has to be a few minutes ahead.", "Pick a later time, or post now.",
+            user_fix=True)
     hands = [p for p in (body.get("by_hand") or []) if p in SOCIAL]
     with _start_lock:
         def look() -> dict:
@@ -938,13 +939,13 @@ def start(project: Project, cid: str, body: dict) -> dict:
         todo = [p for p in want if v["states"][p]["status"] in ("idle", "failed", "cancelled")]
         if "tiktok" in todo and v["modes"]["tiktok"] == "api" and not body.get("consent") \
                 and not (v["tiktok"] or {}).get("draft"):  # a draft isn't posted here: TikTok asks when it is
-            raise SharkyClipsError("Confirm TikTok's Music Usage Confirmation first.")
+            raise SharkyClipsError("Confirm TikTok's Music Usage Confirmation first.", user_fix=True)
         # 1.2.70: a platform you finish by hand (semi / assist) never holds up the automatic ones:
         # its own problems are fixed where SharkyClips can, else only that platform stays back
         hand = {p for p in todo if v["modes"].get(p) in OWN_WAY}
         blocking = [x for x in v["problems"] if x["platform"] not in hand]
         if blocking:
-            e = SharkyClipsError("Fix the marked problems first.", None)
+            e = SharkyClipsError("Fix the marked problems first.", None, user_fix=True)
             e.code = "problems"  # type: ignore[attr-defined]
             e.problems = blocking  # type: ignore[attr-defined]
             raise e
@@ -996,7 +997,7 @@ def _social_start(project: Project, cand: dict, platform: str, when: datetime | 
         return {"status": "scheduled", "skipped": True}  # planned on the platform already
     from . import servicepost
 
-    if (rec.get("error") or {}).get("code") == "check_first":  # 1.2.119: it may be out: only this platform's own "Retry" posts it again
+    if unsure(rec):  # 1.2.119: it may be out: only this platform's own "Retry" posts it again
         return {"status": "failed", "skipped": True, "error": rec["error"]}
     if servicepost.in_flight(rec):  # sent: only followed
         PF.record(project, cid, platform, mode="service", status="processing", error=None)
@@ -1357,7 +1358,7 @@ def shared(project: Project, cid: str, platform: str, url: str | None = None) ->
         raise SharkyClipsError("Unknown platform.")
     rec = _rec(project, cid, platform)
     if rec.get("mode") not in HAND_MODES or rec.get("status") not in ("ready", "published"):
-        raise SharkyClipsError("This post isn't waiting for you.", "Press Publish first.")
+        raise SharkyClipsError("This post isn't waiting for you.", "Press Publish first.", user_fix=True)
     u = (url or "").strip()
     PF.record(project, cid, platform, status="published", manual=True, posted_at=_iso(_now()),
               shared_at=time.time(), url=u if u.startswith("https://") else rec.get("url"))
@@ -1753,6 +1754,11 @@ def _browser_start(project: Project, cand: dict, when: datetime | None, v: dict,
 def _run_browser(project: Project, cid: str, file: Path, rec: dict, job: Job | None) -> dict:
     from .. import tiktok_browser as TB
 
+    if rec.get("look_first"):
+        known = _still_unsure(project, cid, rec)
+        if known is not None:
+            return known
+        rec = _rec(project, cid, "tiktok")
     A = _app()
     now = _now()
     at = P.parse(rec.get("publish_at"))
@@ -1852,11 +1858,45 @@ def _browser_verify(project: Project, cid: str, rec: dict) -> dict:
         PF.record(project, cid, "tiktok", status="published", url=url, unverified=True, verify_tries=tries,
                   posted_at=rec.get("posted_at") or _iso(at or _now()), remote=False)
         return {"status": "published", "url": url}
-    PF.record(project, cid, "tiktok", status="failed", verify_tries=tries, error={
-        "message": "TikTok Studio didn't show this post after \"Post\" was pressed.",
-        "hint": "Look in TikTok Studio. If it isn't there, press Retry to post it again.", "kind": "fatal",
-        "code": "not_found"})
+    return _look_first(project, cid, verify_tries=tries)
+
+
+def _look_first(project: Project, cid: str, **more) -> dict:
+    """"Post" was pressed, but the list never showed it (#51): it may be out. The user looks; Share and "Retry all"
+    leave it alone (code check_first), and Retry looks it up once more before anything is posted."""
+    PF.record(project, cid, "tiktok", status="failed", checked_at=time.time(), error={
+        "message": "\"Post\" was pressed on TikTok, but TikTok doesn't show this video yet. It may already be there.",
+        "hint": "Look at your TikTok account first. Press Retry only if the video isn't there.", "kind": "fatal",
+        "code": "check_first"}, **more)
     return {"status": "failed"}
+
+
+def unsure(rec: dict) -> bool:
+    """It may be out there: only this platform's own Retry may post it again. ("not_found": TikTok Studio posts before 1.2.133)"""
+    return (rec.get("error") or {}).get("code") in ("check_first", "not_found")
+
+
+def _still_unsure(project: Project, cid: str, rec: dict) -> dict | None:
+    """Your Retry after "it may already be there": TikTok's list is read once more. None = it isn't there: post it."""
+    from .. import tiktok_browser as TB
+
+    try:
+        row = TB.find_posts([_clip_title(project, cid, rec)])[0]
+    except Exception as exc:  # noqa: BLE001 - can't look (signed out, CAPTCHA, no browser): then nothing is posted either
+        _log(project, cid, "check", getattr(exc, "message", None) or type(exc).__name__)
+        return _look_first(project, cid)
+    PF.record(project, cid, "tiktok", look_first=False)
+    if not row.get("found"):
+        return None
+    handle = rec.get("handle") or TB.status().get("username")
+    if row.get("scheduled"):
+        PF.record(project, cid, "tiktok", status="scheduled", remote=True, checked_at=time.time(), error=None,
+                  scheduled_text=row.get("text", "")[:300])
+        return {"status": "scheduled"}
+    url = row.get("href") or (f"https://www.tiktok.com/@{handle}" if handle else None)
+    PF.record(project, cid, "tiktok", status="published", url=url, checked_at=time.time(), error=None, remote=False,
+              posted_at=rec.get("posted_at") or _iso(_now()))
+    return {"status": "published", "url": url}
 
 
 def _browser_tick(project: Project, cid: str, r: dict, now: datetime) -> str | None:
@@ -1896,9 +1936,10 @@ def retry(project: Project, cid: str, platform: str) -> dict:
         return pub.api_retry(project.id, cid)
     rec = _rec(project, cid, platform)
     if rec.get("status") == "published":
-        raise SharkyClipsError("This clip is already out there.")
+        raise SharkyClipsError("This clip is already out there.", user_fix=True)
     if rec.get("status") == "drafted":
-        raise SharkyClipsError("This draft is already in your TikTok inbox.", "Open the notification there to post it.")
+        raise SharkyClipsError("This draft is already in your TikTok inbox.", "Open the notification there to post it.",
+            user_fix=True)
     if active_job(project.id, cid, platform) is not None:
         return {"status": "uploading"}
     if not rec:
@@ -1906,7 +1947,8 @@ def retry(project: Project, cid: str, platform: str) -> dict:
     if platform == "reels" and rec.get("mode") not in OWN_WAY and not PF.meta_on():
         return prepare_manual(project, cid)  # 1.2.50: by hand from the Instagram app
     if rec.get("mode") == "browser":  # your Retry: post again (also after "not found")
-        PF.record(project, cid, platform, submitted_at=None, remote=False, verify_tries=0, cleared=True)
+        PF.record(project, cid, platform, submitted_at=None, remote=False, verify_tries=0, cleared=True,
+                  look_first=unsure(rec))
     if rec.get("mode") == "service" and (rec.get("error") or {}).get("code") == "check_first":
         from . import servicepost  # 1.2.119: you looked, it isn't there: a new post
 
@@ -1938,10 +1980,11 @@ def unplan(project: Project, cid: str, platform: str) -> dict:
         PF.record(project, cid, platform, status="idle", publish_id=None, upload=None, upload_done=False, drafted_at=None)
         return clip_states(project, cid)
     if rec.get("status") != "scheduled":
-        raise SharkyClipsError("This post isn't planned.")
+        raise SharkyClipsError("This post isn't planned.", user_fix=True)
     if rec.get("remote"):
         raise SharkyClipsError("This post is planned in TikTok Studio.",
-                               "Delete it there (TikTok Studio > Posts > Scheduled); SharkyClips sees it at the next check.")
+                               "Delete it there (TikTok Studio > Posts > Scheduled); SharkyClips sees it at the next check.",
+                               user_fix=True)
     PF.record(project, cid, platform, status="idle", publish_at=None)
     return clip_states(project, cid)
 
@@ -2016,9 +2059,9 @@ def prepare_manual(project: Project, cid: str) -> dict:
     Downloads/SharkyClips, and at its planned time (now, if that passed) SharkyClips reminds you."""
     rec = _rec(project, cid, "reels")
     if not rec:
-        raise SharkyClipsError("Nothing planned for Instagram here.", "Press Publish.")
+        raise SharkyClipsError("Nothing planned for Instagram here.", "Press Publish.", user_fix=True)
     if rec.get("status") == "published" or rec.get("media_id"):
-        raise SharkyClipsError("This clip is already on Instagram.")
+        raise SharkyClipsError("This clip is already on Instagram.", user_fix=True)
     if rec.get("mode") == "semi" and rec.get("status") in ("preparing", "ready"):
         return clip_states(project, cid)
     if active_job(project.id, cid, "reels") is not None:
@@ -2041,7 +2084,7 @@ def prepare_manual(project: Project, cid: str) -> dict:
 def snooze_manual(project: Project, cid: str, minutes: int = 60) -> dict:
     rec = _rec(project, cid, "reels")
     if rec.get("mode") != "semi" or rec.get("status") != "ready":
-        raise SharkyClipsError("This post isn't waiting for you.")
+        raise SharkyClipsError("This post isn't waiting for you.", user_fix=True)
     PF.record(project, cid, "reels", remind_at=_iso(_now() + timedelta(minutes=max(5, min(int(minutes), 24 * 60)))),
               notified_at=None)
     _manual_cache["at"] = 0.0
@@ -2398,7 +2441,7 @@ def api_ig_manual_snooze(project_id: str, cid: str, body: dict | None = Body(def
 @router.post("/api/publish/{project_id}/{cid}/unplan/{platform}")
 def api_unplan(project_id: str, cid: str, platform: str) -> dict:
     if platform not in SOCIAL:
-        raise SharkyClipsError("Use the Library's Cancel for YouTube.")
+        raise SharkyClipsError("Use the Library's Cancel for YouTube.", user_fix=True)
     project = _project(project_id)
     unplan(project, cid, platform)
     return view(project, cid)
@@ -2446,7 +2489,7 @@ def api_account_check(platform: str) -> dict:
 @router.delete("/api/accounts/{platform}")
 def api_account_disconnect(platform: str) -> dict:
     if platform not in SOCIAL:
-        raise SharkyClipsError("Disconnect YouTube in its own card.")
+        raise SharkyClipsError("Disconnect YouTube in its own card.", user_fix=True)
     PF.forget(platform, everything=False)
     PF.note_problem(platform, None)
     return accounts()
@@ -2455,7 +2498,7 @@ def api_account_disconnect(platform: str) -> dict:
 @router.post("/api/platforms/reels/oauth")
 def api_ig_oauth(body: dict, request: Request) -> dict:
     if not _app()._is_local(request):
-        raise SharkyClipsError("Connect Instagram on the computer running SharkyClips.")
+        raise SharkyClipsError("Connect Instagram on the computer running SharkyClips.", user_fix=True)
     port = request.url.port or 8000
     url = PF.ig_start(str(body.get("app_id") or ""), str(body.get("app_secret") or ""), port,
                       str(body.get("redirect") or "") or None)
@@ -2516,7 +2559,7 @@ def _after_login(d: dict) -> None:
 
 def _local_only(request: Request) -> None:
     if not _app()._is_local(request):
-        raise SharkyClipsError("Only the computer running SharkyClips can open the TikTok window.")
+        raise SharkyClipsError("Only the computer running SharkyClips can open the TikTok window.", user_fix=True)
 
 
 @router.get("/api/accounts/tiktok/browser")
@@ -2542,7 +2585,7 @@ def api_tb_check() -> dict:
     if TB.status()["busy"]:
         return TB.status()  # a post (or the login window) has the browser now
     if not TB.status()["login_at"] and not TB.status()["profile"]:  # profile: a login window closed after a restart
-        raise SharkyClipsError("Log in to TikTok first.")
+        raise SharkyClipsError("Log in to TikTok first.", user_fix=True)
     TB.clear_block()
     return TB.check()
 

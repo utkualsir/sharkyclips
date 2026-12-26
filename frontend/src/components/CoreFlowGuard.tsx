@@ -96,6 +96,7 @@ export function CoreFlowGuard() {
       kind: "err",
       text: t("coreflow.step_failed", { step: t(`coreflow.kind_${j.kind}`), title: `"${title}"` }),
       hint: j.error?.message ?? null,
+      noReport: !!j.error?.user_fix,
       action: j.project_id ? { label: t("coreflow.open"), run: () => go(href.project(j.project_id!)) } : undefined,
     });
   }, [lastFinished, toast, t]);

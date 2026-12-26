@@ -313,7 +313,7 @@ def next_free_slot(after: datetime, rel: dict[str, datetime], limit: int | None 
             if t >= after and free(t, rel, limit, skip):
                 return t
         day += timedelta(days=1)
-    raise SharkyClipsError("No free release slot in the next year.")
+    raise SharkyClipsError("No free release slot in the next year.", user_fix=True)
 
 
 def earliest(now: datetime | None = None) -> datetime:
@@ -327,16 +327,16 @@ def place(key: str, wanted: datetime, rel: dict[str, datetime], limit: int | Non
     limit = limit or effective_limit()
     if wanted < earliest(now):
         raise SharkyClipsError("Pick a time at least 15 minutes from now.",
-                               "YouTube needs time to take the upload before it goes public.")
+                               "YouTube needs time to take the upload before it goes public.", code="too_soon")
     if free(wanted, rel, limit, {key}):
         return wanted, False
     if strict:
         n = day_counts(rel, {key}).get(local_day(wanted), 0)
         if n >= limit:
             raise SharkyClipsError(f"That day is full ({n}/{limit} releases).",
-                                   "That is YouTube's upload limit for one day: pick another day.")
+                                   "That is YouTube's upload limit for one day: pick another day.", user_fix=True)
         raise SharkyClipsError(f"Another clip goes out within {MIN_GAP_MIN} minutes of that time.",
-                               "Pick a time further apart.")
+                               "Pick a time further apart.", user_fix=True)
     return next_free_slot(wanted, rel, limit, times, skip={key}), True
 
 

@@ -254,10 +254,10 @@ def api_suggestions() -> dict:
 def api_clean(body: dict | None = Body(default=None)) -> dict:
     body = body or {}
     if body.get("confirm") is not True:
-        raise SharkyClipsError("Confirm first: nothing is moved without your OK.")
+        raise SharkyClipsError("Confirm first: nothing is moved without your OK.", user_fix=True)
     ids = [str(x) for x in (body.get("ids") or [])][:500]
     if not ids:
-        raise SharkyClipsError("Tick what should go first.")
+        raise SharkyClipsError("Tick what should go first.", user_fix=True)
     return clean(ids)
 
 
@@ -266,9 +266,9 @@ def api_limit(body: dict | None = Body(default=None)) -> dict:
     try:
         gb = float((body or {}).get("gb") or 0)
     except (TypeError, ValueError) as exc:
-        raise SharkyClipsError("Type a number of GB, or 0 for no limit.") from exc
+        raise SharkyClipsError("Type a number of GB, or 0 for no limit.", user_fix=True) from exc
     if gb < 0 or gb > 100000:
-        raise SharkyClipsError("Type a number of GB between 1 and 100000, or 0 for no limit.")
+        raise SharkyClipsError("Type a number of GB between 1 and 100000, or 0 for no limit.", user_fix=True)
     config.update(disk_limit_gb=round(gb, 6))
     _invalidate()
     return overview(fresh=True)

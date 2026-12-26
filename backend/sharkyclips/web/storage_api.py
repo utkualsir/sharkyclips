@@ -97,32 +97,33 @@ def check(folder: str) -> dict:
     """What moving to `folder` means: {path, need, free, projects}; raises a clear error if it can't."""
     raw = str(folder or "").strip().strip('"')
     if not raw:
-        raise SharkyClipsError("Type the folder you want to use.")
+        raise SharkyClipsError("Type the folder you want to use.", user_fix=True)
     dest = Path(raw).expanduser()
     if not dest.is_absolute():
-        raise SharkyClipsError("Type the full folder path, for example D:\\SharkyClips.")
+        raise SharkyClipsError("Type the full folder path, for example D:\\SharkyClips.", user_fix=True)
     dest = dest.resolve()
     ws = config.workspace_dir().resolve()
     if dest == ws:
-        raise SharkyClipsError("Your videos are already saved there.")
+        raise SharkyClipsError("Your videos are already saved there.", user_fix=True)
     if dest.is_relative_to(ws) or ws.is_relative_to(dest):
-        raise SharkyClipsError("Pick a folder outside the current one.", "For example a new folder on another drive.")
+        raise SharkyClipsError("Pick a folder outside the current one.", "For example a new folder on another drive.",
+            user_fix=True)
     if dest.exists() and not dest.is_dir():
-        raise SharkyClipsError("That is a file, not a folder.")
+        raise SharkyClipsError("That is a file, not a folder.", user_fix=True)
     if dest.exists() and any(dest.iterdir()):
-        raise SharkyClipsError("That folder isn't empty.", "Pick an empty folder, or type a new folder name.")
+        raise SharkyClipsError("That folder isn't empty.", "Pick an empty folder, or type a new folder name.", user_fix=True)
     parent = dest
     while not parent.exists() and parent.parent != parent:
         parent = parent.parent
     if not os.access(parent, os.W_OK):
-        raise SharkyClipsError("SharkyClips can't save files there.", "Pick a folder you can write to.")
+        raise SharkyClipsError("SharkyClips can't save files there.", "Pick a folder you can write to.", user_fix=True)
     entries = _entries(ws)
     need = _size(ws) if entries else 0
     same_drive = (dest.drive or dest.anchor).upper() == (ws.drive or ws.anchor).upper()
     free = _free(dest)
     if not same_drive and free is not None and free < need + 512 * 1024**2:
         raise SharkyClipsError("There isn't enough free space on that drive.",
-                               f"It needs about {need / 1024**3:.1f} GB.")
+                               f"It needs about {need / 1024**3:.1f} GB.", user_fix=True)
     return {"path": str(dest), "need": need, "free": free, "projects": sum(1 for p in entries if (p / "meta.json").is_file()),
             "items": len(entries), "same_drive": same_drive}
 
@@ -137,7 +138,7 @@ def move(folder: str, wait: bool = False) -> dict:
     info = check(folder)
     with _lock:
         if _state["state"] == "moving":
-            raise SharkyClipsError("Your videos are already being moved.")
+            raise SharkyClipsError("Your videos are already being moved.", user_fix=True)
         if _busy_jobs():
             raise SharkyClipsError("Wait until the running tasks are done, then try again.",
                                    "You can see them on the Tasks page.", code="busy")
@@ -182,7 +183,7 @@ def _local(request: Request) -> None:
     from .app import _is_local
 
     if not _is_local(request):
-        raise SharkyClipsError("This can only be changed on the PC SharkyClips runs on.")
+        raise SharkyClipsError("This can only be changed on the PC SharkyClips runs on.", user_fix=True)
 
 
 @router.post("/api/storage/check")

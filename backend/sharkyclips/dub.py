@@ -136,7 +136,7 @@ def profile() -> dict:
 def give_consent(name: str) -> dict:
     name = " ".join(str(name or "").split())[:60]
     if not name:
-        raise SharkyClipsError("Type your name to confirm it's your own voice.")
+        raise SharkyClipsError("Type your name to confirm it's your own voice.", user_fix=True)
     voice_dir().mkdir(parents=True, exist_ok=True)
     old = read_json(_consent_path()) if _consent_path().is_file() else {}
     write_json_atomic(_consent_path(), {**old, "version": CONSENT_VERSION, "name": name,
@@ -153,7 +153,7 @@ def revoke() -> dict:
 def save_sample(src: Path, source: str) -> dict:
     """The user's own recording / file -> <settings>/voice/sample.wav (24 kHz mono, 5-30 s, levelled)."""
     if not profile()["consent"]:
-        raise SharkyClipsError("Confirm first that it's your own voice.")
+        raise SharkyClipsError("Confirm first that it's your own voice.", user_fix=True)
     ffmpeg = require_tool("ffmpeg")
     voice_dir().mkdir(parents=True, exist_ok=True)
     tmp = voice_dir() / "sample.partial.wav"
@@ -172,7 +172,7 @@ def save_sample(src: Path, source: str) -> dict:
     if secs < SAMPLE_MIN:
         tmp.unlink(missing_ok=True)
         raise SharkyClipsError(f"The voice sample is too short ({secs:.0f} s of speech).",
-                               f"Speak for at least {SAMPLE_MIN:.0f} seconds, alone, without music.")
+                               f"Speak for at least {SAMPLE_MIN:.0f} seconds, alone, without music.", user_fix=True)
     if secs > SAMPLE_MAX:
         soundfile.write(str(tmp), x[: int(SAMPLE_MAX * sr)], sr)
     os.replace(tmp, sample_path())
@@ -199,7 +199,8 @@ def sample_stamp() -> str:
 def require_ready(lang: str) -> None:
     p = profile()
     if not p["consent"] or not p["sample"]:
-        e = SharkyClipsError("Set up your voice first.", "Settings -> My voice: confirm it's you and record a short sample.")
+        e = SharkyClipsError("Set up your voice first.", "Settings -> My voice: confirm it's you and record a short sample.",
+        user_fix=True)
         e.code = "voice_setup"  # type: ignore[attr-defined]
         raise e
     if lang not in TARGETS:
@@ -433,7 +434,7 @@ def make(project: Project, cand: dict, lang: str, on_progress: ProgressFn | None
     transcript = project.load_transcript() if project.transcript_path.is_file() else {}
     spoken = transcript.get("language")
     if spoken == lang:
-        raise SharkyClipsError("This clip is already in that language.")
+        raise SharkyClipsError("This clip is already in that language.", user_fix=True)
     if on_progress:
         on_progress("translating", None)
     if translate is not None:

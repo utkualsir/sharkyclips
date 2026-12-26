@@ -9,14 +9,33 @@ import shutil
 
 
 class SharkyClipsError(Exception):
-    """An error meant to be shown to the user as-is, with an optional fix hint."""
+    """An error meant to be shown to the user as-is, with an optional fix hint.
 
-    def __init__(self, message: str, hint: str | None = None, code: str | None = None):
+    user_fix (1.2.133): a step, a choice or an input of the user is missing ("Pick a time ..."), nothing is broken: the
+    app shows it without "Report". Kinds with a code are listed in USER_FIX below instead."""
+
+    def __init__(self, message: str, hint: str | None = None, code: str | None = None, user_fix: bool = False):
         super().__init__(message)
+        if user_fix:
+            self.user_fix = True
         self.message = message
         self.hint = hint
         if code:  # a machine-readable kind the UI can act on (1.2.78); left unset otherwise
             self.code = code
+
+
+# Failures the user fixes (or simply waits out) themselves: no "Report" button, they are not bugs (issues #24, #28, #46, #53).
+USER_FIX = frozenset({
+    "quotaExceeded", "uploadLimitExceeded", "uploads_full", "not_connected", "signed_out", "auth", "quota", "account", "rate_limit",
+    "sample", "project_gone", "not_retryable", "too_soon", "disk_full", "login_required", "video_unavailable", "video_too_short",
+    "vod_gone", "vod_live", "vod_region", "vod_subscriber_only", "vod_protected", "yt_bot_check", "yt_cookies_failed", "no_network",
+    "photo_bad", "photo_big", "photo_full", "photo_twice", "photo_type", "no_photos", "logo_bad", "voice_setup", "needs_pin",
+    "bad_range", "too_short", "too_long"})
+
+
+def is_user_fix(exc: BaseException) -> bool:
+    """Is this something the user fixes themselves (not a bug to report)?"""
+    return bool(getattr(exc, "user_fix", False) or getattr(exc, "code", None) in USER_FIX or getattr(exc, "reason", None) in USER_FIX)
 
 
 def os_key() -> str:

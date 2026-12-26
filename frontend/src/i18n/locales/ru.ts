@@ -4427,6 +4427,8 @@ const ru: Record<string, string> = {
   "plainerr.stopped_do": "Нажмите «Повторить», и всё продолжится.",
   "plainerr.cutoff": "SharkyClips закрылся до того, как это было опубликовано.",
   "plainerr.cutoff_do": "Поделитесь ещё раз.",
+  "plainerr.look": "Возможно, видео уже там.",
+  "plainerr.look_do": "Пожалуйста, сначала посмотрите свой аккаунт. Пробуйте ещё раз, только если его нет.",
   "plainerr.wait": "Это ещё не готово.",
   "plainerr.wait_do": "Подождите немного и попробуйте снова.",
   "plainerr.gone": "Этого здесь больше нет.",

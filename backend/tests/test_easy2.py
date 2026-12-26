@@ -519,3 +519,31 @@ def test_weekly_digest_from_real_upload_records(monkeypatch):
     assert digest.weekly(datetime(2026, 11, 8, 12, 0, tzinfo=timezone.utc))["suggestion"]["code"] == "connect"
     with _client() as c:
         assert "published" in c.get("/api/easy/digest").json()
+
+
+def test_a_word_you_un_bleeped_can_be_retyped():
+    """1.2.133 (#38, 3a): the caption fixer asked only the swear list, never the clip's own "don't bleep this" choice."""
+    from sharkyclips.project import write_json_atomic
+    from sharkyclips.web import state
+    from test_publishing import _client, _idle, _project, _wait
+
+    project = _project("easy2-unbleep", 1)
+    words = [{"start": 1.5, "end": 2.0, "word": " what"}, {"start": 2.1, "end": 2.6, "word": " fuck"},
+             {"start": 3.0, "end": 3.5, "word": " fuck"}]
+    write_json_atomic(project.dir / "transcript.json", {"language": "en", "segments": [{"start": 1.5, "end": 3.5, "words": words}]})
+    url = f"/api/easy/clips/{project.id}/c01/captions"
+    with _client() as c:
+        before = c.get(url).json()["words"]
+        assert [w["swear"] for w in before] == [False, True, True]
+        assert c.post(url, json={"key": before[1]["key"], "word": "heck"}).status_code == 400, "still bleeped: locked"
+        review = state.load_review(project)
+        state.save_review(project, {"edits": {**review["edits"], "c01": {"unbleep": [[2.1, 2.6]]}}})
+        after = c.get(url).json()["words"]
+        assert [w["swear"] for w in after] == [False, False, True], "only the word you un-bleeped is free"
+        assert after[1]["word"] == "fuck", "and it is shown as the video shows it, not masked"
+        r = c.post(url, json={"key": after[1]["key"], "word": "duck"})
+        assert r.status_code == 200 and next(w for w in r.json()["words"] if w["key"] == after[1]["key"])["word"] == "duck"
+        edit = state.load_review(project)["edits"]["c01"]
+        assert edit["captions"] == {after[1]["key"]: "duck"} and edit["unbleep"] == [[2.1, 2.6]]
+        assert c.post(url, json={"key": after[2]["key"], "word": "duck"}).status_code == 400
+        _wait(_idle, 300)

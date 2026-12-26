@@ -148,7 +148,7 @@ def api_voices(project_id: str) -> dict:
 def api_voices_run(project_id: str, body: dict | None = None) -> dict:
     project = _app()._project(project_id)
     if not project.transcript_path.is_file():
-        raise SharkyClipsError("Transcribe the video first.")
+        raise SharkyClipsError("Transcribe the video first.", user_fix=True)
     return submit_voices(project.id, whole=bool((body or {}).get("whole"))).to_dict()
 
 
@@ -167,7 +167,7 @@ def api_voices_names(project_id: str, body: dict) -> dict:
     project = _app()._project(project_id)
     data = voices.load(project)
     if data is None:
-        raise SharkyClipsError("Run 'Hear every speaker' first.")
+        raise SharkyClipsError("Run 'Hear every speaker' first.", user_fix=True)
     names = {str(k): str(v).strip()[:24] for k, v in (body.get("names") or {}).items()
              if str(k) in (data.get("speakers") or {})}
     data["names"] = {k: v for k, v in names.items() if v}
@@ -183,7 +183,7 @@ def api_voices_merge(project_id: str, body: dict) -> dict:
     project = _app()._project(project_id)
     data = voices.load(project)
     if data is None:
-        raise SharkyClipsError("Run 'Hear every speaker' first.")
+        raise SharkyClipsError("Run 'Hear every speaker' first.", user_fix=True)
     src, dst = str(body.get("from") or ""), str(body.get("into") or "")
     spk = data.get("speakers") or {}
     if src not in spk or dst not in spk or src == dst:
@@ -203,7 +203,7 @@ def api_proofread(project_id: str, body: dict | None = None) -> dict:
     A = _app()
     project = A._project(project_id)
     if not A.llm_available():
-        raise SharkyClipsError("The local LLM isn't installed.", "Run: python cli.py doctor")
+        raise SharkyClipsError("The local LLM isn't installed.", "Run: python cli.py doctor", user_fix=True)
     return submit_proofread(project.id, force=bool((body or {}).get("force"))).to_dict()
 
 
@@ -216,7 +216,7 @@ def api_peaks(project_id: str, start: float, end: float, n: int = 400) -> dict:
 
     project = _app()._project(project_id)
     if end - start > 900 or end <= start:
-        raise SharkyClipsError("Range too long (max 15 minutes).")
+        raise SharkyClipsError("Range too long (max 15 minutes).", user_fix=True)
     n = max(20, min(2000, int(n)))
     if not project.audio_path.is_file():
         return {"start": start, "end": end, "peaks": [0.0] * n}
@@ -279,10 +279,10 @@ async def api_bleep_upload(request: Request) -> dict:
             async for chunk in request.stream():
                 size += len(chunk)
                 if size > 20 * 1024 * 1024:
-                    raise SharkyClipsError("A bleep sound must be smaller than 20 MB.")
+                    raise SharkyClipsError("A bleep sound must be smaller than 20 MB.", user_fix=True)
                 f.write(chunk)
         if size == 0:
-            raise SharkyClipsError("The uploaded file is empty.")
+            raise SharkyClipsError("The uploaded file is empty.", user_fix=True)
         tmp = dest.with_name(".custom.part.wav")
         res = subprocess.run([require_tool("ffmpeg"), "-y", "-hide_banner", "-loglevel", "error", "-i", str(raw),
                               "-t", "3", "-vn", "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", str(tmp)],
@@ -480,7 +480,7 @@ def api_swearscan(project_id: str) -> dict:
 def api_swearscan_run(project_id: str, body: dict | None = None) -> dict:
     project = _app()._project(project_id)
     if not project.transcript_path.is_file():
-        raise SharkyClipsError("Transcribe the video first.")
+        raise SharkyClipsError("Transcribe the video first.", user_fix=True)
     return submit_swearscan(project.id, find_all=bool((body or {}).get("find_all"))).to_dict()
 
 
@@ -498,7 +498,7 @@ def api_swearscan_snippet(project_id: str, start: float, end: float, bleep: str 
 
     project = _app()._project(project_id)
     if end <= start or end - start > 30:
-        raise SharkyClipsError("Range too long (max 30 seconds).")
+        raise SharkyClipsError("Range too long (max 30 seconds).", user_fix=True)
     if not project.audio_path.is_file():
         raise SharkyClipsError("The audio of this project is missing.")
     x = audio.read_wav_segment(project.audio_path, max(0.0, start), end)

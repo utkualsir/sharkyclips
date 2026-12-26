@@ -4305,6 +4305,8 @@ const ar: Record<string, string> = {
   "plainerr.stopped_do": "اضغطوا على «إعادة المحاولة» ليستمر.",
   "plainerr.cutoff": "أُغلق SharkyClips قبل مشاركة هذا.",
   "plainerr.cutoff_do": "شاركوه مرة أخرى.",
+  "plainerr.look": "قد يكون الفيديو هناك بالفعل.",
+  "plainerr.look_do": "يرجى النظر أولًا في حسابكم. حاولوا مرة أخرى فقط إذا لم يكن موجودًا.",
   "plainerr.wait": "هذا ليس جاهزًا بعد.",
   "plainerr.wait_do": "انتظروا لحظة ثم حاولوا مرة أخرى.",
   "plainerr.gone": "لم يعد هذا موجودًا هنا.",

@@ -4567,6 +4567,8 @@ const pt: Record<string, string> = {
   "plainerr.stopped_do": "Toque em \"Tentar novamente\" e ele continua.",
   "plainerr.cutoff": "O SharkyClips foi fechado antes de isto ser compartilhado.",
   "plainerr.cutoff_do": "Compartilhe de novo.",
+  "plainerr.look": "O vídeo talvez já esteja lá.",
+  "plainerr.look_do": "Olhe primeiro a sua conta, por favor. Tente de novo só se ele não estiver lá.",
   "plainerr.wait": "Isto ainda não está pronto.",
   "plainerr.wait_do": "Espere um momento e tente de novo.",
   "plainerr.gone": "Isto não está mais aqui.",

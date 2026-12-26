@@ -67,7 +67,7 @@ export interface Job {
   stage: string | null;
   progress: number | null;
   detail: Record<string, any>;
-  error: { message: string; hint: string | null; code?: string } | null;
+  error: { message: string; hint: string | null; code?: string; user_fix?: boolean } | null;
   result: any;
   created: number;
   started: number | null;

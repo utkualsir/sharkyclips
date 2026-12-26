@@ -9,6 +9,7 @@ const RULES: [RegExp, string][] = [
   [/drafts are already waiting in your tiktok/i, "tt_drafts"],
   [/only connected when sharkyclips may send drafts/i, "tt_allow"],
   [/was closed before this was shared/i, "cutoff"],
+  [/look at your (\w+ )?account first|may already be there/i, "look"],
   [/closed several times while working on this video/i, "stopped"],
   [/failed to fetch|networkerror when|^load failed/i, "app"],
   [/rate limited|uploads are used up|that day is full|today is full|fit in today|20 channels at most/i, "limit"],

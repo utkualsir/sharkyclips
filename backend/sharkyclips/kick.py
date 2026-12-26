@@ -115,7 +115,7 @@ def _json(http, method: str, url: str, **kw) -> dict:
 def _channel(http, slug: str) -> dict:
     data = _json(http, "GET", f"{_site()}/api/v2/channels/{slug}")
     if not data.get("id"):
-        raise SharkyClipsError(f"Kick has no channel called '{slug}'.", "Check the link.")
+        raise SharkyClipsError(f"Kick has no channel called '{slug}'.", "Check the link.", user_fix=True)
     return data
 
 
@@ -134,10 +134,11 @@ def _video_v1(http, vod_id: str) -> dict:
 def _from_v1(v: dict, fallback_slug: str | None) -> dict:
     """resolve()'s answer from a v1 video (raises the clear messages)."""
     if v.get("deleted_at") or v.get("is_pruned"):
-        raise SharkyClipsError("Kick deleted this VOD.", "Kick keeps VODs for a limited time.")
+        raise SharkyClipsError("Kick deleted this VOD.", "Kick keeps VODs for a limited time.", user_fix=True)
     if v.get("is_private") or v.get("status") not in (None, "public") or not v.get("source"):
         raise SharkyClipsError("This Kick VOD is for subscribers only.",
-                               "SharkyClips doesn't log in to sites. Download the video yourself and import the file.")
+                               "SharkyClips doesn't log in to sites. Download the video yourself and import the file.",
+                               user_fix=True)
     ls = v.get("livestream") or {}
     ch = ls.get("channel") or {}
     slug = ch.get("slug") or fallback_slug
@@ -160,7 +161,7 @@ def _clip(http, clip_id: str) -> dict:
     data = _json(http, "GET", f"{_site()}/api/v2/clips/{clip_id}")
     clip = data.get("clip") or {}
     if not clip.get("id"):
-        raise SharkyClipsError("Kick has no clip with that link (deleted or wrong link).", "Check the link.")
+        raise SharkyClipsError("Kick has no clip with that link (deleted or wrong link).", "Check the link.", user_fix=True)
     return clip
 
 
@@ -184,7 +185,7 @@ def canonical(url: str, http=None) -> str:
         raise SharkyClipsError(
             "That's a Kick channel, not a video.",
             f"Open kick.com/{link.id}/videos (or /clips), pick one, and paste that link. "
-            "Live streams work once they've ended and the VOD is up.")
+            "Live streams work once they've ended and the VOD is up.", user_fix=True)
     if link.channel:
         kind = "videos" if link.kind == "vod" else "clips"
         return f"https://kick.com/{link.channel}/{kind}/{link.id}"
@@ -199,7 +200,7 @@ def canonical(url: str, http=None) -> str:
         slug = (_clip(http, link.id).get("channel") or {}).get("slug")
     if not slug:
         raise SharkyClipsError("Kick has no video with that link (deleted, expired or wrong link).",
-                               "Kick keeps VODs for a limited time. Check the link on kick.com.")
+                               "Kick keeps VODs for a limited time. Check the link on kick.com.", user_fix=True)
     return f"https://kick.com/{slug}/{'videos' if link.kind == 'vod' else 'clips'}/{link.id}"
 
 
@@ -227,13 +228,15 @@ def resolve(url: str, http=None) -> dict:
     creator = (pb.get("video_session") or {}).get("creator_id")
     if err or not creator:
         raise SharkyClipsError("Kick won't play this VOD without an account (subscriber-only, deleted or expired).",
-                               "SharkyClips doesn't log in to sites. Download the video yourself and import the file.")
+                               "SharkyClips doesn't log in to sites. Download the video yourself and import the file.",
+                               user_fix=True)
     v = _vod_entry(http, creator, link.id)
     ch = v.get("channel") or {}
     m3u8 = (pb.get("playback_url") or {}).get("vod")
     if not m3u8:
         raise SharkyClipsError("This Kick VOD is for subscribers only.",
-                               "SharkyClips doesn't log in to sites. Download the video yourself and import the file.")
+                               "SharkyClips doesn't log in to sites. Download the video yourself and import the file.",
+                               user_fix=True)
     return {"id": link.id, "title": v.get("title") or link.id, "duration": v.get("duration"),
             "uploader": ch.get("username"), "uploader_id": ch.get("slug") or link.channel,
             "upload_date": _date(v.get("start_time")), "extractor_key": "KickVOD",
@@ -275,7 +278,8 @@ def vod(url: str, http=None) -> dict:
     if link is not None and link.kind == "vod" and not link.channel:
         link = parse(canonical(url, http))
     if link is None or link.kind != "vod":
-        raise SharkyClipsError("That isn't a Kick VOD link.", "Open the VOD on kick.com and copy its address.")
+        raise SharkyClipsError("That isn't a Kick VOD link.", "Open the VOD on kick.com and copy its address.",
+            user_fix=True)
     http = http or _http()
     pb = _playback(http, link.id)
     err = pb.get("data") if isinstance(pb.get("data"), dict) else {}

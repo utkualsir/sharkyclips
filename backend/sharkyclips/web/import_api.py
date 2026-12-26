@@ -46,14 +46,17 @@ def api_put(body: dict, request: Request) -> dict:
         f = str(body.get("file") or "").strip().strip('"')
         if f:
             if not _app()._is_local(request):
-                raise SharkyClipsError("A cookies file can only be chosen on the computer running SharkyClips.")
+                raise SharkyClipsError("A cookies file can only be chosen on the computer running SharkyClips.",
+                    user_fix=True)
             p = Path(f).expanduser()
             if not p.is_file() or p.stat().st_size > 5_000_000:
-                raise SharkyClipsError("That cookies file wasn't found.", "Export it from your browser as cookies.txt.")
+                raise SharkyClipsError("That cookies file wasn't found.", "Export it from your browser as cookies.txt.",
+                    user_fix=True)
             head = p.read_text(encoding="utf-8", errors="replace")[:4000]
             if "youtube.com" not in head and "# Netscape HTTP Cookie File" not in head and "# HTTP Cookie File" not in head:
                 raise SharkyClipsError("That doesn't look like a cookies.txt file.",
-                                       "It must be in the Netscape format (what \"Get cookies.txt\" exports).")
+                                       "It must be in the Netscape format (what \"Get cookies.txt\" exports).",
+                                       user_fix=True)
             f = str(p.resolve())
         changes["ytdlp_cookies_file"] = f
     if changes:
@@ -65,7 +68,8 @@ def api_put(body: dict, request: Request) -> dict:
 def api_update_tool() -> dict:
     A = _app()
     if any(j.get("kind") == "import" and j.get("status") == "running" for j in A.jobs.list()):
-        raise SharkyClipsError("A video is downloading right now.", "Update the download tool after it finishes.")
+        raise SharkyClipsError("A video is downloading right now.", "Update the download tool after it finishes.",
+            user_fix=True)
     res = ytdlp_tool.update()
     return {**_view(), **res}
 

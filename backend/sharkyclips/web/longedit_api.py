@@ -381,7 +381,8 @@ def unshare(project: Project) -> None:
     with _share_lock:
         d = fullvideo.load(project) or {}
         if d.get("status") in ("scheduled", "published"):
-            raise SharkyClipsError("This long video is already on YouTube.", "Take it down in YouTube Studio.")
+            raise SharkyClipsError("This long video is already on YouTube.", "Take it down in YouTube Studio.",
+                user_fix=True)
         jobs = _app().jobs
         for j in jobs.for_project(project.id):
             if j.kind == "full_upload" and j.status in ACTIVE:
@@ -480,7 +481,7 @@ def api_long_make(project_id: str, body: dict | None = None) -> dict:
     if not possible(project):
         raise SharkyClipsError("This project has no video to make a long video from.")
     if is_out(project):
-        raise SharkyClipsError("This long video is already on YouTube.")
+        raise SharkyClipsError("This long video is already on YouTube.", user_fix=True)
     if (fullvideo.load(project) or {}).get("status") in (None, "skipped", "failed"):
         fullvideo.patch(project, status="wanted", error=None)
     if (body or {}).get("fresh"):
@@ -498,11 +499,11 @@ def api_long_edit(project_id: str, body: dict) -> dict:
 
     project = _app()._project(project_id)
     if is_out(project):
-        raise SharkyClipsError("This long video is already on YouTube.")
+        raise SharkyClipsError("This long video is already on YouTube.", user_fix=True)
     with _lock:
         d = longedit.load(project)
         if not d.get("auto"):
-            raise SharkyClipsError("Make the long video first.")
+            raise SharkyClipsError("Make the long video first.", user_fix=True)
         user = dict(d.get("user") or {})
         edits = list(user.get("edits") or [])
         do = body.get("do")
@@ -510,9 +511,9 @@ def api_long_edit(project_id: str, body: dict) -> dict:
             try:
                 a, b = float(body["a"]), float(body["b"])
             except (KeyError, TypeError, ValueError):
-                raise SharkyClipsError("Pick a part first.") from None
+                raise SharkyClipsError("Pick a part first.", user_fix=True) from None
             if not b - a >= 0.2:
-                raise SharkyClipsError("Pick a part first.")
+                raise SharkyClipsError("Pick a part first.", user_fix=True)
             edits.append({"do": do, "a": round(a, 3), "b": round(b, 3)})
         elif do == "undo":
             edits = edits[:-1]
@@ -560,15 +561,15 @@ def api_long_share(project_id: str, body: dict | None = None) -> dict:
     if not possible(project):
         raise SharkyClipsError("This project has no video to make a long video from.")
     if is_out(project):
-        raise SharkyClipsError("This long video is already on YouTube.")
+        raise SharkyClipsError("This long video is already on YouTube.", user_fix=True)
     if not youtube.connected():
-        raise SharkyClipsError("Connect YouTube first (Settings > YouTube).")
+        raise SharkyClipsError("Connect YouTube first (Settings > YouTube).", code="not_connected")
     if (body or {}).get("again"):  # "Share it a second time?" - yes
         fullvideo.patch(project, again_ok=True)
     elif not (fullvideo.load(project) or {}).get("again_ok"):
         before = fullvideo.out_before(project)
         if before:
-            raise SharkyClipsError("This recording is already on YouTube.", before["url"])
+            raise SharkyClipsError("This recording is already on YouTube.", before["url"], user_fix=True)
     if (fullvideo.load(project) or {}).get("status") in (None, "skipped", "failed"):
         d = fullvideo.load(project) or {}
         fullvideo.patch(project, status="review" if d.get("draft") and d.get("made_for") == longfacts.mode() else "wanted")
@@ -584,7 +585,7 @@ def api_long_chapters(project_id: str, body: dict) -> dict:
 
     project = _app()._project(project_id)
     if is_out(project):
-        raise SharkyClipsError("This long video is already on YouTube: change it in YouTube Studio.")
+        raise SharkyClipsError("This long video is already on YouTube: change it in YouTube Studio.", user_fix=True)
     if not longedit.load(project).get("chapters"):
         raise SharkyClipsError("This long video has no chapters yet.")
     if body.get("rewrite"):
@@ -593,7 +594,7 @@ def api_long_chapters(project_id: str, body: dict) -> dict:
         return view(project)
     label = " ".join(str(body.get("label") or "").replace("<", "").replace(">", "").split())[:60]
     if not label:
-        raise SharkyClipsError("A chapter needs a name.")
+        raise SharkyClipsError("A chapter needs a name.", user_fix=True)
     with _lock:
         chaps = [dict(c) for c in longedit.load(project).get("chapters") or []]
         hit = next((c for c in chaps if abs(float(c["t"]) - float(body.get("t") or 0)) < 0.05), None)
@@ -617,7 +618,7 @@ def api_long_video(project_id: str, download: bool = False) -> FileResponse:
     project = _app()._project(project_id)
     p = ready_file(project)
     if p is None:
-        raise SharkyClipsError("The long video isn't ready yet.")
+        raise SharkyClipsError("The long video isn't ready yet.", user_fix=True)
     title = str(project.load_meta().get("title") or project_id)[:60]
     return FileResponse(p, media_type="video/mp4", filename=f"{title}.mp4" if download else None)
 

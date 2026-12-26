@@ -140,7 +140,7 @@ def _room(project: Project, seconds: float, new_s: float) -> None:
     free = shutil.disk_usage(project.dir).free
     if free < need:
         raise SharkyClipsError(f"Not enough free space for the long video: about {need / 1e9:.1f} GB needed.",
-                               "Free some space on this drive, then make the long video again.")
+                               "Free some space on this drive, then make the long video again.", user_fix=True)
 
 
 def render(project: Project, plan: dict, digest: str, *, on_progress: Callable[[str, float], None] | None = None,

@@ -71,7 +71,7 @@ def api_content_language(project_id: str, body: dict | None = Body(default=None)
         raise SharkyClipsError("This language isn't available for titles.")
     meta = project.load_meta()
     if not meta:
-        raise SharkyClipsError("This project isn't ready yet.")
+        raise SharkyClipsError("This project isn't ready yet.", user_fix=True)
     lang = languages.get(lang).code
     meta["content_language"] = lang
     project.save_meta(meta)

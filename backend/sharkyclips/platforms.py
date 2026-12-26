@@ -514,13 +514,15 @@ def set_mode(name: str, value: str) -> dict:
         from . import tiktok_browser
 
         if not tiktok_browser.logged_in():
-            raise SharkyClipsError("Log in to TikTok first.", "Settings > Accounts > TikTok > Log in to TikTok.")
+            raise SharkyClipsError("Log in to TikTok first.", "Settings > Accounts > TikTok > Log in to TikTok.",
+                user_fix=True)
     if name == "reels" and value == "api" and not meta_on():
         raise SharkyClipsError("Automatic Instagram posting is switched off.",
                                "Meta restricted the account for automation: Instagram stays in Manual mode "
                                "(SharkyClips reminds you, you post from the Instagram app).")
     if value == "api" and not connected(name):
-        raise SharkyClipsError("Connect the account first.", "Follow the guided setup, or keep the semi-automatic mode.")
+        raise SharkyClipsError("Connect the account first.", "Follow the guided setup, or keep the semi-automatic mode.",
+            code="not_connected")
     modes = dict(config.get("platform_modes") or {})
     modes[name] = value
     config.update(platform_modes=modes)
@@ -609,7 +611,7 @@ def tiktok_start(client_key: str, client_secret: str, port: int) -> str:
         client_key, client_secret = saved["client_key"], saved["client_secret"]
     if not client_key or not client_secret:
         raise SharkyClipsError("Enter the Client key and Client secret of your TikTok app.",
-                               "developers.tiktok.com -> Manage apps -> your app -> Credentials.")
+                               "developers.tiktok.com -> Manage apps -> your app -> Credentials.", user_fix=True)
     was_ours = bool(saved.get("official"))
     app = {"client_key": client_key, "client_secret": client_secret, "audited": bool(saved.get("audited")) and not was_ours}
     if not (was_ours and connected("tiktok")):  # else kept with the new sign-in: the running connection needs its own app
@@ -637,7 +639,7 @@ def tiktok_finish(code: str, state: str) -> dict:
     with _plock:
         p = _pending.pop(state, None)
     if p is None or time.time() - p["at"] > 900:
-        raise SharkyClipsError("This TikTok sign-in expired.", "Start the connection again.")
+        raise SharkyClipsError("This TikTok sign-in expired.", "Start the connection again.", user_fix=True)
     app = p["app"]
     if app.get("official"):  # 1.2.132: the relay adds our app's secret
         from . import official, relay
@@ -738,7 +740,8 @@ def _tiktok_hint(code: str) -> str | None:
 def _tiktok_access() -> str:
     tok = load_token("tiktok")
     if not tok or not tok.get("access_token"):
-        raise SharkyClipsError("TikTok isn't connected.", "Connect it in Settings, or use the semi-automatic mode.")
+        raise SharkyClipsError("TikTok isn't connected.", "Connect it in Settings, or use the semi-automatic mode.",
+            code="not_connected")
     left = tok.get("expires_at", 0) - time.time()
     if left < 120:
         try:
@@ -749,7 +752,8 @@ def _tiktok_access() -> str:
             return tok["access_token"]  # the relay isn't there: this one still works for a moment
         tok = load_token("tiktok") or {}
         if not tok.get("access_token"):  # disconnected meanwhile
-            raise SharkyClipsError("TikTok isn't connected.", "Connect it in Settings, or use the semi-automatic mode.")
+            raise SharkyClipsError("TikTok isn't connected.", "Connect it in Settings, or use the semi-automatic mode.",
+                code="not_connected")
     return tok["access_token"]
 
 
@@ -1063,7 +1067,7 @@ def ig_connect(token: str, account: str | None = None) -> dict:
     token = clean_token(token)
     if len(token) < 20:
         raise SharkyClipsError("Paste the long access token of your Instagram app.",
-                               "Meta for Developers -> your app -> Instagram -> API setup -> Generate token.")
+                               "Meta for Developers -> your app -> Instagram -> API setup -> Generate token.", user_fix=True)
     kind = token_kind(token)
     if kind == "facebook":
         return _fb_connect(token, account)
@@ -1273,7 +1277,7 @@ def _ig_token() -> dict:
     meta_guard()
     tok = load_token("reels")
     if not tok or not tok.get("access_token"):
-        raise SharkyClipsError("Instagram isn't connected.", "Connect it in Settings → Accounts.")
+        raise SharkyClipsError("Instagram isn't connected.", "Connect it in Settings → Accounts.", code="not_connected")
     if float(tok.get("expires_at") or 0) and float(tok["expires_at"]) < time.time():
         note_problem("reels", "signed_out", "The Instagram sign-in expired.")
         raise api_error("reels", "The Instagram sign-in expired.", "Connect Instagram again in Settings → Accounts.",
@@ -1625,16 +1629,16 @@ def tiktok_post_info(text: str, settings: dict, audited: bool, info: dict, ai_la
     """post_info from the user's choices, checked against TikTok's rules (raises when one breaks)."""
     privacy = settings.get("privacy") if audited else "SELF_ONLY"
     if not privacy:
-        raise SharkyClipsError("Choose who can see the TikTok video.")
+        raise SharkyClipsError("Choose who can see the TikTok video.", user_fix=True)
     if privacy not in info["privacy_options"]:
         raise api_error("tiktok", "TikTok doesn't offer this privacy choice for your account.",
                         _tiktok_hint("privacy_level_option_mismatch"), "privacy_level_option_mismatch")
     disclose = bool(settings.get("disclose"))
     organic, branded = disclose and bool(settings.get("brand_organic")), disclose and bool(settings.get("brand_content"))
     if disclose and not (organic or branded):
-        raise SharkyClipsError("Say whether the video promotes you or a brand, or switch the disclosure off.")
+        raise SharkyClipsError("Say whether the video promotes you or a brand, or switch the disclosure off.", user_fix=True)
     if branded and privacy == "SELF_ONLY":
-        raise SharkyClipsError("Branded content can't be private on TikTok.")
+        raise SharkyClipsError("Branded content can't be private on TikTok.", user_fix=True)
     out = {"title": text[:CAPTION_MAX["tiktok"]], "privacy_level": privacy,
            "disable_comment": info["comment_disabled"] or not settings.get("allow_comment"),
            "disable_duet": info["duet_disabled"] or not settings.get("allow_duet"),
@@ -1775,7 +1779,7 @@ def ig_start(app_id: str, app_secret: str, port: int, redirect: str | None = Non
     if not app_id or not app_secret:
         raise SharkyClipsError("Enter the Instagram app ID and app secret of your Meta app.",
                                "developers.facebook.com → your app → Instagram → API setup with Instagram login → "
-                               "3. Set up Instagram business login → Business login settings.")
+                               "3. Set up Instagram business login → Business login settings.", user_fix=True)
     app = {} if saved.get("official") else dict(saved)  # your own Meta app replaces SharkyClips' one
     redirect = (redirect or "").strip() or ig_redirect(port)
     save_app("reels", {**app, "app_id": app_id, "app_secret": app_secret, "redirect": redirect})
@@ -1801,10 +1805,11 @@ def ig_finish(code: str, state: str | None = None, require_state: bool = False) 
         p = _pending.get("ig")
     # the browser redirect must carry our state; a code pasted by hand on this PC may come alone
     if p is None or time.time() - p["at"] > 1800 or (require_state and not state)             or (state and not hmac.compare_digest(str(state), str(p["state"]))):
-        raise SharkyClipsError("This Instagram sign-in expired.", "Start the connection again.")
+        raise SharkyClipsError("This Instagram sign-in expired.", "Start the connection again.", user_fix=True)
     if not code:
         raise SharkyClipsError("Instagram didn't send a sign-in code.",
-                               "Copy the whole address from the browser's address bar after you allowed access.")
+                               "Copy the whole address from the browser's address bar after you allowed access.",
+                               user_fix=True)
     if p.get("official"):
         return _unified_finish(code, p)
     meta_guard()

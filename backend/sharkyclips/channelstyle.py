@@ -339,12 +339,13 @@ def fetch(on_progress=None, limit: int = 2000) -> dict:
 
     if not youtube.connected():
         raise SharkyClipsError("Connect YouTube first (Settings > YouTube).",
-                               "SharkyClips only reads your channel's titles, descriptions, tags and numbers.")
+                               "SharkyClips only reads your channel's titles, descriptions, tags and numbers.",
+                               code="not_connected")
     ch = youtube._get("channels", {"part": "snippet,contentDetails,statistics", "mine": "true"}).get("items") or []
     tok = (youtube._token() or {}).get("channel") or {}
     it = next((c for c in ch if c.get("id") == tok.get("id")), ch[0] if ch else None)
     if it is None:
-        raise SharkyClipsError("This Google account has no YouTube channel yet.")
+        raise SharkyClipsError("This Google account has no YouTube channel yet.", user_fix=True)
     uploads = ((it.get("contentDetails") or {}).get("relatedPlaylists") or {}).get("uploads")
     ids: list[str] = []
     page = None
@@ -1102,7 +1103,7 @@ def preview(n: int = 3, on_stage=None) -> dict:
     vs = sorted([v for v in data.get("videos") or [] if v.get("title")], key=lambda v: v.get("published_at") or "",
                 reverse=True)[:n]
     if not vs:
-        raise SharkyClipsError("Analyse the channel first.")
+        raise SharkyClipsError("Analyse the channel first.", user_fix=True)
     base = style.load()
     lang = base.get("lang") or "tr"
     out = []

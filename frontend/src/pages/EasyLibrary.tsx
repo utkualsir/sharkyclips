@@ -79,7 +79,7 @@ export default function EasyLibrary() {
           <ul className="ez-lib-grid">
             {rows.map((r) => (
               <li key={r.key} className="ez-lib-item">
-                <a href={tab === "live" && r.url ? r.url : href.projectFromLibrary(r.project_id)} target={tab === "live" && r.url ? "_blank" : undefined} rel="noreferrer">
+                <a href={tab === "live" && r.url ? r.url : href.projectFromLibrary(r.project_id, r.clip_id)} target={tab === "live" && r.url ? "_blank" : undefined} rel="noreferrer">
                   <span className="ez-lib-thumb">
                     <img src={urls.clipThumb(r.project_id, r.clip_id)} alt="" loading="lazy" />
                     <span className="ez-dur mono">{fmtTime(r.duration)}</span>

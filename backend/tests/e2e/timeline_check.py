@@ -227,6 +227,8 @@ def main() -> int:
         if "simple" in args.parts:  # 1.2.102: run on its own (its Edit switch re-renders c11, which "live" needs unrendered)
             o = node("simple-flow-check.mjs", pid, str(root / "shots"))
             assert "SIMPLE FLOW OK" in o, "simple-flow-check.mjs didn't finish"
+            o = node("library-clip-check.mjs", pid, str(root / "shots"))  # 1.2.133 (#36): a Library card opens its own clip
+            assert "LIBRARY CLIP OK" in o, "library-clip-check.mjs didn't finish"
             # 1.2.112: the same ticks on a slow server whose answers come in the wrong order
             # 1.2.122: a failing round leaves screenshot + cards + "Select all" + console + server answers (CI artifact)
             dump = Path(os.environ["GOLDEN_ARTIFACTS"]) / "tick-race" if os.environ.get("GOLDEN_ARTIFACTS") else root / "tick-race"

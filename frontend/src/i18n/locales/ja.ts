@@ -4533,6 +4533,8 @@ const ja: Record<string, string> = {
   "plainerr.stopped_do": "「もう一度」を押すと続きから進みます。",
   "plainerr.cutoff": "共有する前に SharkyClips が閉じられました。",
   "plainerr.cutoff_do": "もう一度共有してください。",
+  "plainerr.look": "動画はもう公開されているかもしれません。",
+  "plainerr.look_do": "先にアカウントをご確認ください。ない場合だけ、もう一度お試しください。",
   "plainerr.wait": "まだ準備ができていません。",
   "plainerr.wait_do": "少し待ってから、もう一度お試しください。",
   "plainerr.gone": "これはもうここにありません。",

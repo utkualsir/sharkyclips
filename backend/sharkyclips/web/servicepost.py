@@ -372,7 +372,7 @@ def find_link(project: Project, cid: str, platform: str, rec: dict) -> bool:
 
 def _local(request: Request) -> None:
     if not _m()._app()._is_local(request):
-        raise SharkyClipsError("Connect the account on the computer running SharkyClips.")
+        raise SharkyClipsError("Connect the account on the computer running SharkyClips.", user_fix=True)
 
 
 @router.get("/api/services")

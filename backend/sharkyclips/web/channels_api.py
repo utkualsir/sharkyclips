@@ -564,7 +564,7 @@ def api_add(body: dict) -> dict:
         if info["id"] in data["channels"]:
             raise SharkyClipsError("This channel is connected already.", "Change its settings below.")
         if len(data["channels"]) >= 20:
-            raise SharkyClipsError("20 channels at most.", "Remove one you don't need.")
+            raise SharkyClipsError("20 channels at most.", "Remove one you don't need.", user_fix=True)
         opts = {k: body.get(k) for k in ("mode", "game", "keep_days", "yt_kinds")}
         ch = C.new_channel(info, own=True if own is None else bool(own), now=now, **opts)
         if body.get("auto_publish") is not None:
@@ -606,7 +606,7 @@ def api_update(cid: str, body: dict) -> dict:
         data = C.load()
         ch = data["channels"].get(cid)
         if ch is None:
-            raise SharkyClipsError("This channel isn't connected.")
+            raise SharkyClipsError("This channel isn't connected.", user_fix=True)
         C.apply_options(ch, {k: body.get(k) for k in ("mode", "game", "auto_publish", "keep_days", "yt_kinds",
                                                      "own", "enabled")})
         C.save(data)
@@ -619,7 +619,7 @@ def api_remove(cid: str) -> dict:
     with C._lock:
         data = C.load()
         if data["channels"].pop(cid, None) is None:
-            raise SharkyClipsError("This channel isn't connected.")
+            raise SharkyClipsError("This channel isn't connected.", user_fix=True)
         for v in data["vods"].values():
             if v.get("channel") == cid and v.get("status") in C.WAITING + C.WATCHING:
                 v.update(status="skipped", note="channel_removed")
@@ -632,7 +632,7 @@ def api_remove(cid: str) -> dict:
 def api_check(cid: str) -> dict:
     res = _monitor.poll_one(cid)
     if res.get("gone"):
-        raise SharkyClipsError("This channel isn't connected.")
+        raise SharkyClipsError("This channel isn't connected.", user_fix=True)
     _monitor.poke()
     return {**_view(), "result": res}
 
@@ -642,7 +642,7 @@ def api_import_recent(cid: str, body: dict) -> dict:
     with C._lock:
         data = C.load()
         if cid not in data["channels"]:
-            raise SharkyClipsError("This channel isn't connected.")
+            raise SharkyClipsError("This channel isn't connected.", user_fix=True)
         got = C.import_recent(data, cid, int(body.get("count") or 1), time.time())
         C.save(data)
     if not got:
@@ -661,7 +661,7 @@ def api_vod_retry(key: str) -> dict:
             raise SharkyClipsError("This stream isn't known.")
         if v.get("status") not in ("error", "gone", "skipped", "retry", "waiting_disk", "waiting_metered",
                                    "waiting_game"):
-            raise SharkyClipsError("This stream is already being handled.")
+            raise SharkyClipsError("This stream is already being handled.", user_fix=True)
         if not v.get("url"):
             raise SharkyClipsError("This stream has no VOD to download.")
         v.update(status="queued", attempts=0, next_try=None, note="retry", queued_at=time.time())
@@ -679,7 +679,7 @@ def api_vod_skip(key: str) -> dict:
         if v is None:
             raise SharkyClipsError("This stream isn't known.")
         if v.get("status") not in C.WAITING + C.WATCHING:
-            raise SharkyClipsError("Only waiting streams can be skipped.")
+            raise SharkyClipsError("Only waiting streams can be skipped.", user_fix=True)
         v.update(status="skipped", note="by_you", done_at=time.time())
         C.save(data)
     return _view()

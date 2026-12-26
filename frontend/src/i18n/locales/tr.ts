@@ -4324,6 +4324,8 @@ const tr: Record<string, string> = {
   "plainerr.stopped_do": "\"Tekrar dene\"ye basın, devam eder.",
   "plainerr.cutoff": "SharkyClips kapandığı için bu paylaşılamadı.",
   "plainerr.cutoff_do": "Yeniden paylaşın.",
+  "plainerr.look": "Video zaten orada olabilir.",
+  "plainerr.look_do": "Lütfen önce hesabınıza bakın. Yalnızca orada yoksa yeniden deneyin.",
   "plainerr.wait": "Bu henüz hazır değil.",
   "plainerr.wait_do": "Biraz bekleyip yeniden deneyin.",
   "plainerr.gone": "Bu artık burada değil.",

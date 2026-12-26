@@ -67,10 +67,13 @@ export default function ShareClips({ id }: { id: string }) {
 export function ShareBoardView({
   id,
   easy = false,
+  at,
   onMissing,
 }: {
   id: string;
   easy?: boolean;
+  /** 1.2.133 (#36): open at this clip (its card in the Library was clicked) */
+  at?: string;
   onMissing?: () => void;
   /** 1.2.90 (gone in 1.2.102: Quick pick is in the board's "More" menu) */
   offer?: boolean;
@@ -202,6 +205,18 @@ export function ShareBoardView({
       .catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
 
   const clips = useMemo(() => board?.clips ?? [], [board]);
+  // 1.2.133 (#36): every clip in the Library opened the same page at the same first clip. Now the clip you clicked is
+  // in view, marked, and its preview plays; once per opening, so the page never jumps later.
+  const went = useRef("");
+  useEffect(() => {
+    if (!at || went.current === at || !clips.some((c) => c.id === at)) return;
+    const el = document.querySelector<HTMLElement>(`.share-grid [data-clip="${CSS.escape(at)}"]`);
+    if (!el) return;
+    went.current = at;
+    setPlaying(at);
+    el.scrollIntoView({ block: "center" });
+    el.focus({ preventScroll: true });
+  }, [at, clips]);
   const counts = useMemo(
     () => ({
       all: clips.length,
@@ -406,6 +421,7 @@ export function ShareBoardView({
               key={c.id}
               pid={id}
               c={c}
+              asked={c.id === at}
               selected={isOn(c)}
               onSelect={tickable(c) ? () => toggle(c) : null}
               playing={playing === c.id}
@@ -600,6 +616,7 @@ const KIND_ICON: Record<ShareKind, string> = {
 function Tile({
   pid,
   c,
+  asked = false,
   selected,
   onSelect,
   playing,
@@ -613,6 +630,8 @@ function Tile({
 }: {
   pid: string;
   c: ShareCard;
+  /** the clip you clicked in the Library */
+  asked?: boolean;
   selected: boolean;
   /** null: the clip can't be ticked (out already, planned, on its way) */
   onSelect: (() => void) | null;
@@ -677,7 +696,8 @@ function Tile({
 
   return (
     <li
-      className={`sh-card kind-${kind}${selected ? " is-selected" : ""}${shared ? " is-shared" : ""}${onSelect && !selected ? " is-unticked" : ""}`}
+      className={`sh-card kind-${kind}${selected ? " is-selected" : ""}${shared ? " is-shared" : ""}${onSelect && !selected ? " is-unticked" : ""}${asked ? " is-asked" : ""}`}
+      tabIndex={asked ? -1 : undefined}
       aria-labelledby={titleId}
       data-clip={c.id}
     >

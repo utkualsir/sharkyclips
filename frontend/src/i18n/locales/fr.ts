@@ -4567,6 +4567,8 @@ const fr: Record<string, string> = {
   "plainerr.stopped_do": "Cliquez sur « Réessayer » et ça continue.",
   "plainerr.cutoff": "SharkyClips a été fermé avant ce partage.",
   "plainerr.cutoff_do": "Partagez-le à nouveau.",
+  "plainerr.look": "La vidéo y est peut-être déjà.",
+  "plainerr.look_do": "Regardez d'abord votre compte, s'il vous plaît. Réessayez seulement si elle n'y est pas.",
   "plainerr.wait": "Ce n'est pas encore prêt.",
   "plainerr.wait_do": "Attendez un instant, puis réessayez.",
   "plainerr.gone": "Cela n'est plus ici.",

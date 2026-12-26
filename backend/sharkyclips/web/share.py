@@ -354,9 +354,9 @@ def overflow_time(body: dict, now: datetime | None = None) -> datetime | None:
         try:
             day = date.fromisoformat(str(body.get("overflow_date") or ""))
         except ValueError:
-            raise SharkyClipsError("Pick a day for the rest.") from None
+            raise SharkyClipsError("Pick a day for the rest.", user_fix=True) from None
         if day <= P.local_day(now):
-            raise SharkyClipsError("Pick a day after today for the rest.")
+            raise SharkyClipsError("Pick a day after today for the rest.", user_fix=True)
         return max(reset, P.at_local(day, "12:00"))
     return None
 
@@ -368,9 +368,9 @@ def when_at(body: dict, now: datetime | None = None) -> datetime | None:
         return None
     at = P.parse(raw)
     if at is None:
-        raise SharkyClipsError("Pick a date and time.")
+        raise SharkyClipsError("Pick a date and time.", user_fix=True)
     if at < (now or _now()) + timedelta(seconds=M.LEAD_S - 5):
-        raise SharkyClipsError("Pick a time a few minutes from now.", "Or share it now.")
+        raise SharkyClipsError("Pick a time a few minutes from now.", "Or share it now.", user_fix=True)
     return at
 
 
@@ -393,7 +393,7 @@ def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
     now = now or _now()
     cids = [str(c) for c in (body.get("clips") or []) if isinstance(c, str | int)][:MAX_CLIPS]
     if not cids:
-        raise SharkyClipsError("Pick at least one clip.")
+        raise SharkyClipsError("Pick at least one clip.", user_fix=True)
     plats = _platforms_view()
     hands = [p for p in (body.get("by_hand") or []) if p in M.SOCIAL]
     for p in hands:
@@ -595,7 +595,8 @@ def publish(project: Project, body: dict) -> dict:
     with _batch_lock:
         cur = batch_view(project)
         if cur and cur.get("state") in ("running", "waiting"):
-            raise SharkyClipsError("Clips of this video are still being shared.", "Wait a moment until they are done.")
+            raise SharkyClipsError("Clips of this video are still being shared.", "Wait a moment until they are done.",
+                user_fix=True)
         from .. import sample
 
         sample.refuse_publish(project)  # the sample project is never shared (also checked per clip)
@@ -617,18 +618,18 @@ def publish(project: Project, body: dict) -> dict:
             why = next((x for r in p["rows"] for x in r.get("left", {}).values()), None)
             if why:
                 raise SharkyClipsError(why["message"], why.get("hint"))
-            raise SharkyClipsError("Nothing to share: these clips are already shared or planned there.")
+            raise SharkyClipsError("Nothing to share: these clips are already shared or planned there.", user_fix=True)
         if p["problems"]:
-            e = SharkyClipsError("Some clips need a fix first.", "Open \"Edit per clip\" to fix them.")
+            e = SharkyClipsError("Some clips need a fix first.", "Open \"Edit per clip\" to fix them.", user_fix=True)
             e.code = "problems"  # type: ignore[attr-defined]
             raise e
         if p["over"] and not p["overflow"]:
             e = SharkyClipsError(f"{p['over']} clip(s) don't fit in today's YouTube uploads.",
-                                 "Choose: upload them by hand now, or put them on tomorrow.")
+                                 "Choose: upload them by hand now, or put them on tomorrow.", user_fix=True)
             e.code = "over_limit"  # type: ignore[attr-defined]
             raise e
         if p["needs_consent"] and not body.get("everywhere") and not body.get("consent"):
-            raise SharkyClipsError("Confirm TikTok's Music Usage Confirmation first.")
+            raise SharkyClipsError("Confirm TikTok's Music Usage Confirmation first.", user_fix=True)
         chosen = [x for x in PLATFORMS if x in (body.get("platforms") or [])]
         if chosen and not body.get("everywhere"):
             M.set_targets(chosen)  # remembered for the next time
@@ -754,7 +755,7 @@ def undo_batch(project: Project, batch_id: str | None = None) -> dict:
             return {"batch": b}
         if b.get("state") != "waiting":
             raise SharkyClipsError("Too late to undo: it's already on its way.",
-                                   "You can still remove a post on the platform itself.")
+                                   "You can still remove a post on the platform itself.", user_fix=True)
         b.update(state="undone", finished_at=time.time(), dismissed=True)
         _save_batch(project, b)
     return {"batch": b}
@@ -817,7 +818,7 @@ def retry(project: Project, cids: list[str]) -> dict:
     for cid in cids[:MAX_CLIPS]:
         posts = M.clip_states(project, cid)
         for p in PLATFORMS:
-            if posts[p]["status"] != "failed" or (posts[p].get("error") or {}).get("code") == "check_first":
+            if posts[p]["status"] != "failed" or M.unsure(posts[p]):
                 continue  # 1.2.119: "look at your account first": only that platform's own Retry posts it again
             try:
                 M.retry(project, cid, p)

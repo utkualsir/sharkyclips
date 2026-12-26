@@ -628,11 +628,11 @@ def run_scan(project: Project, *, engines: ScanEngines | None = None, on_progres
     if src is None:
         raise SharkyClipsError("The source video is missing.")
     if not project.transcript_path.is_file():
-        raise SharkyClipsError("Transcribe the video first.")
+        raise SharkyClipsError("Transcribe the video first.", user_fix=True)
     duration = float(meta.get("duration") or 0)
     ranges = ranges if ranges is not None else pipeline.clip_ranges(project, duration)
     if not ranges:
-        raise SharkyClipsError("No clips yet: find highlights first.")
+        raise SharkyClipsError("No clips yet: find highlights first.", user_fix=True)
     progress = on_progress or (lambda stage, f: None)
     old = keep_of(project) if merge and not find_all else None
     if old is not None:

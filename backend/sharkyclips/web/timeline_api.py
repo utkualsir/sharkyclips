@@ -282,7 +282,7 @@ def api_range(project_id: str, body: dict | None = Body(default=None)) -> dict:
     try:
         t = float(body.get("t"))
     except (TypeError, ValueError):
-        raise SharkyClipsError("Pick a moment on the timeline first.") from None
+        raise SharkyClipsError("Pick a moment on the timeline first.", user_fix=True) from None
     kind = str(body.get("kind") or "seek")
     start = body.get("start")
     try:

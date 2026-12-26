@@ -85,7 +85,7 @@ def write(project: Project, items: list[dict] | None = None, *, kind: str = "ful
                        key=lambda c: c["rank"])[:MAX_ITEMS]
         items = sorted(items, key=lambda c: c["start"])
     if not items:
-        raise SharkyClipsError("Analyze the clips with the AI first.")
+        raise SharkyClipsError("Analyze the clips with the AI first.", user_fix=True)
     game = banks.project_game(project)
     from .titles import mytemplate
 

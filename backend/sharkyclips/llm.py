@@ -765,7 +765,7 @@ def session(model: str | None = None, auto: bool | None = None) -> Iterator[LLM]
                 raise SharkyClipsError(
                     "There isn't enough free memory for the AI right now.",
                     "Close games and big browser tabs, or turn on Light mode in Settings > Performance. "
-                    "Your clips are found anyway; only the AI titles wait.") from exc
+                    "Your clips are found anyway; only the AI titles wait.", user_fix=True) from exc
         share = gpu_share(name)
         if share is not None and share < 0.8 and (hardware.detect_hardware().best_nvidia
                                                    or hardware.detect_hardware().apple_silicon):

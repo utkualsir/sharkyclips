@@ -346,7 +346,7 @@ export default function App() {
           {route.name === "studio" && <Studio tab={route.tab} />}
           {route.name === "project" &&
             (easy ? (
-              <EasyProject key={route.id} id={route.id} fromLibrary={route.from === "library"} />
+              <EasyProject key={route.id} id={route.id} fromLibrary={route.from === "library"} clip={route.clip} />
             ) : (
               <ProjectPage key={route.id} id={route.id} />
             ))}

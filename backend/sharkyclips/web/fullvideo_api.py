@@ -100,14 +100,14 @@ def submit_upload(project_id: str, job_id: str | None = None, attempt: int = 1) 
     d = fullvideo.load(project) or {}
     draft = d.get("draft")
     if not draft:
-        raise SharkyClipsError("Prepare the full video first.")
+        raise SharkyClipsError("Prepare the full video first.", user_fix=True)
     if d.get("status") in ("scheduled", "published") and (d.get("upload") or {}).get("video_id"):
-        raise SharkyClipsError("This full video is already on YouTube.", (d.get("upload") or {}).get("url"))
+        raise SharkyClipsError("This full video is already on YouTube.", (d.get("upload") or {}).get("url"), user_fix=True)
     before = None if d.get("again_ok") else fullvideo.out_before(project)
     if before:
-        raise SharkyClipsError("This recording is already on YouTube.", before["url"])
+        raise SharkyClipsError("This recording is already on YouTube.", before["url"], user_fix=True)
     if not youtube.connected():
-        raise SharkyClipsError("Connect YouTube first (Settings > YouTube).")
+        raise SharkyClipsError("Connect YouTube first (Settings > YouTube).", code="not_connected")
     path = fullvideo.source_file(project)
     body = fullvideo.body_for_upload(draft)  # checks the time is ahead again
 
@@ -216,9 +216,9 @@ def api_full_save(project_id: str, body: dict) -> dict:
     project = _app()._project(project_id)
     d = fullvideo.load(project) or {}
     if d.get("status") in ("uploading", "scheduled", "published"):
-        raise SharkyClipsError("This full video is already on YouTube: change it in YouTube Studio.")
+        raise SharkyClipsError("This full video is already on YouTube: change it in YouTube Studio.", user_fix=True)
     if not d.get("draft"):
-        raise SharkyClipsError("Prepare the full video first.")
+        raise SharkyClipsError("Prepare the full video first.", user_fix=True)
     fullvideo.patch(project, draft=fullvideo.clean_draft(d["draft"], body or {}))
     return fullvideo.view(project)
 
@@ -238,7 +238,7 @@ def api_full_skip(project_id: str) -> dict:
     project = _app()._project(project_id)
     d = fullvideo.load(project) or {}
     if d.get("status") in ("uploading", "scheduled", "published"):
-        raise SharkyClipsError("This full video is already on YouTube.")
+        raise SharkyClipsError("This full video is already on YouTube.", user_fix=True)
     fullvideo.patch(project, status="skipped", why="user")
     return fullvideo.view(project)
 
@@ -296,5 +296,5 @@ def api_channel_style_analyze(request: Request) -> dict:
 @router.post("/api/channel-style/preview")
 def api_channel_style_preview() -> dict:
     if not channelstyle.cached_videos().get("videos"):
-        raise SharkyClipsError("Analyse the channel first.")
+        raise SharkyClipsError("Analyse the channel first.", user_fix=True)
     return submit_style_preview().to_dict()

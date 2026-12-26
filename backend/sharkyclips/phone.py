@@ -194,7 +194,7 @@ def call(method: str, token: str | None = None, http_timeout: float = 20, files:
     """One Bot API call -> its result. params are the method's own (e.g. getUpdates "timeout")."""
     tok = token or _load().get("token")
     if not tok:
-        raise SharkyClipsError("Telegram isn't set up.", "Settings > Phone: connect your bot.")
+        raise SharkyClipsError("Telegram isn't set up.", "Settings > Phone: connect your bot.", user_fix=True)
     try:
         if files:
             res = _http().post(f"{_base()}/bot{tok}/{method}", data=params, files=files, timeout=http_timeout)
@@ -210,7 +210,7 @@ def call(method: str, token: str | None = None, http_timeout: float = 20, files:
         desc = str(data.get("description") or res.status_code)
         if res.status_code in (401, 404):
             raise SharkyClipsError("Telegram doesn't know this bot token.",
-                                   "Copy the token again from @BotFather (it looks like 123456:ABC...).")
+                                   "Copy the token again from @BotFather (it looks like 123456:ABC...).", user_fix=True)
         raise SharkyClipsError(f"Telegram said: {desc[:200]}")
     return data.get("result") or {}
 
@@ -231,7 +231,8 @@ def set_token(token: str) -> dict:
     token = token.strip()
     if ":" not in token or len(token) < 30 or " " in token:
         raise SharkyClipsError("That doesn't look like a bot token.",
-                               "@BotFather sends it after /newbot: numbers, a colon, then letters (123456:ABC...).")
+                               "@BotFather sends it after /newbot: numbers, a colon, then letters (123456:ABC...).",
+                               user_fix=True)
     me = call("getMe", token=token)
     code = secrets.token_urlsafe(16)  # 1.2.52: 128 bits (Telegram start parameters allow A-Z a-z 0-9 _ -)
     bot = me.get("username") or ""
@@ -287,7 +288,7 @@ def send_text(text: str) -> bool:
 def send_test() -> None:
     d = _load()
     if not d.get("chat_id"):
-        raise SharkyClipsError("Pair your phone first.", "Open the bot on your phone and tap Start.")
+        raise SharkyClipsError("Pair your phone first.", "Open the bot on your phone and tap Start.", user_fix=True)
     call("sendMessage", chat_id=d["chat_id"], text=t("test"))
 
 

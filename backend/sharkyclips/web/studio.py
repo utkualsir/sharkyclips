@@ -306,7 +306,7 @@ def api_final_preview_file(project_id: str, cid: str):
     project = _app()._project(project_id)
     f = _final_dir(project) / f"{cid}.mp4"
     if not f.is_file():
-        raise SharkyClipsError("Make the final preview first.")
+        raise SharkyClipsError("Make the final preview first.", user_fix=True)
     return FileResponse(f, media_type="video/mp4", headers={"Cache-Control": "no-store"})
 
 
@@ -335,11 +335,11 @@ def api_manual_add(project_id: str, body: dict) -> dict:
     A = _app()
     project = A._project(project_id)
     if not (project.dir / "highlights.json").is_file():
-        raise SharkyClipsError("Find the highlights first; manual clips are added next to them.")
+        raise SharkyClipsError("Find the highlights first; manual clips are added next to them.", user_fix=True)
     try:
         start, end = float(body["start"]), float(body["end"])
     except (KeyError, TypeError, ValueError) as exc:
-        raise SharkyClipsError("Mark an in point (I) and an out point (O) first.") from exc
+        raise SharkyClipsError("Mark an in point (I) and an out point (O) first.", user_fix=True) from exc
     cand = manual.add(project, start, end)
     job = None
     if A.llm_available() and config.get("auto_analyze") is not False:
@@ -352,7 +352,7 @@ def api_manual_add(project_id: str, body: dict) -> dict:
 def api_manual_delete(project_id: str, cid: str) -> dict:
     project = _app()._project(project_id)
     if not manual.remove(project, cid):
-        raise SharkyClipsError("Only clips you marked yourself can be removed.")
+        raise SharkyClipsError("Only clips you marked yourself can be removed.", user_fix=True)
     review = state.load_review(project)
     state.save_review(project, {"accepted": [c for c in review["accepted"] if c != cid],
                                 "rejected": [c for c in review["rejected"] if c != cid]})
@@ -409,14 +409,14 @@ async def api_music_upload(request: Request, filename: str) -> dict:
             async for chunk in request.stream():
                 size += len(chunk)
                 if size > music.MAX_BYTES:
-                    raise SharkyClipsError("This file is larger than 200 MB.")
+                    raise SharkyClipsError("This file is larger than 200 MB.", user_fix=True)
                 f.write(chunk)
     except BaseException:
         part.unlink(missing_ok=True)
         raise
     if size == 0:
         part.unlink(missing_ok=True)
-        raise SharkyClipsError("The uploaded file is empty.")
+        raise SharkyClipsError("The uploaded file is empty.", user_fix=True)
     part.replace(dest)
     t = music.finish_upload(dest)
     submit_music_analysis()
@@ -442,7 +442,7 @@ def api_music_delete(name: str) -> dict:
 def api_music_audio(name: str):
     path = music.path_of(name)
     if path is None:
-        raise SharkyClipsError("This song isn't in the music folder any more.")
+        raise SharkyClipsError("This song isn't in the music folder any more.", user_fix=True)
     return FileResponse(path)
 
 
@@ -450,7 +450,7 @@ def api_music_audio(name: str):
 def api_music_open(request: Request) -> dict:
     """Open the music folder in Explorer / Finder (only from this computer)."""
     if not _app()._is_local(request):
-        raise SharkyClipsError("The folder can only be opened on the computer running SharkyClips.")
+        raise SharkyClipsError("The folder can only be opened on the computer running SharkyClips.", user_fix=True)
     path = str(music.folder())
     opener = {"win32": "explorer", "darwin": "open"}.get(sys.platform, "xdg-open")
     subprocess.Popen([opener, path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **no_window())  # noqa: S603
@@ -579,7 +579,7 @@ def api_game_put(gid: str, body: dict) -> dict:
     try:
         banks.save_user(gid, data)
     except ValueError as exc:
-        raise SharkyClipsError("Use a short id: lowercase letters, numbers and _.") from exc
+        raise SharkyClipsError("Use a short id: lowercase letters, numbers and _.", user_fix=True) from exc
     return _game_view(gid)
 
 

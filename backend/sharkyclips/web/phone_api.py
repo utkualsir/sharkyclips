@@ -271,7 +271,7 @@ def api_phone(request: Request) -> dict:
 @router.post("/api/phone/telegram")
 def api_tg_set(body: dict, request: Request) -> dict:
     if not _app()._is_local(request):
-        raise SharkyClipsError("Set up the bot on the computer running SharkyClips.")
+        raise SharkyClipsError("Set up the bot on the computer running SharkyClips.", user_fix=True)
     return phone.set_token(str(body.get("token") or ""))
 
 
@@ -283,7 +283,7 @@ def api_tg_pair() -> dict:
 @router.delete("/api/phone/telegram")
 def api_tg_delete(request: Request) -> dict:
     if not _app()._is_local(request):
-        raise SharkyClipsError("Only the computer running SharkyClips can do this.")
+        raise SharkyClipsError("Only the computer running SharkyClips can do this.", user_fix=True)
     phone.disconnect()
     return phone.status()
 
@@ -308,15 +308,16 @@ def api_phone_put(body: dict, request: Request) -> dict:
         u = urlparse(px)
         if px and (u.scheme not in ("http", "https", "socks5", "socks5h") or not u.hostname or not u.port):
             raise SharkyClipsError("That proxy address doesn't look right.",
-                                   "Use the form http://host:port or socks5://host:port.")
+                                   "Use the form http://host:port or socks5://host:port.", user_fix=True)
         changes["telegram_proxy"] = px
     if "lan" in body:
         from .. import lanauth
 
         if not _app()._is_local(request):
-            raise SharkyClipsError("Only the computer running SharkyClips can do this.")
+            raise SharkyClipsError("Only the computer running SharkyClips can do this.", user_fix=True)
         if body["lan"] and not lanauth.enabled():
-            e = SharkyClipsError("Set an access PIN first.", "Without a PIN anyone on your Wi-Fi could use it.")
+            e = SharkyClipsError("Set an access PIN first.", "Without a PIN anyone on your Wi-Fi could use it.",
+            user_fix=True)
             e.code = "needs_pin"  # type: ignore[attr-defined]
             raise e
         changes["phone_lan"] = bool(body["lan"])

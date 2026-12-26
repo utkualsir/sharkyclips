@@ -84,9 +84,9 @@ def validate(secret: str) -> str:
     """'pin' (digits only) or 'password'; raises on a secret that is too short or long."""
     if not isinstance(secret, str) or not MIN_LEN <= len(secret) <= MAX_LEN:
         raise SharkyClipsError(f"Use {MIN_LEN} to {MAX_LEN} characters.",
-                               "A 6-digit PIN or a password is a good choice.")
+                               "A 6-digit PIN or a password is a good choice.", user_fix=True)
     if secret != secret.strip():
-        raise SharkyClipsError("The PIN can't start or end with a space.")
+        raise SharkyClipsError("The PIN can't start or end with a space.", user_fix=True)
     return "pin" if secret.isdigit() else "password"
 
 
