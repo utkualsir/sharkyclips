@@ -7,13 +7,13 @@ psutil>=7.2.2
 rich>=15.0.0
 # Phase 2 - highlight engine
 scipy>=1.18.1
-librosa>=1.0.1            # music mode: chorus / drop detection
+librosa>=1.0.1            # music mode: chorus / drop detection (1.1.0 needs Python 3.13, the app runs on 3.12: PR #62)
 sherpa-onnx>=2.0.3,!=2.0.4  # laughter / shouting detection (small ONNX audio-event model); 2.0.4 (out 2026-12-09): OSV-Scanner still fails to resolve it ("not found", re-checked for 1.2.100); drop the exclusion once it does
 
 # Apple Silicon (M1/M2/M3/M4...) only:
 mlx-whisper>=0.4.3; platform_system == "Darwin" and platform_machine == "arm64"
 # Phase 5 - web UI + 9:16 rendering
-fastapi>=0.168.3
+fastapi>=0.168.4
 opentelemetry-api>=1.46.2  # 1.2.52: CVE-2026-126360 (pulled in by fastapi)
 uvicorn>=0.58.0
 opencv-python-headless>=4.14.0.94,<5   # facecam detection: 5.x dropped CascadeClassifier + the bundled face model (1.2.83, PR #33)
