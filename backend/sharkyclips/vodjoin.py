@@ -128,7 +128,7 @@ def _run_ffmpeg(cmd: list[str], feed: Iterable[Path] | None, check: Callable[[],
 def _streams(path: Path, init: Path | None = None) -> list[dict]:
     """ffprobe's streams of a part (behind its start section) or a file; [] when it can't be read."""
     cmd = [require_tool("ffprobe", "ffmpeg"), "-v", "error", "-print_format", "json", "-show_entries",
-           "stream=codec_type,codec_name,sample_rate,start_time,duration"]
+           "stream=codec_type,codec_name,sample_rate,channels,start_time,duration"]
     src = f"concat:{init}|{path}" if init else str(path)
     res = subprocess.run([*cmd, "-i", src], capture_output=True, text=True, encoding="utf-8", errors="replace", **no_window())
     try:
@@ -214,6 +214,34 @@ def _join_whole(run: Run, out: Path, check: Callable[[], None]) -> None:
     raise PathFailed(f"the parts couldn't be joined ({why})")
 
 
+def _one_sound(files: list[Path], check: Callable[[], None]) -> None:
+    """A copy takes the sound of the first piece for all: a later one with another rate would play too fast, and after a
+    silent one all sound would be gone. When they differ, every piece gets the same sound (48 kHz stereo, silence where
+    there was none); the picture stays as it is."""
+    probed = [{s.get("codec_type"): s for s in reversed(_streams(p))} for p in files]
+    kinds = [tuple(str(st["audio"].get(k)) for k in ("codec_name", "sample_rate", "channels")) if "audio" in st else None for st in probed]
+    if len(set(kinds)) < 2:
+        return
+    for p, st, kind in zip(files, probed, kinds):
+        new = p.with_name(f"{p.stem}-s.mp4")
+        cmd = [require_tool("ffmpeg"), "-hide_banner", "-loglevel", "error", "-y", "-i", str(p)]
+        if kind is None:
+            v = st.get("video") or {}
+            length = float(v.get("start_time") or 0) + float(v.get("duration") or 0)
+            cmd += ["-f", "lavfi", "-t", f"{length:.3f}", "-i", "anullsrc=r=48000:cl=stereo"]
+        try:
+            rc, said = _run_ffmpeg([*cmd, "-map", "0:v:0?", "-map", "0:a:0" if kind else "1:a:0", "-c:v", "copy", "-c:a", "aac",
+                                    "-b:a", "192k", "-ar", "48000", "-ac", "2", *(("-af", "aresample=async=1") if kind else ()),
+                                    "-f", "mp4", str(new)], None, check)
+            if any("no space left" in x.lower() for x in said):
+                raise disk_full()
+            if rc != 0:
+                raise PathFailed(f"the parts couldn't be joined ({first_cause(said)})")
+            new.replace(p)
+        finally:
+            new.unlink(missing_ok=True)
+
+
 def join(runs: list[Run], dest: Path, work: Path, check: Callable[[], None] = lambda: None) -> Path:
     """All runs -> dest (written next to it first). `work` = the parts folder. `check` raises when cancelled."""
     tmp = dest.with_name(dest.name + ".part")
@@ -225,6 +253,7 @@ def join(runs: list[Run], dest: Path, work: Path, check: Callable[[], None] = la
             for i, run in enumerate(runs):
                 done.append(work / f"run-{i:04d}.mp4")
                 _join_whole(run, done[-1], check)
+            _one_sound(done, check)
             listing = work / "runs.txt"
             listing.write_text("ffconcat version 1.0\n" + "".join(f"file '{p.name}'\n" for p in done), encoding="utf-8")
             rc, said = _run_ffmpeg([require_tool("ffmpeg"), "-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-i",

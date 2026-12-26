@@ -285,6 +285,77 @@ def test_a_disk_that_fills_up_while_joining(late, tmp_path, monkeypatch):
     assert e.value.code == "disk_full"
 
 
+def test_a_full_disk_is_the_reason_also_when_another_part_stops_first(late, tmp_path, monkeypatch):
+    """The other workers only stop because of it: "stopped" would send it on to the next way."""
+    real_open, real_done = open, vodfetch.as_completed
+
+    def full(p, mode="r", *a, **kw):
+        if str(p).endswith("000001.part"):
+            raise OSError(errno.ENOSPC, "No space left on device")
+        return real_open(p, mode, *a, **kw)
+
+    def stopped_first(futs):
+        done = list(real_done(futs))
+        return sorted(done, key=lambda f: getattr(f.exception(), "code", None) == "disk_full")
+
+    real_fetch = vodfetch._fetch_segment
+
+    def fetch(http, seg, dest, headers, stop, refresh):
+        if not dest.name.startswith("000001"):
+            stop.wait(10)
+        return real_fetch(http, seg, dest, headers, stop, refresh)
+
+    monkeypatch.setattr(vodfetch, "open", full, raising=False)
+    monkeypatch.setattr(vodfetch, "as_completed", stopped_first)
+    monkeypatch.setattr(vodfetch, "_fetch_segment", fetch)
+    with pytest.raises(SharkyClipsError) as e:
+        got(ts_site(late[:4]), tmp_path)
+    assert e.value.code == "disk_full"
+
+
+# ------------------------------------------------------------------ pieces whose sound differs (an ad was cut out between them)
+
+
+def _piece(tmp_path: Path, name: str, *sound: str) -> vodjoin.Run:
+    p = tmp_path / f"{name}.ts"
+    ff("-f", "lavfi", "-i", "testsrc=size=160x90:rate=10", *(("-f", "lavfi", "-i", "sine=f=440:r=48000") if sound else ()), "-t", "4", "-c:v",
+       "libx264", "-g", "20", *(("-c:a", "aac", *sound) if sound else ()), "-f", "mpegts", p.as_posix())
+    return vodjoin.Run(None, [p], [4.0])
+
+
+def _loud(path: Path, a: float, b: float) -> tuple[float, float]:
+    """(how loud, which tone in Hz) between two times of the finished file."""
+    import numpy as np
+
+    from sharkyclips.edit.music import decode
+
+    y = decode(path, a, b - a, sr=48000)
+    f = np.abs(np.fft.rfft(y * np.hanning(len(y))))
+    return float(np.sqrt(np.mean(y ** 2))), float(f.argmax() * 48000 / len(y))
+
+
+@pytest.mark.parametrize("first,second", [((), ("-ar", "48000")), (("-ar", "48000"), ()), (("-ar", "48000"), ("-ar", "44100")),
+                                          (("-ar", "48000", "-ac", "2"), ("-ar", "48000", "-ac", "1"))],
+                         ids=["silent first", "silent last", "another rate", "stereo then mono"])
+def test_pieces_with_different_sound(tmp_path, first, second):
+    out = vodjoin.join([_piece(tmp_path, "a", *first), _piece(tmp_path, "b", *second)], tmp_path / "source.mp4", tmp_path)
+    s = streams(out)
+    assert s["video"]["end"] == pytest.approx(8.0, abs=0.15) and s["audio"]["end"] == pytest.approx(8.0, abs=0.2)
+    assert frames_ok(out) == 80
+    for sound, (a, b) in ((first, (1.0, 3.0)), (second, (5.0, 7.0))):
+        level, tone = _loud(out, a, b)
+        assert (level > 0.05 and tone == pytest.approx(440, abs=3)) if sound else level < 0.001, (sound, level, tone)
+    assert not list(tmp_path.glob("run-*"))
+
+
+def test_pieces_with_the_same_sound_are_only_copied(tmp_path, monkeypatch):
+    seen = []
+    real = vodjoin._run_ffmpeg
+    monkeypatch.setattr(vodjoin, "_run_ffmpeg", lambda cmd, *a: seen.append(cmd) or real(cmd, *a))
+    vodjoin.join([_piece(tmp_path, "a", "-ar", "48000"), _piece(tmp_path, "b", "-ar", "48000")], tmp_path / "source.mp4", tmp_path)
+    assert len(seen) == 3 and not any("aac" in c for c in seen)
+
+
 # ------------------------------------------------------------------ d) what went wrong
 
 

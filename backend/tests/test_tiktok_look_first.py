@@ -3,9 +3,12 @@ SharkyClips never calls it "not shared", never posts it again by itself, and Ret
 
 from __future__ import annotations
 
+import uuid
+
 import pytest
 
 from sharkyclips import config, easy, platforms as PF, tiktok_browser as TB
+from sharkyclips.errors import SharkyClipsError
 from sharkyclips.web import multipost as MP, share, shareevents
 
 ROW = {"found": True, "scheduled": False, "href": "https://www.tiktok.com/@me/video/1", "text": "x"}
@@ -38,7 +41,7 @@ def lost(monkeypatch):
         "status": "published", "url": "https://www.tiktok.com/@me/video/2", "row": "x", "username": "me"})
     monkeypatch.setattr(MP, "submit", lambda pid, cid, plat: S.jobs.append((cid, plat)) or type("J", (), {
         "status": "queued", "blocked": False, "id": "j1"})())
-    S.project = _project("look-first", 1)
+    S.project = _project(f"look-first-{uuid.uuid4().hex[:8]}", 1)  # (its own: a clip shared in another test counts as shared)
     _rendered(S.project, "c01")
     PF.record(S.project, "c01", "tiktok", mode="browser", status="processing", caption="Huge play 1", submitted_at=1.0)
     yield S
@@ -105,3 +108,80 @@ def test_an_ordinary_failure_is_retried_as_before(lost):
     PF.record(lost.project, "c01", "tiktok", status="failed", submitted_at=None, error={"message": "no", "kind": "fatal"})
     lost.rows = [AssertionError("nothing to look up")]
     assert retry_and_run(lost)["status"] == "published" and len(lost.posts) == 1
+
+
+# ------------------------------------------------------------------ nothing on the way may forget "it may be out"
+
+
+def test_a_retry_that_stops_before_the_look_still_has_to_look(lost, monkeypatch):
+    """Your Retry failed on something else first (a swear still heard): "Retry all", Share and a second Retry must not post."""
+    give_up(lost)
+    MP.retry(lost.project, "c01", "tiktok")
+
+    def held(*a):
+        raise SharkyClipsError("A swear in this clip is still heard.", "Listen to the clip.")
+
+    monkeypatch.setattr(MP, "_file_for", held)
+    with pytest.raises(SharkyClipsError):
+        MP.run_post(lost.project.id, "c01", "tiktok")
+    assert rec(lost)["error"]["message"].startswith("A swear"), "the message is about what happened now"
+    lost.jobs.clear()
+    assert share.retry(lost.project, ["c01"]) == {"done": [], "errors": []}
+    for mode in ("browser", "semi", "service"):
+        assert MP._social_start(lost.project, CAND, "tiktok", None, {"modes": {"tiktok": mode}})["skipped"] is True
+    assert lost.jobs == [] and lost.posts == []
+    lost.rows = [ROW]
+    assert retry_and_run(lost)["status"] == "published" and lost.posts == []
+
+
+CAND = {"id": "c01", "start": 1.0, "end": 6.0}
+
+
+def _cancel_after_post(s, monkeypatch) -> None:
+    PF.record(s.project, "c01", "tiktok", status="preparing", submitted_at=None, cleared=True, error=None)
+
+    def post(*a, on_submit, **kw):
+        s.posts.append(a)
+        on_submit()
+        raise MP.JobCancelled()  # TB.post's next step sees your Cancel
+
+    monkeypatch.setattr(TB, "post", post)
+    monkeypatch.setattr(MP, "_file_for", lambda p, *a: p.dir / "source.mp4")
+    monkeypatch.setattr(MP, "_fit", lambda p, c, t, f: f)
+    with pytest.raises(MP.JobCancelled):
+        MP.run_post(s.project.id, "c01", "tiktok")
+
+
+def test_a_cancel_after_post_was_pressed_is_too_late(lost, monkeypatch):
+    _cancel_after_post(lost, monkeypatch)
+    assert rec(lost)["status"] == "failed" and rec(lost)["error"]["code"] == "check_first"
+    assert MP._social_start(lost.project, CAND, "tiktok", None, {})["skipped"] is True
+    assert len(lost.posts) == 1 and lost.jobs == []
+
+
+def test_undo_of_a_share_after_post_was_pressed(lost, monkeypatch):
+    PF.record(lost.project, "c01", "tiktok", status="uploading", submitted_at=5.0, error=None)
+    monkeypatch.setattr(MP, "active_job", lambda *a: None)
+    share.unschedule(lost.project, ["c01"])
+    assert rec(lost)["status"] == "failed" and rec(lost)["error"]["code"] == "check_first"
+
+
+def test_a_cancelled_post_of_an_older_version_is_looked_up_too(lost):
+    PF.record(lost.project, "c01", "tiktok", status="cancelled", submitted_at=5.0, error=None)
+    assert MP._social_start(lost.project, CAND, "tiktok", None, {"modes": {"tiktok": "browser"}})["skipped"] is True
+    assert rec(lost)["error"]["code"] == "check_first" and lost.jobs == []
+
+
+def test_a_cancel_before_post_was_pressed_is_a_cancel(lost, monkeypatch):
+    PF.record(lost.project, "c01", "tiktok", status="uploading", submitted_at=None, error=None)
+    monkeypatch.setattr(MP, "active_job", lambda *a: None)
+    share.unschedule(lost.project, ["c01"])
+    assert rec(lost)["status"] == "cancelled"
+
+
+def test_a_deleted_project_does_not_forget_it(lost):
+    from sharkyclips import trash
+
+    PF.record(lost.project, "c01", "tiktok", status="uploading", submitted_at=5.0, error=None)
+    trash._stop_posts(lost.project, ["c01"])
+    assert rec(lost)["error"]["code"] == "check_first"

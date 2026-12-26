@@ -513,8 +513,7 @@ class Youtube:
         html = r.text
         m = re.search(r'"externalId":"(UC[\w-]{22})"', html) or re.search(r'channel/(UC[\w-]{22})', html)
         if not m:
-            raise SharkyClipsError("YouTube didn't show that channel.", "Paste the channel's link (youtube.com/@name).",
-                user_fix=True)
+            raise SharkyClipsError("YouTube didn't show that channel.", "Paste the channel's link (youtube.com/@name).")
         cid = m.group(1)
         title = _meta(html, "og:title") or handle
         return {"handle": cid, "name": title, "avatar": _meta(html, "og:image"),

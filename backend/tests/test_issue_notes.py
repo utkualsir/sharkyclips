@@ -96,6 +96,19 @@ def test_every_fixed_issue_is_told_once(notes, repo):
     assert not (repo / "pwned").exists() and not any("pwned" in x for cmd in gh.asked for x in cmd)
 
 
+def test_an_issue_that_takes_no_comment_stops_nobody_else(notes, repo):
+    gh = GitHub()
+
+    def locked(cmd, data=None):
+        if "POST" in cmd and any("/issues/22/" in x for x in cmd):
+            raise SystemExit("locked")
+        return gh(cmd, data)
+
+    with pytest.raises(SystemExit, match="#22"):
+        notes.tell("v1.0.1", run=locked)
+    assert list(gh.comments) == [58]
+
+
 def test_another_version_is_told_again(notes, repo):
     gh = GitHub()
     gh.comments[58] = [notes.comment("v1.0.0", [])]

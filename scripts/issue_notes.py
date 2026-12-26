@@ -93,7 +93,7 @@ def tell(tag: str, dry: bool = False, run=_run) -> list[int]:
     if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
         raise SystemExit("not a version tag")
     fixed, notes, _named = read(messages(tag))
-    told = []
+    told, lost = [], []
     for n in fixed:
         try:
             issue = json.loads(run(["gh", "api", f"repos/{REPO}/issues/{n}"]))
@@ -111,9 +111,16 @@ def tell(tag: str, dry: bool = False, run=_run) -> list[int]:
         if dry:
             print(f"--- #{n}\n{body}\n")
         else:
-            run(["gh", "api", "-X", "POST", f"repos/{REPO}/issues/{n}/comments", "--input", "-"], json.dumps({"body": body}))
+            try:
+                run(["gh", "api", "-X", "POST", f"repos/{REPO}/issues/{n}/comments", "--input", "-"], json.dumps({"body": body}))
+            except SystemExit as exc:  # (a locked issue): the others still hear about it
+                print(f"#{n}: {exc}")
+                lost.append(n)
+                continue
             print(f"#{n} told")
         told.append(n)
+    if lost:
+        raise SystemExit("not told: " + ", ".join(f"#{n}" for n in lost))
     return told
 
 

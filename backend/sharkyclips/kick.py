@@ -138,7 +138,7 @@ def _from_v1(v: dict, fallback_slug: str | None) -> dict:
     if v.get("is_private") or v.get("status") not in (None, "public") or not v.get("source"):
         raise SharkyClipsError("This Kick VOD is for subscribers only.",
                                "SharkyClips doesn't log in to sites. Download the video yourself and import the file.",
-                               user_fix=True)
+                               user_fix=bool(v.get("is_private") or v.get("status") not in (None, "public")))
     ls = v.get("livestream") or {}
     ch = ls.get("channel") or {}
     slug = ch.get("slug") or fallback_slug
@@ -235,8 +235,7 @@ def resolve(url: str, http=None) -> dict:
     m3u8 = (pb.get("playback_url") or {}).get("vod")
     if not m3u8:
         raise SharkyClipsError("This Kick VOD is for subscribers only.",
-                               "SharkyClips doesn't log in to sites. Download the video yourself and import the file.",
-                               user_fix=True)
+                               "SharkyClips doesn't log in to sites. Download the video yourself and import the file.")
     return {"id": link.id, "title": v.get("title") or link.id, "duration": v.get("duration"),
             "uploader": ch.get("username"), "uploader_id": ch.get("slug") or link.channel,
             "upload_date": _date(v.get("start_time")), "extractor_key": "KickVOD",

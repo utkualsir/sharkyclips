@@ -393,7 +393,7 @@ def _social_state(project: Project, cid: str, platform: str) -> dict:
             "remind_at": rec.get("remind_at") if status == "ready" else None,
             "remote": bool(rec.get("remote")), "fallback": rec.get("fallback"),
             "assist": rec.get("assist") if rec.get("mode") == "assist" or rec.get("assist_fallback") else None,
-            "service_note": rec.get("service_note"),
+            "service_note": rec.get("service_note"), "look_first": bool(rec.get("look_first")),
             "shot": (rec.get("fallback") or {}).get("shot") or (rec.get("auto_error") or {}).get("shot")}
 
 
@@ -998,7 +998,10 @@ def _social_start(project: Project, cand: dict, platform: str, when: datetime | 
     from . import servicepost
 
     if unsure(rec):  # 1.2.119: it may be out: only this platform's own "Retry" posts it again
-        return {"status": "failed", "skipped": True, "error": rec["error"]}
+        return {"status": "failed", "skipped": True, "error": rec.get("error")}
+    if rec.get("status") == "cancelled" and pressed(rec):  # 1.2.133: stopped after "Post": it may be out as well
+        _look_first(project, cid)
+        return {"status": "failed", "skipped": True, "error": _rec(project, cid, platform).get("error")}
     if servicepost.in_flight(rec):  # sent: only followed
         PF.record(project, cid, platform, mode="service", status="processing", error=None)
         submit(project.id, cid, platform)
@@ -1258,6 +1261,8 @@ def run_post(project_id: str, cid: str, platform: str, job: Job | None = None) -
     except JobCancelled:
         if servicepost.in_flight(now := _rec(project, cid, platform)) and now.get("mode") == "service":
             servicepost._check_first(project, cid, platform)  # 1.2.119: too late to stop it: never called "cancelled"
+        elif pressed(now):
+            _look_first(project, cid)
         else:
             PF.record(project, cid, platform, status="cancelled", error=None)
         raise
@@ -1777,7 +1782,7 @@ def _run_browser(project: Project, cid: str, file: Path, rec: dict, job: Job | N
     try:
         res = TB.post(file, rec.get("caption") or "", when=at if native else None, ai_label=bool(rec.get("ai_label")),
                       title=title, shots_dir=project.dir / "logs" / "tiktok", tag=cid, on_step=step,
-                      on_submit=lambda: PF.record(project, cid, "tiktok", submitted_at=time.time()))
+                      on_submit=lambda: PF.record(project, cid, "tiktok", submitted_at=time.time(), cleared=None))
     except TB.ScheduleUnavailable as exc:
         _log(project, cid, "schedule", exc.message)
         PF.record(project, cid, "tiktok", status="scheduled", native=False)
@@ -1867,13 +1872,19 @@ def _look_first(project: Project, cid: str, **more) -> dict:
     PF.record(project, cid, "tiktok", status="failed", checked_at=time.time(), error={
         "message": "\"Post\" was pressed on TikTok, but TikTok doesn't show this video yet. It may already be there.",
         "hint": "Look at your TikTok account first. Press Retry only if the video isn't there.", "kind": "fatal",
-        "code": "check_first"}, **more)
+        "code": "check_first"}, next_try_at=None, **more)
     return {"status": "failed"}
 
 
 def unsure(rec: dict) -> bool:
-    """It may be out there: only this platform's own Retry may post it again. ("not_found": TikTok Studio posts before 1.2.133)"""
-    return (rec.get("error") or {}).get("code") in ("check_first", "not_found")
+    """It may be out there: only this platform's own Retry may post it again. ("not_found": TikTok Studio posts before 1.2.133;
+    look_first: your Retry was on its way, but it stopped before TikTok's list was read)"""
+    return (rec.get("error") or {}).get("code") in ("check_first", "not_found") or bool(rec.get("look_first"))
+
+
+def pressed(rec: dict) -> bool:
+    """"Post" was pressed in TikTok Studio for this record: a Cancel comes too late, it may be out."""
+    return rec.get("mode") == "browser" and bool(rec.get("submitted_at") or rec.get("look_first"))
 
 
 def _still_unsure(project: Project, cid: str, rec: dict) -> dict | None:

@@ -331,7 +331,7 @@ def _stop_posts(project: Project, cids: list[str], kept: tuple[str, ...] = ()) -
     (an automatic retry, one cut off half way, a YouTube upload put off until tomorrow). What may be out there already
     says "look at your account". `kept` ("clip:platform"): the posts you chose to keep go on."""
     from . import platforms as PF, youtube
-    from .web import servicepost
+    from .web import multipost, servicepost
 
     for cid in cids:
         youtube.cancel_deferred(project.id, cid)
@@ -350,6 +350,8 @@ def _stop_posts(project: Project, cids: list[str], kept: tuple[str, ...] = ()) -
                 servicepost._check_first(project, cid, plat)
             elif st == "failed":
                 PF.record(project, cid, plat, next_try_at=None)
+            elif multipost.pressed(r):
+                multipost._look_first(project, cid)
             else:  # (Meta has the file, but nobody told it to post it: that file is forgotten)
                 PF.record(project, cid, plat, status="cancelled", next_try_at=None,
                           **({"container_id": None, "video_id": None, "publish_id": None, "upload": None, "bytes_sent": False}

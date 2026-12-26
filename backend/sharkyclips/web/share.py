@@ -805,7 +805,9 @@ def unschedule(project: Project, cids: list[str]) -> dict:
                     j = M.active_job(project.id, cid, p)
                     if j is not None:
                         A.jobs.cancel(j.id)
-                    PF.record(project, cid, p, status="cancelled", publish_at=None, remind_at=None)
+                    now = PF.record(project, cid, p, status="cancelled", publish_at=None, remind_at=None)
+                    if M.pressed(now):  # 1.2.133: too late: it may be out
+                        M._look_first(project, cid)
                     done.append({"clip_id": cid, "platform": p})
             except SharkyClipsError as exc:
                 errors.append({"clip_id": cid, "platform": p, "message": exc.message, "hint": exc.hint})

@@ -225,10 +225,12 @@ def _twitch_page(http, video_id: str, offset: float | None = None, cursor: str |
         try:
             r = http.post(TWITCH_GQL, json=body, timeout=30,
                           headers={"Client-Id": TWITCH_CLIENT_ID})
-            data = r.json()[0].get("data") or {}
+            answer = r.json()[0]
+            data = answer.get("data") or {}
             video = data.get("video")
-            if video is None:
-                raise SharkyClipsError("Twitch returned no video (deleted, sub-only or wrong id).", user_fix=True)
+            if video is None:  # (only with "data" and no complaint is it the video: else our question was wrong)
+                raise SharkyClipsError("Twitch returned no video (deleted, sub-only or wrong id).",
+                                       user_fix="video" in data and not answer.get("errors"))
             return video.get("comments") or {}
         except SharkyClipsError:
             raise

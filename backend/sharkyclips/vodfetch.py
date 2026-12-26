@@ -712,9 +712,13 @@ def download(pl: Playlist, project_dir: Path, dest: Path, http=None,
             fut.result()
             done += futs[fut].dur
             on_progress(done, total)  # the job's progress sink: raises when the job is cancelled
-    except BaseException:
+    except BaseException as exc:
         stop.set()
         pool.shutdown(wait=True, cancel_futures=True)
+        if isinstance(exc, PathFailed):  # the others only stopped because one of them found the disk full: that is the reason
+            for fut in futs:
+                if not fut.cancelled() and getattr(fut.exception(), "code", None) == "disk_full":
+                    raise fut.exception() from exc
         raise
     pool.shutdown(wait=True)
     join(_runs(pl, files, init_at), dest, parts, lambda: on_progress(done, total))
