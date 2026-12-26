@@ -522,7 +522,8 @@ def ingest(source: str, mode: str = "gaming", on_project: Callable[[Project], No
         config.update()
     _early.fn, _early.mode = on_project, mode
     try:
-        return _ingest(source, mode, P.of(part))
+        want = P.of(part)
+        return _ingest(source, mode) if want is None else _ingest(source, mode, want)
     finally:
         _early.fn = None
 

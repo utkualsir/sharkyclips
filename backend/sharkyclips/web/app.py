@@ -350,7 +350,8 @@ def submit_import(source: str, mode: str, language: str, title: str,
             jobs.bump(job)  # (also saves it: after a restart its page shows that it goes on)
 
         try:
-            project = ingest(source, mode=mode, on_project=early, part=(extra or {}).get("part"))
+            of = {"part": extra["part"]} if (extra or {}).get("part") else {}  # 1.2.134
+            project = ingest(source, mode=mode, on_project=early, **of)
         finally:
             if cleanup is not None:
                 _drop_upload(cleanup)  # the project keeps its own (hard-linked) copy
