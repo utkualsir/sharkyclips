@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import threading
 from pathlib import Path
 
 from fastapi import APIRouter, Request
@@ -72,6 +73,31 @@ def api_update_tool() -> dict:
             user_fix=True)
     res = ytdlp_tool.update()
     return {**_view(), **res}
+
+
+# ------------------------------------------------- 1.2.134 (#22): only a part of a video
+
+
+_looking = threading.BoundedSemaphore(2)  # a slow site never takes the app's other answers with it
+
+
+@router.post("/api/import/length")
+def api_length(body: dict, request: Request) -> dict:
+    """How long a video is, before anything is downloaded: {"duration": seconds | null}. Only asked while "Only a part of it"
+    is open; null = not known (the import checks the times again)."""
+    from .. import ingest, netguard
+
+    source = str((body or {}).get("source") or "").strip()
+    if ingest.is_url(source):
+        netguard.check_public_url(source)
+    elif not _app()._is_local(request) or not Path(source).expanduser().is_file():
+        return {"duration": None}
+    if not _looking.acquire(blocking=False):
+        return {"duration": None}
+    try:
+        return {"duration": ingest.length_of(source)}
+    finally:
+        _looking.release()
 
 
 # ------------------------------------------------- 1.2.95 (#37): Kick / Twitch browser sign-in

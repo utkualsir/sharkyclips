@@ -31,6 +31,8 @@ type Problem = { message: string; hint?: string | null };
 export interface LongView {
   mode: LongMode;
   possible: boolean;
+  /** 1.2.134: only a part of a video, and "the full video as it is" is chosen: nothing to share */
+  raw_part?: boolean;
   connected: boolean;
   picked: boolean;
   status: string | null;

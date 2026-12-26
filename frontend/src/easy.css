@@ -818,3 +818,26 @@
 .ez-create-row .ez-bleep { gap: 10px; }
 .ez-create-row .ez-bleep .toggle { flex: none; }
 .ez-bleep-note { margin: 4px 0 0; text-align: center; }
+
+/* 1.2.134 "Only a part of it" */
+.part-pick { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.part-toggle { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text); font: inherit; font-size: max(14px, var(--fs-min, 0px)); cursor: pointer; }
+.part-toggle:hover:not(:disabled) { border-color: var(--gold-line); }
+.part-toggle:focus-visible { outline: none; box-shadow: var(--focus); }
+.part-toggle:disabled { opacity: 0.6; cursor: default; }
+.part-arrow { transition: transform 0.15s; }
+.is-open .part-arrow { transform: rotate(180deg); }
+.part-box { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px; border: 1px solid var(--border); border-radius: 12px; text-align: start; }
+.part-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.part-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.part-field .input { width: 100%; min-width: 0; font-size: max(16px, var(--fs-min, 0px)); }
+.part-field .input[aria-invalid="true"] { border-color: var(--danger); }
+.part-how { margin: 0; }
+.part-say { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: max(14px, var(--fs-min, 0px)); }
+.part-say:empty { display: none; }
+.part-bad { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 8px 10px; border-inline-start: 3px solid var(--danger); border-radius: 6px; background: var(--danger-soft, transparent); font-size: max(14px, var(--fs-min, 0px)); }
+.part-bad svg, .part-line svg { flex: none; margin-top: 2px; }
+.part-go { align-self: flex-start; }
+.part-line { display: flex; align-items: flex-start; gap: 6px; margin: 4px 0 0; font-size: max(13px, var(--fs-min, 0px)); }
+.sh-orig { margin: 2px 0 0; font-size: max(12px, var(--fs-min, 0px)); }
+@media (max-width: 480px) { .part-go { align-self: stretch; } }

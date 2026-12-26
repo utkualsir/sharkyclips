@@ -39,12 +39,15 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable
+from typing import TYPE_CHECKING, Callable
 from urllib.parse import urljoin, urlparse
 
 from . import kick
 from .errors import SharkyClipsError
 from .vodjoin import PathFailed, Run, disk_full, is_disk_full, join
+
+if TYPE_CHECKING:
+    from .part import Part
 
 UA = kick.UA
 TWITCH_CLIENT_ID = "kimne78kx3ncx6brgo4mv6wki5h1ko"  # the public web player's id (what yt-dlp uses too)
@@ -146,6 +149,7 @@ class Seg:
     dur: float
     ad: bool = False
     span: tuple[int, int] | None = None  # EXT-X-BYTERANGE: (first byte, how many) of a bigger file
+    name: str = ""  # what it is called on disk when its link never stays the same (YouTube)
     init: "Seg | None" = None  # EXT-X-MAP: the fMP4 start section this part needs
     locked: str = ""  # EXT-X-KEY: how the part is encrypted ("" = it isn't)
     group: int = 0  # goes up at every break (EXT-X-DISCONTINUITY)
@@ -291,6 +295,22 @@ def load(http, url: str, max_height: int = 1080, headers: dict | None = None) ->
         url = pick_variant(text, url, max_height)
         text = get_text(http, url, headers)
     return Playlist(url, parse_media(text, url), dict(headers or {}))
+
+
+def only_part(pl: Playlist, start: float, end: float | None) -> tuple[Playlist, float, float]:
+    """1.2.134 (#22): the parts that hold [start, end) of the video, counted without the ads -> (them, where they really
+    begin, where they really end). Ads between them stay marked, so the pieces around them are joined as always."""
+    at = 0.0
+    chosen: list[tuple[int, float, float]] = []
+    for k, s in enumerate(pl.segments):
+        if s.ad:
+            continue
+        if at + s.dur > start + 0.01 and (end is None or at < end - 0.01):
+            chosen.append((k, at, at + s.dur))
+        at += s.dur
+    if not chosen:
+        raise PathFailed("the playlist has nothing at that place")
+    return Playlist(pl.url, pl.segments[chosen[0][0]:chosen[-1][0] + 1], pl.headers), chosen[0][1], chosen[-1][2]
 
 
 def fits(content: float, expected: float | None) -> bool:
@@ -582,7 +602,7 @@ class Protected(PathFailed):
 
 def _ident(seg: Seg) -> str:
     """What a part is, without its signed link: its path, for a piece of a bigger file which bytes."""
-    path = urlparse(seg.url).path
+    path = seg.name or urlparse(seg.url).path
     return f"{path}#{seg.span[0]}+{seg.span[1]}" if seg.span else path
 
 
@@ -682,10 +702,11 @@ def _runs(pl: Playlist, files: list[Path], init_at: dict[int, Path]) -> list[Run
     return out
 
 
-def download(pl: Playlist, project_dir: Path, dest: Path, http=None,
-             on_progress: Callable[[float, float], None] = lambda done, total: None,
-             reload: Callable[[], Playlist] | None = None) -> Path:
-    """The playlist's content segments -> dest (MP4, stream copy). Resumes from the parts folder."""
+def get_parts(pl: Playlist, project_dir: Path, http=None,
+              on_progress: Callable[[float, float], None] = lambda done, total: None,
+              reload: Callable[[], Playlist] | None = None) -> tuple[Path, list[Path], dict[int, Path]]:
+    """The playlist's content segments -> their folder, their files, and where the start sections are. Those that are
+    already there from a stopped download are kept."""
     http = http or _http()
     segs = pl.content
     if any(s.locked for s in segs):
@@ -716,9 +737,9 @@ def download(pl: Playlist, project_dir: Path, dest: Path, http=None,
                 fresh = reload().content
             except Exception:  # noqa: BLE001
                 return
-            by_path = {urlparse(s.url).path: s.url for f in fresh for s in (f, f.init) if s is not None}
+            by_name = {_ident(s): s.url for f in fresh for s in (f, f.init) if s is not None}
             for s in [*segs, *inits]:
-                s.url = by_path.get(urlparse(s.url).path, s.url)
+                s.url = by_name.get(_ident(s), s.url)
 
     done = sum(s.dur for s, f in zip(segs, files) if f.is_file())
     on_progress(done, total)
@@ -740,7 +761,16 @@ def download(pl: Playlist, project_dir: Path, dest: Path, http=None,
                     raise fut.exception() from exc
         raise
     pool.shutdown(wait=True)
-    join(_runs(pl, files, init_at), dest, parts, lambda: on_progress(done, total))
+    return parts, files, init_at
+
+
+def download(pl: Playlist, project_dir: Path, dest: Path, http=None,
+             on_progress: Callable[[float, float], None] = lambda done, total: None,
+             reload: Callable[[], Playlist] | None = None) -> Path:
+    """The playlist's content segments -> dest (MP4, stream copy). Resumes from the parts folder."""
+    parts, files, init_at = get_parts(pl, project_dir, http, on_progress, reload)
+    total = sum(s.dur for s in pl.content)
+    join(_runs(pl, files, init_at), dest, parts, lambda: on_progress(total, total))
     shutil.rmtree(parts, ignore_errors=True)  # the download's own parts folder (resume data), never user files
     return dest
 
@@ -754,13 +784,17 @@ class Result:
     way: str
     attempts: list[dict]
     ads_removed_s: float = 0.0
+    start: float = 0.0  # of a part: where it really begins and ends in the video
+    end: float | None = None
 
 
 def fetch(vod: Vod, project_dir: Path, max_height: int = 1080, http=None,
           status: Callable[[str], None] = lambda s: None,
           on_progress: Callable[[float, float], None] = lambda d, t: None,
-          probe: Callable[[Path], float | None] | None = None) -> Result:
-    """Tries the paths in order; the first whose playlist AND finished file match the VOD wins."""
+          probe: Callable[[Path], float | None] | None = None, part: "Part | None" = None,
+          on_part: Callable[[Path, float, float], None] = lambda file, start, end: None) -> Result:
+    """Tries the paths in order; the first whose playlist AND finished file match the VOD wins. With a part the whole
+    playlist is compared with the VOD all the same (an ad, a short copy), then only the part is downloaded."""
     from .ui import console, fmt_time
 
     http = http or _http()
@@ -792,24 +826,35 @@ def fetch(vod: Vod, project_dir: Path, max_height: int = 1080, http=None,
                 console.print(f"[yellow]Download path {cand.name}: {msg}[/]", soft_wrap=True)
                 continue
             status("downloading")
+            want, begin, stop = expected, 0.0, None
+            file = dest if part is None else dest.with_name("joined-source.mp4")  # (a part gets its name when its start is known)
             try:
-                download(pl, project_dir, dest, http, on_progress,
+                if part is not None:
+                    pl, begin, stop = only_part(pl, part.start, part.end)
+                    want = stop - begin
+                download(pl, project_dir, file, http, on_progress,
                          reload=lambda c=cand: load(http, c.url, max_height, c.headers))
             except PathFailed as exc:
                 locked = locked or isinstance(exc, Protected)
                 attempts.append({"way": cand.name, "result": _short(exc)})
                 console.print(f"[yellow]Download path {cand.name}: {_short(exc)}[/]", soft_wrap=True)
                 continue
-            got = probe(dest)
-            if expected and not fits(float(got or 0), expected):
+            got = probe(file)
+            if want and not fits(float(got or 0), want):
                 bad = dest.with_name("rejected-download.mp4")
-                dest.replace(bad)
-                attempts.append({"way": cand.name, "result": f"file is {fmt_time(got)}, the VOD is {fmt_time(expected)}"})
+                file.replace(bad)
+                attempts.append({"way": cand.name, "result": f"file is {fmt_time(got)}, the VOD is {fmt_time(want)}"})
                 continue
             attempts.append({"way": cand.name, "result": "ok", "length": got, "ads_removed": round(pl.ads_s, 1)})
             console.print(f"Download path [bold]{cand.name}[/] worked: {describe(pl)} "
                           f"(after {len(attempts) - 1} other try/tries).", soft_wrap=True)
-            return Result(dest, cand.name, attempts, pl.ads_s)
+            if part is not None:
+                from .part import first_picture
+
+                begin -= first_picture(file) or 0.0  # the first picture can come some frames after the file's 0:00
+                on_part(file, begin, float(stop or 0))
+                file.replace(dest)
+            return Result(dest, cand.name, attempts, pl.ads_s, begin, stop)
     if vod.extra.get("restricted") is not None:
         raise vod.extra["restricted"]  # no signed-in browser could open it: the clear message
     if locked:

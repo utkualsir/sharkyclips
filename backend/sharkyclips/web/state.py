@@ -12,6 +12,7 @@ import threading
 from datetime import datetime, timezone
 from typing import Any
 
+from .. import part
 from ..clips import ClipOptions, Facecam
 from ..project import Project, read_json, write_json_atomic
 
@@ -517,6 +518,7 @@ def project_summary(project: Project, active_job: dict | None, last_job: dict | 
         "title": meta.get("title") or project.id,
         "mode": meta.get("mode"),
         "duration": meta.get("duration"),
+        "part": part.info(meta),  # 1.2.134: only a part of a video: where it is in the original
         "resolution": meta.get("resolution"),
         "source": {"type": src.get("type"), "value": src.get("webpage_url") or src.get("value"),
                    "extractor": src.get("extractor"), "uploader": src.get("uploader")},

@@ -20,7 +20,7 @@ from fastapi import APIRouter
 from fastapi.responses import FileResponse
 
 from .. import easy as E
-from .. import fullvideo, longedit, longfacts, longrender
+from .. import fullvideo, longedit, longfacts, longrender, part
 from ..errors import SharkyClipsError
 from ..project import Project
 from .jobs import ACTIVE, Job, JobCancelled
@@ -43,8 +43,15 @@ def _app():
 # ===================================================================== state
 
 
+def _raw_part(project: Project) -> bool:
+    """1.2.134: "Raw" sends the whole recording up, and this project has only a part of it."""
+    return longfacts.mode() == "raw" and bool(part.info(project.load_meta()))
+
+
 def possible(project: Project) -> bool:
     meta = project.load_meta()
+    if _raw_part(project):
+        return False
     src = project.source_path
     return (meta.get("kind") != "slideshow" and bool(meta.get("width")) and float(meta.get("duration") or 0) >= 30
             and src is not None and Path(src).is_file() and Path(src).suffix.lower() not in (".mp3", ".m4a", ".wav"))
@@ -417,7 +424,7 @@ def view(project: Project) -> dict:
     plan = d.get("plan") or None
     mode = longfacts.mode()
     job = job_of(project.id)
-    out: dict = {"mode": mode, "possible": possible(project), "settings": longfacts.settings(),
+    out: dict = {"mode": mode, "possible": possible(project), "raw_part": _raw_part(project), "settings": longfacts.settings(),
                  "status": d.get("status"), "error": d.get("error"),
                  "job": None if job is None else {"id": job.id, "stage": job.stage, "status": job.status,
                                                   "progress": job.progress, "kind": job.kind},

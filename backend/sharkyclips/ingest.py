@@ -16,6 +16,7 @@ from typing import Callable
 from urllib.parse import urlparse
 
 from . import __version__, audio, config, kick
+from . import part as P
 from .errors import SharkyClipsError, pip_hint, require_module, require_tool
 from .project import MODES, Project, make_project_id, project_for_id, write_json_atomic
 from .ui import console, download_progress, fmt_time, time_progress
@@ -83,7 +84,7 @@ def _source_key(src: Path) -> str:
     return str(src)
 
 
-def _ingest_file(path_text: str) -> tuple[Project, dict]:
+def _ingest_file(path_text: str, part: P.Part | None = None) -> tuple[Project, dict]:
     src = Path(path_text).expanduser()
     if not src.is_file():
         raise SharkyClipsError(f"File not found: {src}",
@@ -94,10 +95,15 @@ def _ingest_file(path_text: str) -> tuple[Project, dict]:
     if own is not None and own.source_path is not None and own.source_path.name == src.name and own.load_meta().get("importing"):
         meta = own.load_meta()  # 1.2.127: a video that was cut off while it was added goes on from its own file
         return own, {**(meta.get("source") or {"type": "file", "value": str(src)}), "title": meta.get("title") or own.id}
-    project = project_for_id(make_project_id(src.stem, f"file:{_source_key(src)}:{st.st_size}"))
+    media = audio.probe(src) if part is not None else {}
+    full = media.get("duration")
+    part = P.check(part, full)
+    project = project_for_id(make_project_id(src.stem, f"file:{_source_key(src)}:{st.st_size}{part.key if part else ''}"))
     project.dir.mkdir(parents=True, exist_ok=True)
     existing = project.source_path
-    if existing is None:
+    if existing is None and part is not None:
+        _cut(project, src, part, full, bool(media.get("width")))
+    elif existing is None:
         dest = project.dir / f"source{src.suffix.lower() or '.mp4'}"
         method = _link_or_copy(src, dest)
         console.print(f"Source {'linked' if method == 'hardlink' else 'copied'} -> {dest}")
@@ -105,8 +111,28 @@ def _ingest_file(path_text: str) -> tuple[Project, dict]:
         console.print(f"Source already in workspace: {existing.name}")
     from .game.lolmatch import file_times
 
+    more = {}
+    if part is not None:  # which recording it is (what was shared from it before), not which piece of it
+        from . import history
+
+        more["source_fp"] = history.fingerprint(src)
     # 1.2.89: the original's times (when the recording started / ended) find its LoL match data
-    return project, {"type": "file", "value": str(src), "title": src.stem, "file_times": file_times(src)}
+    return project, {"type": "file", "value": str(src), "title": src.stem, "file_times": file_times(src), **more}
+
+
+def _cut(project: Project, src: Path, part: P.Part, full: float | None, video: bool = True, whole: bool = False) -> None:
+    """1.2.134: the part of a video that is already here -> the project's own video (the original is only read)."""
+    console.print(f"Cutting out {fmt_time(part.start)} - {fmt_time(part.end if part.end is not None else full)} ...")
+    dest = project.dir / f"source{P.suffix_for(src)}"
+    with download_progress() as prog:
+        task = prog.add_task("Cutting out your part", total=None)
+        ready = dest.with_name(f"ready-{dest.name}")
+        try:
+            start, end = P.cut(src, P.aim(project, part), ready, full, video, lambda done, total: prog.update(task))
+            P.settle(project, part, ready, start, end, full, whole)
+            ready.replace(dest)
+        finally:
+            ready.unlink(missing_ok=True)
 
 
 # ------------------------------------------------------------------------ URL
@@ -203,7 +229,7 @@ def _download_error(exc: Exception, url: str, used_cookies: bool = False) -> Sha
     return SharkyClipsError(f"Download failed: {text[:500]}", hint, code="download_failed")
 
 
-def _ingest_vod(url: str, vod, max_height: int) -> tuple[Project, dict]:
+def _ingest_vod(url: str, vod, max_height: int, part: P.Part | None = None) -> tuple[Project, dict]:
     """1.2.95 (#37): a Kick / Twitch VOD through vodfetch (length checked before and after the
     download, ads removed, other ways tried, resumable)."""
     from . import vodfetch
@@ -213,9 +239,10 @@ def _ingest_vod(url: str, vod, max_height: int) -> tuple[Project, dict]:
         raise SharkyClipsError("This stream is live right now.",
                                "Wait until the stream ends and use the VOD/replay URL.", code="vod_live")
     title = info.get("title") or info.get("id") or "video"
-    project = project_for_id(make_project_id(title, f"url:{info.get('extractor_key')}:{info.get('id')}"))
+    part = P.check(part, vod.expected)
+    project = project_for_id(make_project_id(title, f"url:{info.get('extractor_key')}:{info.get('id')}{part.key if part else ''}"))
     project.dir.mkdir(parents=True, exist_ok=True)
-    _announce(project, title, info.get("duration"))
+    _announce(project, title, _part_length(part, vod.expected), part=_asked(part, vod.expected))
     way: dict = {}
     if project.source_path is None:
         console.print(f"Downloading [bold]{title}[/] (up to {max_height}p, {fmt_time(vod.expected)}) ...")
@@ -225,8 +252,9 @@ def _ingest_vod(url: str, vod, max_height: int) -> tuple[Project, dict]:
             def status(kind: str) -> None:
                 prog.update(task, description="Trying another way" if kind == "other_way" else "Downloading")
 
-            res = vodfetch.fetch(vod, project.dir, max_height, status=status,
-                                 on_progress=lambda done, total: prog.update(task, completed=done, total=total))
+            res = vodfetch.fetch(vod, project.dir, max_height, status=status, part=P.aim(project, part) if part else None,
+                                 on_progress=lambda done, total: prog.update(task, completed=done, total=total),
+                                 on_part=lambda file, a, b: P.settle(project, part, file, a, b, vod.expected))
         way = {"download_way": res.way, "download_attempts": res.attempts,
                **({"ads_removed_s": round(res.ads_removed_s, 1)} if res.ads_removed_s else {})}
     else:
@@ -236,11 +264,49 @@ def _ingest_vod(url: str, vod, max_height: int) -> tuple[Project, dict]:
         "extractor": info.get("extractor_key"), "video_id": info.get("id"),
         "uploader": info.get("uploader"), "upload_date": info.get("upload_date"),
         "category": next((c for c in info.get("categories") or [] if c), None),
-        "title": title, "expected_duration": vod.expected, **way,
+        "title": title, "expected_duration": _own_length(project, part, vod.expected), **way,
     }
 
 
-def _ingest_url(url: str) -> tuple[Project, dict]:
+def _asked(part: P.Part | None, full: float | None) -> dict | None:
+    """What the project's page shows of a part before its real start is known."""
+    if part is None:
+        return None
+    return {"start": part.start, "end": part.end if part.end is not None else full, "asked": [part.start, part.end], "full": full}
+
+
+def _part_length(part: P.Part | None, full: float | None) -> float | None:
+    if part is None:
+        return full
+    end = part.end if part.end is not None else full
+    return None if end is None else end - part.start
+
+
+def _own_length(project: Project, part: P.Part | None, full: float | None) -> float | None:
+    """How long the project's video has to be: the whole video, or its part as it was really cut."""
+    cut = P.saved(project) if part is not None else None
+    return cut["end"] - cut["start"] if cut else _part_length(part, full)
+
+
+def _youtube_part(project: Project, info: dict, part: P.Part, max_height: int, look: Callable[[], dict]) -> bool:
+    """1.2.134: only the needed parts of a YouTube video (ytpart.py). False: this video doesn't allow it."""
+    from . import ytpart
+    from .vodjoin import PathFailed
+
+    with download_progress() as prog:
+        task = prog.add_task("Downloading", total=None)
+        try:
+            ytpart.fetch(info, P.aim(project, part), project.dir, max_height, reload=look,
+                         on_progress=lambda done, total: prog.update(task, completed=done, total=total),
+                         on_part=lambda file, a, b: P.settle(project, part, file, a, b, info.get("duration")))
+        except PathFailed as exc:
+            console.print(f"[yellow]Only the part couldn't be downloaded ({exc}): the whole video is downloaded, then cut.[/]",
+                          soft_wrap=True)
+            return False
+    return True
+
+
+def _ingest_url(url: str, part: P.Part | None = None) -> tuple[Project, dict]:
     from . import netguard, vodfetch
 
     netguard.check_public_url(url)  # 1.2.52: no imports from this PC / the local network (SSRF)
@@ -253,7 +319,7 @@ def _ingest_url(url: str) -> tuple[Project, dict]:
                 console.print(f"[dim]Couldn't read the VOD's details ({exc}); using yt-dlp.[/]")
                 vod = None
         if vod is not None:
-            return _ingest_vod(url, vod, int(config.get("download_max_height") or 1080))
+            return _ingest_vod(url, vod, int(config.get("download_max_height") or 1080), part)
     console.print(f"Looking up [cyan]{url}[/] ...")
     lookup = kick.canonical(url) if kick.is_kick(url) else url  # channel links get a clear message
     yt_dlp = require_module("yt_dlp", "yt-dlp[default]")
@@ -263,12 +329,15 @@ def _ingest_url(url: str) -> tuple[Project, dict]:
     cookies = ytdlp_tool.cookie_opts(url)  # 1.2.78: the user's own browser sign-in, YouTube only, if chosen
     if cookies:
         console.print("[dim]Using your browser's YouTube sign-in for this link.[/]")
-    try:
+    def look() -> dict:
         with yt_dlp.YoutubeDL({"quiet": True, "noplaylist": True, "skip_download": True,
                                "socket_timeout": 30, "retries": 5, "logger": _YdlLogger(),
                                **({"source_address": "0.0.0.0"} if _ipv4_only() else {}),
                                **({"js_runtimes": js_runtimes()} if js_runtimes() else {}), **cookies}) as ydl:
-            info = ydl.extract_info(lookup, download=False)
+            return ydl.extract_info(lookup, download=False)
+
+    try:
+        info = look()
     except Exception as exc:
         if not kick.parse(lookup):
             raise _download_error(exc, url, bool(cookies)) from exc
@@ -287,14 +356,20 @@ def _ingest_url(url: str) -> tuple[Project, dict]:
     for found in {canonical, media, info.get("url") if info.get("extractor_key") == "Generic" else None}:
         if found and is_url(str(found)):
             netguard.check_public_url(str(found))  # a redirect to a local address
-    project = project_for_id(make_project_id(title, f"url:{info.get('extractor_key')}:{info.get('id') or canonical}"))
+    full = info.get("duration")
+    part = P.check(part, full)
+    project = project_for_id(make_project_id(
+        title, f"url:{info.get('extractor_key')}:{info.get('id') or canonical}{part.key if part else ''}"))
     project.dir.mkdir(parents=True, exist_ok=True)
-    _announce(project, title, info.get("duration"))
+    _announce(project, title, _part_length(part, full), part=_asked(part, full))
 
-    if project.source_path is None:
+    if project.source_path is None and not (part is not None and info.get("extractor_key") == "Youtube"
+                                            and _youtube_part(project, info, part, max_height, look)):
         console.print(f"Downloading [bold]{title}[/] (up to {max_height}p) ...")
+        home = project.dir if part is None else project.dir / WHOLE
+        home.mkdir(exist_ok=True)
         with download_progress() as prog:
-            task = prog.add_task("Downloading", total=None)
+            task = prog.add_task("Downloading" if part is None else "Downloading the whole video first", total=None)
 
             def hook(d: dict) -> None:
                 if d.get("status") == "downloading":
@@ -303,16 +378,18 @@ def _ingest_url(url: str) -> tuple[Project, dict]:
                 elif d.get("status") == "finished":
                     prog.update(task, description="Merging")
 
-            opts = _ydl_opts(project.dir, max_height) | {"progress_hooks": [hook]} | cookies
+            opts = _ydl_opts(home, max_height) | {"progress_hooks": [hook]} | cookies
             try:
                 with yt_dlp.YoutubeDL(opts) as ydl:
                     ydl.download([media])
             except Exception as exc:
                 raise _download_error(exc, url, bool(cookies)) from exc
+        if part is not None:
+            _cut_from_whole(project, home, part, full)
         if project.source_path is None:
             raise SharkyClipsError("Download finished but no video file was found.",
                                    f"Look inside {project.dir}")
-    else:
+    elif part is None:
         console.print(f"Already downloaded: {project.source_path.name}")
 
     return project, {
@@ -325,8 +402,52 @@ def _ingest_url(url: str) -> tuple[Project, dict]:
         "upload_date": info.get("upload_date"),
         "category": next((c for c in info.get("categories") or [] if c), None),  # Kick: the game
         "title": title,
-        "expected_duration": info.get("duration"),  # not stored: only checks the download (#16)
+        "expected_duration": _own_length(project, part, full),  # not stored: only checks the download (#16)
     }
+
+
+def length_of(source: str) -> float | None:
+    """How long this video is (None: it can't be said now; never an error)."""
+    try:
+        if not is_url(source):
+            return audio.probe(Path(source).expanduser()).get("duration")
+        from . import vodfetch
+
+        if vodfetch.handles(source):
+            return vodfetch.lookup(kick.canonical(source) if kick.is_kick(source) else source).expected
+        yt_dlp = require_module("yt_dlp", "yt-dlp[default]")
+        from . import ytdlp_tool
+
+        with yt_dlp.YoutubeDL({"quiet": True, "noplaylist": True, "skip_download": True, "socket_timeout": 15, "logger": _YdlLogger(),
+                               # only sites yt-dlp knows: its "any page" way follows redirects wherever they lead
+                               "allowed_extractors": ["default", "-generic"],
+                               **({"source_address": "0.0.0.0"} if _ipv4_only() else {}),
+                               **({"js_runtimes": js_runtimes()} if js_runtimes() else {}), **ytdlp_tool.cookie_opts(source)}) as ydl:
+            got = ydl.extract_info(source, download=False).get("duration")
+        return float(got) if got else None
+    except Exception as exc:  # noqa: BLE001 - only a help while typing
+        console.print(f"[dim]The video's length isn't known yet: {type(exc).__name__}[/]")
+        return None
+
+
+WHOLE = "whole-video"  # a project's own waiting place for a video that is cut right after its download
+
+
+def _cut_from_whole(project: Project, home: Path, part: P.Part, full: float | None) -> None:
+    """The site doesn't give a part: the whole video was downloaded, only the part of it stays."""
+    got = Project(project.id, home).source_path
+    if got is None:
+        return
+    media = audio.probe(got)
+    if wrong_video(media["duration"], full):
+        got.unlink()  # (what the site sent instead of the video, nothing of yours)
+        raise _not_the_video(media["duration"], full)
+    if short_download(media["duration"], full):  # parts are missing somewhere: every time after them would be wrong
+        got.unlink()
+        raise _not_the_video(media["duration"], full)
+    P.check(part, media["duration"])  # (a site that doesn't say how long its video is)
+    _cut(project, got, part, media["duration"], bool(media.get("width")), whole=True)
+    shutil.rmtree(home, ignore_errors=True)  # this download's own folder
 
 
 def short_download(got: float | None, expected: float | None) -> bool:
@@ -349,6 +470,14 @@ def wrong_video(got: float | None, expected: float | None) -> bool:
     return exp >= 600 and float(got or 0) < 0.25 * exp
 
 
+def _not_the_video(got: float | None, expected: float | None) -> SharkyClipsError:
+    return SharkyClipsError(
+        f"The download is only {fmt_time(got or 0)} long, but the video on the site is "
+        f"{fmt_time(float(expected or 0))}. The site probably sent something else (for example an ad), "
+        "so SharkyClips made no clips from it.",
+        "Try the link again later, or download the video yourself and drop the file into SharkyClips.")
+
+
 def _set_aside(project: Project, src: Path) -> None:
     """Keep the wrong file out of the way (renamed, not deleted): the next import downloads again
     instead of reusing it ("Already downloaded")."""
@@ -362,7 +491,7 @@ _early = threading.local()
 
 
 def _announce(project: Project, title: str, duration: float | None = None, media: dict | None = None,
-              source: dict | None = None) -> None:
+              source: dict | None = None, part: dict | None = None) -> None:
     """1.2.98: tell the import job its project as soon as it exists (a dropped file: right after
     it is linked and probed; a link: before the download), so the project page opens at once. A
     first import gets a small preliminary meta.json ("importing"); the full one replaces it."""
@@ -376,49 +505,53 @@ def _announce(project: Project, title: str, duration: float | None = None, media
             write_json_atomic(project.meta_path, {
                 "id": project.id, "title": title, "mode": getattr(_early, "mode", "gaming"),
                 "duration": duration or m.get("duration"), "width": m.get("width"), "height": m.get("height"),
-                "importing": True, **({"source": source} if source else {}),
+                "importing": True, **({"source": source} if source else {}), **({"part": part} if part else {}),
                 "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
         fn(project)
     except Exception as exc:  # noqa: BLE001 - never stops the import
         console.print(f"[dim]early project notice failed: {exc}[/]")
 
 
-def ingest(source: str, mode: str = "gaming", on_project: Callable[[Project], None] | None = None) -> Project:
-    """on_project (1.2.98): called once, early, with the project (see _announce)."""
+def ingest(source: str, mode: str = "gaming", on_project: Callable[[Project], None] | None = None,
+           part: object = None) -> Project:
+    """on_project (1.2.98): called once, early, with the project (see _announce). part (1.2.134): only a part of the video
+    ({"start", "end"}, see part.py)."""
     if mode not in MODES:
         raise SharkyClipsError(f"Unknown mode '{mode}'.", f"Use one of: {', '.join(MODES)}")
     if not config.config_path().is_file():  # 1.2.125: a new user's language is kept before the first video exists
         config.update()
     _early.fn, _early.mode = on_project, mode
     try:
-        return _ingest(source, mode)
+        return _ingest(source, mode, P.of(part))
     finally:
         _early.fn = None
 
 
-def _ingest(source: str, mode: str) -> Project:
-    project, src_info = _ingest_url(source) if is_url(source) else _ingest_file(source)
+def _ingest(source: str, mode: str, part: P.Part | None = None) -> Project:
+    of_it = () if part is None else (part,)
+    project, src_info = _ingest_url(source, *of_it) if is_url(source) else _ingest_file(source, *of_it)
     src_path = project.source_path
     assert src_path is not None
+    cut = P.saved(project)
 
     media = audio.probe(src_path)
-    _announce(project, str(src_info.get("title") or project.id), media=media, source=src_info)
+    _announce(project, str(src_info.get("title") or project.id), media=media, source=src_info, part=cut)
     if not media["has_audio"]:
         raise SharkyClipsError("This video has no audio track, so it can't be transcribed.")
     expected = src_info.pop("expected_duration", None)
     if wrong_video(media["duration"], expected):
         _set_aside(project, src_path)
-        raise SharkyClipsError(
-            f"The download is only {fmt_time(media['duration'] or 0)} long, but the video on the site is "
-            f"{fmt_time(float(expected))}. The site probably sent something else (for example an ad), "
-            "so SharkyClips made no clips from it.",
-            "Try the link again later, or download the video yourself and drop the file into SharkyClips.")
+        raise _not_the_video(media["duration"], expected)
+    if cut:  # the video is here: what another way of downloading left behind (this project's own waiting places)
+        for d in [*project.dir.glob(".vodparts-*"), project.dir / WHOLE]:
+            shutil.rmtree(d, ignore_errors=True)
     incomplete = short_download(media["duration"], expected)
     if incomplete:
         console.print(f"[yellow]The downloaded video is {media['duration'] or 0:.0f} s long, but the site says "
                       f"{expected:.0f} s: parts of it may be missing. Import the link again to try once more.[/]")
 
     old = project.load_meta()
+    fp = src_info.pop("source_fp", None) or (old.get("source_fp") if cut else None)
     # issue #16: an earlier run used a download fragment as the source. Its audio.wav and
     # transcript belong to that fragment: take the audio again from the real video.
     changed = bool(old) and ((old.get("files") or {}).get("source") != src_path.name
@@ -444,6 +577,7 @@ def _ingest(source: str, mode: str) -> Project:
         "video_codec": media["video_codec"],
         "audio_codec": media["audio_codec"],
         "source": src_info,
+        **({"part": cut} if cut else {}), **({"source_fp": fp} if fp else {}),
         "files": {"source": src_path.name, "audio": project.audio_path.name},
         "source_size_bytes": src_path.stat().st_size,
         **({"download_incomplete": {"got": media["duration"], "expected": expected}} if incomplete else {}),

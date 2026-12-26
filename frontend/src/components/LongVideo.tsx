@@ -138,6 +138,12 @@ export function LongCard({
       .finally(() => setBusy(false));
   };
   const out = isOut(v);
+  if (v.raw_part && !out)
+    return (
+      <p className="muted part-line" data-testid="lv-part">
+        <Icon name="film" size={14} /> <span>{t("part.no_full")}</span>
+      </p>
+    );
   if (!v.possible || (v.mode === "off" && !v.plan && !out)) return null;
   const made = isMade(v);
   const edited = v.mode === "edited" ? v.plan : undefined;

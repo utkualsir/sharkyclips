@@ -1,6 +1,7 @@
 // 1.2.66 "Share clips" board + 1.2.68 "share now": everything goes now, up to what YouTube
 // really allows today; a choice for the rest; manual uploads; history; free up space.
 import { req } from "./api";
+import type { VideoPart } from "./part";
 import type { ClipPosts, PostError, PostMode, Target, TitleChoice } from "./multipost";
 
 export type ShareKind = "not_shared" | "scheduled" | "working" | "shared" | "failed";
@@ -222,6 +223,8 @@ export interface Batch {
 }
 
 export interface ShareBoard {
+  /** 1.2.134: made from a part of a video only */
+  part?: VideoPart | null;
   project_id: string;
   title: string;
   clips: ShareCard[];

@@ -1007,7 +1007,7 @@ def view(project: Project) -> dict:
     st = youtube.status()
     return {
         "id": project.id, "title": meta.get("title") or project.id, "mode": meta.get("mode") or "gaming",
-        "mode_auto": data["mode_auto"], "duration": dur, "easy": data["easy"],
+        "mode_auto": data["mode_auto"], "duration": dur, "part": meta.get("part"), "easy": data["easy"],
         "state": "working" if working else ("error" if err and not top else "ready" if top else "empty"),
         "steps": steps, "eta_seconds": eta, "error": err, "pc": _pc_note(),
         # 1.2.98: the clips are a first look (quick signals; the game signal still reads the video):
@@ -1129,6 +1129,10 @@ def api_create(body: dict, request: Request) -> dict:
 
     if languages.get(body.get("content_language")):  # 1.2.99: the language picked at the top
         extra["content_language"] = languages.get(body["content_language"]).code
+    from .. import part
+
+    if want := part.of(body.get("part")):  # 1.2.134 (#22): only a part of the video
+        extra["part"] = want.params()
     job = A.submit_import(source, real, language, title, extra=extra, persist=True)
     return job.to_dict()
 
@@ -1165,7 +1169,7 @@ def api_projects() -> list[dict]:
         data = E.load(p)
         hl = _hl(p)
         out.append({"id": p.id, "title": meta.get("title") or p.id, "created_at": meta.get("created_at"),
-                    "duration": meta.get("duration"), "mode": meta.get("mode"), "easy": data["easy"],
+                    "duration": meta.get("duration"), "part": meta.get("part"), "mode": meta.get("mode"), "easy": data["easy"],
                     "clips": len(hl.get("candidates") or []), "busy": pipeline_busy(p.id),
                     "channel": _channel_line(meta)})
     out.sort(key=lambda p: p.get("created_at") or "", reverse=True)

@@ -9,6 +9,192 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.134] - 2026-12-26
+You can now make clips from only a part of a video. Open "Only a part of it", type a start and an end, and leave the rest of a long stream out.
+
+### New
+- **Only a part of a video.** Under the box for your video there is a new option, for links and for files on your computer. An empty start means from the beginning, an empty end means to the end.
+- **Less to download.** From Twitch, Kick and most YouTube videos, only the part you chose is downloaded. If a site gives only the whole video, SharkyClips downloads it, cuts out your part and tells you so.
+- **Two parts of one video** become two projects. Your own file is never changed.
+
+### Improved
+- Clips from a part also show their time in the full video. Chat, match data and your marks are matched to the right moment.
+- A part has no full video to upload, so that upload is off there and the page says why. Clips work as usual. The shorter long video is made only when you ask for it.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Artık bir videonun yalnızca bir bölümünden klip çıkarabilirsiniz. "Sadece bir bölümü" seçeneğini açın, başlangıç ve bitiş yazın; uzun yayının kalanı dışarıda kalsın.
+
+### Yeni
+- **Videonun sadece bir bölümü.** Videonuzu eklediğiniz kutunun altında yeni bir seçenek var; hem bağlantılar hem bilgisayarınızdaki dosyalar için çalışır. Başlangıç boşsa baştan, bitiş boşsa sonuna kadar alınır.
+- **Daha az indirme.** Twitch, Kick ve çoğu YouTube videosunda yalnızca seçtiğiniz bölüm indirilir. Bir site yalnızca videonun tamamını veriyorsa SharkyClips tamamını indirir, seçtiğiniz bölümü keser ve bunu size söyler.
+- **Bir videonun iki bölümü** iki ayrı proje olur. Kendi dosyanız hiç değişmez.
+
+### İyileştirmeler
+- Bir bölümden çıkan klipler, tam videodaki zamanlarını da gösterir. Sohbet, maç bilgileri ve işaretleriniz doğru ana denk gelir.
+- Bir bölümün yüklenecek tam videosu yoktur; bu yüzden o yükleme orada kapalıdır ve sayfa nedenini söyler. Klipler her zamanki gibi çalışır. Kısaltılmış uzun video yalnızca siz isteyince hazırlanır.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Ahora puedes sacar clips de solo una parte de un vídeo. Abre "Solo una parte", escribe un inicio y un fin, y deja fuera el resto de un directo largo.
+
+### Nuevo
+- **Solo una parte de un vídeo.** Debajo del cuadro para tu vídeo hay una opción nueva, para enlaces y para archivos de tu ordenador. Un inicio vacío significa desde el principio; un fin vacío, hasta el final.
+- **Menos descarga.** De Twitch, Kick y la mayoría de los vídeos de YouTube solo se descarga la parte que elegiste. Si un sitio solo da el vídeo entero, SharkyClips lo descarga, corta tu parte y te lo dice.
+- **Dos partes de un vídeo** son dos proyectos. Tu propio archivo nunca cambia.
+
+### Mejoras
+- Los clips de una parte también muestran su tiempo en el vídeo completo. El chat, los datos de la partida y tus marcas caen en el momento correcto.
+- Una parte no tiene vídeo completo que subir, así que esa subida está desactivada y la página dice por qué. Los clips funcionan como siempre. El vídeo largo resumido solo se crea cuando lo pides.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Agora você pode fazer clipes de só uma parte de um vídeo. Abra "Só uma parte", escreva um início e um fim e deixe de fora o resto de uma live longa.
+
+### Novo
+- **Só uma parte de um vídeo.** Embaixo da caixa do seu vídeo há uma nova opção, para links e para arquivos do seu computador. Início vazio significa desde o começo; fim vazio, até o fim.
+- **Menos para baixar.** Da Twitch, da Kick e da maioria dos vídeos do YouTube, só a parte escolhida é baixada. Se um site só entrega o vídeo inteiro, o SharkyClips baixa tudo, corta a sua parte e avisa você.
+- **Duas partes de um vídeo** viram dois projetos. O seu próprio arquivo nunca é alterado.
+
+### Melhorias
+- Os clipes de uma parte também mostram o tempo deles no vídeo completo. O chat, os dados da partida e as suas marcas caem no momento certo.
+- Uma parte não tem vídeo completo para enviar, então esse envio fica desligado e a página diz por quê. Os clipes funcionam como sempre. O vídeo longo resumido só é criado quando você pede.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Du kannst jetzt Clips aus nur einem Teil eines Videos machen. Öffne "Nur ein Teil davon", gib Anfang und Ende ein und lass den Rest eines langen Streams weg.
+
+### Neu
+- **Nur ein Teil eines Videos.** Unter dem Feld für dein Video gibt es eine neue Option, für Links und für Dateien auf deinem Computer. Ein leerer Anfang heißt ab dem Anfang, ein leeres Ende heißt bis zum Schluss.
+- **Weniger herunterladen.** Von Twitch, Kick und den meisten YouTube-Videos wird nur der gewählte Teil heruntergeladen. Gibt eine Seite nur das ganze Video her, lädt SharkyClips es herunter, schneidet deinen Teil aus und sagt dir das.
+- **Zwei Teile eines Videos** werden zwei Projekte. Deine eigene Datei wird nie verändert.
+
+### Verbessert
+- Clips aus einem Teil zeigen auch ihre Zeit im ganzen Video. Chat, Matchdaten und deine Markierungen passen zum richtigen Moment.
+- Ein Teil hat kein ganzes Video zum Hochladen, deshalb ist dieser Upload dort aus und die Seite sagt, warum. Clips funktionieren wie immer. Das gekürzte lange Video entsteht nur, wenn du es willst.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Vous pouvez maintenant créer des clips à partir d'une partie seulement d'une vidéo. Ouvrez « Une partie seulement », indiquez un début et une fin, et laissez de côté le reste d'un long stream.
+
+### Nouveau
+- **Une partie seulement d'une vidéo.** Sous la zone de votre vidéo, il y a une nouvelle option, pour les liens et pour les fichiers de votre ordinateur. Un début vide signifie depuis le début, une fin vide jusqu'à la fin.
+- **Moins à télécharger.** Depuis Twitch, Kick et la plupart des vidéos YouTube, seule la partie choisie est téléchargée. Si un site ne donne que la vidéo entière, SharkyClips la télécharge, découpe votre partie et vous le dit.
+- **Deux parties d'une vidéo** deviennent deux projets. Votre propre fichier n'est jamais modifié.
+
+### Améliorations
+- Les clips d'une partie montrent aussi leur temps dans la vidéo entière. Le chat, les données du match et vos repères tombent au bon moment.
+- Une partie n'a pas de vidéo entière à envoyer : cet envoi y est donc désactivé et la page dit pourquoi. Les clips fonctionnent comme d'habitude. La longue vidéo raccourcie n'est créée que si vous le demandez.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Mostantól egy videónak csak egy részéből is készíthetsz klipeket. Nyisd meg a „Csak egy része” lehetőséget, írj be egy kezdetet és egy véget, és hagyd ki a hosszú stream többi részét.
+
+### Új
+- **Egy videónak csak egy része.** A videód mezője alatt új lehetőség van, linkekhez és a gépeden lévő fájlokhoz is. Az üres kezdet azt jelenti: az elejétől, az üres vég azt: a végéig.
+- **Kevesebb letöltés.** A Twitch, a Kick és a legtöbb YouTube-videó esetén csak a kiválasztott rész töltődik le. Ha egy oldal csak a teljes videót adja, a SharkyClips letölti, kivágja a kiválasztott részt, és szól erről.
+- **Egy videó két része** két projekt lesz. A saját fájlod soha nem változik.
+
+### Fejlesztések
+- Egy rész klipjei a teljes videóban mért idejüket is mutatják. A chat, a meccsadatok és a jelöléseid a megfelelő pillanathoz kerülnek.
+- Egy résznek nincs feltölthető teljes videója, ezért ott ez a feltöltés ki van kapcsolva, és az oldal megmondja, miért. A klipek a szokásos módon működnek. A rövidített hosszú videó csak akkor készül el, ha kéred.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Теперь можно делать клипы только из части видео. Откройте «Только часть видео», укажите начало и конец, и остальной длинный стрим останется в стороне.
+
+### Новое
+- **Только часть видео.** Под полем для вашего видео появилась новая опция: она работает для ссылок и для файлов на компьютере. Пустое начало означает с самого начала, пустой конец означает до конца.
+- **Меньше скачивать.** Из видео на Twitch, Kick и большинства видео на YouTube скачивается только выбранная часть. Если сайт отдаёт только видео целиком, SharkyClips скачает его, вырежет вашу часть и скажет об этом.
+- **Две части одного видео** становятся двумя проектами. Ваш собственный файл никогда не меняется.
+
+### Улучшения
+- Клипы из части показывают и своё время в полном видео. Чат, данные матча и ваши отметки попадают на нужный момент.
+- У части нет полного видео для загрузки, поэтому эта загрузка там выключена, и страница объясняет почему. Клипы работают как обычно. Сокращённое длинное видео создаётся, только если вы попросите.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+يمكنك الآن إنشاء مقاطع من جزء واحد فقط من الفيديو. افتح «جزء منه فقط» واكتب بداية ونهاية، واترك بقية البث الطويل خارجاً.
+
+### جديد
+- **جزء من الفيديو فقط.** تحت مربع الفيديو يوجد خيار جديد، للروابط وللملفات على جهازك. البداية الفارغة تعني من البداية، والنهاية الفارغة تعني حتى النهاية.
+- **تنزيل أقل.** من Twitch وKick ومعظم فيديوهات YouTube يُنزَّل الجزء الذي اخترته فقط. إذا كان الموقع يعطي الفيديو كاملاً فقط، ينزّله SharkyClips ويقصّ الجزء الذي تريده ويخبرك بذلك.
+- **جزآن من فيديو واحد** يصبحان مشروعين. ملفك الأصلي لا يتغير أبداً.
+
+### تحسينات
+- المقاطع المأخوذة من جزء تعرض أيضاً وقتها في الفيديو الكامل. الدردشة وبيانات المباراة وعلاماتك تقع في اللحظة الصحيحة.
+- الجزء ليس له فيديو كامل لرفعه، لذلك هذا الرفع متوقف هناك والصفحة تقول السبب. المقاطع تعمل كالمعتاد. الفيديو الطويل المختصر لا يُنشأ إلا عندما تطلبه.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+现在可以只用视频的一段来制作剪辑。打开“只要其中一段”，输入开始和结束时间，长直播的其余部分就不会用到。
+
+### 新功能
+- **只要视频的一段。** 在添加视频的框下面有一个新选项，链接和电脑上的文件都可以用。开始留空表示从头开始，结束留空表示到结尾。
+- **下载更少。** 对于 Twitch、Kick 和大多数 YouTube 视频，只下载您选的那一段。如果网站只提供完整视频，SharkyClips 会先下载整个视频，再剪出您的片段，并告诉您。
+- **同一视频的两段** 会成为两个项目。您自己的文件永远不会被改动。
+
+### 改进
+- 来自片段的剪辑也会显示它在完整视频中的时间。聊天、比赛数据和您的标记都会对应到正确的时刻。
+- 片段没有可上传的完整视频，所以那里的完整视频上传是关闭的，页面会说明原因。剪辑照常可用。精简后的长视频只在您需要时才制作。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+動画の一部分だけからクリップを作れるようになりました。「一部分だけ」を開いて開始と終了を入力すれば、長い配信の残りは使われません。
+
+### 新機能
+- **動画の一部分だけ。** 動画を追加する欄の下に新しい項目があります。リンクにも、パソコンのファイルにも使えます。開始が空欄なら最初から、終了が空欄なら最後までです。
+- **ダウンロードが少なく。** Twitch、Kick、ほとんどの YouTube 動画では、選んだ部分だけをダウンロードします。サイトが動画全体しか提供しない場合は、全体をダウンロードしてから切り出し、そのことをお知らせします。
+- **同じ動画の二つの部分** は二つのプロジェクトになります。ご自分のファイルは変更されません。
+
+### 改善
+- 部分から作ったクリップには、元の動画での時間も表示されます。チャット、試合データ、マークも正しい場面に合います。
+- 部分にはアップロードできるフル動画がないため、そのアップロードはオフになり、ページに理由が表示されます。クリップはいつもどおり使えます。短くまとめた長い動画は、ご自分で選んだときだけ作られます。
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Możesz teraz robić klipy tylko z fragmentu filmu. Otwórz „Tylko fragment”, wpisz początek i koniec, a reszta długiego streama zostanie pominięta.
+
+### Nowości
+- **Tylko fragment filmu.** Pod polem na Twój film jest nowa opcja, dla linków i dla plików na komputerze. Pusty początek oznacza od początku, pusty koniec oznacza do końca.
+- **Mniej pobierania.** Z Twitcha, Kicka i większości filmów z YouTube pobierany jest tylko wybrany fragment. Jeśli strona daje tylko cały film, SharkyClips go pobierze, wytnie Twój fragment i powie Ci o tym.
+- **Dwa fragmenty jednego filmu** to dwa projekty. Twój własny plik nigdy nie jest zmieniany.
+
+### Ulepszenia
+- Klipy z fragmentu pokazują też swój czas w całym filmie. Czat, dane meczu i Twoje znaczniki trafiają we właściwy moment.
+- Fragment nie ma całego filmu do przesłania, więc to przesyłanie jest tam wyłączone, a strona mówi dlaczego. Klipy działają jak zwykle. Skrócony długi film powstaje tylko wtedy, gdy o to poprosisz.
+
+</details>
+
 ## [1.2.133] - 2026-12-26
 Fixes for problems you reported: more Twitch and Kick videos download, and a click in the Library opens the clip you clicked.
 

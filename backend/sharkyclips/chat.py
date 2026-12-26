@@ -25,6 +25,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable
 
+from . import part
 from .errors import SharkyClipsError
 from .project import Project, read_json, write_json_atomic
 from .ui import console
@@ -46,10 +47,18 @@ def load_chat(project: Project) -> dict | None:
 
 
 def _save(project: Project, source: str, rows: Iterable[tuple[float, str, str]]) -> dict:
+    """rows carry times of the original video; a project made from a part keeps only its own, by its own clock (1.2.134)."""
+    meta = project.load_meta()
+    zero = part.start_of(meta)
+    last = float(meta.get("duration") or 0) if part.info(meta) else 0.0
     authors: dict[str, int] = {}
     msgs = []
     for t, text, author in rows:
         text = " ".join(str(text).split())
+        if t is not None and part.info(meta):
+            t = float(t) - zero
+            if last and t >= last:
+                continue
         if not text or t is None or t < 0 or (author or "").casefold().lstrip("@") in BOTS:
             continue
         idx = authors.setdefault(author or f"anon{len(authors)}", len(authors))
@@ -275,7 +284,8 @@ def _twitch_segment(video_id: str, a: float, b: float, on_page) -> list[tuple[fl
     return rows
 
 
-def _download_twitch(project: Project, url: str, duration: float) -> dict:
+def _download_twitch(project: Project, url: str, duration: float, zero: float = 0.0) -> dict:
+    """zero = where the project's video starts in the VOD: only that stretch is asked for."""
     from concurrent.futures import ThreadPoolExecutor
 
     from .ui import time_progress
@@ -286,8 +296,8 @@ def _download_twitch(project: Project, url: str, duration: float) -> dict:
     video_id = m.group(1)
     duration = duration or 6 * 3600
     parts = max(1, min(8, int(duration // 900)))  # ~15+ min per worker, at most 8 in parallel
-    bounds = [duration * i / parts for i in range(parts + 1)]
-    bounds[-1] = duration + 60
+    bounds = [zero + duration * i / parts for i in range(parts + 1)]
+    bounds[-1] = zero + duration + (0 if zero else 60)
     done = [0.0] * parts
     console.print(f"Downloading Twitch chat replay ({parts} parallel parts) ...")
     with time_progress() as prog:
@@ -306,21 +316,21 @@ def _download_twitch(project: Project, url: str, duration: float) -> dict:
     return _save(project, "twitch", [r for c in chunks for r in c])
 
 
-def _download_kick(project: Project, url: str, duration: float) -> dict:
+def _download_kick(project: Project, url: str, duration: float, zero: float = 0.0) -> dict:
     from concurrent.futures import ThreadPoolExecutor
 
     from . import kick
     from .ui import time_progress
 
-    plan = kick.chat_plan(url, duration)
+    plan = kick.chat_plan(url, zero + duration if duration else 0.0)
     if plan is None:
         return _save_none(project, "kick", "Kick has no chat replay for this link")
     chat_id, t0, length = plan
-    length = length or duration or 3600
+    length = duration if zero and duration else (length or duration or 3600)
     # ~5 s of chat per call: 15+ min per worker, at most 6 in parallel (polite to Kick)
     parts = max(1, min(6, int(length // 900)))
-    bounds = [length * i / parts for i in range(parts + 1)]
-    bounds[-1] = length + 5
+    bounds = [zero + length * i / parts for i in range(parts + 1)]
+    bounds[-1] = zero + length + 5
     done = [0.0] * parts
     console.print(f"Downloading Kick chat replay ({parts} parallel parts) ...")
     with time_progress() as prog:
@@ -354,9 +364,9 @@ def ensure_chat(project: Project, force: bool = False) -> dict:
         if "youtube" in extractor or "youtu" in url:
             return _download_youtube(project, url)
         if "twitch" in extractor or "twitch.tv" in url:
-            return _download_twitch(project, url, float(meta.get("duration") or 0))
+            return _download_twitch(project, url, float(meta.get("duration") or 0), part.start_of(meta))
         if "kick" in extractor or "kick.com" in url:
-            return _download_kick(project, url, float(meta.get("duration") or 0))
+            return _download_kick(project, url, float(meta.get("duration") or 0), part.start_of(meta))
         return _save_none(project, extractor or "url", "chat replay isn't supported for this site")
     except Exception as exc:  # noqa: BLE001 - chat is optional
         console.print(f"[yellow]Chat replay unavailable:[/] {str(exc)[:200]}")

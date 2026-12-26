@@ -39,6 +39,12 @@ export function FullUploadButton({ projectId, canPrepare }: { projectId: string;
     fullApi.view(projectId).then(setV).catch(() => setV(null));
   }, [projectId, finishedTick, open]);
   if (!v || (!v.status && !canPrepare)) return null;
+  if (v.part && v.status !== "published" && v.status !== "scheduled" && v.status !== "uploading")
+    return (
+      <span className="part-line muted" data-testid="full-part">
+        <Icon name="film" size={14} /> <span>{t("part.no_full")}</span>
+      </span>
+    );
   const ready = v.status === "review";
   const label =
     v.status === "scheduled" || v.status === "published"

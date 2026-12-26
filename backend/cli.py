@@ -88,7 +88,7 @@ def cmd_ingest(args) -> int:
     from sharkyclips.ingest import ingest
 
     mode = args.mode or config.get("default_mode")
-    project = ingest(args.source, mode=mode)
+    project = ingest(args.source, mode=mode, part={"start": args.start, "end": args.end})
     meta = project.load_meta()
     t = Table(show_header=False, box=None)
     for k in ("id", "title", "mode", "duration", "resolution", "fps"):
@@ -1041,6 +1041,8 @@ def build_parser() -> argparse.ArgumentParser:
     i = sub.add_parser("ingest", help="import a video from a URL or a local file")
     i.add_argument("source", help="URL (YouTube, Twitch, Kick, ...) or path to a video file")
     i.add_argument("--mode", choices=MODES, help="content type (default: gaming)")
+    i.add_argument("--start", metavar="TIME", help="only a part of the video: from here (1:30:00, 90:00 or 5400)")
+    i.add_argument("--end", metavar="TIME", help="only a part of the video: up to here (default: the end)")
     i.set_defaults(func=cmd_ingest)
 
     t = sub.add_parser("transcribe", help="transcribe a project with word-level timestamps")

@@ -24,7 +24,7 @@ import time
 from pathlib import Path
 from typing import Callable
 
-from . import config
+from . import config, part
 from .project import Project, read_json, write_json_atomic
 
 DEFAULT_HOTKEY = "ctrl+alt+c"
@@ -141,8 +141,12 @@ def project_path(project: Project) -> Path:
 
 
 def attach(project: Project, start: float, end: float) -> list[dict]:
-    """Write the markers of a recording into its project (before the highlights run)."""
+    """Write the markers of a recording into its project (before the highlights run). start / end = the whole recording's."""
     got, rec_start = for_recording(start, end)
+    meta = project.load_meta()
+    if part.info(meta):  # 1.2.134: the project's video is only a part of it
+        zero, last = part.start_of(meta), float(meta.get("duration") or 0)
+        got = [{**m, "t": round(m["t"] - zero, 2)} for m in got if 0 <= m["t"] - zero <= last]
     if got:
         write_json_atomic(project_path(project), {"markers": got, "recording_start": rec_start})
     return got

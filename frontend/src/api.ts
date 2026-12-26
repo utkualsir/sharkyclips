@@ -1,6 +1,7 @@
 // Typed client for the SharkyClips REST API (backend/sharkyclips/web/app.py).
 import { plainError, rawError } from "./plainerror";
 import type { Headline } from "./headline";
+import type { PartAsk, VideoPart } from "./part";
 import { onCsrfRefused } from "./csrf";
 
 export type Mode = "gaming" | "study" | "music";
@@ -200,6 +201,8 @@ export interface SpeedEntry {
 }
 
 export interface ProjectSummary {
+  /** 1.2.134: made from a part of a video only */
+  part?: VideoPart | null;
   id: string;
   channel?: ChannelLine | null;
   title: string;
@@ -1826,7 +1829,7 @@ export const api = {
   hype: (id: string) => req<HypeCurve>("GET", `${P(id)}/hype`),
   words: (id: string, start: number, end: number) =>
     req<Word[]>("GET", `${P(id)}/words?start=${start}&end=${end}`),
-  create: (body: { url?: string; path?: string; mode: Mode; language: string; full_upload?: boolean }) =>
+  create: (body: { url?: string; path?: string; mode: Mode; language: string; full_upload?: boolean; part?: PartAsk }) =>
     req<Job>("POST", "/api/projects", body),
   transcribe: (id: string, language = "auto", force = false) =>
     req<Job>("POST", `${P(id)}/transcribe`, { language, force }),
@@ -2203,6 +2206,8 @@ export interface FullDraft {
 }
 
 export interface FullUploadView {
+  /** 1.2.134: only a part of a video: there is no full video to upload */
+  part?: boolean;
   status: "wanted" | "preparing" | "review" | "uploading" | "scheduled" | "published" | "skipped" | "failed" | null;
   draft?: FullDraft;
   upload?: { video_id: string; url: string; studio_url: string; publish_at: string; locked: boolean };
@@ -2234,6 +2239,13 @@ export const fullApi = {
   thumbnail: (pid: string, v: string | number) => `${FU(pid)}/thumbnail.jpg?v=${encodeURIComponent(String(v))}`,
 };
 
+/** 1.2.134: only a part of the video */
+function askPart(q: URLSearchParams, part?: PartAsk | null) {
+  if (!part) return;
+  q.set("part_start", String(part.start));
+  if (part.end != null) q.set("part_end", String(part.end));
+}
+
 /** Upload a file with progress (streamed to disk by the server). */
 export function uploadFile(
   file: File,
@@ -2241,10 +2253,12 @@ export function uploadFile(
   language: string,
   onProgress: (fraction: number) => void,
   fullUpload?: boolean,
+  part?: PartAsk | null,
 ): { promise: Promise<Job>; abort: () => void } {
   const xhr = new XMLHttpRequest();
   const q = new URLSearchParams({ filename: file.name, mode, language });
   if (fullUpload !== undefined) q.set("full_upload", String(fullUpload));
+  askPart(q, part);
   const promise = guardHeavy("PUT", "/api/uploads").then(() => new Promise<Job>((resolve, reject) => {
     xhr.open("PUT", `/api/uploads?${q}`);
     xhr.setRequestHeader("Content-Type", "application/octet-stream");
@@ -2257,7 +2271,7 @@ export function uploadFile(
         /* ignore */
       }
       if (xhr.status >= 200 && xhr.status < 300) resolve(data as Job);
-      else reject(new ApiError(data?.error || xhr.statusText, data?.hint || null, xhr.status));
+      else reject(new ApiError(data?.error || xhr.statusText, data?.hint || null, xhr.status, data?.code ?? null));
     };
     xhr.onerror = () => reject(new ApiError("Network error", null, 0));
     xhr.onabort = () => reject(new ApiError("aborted", null, 0));
@@ -2643,6 +2657,7 @@ export interface ClipAiState {
 }
 
 export interface EasyView {
+  part?: VideoPart | null;
   id: string;
   title: string;
   mode: Mode;
@@ -2722,6 +2737,7 @@ export interface AutopilotView {
 }
 
 export interface EasyProjectRow {
+  part?: VideoPart | null;
   id: string;
   channel?: ChannelLine | null;
   title: string;
@@ -2787,7 +2803,7 @@ const EP = (pid: string) => `/api/easy/projects/${encodeURIComponent(pid)}`;
 export const easyApi = {
   settings: () => req<EasySettings>("GET", "/api/easy/settings"),
   saveSettings: (s: Partial<Omit<EasySettings, "downloads">>) => req<EasySettings>("PUT", "/api/easy/settings", s),
-  create: (body: { url?: string; path?: string; mode: Mode | "auto"; language: string; content_language?: string }) =>
+  create: (body: { url?: string; path?: string; mode: Mode | "auto"; language: string; content_language?: string; part?: PartAsk }) =>
     req<Job>("POST", "/api/easy/projects", { ...body, ...bleepBody() }),
   projects: () => req<EasyProjectRow[]>("GET", "/api/easy/projects"),
   /** 1.2.78: the built-in sample project (opens it, or starts it once) */
@@ -2877,6 +2893,7 @@ export function uploadEasyFile(
   file: File,
   mode: Mode | "auto",
   onProgress: (fraction: number) => void,
+  part?: PartAsk | null,
 ): { promise: Promise<Job>; abort: () => void } {
   // 1.2.97 app window: a dropped file is opened where it is (its real path), never copied
   // through the browser upload
@@ -2886,17 +2903,17 @@ export function uploadEasyFile(
       if (stop) throw new ApiError("aborted", null, 0);
       if (!path) return null;
       onProgress(1);
-      return req<Job>("POST", "/api/easy/projects", { path, mode, language: "auto", content_language: pickedLanguage(), ...bleepBody() });
+      return req<Job>("POST", "/api/easy/projects", { path, mode, language: "auto", content_language: pickedLanguage(), ...(part ? { part } : {}), ...bleepBody() });
     });
     let inner: { promise: Promise<Job>; abort: () => void } | null = null;
     const promise = viaPath.then((j) => {
       if (j) return j;
-      inner = uploadOverHttp(file, mode, onProgress);
+      inner = uploadOverHttp(file, mode, onProgress, part);
       return inner.promise;
     });
     return { promise, abort: () => { stop = true; inner?.abort(); } };
   }
-  return uploadOverHttp(file, mode, onProgress);
+  return uploadOverHttp(file, mode, onProgress, part);
 }
 
 /** 1.2.97: SharkyClips' own app window (pywebview) instead of a browser tab. */
@@ -2931,12 +2948,14 @@ function uploadOverHttp(
   file: File,
   mode: Mode | "auto",
   onProgress: (fraction: number) => void,
+  part?: PartAsk | null,
 ): { promise: Promise<Job>; abort: () => void } {
   const xhr = new XMLHttpRequest();
   const q = new URLSearchParams({ filename: file.name, mode, language: "auto", easy: "true", content_language: pickedLanguage() });
   if (bleepPick != null) q.set("bleep", bleepPick ? "true" : "false");
   storySent = cleanStory();
   if (storySent) q.set("story", storySent);
+  askPart(q, part);
   const promise = guardHeavy("PUT", "/api/uploads").then(() => new Promise<Job>((resolve, reject) => {
     xhr.open("PUT", `/api/uploads?${q}`);
     xhr.setRequestHeader("Content-Type", "application/octet-stream");
@@ -2949,7 +2968,7 @@ function uploadOverHttp(
         /* ignore */
       }
       if (xhr.status >= 200 && xhr.status < 300) resolve(data as Job);
-      else reject(new ApiError(data?.error || xhr.statusText, data?.hint || null, xhr.status));
+      else reject(new ApiError(data?.error || xhr.statusText, data?.hint || null, xhr.status, data?.code ?? null));
     };
     xhr.onerror = () => reject(new ApiError("Network error", null, 0));
     xhr.onabort = () => reject(new ApiError("aborted", null, 0));
@@ -2967,6 +2986,8 @@ export interface YoutubeImport {
 }
 
 export const importApi = {
+  /** 1.2.134: how long a video is, before it is downloaded (null = not known) */
+  length: (source: string) => req<{ duration: number | null }>("POST", "/api/import/length", { source }),
   youtube: () => req<YoutubeImport>("GET", "/api/import/youtube"),
   saveYoutube: (body: { browser?: string; file?: string }) => req<YoutubeImport>("PUT", "/api/import/youtube", body),
   updateTool: () =>

@@ -30,7 +30,7 @@ USER_FIX = frozenset({
     "sample", "project_gone", "not_retryable", "too_soon", "disk_full", "login_required", "video_unavailable", "video_too_short",
     "vod_gone", "vod_live", "vod_region", "vod_subscriber_only", "vod_protected", "yt_bot_check", "yt_cookies_failed", "no_network",
     "photo_bad", "photo_big", "photo_full", "photo_twice", "photo_type", "no_photos", "logo_bad", "voice_setup", "needs_pin",
-    "bad_range", "too_short", "too_long"})
+    "bad_range", "too_short", "too_long", "part_format", "part_order", "part_past_end", "part_short", "part_full"})
 
 
 def is_user_fix(exc: BaseException) -> bool:

@@ -49,6 +49,8 @@ _SAVE_LOCK = threading.Lock()
 STAGES = {
     "Downloading": "downloading",
     "Checking the video": "download_checking",  # 1.2.95 (#37): the VOD's length before the download
+    "Downloading the whole video first": "download_whole",  # 1.2.134: this site doesn't give only a part
+    "Cutting out your part": "cutting_part",
     "Trying another way": "download_other_way",  # 1.2.95: the site sent an ad / a short copy
     "Merging": "merging",
     "Copying video": "copying",

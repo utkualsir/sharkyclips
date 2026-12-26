@@ -265,7 +265,7 @@ def board(project: Project) -> dict:
             "bleep": E.bleep_on(data, c["id"]),  # 1.2.122 "Bleep swears" of this clip (clip > video > on)
         })
     mark_checked(cards)
-    from .. import history, languages, sample
+    from .. import history, languages, part, sample
     from . import space
 
     sample.localize(project)
@@ -275,7 +275,7 @@ def board(project: Project) -> dict:
         before = history.for_project(project)
     except Exception:  # noqa: BLE001 - the warning is extra, never breaks the board
         before = None
-    return {"project_id": project.id, "title": meta.get("title") or project.id, "clips": cards,
+    return {"project_id": project.id, "title": meta.get("title") or project.id, "clips": cards, "part": part.info(meta),
             "limit": limit_view(), "platforms": _platforms_view(), "targets": M.targets(),
             "batch": batch_view(project), "ig_gap_hours": igpace.MIN_GAP_HOURS,
             "history": before, "space": space.view(project, cards),

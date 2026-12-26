@@ -1,5 +1,6 @@
 import { plainError } from "../plainerror";
 import { useCallback, useEffect, useRef, useState, type JSX } from "react";
+import { PartLine, PartPick, usePart } from "../components/PartPick";
 import { api, ApiError, uploadFile, urls, type Job, type Mode, type ProjectSummary } from "../api";
 import { clientLog, fileInfo, onDroppedVideo } from "../importFlow";
 import { AlreadyShared, useSharedBefore } from "../components/SharedBefore";
@@ -82,6 +83,7 @@ function ProjectCard({ p, job, size, onDelete }: { p: ProjectSummary; job: Job |
           <Icon name={p.source.type === "file" ? "file" : "link"} size={13} />
           <span dir="auto">{[src, p.source.uploader].filter(Boolean).join(", ")}</span>
         </div>
+        <PartLine part={p.part} />
         <ChannelSource c={p.channel} />
         <div className="pcard-foot">
           {status}
@@ -136,6 +138,7 @@ export function NewProjectModal({ onClose, initialFile = null }: { onClose: () =
   const [error, setError] = useState<ApiError | null>(null);
   const [drag, setDrag] = useState(false);
   const before = useSharedBefore(tab === "file" ? file : null, tab === "link" ? url : ""); // 1.2.69
+  const part = usePart(tab === "file" ? file : null, tab === "link" ? url : ""); // 1.2.134
   const fileInput = useRef<HTMLInputElement>(null);
   const abortRef = useRef<(() => void) | undefined>(undefined);
 
@@ -158,6 +161,8 @@ export function NewProjectModal({ onClose, initialFile = null }: { onClose: () =
   };
 
   const submit = async () => {
+    if (!part.ready()) return;
+    const of = part.part ? { part: part.part } : {};
     setBusy(true);
     setError(null);
     try {
@@ -165,10 +170,10 @@ export function NewProjectModal({ onClose, initialFile = null }: { onClose: () =
         const v = url.trim();
         const isUrl = /^https?:\/\//i.test(v);
         const full_upload = fullUpload;
-        await api.create(isUrl ? { url: v, mode, language, full_upload } : { path: v, mode, language, full_upload });
+        await api.create(isUrl ? { url: v, mode, language, full_upload, ...of } : { path: v, mode, language, full_upload, ...of });
       } else if (file) {
         clientLog("import.upload_start", { ...fileInfo(file), pro: true });
-        const up = uploadFile(file, mode, language, setUpload, fullUpload);
+        const up = uploadFile(file, mode, language, setUpload, fullUpload, part.part);
         abortRef.current = up.abort;
         const j = await up.promise;
         clientLog("import.upload_done", { job: j?.id, name: file.name, pro: true });
@@ -279,6 +284,8 @@ export function NewProjectModal({ onClose, initialFile = null }: { onClose: () =
           />
         </div>
       )}
+
+      <PartPick p={part} disabled={busy} />
 
       <div className="field">
         <span className="field-label">{t("new.mode")}</span>

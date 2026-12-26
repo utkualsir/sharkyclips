@@ -384,6 +384,13 @@ what a skill or agent says (safe deletes, no long jobs, no commit / push / tag o
   looks at TikTok's own list before it may post again (`multipost._still_unsure`), nothing found out = nothing posted. Peaks count in the FINISHED
   file: `audiomix.finish(codec=clips.sound_args(spec))` encodes the sound alone, reads it back and holds it lower only where the encoder made it
   louder (one video encode as before). A Library card opens its own clip: `?from=library&clip=` (`library-clip-check.mjs`).
+- Only a part of a video (1.2.134, #22): `part.py` = the one place for a part's times (`check`), its offset (`start_of(meta)`: whoever has a time of the
+  ORIGINAL takes it away: chat, match data, marks, earlier posts; whoever shows one adds it) and the cut of a file (picture and sound as two inputs, the
+  real start is measured, kept in `<project>/part.json` before the video gets its name). The id ends in `Part.key`; a whole video keeps its old id. Twitch /
+  Kick = `vodfetch.only_part` (the WHOLE playlist must `fits` first, then only the needed pieces), YouTube = `ytpart.py` (its HLS pieces, H.264 + the original
+  sound; any trouble = `PathFailed` -> the whole video, then cut, `part.whole` says so). The full-video upload is off (`part_full`), the shortened long video goes
+  only by its own button. UI `frontend/src/part.ts` (the same rules as `part.check`: change both) + `components/PartPick.tsx`. Tests: `test_part.py` with
+  `avsync.py` (where picture and sound really are in the original), `frontend/scripts/part-check.mjs`.
 - Icons/logo come from `installer/make_icons.py` (one geometry; `frontend/src/components/Brand.tsx`
   and `backend/sharkyclips/web/splash.html` copy the same paths).
 - Settings folder: `~/.sharkyclips` (`config.config_dir()`); `migrate.py` moves an old `~/.clipforge`

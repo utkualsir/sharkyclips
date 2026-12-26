@@ -32,6 +32,8 @@ import { ChangeTitlesButton } from "../components/TitleOptions";
 import { TitleHelper } from "../components/TitleHelper";
 import LiveClip from "../components/LiveClip";
 import { ScoreBadge } from "../components/ScoreWhy";
+import { PartLine } from "../components/PartPick";
+import { inFull, type VideoPart } from "../part";
 import { deckApi } from "../share";
 import { viewTransition } from "../vt";
 import { LongCard, useShareLong } from "../components/LongVideo";
@@ -356,6 +358,7 @@ export function ShareBoardView({
           <h1 className="display" dir="auto">
             {easy ? board.title : t("share.title")}
           </h1>
+          <PartLine part={board.part} />
           <p className="muted share-lede" data-testid="share-picked" aria-live="polite">
             {open.length === 0
               ? t("ss.board_lede")
@@ -446,6 +449,7 @@ export function ShareBoardView({
                   : unschedule([c.id])
               }
               onScoreChanged={load}
+              part={board.part}
               bleepOk={canCut}
             />
           ))}
@@ -638,8 +642,11 @@ function Tile({
   onUnschedule,
   onScoreChanged,
   bleepOk,
+  part,
 }: {
   pid: string;
+  /** 1.2.134: made from a part of a video: the card also says where the clip is in the whole one */
+  part?: VideoPart | null;
   c: ShareCard;
   /** the clip you clicked in the Library */
   asked?: boolean;
@@ -779,6 +786,11 @@ function Tile({
         <h2 className={`sh-title${c.title ? "" : " is-untitled"}`} id={titleId} dir="auto" title={c.title}>
           {c.title || t("mc.untitled", { from: fmtTime(c.start), to: fmtTime(c.end) })}
         </h2>
+        {part && (
+          <p className="sh-orig muted" data-testid="sh-orig">
+            {t("part.in_full", inFull(part, c.start, c.end))}
+          </p>
+        )}
         {/* 1.2.102: "Not shared yet" said nothing new (the tick box says it); only a real state shows */}
         {kind !== "not_shared" && (
           <div className={`sh-badge badge-${kind}`}>

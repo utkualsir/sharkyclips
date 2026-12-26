@@ -1254,6 +1254,12 @@ export default function ProjectPage({ id }: { id: string }) {
                 {fmtTime(project.duration)}
               </span>
             )}
+            {project.part && (
+              <span className="chip chip-outline" data-testid="part-chip">
+                <Icon name="scissors" size={12} />
+                {t("part.range", { from: fmtTime(project.part.start), to: fmtTime(project.part.end) })}
+              </span>
+            )}
             {langName && (
               <span className="chip chip-outline">
                 <Icon name="globe" size={12} />

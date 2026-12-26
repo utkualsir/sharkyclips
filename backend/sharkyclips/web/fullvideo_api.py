@@ -8,7 +8,7 @@ import time
 from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse
 
-from .. import channelstyle, fullvideo, longrender
+from .. import channelstyle, fullvideo, longrender, part
 from ..errors import SharkyClipsError
 from .jobs import ACTIVE, Job, JobCancelled
 
@@ -206,6 +206,8 @@ def api_full_prepare(project_id: str, body: dict | None = None) -> dict:
     from .. import longfacts
     from .longedit_api import ready_file, submit_long
 
+    if longfacts.mode() == "raw" and part.info(project.load_meta()):
+        raise fullvideo.only_a_part()
     if longfacts.mode() != "raw" and ready_file(project) is None:  # 1.2.109: first the edited video, then its texts
         return submit_long(project_id).to_dict()
     return submit_prepare(project_id, force=bool((body or {}).get("force"))).to_dict()

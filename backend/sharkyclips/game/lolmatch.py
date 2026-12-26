@@ -25,6 +25,7 @@ import shutil
 from datetime import datetime
 from pathlib import Path
 
+from .. import part
 from ..project import Project, read_json, write_json_atomic
 from .events import MULTI_NAMES, STRENGTH
 
@@ -272,7 +273,8 @@ def find(project: Project, matches: list[tuple[Path, dict]] | None = None) -> di
         lolive.adopt_from(_video_dirs(meta))  # 1.2.101: old files next to the video -> data folder
         matches = lolive.list_matches(_match_dirs(meta, project))
     obs = [float(d["obs_record_start"]) for _p, d in matches if d.get("obs_record_start")]
-    clues = start_clues(meta, duration)
+    whole = part.full_of(meta)  # 1.2.134: the file's times belong to the whole recording, also when only a part of it is here
+    clues = start_clues(meta, whole)
     start, conf, agreed = video_start(clues)
     if conf != "high":  # OBS's own recording start (reported during a match) agreeing with a clue
         for o in obs:
@@ -282,6 +284,8 @@ def find(project: Project, matches: list[tuple[Path, dict]] | None = None) -> di
                 break
     if start is None or conf == "low":
         return {"used": False, "why": "low_confidence", "clues": [k for k, _ in clues]}
+    rec_start, rec_end = start, start + whole
+    start += part.start_of(meta)
     end = start + duration
     used, files, every = [], [], []
     for p, d in matches:
@@ -295,7 +299,7 @@ def find(project: Project, matches: list[tuple[Path, dict]] | None = None) -> di
         m0, m1 = float(g0), float(g0) + last
         if m1 < start or m0 > end:
             continue  # another time
-        inside = m0 >= start - EDGE_S and m1 <= end + EDGE_S
+        inside = m0 >= rec_start - EDGE_S and m1 <= rec_end + EDGE_S
         if conf == "medium" and not inside:
             continue  # a name-only match must sit fully inside the video
         for e in player_events(d):

@@ -26,7 +26,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import config
+from . import config, part
 from .project import read_json, write_json_atomic
 from .titles import plain
 
@@ -193,7 +193,8 @@ def _clip_span(project, cid: str) -> tuple[float | None, float | None]:
 
         hl = state.load_highlights(project) or {}
         c = next((x for x in hl.get("candidates") or [] if x.get("id") == cid), None) or {}
-        return (round(float(c["start"]), 2), round(float(c["end"]), 2)) if "start" in c and "end" in c else (None, None)
+        zero = part.start_of(project.load_meta())  # 1.2.134: a place in the original video, whichever part of it this is
+        return (round(float(c["start"]) + zero, 2), round(float(c["end"]) + zero, 2)) if "start" in c and "end" in c else (None, None)
     except Exception:  # noqa: BLE001
         return None, None
 
@@ -336,6 +337,9 @@ def shared_clips(project, cands: list[dict] | None = None) -> dict[str, dict[str
         return hit[1]
     data = load()
     posts = [p for p in data["posts"] if p.get("project_id") == project.id or (fp and p.get("fingerprint") == fp)]
+    zero = part.start_of(project.load_meta())
+    if zero:
+        cands = [{**c, "start": float(c.get("start") or 0) + zero, "end": float(c.get("end") or 0) + zero} for c in cands]
     got = match_posts(posts, cands, project.id) if posts else {}
     _match_cache[project.id] = (key, got)
     return got

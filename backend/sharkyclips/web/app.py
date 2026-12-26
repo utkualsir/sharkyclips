@@ -24,6 +24,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 
 from .. import __version__, config, feedback, governor, gpugate, languages, shortscheck, shortsfmt, startup
+from .. import part as video_part
 from ..clips import LAYOUTS, SUBTITLE_STYLES, ClipOptions, Facecam, render_clip
 from ..edit import bleepcheck
 from ..errors import SharkyClipsError, is_user_fix, require_tool
@@ -349,7 +350,7 @@ def submit_import(source: str, mode: str, language: str, title: str,
             jobs.bump(job)  # (also saves it: after a restart its page shows that it goes on)
 
         try:
-            project = ingest(source, mode=mode, on_project=early)
+            project = ingest(source, mode=mode, on_project=early, part=(extra or {}).get("part"))
         finally:
             if cleanup is not None:
                 _drop_upload(cleanup)  # the project keeps its own (hard-linked) copy
@@ -1894,15 +1895,18 @@ def api_create(body: dict, request: Request) -> dict:
         if not Path(source).expanduser().is_file():
             raise SharkyClipsError(f"File not found: {source}", user_fix=True)
     title = source if is_url(source) else Path(source).name
-    extra = {"full_upload": bool(body["full_upload"])} if "full_upload" in body else None
-    return submit_import(source, mode, language, title, extra=extra, persist=True).to_dict()
+    extra = {"full_upload": bool(body["full_upload"])} if "full_upload" in body else {}
+    if want := video_part.of(body.get("part")):  # 1.2.134 (#22): only a part of the video
+        extra["part"] = want.params()
+    return submit_import(source, mode, language, title, extra=extra or None, persist=True).to_dict()
 
 
 @app.put("/api/uploads")
 async def api_upload(request: Request, filename: str = Query(...), mode: str = Query("gaming"),
                      language: str = Query("auto"), easy: bool = Query(False),
                      full_upload: bool | None = Query(None), content_language: str | None = Query(None),
-                     bleep: bool | None = Query(None), story: str | None = Query(None, max_length=400)) -> dict:
+                     bleep: bool | None = Query(None), story: str | None = Query(None, max_length=400),
+                     part_start: str | None = Query(None, max_length=20), part_end: str | None = Query(None, max_length=20)) -> dict:
     """Raw file upload (streamed straight to disk - works for multi-GB stream files).
     easy=true: an Easy mode project (mode "auto" = detect the content type)."""
     mode_auto = mode == "auto"
@@ -1912,6 +1916,7 @@ async def api_upload(request: Request, filename: str = Query(...), mode: str = Q
         raise SharkyClipsError(f"Unknown mode '{mode}'.")
     if language != "auto":
         languages.require(language)
+    want = video_part.of({"start": part_start, "end": part_end})  # 1.2.134 (#22): checked before the video is sent
     name = Path(filename).name
     stem, suffix = Path(name).stem, Path(name).suffix.lower()
     if suffix not in {".mp4", ".mkv", ".mov", ".webm", ".m4v", ".avi", ".flv", ".ts", ".wmv",
@@ -1962,6 +1967,8 @@ async def api_upload(request: Request, filename: str = Query(...), mode: str = Q
         extra["bleep"] = bool(bleep)
     if easy and story and story.strip():  # 1.2.123: "What happened in this match?" (optional)
         extra["story"] = " ".join(story.split())[:200]
+    if want:
+        extra["part"] = want.params()
     if full_upload is not None:
         extra["full_upload"] = bool(full_upload)
     if languages.get(content_language):  # 1.2.99: the language picked at the top = this video's language

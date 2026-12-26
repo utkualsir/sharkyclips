@@ -18,6 +18,7 @@ import { shareChanged } from "../share";
 import { ShareBoardView } from "./ShareClips";
 import MatchTimeline from "../components/MatchTimeline";
 import { LongCard } from "../components/LongVideo";
+import { PartLine } from "../components/PartPick";
 import { useLong } from "../long";
 
 export default function EasyProject({ id, fromLibrary = false, clip }: { id: string; fromLibrary?: boolean; clip?: string }) {
@@ -102,6 +103,7 @@ export default function EasyProject({ id, fromLibrary = false, clip }: { id: str
             <h1 className="ez-title" dir="auto">
               {view.title}
             </h1>
+            <PartLine part={view.part} />
           </div>
           {view.state !== "error" && (
             <button type="button" className="btn ce-new-btn" data-testid="ce-new" onClick={() => setCutting(true)}>

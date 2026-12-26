@@ -11,6 +11,8 @@ import { SetupDownloads } from "../components/SetupDownloads";
 import { useAppState } from "../appstate";
 import { useUiMode } from "../uimode";
 import { DeleteDialog, useUndoToast } from "../components/Trash";
+import { PartPick, usePart } from "../components/PartPick";
+import type { PartAsk } from "../part";
 import { ProgressBar, Toggle } from "../components/ui";
 import { ImportFix } from "../components/ImportFix";
 import { codedError } from "../codedError";
@@ -86,6 +88,12 @@ export default function EasyHome() {
   const fresh = !!settings && !settings.tour_done && !chosen;
   const choose = () => (setChosen(true), void update({ tour_done: true }));
 
+  // 1.2.134 "Only a part of it": while it is open, a dropped video waits for its times (and for "Find clips")
+  const part = usePart(file, link);
+  const [held, setHeld] = useState(false);
+  const partRef = useRef(part);
+  partRef.current = part;
+
   const load = useCallback(() => {
     easyApi.projects().then(setRecent).catch(() => setRecent([]));
   }, []);
@@ -110,7 +118,7 @@ export default function EasyHome() {
   const job = pending ? jobs.find((j) => j.id === pending) : undefined;
   const leaving = useRef(false);
   useEffect(() => () => resetPickedStory(), []); // leaving the screen: the next video starts empty
-  const finish = useCallback((j: { id: string; status: string; project_id: string | null; error?: { message: string; hint: string | null; code?: string | null } | null }) => {
+  const finish = useCallback((j: { id: string; status: string; project_id: string | null; params?: Job["params"]; error?: { message: string; hint: string | null; code?: string | null } | null }) => {
     // 1.2.98: the import tells its project as soon as the video is linked / probed: open the
     // project page at once (it shows the import's progress and its error, if any)
     if ((j.status === "done" || j.status === "running") && j.project_id) {
@@ -133,6 +141,7 @@ export default function EasyHome() {
         : j.status === "cancelled"
           ? new ApiError(t("easy.import_cancelled"), null, 0)
           : new ApiError(t("easy.import_no_project"), t("easy.import_lost_hint"), 0);
+      if (j.params?.part) partRef.current.restore(j.params.part as PartAsk);
       clientLog("import.failed", { job: j.id, status: j.status, message: err.message }, "error");
       setError(err);
     }
@@ -177,7 +186,8 @@ export default function EasyHome() {
     setFile(f);
     setLink("");
     setError(null);
-    startRef.current(f);
+    setHeld(partRef.current.open);
+    if (!partRef.current.open) startRef.current(f);
   };
   useEffect(() => onDroppedVideo((f) => pick(f)), []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -195,6 +205,8 @@ export default function EasyHome() {
       setPending(j.id);
       setImportBefore(before);
       setFile(null);
+      setHeld(false);
+      partRef.current.reset(); // the next video starts as always, also one dropped while this one is still added
       setLink("");
     } catch (e) {
       if (!alive.current) return; // you are on another page: it is shown when you come back
@@ -218,10 +230,12 @@ export default function EasyHome() {
   const start = async (retryLink?: string, picked?: File) => {
     const f = picked ?? file;
     setError(null);
+    if (!part.ready()) return;
+    const of = part.part;
     if (f && retryLink == null) {
       clientLog("import.upload_start", fileInfo(f));
       const s: Sending = { file: f, at: 0, show: setUpload, promise: Promise.resolve(null as never) };
-      const up = uploadEasyFile(f, mode, (p) => s.show((s.at = p)));
+      const up = uploadEasyFile(f, mode, (p) => s.show((s.at = p)), of);
       s.promise = up.promise.then((j) => (clientLog("import.upload_done", { job: j?.id, name: f.name }), j));
       sending = s;
       return follow(s);
@@ -230,11 +244,12 @@ export default function EasyHome() {
     try {
       const v = (retryLink ?? link).trim();
       lastLink.current = v;
-      const j = await easyApi.create(/^https?:\/\//i.test(v) ? { url: v, mode, language: "auto", content_language: lang } : { path: v, mode, language: "auto", content_language: lang });
+      const j = await easyApi.create({ ...(/^https?:\/\//i.test(v) ? { url: v } : { path: v }), mode, language: "auto", content_language: lang, ...(of ? { part: of } : {}) });
       writePending(j.id);
       setPending(j.id);
       setImportBefore(before);
       setFile(null);
+      partRef.current.reset();
       setLink("");
     } catch (e) {
       const err = e instanceof ApiError ? e : new ApiError(String(e), null, 0);
@@ -270,6 +285,11 @@ export default function EasyHome() {
 
   const can = !busy && !pending && (!!file || link.trim().length > 3);
   const working = !!pending;
+  const startBtn = (
+    <button type="submit" className="btn btn-primary btn-lg part-go" disabled={!can} data-testid="part-go">
+      {busy ? <span className="spinner" style={{ borderTopColor: "currentColor" }} /> : <Icon name="sparkles" size={17} />} {t("easy.find_clips")}
+    </button>
+  );
 
   if (fresh && !working && !file && !busy && !error) {
     if (!recent) return <main className="page ez-page" aria-busy="true" />;
@@ -340,7 +360,7 @@ export default function EasyHome() {
               <div className="ez-file">
                 <strong dir="auto">{file.name}</strong>
                 <span className="muted mono">{(file.size / 1024 ** 3).toFixed(2)} GB</span>
-                <button type="button" className="link-btn" onClick={() => setFile(null)}>
+                <button type="button" className="link-btn" onClick={() => (setFile(null), setHeld(false))}>
                   {t("easy.change_video")}
                 </button>
               </div>
@@ -386,6 +406,8 @@ export default function EasyHome() {
             )}
           </div>
 
+          <PartPick p={part} disabled={busy} action={startBtn} />
+          {held && !part.open && startBtn}
           {before && <AlreadyShared h={before} />}
           {!file && !link && (
             <div className="ez-sample" data-tour="sample">
@@ -453,7 +475,7 @@ export default function EasyHome() {
                     <b dir="auto" data-vt-title>{p.title}</b>
                     <span className="muted">
                       {p.busy ? t("easy.recent_working") : p.clips ? t("easy.recent_clips", { n: p.clips }) : t("easy.recent_empty")}
-                      {p.duration ? `, ${fmtTime(p.duration)}` : ""}
+                      {p.part ? `, ${t("part.range", { from: fmtTime(p.part.start), to: fmtTime(p.part.end) })}` : p.duration ? `, ${fmtTime(p.duration)}` : ""}
                     </span>
                     <ChannelSource c={p.channel} />
                   </span>

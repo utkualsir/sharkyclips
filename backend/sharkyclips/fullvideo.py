@@ -33,7 +33,7 @@ from datetime import date, datetime, time as dtime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import config, languages
+from . import config, languages, part
 from .errors import SharkyClipsError
 from .project import Project, read_json, write_json_atomic
 
@@ -177,6 +177,8 @@ def request(project: Project, want: bool | None = None) -> dict | None:
     cur = load(project)
     if cur and cur.get("status") not in (None, "skipped"):
         return cur
+    if part.info(project.load_meta()):  # 1.2.134: it isn't the full video, so nothing goes up by itself
+        return save(project, {"status": "skipped", "why": "part"})
     if not want:
         return save(project, {"status": "skipped", "why": "off_at_import"}) if cur is None else cur
     return save(project, {"status": "wanted", "requested_at": _iso(_now())})
@@ -550,11 +552,18 @@ def body_for_upload(draft: dict) -> dict:
                               when, False, str(draft.get("category") or "20"), draft.get("language") or None)
 
 
+def only_a_part() -> SharkyClipsError:
+    return SharkyClipsError("This project is only a part of a video, so there is no full video to upload.",
+                            "Your clips work as usual. For the full video, add the whole video.", code="part_full")
+
+
 def source_file(project: Project) -> Path:
     """The file that goes up: the edited long video, exactly as the card plays it; with "Raw" the original."""
     from . import longfacts
 
     src = project.source_path
+    if longfacts.mode() == "raw" and part.info(project.load_meta()):
+        raise only_a_part()
     if longfacts.mode() != "raw":
         from .web.longedit_api import ready_file
 
@@ -658,6 +667,7 @@ def view(project: Project) -> dict:
     up = d.get("upload") or {}
     lock = youtube.lock_state()["state"] if youtube.connected() else None
     return {**d, "connected": youtube.connected(), "lock": lock,
+            "part": bool(part.info(project.load_meta())),
             "next_free": _iso(next_free_evening(skip_project=project.id)), "release_time": release_time(),
             "today": len([x for x in uploaded_today() if x.get("project_id") != project.id]),
             "studio_url": up.get("studio_url"),
