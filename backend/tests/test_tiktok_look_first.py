@@ -26,8 +26,8 @@ def lost(monkeypatch):
         jobs: list = []
 
     S.rows, S.posts, S.jobs = [], [], []
-    before = config.get("platform_modes")
-    config.update(platform_modes={"tiktok": "browser"})
+    before, language = config.get("platform_modes"), config.get("ui_language")
+    config.update(platform_modes={"tiktok": "browser"}, ui_language="en")
 
     def find(titles):
         r = S.rows.pop(0) if S.rows else {"found": False}
@@ -45,7 +45,7 @@ def lost(monkeypatch):
     _rendered(S.project, "c01")
     PF.record(S.project, "c01", "tiktok", mode="browser", status="processing", caption="Huge play 1", submitted_at=1.0)
     yield S
-    config.update(platform_modes=before)
+    config.update(platform_modes=before, ui_language=language)
     _clean_projects()
 
 
