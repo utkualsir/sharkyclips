@@ -163,6 +163,10 @@ def _trim(file: Path, seconds: float) -> None:
             raise disk_full()
         if rc != 0 or not tmp.is_file():
             raise SharkyClipsError("This part of the video couldn't be cut out.", first_cause(said))
+        now, was = starts(tmp), starts(file)
+        why = moved(now, None if was["audio"] is None else max(0.0, was["audio"] - seconds))
+        if now["video"] is not None and why:
+            raise SharkyClipsError("This part of the video couldn't be cut out.", why)
         tmp.replace(file)
     finally:
         tmp.unlink(missing_ok=True)
@@ -184,6 +188,106 @@ def _begin(path: Path) -> float:
     return float((_ffprobe("-show_entries", "format=start_time", str(path)).get("format") or {}).get("start_time") or 0)
 
 
+def _ts(path: Path) -> bool:
+    """MPEG: a file whose clock starts anywhere (1.4 s as a rule), whatever it is called."""
+    return (_ffprobe("-show_entries", "format=format_name", str(path)).get("format") or {}).get("format_name") in ("mpegts", "mpeg")
+
+
+# ------------------------------------------------------------------ picture and sound together
+
+APART = 0.1  # s; what the copies really differ by is under 0.03 (one packet of sound)
+
+
+def _times(streams: list[dict], kind: str) -> list[float | None]:
+    out: list[float | None] = []
+    for s in streams:
+        if s.get("codec_type") == kind:
+            try:
+                out.append(float(s.get("start_time")))
+            except (TypeError, ValueError):
+                out.append(None)
+    return out
+
+
+def starts(file: Path) -> dict:
+    """When picture and sound begin in a finished file (None: there is none); "sounds" = every sound track."""
+    streams = _ffprobe("-show_entries", "stream=codec_type,start_time", str(file)).get("streams") or []
+    video, sounds = _times(streams, "video"), _times(streams, "audio")
+    return {"video": video[0] if video else None, "audio": sounds[0] if sounds else None, "sounds": sounds}
+
+
+def moved(now: dict, sound: float | None, picture: float = 0.0) -> str | None:
+    """Is the picture not at `picture`, or the sound not `sound` seconds after 0:00 as in the original? Then why; None = all right.
+    ffmpeg says "fine" for such files too (6.0 - 7.1: MPEG-TS, December 2026: fMP4), and nobody would see it before the clips."""
+    v, a = now["video"], now["audio"]
+    if v is None or abs(v - picture) > APART:
+        return "the picture starts somewhere else"
+    if sound is not None and (a is None or abs(a - sound) > APART):
+        return "picture and sound don't belong together"
+    return None
+
+
+def _sounds_after(src: Path, at: float) -> tuple[list[float | None], float]:
+    """Every sound track's first packet at or after `at` (the file's own clock), counted from there; None = none that soon.
+    And how far was looked."""
+    far = 12.0
+    ids = [s.get("index") for s in _ffprobe("-select_streams", "a", "-show_entries", "stream=index", str(src)).get("streams") or []]
+    first: dict = {}
+    if ids:
+        for p in _ffprobe("-select_streams", "a", "-read_intervals", f"{max(0.0, at - 2):.3f}%{at + far:.3f}",
+                          "-show_entries", "packet=stream_index,pts_time,dts_time", str(src)).get("packets") or []:
+            t = p.get("pts_time") or p.get("dts_time")
+            if t not in (None, "N/A") and float(t) >= at - 0.002:
+                k = p.get("stream_index")
+                first[k] = min(first.get(k, float("inf")), float(t) - at)
+    return [first.get(i) for i in ids], far
+
+
+def _sounds_right(now: list[float | None], want: list[float | None], far: float) -> bool:
+    late = float("inf")  # (none that soon; one just before or after the place where looking ended is the same)
+    pairs = [(late if n is None else n, late if w is None else w) for n, w in zip(now, want)]
+    return len(now) == len(want) and all(abs(n - w) <= APART or min(n, w) > far - 1.0 for n, w in pairs)
+
+
+def _ffmpeg_moves_ts() -> bool:
+    """ffmpeg 6.0 - 7.1 (Ubuntu 24.04 has 6.1): from the middle of an MPEG-TS, picture or sound read alone comes with a clock that
+    is wrong by the file's own start (1.4 s). Right in 5.1 and since 8.0."""
+    try:
+        out = subprocess.run([require_tool("ffmpeg"), "-version"], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                             timeout=30, **no_window()).stdout
+    except (OSError, subprocess.SubprocessError):
+        return False
+    m = re.match(r"ffmpeg version n?(\d+)\.", out or "")
+    return bool(m) and m.group(1) in ("6", "7")
+
+
+def needs_wrap(src: Path) -> bool:
+    """A whole video this ffmpeg can't read rightly from the middle: the project gets it in an MKV instead of a link."""
+    return src.suffix.lower() in (".ts", ".mts", ".m2ts") and _ffmpeg_moves_ts() and _ts(src)
+
+
+def wrap(src: Path, dest: Path, on_progress: Callable[[], None] = lambda: None) -> None:
+    """The whole of `src` in an MKV, nothing encoded again (read from its beginning, every ffmpeg gets the clock right)."""
+    from .vodjoin import _run_ffmpeg, disk_full, first_cause
+
+    tmp = dest.with_name(f"cutting-{dest.name}")
+    try:
+        rc, said = _run_ffmpeg([require_tool("ffmpeg"), "-hide_banner", "-loglevel", "error", "-y", "-probesize", "200M",
+                                "-analyzeduration", "60M", "-i", str(src), "-map", "0:v:0?",
+                                "-map", "0:a?", "-c", "copy", "-f", "matroska", str(tmp)], None, on_progress)
+        if any("no space left" in x.lower() for x in said):
+            raise disk_full()
+        if rc != 0 or not tmp.is_file():
+            raise SharkyClipsError("This video couldn't be read.", first_cause(said))
+        was, now = starts(src), starts(tmp)
+        if None not in (was["video"], was["audio"], now["video"], now["audio"]) \
+                and abs((now["audio"] - now["video"]) - (was["audio"] - was["video"])) > APART:
+            raise SharkyClipsError("This video couldn't be read.", "picture and sound don't belong together")
+        tmp.replace(dest)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
 def keyframe_before(path: Path, t: float) -> float:
     """The last full picture at or before `t` (seconds from the video's own beginning)."""
     zero = _begin(path)
@@ -203,12 +307,7 @@ def keyframe_before(path: Path, t: float) -> float:
 
 def first_picture(path: Path) -> float | None:
     """When the picture starts in a file, by the file's own clock."""
-    for s in _ffprobe("-select_streams", "v:0", "-show_entries", "stream=start_time", str(path)).get("streams") or []:
-        try:
-            return float(s.get("start_time"))
-        except (TypeError, ValueError):
-            return None
-    return None
+    return starts(path)["video"]
 
 
 def suffix_for(src: Path) -> str:
@@ -226,7 +325,11 @@ def cut(src: Path, part: Part, dest: Path, full: float | None, video: bool = Tru
 
     Picture and sound are read apart: the picture from the keyframe on, the sound from that same moment on (a packet that
     begins before it is left out). ffmpeg looks 0.13 s too early in most formats when a video has B-frames, so the seek goes a
-    little behind the keyframe, and the length of the result says whether it landed on the right one."""
+    little behind the keyframe, and the length of the result says whether it landed on the right one. Where picture and sound
+    begin is compared with the original: a file in which one of them moved is never taken.
+
+    An MPEG-TS keeps its own clock (-copyts) and gets one fixed offset: ffmpeg 6.0 - 7.1 worked it out wrongly for a stream
+    that is read alone (`_ffmpeg_moves_ts`)."""
     from .vodjoin import _run_ffmpeg, disk_full, first_cause
 
     start = keyframe_before(src, part.start) if video else part.start
@@ -237,14 +340,28 @@ def cut(src: Path, part: Part, dest: Path, full: float | None, video: bool = Tru
     exact = src.suffix.lower() in (".mp4", ".mov", ".m4v", ".m4a")
     gen = ["-fflags", "+genpts"] if src.suffix.lower() in (".avi", ".divx") else []
     why = "the picture starts somewhere else"
+    zero = _begin(src)
+    want, far = _sounds_after(src, zero + start) if video else ([], 0.0)
+    picture = max(0.0, (first_picture(src) or 0.0) - zero) if video and start == 0 else 0.0  # (a video can begin with sound alone)
+    own = video and _ts(src)
+    # (-0.4: an MPEG-TS has no index, so it looks before the keyframe and drops what comes before it)
+    tries = [(b, False) for b in ((0.005, 0.14, -0.4) if exact else (0.14, 0.005, -0.4))] if video else [(0.0, False)]
+    if own:
+        tries = [(0.005, True), (-0.4, True), *tries]
+    # at last without the pictures before the keyframe: a WMV begins up to a second earlier than it was told to
+    again = [(b, f, "0") for b, f in tries if not f][:1] if video else []
     try:
-        # (-0.4: an MPEG-TS has no index, so it looks before the keyframe and drops what comes before it)
-        for behind in ((0.005, 0.14, -0.4) if exact else (0.14, 0.005, -0.4)) if video else (0.0,):
+        for behind, fixed, early in [*((b, f, "1") for b, f in tries), *again]:
             behind = max(behind, -start)
-            inputs = [*gen, "-itsoffset", f"{behind:.3f}", "-ss", f"{max(0.0, start + behind):.6f}", "-i", str(src)] if video else []
+            shift = [-(zero + start)] * 2 if fixed else [behind, 0.005]
+            look = [start + behind, start + 0.005]
+            if start == 0 and video:  # from the very beginning nothing has to be looked for
+                shift, look = [-zero if fixed else 0.0] * 2, []
+            seek = [["-itsoffset", f"{shift[i]:.6f}", *(["-ss", f"{max(0.0, look[i]):.6f}"] if look else [])] for i in (0, 1)]
+            inputs = [*gen, *seek[0], "-i", str(src)] if video else []
             rc, said = _run_ffmpeg([
-                require_tool("ffmpeg"), "-hide_banner", "-loglevel", "error", "-y", *inputs, "-itsoffset", "0.005", "-ss", f"{start + 0.005:.6f}",
-                "-i", str(src), *(["-map", "0:v:0?", "-map", "1:a?", "-copypriorss:v", "1"] if video else ["-map", "0:a?"]), "-copypriorss:a", "0",
+                require_tool("ffmpeg"), "-hide_banner", "-loglevel", "error", "-y", *(["-copyts"] if fixed else []), *inputs,
+                *seek[1], "-i", str(src), *(["-map", "0:v:0?", "-map", "1:a?", "-copypriorss:v", early] if video else ["-map", "0:a?"]), "-copypriorss:a", "0",
                 *(["-t", f"{length:.6f}"] if part.end is not None else []), "-c", "copy",
                 *(["-movflags", "+faststart"] if form in ("mp4", "mov", "ipod") else []), "-f", form, str(tmp)],
                 None, lambda: on_progress(0.0, length))
@@ -252,8 +369,14 @@ def cut(src: Path, part: Part, dest: Path, full: float | None, video: bool = Tru
                 raise disk_full()
             if rc != 0 or not tmp.is_file():
                 raise SharkyClipsError("This part of the video couldn't be cut out.", first_cause(said))
-            late = (first_picture(tmp) or 0.0) - _begin(tmp) if video else 0.0
-            if late <= 0.1 and (not end or abs(_length(tmp) - length) <= 1.0):
+            now = starts(tmp) if video else None
+            wrong = moved(now, None, picture) if now else None
+            if now and not wrong and not _sounds_right(_sounds_after(tmp, 0.0)[0], want, far):
+                wrong = "picture and sound don't belong together"
+            if not wrong and end and abs(_length(tmp) - length) > 1.0:
+                wrong = "it has another length"
+            why = wrong or why
+            if not wrong:
                 tmp.replace(dest)
                 return start, float(end) if end is not None else start + _length(dest)
         raise SharkyClipsError("This part of the video couldn't be cut out.", why)

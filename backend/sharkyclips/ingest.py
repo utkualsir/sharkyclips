@@ -103,6 +103,8 @@ def _ingest_file(path_text: str, part: P.Part | None = None) -> tuple[Project, d
     existing = project.source_path
     if existing is None and part is not None:
         _cut(project, src, part, full, bool(media.get("width")))
+    elif existing is None and P.needs_wrap(src) and _wrapped(project, src):  # 1.2.135: this ffmpeg reads it wrongly from the middle
+        console.print("Source copied into an MKV.")
     elif existing is None:
         dest = project.dir / f"source{src.suffix.lower() or '.mp4'}"
         method = _link_or_copy(src, dest)
@@ -112,12 +114,28 @@ def _ingest_file(path_text: str, part: P.Part | None = None) -> tuple[Project, d
     from .game.lolmatch import file_times
 
     more = {}
-    if part is not None:  # which recording it is (what was shared from it before), not which piece of it
+    kept = project.source_path
+    if part is not None or (kept is not None and kept.suffix.lower() != (src.suffix.lower() or ".mp4")):
+        # which recording it is (what was shared from it before), not which piece of it or how it is wrapped
         from . import history
 
         more["source_fp"] = history.fingerprint(src)
     # 1.2.89: the original's times (when the recording started / ended) find its LoL match data
     return project, {"type": "file", "value": str(src), "title": src.stem, "file_times": file_times(src), **more}
+
+
+def _wrapped(project: Project, src: Path) -> bool:
+    try:
+        with download_progress() as prog:
+            task = prog.add_task("Preparing your video", total=None)
+            P.wrap(src, project.dir / "source.mkv", lambda: prog.update(task))
+        return True
+    except SharkyClipsError as exc:
+        if exc.code == "disk_full":
+            raise
+        console.print(f"[yellow]This video couldn't be prepared ({exc.hint or exc.message}): it is used as it is. With this version of "
+                      "ffmpeg the sound of its clips can come late; ffmpeg 8 doesn't do that.[/]", soft_wrap=True)
+        return False
 
 
 def _cut(project: Project, src: Path, part: P.Part, full: float | None, video: bool = True, whole: bool = False) -> None:

@@ -122,7 +122,7 @@ def fetch(info: dict, part: P.Part, project_dir: Path, max_height: int = 1080, h
         from .vodjoin import join
 
         only_picture, only_sound = v_dir / "picture.mp4", a_dir / "sound.aac"
-        join(V._runs(pv, v_files, v_init), only_picture, v_dir, check)
+        join(V._runs(pv, v_files, v_init), only_picture, v_dir, check, compare=True)
         late = _sound(a_files, only_sound, clock)
         rc, said = _run_ffmpeg([
             require_tool("ffmpeg"), "-hide_banner", "-loglevel", "error", "-y", "-i", str(only_picture), "-itsoffset", f"{late:.6f}",
@@ -132,6 +132,8 @@ def fetch(info: dict, part: P.Part, project_dir: Path, max_height: int = 1080, h
             raise disk_full()
         if rc != 0 or not tmp.is_file():
             raise PathFailed(f"picture and sound couldn't be put together ({first_cause(said)})")
+        if why := P.moved(P.starts(tmp), late):
+            raise PathFailed(why)
         got = V._probe_duration(tmp)
         if not V.fits(float(got or 0), length):
             raise PathFailed(f"the part is {got or 0:.0f} s instead of {length:.0f} s")

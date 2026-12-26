@@ -177,15 +177,75 @@ def _keeps_sound(out: Path, run: Run, first: int | None) -> bool:
     return end >= length - max(5.0, 2 * max(run.durs, default=0)) or not _heard(run.parts[-1], run.init)
 
 
+# ======================================================================= the clock
+
+
+def _firsts(path: Path, init: Path | None = None) -> dict[str, float]:
+    """When a part begins by its packets, not by what ffmpeg makes of its start section: {"video": the first full picture,
+    "audio": the first sound, "zero": whatever comes first}; what isn't there is left out."""
+    cmd = [require_tool("ffprobe", "ffmpeg"), "-v", "error", "-print_format", "json", "-show_entries",
+           "packet=codec_type,pts_time,flags", "-f", "mpegts" if path.suffix == ".ts" else "mp4", "-protocol_whitelist", "file,concat",
+           "-i", f"concat:{init}|{path}" if init else str(path)]
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120, **no_window())
+        packets = json.loads(res.stdout or "{}").get("packets") or []
+    except (subprocess.TimeoutExpired, ValueError):
+        return {}
+    out: dict[str, float] = {}
+    for p in packets:
+        kind, t = p.get("codec_type"), p.get("pts_time")
+        if kind not in ("video", "audio") or t in (None, "N/A"):
+            continue
+        out["zero"] = min(out.get("zero", float("inf")), float(t))
+        if kind == "audio" or "K" in str(p.get("flags")):
+            out.setdefault(kind, float(t))
+    return out
+
+
+def _wrong_clock(run: Run) -> float | None:
+    """ffmpeg since December 2026 takes the start of an fMP4 stream from its start section: parts from the middle of a video
+    would come out as many seconds late as they are away from its beginning. Then: where they really begin."""
+    if run.init is None or not run.parts:
+        return None
+    says = [float(s["start_time"]) for s in _streams(run.parts[0], run.init)
+            if s.get("codec_type") in ("video", "audio") and s.get("start_time") not in (None, "N/A")]
+    real = _firsts(run.parts[0], run.init).get("zero")
+    return real if says and real is not None and abs(min(says) - real) > 0.1 else None
+
+
+def _moved(out: Path, run: Run, first: int | None) -> str | None:
+    """Picture and sound of the joined file begin where the parts say (None), or why not."""
+    from .part import APART, starts
+
+    at, now = _firsts(run.parts[0], run.init), starts(out)
+    if "video" not in at:
+        return None  # (no picture to compare with)
+    if now["video"] is None or abs(now["video"] - (at["video"] - at["zero"])) > 1.0:
+        return "the picture starts somewhere else"
+    early = at.get("audio")
+    if first is None or (first == 0 and early is None):
+        return None
+    late = early if first == 0 else _firsts(run.parts[first], run.init).get("audio")
+    if late is None:
+        return None
+    # (sound that is only named at first: its first packets may or may not have been usable)
+    if now["audio"] is None or not (min(late, early if early is not None else late) - at["video"] - APART
+                                    <= now["audio"] - now["video"] <= late - at["video"] + APART):
+        return "picture and sound don't belong together"
+    return None
+
+
 # ======================================================================= joining
 
 
 def _join_run(run: Run, out: Path, check: Callable[[], None], ahead: tuple[int, float] | None = None,
-              sound: str = "copy") -> str | None:
-    """One run -> out. None = done, else why not. `sound`: copy | aac | drop."""
+              sound: str = "copy", clock: float | None = None) -> str | None:
+    """One run -> out. None = done, else why not. `sound`: copy | aac | drop. `clock`: where it begins, when ffmpeg gets that wrong."""
     cmd = [require_tool("ffmpeg"), "-hide_banner", "-loglevel", "error", "-y"]
     if ahead:
         cmd += ["-probesize", str(ahead[0]), "-analyzeduration", str(int(ahead[1] * 1e6))]
+    if clock is not None:
+        cmd += ["-copyts", "-itsoffset", f"{-clock:.6f}"]
     cmd += ["-f", "mp4" if run.init else "mpegts", "-i", "pipe:0", "-map", "0:v:0?"]
     if sound != "drop":
         cmd += ["-map", "0:a:0?"]
@@ -202,19 +262,20 @@ def _join_run(run: Run, out: Path, check: Callable[[], None], ahead: tuple[int, 
     return first_cause(said)
 
 
-def _join_whole(run: Run, out: Path, check: Callable[[], None]) -> None:
-    first = _first_sound(run)
+def _join_whole(run: Run, out: Path, check: Callable[[], None], compare: bool = False) -> None:
+    first, clock = _first_sound(run), _wrong_clock(run)
     ahead = None
     if first:  # not None, not the first part: read up to there before starting
         size = sum(p.stat().st_size for p in run.parts[:first + 1]) + 5 * MB
         ahead = (min(size, PROBE_MAX), sum(run.durs[:first + 1]) + 10.0)
     why = None
     for sound in ("copy", "aac") if first is not None else ("copy",):
-        said = _join_run(run, out, check, ahead=ahead, sound=sound)
+        said = _join_run(run, out, check, ahead=ahead, sound=sound, **({} if clock is None else {"clock": clock}))
         if said is None:
-            if _keeps_sound(out, run, first):
+            said = _moved(out, run, first) if compare else None
+            if said is None and _keeps_sound(out, run, first):
                 return
-            said = "the sound was lost"
+            said = said or "the sound was lost"
         why = why or said
         out.unlink(missing_ok=True)
     raise PathFailed(f"the parts couldn't be joined ({why})")
@@ -248,17 +309,18 @@ def _one_sound(files: list[Path], check: Callable[[], None]) -> None:
             new.unlink(missing_ok=True)
 
 
-def join(runs: list[Run], dest: Path, work: Path, check: Callable[[], None] = lambda: None) -> Path:
-    """All runs -> dest (written next to it first). `work` = the parts folder. `check` raises when cancelled."""
+def join(runs: list[Run], dest: Path, work: Path, check: Callable[[], None] = lambda: None, compare: bool = False) -> Path:
+    """All runs -> dest (written next to it first). `work` = the parts folder. `check` raises when cancelled. `compare`: a part
+    of a video, so where picture and sound begin is compared with the downloaded parts; moved = this way failed."""
     tmp = dest.with_name(dest.name + ".part")
     done: list[Path] = []
     try:
         if len(runs) == 1:
-            _join_whole(runs[0], tmp, check)
+            _join_whole(runs[0], tmp, check, compare)
         else:
             for i, run in enumerate(runs):
                 done.append(work / f"run-{i:04d}.mp4")
-                _join_whole(run, done[-1], check)
+                _join_whole(run, done[-1], check, compare)
             _one_sound(done, check)
             listing = work / "runs.txt"
             listing.write_text("ffconcat version 1.0\n" + "".join(f"file '{p.name}'\n" for p in done), encoding="utf-8")

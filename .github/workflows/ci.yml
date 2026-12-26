@@ -21,7 +21,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        # ubuntu-24.04: its own ffmpeg is 6.1, which many people have (ubuntu-latest and Windows: a newer one)
+        os: [ubuntu-latest, ubuntu-24.04, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40  # a hung runner (seen: apt-get) must not burn hours of minutes; Windows needs 25-31 for all tests (1.2.134)
     defaults:
@@ -43,6 +44,9 @@ jobs:
           python -m pip install -r "$RUNNER_TEMP/requirements-ci.txt" -r backend/requirements-dev.txt
       - name: Install ffmpeg (the export tests encode with it)
         uses: ./.github/actions/ffmpeg
+      - name: This job really has ffmpeg 6.1
+        if: matrix.os == 'ubuntu-24.04'
+        run: ffmpeg -version | head -1 | grep -E '^ffmpeg version n?6\.1'
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0 · Node 24 runs frontend/src/previewMath.ts in test_preview_math.py
         with:
           node-version: 24

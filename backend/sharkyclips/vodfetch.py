@@ -766,11 +766,11 @@ def get_parts(pl: Playlist, project_dir: Path, http=None,
 
 def download(pl: Playlist, project_dir: Path, dest: Path, http=None,
              on_progress: Callable[[float, float], None] = lambda done, total: None,
-             reload: Callable[[], Playlist] | None = None) -> Path:
-    """The playlist's content segments -> dest (MP4, stream copy). Resumes from the parts folder."""
+             reload: Callable[[], Playlist] | None = None, compare: bool = False) -> Path:
+    """The playlist's content segments -> dest (MP4, stream copy). Resumes from the parts folder. `compare`: see vodjoin.join."""
     parts, files, init_at = get_parts(pl, project_dir, http, on_progress, reload)
     total = sum(s.dur for s in pl.content)
-    join(_runs(pl, files, init_at), dest, parts, lambda: on_progress(total, total))
+    join(_runs(pl, files, init_at), dest, parts, lambda: on_progress(total, total), compare)
     shutil.rmtree(parts, ignore_errors=True)  # the download's own parts folder (resume data), never user files
     return dest
 
@@ -833,7 +833,7 @@ def fetch(vod: Vod, project_dir: Path, max_height: int = 1080, http=None,
                     pl, begin, stop = only_part(pl, part.start, part.end)
                     want = stop - begin
                 download(pl, project_dir, file, http, on_progress,
-                         reload=lambda c=cand: load(http, c.url, max_height, c.headers))
+                         reload=lambda c=cand: load(http, c.url, max_height, c.headers), **({"compare": True} if part is not None else {}))
             except PathFailed as exc:
                 locked = locked or isinstance(exc, Protected)
                 attempts.append({"way": cand.name, "result": _short(exc)})

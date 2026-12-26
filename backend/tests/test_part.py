@@ -125,6 +125,100 @@ def test_a_file_is_cut_without_touching_it(clean, tmp_path, name, extra):
     assert sorted(x.name for x in p.dir.iterdir() if x.is_file() and x.name != "game_events.json") == ["audio.wav", "meta.json", "part.json", p.source_path.name]
 
 
+def _apart(d: Path, order: str, seconds: int) -> tuple[Path, Path]:
+    """(an MPEG-TS whose picture and sound don't start together, the same in an MKV to compare with: there each keeps its time)"""
+    a, src, ref = recording(d / "a.ts", seconds), d / "b.ts", d / "ref.mkv"
+    ff("-itsoffset", "0" if order == "picture first" else "0.4", "-i", str(a), "-itsoffset", "0.2", "-i", str(a), "-map", "0:v", "-map", "1:a",
+       "-c", "copy", str(src))
+    ff("-i", str(src), "-map", "0:v", "-map", "0:a", "-c", "copy", str(ref))
+    return src, ref
+
+
+@pytest.mark.parametrize("order", ["picture first", "sound first"])
+def test_an_mpeg_ts_in_which_one_of_them_starts_earlier(clean, tmp_path, order):
+    """ffmpeg 6.0 - 7.1 moved the later one by the file's own start (1.4 s): the sound came late, and nobody said so."""
+    src, ref = _apart(tmp_path, order, 100)
+    p = ingest.ingest(str(src), part={"start": 20, "end": 85})
+    exact(ref, p, 20.0)
+
+
+@pytest.mark.parametrize("order", ["picture first", "sound first"])
+def test_a_whole_mpeg_ts_is_read_at_the_right_time(clean, tmp_path, order):
+    """The same mistake in a video that isn't cut: the sound of its clips came late. (Such an ffmpeg gets the video in an MKV.)"""
+    import numpy as np
+    from avsync import RATE, sound
+
+    from sharkyclips.edit.music import decode
+
+    src, ref = _apart(tmp_path, order, 60)
+    p = ingest.ingest(str(src))
+    assert p.source_path.suffix == (".mkv" if P._ffmpeg_moves_ts() else ".ts")
+    assert history.fingerprint(src) == p.load_meta().get("source_fp", history.fingerprint(p.source_path))
+    whole, clip = sound(ref), decode(p.source_path, 30.0, 3.0, sr=RATE, channels=1, on_time=True)
+    x = clip[RATE:2 * RATE]
+    at = int(np.argmax(np.correlate(whole[28 * RATE:34 * RATE], x, "valid"))) / RATE + 28 - 1
+    assert at == pytest.approx(30.0, abs=0.03)
+
+
+@pytest.mark.parametrize("name", ["v.mp4", "v.mkv", "v.ts", "s.mp4", "s.mkv", "w.wmv"])
+def test_files_that_begin_unevenly_are_cut_and_not_refused(clean, tmp_path, name):
+    """v: the picture begins 0.3 s after the sound; s: there is no sound for 30 s; w: a WMV began 0.8 s before the time that was noted."""
+    a, src = recording(tmp_path / "a.mp4", 90), tmp_path / name
+    if name[0] == "w":
+        ff("-i", str(a), "-c:v", "wmv2", "-b:v", "1M", "-c:a", "wmav2", str(src))
+    else:
+        ff("-itsoffset", "0.3" if name[0] == "v" else "0", "-i", str(a), "-itsoffset", "0" if name[0] == "v" else "30", "-i", str(a),
+           "-map", "0:v", "-map", "1:a", "-t", "90", "-c", "copy", str(src))
+    for start, end in ((0, 61), (12, 80)):
+        p = ingest.ingest(str(src), part={"start": start, "end": end})
+        at = P.start_of(p.load_meta())
+        want, far = P._sounds_after(src, P._begin(src) + at)
+        got, _ = P._sounds_after(p.source_path, 0.0)
+        assert P._sounds_right(got, want, far), (start, want, got)
+        assert at <= start and P.first_picture(p.source_path) == pytest.approx(0.3 if name[0] == "v" and start == 0 else 0.0, abs=0.17)
+
+
+def _shift(cmd: list[str], picture: float = 0.0, sound: float = 0.0) -> list[str]:
+    """An ffmpeg that gets a clock wrong and says that all is fine."""
+    out, at = str(cmd[-1]), Path(str(cmd[-1]))
+    maps = {"picture": picture, "sound": sound}
+    ok = at.with_name(f"shifting-{at.name}")
+    at.replace(ok)
+    ff("-itsoffset", str(maps["picture"]), "-i", str(ok), "-itsoffset", str(maps["sound"]), "-i", str(ok), "-map", "0:v?", "-map", "1:a?",
+       "-c", "copy", "-f", "matroska" if at.suffix == ".mkv" else "mp4", out)
+    ok.unlink()
+    return cmd
+
+
+@pytest.fixture
+def bad_ffmpeg(monkeypatch):
+    from sharkyclips import vodjoin
+
+    real = vodjoin._run_ffmpeg
+
+    def go(**by):
+        def run(cmd, feed, check):
+            rc = real(cmd, feed, check)
+            _shift(cmd, **by)
+            return rc
+        monkeypatch.setattr(vodjoin, "_run_ffmpeg", run)
+        monkeypatch.setattr(ytpart, "_run_ffmpeg", run)
+    return go
+
+
+MOVED = [{"sound": 1.4}, {"sound": 0.3}, {"picture": 1.4}, {"picture": 39.0, "sound": 39.0}]
+
+
+@pytest.mark.parametrize("by", MOVED, ids=str)
+@pytest.mark.parametrize("name", ["a.mp4", "b.mkv", "d.ts"])
+def test_a_file_cut_with_a_moved_picture_or_sound_is_never_taken(clean, tmp_path, bad_ffmpeg, name, by):
+    src = recording(tmp_path / name, 70)
+    bad_ffmpeg(**by)
+    with pytest.raises(SharkyClipsError, match="couldn't be cut out"):
+        ingest.ingest(str(src), part={"start": 5, "end": 68})
+    assert not [f for d in config.workspace_dir().iterdir() if d.is_dir() for f in d.glob("source.*") if d.name.startswith(Path(name).stem + "-")]
+
+
 def test_an_avi_with_pictures_out_of_order_is_cut(clean, tmp_path):
     """AVI doesn't say when a picture is shown, only in which order they are stored: ffmpeg works it out (all but the last three)."""
     src = recording(tmp_path / "f.avi", 100)
@@ -223,6 +317,31 @@ def test_fmp4_from_the_middle(vod, rec, fmp4):
     p = vod(http, {"start": 40, "end": 104})
     assert asked_for(http, "m4s") == list(range(13, 35))
     exact(rec, p, 40)
+
+
+@pytest.mark.parametrize("by", MOVED, ids=str)
+@pytest.mark.parametrize("kind", ["ts", "m4s"])
+def test_a_download_with_a_moved_picture_or_sound_is_never_taken(vod, ts, fmp4, bad_ffmpeg, kind, by):
+    bad_ffmpeg(**by)
+    if kind == "ts":
+        http = site(ts, lines(len(ts)))
+    else:
+        init, *parts = fmp4
+        http = site(parts, [f'#EXT-X-MAP:URI="{CDN}/init.mp4"', *lines(len(parts), "m4s")], "m4s", {f"{CDN}/init.mp4": Resp(200, init)})
+    with pytest.raises(SharkyClipsError) as e:
+        vod(http, {"start": 40, "end": 104})
+    assert e.value.code == "vod_no_complete_copy"
+    assert "starts somewhere else" in e.value.hint or "belong together" in e.value.hint
+    assert not list(config.workspace_dir().glob("stream-*/source.*"))
+
+
+def test_an_ad_in_fmp4_is_cut_out_too(vod, rec, fmp4):
+    """Two runs, each with its own clock from the middle of the video."""
+    init, *parts = fmp4
+    here = lines(len(parts), "m4s")
+    ad = [f'#EXT-X-DISCONTINUITY\n#EXT-X-CUE-OUT:3\n#EXTINF:3.0,\n{ADS}/0.m4s\n#EXT-X-CUE-IN\n#EXT-X-DISCONTINUITY']
+    http = site(parts, [f'#EXT-X-MAP:URI="{CDN}/init.mp4"', *here[:20], *ad, *here[20:]], "m4s", {f"{CDN}/init.mp4": Resp(200, init)})
+    exact(rec, vod(http, {"start": 40, "end": 104}), 40, ads=1)
 
 
 def test_an_ad_inside_the_part_is_cut_out_and_not_counted(vod, rec, ts):
@@ -384,6 +503,13 @@ def test_what_cannot_be_downloaded_in_part_is_downloaded_whole_and_cut_and_says_
     assert youtube.whole == 1
     m = exact(rec, p, 40)
     assert m["part"]["whole"] is True and not (p.dir / ingest.WHOLE).exists()
+
+
+def test_youtube_with_a_moved_sound_takes_the_whole_video(youtube, rec, yt, monkeypatch):
+    real = ytpart._run_ffmpeg
+    monkeypatch.setattr(ytpart, "_run_ffmpeg", lambda cmd, feed, check: (real(cmd, feed, check), _shift(cmd, sound=0.5))[0])
+    exact(rec, youtube(yt_site(yt), {"start": 40, "end": 104}), 40)
+    assert youtube.whole == 1
 
 
 def test_a_short_copy_of_the_whole_video_is_never_cut(youtube, yt, monkeypatch):
