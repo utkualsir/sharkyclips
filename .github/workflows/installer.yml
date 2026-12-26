@@ -32,6 +32,7 @@ jobs:
     permissions:
       contents: read
       actions: write  # ask once more for a machine when GitHub had none (never for a red test)
+      issues: read  # 1.2.133: warn about an open bug that a commit names without "Fixes"
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}

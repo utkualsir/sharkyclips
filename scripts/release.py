@@ -34,6 +34,10 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import issue_notes  # noqa: E402
+
 REPO = os.environ.get("GH_REPO") or "utkualsir/sharkyclips"
 README_FILES = ["README.md", *(f"README.{x}.md" for x in ("tr", "es", "pt", "de", "fr", "hu", "pl", "ru", "ar", "zh", "ja"))]
 MIN_SETUP = 200_000_000  # the installer is about 390 MB: a cut-off file never goes out
@@ -93,8 +97,33 @@ def verdict(run: dict | None, jobs: list[dict], asked: set[str]) -> tuple[str, l
     return "red", bad
 
 
+def unclosed(sha: str, api) -> list[int]:
+    """1.2.133: open bug issues that a commit of this release names without "Fixes #N": they would be fixed and nobody would
+    tell the people who wrote them (#57, #58 and #61 stood open like that). A warning, never a reason to stop."""
+    try:
+        last = api(f"repos/{REPO}/releases/latest")["tag_name"]
+        commits = api(f"repos/{REPO}/compare/{last}...{sha}")["commits"]
+        _fixed, _notes, named = issue_notes.read([c["commit"]["message"] for c in commits])
+    except (Exception, SystemExit) as exc:  # noqa: BLE001 - only a hint
+        print(f"(couldn't look for issues without \"Fixes\": {type(exc).__name__})")
+        return []
+    out = []
+    for n, i in named.items():
+        try:
+            issue = api(f"repos/{REPO}/issues/{n}")
+        except (Exception, SystemExit):  # noqa: BLE001 - "#3" of a list is no issue
+            continue
+        if issue.get("state") != "open" or "pull_request" in issue or "bug" not in {x["name"] for x in issue.get("labels") or []}:
+            continue
+        where = f"commit {commits[i]['sha'][:8]} names it" if i >= 0 else "it has an Issue-Note"
+        print(f"::warning title=Open bug #{n}::{where} without \"Fixes #{n}\": it stays open and gets no comment about this release")
+        out.append(n)
+    return out
+
+
 def gate(sha: str, wait_s: float = 5400, api=None, sleep=time.sleep, clock=time.monotonic) -> None:
     api = api or (lambda *a: json.loads(gh("api", *a) or "{}"))
+    unclosed(sha, api)
     end, asked, missing = clock() + wait_s, set(), 0
     while True:
         runs = api(f"repos/{REPO}/actions/workflows/ci.yml/runs?head_sha={sha}&per_page=20")["workflow_runs"]

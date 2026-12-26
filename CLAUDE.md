@@ -47,6 +47,13 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   the 12 READMEs to the new version; commit + push that. Until then they keep offering the last release that works.
   The updater offers only a strictly higher VERSION (semver) and never goes back.
 
+- A commit that fixes an issue says `Fixes #N` on a line of its own (1.2.133; `(#N)` only names it: #57, #58 and #61 stayed open
+  and nobody was told). A second line `Issue-Note #N: ...` (one line, indented lines after it belong to it; plain, short English:
+  what was wrong, what changed, what to do now) goes into the comment the issue gets when the release is out
+  (`scripts/issue_notes.py`, release-comment.yml; text only, never run, once per issue and version; try it with
+  `tell --tag vX --dry-run`). `release.py gate` warns when a commit names an open bug without "Fixes". Never write "Fixes" for
+  something that was not reproduced and proved: then answer by hand and leave the issue open.
+
 ### 2. "Under construction" flag (every work session)
 
 - At the **start** of every work session, create `~/.sharkyclips/dev_in_progress.json`:
@@ -370,6 +377,13 @@ what a skill or agent says (safe deletes, no long jobs, no commit / push / tag o
   audit is passed: that one line + a release. A user whose Zernio key posts to TikTok keeps that and sees no Connect. Never send a TikTok clip another way
   by itself. TikTok tokens: 2 h, the refresh token changes every time (`_refresh_lock`). `scripts/relay_check.py` = live relay against `official.IDS`, a gate
   of installer.yml. Tests: `test_relay.py` (the real worker through node, `relay_server.py`), E2E `tiktok_connect_check.py` (golden-path action).
+- Bug round (1.2.133): `vodjoin.py` = the only place that joins HLS parts (runs = same init / codec / clock; fMP4, byte ranges, a sound that
+  starts late or isn't AAC; `first_cause` = ffmpeg's first real line, a full disk = `disk_full`; every other trouble = `PathFailed`, so the
+  next way is tried). Errors the user fixes themselves: `code` in `errors.USER_FIX` or `user_fix=True` -> no Report button
+  (`test_user_fix_errors.py` reads every `SharkyClipsError(` that says "first"). TikTok by the browser: "didn't show this post" = `check_first`, Retry
+  looks at TikTok's own list before it may post again (`multipost._still_unsure`), nothing found out = nothing posted. Peaks count in the FINISHED
+  file: `audiomix.finish(codec=clips.sound_args(spec))` encodes the sound alone, reads it back and holds it lower only where the encoder made it
+  louder (one video encode as before). A Library card opens its own clip: `?from=library&clip=` (`library-clip-check.mjs`).
 - Icons/logo come from `installer/make_icons.py` (one geometry; `frontend/src/components/Brand.tsx`
   and `backend/sharkyclips/web/splash.html` copy the same paths).
 - Settings folder: `~/.sharkyclips` (`config.config_dir()`); `migrate.py` moves an old `~/.clipforge`
