@@ -75,4 +75,13 @@ def check_public_url(url: str, resolve=None) -> str:
 
 def _private() -> SharkyClipsError:
     return SharkyClipsError("This link points at this computer or your local network, so it can't be imported.",
-                            "Import a public video link, or choose the file itself.", user_fix=True)
+                            "Import a public video link, or choose the file itself.", code="private_link", user_fix=True)
+
+
+def points_inside(url: str) -> bool:
+    """An address a site gave us (a playlist, a part, a redirect) that leads into this computer or the local network."""
+    try:
+        check_public_url(url)
+    except SharkyClipsError as exc:
+        return getattr(exc, "code", None) == "private_link"
+    return False

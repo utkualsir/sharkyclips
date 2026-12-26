@@ -101,7 +101,7 @@ Behebt Probleme, die ihr gemeldet habt: Mehr Videos von Twitch und Kick lassen s
 <details><summary>Français</summary>
 
 <!-- lang:fr -->
-Des problèmes que vous avez signalés sont corrigés : plus de vidéos Twitch et Kick se téléchargent, et la Bibliothèque ouvre le clip sur lequel tu cliques.
+Des problèmes signalés sont corrigés : plus de vidéos Twitch et Kick se téléchargent, et la Bibliothèque ouvre le clip sur lequel tu cliques.
 
 ### Améliorations
 - Quand un message demande juste une petite action de ta part, comme connecter YouTube, il ne te demande plus d'envoyer un rapport.

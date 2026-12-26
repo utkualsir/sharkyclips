@@ -117,7 +117,7 @@ def _status(posts: dict) -> dict:
                 "by_hand": s.get("mode") == "semi" and s["status"] == "ready",
                 "draft": s["status"] == "drafted"} for s in rows if s["status"] in PLANNED]
     failed = [{"platform": s["platform"], "message": (s.get("error") or {}).get("message"),
-               "hint": (s.get("error") or {}).get("hint")} for s in rows if s["status"] == "failed"]
+               "hint": (s.get("error") or {}).get("hint"), "look": M.unsure(s)} for s in rows if s["status"] == "failed"]
     busy = [s["platform"] for s in rows if s["status"] in BUSY]
     # 1.2.68: never silent: why a clip waits, and a YouTube video that came back private
     waits = [{"platform": s["platform"], **s["wait"]} for s in rows if s.get("wait")]

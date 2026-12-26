@@ -199,7 +199,16 @@ export function ShareBoardView({
       .retry(id, cids)
       .then((r) => {
         if (r.errors.length) toast({ kind: "err", text: r.errors[0].message, hint: r.errors[0].hint });
-        else toast({ kind: "ok", text: t("share.retrying", { n: cids.length }) });
+        else if (r.done.length) toast({ kind: "ok", text: t("share.retrying", { n: cids.length }) });
+        load();
+      })
+      .catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
+  // 1.2.133: "it may already be there": only this platform's own button tries it again (TikTok's list is read first)
+  const retryOn = (cid: string, p: Target) =>
+    publishApi
+      .retry(id, cid, p)
+      .then(() => {
+        toast({ kind: "ok", text: t("share.retrying", { n: 1 }) });
         load();
       })
       .catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
@@ -429,6 +438,7 @@ export function ShareBoardView({
               pending={c.id in pending}
               onEdit={() => openCard(c.id)}
               onRetry={() => retry([c.id])}
+              onRetryOn={(p) => retryOn(c.id, p)}
               onUnschedule={() =>
                 // a sent draft can't be called back: the clip only becomes free to share again, nothing to undo
                 c.status.kind === "scheduled" && c.status.planned.every((x) => x.draft)
@@ -624,6 +634,7 @@ function Tile({
   pending,
   onEdit,
   onRetry,
+  onRetryOn,
   onUnschedule,
   onScoreChanged,
   bleepOk,
@@ -640,6 +651,7 @@ function Tile({
   pending: boolean;
   onEdit: () => void;
   onRetry: () => void;
+  onRetryOn: (p: Target) => void;
   onUnschedule: () => void;
   onScoreChanged: () => void;
   /** 1.2.122: "Bleep swears" on the card (never on a video from photos) */
@@ -873,11 +885,19 @@ function Tile({
           <BleepSwitch pid={pid} cid={c.id} on={c.bleep !== false} shared={shared} disabled={pending || kind === "working"} compact title={c.title} onChanged={onScoreChanged} />
         )}
         <div className="sh-actions">
-          {kind === "failed" && (
+          {kind === "failed" && s.failed.some((f) => !f.look) && (
             <button type="button" className="btn btn-primary" onClick={onRetry}>
               <Icon name="refresh" /> {t("share.retry")}
             </button>
           )}
+          {kind === "failed" &&
+            s.failed
+              .filter((f) => f.look)
+              .map((f) => (
+                <button key={f.platform} type="button" className="btn" data-testid={`sh-look-${f.platform}`} onClick={() => onRetryOn(f.platform)}>
+                  <Icon name="refresh" /> {t("mp.retry_on", { name: TARGET_NAME[f.platform] })}
+                </button>
+              ))}
           {kind === "scheduled" && (
             <button type="button" className="btn" onClick={onUnschedule}>
               <Icon name={drafted ? "refresh" : "x"} /> {t(drafted ? "share.draft_again" : "share.unschedule")}

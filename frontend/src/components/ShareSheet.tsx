@@ -1229,7 +1229,7 @@ function Result({
                         </span>
                       )}
                       {again && (
-                        <button type="button" className="btn btn-sm" onClick={() => (r.kind === "left" ? onAgain() : act(shareApi.retry(pid, [c.id])))}>
+                        <button type="button" className="btn btn-sm" onClick={() => (r.kind === "left" ? onAgain() : act(publishApi.retry(pid, c.id, p)))}>
                           <Icon name="refresh" size={13} /> {t("ss.retry")}
                         </button>
                       )}

@@ -9,7 +9,7 @@ export interface ShareStatus {
   kind: ShareKind;
   shared: { platform: Target; url: string | null }[];
   planned: { platform: Target; at: string | null; by_hand: boolean; /** 1.2.131: waits in the TikTok inbox */ draft?: boolean }[];
-  failed: { platform: Target; message: string | null; hint: string | null }[];
+  failed: { platform: Target; message: string | null; hint: string | null; /** 1.2.133: it may be out: only this platform's own "Try again" */ look?: boolean }[];
   busy: Target[];
   next_at: string | null;
   progress: number | null;

@@ -96,7 +96,24 @@ def platform(url: str) -> str:
 def _http():
     import requests
 
-    s = requests.Session()
+    from . import netguard
+
+    own = {urlparse(u).netloc for u in (_gql(), _usher())}
+    known: dict[str, bool] = {}
+
+    class Public(requests.Session):
+        """1.2.133: a playlist says where its parts are: never on this computer or the home network (redirects too)."""
+
+        def send(self, request, **kw):
+            at = urlparse(request.url)
+            if at.netloc not in own:
+                if at.netloc not in known:
+                    known[at.netloc] = netguard.points_inside(f"{at.scheme}://{at.netloc}/")
+                if known[at.netloc]:
+                    raise PathFailed("the site's playlist points into the local network")
+            return super().send(request, **kw)
+
+    s = Public()
     s.headers.update({"User-Agent": UA})
     return s
 
@@ -112,6 +129,8 @@ def get_text(http, url: str, headers: dict | None = None, tries: int = 4) -> str
             last = f"HTTP {r.status_code}"
             if r.status_code not in RETRY_STATUS:
                 break
+        except PathFailed:
+            raise
         except Exception as exc:  # noqa: BLE001 - network: wait and retry
             last = type(exc).__name__
         _sleep(min(20.0, 1.5 * 2 ** attempt))

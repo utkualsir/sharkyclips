@@ -79,6 +79,17 @@ def test_share_and_retry_all_leave_it_alone(lost, code):
     assert lost.jobs == [] and lost.posts == []
 
 
+def test_the_board_offers_the_look_instead_of_a_button_that_does_nothing(lost):
+    """"Try again" of the board leaves such a post alone, so its card must show TikTok's own button."""
+    give_up(lost)
+    card = next(c for c in share.board(lost.project)["clips"] if c["id"] == "c01")
+    assert card["status"]["kind"] == "failed"
+    assert [(f["platform"], f["look"]) for f in card["status"]["failed"]] == [("tiktok", True)]
+    PF.record(lost.project, "c01", "tiktok", status="failed", submitted_at=None, error={"message": "no", "kind": "fatal"})
+    card = next(c for c in share.board(lost.project)["clips"] if c["id"] == "c01")
+    assert [f["look"] for f in card["status"]["failed"]] == [False]
+
+
 def retry_and_run(s) -> dict:
     MP.retry(s.project, "c01", "tiktok")
     assert s.jobs == [("c01", "tiktok")]

@@ -130,7 +130,13 @@ def _streams(path: Path, init: Path | None = None) -> list[dict]:
     cmd = [require_tool("ffprobe", "ffmpeg"), "-v", "error", "-print_format", "json", "-show_entries",
            "stream=codec_type,codec_name,sample_rate,channels,start_time,duration"]
     src = f"concat:{init}|{path}" if init else str(path)
-    res = subprocess.run([*cmd, "-i", src], capture_output=True, text=True, encoding="utf-8", errors="replace", **no_window())
+    # what a site sent is only ever read as what it should be, and never opens anything else
+    kind = ["-f", "mpegts" if path.suffix == ".ts" else "mp4", "-protocol_whitelist", "file,concat"]
+    try:
+        res = subprocess.run([*cmd, *kind, "-i", src], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
+                             **no_window())
+    except subprocess.TimeoutExpired:
+        return []
     try:
         return json.loads(res.stdout or "{}").get("streams") or []
     except ValueError:

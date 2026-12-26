@@ -389,3 +389,71 @@ def test_cancel_while_joining_leaves_nothing_behind(late, tmp_path):
         vodfetch.download(pl, tmp_path, tmp_path / "source.mp4", http, progress)
     assert not (tmp_path / "source.mp4").exists() and not list(tmp_path.glob("*.part"))
     assert len(list(tmp_path.glob(".vodparts-*/*.ts"))) == len(late), "the parts stay: the next try only joins them"
+
+
+# ------------------------------------------------------------------ a playlist never leads into the home network
+
+
+class _Lan:
+    """A small web server on this computer (what a planted playlist would like to reach); .hits = what it was asked."""
+
+    def __enter__(self):
+        import http.server
+        import threading
+
+        self.hits = hits = []
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):  # noqa: N802
+                hits.append(self.path)
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"#EXTM3U\n")
+
+            def log_message(self, *a):
+                pass
+
+        self.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+        self.url = f"http://127.0.0.1:{self.srv.server_port}"
+        return self
+
+    def __exit__(self, *a):
+        self.srv.shutdown()
+        self.srv.server_close()
+
+
+def test_addresses_from_a_playlist_never_reach_this_computer():
+    with _Lan() as lan:
+        for ask in (lambda h: vodfetch.get_text(h, f"{lan.url}/list.m3u8"), lambda h: h.get(f"{lan.url}/part.ts", stream=True)):
+            with pytest.raises(vodjoin.PathFailed, match="local network"):
+                ask(vodfetch._http())
+        assert lan.hits == []
+
+
+def test_a_redirect_into_the_home_network_is_not_followed(monkeypatch):
+    import requests
+
+    def away(self, request, **kw):  # a public site that sends you to the router
+        r = requests.Response()
+        r.status_code, r.url, r.request = 302, request.url, request
+        r.headers["Location"] = "http://192.168.1.1/admin"
+        r.raw = type("Raw", (), {"release_conn": lambda s: None, "read": lambda s, *a, **k: b"", "close": lambda s: None})()
+        asked.append(request.url)
+        return r
+
+    asked: list[str] = []
+    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", away)
+    with pytest.raises(vodjoin.PathFailed, match="local network"):
+        vodfetch._http().get("https://93.184.216.34/list.m3u8")
+    assert asked == ["https://93.184.216.34/list.m3u8"]
+
+
+def test_a_part_is_only_read_as_a_part(tmp_path):
+    """A "part" that is really a list of other files: ffprobe must not open them."""
+    ff("-f", "lavfi", "-i", "sine=f=440", "-t", "1", "-c:a", "aac", str(tmp_path / "private.ts"))
+    fake = tmp_path / "seg-0001.ts"
+    fake.write_text(f"#EXTM3U\n#EXT-X-TARGETDURATION:1\n#EXTINF:1,\n{(tmp_path / 'private.ts').as_posix()}\n#EXT-X-ENDLIST\n",
+                    encoding="utf-8", newline="\n")
+    assert vodjoin._streams(tmp_path / "private.ts"), "a real part is read"
+    assert vodjoin._streams(fake) == []
