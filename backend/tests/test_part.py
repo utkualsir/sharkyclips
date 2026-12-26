@@ -335,6 +335,15 @@ def test_a_download_with_a_moved_picture_or_sound_is_never_taken(vod, ts, fmp4, 
     assert not list(config.workspace_dir().glob("stream-*/source.*"))
 
 
+def test_parts_whose_times_cannot_be_read_are_not_taken_unchecked(vod, ts, monkeypatch):
+    from sharkyclips import vodjoin
+
+    monkeypatch.setattr(vodjoin, "_firsts", lambda path, init=None: {})
+    with pytest.raises(SharkyClipsError) as e:
+        vod(site(ts, lines(len(ts))), {"start": 40, "end": 104})
+    assert "can't be read" in e.value.hint
+
+
 def test_an_ad_in_fmp4_is_cut_out_too(vod, rec, fmp4):
     """Two runs, each with its own clock from the middle of the video."""
     init, *parts = fmp4

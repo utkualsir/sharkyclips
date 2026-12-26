@@ -218,8 +218,14 @@ def _moved(out: Path, run: Run, first: int | None) -> str | None:
     from .part import APART, starts
 
     at, now = _firsts(run.parts[0], run.init), starts(out)
+    if now["video"] is None and "video" not in at:
+        return None  # (sound alone)
+    for p in run.parts[1:5]:  # a stream can begin between two full pictures: what comes before the first one is left out
+        if "video" in at:
+            break
+        at = {**_firsts(p, run.init), **at}
     if "video" not in at:
-        return None  # (no picture to compare with)
+        return "the times of the parts can't be read"
     if now["video"] is None or abs(now["video"] - (at["video"] - at["zero"])) > 1.0:
         return "the picture starts somewhere else"
     early = at.get("audio")

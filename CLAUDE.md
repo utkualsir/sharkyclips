@@ -391,6 +391,10 @@ what a skill or agent says (safe deletes, no long jobs, no commit / push / tag o
   sound; any trouble = `PathFailed` -> the whole video, then cut, `part.whole` says so). The full-video upload is off (`part_full`), the shortened long video goes
   only by its own button. UI `frontend/src/part.ts` (the same rules as `part.check`: change both) + `components/PartPick.tsx`. Tests: `test_part.py` with
   `avsync.py` (where picture and sound really are in the original), `frontend/scripts/part-check.mjs`.
+- Which ffmpeg (after 1.2.134): never trust the start time ffmpeg works out for a piece. 6.0 - 7.1 (Ubuntu 24.04: 6.1, CI job "Backend (ubuntu-24.04)")
+  move a stream of an MPEG-TS that is read alone from the middle by the file's own start (so `part.wrap`: a whole .ts goes into an MKV there); since
+  19 Dec 2026 the development version reads an fMP4 part's start from its start section (`vodjoin._wrong_clock`). `part.moved` / `vodjoin._moved` compare
+  every cut and joined part with the original's packets: moved, or not measurable = the next way, never a silent success.
 - Icons/logo come from `installer/make_icons.py` (one geometry; `frontend/src/components/Brand.tsx`
   and `backend/sharkyclips/web/splash.html` copy the same paths).
 - Settings folder: `~/.sharkyclips` (`config.config_dir()`); `migrate.py` moves an old `~/.clipforge`
