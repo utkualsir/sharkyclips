@@ -4,7 +4,7 @@ and a look-ahead peak limiter, for 48 kHz float audio shaped (samples, channels)
 from __future__ import annotations
 
 import numpy as np
-from scipy.ndimage import minimum_filter1d, uniform_filter1d
+from scipy.ndimage import maximum_filter1d, minimum_filter1d, uniform_filter1d
 from scipy.signal import lfilter, resample_poly
 
 SR = 48000
@@ -105,15 +105,17 @@ def only_noise(x: np.ndarray, lufs: float, sr: int = SR) -> bool:
 
 
 def level(x: np.ndarray, target_lufs: float = -14.0, ceiling_db: float = -1.5, max_gain_db: float = 12.0,
-          wrap: bool = False, sr: int = SR) -> tuple[np.ndarray, float, float]:
+          wrap: bool = False, sr: int = SR, swell: np.ndarray | None = None) -> tuple[np.ndarray, float, float]:
     """1.2.130: a clip's sound at `target_lufs`: ONE gain for the whole clip (voice, bleeps, music and slow motion keep
     their balance), never more than +max_gain_db, nothing at all for silence or bare noise, then the true peaks held
     under the ceiling. wrap: the clip loops, the limiter works across its seam.
+    swell (1.2.133): how much louder the encoder makes the peaks there, per sample (`swells`): the limiter holds them
+    lower by that much, only there, and the loudness is made up for as always.
     Returns (sound, loudness before, gain in dB)."""
     before = integrated_lufs(x, sr)
     top = 0.0 if before <= QUIET_LUFS or only_noise(x, before, sr) else max_gain_db
     gain_db = min(top, target_lufs - before)
-    peaks = true_peaks(x)
+    peaks = true_peaks(x) if swell is None else true_peaks(x) * swell
     loudest = float(peaks.max(initial=0.0))
     ceiling = 10 ** (ceiling_db / 20)
     if loudest * 10 ** (gain_db / 20) <= ceiling:  # nothing to limit: a plain gain is exact
@@ -134,10 +136,25 @@ def level(x: np.ndarray, target_lufs: float = -14.0, ceiling_db: float = -1.5, m
             break
         gain_db = more
         y = held(gain_db, ceiling)
-    over = float(true_peaks(y).max(initial=0.0)) / ceiling
+    after = true_peaks(y) if swell is None else true_peaks(y) * swell
+    over = float(after.max(initial=0.0)) / ceiling
     if over > 1.0:  # (a changing gain can move a peak between two samples by a hair)
         y = y / np.float32(over)
     return y, before, gain_db
+
+
+SWELL_S = 0.045  # an encoder works in blocks: a peak it makes comes from the sound of the two blocks around it
+
+
+def swells(encoded: np.ndarray, n: int, limit_db: float, sr: int = SR) -> np.ndarray | None:
+    """How many times too loud the finished file is around each of the n samples (None = nowhere over limit_db)."""
+    lim = 10 ** (limit_db / 20)
+    peaks = true_peaks(encoded)[:n]
+    if float(peaks.max(initial=0.0)) <= lim:
+        return None
+    over = np.ones(n, np.float32)
+    over[:len(peaks)] = np.maximum(1.0, peaks / lim)
+    return maximum_filter1d(over, size=2 * int(SWELL_S / 2 * sr) + 1)
 
 
 class Meter:

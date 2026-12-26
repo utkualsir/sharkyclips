@@ -315,8 +315,8 @@ def _render_audio(project: Project, cand: dict, fmt: Format, dest: Path,
     start, end = float(cand["start"]), float(cand["end"])
     duration = max(0.5, end - start)
     tmp = dest.with_name(dest.stem + ".partial" + dest.suffix)
-    codec = ["-c:a", "libmp3lame", "-b:a", "192k", "-f", "mp3"] if fmt.audio == "mp3" else \
-        ["-c:a", "aac", "-b:a", "192k", "-f", "ipod", "-movflags", "+faststart"]
+    codec = ["-c:a", "libmp3lame" if fmt.audio == "mp3" else "aac", "-b:a", "192k"]
+    mux = ["-f", "mp3"] if fmt.audio == "mp3" else ["-f", "ipod", "-movflags", "+faststart"]
     plan = None
     if opts is not None:  # cuts / bleeps / music: the same sound as the video export
         from .edit import plan as plan_mod
@@ -330,13 +330,13 @@ def _render_audio(project: Project, cand: dict, fmt: Format, dest: Path,
     work = Path(tempfile.mkdtemp(prefix="sharkyclips-audio-"))
     try:
         if plan is not None and plan.audio_active:
-            mix = audiomix.build(project.source_path, plan, work / "mix.wav")
+            mix = audiomix.build(project.source_path, plan, work / "mix.wav", codec=codec)
         else:  # 1.2.130: the same loudness as the video
-            mix = audiomix.plain(project.source_path, start, duration, work / "mix.wav")
+            mix = audiomix.plain(project.source_path, start, duration, work / "mix.wav", codec=codec)
         info = {"music": mix.music, "lufs": mix.lufs, "duration": round(mix.seconds, 2)}
         duration = mix.seconds
         cmd = [ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-nostats", "-i", str(work / "mix.wav"),
-               *codec, "-progress", "pipe:1", str(tmp)]
+               *codec, *mux, "-progress", "pipe:1", str(tmp)]
         code, err = run_ffmpeg(cmd, duration, on_progress)
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -438,7 +438,7 @@ class ExportRequest:
         if lang:
             languages.require(lang)
         if fmt is None and not subs and not eds:
-            raise SharkyClipsError("Choose a format, subtitle files or an editor timeline.")
+            raise SharkyClipsError("Choose a format, subtitle files or an editor timeline.", user_fix=True)
         try:
             gif_mb = float(d.get("gif_max_mb") or DEFAULT_GIF_MB)
         except (TypeError, ValueError):

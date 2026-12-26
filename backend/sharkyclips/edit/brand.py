@@ -135,9 +135,10 @@ def store_logo(pid: str, data: bytes, filename: str) -> dict:
         raise SharkyClipsError("This brand preset doesn't exist any more.")
     ext = Path(filename).suffix.lower()
     if ext not in LOGO_EXTS:
-        raise SharkyClipsError("Use a PNG, JPG or WebP image for the logo.", "A PNG with a transparent background looks best.")
+        raise SharkyClipsError("Use a PNG, JPG or WebP image for the logo.", "A PNG with a transparent background looks best.",
+            user_fix=True)
     if not data or len(data) > MAX_LOGO_BYTES:
-        raise SharkyClipsError("The logo file is empty or larger than 8 MB.")
+        raise SharkyClipsError("The logo file is empty or larger than 8 MB.", user_fix=True)
     import cv2
     import numpy as np
 

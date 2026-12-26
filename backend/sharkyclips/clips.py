@@ -1018,6 +1018,11 @@ def bitrate_args(enc: Encoder, kbps: int) -> tuple[str, ...]:
     return ("-preset", preset, "-b:v", b, "-maxrate", mx, "-bufsize", buf)
 
 
+def sound_args(spec: OutputSpec) -> list[str]:
+    """The sound's encoder: the one place (audiomix.finish tries the peaks with exactly these)."""
+    return ["-c:a", "libopus" if spec.audio == "opus" else "aac", "-b:a", f"{spec.audio_k}k"]
+
+
 def video_args(enc: Encoder, spec: OutputSpec) -> list[str]:
     args = ["-c:v", enc.name, *(bitrate_args(enc, spec.bitrate_k) if spec.bitrate_k else enc.args)]
     if spec.codec == "hevc" and spec.container in ("mp4", "mov"):
@@ -1271,13 +1276,11 @@ def _render_core(project: Project, cand: dict, opts: ClipOptions, facecam: Facec
         if has_audio:  # 1.2.130: the sound is made first (faded, at the common loudness: audiomix.plain)
             from .edit import audiomix
 
+            audio_args = sound_args(spec)
             lufs = audiomix.plain(source, start, duration, work / "mix.wav",
-                                  flash=(flash_start, flash) if flash else None).lufs
+                                  flash=(flash_start, flash) if flash else None, codec=audio_args).lufs
             maps += ["-map", f"{2 if flash else 1}:a"]
             inputs += ["-i", "mix.wav"]
-            acodec = ["-c:a", "libopus", "-b:a", f"{spec.audio_k}k"] if spec.audio == "opus" else \
-                ["-c:a", "aac", "-b:a", f"{spec.audio_k}k"]
-            audio_args = acodec
         else:
             audio_args = ["-an"]
         mux = ["-f", "webm"] if spec.container == "webm" else \
@@ -1573,7 +1576,7 @@ def _render_planned(project: Project, cand: dict, opts: ClipOptions, facecam: Fa
         mix = None
         if (has_audio or plan.music) and spec.audio != "none":
             mix = audiomix.build(source, plan, work / "mix.wav", has_audio=has_audio,
-                                 flash=(flash_start, flash) if flash else None)
+                                 flash=(flash_start, flash) if flash else None, codec=sound_args(spec))
 
         inputs = ["-ss", seek_at(start, fps), "-t", f"{duration + 0.05:.3f}", "-i", src]
         n_in = 1
@@ -1689,8 +1692,7 @@ def _render_planned(project: Project, cand: dict, opts: ClipOptions, facecam: Fa
 
         maps = ["-map", "[v]"] + (["-map", f"{a_i}:a"] if a_i is not None else [])
         if a_i is not None and spec.audio != "none":
-            audio_args = ["-c:a", "libopus", "-b:a", f"{spec.audio_k}k"] if spec.audio == "opus" else \
-                ["-c:a", "aac", "-b:a", f"{spec.audio_k}k"]
+            audio_args = sound_args(spec)
         else:
             maps = ["-map", "[v]"]
             audio_args = ["-an"]

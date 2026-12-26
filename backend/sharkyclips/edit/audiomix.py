@@ -10,6 +10,8 @@
   smooth attack / release) and comes back in pauses, fades out at the end.
 - loudness (1.2.130): every clip, with music or without, at -14 LUFS with true peaks under -1.5 dBTP like the long
   video: one gain for the whole sound, at most +12 dB, never for silence or bare noise (loudness.level).
+- the peaks count in the FINISHED file (1.2.133): the encoder can lift one by several dB, so the sound alone is
+  encoded once, read back, and held lower where it came out too loud (`finish`); the video is still encoded once.
 - seamless loop (loop.py): no fades at the edges; what the source says right after the end
   point is crossfaded under the first samples, the end is gained toward the opening's level,
   the music bed loops the same way and ducks as if the clip repeated.
@@ -243,7 +245,50 @@ def source_sound(source: Path, start: float, seconds: float) -> np.ndarray:
     return y[:n] if len(y) >= n else np.concatenate([y, np.zeros((n - len(y), 2), np.float32)])
 
 
-def plain(source: Path, start: float, duration: float, dest: Path, *, flash: tuple[float, float] | None = None) -> MixResult:
+_ENCODED = {"aac": ".mp4", "libopus": ".webm", "libmp3lame": ".mp3"}  # (what a codec's sound is tried in)
+_ROUNDS = 5
+
+
+def _encoded(wav: Path, codec: list[str]) -> np.ndarray | None:
+    """`wav` as the finished file will sound (None = this encoder can't be tried here; the render tells why)."""
+    from ..errors import require_tool
+    from ..render import run_ffmpeg
+
+    out = wav.with_name(wav.stem + ".try" + _ENCODED[codec[codec.index("-c:a") + 1]])
+    try:
+        code, _err = run_ffmpeg([require_tool("ffmpeg"), "-y", "-hide_banner", "-loglevel", "error", "-nostats", "-i", str(wav),
+                                 *codec, str(out)], 0.0)
+        return decode(out, sr=SR, channels=2) if code == 0 else None
+    finally:
+        out.unlink(missing_ok=True)
+
+
+def finish(x: np.ndarray, dest: Path, codec: list[str] | None, *, wrap: bool = False) -> tuple[np.ndarray, float, float]:
+    """The finished mix at the common loudness, written to `dest` (WAV). codec = the audio arguments of the file it goes
+    into: the peaks are held under PEAK_DB in THAT file. Returns what loudness.level returns."""
+    y, before, gain = loudness.level(x, TARGET_LUFS, CEILING_DB, MAX_GAIN_DB, wrap=wrap)
+    write_wav(dest, y)
+    if codec is None or before <= -69.0:
+        return y, before, gain
+    swell = None
+    for k in range(_ROUNDS + 1):
+        governor.checkpoint()
+        enc = _encoded(dest, codec)
+        more = loudness.swells(enc, len(y), PEAK_DB) if enc is not None else None
+        if more is None:
+            break
+        if k < _ROUNDS:  # (more than measured, each time more: the encoder answers a little differently every time)
+            swell = np.where(more > 1.0, more * np.float32(1.03 + 0.04 * k), more) * (1.0 if swell is None else swell)
+            y, before, gain = loudness.level(x, TARGET_LUFS, CEILING_DB, MAX_GAIN_DB, wrap=wrap, swell=swell)
+        else:  # it still swells: the whole clip a little lower, never a peak over the limit
+            down = np.float32(1.0 / (float(more.max()) * 1.06))
+            y, gain = y * down, gain + 20 * float(np.log10(down))
+        write_wav(dest, y)
+    return y, before, gain
+
+
+def plain(source: Path, start: float, duration: float, dest: Path, *, flash: tuple[float, float] | None = None,
+          codec: list[str] | None = None) -> MixResult:
     """The sound of a clip without any editing: [hook flash] [clip], faded, at the common loudness (1.2.130)."""
     governor.checkpoint()
     main = source_sound(source, start, duration)
@@ -251,9 +296,7 @@ def plain(source: Path, start: float, duration: float, dest: Path, *, flash: tup
         main = np.concatenate([_fade(source_sound(source, *flash), 0.05, 0.12), _fade(main, 0.0, 0.2)])
     else:
         main = _fade(main, 0.12, 0.2)
-    mix, before, gain = loudness.level(main, TARGET_LUFS, CEILING_DB, MAX_GAIN_DB)
-    governor.checkpoint()
-    write_wav(dest, mix)
+    mix, before, gain = finish(main, dest, codec)
     return MixResult(dest, len(mix) / SR, _after(mix, before, gain), None)
 
 
@@ -262,8 +305,8 @@ def _after(mix: np.ndarray, before: float, gain: float) -> float | None:
 
 
 def build(source: Path, plan: EditPlan, dest: Path, *, has_audio: bool = True,
-          flash: tuple[float, float] | None = None) -> MixResult:
-    """Write the clip's full sound track to `dest` (WAV). flash: (source start, seconds)."""
+          flash: tuple[float, float] | None = None, codec: list[str] | None = None) -> MixResult:
+    """Write the clip's full sound track to `dest` (WAV). flash: (source start, seconds); codec: see `finish`."""
     from .music import path_of
 
     governor.checkpoint()
@@ -344,9 +387,7 @@ def build(source: Path, plan: EditPlan, dest: Path, *, has_audio: bool = True,
             env = duck_envelope(len(bed), speech, duck)
         mix = mix + bed * (gain * env)[:, None]
         music_info = {**plan.music, "offset": round(off, 2)}
-    mix, before, gain_db = loudness.level(mix, TARGET_LUFS, CEILING_DB, MAX_GAIN_DB, wrap=seam is not None)
+    mix, before, gain_db = finish(mix, dest, codec, wrap=seam is not None)
     lufs = _after(mix, before, gain_db)
-    governor.checkpoint()
-    write_wav(dest, mix)
     seam_m = loop_mod.measure_audio(np.clip(mix, -1.0, 1.0), SR) if seam is not None and len(mix) >= SR else None
     return MixResult(dest, total, lufs, music_info, seam_m)

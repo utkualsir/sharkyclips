@@ -99,7 +99,7 @@ def path_of(name: str) -> Path | None:
 def update(name: str, changes: dict) -> dict:
     name = _safe_name(name)
     if path_of(name) is None:
-        raise SharkyClipsError("This song isn't in the music folder any more.")
+        raise SharkyClipsError("This song isn't in the music folder any more.", user_fix=True)
     idx = _load_index()
     e = idx.get(name) or {}
     if "moods" in changes:
@@ -229,11 +229,11 @@ def analyze(name: str) -> dict:
 
     path = path_of(name)
     if path is None:
-        raise SharkyClipsError("This song isn't in the music folder any more.")
+        raise SharkyClipsError("This song isn't in the music folder any more.", user_fix=True)
     y = decode(path)
     governor.checkpoint()
     if len(y) < SR:
-        raise SharkyClipsError(f"{name} is too short (under a second).")
+        raise SharkyClipsError(f"{name} is too short (under a second).", user_fix=True)
     hop = 512
     n = len(y) // hop
     rms = np.sqrt(np.mean(y[: n * hop].reshape(n, hop) ** 2, axis=1) + 1e-12)

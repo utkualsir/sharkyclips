@@ -429,7 +429,7 @@ def propose(project: Project, model=None, lang: str | None = None,
 
     hl = state.load_highlights(project)
     if not hl:
-        raise SharkyClipsError("Find the highlights first; stories are built from them.")
+        raise SharkyClipsError("Find the highlights first; stories are built from them.", user_fix=True)
     lang = languages.content_language(lang, project)
     cands = {c["id"]: c for c in hl.get("candidates", [])}
     good = good_moments(list(cands.values()))
@@ -528,7 +528,7 @@ def update(project: Project, sid: str, changes: dict) -> dict:
         fixed = finalize(new, cands, words, src_dur, keep_order=True)
         if fixed is None:
             raise SharkyClipsError("A story needs at least two moments and 30-60 seconds.",
-                                   "Put a moment back, or ask for new story ideas.")
+                                   "Put a moment back, or ask for new story ideas.", user_fix=True)
         fixed["render"] = None  # changed: the old render no longer matches
         found = fixed
         out.append(fixed)
@@ -577,7 +577,7 @@ def render(project: Project, story: dict, opts, facecam, dest: Path,
     """One 9:16 Short of the story (H.264 MP4). Returns a RenderResult with info."""
     from . import editors, governor
     from .clips import (ClipOptions, Geometry, OutputSpec, _ass_escape, _filter_graph, build_ass, resolve_layout,
-                        seek_at, video_args)
+                        seek_at, sound_args, video_args)
     from .edit import audiomix, loudness
     from .edit import plan as plan_mod
     from .edit.music import decode
@@ -669,7 +669,11 @@ def render(project: Project, story: dict, opts, facecam, dest: Path,
         a = int(round(p["offset"] / F * SR))
         mix[a: a + len(y)] += y[: max(0, len(mix) - a)]
     mix = mix[: int(round(total * SR))]
-    mix, _before, _gain = loudness.level(mix, audiomix.TARGET_LUFS, audiomix.CEILING_DB, audiomix.MAX_GAIN_DB)
+    sound_dir = Path(tempfile.mkdtemp(prefix="sharkyclips-story-sound-"))
+    try:
+        mix, _before, _gain = audiomix.finish(mix, sound_dir / "mix.wav", sound_args(spec))
+    finally:
+        shutil.rmtree(sound_dir, ignore_errors=True)
     final_lufs = round(loudness.integrated_lufs(mix), 1)
     loud_after = []
     for p in pieces:
@@ -736,7 +740,7 @@ def render(project: Project, story: dict, opts, facecam, dest: Path,
 
         def build(e) -> list[str]:
             return [ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-nostats", *inputs, "-filter_complex", graph,
-                    "-map", "[v]", "-map", f"{a_i}:a", *video_args(e, spec), "-c:a", "aac", "-b:a", f"{spec.audio_k}k",
+                    "-map", "[v]", "-map", f"{a_i}:a", *video_args(e, spec), *sound_args(spec),
                     "-t", f"{total:.3f}", *mux, "-progress", "pipe:1", str(tmp.resolve())]
 
         enc = pick_codec("h264")

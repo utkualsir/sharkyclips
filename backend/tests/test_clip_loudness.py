@@ -160,3 +160,48 @@ def test_a_video_without_sound_still_renders(tmp_path):
     cand = {"id": "c01", "rank": 1, "start": 0.0, "end": 3.0, "duration": 3.0, "peak": 1.0, "reasons": []}
     res = render_clip(p, cand, ClipOptions.from_dict({"profanity": "off", "layout": "fit"}), None, tmp_path / "o.mp4", spec=OutputSpec())
     assert res.size_bytes > 0
+
+
+def hard(k: int, seconds: float = 12.0) -> np.ndarray:
+    """1.2.133: shots, pulse-train voices and clipped beeps: sound an encoder swells by up to 3 dB."""
+    r = np.random.default_rng(k)
+    n = int(seconds * SR)
+    x = np.zeros(n)
+    for _ in range(36):
+        a, m = r.integers(0, n - SR // 2), int(SR * r.uniform(0.05, 0.3))
+        x[a: a + m] += r.standard_normal(m) * np.exp(-np.arange(m) / (m / 5)) * r.uniform(0.2, 1)
+    for _ in range(8):
+        a, m, f = r.integers(0, n - SR * 2), int(SR * r.uniform(0.4, 1.6)), r.uniform(90, 320)
+        x[a: a + m] += np.sign(np.sin(2 * np.pi * f * np.arange(m) / SR) - 0.6) * 0.3 * np.hanning(m)
+    for _ in range(5):
+        a, m = r.integers(0, n - SR), int(SR * r.uniform(0.1, 0.6))
+        x[a: a + m] += np.clip(np.sin(2 * np.pi * r.uniform(800, 9000) * np.arange(m) / SR) * 2, -1, 1) * 0.4
+    return np.repeat((np.clip(x * r.uniform(0.5, 3), -1, 1) * 0.9)[:, None], 2, 1).astype(np.float32)
+
+
+HARD = (23, 27, 39)  # (39: the AAC encoder makes a -2 dB peak +7 dB)
+
+
+@pytest.mark.requires_ffmpeg
+@pytest.mark.parametrize("k", HARD)
+def test_the_peaks_hold_in_the_finished_file_too(tmp_path, k):
+    """The encoder moves the peaks: what counts is the file people hear, not the mix handed to the encoder."""
+    from sharkyclips import export
+    from sharkyclips.clips import ClipOptions, OutputSpec, render_clip
+
+    p = _source(f"loud-hard-{k}", hard(k))
+    cand = {"id": "c01", "rank": 1, "start": 0.0, "end": 11.0, "duration": 11.0, "peak": 3.0, "reasons": []}
+    made = {}
+    for name, opts, spec in (("plain", {}, OutputSpec()), ("edited", {"zoom": "strong"}, OutputSpec()),
+                             ("webm", {}, OutputSpec(codec="vp9", audio="opus", container="webm", audio_k=128, width=360, height=640))):
+        made[name] = tmp_path / f"{name}.{'webm' if name == 'webm' else 'mp4'}"
+        res = render_clip(p, cand, ClipOptions.from_dict({"layout": "fit", "hook": False, "profanity": "off", **opts}), None,
+                          made[name], spec=spec)
+        assert res.info["lufs"] == pytest.approx(-14.0, abs=0.4), name
+    for fmt in ("m4a", "mp3"):
+        made[fmt] = tmp_path / f"a.{fmt}"
+        export._render_audio(p, cand, export.FORMATS[fmt], made[fmt], None)
+    peaks = {n: round(loudness.true_peak_db(decode(f, sr=SR, channels=2)), 2) for n, f in made.items()}
+    lufs = {n: round(loudness.integrated_lufs(decode(f, sr=SR, channels=2)), 2) for n, f in made.items()}
+    assert max(peaks.values()) <= audiomix.PEAK_DB, peaks
+    assert all(abs(x + 14.0) <= 0.8 for x in lufs.values()), lufs
