@@ -408,6 +408,12 @@ what a skill or agent says (safe deletes, no long jobs, no commit / push / tag o
   move a stream of an MPEG-TS that is read alone from the middle by the file's own start (so `part.wrap`: a whole .ts goes into an MKV there); since
   19 Dec 2026 the development version reads an fMP4 part's start from its start section (`vodjoin._wrong_clock`). `part.moved` / `vodjoin._moved` compare
   every cut and joined part with the original's packets: moved, or not measurable = the next way, never a silent success.
+- A model is "here" only when its files are WHOLE (1.2.135, #64: a folder without model.bin counted as downloaded): `models.py` = the one door to the
+  speech model (`find` = offline check: sizes from `trees/<commit>.json`, else the file's own format; `ensure` / `ready_path` = fetch only what is missing,
+  resumed, hash-checked, one download at a time, `refs/main` last; names, version and hashes from the server are checked before they become paths). Never
+  `snapshot_download` / "folder exists" as a check, never a model download inside a quick-test process with a time limit (`ready_path` first). It can't be
+  opened = `transcribe._load_or_repair` (one repair), then `offline` / `no_space` / `blocked` / `wrong_file` (codes `model_*`, `plainerr.model_*`). Every other
+  download: `downloads.is_whole(path, size)` with the size pinned next to its hash; a new model needs both. Tests: `test_model_files.py` (made-up caches, never the real one).
 - Icons/logo come from `installer/make_icons.py` (one geometry; `frontend/src/components/Brand.tsx`
   and `backend/sharkyclips/web/splash.html` copy the same paths).
 - Settings folder: `~/.sharkyclips` (`config.config_dir()`); `migrate.py` moves an old `~/.clipforge`

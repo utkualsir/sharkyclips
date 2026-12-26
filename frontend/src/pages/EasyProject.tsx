@@ -131,6 +131,9 @@ export default function EasyProject({ id, fromLibrary = false, clip }: { id: str
           <div style={{ flex: 1 }}>
             <div className="notice-title">{t("easy.failed")}</div>
             <div className="muted">{plainError(view?.error?.message, view?.error?.hint, view?.error?.code).message}</div>
+            {plainError(view?.error?.message, view?.error?.hint, view?.error?.code).hint && (
+              <div className="muted">{plainError(view?.error?.message, view?.error?.hint, view?.error?.code).hint}</div>
+            )}
           </div>
           <button
             className="btn"
@@ -291,7 +294,7 @@ function EasyNow({ view }: { view: EasyView }) {
     text = t("easy.now_clips_ready", { n: num(n), titled: num(view.titled ?? 0) });
   else if (active) {
     const pct = active.progress != null ? ` ${num(Math.round(active.progress * 100))}%` : "";
-    text = `${t(`easy.now.${active.key}`)}${pct}`;
+    text = `${t(`easy.now.${active.stage ?? active.key}`)}${pct}`;
   }
   if (!text) return null;
   return (

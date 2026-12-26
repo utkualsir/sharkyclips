@@ -24,6 +24,7 @@ Only processes that are SharkyClips (`cli.py serve|launch`) on THIS settings fol
 from __future__ import annotations
 
 import json
+import errno
 import os
 import time
 from pathlib import Path
@@ -39,17 +40,26 @@ EXIT_FILE = "server_exit.json"
 EXIT_GRACE = 15.0  # seconds a server may take to exit after Restart / Quit before it is killed
 
 
+def lock_now(f: IO[Any]) -> None:
+    """OSError when it is locked by someone else, or when this drive has no file locks (`taken` tells which)."""
+    if os.name == "nt":
+        import msvcrt
+
+        f.seek(0)
+        msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+    else:
+        import fcntl
+
+        fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+def taken(exc: OSError) -> bool:
+    return exc.errno in (errno.EACCES, errno.EAGAIN, errno.EDEADLK)
+
+
 def _lock(f: IO[Any]) -> bool:
     try:
-        if os.name == "nt":
-            import msvcrt
-
-            f.seek(0)
-            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
-        else:
-            import fcntl
-
-            fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        lock_now(f)
         return True
     except OSError:
         return False

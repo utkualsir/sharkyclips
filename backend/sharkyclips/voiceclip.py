@@ -43,7 +43,7 @@ from typing import Callable, Iterator, Protocol
 
 import numpy as np
 
-from . import config
+from . import config, downloads
 from .errors import SharkyClipsError
 
 RATE = 16000
@@ -115,7 +115,7 @@ def model_dir() -> Path:
 
 def models_ready() -> bool:
     d = model_dir()
-    return all((d / f.file).is_file() and (d / f.file).stat().st_size == f.size for f in FILES)
+    return all(downloads.is_whole(d / f.file, f.size) for f in FILES)
 
 
 def sherpa_ok() -> bool:
@@ -161,7 +161,7 @@ def download_models() -> Path:
 
     try:
         vad = FILES[0]
-        if not (d / vad.file).is_file():
+        if not downloads.is_whole(d / vad.file, vad.size):
             part = d / (vad.file + ".part")
             fetch(vad.url, part)
             if _sha(part) != vad.sha256:
@@ -171,7 +171,7 @@ def download_models() -> Path:
         else:
             with _dl_lock:
                 _dl["done"] += vad.size
-        want = {f.member: f for f in FILES if f.member and not (d / f.file).is_file()}
+        want = {f.member: f for f in FILES if f.member and not downloads.is_whole(d / f.file, f.size)}
         if want:
             tar_part = d / "whisper-base.tar.bz2.part"
             fetch(WHISPER_TAR, tar_part)

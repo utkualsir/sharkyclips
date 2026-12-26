@@ -133,6 +133,15 @@ def fetch(remote: Remote, dest: Path, on_progress: ProgressFn | None = None,
                                "Check the internet connection and try again: it continues where it stopped.")
 
 
+def is_whole(path: Path, size: int) -> bool:
+    """1.2.135: a file counts as "downloaded" only with its full size (a full disk, a power cut or a cleaning program
+    can leave an empty or half file under the right name)."""
+    try:
+        return path.is_file() and path.stat().st_size == size
+    except OSError:
+        return False
+
+
 def partial_bytes(dest: Path) -> int:
     part = dest.with_name(dest.name + ".part")
     if dest.is_file():

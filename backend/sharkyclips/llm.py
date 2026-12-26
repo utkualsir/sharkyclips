@@ -294,6 +294,8 @@ def direct_pull(name: str, on_progress: Callable[[str, float | None], None] | No
             part = dest.with_name(dest.name + "-sharkyclips-partial")
             for attempt in range(8):
                 have = part.stat().st_size if part.is_file() else 0
+                if have == size:
+                    break  # complete, only its check was cut off: the server would answer "nothing left"
                 headers = {"Range": f"bytes={have}-"} if have else {}
                 try:
                     with http.get(f"{reg}/{repo}/blobs/{digest}", headers=headers, stream=True,

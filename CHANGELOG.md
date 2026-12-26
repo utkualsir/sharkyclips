@@ -9,15 +9,19 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
-## Next version (not released yet)
-
-These fixes are ready and wait for the next version. With that version they move into its own entry (in every language), and this
-part is removed. The app doesn't show it.
+## [1.2.135] - 2026-12-26
+If the download of the speech model was cut off, SharkyClips now notices it and downloads only what is missing. The sound of videos ending in .ts no longer comes late.
 
 ### Improved
+- **You see the download.** While the speech model is being downloaded, the page says so and shows how far it is.
+- **Clear words when it doesn't work.** SharkyClips tells you if the internet doesn't answer, if the drive is full, or if an antivirus program may have deleted the file.
 - After a part of a video is cut out or downloaded, SharkyClips now compares picture and sound with the original. If one of them moved, it tries another way and never keeps the wrong file.
 
 ### Fixed
+- **Videos that always stopped with an error before any clips were made.** The download of the speech model had been cut off, but SharkyClips took it for complete. Now it checks every file, gets what is missing and goes on. Open the video and press "Try again": you don't have to delete anything.
+- If you close the app during this download, it goes on from the same place the next time.
+- The other downloads (laughter, voices, dubbing, graphics card, AI for titles) are checked the same way.
+- Since 7 December 2026, new computers couldn't download the part that tells voices apart. It works again.
 - **Sound that came late in videos ending in .ts, .mts or .m2ts.** On computers with an older video tool (for example Ubuntu 24.04), the sound of the clips could come about 1.4 seconds late. SharkyClips from the Windows installer brings its own newer tool and didn't have this problem.
 - **Projects you already made from such a video stay as they are.** If their sound is late, delete the project first and then add the video again. If you only add it again, the old project opens with the old sound.
 - A part of such a video could be refused, or its sound could come late.
@@ -27,17 +31,253 @@ part is removed. The app doesn't show it.
 <!-- lang:tr -->
 **Türkçe**
 
-Bu düzeltmeler hazır ve sıradaki sürümü bekliyor. O sürümle birlikte kendi kaydına (bütün dillerde) taşınır, bu bölüm silinir. Uygulama bu bölümü göstermez.
+Konuşma modelinin indirmesi yarıda kaldıysa SharkyClips artık bunu fark eder ve yalnızca eksik kısmı indirir. Sonu .ts olan videolarda ses artık geç gelmez.
 
 ### İyileştirmeler
+- **İndirmeyi görürsünüz.** Konuşma modeli inerken sayfa bunu söyler ve ne kadarının indiğini gösterir.
+- **Olmadığında açık bir mesaj.** SharkyClips size nedenini söyler: internet yanıt vermiyor, disk dolu veya bir virüs programı dosyayı silmiş olabilir.
 - Bir videonun bölümü kesildikten veya indirildikten sonra SharkyClips artık görüntüyü ve sesi asıl videoyla karşılaştırır. Biri kaydıysa başka bir yol dener, yanlış dosyayı asla kullanmaz.
 
 ### Düzeltmeler
+- **Klip çıkmadan hep hatayla duran videolar.** Konuşma modelinin indirmesi yarıda kalmıştı ama SharkyClips onu tamam sanıyordu. Artık her dosyayı kontrol eder, eksik olanı indirir ve devam eder. Videoyu açıp "Tekrar dene"ye basın; hiçbir şey silmeniz gerekmez.
+- Bu indirme sırasında uygulamayı kapatırsanız, bir dahaki açılışta kaldığı yerden devam eder.
+- Diğer indirmeler de (gülme sesi, sesler, dublaj, ekran kartı, başlıklar için yapay zekâ) aynı şekilde kontrol edilir.
+- 7 Aralık 2026'dan beri yeni bilgisayarlar, sesleri birbirinden ayıran parçayı indiremiyordu. Yeniden çalışıyor.
 - **.ts, .mts veya .m2ts ile biten videolarda geç gelen ses.** Daha eski bir video aracı olan bilgisayarlarda (örneğin Ubuntu 24.04) kliplerin sesi yaklaşık 1,4 saniye geç gelebiliyordu. Windows kurulumuyla gelen SharkyClips kendi yeni aracını kullanır, orada bu sorun yoktu.
 - **Böyle bir videodan daha önce oluşturduğunuz projeler olduğu gibi kalır.** Sesleri geç geliyorsa önce projeyi silin, sonra videoyu yeniden ekleyin. Yalnızca yeniden eklerseniz eski proje eski sesiyle açılır.
 - Böyle bir videonun bir bölümü kabul edilmeyebiliyor veya sesi geç gelebiliyordu.
 - En yeni video araçlarıyla (Aralık 2026'dan beri) bazı çevrim içi videoların ortasından alınan bir bölüm yanlış zamanlarla çıkabiliyordu.
 - Bir WMV videosunun bölümü, SharkyClips'in yazdığı zamandan 0,8 saniyeye kadar erken başlayabiliyordu.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Si la descarga del modelo de voz se cortó, SharkyClips ahora lo nota y descarga solo lo que falta. El sonido de los vídeos que terminan en .ts ya no llega tarde.
+
+### Mejoras
+- **Ves la descarga.** Mientras se descarga el modelo de voz, la página lo dice y muestra cuánto lleva.
+- **Palabras claras cuando no funciona.** SharkyClips te dice si internet no responde, si el disco está lleno o si un antivirus puede haber borrado el archivo.
+- Después de cortar o descargar una parte de un vídeo, SharkyClips ahora compara la imagen y el sonido con el original. Si algo se movió, prueba otra forma y nunca se queda con el archivo equivocado.
+
+### Correcciones
+- **Vídeos que siempre se paraban con un error antes de crear clips.** La descarga del modelo de voz se había cortado, pero SharkyClips la daba por completa. Ahora comprueba cada archivo, descarga lo que falta y sigue. Abre el vídeo y pulsa «Inténtalo de nuevo»: no tienes que borrar nada.
+- Si cierras la aplicación durante esta descarga, la próxima vez continúa desde el mismo punto.
+- Las demás descargas (risas, voces, doblaje, tarjeta gráfica, IA para títulos) se comprueban de la misma manera.
+- Desde el 7 de diciembre de 2026, los ordenadores nuevos no podían descargar la parte que distingue las voces. Ya funciona otra vez.
+- **Sonido que llegaba tarde en vídeos que terminan en .ts, .mts o .m2ts.** En ordenadores con una herramienta de vídeo más antigua (por ejemplo, Ubuntu 24.04), el sonido de los clips podía llegar unos 1,4 segundos tarde. SharkyClips del instalador de Windows trae su propia herramienta más nueva y no tenía este problema.
+- **Los proyectos que ya hiciste con un vídeo así se quedan como están.** Si su sonido llega tarde, borra primero el proyecto y después añade el vídeo otra vez. Si solo lo añades otra vez, se abre el proyecto antiguo con el sonido antiguo.
+- Una parte de un vídeo así podía ser rechazada, o su sonido podía llegar tarde.
+- Con las herramientas de vídeo más nuevas (desde diciembre de 2026), una parte del medio de algunos vídeos en línea podía salir con tiempos equivocados.
+- Una parte de un vídeo WMV podía empezar hasta 0,8 segundos antes de lo que SharkyClips anotaba.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Se o download do modelo de voz foi interrompido, o SharkyClips agora percebe e baixa só o que falta. O som dos vídeos que terminam em .ts não chega mais atrasado.
+
+### Melhorias
+- **Você vê o download.** Enquanto o modelo de voz é baixado, a página avisa e mostra quanto já foi.
+- **Palavras claras quando não funciona.** O SharkyClips diz se a internet não responde, se o disco está cheio ou se um antivírus pode ter apagado o arquivo.
+- Depois de cortar ou baixar uma parte de um vídeo, o SharkyClips agora compara a imagem e o som com o original. Se um deles se moveu, ele tenta outro caminho e nunca fica com o arquivo errado.
+
+### Correções
+- **Vídeos que sempre paravam com um erro antes de criar clipes.** O download do modelo de voz tinha sido interrompido, mas o SharkyClips achava que estava completo. Agora ele confere cada arquivo, baixa o que falta e continua. Abra o vídeo e clique em "Tentar novamente": você não precisa apagar nada.
+- Se você fechar o aplicativo durante esse download, ele continua do mesmo ponto na próxima vez.
+- Os outros downloads (risadas, vozes, dublagem, placa de vídeo, IA para títulos) são conferidos do mesmo jeito.
+- Desde 7 de dezembro de 2026, computadores novos não conseguiam baixar a parte que diferencia as vozes. Voltou a funcionar.
+- **Som atrasado em vídeos que terminam em .ts, .mts ou .m2ts.** Em computadores com uma ferramenta de vídeo mais antiga (por exemplo, Ubuntu 24.04), o som dos clipes podia chegar cerca de 1,4 segundo atrasado. O SharkyClips do instalador do Windows traz a sua própria ferramenta mais nova e não tinha esse problema.
+- **Os projetos que você já fez com um vídeo assim ficam como estão.** Se o som deles está atrasado, apague primeiro o projeto e depois adicione o vídeo de novo. Se você só adicionar de novo, o projeto antigo abre com o som antigo.
+- Uma parte de um vídeo assim podia ser recusada, ou o som dela podia chegar atrasado.
+- Com as ferramentas de vídeo mais novas (desde dezembro de 2026), uma parte do meio de alguns vídeos online podia sair com os tempos errados.
+- Uma parte de um vídeo WMV podia começar até 0,8 segundo antes do que o SharkyClips anotava.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Wenn der Download des Sprachmodells abgebrochen ist, merkt SharkyClips das jetzt und lädt nur, was fehlt. Der Ton von Videos mit der Endung .ts kommt nicht mehr zu spät.
+
+### Verbessert
+- **Du siehst den Download.** Während das Sprachmodell heruntergeladen wird, sagt die Seite das und zeigt, wie weit es ist.
+- **Klare Worte, wenn es nicht klappt.** SharkyClips sagt dir, ob das Internet nicht antwortet, das Laufwerk voll ist oder ein Virenschutz die Datei gelöscht haben könnte.
+- Nachdem ein Teil eines Videos ausgeschnitten oder heruntergeladen wurde, vergleicht SharkyClips Bild und Ton jetzt mit dem Original. Hat sich etwas verschoben, versucht es einen anderen Weg und behält nie die falsche Datei.
+
+### Behoben
+- **Videos, die immer mit einem Fehler stehen blieben, bevor es Clips gab.** Der Download des Sprachmodells war abgebrochen, aber SharkyClips hielt ihn für vollständig. Jetzt prüft es jede Datei, holt, was fehlt, und macht weiter. Öffne das Video und drücke „Erneut versuchen“: Du musst nichts löschen.
+- Wenn du die App während dieses Downloads schließt, geht er beim nächsten Mal an derselben Stelle weiter.
+- Die anderen Downloads (Lachen, Stimmen, Synchronisation, Grafikkarte, KI für Titel) werden genauso geprüft.
+- Seit dem 7. Dezember 2026 konnten neue Computer den Teil nicht herunterladen, der Stimmen unterscheidet. Das geht wieder.
+- **Ton, der bei Videos mit der Endung .ts, .mts oder .m2ts zu spät kam.** Auf Computern mit einem älteren Videowerkzeug (zum Beispiel Ubuntu 24.04) konnte der Ton der Clips etwa 1,4 Sekunden zu spät kommen. SharkyClips aus dem Windows-Installer bringt sein eigenes neueres Werkzeug mit und hatte dieses Problem nicht.
+- **Projekte, die du schon aus so einem Video gemacht hast, bleiben, wie sie sind.** Kommt ihr Ton zu spät, lösche zuerst das Projekt und füge dann das Video neu hinzu. Fügst du es nur neu hinzu, öffnet sich das alte Projekt mit dem alten Ton.
+- Ein Teil eines solchen Videos konnte abgelehnt werden, oder sein Ton kam zu spät.
+- Mit den neuesten Videowerkzeugen (seit Dezember 2026) konnte ein Teil aus der Mitte mancher Online-Videos falsche Zeiten haben.
+- Ein Teil eines WMV-Videos konnte bis zu 0,8 Sekunden früher beginnen, als SharkyClips notiert hatte.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Si le téléchargement du modèle vocal a été coupé, SharkyClips le remarque maintenant et ne télécharge que ce qui manque. Le son des vidéos en .ts n'arrive plus en retard.
+
+### Améliorations
+- **Vous voyez le téléchargement.** Pendant que le modèle vocal se télécharge, la page le dit et montre où il en est.
+- **Des mots clairs quand ça ne marche pas.** SharkyClips vous dit si internet ne répond pas, si le disque est plein ou si un antivirus a peut-être supprimé le fichier.
+- Après avoir découpé ou téléchargé une partie d'une vidéo, SharkyClips compare maintenant l'image et le son avec l'original. Si l'un des deux a bougé, il essaie autrement et ne garde jamais le mauvais fichier.
+
+### Corrections
+- **Des vidéos qui s'arrêtaient toujours sur une erreur avant de donner des clips.** Le téléchargement du modèle vocal avait été coupé, mais SharkyClips le croyait complet. Maintenant, il vérifie chaque fichier, récupère ce qui manque et continue. Ouvrez la vidéo et appuyez sur « Réessayer » : vous n'avez rien à supprimer.
+- Si vous fermez l'application pendant ce téléchargement, il reprend au même endroit la fois suivante.
+- Les autres téléchargements (rires, voix, doublage, carte graphique, IA pour les titres) sont vérifiés de la même façon.
+- Depuis le 7 décembre 2026, les nouveaux ordinateurs ne pouvaient pas télécharger la partie qui distingue les voix. Cela fonctionne de nouveau.
+- **Un son en retard dans les vidéos en .ts, .mts ou .m2ts.** Sur les ordinateurs avec un outil vidéo plus ancien (par exemple Ubuntu 24.04), le son des clips pouvait arriver environ 1,4 seconde trop tard. SharkyClips installé avec l'installateur Windows apporte son propre outil plus récent et n'avait pas ce problème.
+- **Les projets déjà créés à partir d'une telle vidéo restent comme ils sont.** Si leur son est en retard, supprimez d'abord le projet, puis ajoutez de nouveau la vidéo. Si vous l'ajoutez seulement de nouveau, l'ancien projet s'ouvre avec l'ancien son.
+- Une partie d'une telle vidéo pouvait être refusée, ou le son pouvait arriver en retard.
+- Avec les outils vidéo les plus récents (depuis décembre 2026), une partie prise au milieu de certaines vidéos en ligne pouvait avoir de mauvais temps.
+- Une partie d'une vidéo WMV pouvait commencer jusqu'à 0,8 seconde plus tôt que ce que SharkyClips avait noté.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Ha a beszédmodell letöltése megszakadt, a SharkyClips most észreveszi, és csak a hiányzó részt tölti le. A .ts végű videók hangja már nem késik.
+
+### Fejlesztések
+- **Látod a letöltést.** Amíg a beszédmodell letöltődik, az oldal jelzi ezt, és mutatja, hol tart.
+- **Érthető üzenet, ha nem sikerül.** A SharkyClips megmondja, ha az internet nem válaszol, ha a meghajtó megtelt, vagy ha egy víruskereső törölhette a fájlt.
+- Miután egy videó egy része ki lett vágva vagy le lett töltve, a SharkyClips most összehasonlítja a képet és a hangot az eredetivel. Ha valamelyik elcsúszott, más módot próbál, és soha nem tartja meg a rossz fájlt.
+
+### Javítások
+- **Videók, amelyek mindig hibával megálltak, mielőtt klip készült volna.** A beszédmodell letöltése megszakadt, de a SharkyClips késznek hitte. Most minden fájlt ellenőriz, letölti, ami hiányzik, és folytatja. Nyisd meg a videót, és nyomd meg az „Újra” gombot: semmit sem kell törölnöd.
+- Ha a letöltés közben bezárod az alkalmazást, legközelebb ugyanonnan folytatja.
+- A többi letöltést (nevetés, hangok, szinkron, videokártya, címíró MI) ugyanígy ellenőrzi.
+- 2026. december 7. óta az új gépek nem tudták letölteni azt a részt, amely megkülönbözteti a hangokat. Most újra működik.
+- **Késő hang a .ts, .mts vagy .m2ts végű videókban.** Régebbi videóeszközzel rendelkező gépeken (például Ubuntu 24.04) a klipek hangja körülbelül 1,4 másodpercet késhetett. A Windows-telepítővel érkező SharkyClips a saját újabb eszközét hozza, ott nem volt ilyen gond.
+- **Az ilyen videóból már elkészült projektek úgy maradnak, ahogy vannak.** Ha késik a hangjuk, előbb töröld a projektet, aztán add hozzá újra a videót. Ha csak újra hozzáadod, a régi projekt nyílik meg a régi hanggal.
+- Egy ilyen videó részét a program visszautasíthatta, vagy késhetett a hangja.
+- A legújabb videóeszközökkel (2026 decembere óta) egyes online videók közepéből vett rész rossz időkkel készülhetett el.
+- Egy WMV-videó része akár 0,8 másodperccel korábban kezdődhetett, mint ahogy a SharkyClips feljegyezte.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Если скачивание речевой модели оборвалось, SharkyClips теперь это замечает и скачивает только недостающее. Звук в видео с окончанием .ts больше не опаздывает.
+
+### Улучшения
+- **Скачивание видно.** Пока речевая модель скачивается, страница говорит об этом и показывает, сколько уже готово.
+- **Понятные слова, если не получилось.** SharkyClips скажет, если интернет не отвечает, диск заполнен или антивирус мог удалить файл.
+- После того как часть видео вырезана или скачана, SharkyClips теперь сравнивает картинку и звук с оригиналом. Если что-то сдвинулось, он пробует другой способ и никогда не оставляет неправильный файл.
+
+### Исправления
+- **Видео, которые всегда останавливались с ошибкой ещё до клипов.** Скачивание речевой модели оборвалось, но SharkyClips считал его полным. Теперь он проверяет каждый файл, скачивает недостающее и продолжает. Откройте видео и нажмите «Повторить»: удалять ничего не нужно.
+- Если закрыть приложение во время этого скачивания, в следующий раз оно продолжится с того же места.
+- Остальные скачивания (смех, голоса, озвучка, видеокарта, ИИ для названий) проверяются так же.
+- С 7 декабря 2026 года новые компьютеры не могли скачать часть, которая различает голоса. Теперь это снова работает.
+- **Звук, который опаздывал в видео с окончанием .ts, .mts или .m2ts.** На компьютерах с более старым видеоинструментом (например, Ubuntu 24.04) звук клипов мог опаздывать примерно на 1,4 секунды. SharkyClips из установщика Windows приносит свой, более новый инструмент, и там этой проблемы не было.
+- **Проекты, которые вы уже сделали из такого видео, остаются как есть.** Если звук в них опаздывает, сначала удалите проект, а потом добавьте видео снова. Если просто добавить его ещё раз, откроется старый проект со старым звуком.
+- Часть такого видео могла быть отклонена, или её звук мог опаздывать.
+- С самыми новыми видеоинструментами (с декабря 2026 года) часть из середины некоторых онлайн-видео могла получиться с неправильным временем.
+- Часть видео WMV могла начинаться раньше, чем записал SharkyClips, — на время до 0,8 секунды.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+إذا انقطع تنزيل نموذج الكلام، يلاحظ SharkyClips ذلك الآن وينزّل الجزء الناقص فقط. ولم يعد الصوت يتأخر في الفيديوهات التي تنتهي بـ .ts.
+
+### تحسينات
+- **ترى التنزيل.** أثناء تنزيل نموذج الكلام، تخبرك الصفحة بذلك وتعرض كم اكتمل منه.
+- **كلمات واضحة عندما لا ينجح الأمر.** يخبرك SharkyClips إذا كان الإنترنت لا يرد، أو كان القرص ممتلئاً، أو ربما حذف برنامج الحماية من الفيروسات الملف.
+- بعد قصّ جزء من فيديو أو تنزيله، يقارن SharkyClips الآن الصورة والصوت بالأصل. إذا تحرك أحدهما، يجرّب طريقة أخرى ولا يحتفظ أبداً بالملف الخطأ.
+
+### إصلاحات
+- **فيديوهات كانت تتوقف دائماً بخطأ قبل إنشاء أي مقطع.** كان تنزيل نموذج الكلام قد انقطع، لكن SharkyClips اعتبره مكتملاً. الآن يفحص كل ملف وينزّل الناقص ويكمل. افتح الفيديو واضغط على «إعادة المحاولة»: لا تحتاج إلى حذف أي شيء.
+- إذا أغلقت التطبيق أثناء هذا التنزيل، فسيكمل في المرة التالية من المكان نفسه.
+- التنزيلات الأخرى (الضحك، الأصوات، الدبلجة، بطاقة الرسوميات، الذكاء الاصطناعي للعناوين) تُفحص بالطريقة نفسها.
+- منذ 7 ديسمبر 2026 لم تكن الأجهزة الجديدة تستطيع تنزيل الجزء الذي يميّز الأصوات. عاد يعمل من جديد.
+- **صوت متأخر في الفيديوهات التي تنتهي بـ .ts أو .mts أو .m2ts.** على الأجهزة التي فيها أداة فيديو أقدم (مثل Ubuntu 24.04) كان صوت المقاطع قد يتأخر نحو 1.4 ثانية. نسخة SharkyClips من مثبّت Windows تأتي بأداتها الأحدث ولم تكن فيها هذه المشكلة.
+- **المشاريع التي أنشأتها من فيديو كهذا تبقى كما هي.** إذا كان صوتها متأخراً، فاحذف المشروع أولاً ثم أضف الفيديو من جديد. إذا أضفته من جديد فقط، يُفتح المشروع القديم بالصوت القديم.
+- كان من الممكن أن يُرفض جزء من فيديو كهذا، أو أن يتأخر صوته.
+- مع أحدث أدوات الفيديو (منذ ديسمبر 2026) كان جزء من وسط بعض الفيديوهات على الإنترنت قد يخرج بأوقات خاطئة.
+- كان جزء من فيديو WMV قد يبدأ قبل الوقت الذي سجّله SharkyClips بما يصل إلى 0.8 ثانية.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+如果语音模型的下载中断了，SharkyClips 现在会发现，并只下载缺少的部分。以 .ts 结尾的视频，声音也不再延迟。
+
+### 改进
+- **可以看到下载进度。** 下载语音模型时，页面会告诉您，并显示完成了多少。
+- **出问题时说得清楚。** 如果网络没有响应、磁盘已满，或者杀毒软件可能删除了文件，SharkyClips 会告诉您。
+- 剪出或下载视频的一段之后，SharkyClips 现在会把画面和声音与原视频比较。如果其中一个错位了，它会换一种方法，绝不保留错误的文件。
+
+### 修复
+- **总是在生成剪辑之前就出错停止的视频。** 语音模型的下载之前中断了，但 SharkyClips 以为已经完成。现在它会检查每个文件，下载缺少的部分，然后继续。打开视频并点击“重试”即可，不需要删除任何东西。
+- 如果在下载过程中关闭应用，下次会从同一位置继续。
+- 其他下载内容（笑声、人声、配音、显卡、标题 AI）也会以同样的方式检查。
+- 从 2026 年 12 月 7 日起，新电脑无法下载用来区分不同人声的部分。现在又可以了。
+- **以 .ts、.mts 或 .m2ts 结尾的视频声音延迟。** 在视频工具较旧的电脑上（例如 Ubuntu 24.04），剪辑的声音可能会晚大约 1.4 秒。用 Windows 安装程序安装的 SharkyClips 自带较新的工具，没有这个问题。
+- **您已经用这类视频创建的项目保持不变。** 如果声音延迟，请先删除项目，再重新添加视频。如果只是重新添加，会打开带有旧声音的旧项目。
+- 这类视频的一段可能会被拒绝，或者声音会延迟。
+- 使用最新的视频工具时（2026 年 12 月起），某些在线视频中间的一段可能会出现错误的时间。
+- WMV 视频的一段可能会比 SharkyClips 记录的时间最多早 0.8 秒开始。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+音声認識モデルのダウンロードが途中で切れていた場合、SharkyClips がそれに気づき、足りない分だけをダウンロードするようになりました。末尾が .ts の動画で音が遅れることもなくなりました。
+
+### 改善
+- **ダウンロードが見えます。** 音声認識モデルをダウンロードしている間、ページにそのことと進み具合が表示されます。
+- **うまくいかないときも分かりやすく。** インターネットの応答がない、ドライブがいっぱい、ウイルス対策ソフトがファイルを削除した可能性がある、という場合にお知らせします。
+- 動画の一部分を切り出したりダウンロードしたりした後、SharkyClips は映像と音を元の動画と比べるようになりました。ずれていれば別の方法を試し、間違ったファイルは残しません。
+
+### 修正
+- **クリップができる前にいつもエラーで止まる動画。** 音声認識モデルのダウンロードが途中で切れていたのに、SharkyClips は完了したと思っていました。今はすべてのファイルを確認し、足りないものをダウンロードして続けます。動画を開いて「もう一度」を押してください。何も削除する必要はありません。
+- このダウンロード中にアプリを閉じても、次回は同じところから続きます。
+- ほかのダウンロード（笑い声、声、吹き替え、グラフィックカード、タイトル用 AI）も同じように確認します。
+- 2026 年 12 月 7 日以降、新しいパソコンでは声を聞き分ける部分をダウンロードできませんでした。また使えるようになりました。
+- **末尾が .ts、.mts、.m2ts の動画で音が遅れる問題。** 古い動画ツールが入ったパソコン（たとえば Ubuntu 24.04）では、クリップの音が約 1.4 秒遅れることがありました。Windows のインストーラー版 SharkyClips は新しいツールを同梱しているため、この問題はありませんでした。
+- **そのような動画からすでに作ったプロジェクトはそのまま残ります。** 音が遅れている場合は、先にプロジェクトを削除してから動画を追加し直してください。追加し直すだけでは、古い音のままの古いプロジェクトが開きます。
+- そのような動画の一部分が受け付けられなかったり、音が遅れたりすることがありました。
+- 最新の動画ツール（2026 年 12 月以降）では、一部のオンライン動画の途中から取った部分の時間が間違うことがありました。
+- WMV 動画の一部分が、SharkyClips の記録より最大 0.8 秒早く始まることがありました。
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Jeśli pobieranie modelu mowy zostało przerwane, SharkyClips teraz to zauważa i pobiera tylko to, czego brakuje. Dźwięk filmów z końcówką .ts już się nie spóźnia.
+
+### Ulepszenia
+- **Widzisz pobieranie.** Gdy model mowy się pobiera, strona o tym mówi i pokazuje, ile już jest gotowe.
+- **Jasne słowa, gdy coś nie działa.** SharkyClips mówi, jeśli internet nie odpowiada, dysk jest pełny albo program antywirusowy mógł usunąć plik.
+- Po wycięciu lub pobraniu fragmentu filmu SharkyClips porównuje teraz obraz i dźwięk z oryginałem. Jeśli coś się przesunęło, próbuje inaczej i nigdy nie zostawia złego pliku.
+
+### Poprawki
+- **Filmy, które zawsze zatrzymywały się z błędem, zanim powstały klipy.** Pobieranie modelu mowy zostało przerwane, ale SharkyClips uważał je za pełne. Teraz sprawdza każdy plik, pobiera to, czego brakuje, i idzie dalej. Otwórz film i naciśnij „Spróbuj ponownie”: niczego nie musisz usuwać.
+- Jeśli zamkniesz aplikację podczas tego pobierania, następnym razem ruszy ono od tego samego miejsca.
+- Pozostałe pobierane części (śmiech, głosy, dubbing, karta graficzna, AI do tytułów) są sprawdzane tak samo.
+- Od 7 grudnia 2026 nowe komputery nie mogły pobrać części, która rozróżnia głosy. Teraz znowu działa.
+- **Dźwięk, który spóźniał się w filmach z końcówką .ts, .mts lub .m2ts.** Na komputerach ze starszym narzędziem wideo (na przykład Ubuntu 24.04) dźwięk klipów mógł się spóźniać o około 1,4 sekundy. SharkyClips z instalatora Windows ma własne, nowsze narzędzie i nie miał tego problemu.
+- **Projekty już zrobione z takiego filmu zostają bez zmian.** Jeśli ich dźwięk się spóźnia, najpierw usuń projekt, a potem dodaj film jeszcze raz. Jeśli tylko dodasz go ponownie, otworzy się stary projekt ze starym dźwiękiem.
+- Fragment takiego filmu mógł zostać odrzucony albo jego dźwięk mógł się spóźniać.
+- Z najnowszymi narzędziami wideo (od grudnia 2026) fragment ze środka niektórych filmów online mógł mieć złe czasy.
+- Fragment filmu WMV mógł zaczynać się nawet 0,8 sekundy wcześniej, niż zapisał SharkyClips.
+
+</details>
 
 ## [1.2.134] - 2026-12-26
 You can now make clips from only a part of a video. Open "Only a part of it", type a start and an end, and leave the rest of a long stream out.

@@ -70,6 +70,17 @@ def test_an_unknown_error_shows_no_english_but_keeps_it_for_the_report(tmp_path)
     assert got["raw"] == "This frobnicator has no sprockets. - Turn it off and on."
 
 
+def test_the_speech_models_four_answers_have_their_own_words(tmp_path):
+    from sharkyclips import models
+
+    got = run(tmp_path, [[e.message, e.hint] for e in (models.offline(), models.no_space(10**9), models.blocked(),
+                                                       models.wrong_file())])
+    assert [g["message"] for g in got] == ["<plainerr.model_net>", "<plainerr.model_disk>", "<plainerr.model_blocked>",
+                                          "<plainerr.model_wrong>"]
+    assert [g["hint"] for g in got] == ["<plainerr.model_net_do>", "<plainerr.model_disk_do>", "<plainerr.model_blocked_do>",
+                                       "<plainerr.model_wrong_do>"]
+
+
 def test_the_sample_has_its_own_words(tmp_path):
     said = ["This is the sample project: it can't be posted.", "Try SharkyClips with a video of your own to post clips."]
     got = run(tmp_path, [said, ["Something else about that.", "", "sample"]])

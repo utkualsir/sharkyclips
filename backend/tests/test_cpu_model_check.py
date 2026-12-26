@@ -24,6 +24,11 @@ def check_on(monkeypatch):
     config.update(cpu_verified={})
 
 
+@pytest.fixture(autouse=True)
+def _no_model_download(monkeypatch):
+    monkeypatch.setattr(transcribe.models, "ready_path", lambda name, mlx=False, again=False: name)  # test_model_files.py
+
+
 def _fake_runs(monkeypatch, crash: set[str]):
     calls: list[str] = []
 

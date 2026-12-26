@@ -36,7 +36,7 @@ from typing import Callable
 import numpy as np
 
 from . import config, languages
-from .downloads import Remote, fetch
+from .downloads import Remote, fetch, is_whole
 from .errors import SharkyClipsError, require_tool
 from .procs import no_window
 from .project import Project, read_json, write_json_atomic
@@ -60,6 +60,9 @@ POCKET = Remote("https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-mod
 POCKET_DIR = "sherpa-onnx-pocket-tts-int8-2026-01-26"
 POCKET_FILES = ("lm_flow.int8.onnx", "lm_main.int8.onnx", "encoder.onnx", "decoder.int8.onnx",
                 "text_conditioner.onnx", "vocab.json", "token_scores.json", "LICENSE")
+POCKET_BYTES = {"lm_flow.int8.onnx": 9_962_530, "lm_main.int8.onnx": 76_341_079, "encoder.onnx": 72_713_165,
+                "decoder.int8.onnx": 22_693_618, "text_conditioner.onnx": 16_388_343, "vocab.json": 69_478,
+                "token_scores.json": 123_616}
 # CC-BY 4.0 asks for credit, a link to the license and a note of changes (1.2.19): exported to
 # ONNX by KevinAHM, then packaged and quantized to int8 by k2-fsa/sherpa-onnx (1.2.20).
 LICENSES = [{"name": "Pocket TTS", "by": "Kyutai", "license": "CC-BY-4.0",
@@ -216,7 +219,7 @@ def model_dir() -> Path:
 
 
 def model_ready() -> bool:
-    return all((model_dir() / f).is_file() for f in POCKET_FILES[:-1])
+    return all(is_whole(model_dir() / f, size) for f, size in POCKET_BYTES.items())
 
 
 def ensure_model(on_progress: ProgressFn | None = None) -> Path:

@@ -229,6 +229,7 @@ def test_install_keeps_going_after_one_part_fails(monkeypatch):
 
 def test_whisper_download_lands_in_the_hf_cache_layout(server, tmp_path, monkeypatch):
     base, h = server
+    commit = "ab" * 20
     blobs = {"config.json": b'{"a": 1}', "model.bin": b"M" * 5000, "tokenizer.json": b"{}",
              "vocabulary.txt": b"a\nb\n", "preprocessor_config.json": b"{}"}
     siblings = []
@@ -238,28 +239,19 @@ def test_whisper_download_lands_in_the_hf_cache_layout(server, tmp_path, monkeyp
         if name == "model.bin":
             sib["lfs"] = {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
         siblings.append(sib)
-        h.files[f"/org/fw-test/resolve/abc123/{name}"] = data
-    h.json_routes["/api/models/org/fw-test?blobs=true"] = {"sha": "abc123", "siblings": siblings}
+        h.files[f"/org/fw-test/resolve/{commit}/{name}"] = data
+    h.json_routes["/api/models/org/fw-test?blobs=true"] = {"sha": commit, "siblings": siblings}
     monkeypatch.setenv("HF_ENDPOINT", base)
-    monkeypatch.setattr(components, "_hf_cache", lambda: tmp_path / "hf")
     import faster_whisper.utils as fwu
+    import huggingface_hub.constants
 
+    monkeypatch.setattr(huggingface_hub.constants, "HF_HUB_CACHE", str(tmp_path / "hf"))
     monkeypatch.setitem(fwu._MODELS, "testmodel", "org/fw-test")
-    present = {"v": False}
-    monkeypatch.setattr(components, "whisper_present", lambda name: present["v"])
     prog = components.Progress([{"id": "whisper", "size_mb": 1}], lambda d: None)
-
-    def fake_present_after(*a, **k):
-        present["v"] = (tmp_path / "hf" / "models--org--fw-test" / "snapshots" / "abc123" / "model.bin").is_file()
-        return present["v"]
-
-    monkeypatch.setattr(components, "whisper_present", lambda name: fake_present_after())
-    present["v"] = False
-    # first call (already there?) must say no: no snapshot yet
     components.install_whisper("testmodel", prog, "whisper", lambda: False)
-    snap = tmp_path / "hf" / "models--org--fw-test" / "snapshots" / "abc123"
+    snap = tmp_path / "hf" / "models--org--fw-test" / "snapshots" / commit
     assert (snap / "model.bin").read_bytes() == blobs["model.bin"]
-    assert (tmp_path / "hf" / "models--org--fw-test" / "refs" / "main").read_text() == "abc123"
+    assert (tmp_path / "hf" / "models--org--fw-test" / "refs" / "main").read_text() == commit
     assert (tmp_path / "hf" / "models--org--fw-test" / "blobs" / hashlib.sha256(blobs["model.bin"]).hexdigest()).is_file()
 
 

@@ -280,8 +280,16 @@ def nvidia_lib_dirs() -> list[Path]:
 
 
 def nvidia_libs_installed() -> dict[str, bool]:
-    names = {d.parent.name for d in nvidia_lib_dirs()}
-    return {"cublas": "cublas" in names, "cudnn": "cudnn" in names}
+    """1.2.135: the library itself must be in the folder, not only the folder (a cleaning program takes single files)."""
+    need = {"cublas": ("cublas64_*.dll", "cublasLt64_*.dll") if os.name == "nt" else ("libcublas.so*", "libcublasLt.so*"),
+            "cudnn": ("cudnn64_*.dll",) if os.name == "nt" else ("libcudnn.so*",)}
+    dirs = nvidia_lib_dirs()
+
+    def there(lib: str) -> bool:
+        return any(all(any(f.is_file() and f.stat().st_size for f in d.glob(p)) for p in need[lib])
+                   for d in dirs if d.parent.name == lib)
+
+    return {lib: there(lib) for lib in need}
 
 
 def setup_cuda_dlls() -> list[Path]:

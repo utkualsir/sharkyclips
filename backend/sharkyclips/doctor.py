@@ -15,7 +15,7 @@ import sys
 from rich.table import Table
 
 from . import config, hardware, smoke
-from .errors import install_hint, pip_hint
+from .errors import SharkyClipsError, install_hint, pip_hint
 from .hardware import BackendPlan
 from .ingest import js_runtimes
 from .procs import no_window, run_streamed
@@ -280,7 +280,7 @@ class Doctor:
 
                 components.install(["cuda"], lambda _d: None)
             else:
-                _pip_install(GPU_FIX_PACKAGES[2:])
+                _pip_install(["--force-reinstall", "--no-deps", *GPU_FIX_PACKAGES[2:]])  # also when only one file is gone
             importlib.invalidate_caches()
             libs = hardware.nvidia_libs_installed()
         missing = [k for k, v in libs.items() if not v]
@@ -293,11 +293,39 @@ class Doctor:
     def _smoke_and_plan(self, hw) -> BackendPlan:
         """Run the real smoke test on the best device; repair / fall back as needed."""
         plan = hardware.choose_plan(hw, "auto", cuda_ok=True)
-        smoke_note = "(first run downloads the 75 MB 'tiny' test model)"
+        smoke_note = "(with the small 'tiny' test model)"
+        from . import models
 
+        # 1.2.135 (#64): without its test model a test says nothing about the graphics card or the CPU
+        mlx = plan.device == "mlx"
+        try:
+            models.ready_path(hardware.MLX_REPOS["tiny"] if mlx else "tiny", mlx=mlx)
+        except SharkyClipsError as exc:
+            self.add("Smoke test", WARN, f"skipped: {exc.message} {exc.hint or ''}")
+            self.add("Chosen backend", OK, f"{plan.label}  [dim]({plan.reason})[/]")
+            return plan
+
+        def test(*args) -> dict:
+            """The quick test; a test model that can't be opened is repaired once (it says nothing about the card)."""
+            res = smoke.run_subprocess(*args)
+            if not res.get("ok") and models.is_file_error(res.get("error") or ""):
+                models.ready_path(hardware.MLX_REPOS["tiny"] if mlx else "tiny", mlx=mlx, again=True)
+                res = smoke.run_subprocess(*args)
+                if not res.get("ok") and models.is_file_error(res.get("error") or ""):
+                    raise models.blocked()
+            return res
+
+        try:
+            return self._test_and_plan(hw, plan, test, smoke_note)
+        except SharkyClipsError as exc:
+            self.add("Smoke test", WARN, f"skipped: {exc.message} {exc.hint or ''}")
+            self.add("Chosen backend", OK, f"{plan.label}  [dim]({plan.reason})[/]")
+            return plan
+
+    def _test_and_plan(self, hw, plan: BackendPlan, test, smoke_note: str) -> BackendPlan:
         if plan.device == "cuda":
             with console.status(f"GPU smoke test on {hw.best_nvidia.name} {smoke_note} ..."):
-                res = smoke.run_subprocess("cuda", plan.compute_type, plan.device_index)
+                res = test("cuda", plan.compute_type, plan.device_index)
             self.add("CUDA available", OK if res.get("cuda_devices") else FAIL,
                      f"{res.get('cuda_devices', 0)} device(s), ctranslate2 "
                      f"{res.get('ctranslate2', _version('ctranslate2'))}")
@@ -307,7 +335,7 @@ class Doctor:
                               "upgrading ctranslate2 + NVIDIA libs and re-testing ...[/]")
                 _pip_install(GPU_FIX_PACKAGES)
                 with console.status("Re-testing GPU ..."):
-                    res = smoke.run_subprocess("cuda", plan.compute_type, plan.device_index)
+                    res = test("cuda", plan.compute_type, plan.device_index)
                 self.notes.append("GPU libraries were upgraded automatically.")
             if res.get("ok"):
                 self.add("Smoke test (GPU)", OK,
@@ -330,7 +358,7 @@ class Doctor:
         if plan.device != "cuda":
             dev, ct = ("mlx", "float16") if plan.device == "mlx" else ("cpu", "int8")
             with console.status(f"Smoke test on {dev.upper()} {smoke_note} ..."):
-                res = smoke.run_subprocess(dev, ct)
+                res = test(dev, ct)
             self.add(f"Smoke test ({dev.upper()})", OK if res.get("ok") else FAIL,
                      f"tiny model on {dev}/{ct} in {res.get('seconds')}s" if res.get("ok")
                      else (res.get("error") or "unknown error")[:300])

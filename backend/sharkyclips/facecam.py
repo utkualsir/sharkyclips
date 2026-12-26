@@ -32,6 +32,7 @@ from pathlib import Path
 import numpy as np
 
 from .clips import Facecam
+from .downloads import is_whole
 from .errors import require_module, require_tool
 
 ANALYSIS_W = 1280  # face detection
@@ -43,6 +44,8 @@ YUNET_NAME = "face_detection_yunet_2023mar.onnx"
 YUNET_URL = ("https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/"
              "face_detection_yunet/" + YUNET_NAME)
 YUNET_SHA256 = "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
+
+YUNET_BYTES = 232_589
 
 _model_lock = threading.Lock()
 
@@ -59,7 +62,7 @@ def ensure_face_model(download: bool = True) -> Path | None:
     """The YuNet model (downloaded once, checked by hash). None = offline: use Haar instead."""
     path = _model_path()
     with _model_lock:
-        if path.is_file():
+        if is_whole(path, YUNET_BYTES):
             return path
         if not download or os.environ.get("SHARKYCLIPS_NO_DOWNLOADS"):
             return None

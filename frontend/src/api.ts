@@ -2563,6 +2563,8 @@ export interface EasyStep {
   key: EasyStepKey;
   status: "done" | "active" | "todo";
   progress: number | null;
+  /** 1.2.135: what the step really does right now, when it isn't the usual (the speech model is being downloaded) */
+  stage?: "downloading_speech";
 }
 
 export interface EasyClip {

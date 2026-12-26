@@ -27,7 +27,7 @@ from typing import Callable
 
 import numpy as np
 
-from . import audio, config, governor, hardware, languages, memory
+from . import audio, config, governor, hardware, languages, memory, models
 from .errors import SharkyClipsError, pip_hint
 from .hardware import MLX_REPOS, MODEL_FALLBACK, BackendPlan, HardwareInfo
 from .models import faster_whisper_model_path, is_cached, mlx_model_path
@@ -136,6 +136,17 @@ class MlxWhisperEngine:
 
         self.plan = plan
         self.repo = mlx_model_path(MLX_REPOS[plan.model])
+        self._open()
+
+    def _open(self) -> None:
+        """Load the weights now (mlx-whisper keeps them for its next call): a broken file shows here, where it can be
+        repaired, not in the middle of the video."""
+        try:
+            import mlx.core as mx
+            from mlx_whisper.transcribe import ModelHolder
+        except ImportError:  # another version of mlx-whisper: it loads them itself
+            return
+        ModelHolder.get_model(self.repo, mx.float16)
 
     @staticmethod
     def _speech_only(samples: np.ndarray) -> tuple[np.ndarray, list[int], list[int]]:
@@ -287,6 +298,29 @@ def fit_to_budget(plan: BackendPlan, hw: HardwareInfo, budget_mb: float | None,
     return plan
 
 
+def _load_or_repair(p: BackendPlan, name: str, mlx: bool):
+    """1.2.135 (#64): a model that can't be opened is checked file by file, what is wrong is downloaded again, and it is
+    opened once more. Then a plain message, never Python's own. Memory and graphics card trouble goes to the caller."""
+    for repaired in (False, True):
+        try:
+            return _load_engine(p)
+        except (SharkyClipsError, governor.JobCancelled):
+            raise
+        except Exception as exc:  # noqa: BLE001
+            if _is_download_error(exc) or (_is_resource_error(exc) and not models.is_file_error(exc)):
+                raise
+            console.print(f"The speech model {p.model} can't be opened: {type(exc).__name__}: {str(exc)[:300]}",
+                          style="yellow", markup=False)
+            if repaired:
+                raise models.blocked() from exc
+            try:
+                models.ready_path(name, mlx, again=True)
+            except SharkyClipsError as no_repair:
+                if no_repair.code == "model_offline" and not models.is_file_error(exc) and is_cached(name, mlx=mlx):
+                    raise models.blocked() from exc  # the model is whole: the internet isn't the trouble
+                raise
+
+
 def _load_from(chain: list[BackendPlan], start: int):
     """Load the first plan in chain[start:] that works. Returns (engine, index)."""
     from . import gpugate
@@ -301,21 +335,19 @@ def _load_from(chain: list[BackendPlan], start: int):
         unload_all()  # an LLM loaded by another SharkyClips process must not share the GPU either
         console.print(f"Loading model [bold]{p.model}[/] ({p.label}) ...")
         mlx = p.backend == "mlx-whisper"
-        if not is_cached(MLX_REPOS[p.model] if mlx else p.model, mlx=mlx):
+        name = MLX_REPOS[p.model] if mlx else p.model
+        if not is_cached(name, mlx=mlx):
             size = {"large-v3": "3.1 GB", "large-v3-turbo": "1.6 GB", "medium": "1.5 GB", "small": "0.5 GB"}.get(p.model, "")
             console.print(f"[dim]First use downloads the model ({size}); it's cached afterwards.[/]")
         try:
-            engine = _load_engine(p)
+            engine = _load_or_repair(p, name, mlx)
             memory.register("whisper", engine)
             return engine, i
         except SharkyClipsError:
             raise
         except Exception as exc:  # noqa: BLE001
             if _is_download_error(exc):
-                raise SharkyClipsError(
-                    f"Could not download Whisper model '{p.model}': {exc}",
-                    "Check your internet connection. Models are downloaded once and then cached "
-                    "in ~/.cache/huggingface.") from exc
+                raise models.offline() from exc
             if not _is_resource_error(exc):
                 raise
             last_exc = exc
@@ -373,11 +405,24 @@ def _verify_gpu_once(hw: HardwareInfo, plan: BackendPlan) -> BackendPlan:
     if config.get("gpu_verified") == fp:
         return plan
     console.print("Checking the GPU once with a quick test ...")
-    res = smoke.run_subprocess("cuda", plan.compute_type, plan.device_index)
+    # 1.2.135: the test process has a time limit and no progress bar, so the model is fetched here, before it
+    test = "tiny"
+    try:
+        models.ready_path(test)
+    except SharkyClipsError:
+        if not is_cached(plan.model):
+            raise
+        test = plan.model  # no internet, but the video's own model is here
+    res = smoke.run_subprocess("cuda", plan.compute_type, plan.device_index, model_name=test)
+    if not res.get("ok") and models.is_file_error(res.get("error") or ""):  # the file, not the graphics card
+        models.ready_path(test, again=True)
+        res = smoke.run_subprocess("cuda", plan.compute_type, plan.device_index, model_name=test)
     if res.get("ok"):
         config.update(gpu_verified=fp, force_cpu=False, force_cpu_reason=None)
         return plan
     reason = res.get("error") or "unknown error"
+    if test != "tiny" and "out of memory" in reason.lower():
+        return plan  # a big model and a busy card: the real load steps down by itself
     return hardware.cpu_plan(hw, warning=(
         f"GPU test failed ({reason[:200]}). Using CPU for now. "
         "Run `python cli.py doctor` - it can repair the GPU libraries automatically."))
@@ -405,6 +450,7 @@ def _verify_cpu_once(hw: HardwareInfo, plan: BackendPlan) -> BackendPlan:
         fp = f"{hw.cpu_name}|ct2={ct2}|{cand.model}|{cand.compute_type}"  # not the threads: the governor changes them
         if verified.get(fp):
             break
+        models.ready_path(cand.model)  # 1.2.135: not in the test process: it has a time limit
         console.print(f"Checking the speech model ({cand.model}) once on this CPU ...")
         res = smoke.run_subprocess("cpu", cand.compute_type, model_name=cand.model,
                                    cpu_threads=cand.cpu_threads or 0, load_only=True, timeout=600)

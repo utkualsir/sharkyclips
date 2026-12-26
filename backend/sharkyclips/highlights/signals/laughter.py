@@ -41,6 +41,8 @@ MODEL_SHA256 = "bec8bfa0af2c20ec3a9e7c6dd6c92d0fb6e96d6b25370ebe7a48e7283a60a02c
 FILE_SHA256 = {"model.int8.onnx": "ff29f39f9fbe637f72535160e9d006d61d872fdab0fce838672265b9b38cf946",
                "class_labels_indices.csv": "cdd1049833c4b86127c2773ac0d14a2754b6a6d0d1798002ed5c66e699708429"}
 
+FILE_BYTES = {"model.int8.onnx": 10_451_715, "class_labels_indices.csv": 14_675}
+
 WINDOW_S = 2.0
 HOP_S = 2.0  # non-overlapping: 2 s resolution is plenty for laughter, and half the work
 GROUPS = {
@@ -58,7 +60,7 @@ def model_dir() -> Path:
 
 
 def model_ready() -> bool:
-    return all((model_dir() / f).is_file() for f in MODEL_FILES)
+    return all(downloads.is_whole(model_dir() / f, FILE_BYTES[f]) for f in MODEL_FILES)
 
 
 def sherpa_installed() -> bool:

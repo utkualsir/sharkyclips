@@ -17,6 +17,7 @@ import threading
 from dataclasses import dataclass
 from pathlib import Path
 
+from .. import downloads
 from ..errors import SharkyClipsError
 
 BASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download/"
@@ -28,19 +29,23 @@ class Model:
     url: str
     sha256: str  # of the model file itself
     size_mb: int
+    size: int  # bytes of the model file itself
     member: str | None = None  # inside a .tar.bz2
 
 
 MODELS: dict[str, Model] = {
     "separator": Model("UVR_MDXNET_9482.onnx", BASE + "source-separation-models/UVR_MDXNET_9482.onnx",
-                       "9d78f8566fa8198065214ab628be1de966a500c57786695aa4b13e2b27a7727d", 30),
+                       "9d78f8566fa8198065214ab628be1de966a500c57786695aa4b13e2b27a7727d", 30, 29_704_738),
     "segmentation": Model("pyannote-segmentation-3.0.onnx",
                           BASE + "speaker-segmentation-models/sherpa-onnx-pyannote-segmentation-3-0.tar.bz2",
-                          "220ad67ca923bef2fa91f2390c786097bf305bceb5e261d4af67b38e938e1079", 7,
+                          "220ad67ca923bef2fa91f2390c786097bf305bceb5e261d4af67b38e938e1079", 7, 5_992_913,
                           member="sherpa-onnx-pyannote-segmentation-3-0/model.onnx"),
     "embedding": Model("wespeaker_en_voxceleb_resnet34_LM.onnx",
-                       BASE + "speaker-recongition-models/wespeaker_en_voxceleb_resnet34_LM.onnx",
-                       "e9848563da86f263117134dfd7ad63c92355b37de492b55e325400c9d9c39012", 26),
+                       # 1.2.135: the release file was replaced on 2026-12-07, so new downloads failed as "damaged".
+                       # The same model (same hash) from its author's repository, in a version that never changes.
+                       "https://huggingface.co/csukuangfj/speaker-embedding-models/resolve/"
+                       "a8055d6daef723a6a4ecf4de233708575bf4994f/wespeaker_en_voxceleb_resnet34_LM.onnx",
+                       "e9848563da86f263117134dfd7ad63c92355b37de492b55e325400c9d9c39012", 26, 26_530_550),
 }
 
 _lock = threading.Lock()
@@ -56,6 +61,10 @@ def path(name: str) -> Path:
     return model_dir() / MODELS[name].file
 
 
+def ready(name: str) -> bool:
+    return downloads.is_whole(path(name), MODELS[name].size)
+
+
 def sherpa_ok() -> bool:
     import importlib.util
 
@@ -63,7 +72,7 @@ def sherpa_ok() -> bool:
 
 
 def available(name: str) -> bool:
-    return sherpa_ok() and path(name).is_file()
+    return sherpa_ok() and ready(name)
 
 
 def ensure(name: str) -> Path:
@@ -71,7 +80,7 @@ def ensure(name: str) -> Path:
     m = MODELS[name]
     dest = path(name)
     with _lock:
-        if dest.is_file():
+        if ready(name):
             return dest
         if os.environ.get("SHARKYCLIPS_NO_DOWNLOADS"):
             raise SharkyClipsError(f"The {name} model isn't downloaded yet.")
@@ -102,4 +111,4 @@ def ensure(name: str) -> Path:
 
 def status() -> dict:
     return {"sherpa": sherpa_ok(),
-            "models": {n: {"ready": path(n).is_file(), "size_mb": m.size_mb} for n, m in MODELS.items()}}
+            "models": {n: {"ready": ready(n), "size_mb": m.size_mb} for n, m in MODELS.items()}}

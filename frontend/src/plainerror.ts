@@ -5,6 +5,10 @@
 import { langNow, tNow } from "./i18n";
 
 const RULES: [RegExp, string][] = [
+  [/speech model couldn't be downloaded/i, "model_net"], // 1.2.135 (#64): models.py's four answers
+  [/free space on the drive for the speech model/i, "model_disk"],
+  [/speech model can't be opened/i, "model_blocked"],
+  [/speech model's file arrived damaged/i, "model_wrong"],
   [/this is the sample project/i, "sample"],
   [/drafts are already waiting in your tiktok/i, "tt_drafts"],
   [/only connected when sharkyclips may send drafts/i, "tt_allow"],

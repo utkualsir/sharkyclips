@@ -56,6 +56,7 @@ STAGES = {
     "Copying video": "copying",
     "Extracting audio": "extracting_audio",
     "Transcribing": "transcribing",
+    "Speech model": "downloading_speech",  # 1.2.135 (#64): the missing part of the speech model
     "Audio event model": "downloading_model",
     "Listening for laughter": "listening",
     "LLM reading": "llm_reading",

@@ -32,6 +32,7 @@ REMOTE = downloads.Remote(
     size=292313120, name="omnilingual-ctc-300m-v2-int8.tar.bz2")
 FILES = {"model.int8.onnx": "e3042b2f3b3ef0af2211bf99d2b4bf94a21f5ac0e9898827e7dd6d003a860e91",
          "tokens.txt": "7d99997ef207ff14c2cfe825f2aa037528ea250113cc3c6392bfe49326884ba6"}
+FILE_BYTES = {"model.int8.onnx": 365_841_453, "tokens.txt": 90_630}
 BLANK = 0
 SPACE = " "
 MAX_SECONDS = 30.0
@@ -54,7 +55,7 @@ def model_dir() -> Path:
 
 
 def ready() -> bool:
-    return all((model_dir() / f).is_file() for f in FILES)
+    return all(downloads.is_whole(model_dir() / f, FILE_BYTES[f]) for f in FILES)
 
 
 def ensure(on_progress=None) -> Path:

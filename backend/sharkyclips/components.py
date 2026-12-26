@@ -43,7 +43,6 @@ USER_AGENT = "SharkyClips-setup"
 
 # Sizes for the plan (offline); the real size comes from the source when the download starts.
 WHISPER_MB = {"tiny": 75, "base": 141, "small": 463, "medium": 1459, "large-v3-turbo": 1546, "large-v3": 2950}
-WHISPER_FILES = ("config.json", "preprocessor_config.json", "model.bin", "tokenizer.json")
 LLM_MB = {"qwen3.5:9b": 6247, "qwen3.5:4b": 3170, "qwen3.5:2b": 2559}
 CUDA_MB = 1250
 OLLAMA_MB = 1772
@@ -115,9 +114,8 @@ def ollama_present() -> bool:
 def llm_present(name: str) -> bool:
     from . import llm
 
-    if llm.server_version(timeout=1.0) is None:
-        return _ollama_manifest_exists(name)
-    return llm.has_model(name)
+    there = _ollama_manifest_exists(name) if llm.server_version(timeout=1.0) is None else llm.has_model(name)
+    return there and not _llm_cut_off(name)
 
 
 def _ollama_manifest_exists(name: str) -> bool:
@@ -126,6 +124,24 @@ def _ollama_manifest_exists(name: str) -> bool:
     repo, _, tag = name.partition(":")
     repo = repo if "/" in repo else f"library/{repo}"
     return (llm.models_dir() / "manifests" / "registry.ollama.ai" / repo / (tag or "latest")).is_file()
+
+
+def _llm_cut_off(name: str) -> bool:
+    """1.2.135: Ollama's list has the model, but one of its files is missing or shorter than it must be."""
+    from . import llm
+    from .downloads import is_whole
+
+    if not llm._is_local_server():
+        return False  # Ollama runs on another computer: its files aren't here
+    repo, _, tag = name.partition(":")
+    repo = repo if "/" in repo else f"library/{repo}"
+    try:
+        m = json.loads((llm.models_dir() / "manifests" / "registry.ollama.ai" / repo / (tag or "latest"))
+                       .read_text(encoding="utf-8"))
+        parts = [(x["digest"].replace(":", "-"), int(x["size"])) for x in (m["config"], *m["layers"])]
+    except (OSError, ValueError, KeyError, TypeError):
+        return False  # kept somewhere else: Ollama knows
+    return not all(is_whole(llm.models_dir() / "blobs" / blob, size) for blob, size in parts)
 
 
 def plan() -> dict:
@@ -320,6 +336,12 @@ def _check_url(url: str) -> None:
     raise SharkyClipsError(f"Refused a download that isn't https: {url[:80]}")
 
 
+def _check_hops(r) -> None:
+    """Every step of a redirect must be https too, not only the last one."""
+    for step in [*r.history, r]:
+        _check_url(step.url)
+
+
 def file_hash(path: Path, algo: str = "sha256", git_blob: bool = False) -> str:
     h = hashlib.new(algo)
     if git_blob:
@@ -337,6 +359,9 @@ def download(url: str, dest: Path, *, sha256: str | None = None, sha1_blob: str 
     A wrong checksum deletes the part file (a new download starts next time)."""
     import requests
 
+    from .models import move_into_place
+    from .vodjoin import is_disk_full
+
     _check_url(url)
     if dest.is_file() and _hash_ok(dest, sha256, sha1_blob):
         if on_bytes:
@@ -345,7 +370,8 @@ def download(url: str, dest: Path, *, sha256: str | None = None, sha1_blob: str 
     dest.parent.mkdir(parents=True, exist_ok=True)
     part = dest.with_name(dest.name + ".part")
     sess = _session()
-    for attempt in range(1, attempts + 1):
+    attempt, best = 0, 0  # broken connections in a row that brought nothing new (a slow line is never given up)
+    while True:
         have = part.stat().st_size if part.is_file() else 0
         if size and have > size:
             part.unlink()
@@ -358,7 +384,7 @@ def download(url: str, dest: Path, *, sha256: str | None = None, sha1_blob: str 
                 if r.status_code not in (200, 206):
                     raise SharkyClipsError(f"Download failed (HTTP {r.status_code}): {url.split('?')[0][-80:]}",
                                            "Check your internet connection and try again.")
-                _check_url(r.url)
+                _check_hops(r)
                 if r.status_code == 200:
                     have = 0  # the server ignored the Range header: start over
                 length = r.headers.get("Content-Length")
@@ -371,19 +397,23 @@ def download(url: str, dest: Path, *, sha256: str | None = None, sha1_blob: str 
                         have += len(chunk)
                         if on_bytes:
                             on_bytes(have, total)
+                    f.flush()
+                    os.fsync(f.fileno())  # a power cut right after the rename must not leave an empty file
             if size is None or have >= size:
                 break
+            raise requests.ConnectionError("the connection ended early")
         except (requests.RequestException, OSError) as exc:
-            if attempt == attempts:
+            attempt, best = (0 if have > best else attempt + 1), max(have, best)
+            if attempt >= attempts or is_disk_full(exc):  # a full disk: waiting doesn't help
                 raise SharkyClipsError(f"Download interrupted: {type(exc).__name__}",
                                        "Check your internet connection and press Download again: "
                                        "it continues where it stopped.") from exc
-            time.sleep(min(20, 2 * attempt))
+            time.sleep(min(20, 2 * attempt + 1))
     if not _hash_ok(part, sha256, sha1_blob):
         part.unlink(missing_ok=True)
-        raise SharkyClipsError(f"The downloaded file {dest.name} is damaged (checksum mismatch) and was deleted.",
+        raise Damaged(f"The downloaded file {dest.name} is damaged (checksum mismatch) and was deleted.",
                                "Press Download again to get a fresh copy.")
-    os.replace(part, dest)
+    move_into_place(part, dest)
     return dest
 
 
@@ -399,66 +429,22 @@ class _Cancelled(Exception):
     pass
 
 
+class Damaged(SharkyClipsError):
+    """Every byte arrived, but it isn't the expected file (its part file is deleted)."""
+
+
 # ------------------------------------------------------------------ installers per component
 
 
-def _hf_cache() -> Path:
-    from huggingface_hub import constants
-
-    return Path(constants.HF_HUB_CACHE)
-
-
 def install_whisper(name: str, prog: Progress, item_id: str, cancelled: Callable[[], bool]) -> None:
-    """Files of the faster-whisper repo into the Hugging Face cache layout, so
-    faster_whisper.utils.download_model(name, local_files_only=True) finds them offline."""
-    from faster_whisper.utils import _MODELS
+    """The speech model into Hugging Face's cache, only the files that are missing or cut off (models.py)."""
+    from . import models
 
     if whisper_present(name):
         prog.finish(item_id, "present")
         return
-    repo = _MODELS.get(name, name)
-    sess = _session()
-    endpoint = os.environ.get("HF_ENDPOINT") or HF_ENDPOINT
-    _check_url(endpoint)
-    r = sess.get(f"{endpoint}/api/models/{repo}?blobs=true", timeout=30)
-    if r.status_code != 200:
-        raise SharkyClipsError(f"Couldn't read the model list from Hugging Face (HTTP {r.status_code}).",
-                               "Check your internet connection and try again.")
-    meta = r.json()
-    commit = meta["sha"]
-    files = [s for s in meta.get("siblings", []) if s["rfilename"] in WHISPER_FILES
-             or s["rfilename"].startswith("vocabulary")]
-    if not any(s["rfilename"] == "model.bin" for s in files):
-        raise SharkyClipsError(f"The model repository {repo} has no model.bin.")
-    total = sum(int(s.get("size") or (s.get("lfs") or {}).get("size") or 0) for s in files)
-    prog.start(item_id, total)
-    base = _hf_cache() / ("models--" + repo.replace("/", "--"))
-    snap = base / "snapshots" / commit
-    done_before = 0
-    for s in files:
-        lfs = s.get("lfs") or {}
-        blob_name = lfs.get("sha256") or s.get("blobId")
-        blob = base / "blobs" / blob_name
-        fsize = int(s.get("size") or lfs.get("size") or 0) or None
-
-        def on_bytes(n: int, _t: int | None, _base: int = done_before) -> None:
-            prog.set(item_id, _base + n)
-
-        download(f"{endpoint}/{repo}/resolve/{commit}/{s['rfilename']}", blob,
-                 sha256=lfs.get("sha256"), sha1_blob=None if lfs else s.get("blobId"),
-                 size=fsize, on_bytes=on_bytes, cancelled=cancelled)
-        done_before += fsize or blob.stat().st_size
-        target = snap / s["rfilename"]
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if not target.is_file():
-            try:
-                os.link(blob, target)  # no extra disk space
-            except OSError:
-                shutil.copyfile(blob, target)
-    (base / "refs").mkdir(parents=True, exist_ok=True)
-    (base / "refs" / "main").write_text(commit, encoding="utf-8")
-    if not whisper_present(name):
-        raise SharkyClipsError(f"The Whisper model '{name}' was downloaded but can't be loaded.")
+    prog.start(item_id)
+    models.ensure(name, on_bytes=lambda n, total: prog.set(item_id, n, total), cancelled=cancelled)
     prog.finish(item_id)
 
 
@@ -630,7 +616,8 @@ def install_llm(name: str, prog: Progress, item_id: str, cancelled: Callable[[],
     from . import llm
 
     llm.ensure_server()
-    if llm.has_model(name):
+    cut_off = _llm_cut_off(name)
+    if llm.has_model(name) and not cut_off:
         prog.finish(item_id, "present")
         return
     total = LLM_MB.get(name, 4000) * MB
@@ -642,7 +629,10 @@ def install_llm(name: str, prog: Progress, item_id: str, cancelled: Callable[[],
         if frac is not None:
             prog.set(item_id, frac * total)
 
-    llm.pull_model(name, cb)
+    if cut_off:  # Ollama takes a file that is there as it is: ours looks at the size and fetches only that one
+        llm.direct_pull(name, cb)
+    else:
+        llm.pull_model(name, cb)
     prog.finish(item_id)
 
 

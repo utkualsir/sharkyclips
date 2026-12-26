@@ -80,6 +80,7 @@ def model(tmp_path, monkeypatch):
     monkeypatch.setattr(laughter, "MODEL_BYTES", len(data))
     monkeypatch.setattr(laughter, "MODEL_SHA256", hashlib.sha256(data).hexdigest())
     monkeypatch.setattr(laughter, "FILE_SHA256", {k: hashlib.sha256(v).hexdigest() for k, v in files.items()})
+    monkeypatch.setattr(laughter, "FILE_BYTES", {k: len(v) for k, v in files.items()})
     monkeypatch.setattr(laughter, "RETRY_S", (0.1,))
     monkeypatch.setattr(laughter, "sherpa_installed", lambda: True)
     monkeypatch.setattr(laughter, "model_dir", lambda: tmp_path / "ced")
