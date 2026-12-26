@@ -251,6 +251,33 @@ def test_a_big_video_is_made_smaller_before_it_is_sent(fake, monkeypatch, tmp_pa
     assert shortsfmt.shrink(src, 1_000_000, tmp_path) is None  # would look bad: the helped way keeps the full quality
 
 
+def test_the_first_try_to_make_it_smaller_is_small_enough(monkeypatch, tmp_path):
+    """1.2.134: the encoder may use up to its whole buffer (2 s) on top of the bitrate. A short clip full of detail was always too
+    big at first, and everything hung on the second try."""
+    import subprocess
+
+    from sharkyclips.errors import require_tool
+    from sharkyclips.procs import no_window
+
+    src = tmp_path / "noise.mp4"
+    subprocess.run([require_tool("ffmpeg", "ffmpeg"), "-y", "-v", "error", "-f", "lavfi", "-i",
+                    "nullsrc=s=1080x1920:r=30:d=4,geq=random(1)*255:128:128", "-f", "lavfi", "-i", "sine=d=4", "-c:v", "libx264",
+                    "-preset", "ultrafast", "-b:v", "40M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", str(src)],
+                   check=True, **no_window())
+    encodes: list = []
+    real = subprocess.Popen
+
+    def popen(cmd, *a, **kw):
+        if "libx264" in cmd:
+            encodes.append(cmd)
+            cmd = [*cmd[:-1], "-threads", "2", cmd[-1]]  # as on a small PC: with many cores the first try just about fitted
+        return real(cmd, *a, **kw)
+
+    monkeypatch.setattr(shortsfmt.subprocess, "Popen", popen)
+    out = shortsfmt.shrink(src, 5_000_000, tmp_path / "small")
+    assert out is not None and 3_000_000 < out.stat().st_size <= 5_000_000 and len(encodes) == 1
+
+
 def test_a_planned_post_goes_out_at_its_time(fake):
     from datetime import datetime, timedelta, timezone
 

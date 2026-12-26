@@ -286,7 +286,8 @@ def shrink(path: Path, max_bytes: int, folder: Path, on_progress=None, check=Non
         return path
     info = probe(path)
     dur = float(info.get("duration") or 0)
-    rate = int(min(SHRINK_MAX_BPS, max_bytes * 8 * 0.94 / max(1.0, dur) - 192_000))
+    # (+1 s: the encoder may use its 2 s buffer on top of the bitrate, which counts in a clip of a few seconds)
+    rate = int(min(SHRINK_MAX_BPS, max_bytes * 8 * 0.94 / (max(1.0, dur) + 1.0) - 192_000))
     if not dur or rate < SHRINK_MIN_BPS:
         return None
     out = folder / f"{path.stem[:60]}-small{max_bytes // 1_000_000}-{st.st_size}-{int(st.st_mtime)}.mp4"
@@ -315,6 +316,8 @@ def shrink(path: Path, max_bytes: int, folder: Path, on_progress=None, check=Non
         if p.returncode == 0 and tmp.is_file() and tmp.stat().st_size <= max_bytes:
             tmp.replace(out)
             return out
+        print(f"Making {path.name} smaller: {tmp.stat().st_size if tmp.is_file() else 0} of {max_bytes} bytes, "
+              f"{r // 1000} kbit/s, ffmpeg answered {p.returncode}")
     tmp.unlink(missing_ok=True)
     return None
 
