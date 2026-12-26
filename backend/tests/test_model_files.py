@@ -87,6 +87,7 @@ def hub(server, tmp_path, monkeypatch):  # noqa: F811
     monkeypatch.setenv("HF_ENDPOINT", base)
     monkeypatch.setattr(huggingface_hub.constants, "HF_HUB_CACHE", str(root))
     monkeypatch.setattr(components.time, "sleep", lambda s: None)
+    monkeypatch.setattr(transcribe.hardware, "gpu_fingerprint", lambda *a: "a card")  # CI has none
     publish(h, TINY, WHISPER)
     return root, h
 
@@ -589,7 +590,6 @@ def test_doctor_repairs_a_damaged_test_model(hub, monkeypatch, device, repairabl
     hw = doctor.hardware.detect_hardware()
     if hw.best_nvidia is None:
         monkeypatch.setattr(type(hw), "best_nvidia", property(lambda s: type("G", (), {"name": "card"})()))
-        monkeypatch.setattr(doctor.hardware, "gpu_fingerprint", lambda *a: "x")
     saved = config.load()
     try:
         config.update(force_cpu=False)
@@ -742,6 +742,20 @@ def test_the_download_has_its_own_step_with_progress(hub):
         set_progress_sink(None)
     size = len(WHISPER["model.bin"])
     assert ("downloading_speech", size, size) in seen
+
+
+def test_no_made_up_time_left_during_the_download(tmp_path, monkeypatch):
+    """The page said "almost done" at 18 % of the download: that time was the clips' only."""
+    from types import SimpleNamespace
+
+    from sharkyclips.web import easy
+
+    job = SimpleNamespace(kind="transcribe", status="running", progress=0.18, stage="downloading_speech")
+    app = SimpleNamespace(jobs=SimpleNamespace(for_project=lambda pid: [job]), llm_available=lambda: False, speeds={"render": 0.3})
+    monkeypatch.setattr(easy, "_app", lambda: app)
+    project = SimpleNamespace(id="p", dir=tmp_path, transcript_path=tmp_path / "t.json", load_meta=lambda: {"duration": 60})
+    steps, eta = easy._steps(project, {}, [], [])
+    assert next(s for s in steps if s["key"] == "transcribe")["stage"] == "downloading_speech" and eta is None
 
 
 # ------------------------------------------------------------------ the other models: a cut-off file is not "there"

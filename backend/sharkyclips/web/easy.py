@@ -899,7 +899,9 @@ def _steps(project: Project, hl: dict, top: list[dict], rstates: list[dict]) -> 
     for s in steps:
         if s["status"] == "done":
             continue
-        frac = 1 - (0 if s.get("stage") else s["progress"] or 0)
+        if s.get("stage"):
+            return steps, None  # a download: its percentage is shown, nobody knows how fast the line will be
+        frac = 1 - (s["progress"] or 0)
         if s["key"] == "transcribe":
             left += max(20.0, est["transcribe"]) * frac
         elif s["key"] == "find":  # + the voice pass: ~1.5x the clips' length on the CPU
