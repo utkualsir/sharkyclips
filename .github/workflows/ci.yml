@@ -23,7 +23,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30  # a hung runner (seen: apt-get) must not burn hours of minutes
+    timeout-minutes: 40  # a hung runner (seen: apt-get) must not burn hours of minutes; Windows needs 25-31 for all tests (1.2.134)
     defaults:
       run:
         shell: bash
