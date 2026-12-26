@@ -9,6 +9,228 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.133] - 2026-12-26
+Fixes for problems you reported: more Twitch and Kick videos download, and a click in the Library opens the clip you clicked.
+
+### Improved
+- When a message only needs a small step from you, like connecting YouTube, it no longer asks you to send a report.
+- Loud moments stay clean. In some clips, short sounds became too loud when the video was saved. The clip as a whole is as loud as before.
+
+### Fixed
+- Two more kinds of Twitch and Kick videos can be downloaded. Before, the download could stop while the parts were put together.
+- When your disk is full, the download says so.
+- Translated captions: when the AI left one line empty, the whole step stopped. Now SharkyClips asks for that line again, or keeps your original text.
+- TikTok: when a new post didn't show up right away, "Try again" could post the clip a second time. Now SharkyClips looks at your TikTok posts first.
+- In the Library, every clip opened its video at the first clip. Now the clip you clicked opens.
+- A word you no longer want bleeped can be corrected in the captions.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Bildirdiğiniz sorunlar düzeltildi: daha fazla Twitch ve Kick videosu iniyor, Kütüphane'de tıkladığınız klip açılıyor.
+
+### İyileştirmeler
+- Bir mesaj sizden yalnızca küçük bir adım istiyorsa (örneğin YouTube'u bağlamak), artık rapor göndermenizi istemiyor.
+- Yüksek sesli anlar temiz kalıyor. Bazı kliplerde kısa sesler, video kaydedilirken fazla yükseliyordu. Klibin genel ses düzeyi aynı.
+
+### Düzeltmeler
+- İki tür Twitch ve Kick videosu daha indirilebiliyor. Önceden parçalar birleştirilirken indirme durabiliyordu.
+- Diskiniz dolduğunda indirme bunu size söylüyor.
+- Çevrilmiş altyazılar: yapay zekâ bir satırı boş bırakınca bütün adım duruyordu. Artık o satır yeniden isteniyor, olmazsa özgün metniniz kalıyor.
+- TikTok: yeni gönderi hemen görünmeyince "Yeniden dene" klibi ikinci kez paylaşabiliyordu. Artık SharkyClips önce TikTok gönderilerinize bakıyor.
+- Kütüphane'de her klip, videosunu ilk klipten açıyordu. Artık tıkladığınız klip açılıyor.
+- Artık biplenmesini istemediğiniz bir kelimeyi altyazıda düzeltebilirsiniz.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Arreglos de problemas que nos contaste: se descargan más vídeos de Twitch y Kick, y la Biblioteca abre el clip en el que haces clic.
+
+### Mejoras
+- Cuando un mensaje solo necesita un pequeño paso tuyo, como conectar YouTube, ya no te pide enviar un informe.
+- Los momentos fuertes suenan limpios. En algunos clips, sonidos cortos quedaban demasiado altos al guardar el vídeo. El volumen general del clip es el mismo.
+
+### Correcciones
+- Se pueden descargar dos tipos más de vídeos de Twitch y Kick. Antes la descarga podía pararse al unir las partes.
+- Cuando tu disco está lleno, la descarga te lo dice.
+- Subtítulos traducidos: si la IA dejaba una línea vacía, se paraba todo el paso. Ahora SharkyClips vuelve a pedir esa línea o deja tu texto original.
+- TikTok: si una publicación nueva no aparecía enseguida, "Reintentar" podía publicar el clip otra vez. Ahora SharkyClips mira primero tus publicaciones de TikTok.
+- En la Biblioteca, cada clip abría su vídeo en el primer clip. Ahora se abre el clip en el que hiciste clic.
+- Una palabra que ya no quieres tapar con un pitido se puede corregir en los subtítulos.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Correções de problemas que você relatou: mais vídeos da Twitch e da Kick são baixados, e a Biblioteca abre o clipe em que você clicou.
+
+### Melhorias
+- Quando uma mensagem só precisa de um pequeno passo seu, como conectar o YouTube, ela não pede mais para enviar um relatório.
+- Os momentos altos ficam limpos. Em alguns clipes, sons curtos ficavam altos demais ao salvar o vídeo. O volume geral do clipe é o mesmo.
+
+### Correções
+- Mais dois tipos de vídeos da Twitch e da Kick podem ser baixados. Antes, o download podia parar na hora de juntar as partes.
+- Quando o seu disco está cheio, o download avisa.
+- Legendas traduzidas: quando a IA deixava uma linha vazia, a etapa inteira parava. Agora o SharkyClips pede essa linha de novo ou mantém o seu texto original.
+- TikTok: quando uma nova publicação não aparecia logo, "Tentar de novo" podia publicar o clipe outra vez. Agora o SharkyClips olha primeiro as suas publicações no TikTok.
+- Na Biblioteca, cada clipe abria o vídeo no primeiro clipe. Agora abre o clipe em que você clicou.
+- Uma palavra que você não quer mais cobrir com o bipe pode ser corrigida nas legendas.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Behebt Probleme, die ihr gemeldet habt: Mehr Videos von Twitch und Kick lassen sich laden, und die Bibliothek öffnet den Clip, den du anklickst.
+
+### Verbessert
+- Wenn eine Meldung nur einen kleinen Schritt von dir braucht, etwa YouTube zu verbinden, bittet sie dich nicht mehr um einen Bericht.
+- Laute Momente bleiben sauber. In manchen Clips wurden kurze Geräusche beim Speichern des Videos zu laut. Insgesamt ist der Clip so laut wie vorher.
+
+### Behoben
+- Zwei weitere Arten von Videos auf Twitch und Kick lassen sich laden. Bisher konnte der Download beim Zusammensetzen der Teile stehen bleiben.
+- Wenn deine Festplatte voll ist, sagt der Download es dir.
+- Übersetzte Untertitel: Ließ die KI eine Zeile leer, hielt der ganze Schritt an. Jetzt fragt SharkyClips nach dieser Zeile noch einmal oder behält deinen Originaltext.
+- TikTok: Wenn ein neuer Beitrag nicht sofort zu sehen war, konnte "Erneut versuchen" den Clip ein zweites Mal posten. Jetzt schaut SharkyClips zuerst in deine Beiträge auf TikTok.
+- In der Bibliothek öffnete jeder Clip sein Video beim ersten Clip. Jetzt öffnet sich der Clip, den du anklickst.
+- Ein Wort, das nicht mehr überpiept werden soll, lässt sich in den Untertiteln korrigieren.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Des problèmes que vous avez signalés sont corrigés : plus de vidéos Twitch et Kick se téléchargent, et la Bibliothèque ouvre le clip sur lequel tu cliques.
+
+### Améliorations
+- Quand un message demande juste une petite action de ta part, comme connecter YouTube, il ne te demande plus d'envoyer un rapport.
+- Les moments forts restent nets. Dans certains clips, des sons courts devenaient trop forts à l'enregistrement de la vidéo. Le volume général du clip ne change pas.
+
+### Corrections
+- Deux autres types de vidéos Twitch et Kick peuvent être téléchargés. Avant, le téléchargement pouvait s'arrêter pendant l'assemblage des morceaux.
+- Quand ton disque est plein, le téléchargement te le dit.
+- Sous-titres traduits : quand l'IA laissait une ligne vide, toute l'étape s'arrêtait. Maintenant, SharkyClips redemande cette ligne ou garde ton texte d'origine.
+- TikTok : quand une nouvelle publication n'apparaissait pas tout de suite, « Réessayer » pouvait publier le clip une deuxième fois. Maintenant, SharkyClips regarde d'abord tes publications TikTok.
+- Dans la Bibliothèque, chaque clip ouvrait sa vidéo au premier clip. Maintenant, c'est le clip sur lequel tu cliques qui s'ouvre.
+- Un mot que tu ne veux plus couvrir d'un bip peut être corrigé dans les sous-titres.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Az általatok jelentett hibák javítása: több Twitch- és Kick-videó tölthető le, és a Könyvtár azt a klipet nyitja meg, amelyikre kattintasz.
+
+### Fejlesztések
+- Ha egy üzenethez csak egy apró lépés kell tőled, például a YouTube összekapcsolása, már nem kér hibajelentést.
+- A hangos pillanatok tiszták maradnak. Néhány klipben a rövid hangok túl hangosak lettek a videó mentésekor. A klip egésze ugyanolyan hangos, mint eddig.
+
+### Javítások
+- Még kétféle Twitch- és Kick-videó tölthető le. Eddig a letöltés megállhatott a részek összeillesztésekor.
+- Ha megtelt a lemezed, a letöltés szól róla.
+- Lefordított feliratok: ha az MI üresen hagyott egy sort, az egész lépés leállt. A SharkyClips most újra elkéri azt a sort, vagy megtartja az eredeti szöveget.
+- TikTok: ha egy új bejegyzés nem jelent meg azonnal, az "Újra" gomb másodszor is közzétehette a klipet. A SharkyClips most előbb megnézi a TikTok-bejegyzéseidet.
+- A Könyvtárban minden klip az első klipnél nyitotta meg a videóját. Most az a klip nyílik meg, amelyikre kattintasz.
+- Az a szó, amelyet már nem szeretnél kisípolni, javítható a feliratban.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Исправлены проблемы, о которых вы сообщили: скачивается больше видео с Twitch и Kick, а Библиотека открывает именно тот клип, на который вы нажали.
+
+### Улучшения
+- Если для сообщения нужен лишь небольшой шаг от вас, например подключить YouTube, оно больше не просит отправить отчёт.
+- Громкие моменты звучат чисто. В некоторых клипах короткие звуки становились слишком громкими при сохранении видео. Общая громкость клипа не изменилась.
+
+### Исправления
+- Можно скачивать ещё два вида видео с Twitch и Kick. Раньше загрузка могла остановиться при соединении частей.
+- Если диск заполнен, загрузка сообщает об этом.
+- Переведённые субтитры: если ИИ оставлял одну строку пустой, весь шаг останавливался. Теперь SharkyClips запрашивает эту строку ещё раз или оставляет исходный текст.
+- TikTok: если новая публикация появлялась не сразу, кнопка «Повторить» могла опубликовать клип второй раз. Теперь SharkyClips сначала смотрит ваши публикации в TikTok.
+- В Библиотеке каждый клип открывал своё видео на первом клипе. Теперь открывается клип, на который вы нажали.
+- Слово, которое больше не нужно заглушать, можно исправить в субтитрах.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+إصلاحات لمشكلات أبلغتم عنها: يمكن تنزيل المزيد من فيديوهات Twitch وKick، والمكتبة تفتح المقطع الذي تنقر عليه.
+
+### تحسينات
+- عندما تحتاج الرسالة منك إلى خطوة صغيرة فقط، مثل ربط YouTube، لم تعد تطلب منك إرسال تقرير.
+- تبقى اللحظات العالية نقية. في بعض المقاطع كانت الأصوات القصيرة تصبح أعلى من اللازم عند حفظ الفيديو. مستوى صوت المقطع كله كما كان.
+
+### إصلاحات
+- يمكن تنزيل نوعين آخرين من فيديوهات Twitch وKick. من قبل كان التنزيل قد يتوقف عند جمع الأجزاء.
+- عندما يمتلئ القرص لديك، يخبرك التنزيل بذلك.
+- الترجمة المكتوبة: عندما كان الذكاء الاصطناعي يترك سطرًا فارغًا، كانت الخطوة كلها تتوقف. الآن يطلب SharkyClips ذلك السطر من جديد، أو يبقي نصك الأصلي.
+- TikTok: عندما لا يظهر المنشور الجديد فورًا، كان زر "إعادة المحاولة" قد ينشر المقطع مرة ثانية. الآن ينظر SharkyClips أولًا إلى منشوراتك على TikTok.
+- في المكتبة كان كل مقطع يفتح الفيديو عند المقطع الأول. الآن يُفتح المقطع الذي نقرت عليه.
+- الكلمة التي لم تعد تريد إخفاءها بصفارة يمكن تصحيحها في الترجمة.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+修复了你们反馈的问题：可以下载更多 Twitch 和 Kick 视频，在媒体库里点击哪个片段就打开哪个。
+
+### 改进
+- 如果提示只需要你做一小步，例如连接 YouTube，就不再请你发送报告。
+- 响亮的时刻保持干净。以前有些片段在保存视频时，短促的声音会变得过响。片段的整体音量不变。
+
+### 修复
+- 又有两种 Twitch 和 Kick 视频可以下载了。以前在拼接各部分时，下载可能会停住。
+- 磁盘已满时，下载会告诉你。
+- 翻译字幕：以前只要 AI 留空一行，整个步骤就会停止。现在 SharkyClips 会重新请求那一行，或者保留你的原文。
+- TikTok：以前新帖子没有马上显示时，“重试”可能会把片段再发一次。现在 SharkyClips 会先查看你的 TikTok 帖子。
+- 以前在媒体库里，每个片段都会从第一个片段打开视频。现在会打开你点击的那个片段。
+- 不想再用哔声遮住的词，可以在字幕里修改了。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+報告いただいた問題を修正しました。ダウンロードできる Twitch と Kick の動画が増え、ライブラリではクリックしたクリップが開きます。
+
+### 改善
+- YouTube の接続のように、少しの操作で解決できるメッセージでは、レポートの送信をお願いしなくなりました。
+- 大きな音の場面もきれいなままです。一部のクリップでは、動画の保存時に短い音が大きくなりすぎていました。クリップ全体の音量は変わりません。
+
+### 修正
+- さらに 2 種類の Twitch と Kick の動画をダウンロードできます。以前は、各部分をつなぐところで止まることがありました。
+- ディスクがいっぱいのときは、ダウンロードがそれを知らせます。
+- 翻訳字幕：AI が 1 行でも空のままにすると、処理全体が止まっていました。今はその行をもう一度求めるか、元の文章を残します。
+- TikTok：新しい投稿がすぐに表示されないとき、「再試行」で同じクリップがもう一度投稿されることがありました。今は先に TikTok の投稿を確認します。
+- ライブラリでは、どのクリップを選んでも動画が最初のクリップから開いていました。今はクリックしたクリップが開きます。
+- ピー音で隠さないことにした単語を、字幕で直せるようになりました。
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Poprawki problemów, które zgłosiliście: da się pobrać więcej filmów z Twitcha i Kicka, a Biblioteka otwiera klip, który klikasz.
+
+### Ulepszenia
+- Gdy komunikat wymaga od ciebie tylko małego kroku, na przykład połączenia YouTube, nie prosi już o wysłanie zgłoszenia.
+- Głośne momenty brzmią czysto. W niektórych klipach krótkie dźwięki stawały się za głośne przy zapisie filmu. Cały klip jest tak samo głośny jak wcześniej.
+
+### Poprawki
+- Można pobrać dwa kolejne rodzaje filmów z Twitcha i Kicka. Wcześniej pobieranie mogło się zatrzymać przy łączeniu części.
+- Gdy dysk jest pełny, pobieranie o tym mówi.
+- Przetłumaczone napisy: gdy AI zostawiała jedną linię pustą, zatrzymywał się cały krok. Teraz SharkyClips prosi o tę linię jeszcze raz albo zostawia twój oryginalny tekst.
+- TikTok: gdy nowy post nie pojawiał się od razu, "Spróbuj ponownie" mogło opublikować klip drugi raz. Teraz SharkyClips najpierw sprawdza twoje posty na TikToku.
+- W Bibliotece każdy klip otwierał swój film na pierwszym klipie. Teraz otwiera się klip, który klikasz.
+- Słowo, którego nie chcesz już wypikać, można poprawić w napisach.
+
+</details>
+
 ## [1.2.132] - 2026-12-25
 You can now connect your TikTok account with one click. Your clips go to TikTok as drafts, and you do the last step on your phone.
 
