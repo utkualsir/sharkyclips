@@ -698,8 +698,10 @@ def _checker(out_lang: str) -> Callable[[dict], list[str]]:
 # ------------------------------------------------------------------ translation
 
 
-def translate_lines(model, lines: list[dict], src: str, dst: str, context: str) -> list[dict]:
-    listing = "\n".join(f"{i + 1}. {x['text']}" for i, x in enumerate(lines))
+def _ask_translation(model, texts: list[str], src: str, dst: str, context: str) -> list[str]:
+    """One question to the AI: the texts in `dst`, "" for every line it gave no text for."""
+    n = len(texts)
+    listing = "\n".join(f"{i + 1}. {t}" for i, t in enumerate(texts))
     prompt = (f"Translate these subtitle lines of a video clip from {lang_name(src)} to {lang_name(dst)}.\n"
               f"Context: {context}\n"
               "Keep the meaning, slang and energy; keep each line short and natural for on-screen "
@@ -708,15 +710,37 @@ def translate_lines(model, lines: list[dict], src: str, dst: str, context: str) 
 
     def check(d: dict) -> list[str]:
         nums = [x["i"] for x in d["lines"]]
-        if nums != list(range(1, len(lines) + 1)):
-            return [f"return exactly {len(lines)} lines numbered 1..{len(lines)} in order"]
-        empty = [x["i"] for x in d["lines"] if not x["text"].strip()]
-        return [f"line {i} is empty" for i in empty]
+        # a line in the middle may be left out (its number is missing); an answer that ends early may have put
+        # two lines together, then every text after them would stand at the wrong time
+        if not nums or nums[0] < 1 or nums[-1] != n or any(b <= a for a, b in zip(nums, nums[1:])):
+            return [f"return exactly {n} lines numbered 1..{n} in order"]
+        return []
 
     data = model.json("You are a professional subtitle translator. Answer only with JSON.", prompt,
                       TRANSLATE_SCHEMA, temperature=0.2, check=check, num_predict=1500)
-    return [{"start": x["start"], "end": x["end"], "text": y["text"].strip()}
-            for x, y in zip(lines, data["lines"])]
+    got = {x["i"]: x["text"].strip() for x in data["lines"]}
+    return [got.get(i + 1, "") for i in range(n)]
+
+
+def translate_lines(model, lines: list[dict], src: str, dst: str, context: str) -> list[dict]:
+    """The subtitle lines in `dst`, times kept. A line the AI left empty is asked again alone (twice at most); when it
+    stays empty it keeps its original text and all the others stay translated (#57)."""
+    out = [""] * len(lines)
+    for attempt in range(3):
+        missing = [i for i, t in enumerate(out) if not t and lines[i]["text"].strip()]
+        if not missing:
+            break
+        try:
+            texts = _ask_translation(model, [lines[i]["text"] for i in missing], src, dst, context)
+        except SharkyClipsError:
+            if attempt == 0:
+                raise
+            break
+        for i, t in zip(missing, texts):
+            out[i] = t
+    if not any(out):
+        raise SharkyClipsError("The AI gave no translation for these captions.", "Try again in a moment.")
+    return [{"start": x["start"], "end": x["end"], "text": t or x["text"]} for x, t in zip(lines, out)]
 
 
 # ------------------------------------------------------------------ main
@@ -1455,7 +1479,7 @@ def regenerate_titles(project: Project, cid: str, description: bool = False) -> 
     hl = read_json(hl_path)
     c = next((x for x in hl["candidates"] if x["id"] == cid), None)
     if c is None or not (c.get("publish") or {}).get("available") or not c.get("llm"):
-        raise SharkyClipsError("Analyze this clip with the LLM first.", f"python cli.py analyze {project.id}")
+        raise SharkyClipsError("Analyze this clip with the LLM first.", f"python cli.py analyze {project.id}", user_fix=True)
     pub = c["publish"]
     out_lang = languages.content_language(None, project)  # #5c: not the clip's old language
     transcript = project.load_transcript()
@@ -1532,7 +1556,7 @@ def _regen_setup(project: Project, cid: str) -> dict:
     hl = read_json(project.dir / "highlights.json")
     c = next((x for x in hl["candidates"] if x["id"] == cid), None)
     if c is None or not (c.get("publish") or {}).get("available") or not c.get("llm"):
-        raise SharkyClipsError("Analyze this clip with the LLM first.", f"python cli.py analyze {project.id}")
+        raise SharkyClipsError("Analyze this clip with the LLM first.", f"python cli.py analyze {project.id}", user_fix=True)
     out_lang = languages.content_language(None, project)
     transcript = project.load_transcript()
     meta = project.load_meta()
