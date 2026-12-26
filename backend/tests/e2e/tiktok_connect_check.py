@@ -15,6 +15,8 @@ import tempfile
 import time
 from pathlib import Path
 
+os.environ.setdefault("SHARKYCLIPS_VOD_COOKIES", "none")  # never this computer's browser cookies (CLAUDE.md rule 7)
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import golden_path as G  # noqa: E402
 

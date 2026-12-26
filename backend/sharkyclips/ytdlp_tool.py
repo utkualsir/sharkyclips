@@ -53,7 +53,9 @@ def cookie_choice() -> dict:
 
 def cookie_opts(url: str) -> dict:
     """yt-dlp options that use the user's sign-in for a YouTube link ({} for every other site / when off)."""
-    if not is_youtube(url):
+    from .browsers import blocked
+
+    if blocked() or not is_youtube(url):
         return {}
     c = cookie_choice()
     if c["file"] and Path(c["file"]).expanduser().is_file():

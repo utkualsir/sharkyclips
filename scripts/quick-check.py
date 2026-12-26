@@ -29,6 +29,8 @@ import time
 import urllib.request
 from pathlib import Path
 
+os.environ.setdefault("SHARKYCLIPS_VOD_COOKIES", "none")  # never this computer's browser cookies (CLAUDE.md rule 7)
+
 ROOT = Path(__file__).resolve().parents[1]
 PY = sys.executable
 SERIAL = {"test_assisted_upload.py", "test_cancel_final.py", "test_governor.py", "test_instance.py",

@@ -6,17 +6,20 @@ user. Tiny test videos come from ffmpeg (testsrc2) when it is installed; without
 are placeholders (the layout doesn't need playable video).
 
 Usage: python frontend/scripts/layout-fixture.py <folder>   -> prints the project id
-Then:   SHARKYCLIPS_HOME=<folder>/home python backend/cli.py serve --port 8799 --no-browser
+Then:   SHARKYCLIPS_HOME=<folder>/home SHARKYCLIPS_VOD_COOKIES=none python backend/cli.py serve --port 8799 --no-browser
 """
 
 from __future__ import annotations
 
 import json
 import math
+import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+os.environ.setdefault("SHARKYCLIPS_VOD_COOKIES", "none")  # never this computer's browser cookies (CLAUDE.md rule 7)
 
 PID = "layout-check-stream-0001"
 N_CANDS = 18

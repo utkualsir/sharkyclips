@@ -35,6 +35,8 @@ import time
 import urllib.request
 from pathlib import Path
 
+os.environ.setdefault("SHARKYCLIPS_VOD_COOKIES", "none")  # never this computer's browser cookies (CLAUDE.md rule 7)
+
 REPO = Path(__file__).resolve().parents[3]
 VERSION_NOW = (REPO / "VERSION").read_text(encoding="utf-8").strip()
 BACKEND = REPO / "backend"

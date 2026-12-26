@@ -8,7 +8,7 @@
 //    moment (plan "samples"). Any drift between the preview and the renderer fails the check.
 //
 //   python frontend/scripts/layout-fixture.py <dir>          (prints the project id)
-//   SHARKYCLIPS_HOME=<dir>/home python backend/cli.py serve --port 8799 --no-browser
+//   SHARKYCLIPS_HOME=<dir>/home SHARKYCLIPS_VOD_COOKIES=none python backend/cli.py serve --port 8799 --no-browser
 //   node frontend/scripts/preview-check.mjs http://127.0.0.1:8799 <project-id> [screenshot-dir]
 //
 // LAYOUT_CHANNEL=msedge uses the installed Edge; CI uses Playwright's Chromium (the fixture's

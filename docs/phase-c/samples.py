@@ -17,6 +17,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+os.environ.setdefault("SHARKYCLIPS_VOD_COOKIES", "none")  # never this computer's browser cookies (CLAUDE.md rule 7)
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 home = Path(os.environ.get("SHARKYCLIPS_HOME") or "")

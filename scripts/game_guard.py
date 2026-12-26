@@ -27,6 +27,8 @@ import sys
 import time
 from pathlib import Path
 
+os.environ.setdefault("SHARKYCLIPS_VOD_COOKIES", "none")  # never this computer's browser cookies (CLAUDE.md rule 7)
+
 ROOT = Path(__file__).resolve().parents[1]
 GUARD_MIN_TESTS = 150  # a few targeted tests stay allowed during a match (light work)
 SAMPLE_S = 3.0  # a lingering LoL process is measured this long

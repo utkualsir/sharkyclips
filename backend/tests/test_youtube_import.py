@@ -57,7 +57,8 @@ def test_login_and_other_sites_keep_their_messages():
     assert ytdlp_tool.classify(BOT, "https://kick.com/x/videos/1", False) is None
 
 
-def test_cookies_only_for_youtube_links(tmp_path):
+def test_cookies_only_for_youtube_links(tmp_path, monkeypatch):
+    monkeypatch.delenv("SHARKYCLIPS_VOD_COOKIES")  # as in a user's own app; only the options, nothing is read
     assert ytdlp_tool.cookie_opts(YT) == {}
     config.update(ytdlp_cookies_browser="firefox")
     assert ytdlp_tool.cookie_opts(YT) == {"cookiesfrombrowser": ("firefox",)}
@@ -74,6 +75,7 @@ def test_cookies_only_for_youtube_links(tmp_path):
 
 
 def test_ingest_passes_cookies_and_raises_the_coded_error(monkeypatch):
+    monkeypatch.delenv("SHARKYCLIPS_VOD_COOKIES")  # as in a user's own app (yt-dlp is a fake here)
     seen: list[dict] = []
 
     class FakeYDL:

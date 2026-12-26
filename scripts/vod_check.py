@@ -22,6 +22,8 @@ import tempfile
 import time
 from pathlib import Path
 
+os.environ.setdefault("SHARKYCLIPS_VOD_COOKIES", "none")  # never this computer's browser cookies (CLAUDE.md rule 7)
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
@@ -115,12 +117,11 @@ def main() -> int:
     ap.add_argument("--set")
     ap.add_argument("--head", type=float, default=60)
     ap.add_argument("--tail", type=float, default=60)
-    ap.add_argument("--cookies", help="none, or a browser key (chrome, edge, opera, operagx, brave, vivaldi, firefox)")
+    ap.add_argument("--cookies", default="none", help="none (default), or a browser key (chrome, edge, opera, operagx, brave, vivaldi, firefox)")
     ap.add_argument("--replace-gone", action="store_true")
     ap.add_argument("--json")
     a = ap.parse_args()
-    if a.cookies:
-        os.environ["SHARKYCLIPS_VOD_COOKIES"] = a.cookies
+    os.environ["SHARKYCLIPS_VOD_COOKIES"] = a.cookies
     os.environ.setdefault("SHARKYCLIPS_VOD_CAPTURE", "1")
     http = vodfetch._http()
     entries = [{"url": u} for u in a.urls]

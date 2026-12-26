@@ -19,6 +19,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+$env:SHARKYCLIPS_VOD_COOKIES = 'none'  # never this computer's browser cookies (CLAUDE.md rule 7)
 $app = Join-Path $env:LOCALAPPDATA 'Programs\SharkyClips'
 $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6B0C8E52-3F0B-4C5E-9E7B-5A1C2D7E8F31}_is1'
 $startMenu = Join-Path ([Environment]::GetFolderPath('Programs')) 'SharkyClips.lnk'

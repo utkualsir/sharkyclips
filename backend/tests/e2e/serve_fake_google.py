@@ -20,6 +20,8 @@ import time
 import urllib.request
 from pathlib import Path
 
+os.environ.setdefault("SHARKYCLIPS_VOD_COOKIES", "none")  # never this computer's browser cookies (CLAUDE.md rule 7)
+
 HERE = Path(__file__).resolve().parent
 BACKEND = HERE.parents[1]
 sys.path.insert(0, str(BACKEND / "tests"))

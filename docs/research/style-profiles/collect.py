@@ -26,6 +26,8 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 
+os.environ.setdefault("SHARKYCLIPS_VOD_COOKIES", "none")  # never this computer's browser cookies (CLAUDE.md rule 7)
+
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "backend"))
 from sharkyclips.titles import profiles  # noqa: E402

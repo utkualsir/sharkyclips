@@ -1,7 +1,7 @@
 // Screenshots of the main screens (docs/redesign.md before / after, design reviews).
 //
 //   python frontend/scripts/layout-fixture.py <dir>       (prints the project id)
-//   SHARKYCLIPS_HOME=<dir>/home python backend/cli.py serve --port 8799 --no-browser
+//   SHARKYCLIPS_HOME=<dir>/home SHARKYCLIPS_VOD_COOKIES=none python backend/cli.py serve --port 8799 --no-browser
 //   node frontend/scripts/screens.mjs http://127.0.0.1:8799 <project-id> <out-dir>
 //
 // env: SHOT_W / SHOT_H (1440x900), SHOT_THEMES (light,dark), SHOT_LANG (en), SHOT_ONLY (names),

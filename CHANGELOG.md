@@ -9,6 +9,36 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## Next version (not released yet)
+
+These fixes are ready and wait for the next version. With that version they move into its own entry (in every language), and this
+part is removed. The app doesn't show it.
+
+### Improved
+- After a part of a video is cut out or downloaded, SharkyClips now compares picture and sound with the original. If one of them moved, it tries another way and never keeps the wrong file.
+
+### Fixed
+- **Sound that came late in videos ending in .ts, .mts or .m2ts.** On computers with an older video tool (for example Ubuntu 24.04), the sound of the clips could come about 1.4 seconds late. SharkyClips from the Windows installer brings its own newer tool and didn't have this problem.
+- **Projects you already made from such a video stay as they are.** If their sound is late, delete the project first and then add the video again. If you only add it again, the old project opens with the old sound.
+- A part of such a video could be refused, or its sound could come late.
+- With the newest video tools (since December 2026), a part from the middle of some online videos could come out with the wrong times.
+- A part of a WMV video could begin up to 0.8 seconds earlier than SharkyClips noted.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Bu düzeltmeler hazır ve sıradaki sürümü bekliyor. O sürümle birlikte kendi kaydına (bütün dillerde) taşınır, bu bölüm silinir. Uygulama bu bölümü göstermez.
+
+### İyileştirmeler
+- Bir videonun bölümü kesildikten veya indirildikten sonra SharkyClips artık görüntüyü ve sesi asıl videoyla karşılaştırır. Biri kaydıysa başka bir yol dener, yanlış dosyayı asla kullanmaz.
+
+### Düzeltmeler
+- **.ts, .mts veya .m2ts ile biten videolarda geç gelen ses.** Daha eski bir video aracı olan bilgisayarlarda (örneğin Ubuntu 24.04) kliplerin sesi yaklaşık 1,4 saniye geç gelebiliyordu. Windows kurulumuyla gelen SharkyClips kendi yeni aracını kullanır, orada bu sorun yoktu.
+- **Böyle bir videodan daha önce oluşturduğunuz projeler olduğu gibi kalır.** Sesleri geç geliyorsa önce projeyi silin, sonra videoyu yeniden ekleyin. Yalnızca yeniden eklerseniz eski proje eski sesiyle açılır.
+- Böyle bir videonun bir bölümü kabul edilmeyebiliyor veya sesi geç gelebiliyordu.
+- En yeni video araçlarıyla (Aralık 2026'dan beri) bazı çevrim içi videoların ortasından alınan bir bölüm yanlış zamanlarla çıkabiliyordu.
+- Bir WMV videosunun bölümü, SharkyClips'in yazdığı zamandan 0,8 saniyeye kadar erken başlayabiliyordu.
+
 ## [1.2.134] - 2026-12-26
 You can now make clips from only a part of a video. Open "Only a part of it", type a start and an end, and leave the rest of a long stream out.
 

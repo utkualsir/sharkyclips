@@ -277,6 +277,7 @@ def test_browser_list_knows_all_seven(monkeypatch, tmp_path):
 
     assert set(assist.ORDER) == {"chrome", "edge", "operagx", "opera", "brave", "vivaldi", "firefox"}
     monkeypatch.setenv("APPDATA", str(tmp_path))
+    monkeypatch.delenv("SHARKYCLIPS_VOD_COOKIES")  # as in a user's own app; only the options, nothing is read
     (tmp_path / "Opera Software" / "Opera GX Stable").mkdir(parents=True)
     if browsers.sys.platform == "win32":
         assert browsers.cookie_opts("operagx") == {

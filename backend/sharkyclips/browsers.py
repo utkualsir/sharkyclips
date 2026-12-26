@@ -54,9 +54,14 @@ def data_dir(key: str) -> Path | None:
     return p if p is not None and p.is_dir() else None
 
 
+def blocked() -> bool:
+    """SHARKYCLIPS_VOD_COOKIES=none (every test and check script): no browser's cookies are read, whatever the settings say."""
+    return os.environ.get("SHARKYCLIPS_VOD_COOKIES") == "none"
+
+
 def cookie_order() -> list[str]:
     """Installed browsers that have a profile to read, default browser first."""
-    if os.environ.get("SHARKYCLIPS_VOD_COOKIES") == "none":
+    if blocked():
         return []
     inst = assist.installed()
     keys = [k for k in assist.ORDER if k in inst and data_dir(k)]
@@ -71,9 +76,9 @@ def setting() -> str:
 
 def cookie_choice() -> str:
     """The browser whose sign-in a Kick / Twitch download uses first: a key, or "none"."""
-    env = os.environ.get("SHARKYCLIPS_VOD_COOKIES", "")
-    if env == "none":
+    if blocked():
         return "none"
+    env = os.environ.get("SHARKYCLIPS_VOD_COOKIES", "")
     v = env if env in assist.BROWSERS else setting()  # env: checks / tests pick one browser
     if v == "none":
         return "none"
@@ -84,7 +89,7 @@ def cookie_choice() -> str:
 
 
 def cookie_opts(key: str) -> dict:
-    if key not in YTDLP_NAME or not data_dir(key):
+    if blocked() or key not in YTDLP_NAME or not data_dir(key):
         return {}
     if key == "operagx":
         return {"cookiesfrombrowser": ("opera", str(data_dir(key)))}
@@ -96,6 +101,8 @@ _cache: dict[str, tuple[float, bool, str]] = {}
 
 def readable(key: str, max_age: float = 600.0) -> tuple[bool, str]:
     """(can yt-dlp read this browser's cookies, why not). Cached for 10 minutes."""
+    if blocked():
+        return False, "turned off"
     hit = _cache.get(key)
     if hit and time.time() - hit[0] < max_age:
         return hit[1], hit[2]

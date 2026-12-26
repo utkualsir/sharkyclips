@@ -41,6 +41,8 @@ import urllib.request
 import winreg
 from pathlib import Path
 
+os.environ.setdefault("SHARKYCLIPS_VOD_COOKIES", "none")  # never this computer's browser cookies (CLAUDE.md rule 7)
+
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "backend"))
 OLD, NEW = "50.0.0", "50.0.1"
@@ -273,6 +275,7 @@ def main() -> int:
                SHARKYCLIPS_QUEUE_HOME=str(root / "queue"), SHARKYCLIPS_UPDATE_API=base + "/api/latest",
                SHARKYCLIPS_ALLOW_LOCAL_HTTP="1", SHARKYCLIPS_UPDATE_CHECK_DELAY="2", SHARKYCLIPS_NO_MIGRATE="1",
                SHARKYCLIPS_LOL_EVENTS="0", SHARKYCLIPS_LOL_DEFAULT_PORT="0", SHARKYCLIPS_TEST_JOBS="1",
+               SHARKYCLIPS_VOD_COOKIES="none",
                BROWSER=str(fake_browser), SHARKYCLIPS_INSTALLER_ARGS="/SCTESTNOICONS=1")
     os.environ["SHARKYCLIPS_HOME"] = str(home)  # this process: the same api token
     app = App(root, env)

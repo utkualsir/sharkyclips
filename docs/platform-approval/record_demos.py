@@ -41,6 +41,8 @@ import urllib.request
 from html import escape
 from pathlib import Path
 
+os.environ.setdefault("SHARKYCLIPS_VOD_COOKIES", "none")  # never this computer's browser cookies (CLAUDE.md rule 7)
+
 REPO = Path(__file__).resolve().parents[2]
 BACKEND = REPO / "backend"
 HERE = Path(__file__).resolve().parent

@@ -13,6 +13,8 @@ import threading
 import time
 from pathlib import Path
 
+os.environ.setdefault("SHARKYCLIPS_VOD_COOKIES", "none")  # never this computer's browser cookies (CLAUDE.md rule 7)
+
 REPO = Path(r"C:\Users\redmo\Desktop\projeler\ClipForge")
 PY = str(REPO / ".venv" / "Scripts" / "python.exe")
 CLI = str(REPO / "backend" / "cli.py")

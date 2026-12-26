@@ -26,6 +26,9 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   `seen_version`) and the **Updates** page (every version, `welcome.release_history`, "New" badge
   until opened, config `updates_seen`) show the block of the UI language, English fallback.
   `test_updates_page.py` checks the format, so write it for users, not developers.
+- Fixes that wait on main without a release stand at the top of CHANGELOG.md under `## Next version (not released yet)` (no
+  brackets: the app, the website and the release notes skip it). The next bump moves them into its entry, in all 12 languages, and
+  removes that part.
 - Build the UI (`npm run build`) AFTER the VERSION bump: the bundle carries the version it was
   built from (`test_committed_ui_build_matches_version` fails otherwise; a build made before the
   bump caused the 1.2.47 / 1.2.49 "updated to an older version" bar).
@@ -123,6 +126,16 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   LLM workers or its browsers, no cancelling its jobs. The only allowed action is rule 3's
   `POST /api/update/restart`, and only when `/api/jobs` shows nothing queued or running.
 
+### 7. Never touch the browsers' cookies (every test, check and lab script)
+
+- No test, check, benchmark or lab script reads the cookies of a browser on this computer, not even to see whether it could.
+  `SHARKYCLIPS_VOD_COOKIES=none` is the switch: the app then reads none at all (Kick / Twitch, YouTube, the check on the Settings page),
+  whatever the settings say (`browsers.blocked`).
+- Every script that imports sharkyclips or starts the app has `os.environ.setdefault("SHARKYCLIPS_VOD_COOKIES", "none")` below its
+  imports, also a throwaway one in the scratchpad; a server started by hand gets it in its command. `scripts/vod_check.py` is "none" too;
+  `--cookies <browser>` only when the owner asks for it in that session.
+- `test_no_browser_cookies.py` checks the scripts, the CI files and the switch itself.
+
 ## Tools
 
 Installed for the user (`--scope user`), not part of the repo. The permanent rules above always win over
@@ -153,7 +166,7 @@ what a skill or agent says (safe deletes, no long jobs, no commit / push / tag o
 - Frontend: `cd frontend && npm run build` (also typechecks), `node scripts/check-i18n.mjs` (every
   key in all 12 locales of `UI_LANGUAGES`: en, tr, es, pt, de, fr, hu, ru, ar, zh, ja, pl; 1.2.98: also flags a sentence left in English and `{placeholders}` English lacks). Commit the rebuilt `frontend/dist`.
 - Layout check (CI job "Layout"): `python frontend/scripts/layout-fixture.py <dir>`, serve with
-  `SHARKYCLIPS_HOME=<dir>/home ... --port 8799`, then `LAYOUT_CHANNEL=msedge node
+  `SHARKYCLIPS_HOME=<dir>/home SHARKYCLIPS_VOD_COOKIES=none ... --port 8799`, then `LAYOUT_CHANNEL=msedge node
   frontend/scripts/layout-check.mjs http://127.0.0.1:8799 <project-id> [shots]` (`LAYOUT_QUICK=1`
   for a fast pass). It fails on overlapping panels, squeezed lists, cut-off content and sideways
   page scroll on every screen at 1024-1920 px, 700-1080 px high and phone width.

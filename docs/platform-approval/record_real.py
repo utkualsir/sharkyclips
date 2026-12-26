@@ -50,6 +50,8 @@ import threading
 import time
 from pathlib import Path
 
+os.environ.setdefault("SHARKYCLIPS_VOD_COOKIES", "none")  # never this computer's browser cookies (CLAUDE.md rule 7)
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import record_demos as D  # noqa: E402 - also puts the backend, its tests and scripts on the path
 

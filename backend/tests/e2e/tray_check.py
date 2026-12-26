@@ -30,6 +30,8 @@ import tempfile
 import time
 from pathlib import Path
 
+os.environ.setdefault("SHARKYCLIPS_VOD_COOKIES", "none")  # never this computer's browser cookies (CLAUDE.md rule 7)
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import window_check as W  # noqa: E402  (Win32 helpers: tree, windows_of, api, wait_for)

@@ -16,10 +16,13 @@ Then transcribe it once (CPU is fine) and save the transcript next to it:
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+os.environ.setdefault("SHARKYCLIPS_VOD_COOKIES", "none")  # never this computer's browser cookies (CLAUDE.md rule 7)
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]

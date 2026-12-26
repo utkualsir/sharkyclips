@@ -16,10 +16,13 @@ diff    matches the clips of two runs (overlap) and lists kept / added / dropped
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import sys
 import time
 from pathlib import Path
+
+os.environ.setdefault("SHARKYCLIPS_VOD_COOKIES", "none")  # never this computer's browser cookies (CLAUDE.md rule 7)
 
 COPY = ("meta.json", "transcript.json", "audio.wav", "markers.json", "chat.json",
         "cache/signals/laughter.npz", "cache/game/scan.json", "cache/game/sounds.json")
