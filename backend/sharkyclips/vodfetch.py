@@ -34,7 +34,6 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -45,6 +44,7 @@ from urllib.parse import urljoin, urlparse
 
 from . import kick
 from .errors import SharkyClipsError
+from .vodjoin import PathFailed, Run, disk_full, is_disk_full, join
 
 UA = kick.UA
 TWITCH_CLIENT_ID = "kimne78kx3ncx6brgo4mv6wki5h1ko"  # the public web player's id (what yt-dlp uses too)
@@ -52,10 +52,6 @@ AD_CLASSES = ("twitch-stitched-ad", "twitch-ad", "twitch-maf-ad", "twitch-ad-qua
 AD_TITLE = re.compile(r"amazon|stitched|(^|\W)ad(s)?(\W|$)|^ad[-_|]", re.I)
 RETRY_STATUS = (403, 405, 408, 425, 429, 500, 502, 503, 504)
 WORKERS = 6
-
-
-class PathFailed(Exception):
-    """This path can't give the right video (the next one is tried)."""
 
 
 def _gql() -> str:
@@ -130,6 +126,10 @@ class Seg:
     url: str
     dur: float
     ad: bool = False
+    span: tuple[int, int] | None = None  # EXT-X-BYTERANGE: (first byte, how many) of a bigger file
+    init: "Seg | None" = None  # EXT-X-MAP: the fMP4 start section this part needs
+    locked: str = ""  # EXT-X-KEY: how the part is encrypted ("" = it isn't)
+    group: int = 0  # goes up at every break (EXT-X-DISCONTINUITY)
 
 
 @dataclass
@@ -153,7 +153,7 @@ class Playlist:
 
 def _attrs(line: str) -> dict[str, str]:
     body = line.split(":", 1)[1] if ":" in line else ""
-    return {k.upper(): v.strip('"') for k, v in re.findall(r'([A-Za-z0-9-]+)=("[^"]*"|[^,]*)', body)}
+    return {k.upper(): v.strip().strip('"') for k, v in re.findall(r'([A-Za-z0-9-]+)=("[^"]*"|[^,]*)', body)}
 
 
 def is_master(text: str) -> bool:
@@ -186,6 +186,16 @@ def _dir_of(url: str) -> str:
     return f"{p.netloc}{p.path.rsplit('/', 1)[0]}"
 
 
+def _span(text: str, url: str, ends: dict[str, int]) -> tuple[int, int] | None:
+    """"<bytes>[@<first byte>]"; without a start it goes on where the last piece of the same file ended."""
+    m = re.fullmatch(r"\s*(\d+)(?:@(\d+))?\s*", text)
+    if not m:
+        return None
+    first = int(m.group(2)) if m.group(2) else ends.get(url, 0)
+    ends[url] = first + int(m.group(1))
+    return first, int(m.group(1))
+
+
 def parse_media(text: str, base: str) -> list[Seg]:
     """The segments of a media playlist, ads marked (see the module notes for the rules)."""
     segs: list[Seg] = []
@@ -193,6 +203,10 @@ def parse_media(text: str, base: str) -> list[Seg]:
     dur, title = 0.0, ""
     in_cue = False
     ad_range = False
+    init: Seg | None = None
+    inits: dict[tuple, Seg] = {}
+    ends: dict[str, int] = {}
+    span_text, locked = "", ""
     for raw in text.splitlines():
         line = raw.strip()
         if not line:
@@ -217,8 +231,22 @@ def parse_media(text: str, base: str) -> list[Seg]:
         elif up.startswith("#EXT-X-DISCONTINUITY") and not up.startswith("#EXT-X-DISCONTINUITY-SEQUENCE"):
             ad_range = False
             groups.append([])
+        elif up.startswith("#EXT-X-MAP"):  # fMP4: what comes before the next parts (it can change on the way)
+            a = _attrs(line)
+            url = urljoin(base, a.get("URI", ""))
+            span = _span(a["BYTERANGE"], url, {}) if a.get("BYTERANGE") else None
+            init = inits.setdefault((url, span), Seg(url, 0.0, span=span)) if a.get("URI") else None
+        elif up.startswith("#EXT-X-KEY"):
+            method = _attrs(line).get("METHOD", "").upper()
+            locked = "" if method in ("", "NONE") else method
+        elif up.startswith("#EXT-X-BYTERANGE"):
+            span_text = line.split(":", 1)[1] if ":" in line else ""
         elif not line.startswith("#"):
-            seg = Seg(urljoin(base, line), dur, ad=in_cue or ad_range or bool(title and AD_TITLE.search(title)))
+            url = urljoin(base, line)
+            seg = Seg(url, dur, ad=in_cue or ad_range or bool(title and AD_TITLE.search(title)),
+                      span=_span(span_text, url, ends) if span_text else None, init=init, locked=locked,
+                      group=len(groups) - 1)
+            span_text = ""
             segs.append(seg)
             groups[-1].append(seg)
             dur, title = 0.0, ""
@@ -417,6 +445,9 @@ def _ytdlp(vod: Vod, max_height: int, cookies: dict, label: str) -> list[Candida
             and f.get("vcodec") != "none" and f.get("url")]
     if not fmts:
         raise PathFailed("yt-dlp found no HLS video")
+    fmts = [f for f in fmts if f.get("acodec") != "none"]
+    if not fmts:  # the sound is a stream of its own there: this way would give a video without sound
+        raise PathFailed("yt-dlp found only video without sound")
     fit = [f for f in fmts if (f.get("height") or 0) <= max_height] or fmts
     best = max(fit, key=lambda f: ((f.get("height") or 0), (f.get("tbr") or 0)))
     return [Candidate(label, best["url"], dict(best.get("http_headers") or {}))]
@@ -526,15 +557,60 @@ def paths(vod: Vod, max_height: int, http) -> list[tuple[str, Callable[[], list[
 # ======================================================================= the download
 
 
+class Protected(PathFailed):
+    """The parts are encrypted (EXT-X-KEY)."""
+
+
+def _ident(seg: Seg) -> str:
+    """What a part is, without its signed link: its path, for a piece of a bigger file which bytes."""
+    path = urlparse(seg.url).path
+    return f"{path}#{seg.span[0]}+{seg.span[1]}" if seg.span else path
+
+
 def _parts_dir(project_dir: Path, pl: Playlist) -> Path:
-    key = hashlib.sha1("\n".join(urlparse(s.url).path for s in pl.content).encode()).hexdigest()[:12]
+    names: list[str] = []
+    init = None
+    for s in pl.content:
+        if s.init is not None and s.init is not init:  # other start section = other video, never the kept parts
+            names.append("map:" + _ident(s.init))
+        init = s.init
+        names.append(_ident(s))
+    key = hashlib.sha1("\n".join(names).encode()).hexdigest()[:12]
     return project_dir / f".vodparts-{key}"
+
+
+def _part_name(i: int, seg: Seg) -> str:
+    return f"{i:06d}.{'m4s' if seg.init is not None else 'ts'}"
+
+
+def _save(r, seg: Seg, tmp: Path, stop: threading.Event) -> int:
+    """The answer's bytes -> tmp. A server that ignores "Range" sends the whole file: only our piece is kept."""
+    skip, want = (seg.span[0] if r.status_code == 200 else 0, seg.span[1]) if seg.span else (0, None)
+    n = 0
+    with open(tmp, "wb") as f:
+        for chunk in r.iter_content(256 * 1024):
+            if stop.is_set():
+                raise PathFailed("stopped")
+            if skip:
+                cut = min(skip, len(chunk))
+                skip, chunk = skip - cut, chunk[cut:]
+            if want is not None:
+                chunk = chunk[:want - n]
+            f.write(chunk)
+            n += len(chunk)
+            if want is not None and n >= want:
+                break
+    if n == 0 or (want is not None and n < want):
+        raise OSError("empty segment")
+    return n
 
 
 def _fetch_segment(http, seg: Seg, dest: Path, headers: dict, stop: threading.Event,
                    refresh: Callable[[], None] | None) -> int:
     if dest.is_file():
         return dest.stat().st_size
+    if seg.span:
+        headers = {**headers, "Range": f"bytes={seg.span[0]}-{seg.span[0] + seg.span[1] - 1}"}
     tmp = dest.with_suffix(".part")
     url = seg.url
     last = ""
@@ -543,16 +619,8 @@ def _fetch_segment(http, seg: Seg, dest: Path, headers: dict, stop: threading.Ev
             raise PathFailed("stopped")
         try:
             r = http.get(url, timeout=60, headers=headers, stream=True)
-            if r.status_code == 200:
-                n = 0
-                with open(tmp, "wb") as f:
-                    for chunk in r.iter_content(256 * 1024):
-                        if stop.is_set():
-                            raise PathFailed("stopped")
-                        f.write(chunk)
-                        n += len(chunk)
-                if n == 0:
-                    raise OSError("empty segment")
+            if r.status_code == 200 or (r.status_code == 206 and seg.span):
+                n = _save(r, seg, tmp, stop)
                 tmp.replace(dest)
                 return n
             last = f"HTTP {r.status_code}"
@@ -567,21 +635,52 @@ def _fetch_segment(http, seg: Seg, dest: Path, headers: dict, stop: threading.Ev
         except PathFailed:
             raise
         except Exception as exc:  # noqa: BLE001 - network: wait and retry
+            if is_disk_full(exc):  # waiting doesn't help, and neither does another way
+                stop.set()
+                tmp.unlink(missing_ok=True)
+                raise disk_full() from exc
             last = type(exc).__name__
         _sleep(min(30.0, 1.5 * 2 ** attempt))
     raise PathFailed(f"a part of the video didn't download ({last})")
+
+
+def _runs(pl: Playlist, files: list[Path], init_at: dict[int, Path]) -> list[Run]:
+    """The parts in pieces that ffmpeg can read in one go (vodjoin.py): a new one where an ad was cut out, and in an
+    fMP4 stream at every break and every new start section."""
+    out: list[Run] = []
+    last: Seg | None = None
+    at = -2
+    kept = iter(files)
+    for k, seg in enumerate(pl.segments):
+        if seg.ad:
+            continue
+        new = last is None or k != at + 1 or seg.init is not last.init or (seg.init is not None and seg.group != last.group)
+        if new:
+            out.append(Run(init_at[id(seg.init)] if seg.init is not None else None, [], []))
+        out[-1].parts.append(next(kept))
+        out[-1].durs.append(seg.dur)
+        last, at = seg, k
+    return out
 
 
 def download(pl: Playlist, project_dir: Path, dest: Path, http=None,
              on_progress: Callable[[float, float], None] = lambda done, total: None,
              reload: Callable[[], Playlist] | None = None) -> Path:
     """The playlist's content segments -> dest (MP4, stream copy). Resumes from the parts folder."""
-    from .errors import require_tool
-
     http = http or _http()
-    parts = _parts_dir(project_dir, pl)
-    parts.mkdir(parents=True, exist_ok=True)
     segs = pl.content
+    if any(s.locked for s in segs):
+        raise Protected("the video is protected (encrypted)")
+    parts = _parts_dir(project_dir, pl)
+    try:
+        parts.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        if is_disk_full(exc):
+            raise disk_full() from exc
+        raise
+    inits = list({id(s.init): s.init for s in segs if s.init is not None}.values())
+    init_at = {id(s): parts / f"init-{k:03d}.mp4" for k, s in enumerate(inits)}
+    files = [parts / _part_name(i, s) for i, s in enumerate(segs)]
     total = sum(s.dur for s in segs)
     stop = threading.Event()
     lock = threading.Lock()
@@ -598,17 +697,17 @@ def download(pl: Playlist, project_dir: Path, dest: Path, http=None,
                 fresh = reload().content
             except Exception:  # noqa: BLE001
                 return
-            by_path = {urlparse(s.url).path: s.url for s in fresh}
-            for s in segs:
+            by_path = {urlparse(s.url).path: s.url for f in fresh for s in (f, f.init) if s is not None}
+            for s in [*segs, *inits]:
                 s.url = by_path.get(urlparse(s.url).path, s.url)
 
-    done = sum(s.dur for i, s in enumerate(segs) if (parts / f"{i:06d}.ts").is_file())
+    done = sum(s.dur for s, f in zip(segs, files) if f.is_file())
     on_progress(done, total)
     pool = ThreadPoolExecutor(max_workers=WORKERS)
     try:
-        futs = {pool.submit(_fetch_segment, http, s, parts / f"{i:06d}.ts", pl.headers, stop,
-                            refresh if reload else None): s
-                for i, s in enumerate(segs) if not (parts / f"{i:06d}.ts").is_file()}
+        jobs = [(s, init_at[id(s)]) for s in inits] + list(zip(segs, files))
+        futs = {pool.submit(_fetch_segment, http, s, f, pl.headers, stop, refresh if reload else None): s
+                for s, f in jobs if not f.is_file()}
         for fut in as_completed(futs):
             fut.result()
             done += futs[fut].dur
@@ -618,31 +717,7 @@ def download(pl: Playlist, project_dir: Path, dest: Path, http=None,
         pool.shutdown(wait=True, cancel_futures=True)
         raise
     pool.shutdown(wait=True)
-    ffmpeg = require_tool("ffmpeg")
-    tmp = dest.with_name(dest.name + ".part")
-    from . import procs
-
-    # No forced "-bsf:a aac_adtstoasc": it fails on sound that isn't AAC (#58, "Invalid argument");
-    # the MP4 muxer inserts it by itself when the sound is ADTS AAC.
-    cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-f", "mpegts", "-i", "pipe:0",
-           "-map", "0:v:0?", "-map", "0:a:0?", "-c", "copy", "-f", "mp4", str(tmp)]
-    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-                            **procs.no_window())
-    try:
-        assert proc.stdin is not None
-        for i in range(len(segs)):
-            with open(parts / f"{i:06d}.ts", "rb") as f:
-                shutil.copyfileobj(f, proc.stdin, 1024 * 1024)
-        proc.stdin.close()
-        err = proc.stderr.read().decode("utf-8", "replace") if proc.stderr else ""
-        rc = proc.wait()
-    except BaseException:
-        proc.kill()
-        raise
-    if rc != 0 or not tmp.is_file():
-        tmp.unlink(missing_ok=True)
-        raise PathFailed(f"the parts couldn't be joined ({err.strip()[-160:]})")
-    tmp.replace(dest)
+    join(_runs(pl, files, init_at), dest, parts, lambda: on_progress(done, total))
     shutil.rmtree(parts, ignore_errors=True)  # the download's own parts folder (resume data), never user files
     return dest
 
@@ -670,6 +745,7 @@ def fetch(vod: Vod, project_dir: Path, max_height: int = 1080, http=None,
     attempts: list[dict] = []
     dest = project_dir / "source.mp4"
     probe = probe or _probe_duration
+    locked = False
     for name, make in paths(vod, max_height, http):
         if attempts:
             status("other_way")
@@ -697,6 +773,7 @@ def fetch(vod: Vod, project_dir: Path, max_height: int = 1080, http=None,
                 download(pl, project_dir, dest, http, on_progress,
                          reload=lambda c=cand: load(http, c.url, max_height, c.headers))
             except PathFailed as exc:
+                locked = locked or isinstance(exc, Protected)
                 attempts.append({"way": cand.name, "result": _short(exc)})
                 console.print(f"[yellow]Download path {cand.name}: {_short(exc)}[/]", soft_wrap=True)
                 continue
@@ -712,6 +789,10 @@ def fetch(vod: Vod, project_dir: Path, max_height: int = 1080, http=None,
             return Result(dest, cand.name, attempts, pl.ads_s)
     if vod.extra.get("restricted") is not None:
         raise vod.extra["restricted"]  # no signed-in browser could open it: the clear message
+    if locked:
+        raise SharkyClipsError("This video is protected by the site, so SharkyClips can't download it.",
+                               "If it is your own video, get the file from the site (or your recording) and drop it into "
+                               "SharkyClips.", code="vod_protected")
     tried = "; ".join(f"{a['way']}: {a['result']}" for a in attempts)[:600]
     raise SharkyClipsError(
         f"SharkyClips tried {len(attempts)} ways, but the site sent no complete copy of this video "
