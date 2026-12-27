@@ -393,8 +393,9 @@ def _resume(pid: int) -> None:
         threading.Thread(target=_wake_again, args=(p, WAKE_AGAIN), name="sharkyclips-wake", daemon=True).start()
 
 
-# after 1.2.137: on macOS (seen on 26.7) a wake-up that comes while the stop is still under way is lost: the process counts
-# as running, but stands still for good. The next wake-up frees it; for one that runs it does nothing. Seconds after the first.
+# after 1.2.137: caught once on macOS 26.7 (a busy CI machine): the wake-up was sent, the process counted as running, but
+# stood still until a second wake-up 26 s later. Why the first had no effect isn't known (19 000 tries didn't bring it back);
+# for a process that runs, another one does nothing. Seconds after the first.
 WAKE_AGAIN: tuple[float, ...] = (0.1, 0.5, 2.0) if platform.system() == "Darwin" else ()
 
 

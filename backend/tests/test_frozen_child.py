@@ -100,8 +100,7 @@ def test_a_child_paused_in_its_last_moment_still_ends(child):
 
 @pytest.fixture
 def lost_wake_up(monkeypatch):
-    """macOS 26, seen on a busy CI machine: the first wake-up comes while the stop is still under way and is lost. The
-    process counts as running, but stands still until the next wake-up."""
+    """Seen on a busy macOS 26 machine: the first wake-up has no effect, the process stands still until the next one."""
     calls, orig = [], psutil.Process.resume
 
     def resume(self):
