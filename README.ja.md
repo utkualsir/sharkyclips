@@ -25,14 +25,14 @@
 <p align="center"><b>動画をドロップするだけで、すぐ投稿できるショート動画に。無料、自分のPCで動作、サブスクなし。</b></p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/%E3%83%90%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3-1.2.135-0E1A33" alt="バージョン 1.2.135"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/%E3%83%90%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3-1.2.136-0E1A33" alt="バージョン 1.2.136"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/%E3%83%A9%E3%82%A4%E3%82%BB%E3%83%B3%E3%82%B9-MIT-0E1A33" alt="MIT ライセンス"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0E1A33" alt="Windows 10 と 11">
   <img src="https://img.shields.io/badge/%E8%A8%80%E8%AA%9E-12-D9B56A" alt="12 言語">
 </p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.135/SharkyClips-Setup-1.2.135.exe"><img src="https://img.shields.io/badge/Windows%20%E7%89%88%E3%82%92%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-%E7%84%A1%E6%96%99-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 版をダウンロード" height="44"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.136/SharkyClips-Setup-1.2.136.exe"><img src="https://img.shields.io/badge/Windows%20%E7%89%88%E3%82%92%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-%E7%84%A1%E6%96%99-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 版をダウンロード" height="44"></a>
 </p>
 <p align="center"><sub>Windows 10 / 11、64 ビット · 約 390 MB · <a href="#インストール">macOS とほかのインストール方法</a> · <a href="https://github.com/utkualsir/sharkyclips/releases/latest">すべてのダウンロード</a></sub></p>
 
@@ -112,11 +112,11 @@ TikTok アカウントを接続すると、動画は下書きとして TikTok �
 
 ### Windows 10 / 11
 
-1. 上のボタンで **SharkyClips-Setup-1.2.135.exe** をダウンロードします（約 390 MB）。
+1. 上のボタンで **SharkyClips-Setup-1.2.136.exe** をダウンロードします（約 390 MB）。
 2. ファイルを開き、**次へ**、続いて **インストール** をクリックします。管理者権限は不要です。
 3. SharkyClips が専用ウィンドウで開きます。言語を聞き、PC をチェックし、その PC に合った AI パーツを一度だけダウンロードします。その後はオフラインで動きます。
 
-**「Windows によって PC が保護されました」と出たら？** SharkyClips はまだ有料のコード署名証明書で署名されていないため、Microsoft SmartScreen が新しいダウンロードに警告を出すことがあります。**詳細情報** をクリックし、**実行** をクリックしてください。ファイルを確認したいときは、PowerShell で `Get-FileHash SharkyClips-Setup-1.2.135.exe` を実行し、[リリースページ](https://github.com/utkualsir/sharkyclips/releases/latest)の `.sha256` ファイルと比べてください。
+**「Windows によって PC が保護されました」と出たら？** SharkyClips はまだ有料のコード署名証明書で署名されていないため、Microsoft SmartScreen が新しいダウンロードに警告を出すことがあります。**詳細情報** をクリックし、**実行** をクリックしてください。ファイルを確認したいときは、PowerShell で `Get-FileHash SharkyClips-Setup-1.2.136.exe` を実行し、[リリースページ](https://github.com/utkualsir/sharkyclips/releases/latest)の `.sha256` ファイルと比べてください。
 
 <p align="center"><img src="docs/screenshots/smartscreen.png" width="560" alt="SmartScreen：「詳細情報」、続いて「実行」をクリック"></p>
 
@@ -167,7 +167,7 @@ League of Legends（試合データ付き）と Delta Force は、ゲーム画�
 
 ## プライバシー
 
-動画、文字起こし、クリップは自分の PC に残ります。SharkyClips のアカウント、トラッキング、広告はありません。SharkyClips がネットにつなぐのは、あなたが頼んだときだけです：動画のダウンロード、AI モデル（1 回だけ）、アップデート、つないだアカウントへの共有。ログイン情報は PC 上に暗号化して保存されます。[プライバシーポリシー](https://utkualsir.github.io/sharkyclips-site/ja/privacy.html)をお読みください。
+動画、文字起こし、クリップは自分の PC に残ります。SharkyClips のアカウント、トラッキング、広告はありません。SharkyClips がネットにつなぐのは、あなたが頼んだときだけです：動画のダウンロード、AI モデル（1 回だけ）、アップデート、つないだアカウントへの共有。ログイン情報は PC 上に暗号化して保存されます。[プライバシーポリシー](https://sharkyclips.com/ja/privacy.html)をお読みください。
 
 ## フィードバック
 
@@ -177,4 +177,4 @@ League of Legends（試合データ付き）と Delta Force は、ゲーム画�
 
 SharkyClips は [MIT ライセンス](LICENSE)です。Whisper、Qwen、Ollama、FFmpeg、yt-dlp などのオープンソースのツールと AI モデルの上に作られています：[それぞれのライセンス](docs/licenses.md)をご覧ください。
 
-<sub>ウェブサイト：[utkualsir.github.io/sharkyclips-site](https://utkualsir.github.io/sharkyclips-site/ja/) · 技術ガイド：[docs/how-it-works.md](docs/how-it-works.md)（英語）· 旧名 ClipForge。</sub>
+<sub>ウェブサイト：[sharkyclips.com](https://sharkyclips.com/ja/) · 技術ガイド：[docs/how-it-works.md](docs/how-it-works.md)（英語）· 旧名 ClipForge。</sub>

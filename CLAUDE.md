@@ -50,7 +50,8 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   `gh workflow run installer.yml --ref main -f release=true`. It waits until CI is green for that commit, makes a
   DRAFT release, attaches the installer, install.sh and the website (+ SHA-256), checks every file and only then
   publishes (this makes the tag): `scripts/release.py`, `test_release_flow.py`. A red step = nothing is public: find the
-  cause, fix it, never "run it until it passes" (only a job that never got a machine is asked for once more).
+  cause, fix it, never "run it until it passes" (only a job that never got a machine is asked for again: start the release once an hour,
+  at most 5 times a day, without asking the owner; then one line to the owner and the same the next day. Never skip that test).
 - Last (1.2.130): `python scripts/release.py readme` downloads the public installer, checks its SHA-256 and only then moves
   the 12 READMEs to the new version; commit + push that. Until then they keep offering the last release that works.
   The updater offers only a strictly higher VERSION (semver) and never goes back.

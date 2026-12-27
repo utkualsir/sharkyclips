@@ -25,14 +25,14 @@
 <p align="center"><b>Suelta un video y recibe Shorts listos para publicar. Gratis, en tu PC, sin suscripciones.</b></p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/versi%C3%B3n-1.2.135-0E1A33" alt="Versión 1.2.135"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/versi%C3%B3n-1.2.136-0E1A33" alt="Versión 1.2.136"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-0E1A33" alt="Licencia MIT"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0E1A33" alt="Windows 10 y 11">
   <img src="https://img.shields.io/badge/idiomas-12-D9B56A" alt="12 idiomas">
 </p>
 
 <p align="center">
-  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.135/SharkyClips-Setup-1.2.135.exe"><img src="https://img.shields.io/badge/Descargar%20para%20Windows-gratis-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Descargar para Windows" height="44"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.136/SharkyClips-Setup-1.2.136.exe"><img src="https://img.shields.io/badge/Descargar%20para%20Windows-gratis-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Descargar para Windows" height="44"></a>
 </p>
 <p align="center"><sub>Windows 10 / 11, 64 bits · unos 390 MB · <a href="#instalación">macOS y otras formas de instalar</a> · <a href="https://github.com/utkualsir/sharkyclips/releases/latest">todas las descargas</a></sub></p>
 
@@ -144,7 +144,7 @@ versión anterior. Tus proyectos y ajustes se conservan.
 
 ### Windows 10 / 11
 
-1. Descarga **SharkyClips-Setup-1.2.135.exe** con el botón de arriba (unos 390 MB).
+1. Descarga **SharkyClips-Setup-1.2.136.exe** con el botón de arriba (unos 390 MB).
 2. Ábrelo y haz clic en **Siguiente** y luego en **Instalar**. No hacen falta permisos de administrador.
 3. SharkyClips se abre en su propia ventana. Te pregunta el idioma, revisa tu PC y descarga una vez
    las partes de IA que le van bien. Después funciona sin conexión.
@@ -152,7 +152,7 @@ versión anterior. Tus proyectos y ajustes se conservan.
 **¿"Windows protegió su PC"?** SharkyClips todavía no está firmado con un certificado de firma de
 código de pago, así que Microsoft SmartScreen puede avisar de una descarga nueva. Haz clic en **Más
 información** y luego en **Ejecutar de todas formas**. Para comprobar el archivo, ejecuta
-`Get-FileHash SharkyClips-Setup-1.2.135.exe` en PowerShell y compáralo con el archivo `.sha256` de la
+`Get-FileHash SharkyClips-Setup-1.2.136.exe` en PowerShell y compáralo con el archivo `.sha256` de la
 [página de la versión](https://github.com/utkualsir/sharkyclips/releases/latest).
 
 <p align="center"><img src="docs/screenshots/smartscreen.png" width="560" alt="SmartScreen: haz clic en Más información y luego en Ejecutar de todas formas"></p>
@@ -227,7 +227,7 @@ Ajustes. Tus proyectos y ajustes se conservan.
 Tus videos, transcripciones y clips se quedan en tu PC. No hay cuenta de SharkyClips, ni rastreo, ni
 anuncios. SharkyClips solo se conecta a internet para lo que tú pides: descargar un video, los modelos
 de IA (una vez), las actualizaciones y compartir en las cuentas que conectaste. Tus inicios de sesión
-se guardan cifrados en tu PC. Lee la [política de privacidad](https://utkualsir.github.io/sharkyclips-site/es/privacy.html).
+se guardan cifrados en tu PC. Lee la [política de privacidad](https://sharkyclips.com/es/privacy.html).
 
 ## Comentarios
 
@@ -240,5 +240,5 @@ Problemas de seguridad: [SECURITY.md](SECURITY.md).
 SharkyClips tiene [licencia MIT](LICENSE). Se basa en herramientas y modelos de IA de código abierto
 como Whisper, Qwen, Ollama, FFmpeg y yt-dlp: consulta [sus licencias](docs/licenses.md).
 
-<sub>Sitio web: [utkualsir.github.io/sharkyclips-site](https://utkualsir.github.io/sharkyclips-site/es/) ·
+<sub>Sitio web: [sharkyclips.com](https://sharkyclips.com/es/) ·
 Guía técnica: [docs/how-it-works.md](docs/how-it-works.md) (en inglés) · Antes se llamaba ClipForge.</sub>
