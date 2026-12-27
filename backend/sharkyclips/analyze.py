@@ -26,6 +26,7 @@ import re
 import time
 import unicodedata
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Callable
 
 from . import config, languages
@@ -1307,7 +1308,8 @@ def _cut_key(mine: dict | None, c: dict, j: dict) -> str:
 
 
 def _bank_key(mine: dict, c: dict) -> str:
-    return f"{mine.get('project_dir') or ''}:{c.get('id') or c.get('rank')}"
+    # the project's id like everywhere else, never where its folder is: the same clip gets the same pick
+    return f"{Path(mine.get('project_dir') or '').name}:{c.get('id') or c.get('rank')}"
 
 
 def _my_titles(model, mine: dict, meta: dict, mode: str, c: dict, transcript: dict, out_lang: str, j: dict, gl,

@@ -275,6 +275,33 @@ def _texts(p):
     return {k: pub.get(k) for k in ("titles", "title_options", "hashtags", "tags", "description", "hook_text")}
 
 
+def test_the_pick_depends_on_the_clip_not_on_the_folder():
+    """1.2.137: the key held the whole path, so the same clip got other titles in another folder (and about 1 run in 80 of the
+    test below failed by the name of its temp folder)."""
+    keys = {analyze._bank_key({"project_dir": d}, {"id": "c01"}) for d in ("/tmp/a/workspace/p1", "/home/b/p1")}
+    assert keys == {"p1:c01"} and analyze._bank_key({"project_dir": "/tmp/a/p2"}, {"id": "c01"}) not in keys
+    assert analyze._bank_key({}, {"rank": 3}) == ":3"
+
+
+def test_a_pentakill_stays_the_main_thing_whatever_the_project_is_called(saved):
+    """The first title is always the pentakill; at most one of the four tells what was said instead."""
+    from sharkyclips.titles.bankfacts import Facts
+
+    f = Facts()
+    f.add("good", "kill", "lol", "multi", "penta", "talk", "tower")
+    f.give("c", "Viktor")
+    assert "champ" in f
+    said = 0
+    for i in range(300):
+        bankpick._save({**bankpick.memory(), "recent": {}})
+        got = [o["situation"] for o in bankpick.titles(saved, f, fmt="short", gid="lol", key=f"p{i}:c01")]
+        assert len(got) == 4 and got[0] in ("penta", "multi"), (i, got)
+        weak = [x for x in got if x not in ("penta", "multi")]
+        assert len(weak) <= 1 and set(weak) <= {"talk"}, (i, got)
+        said += len(weak)
+    assert said <= 15
+
+
 def test_analysis_in_the_guide(monkeypatch, saved):
     _fake(monkeypatch, GuideLLM())
     p = _lol_project("guide-an")
