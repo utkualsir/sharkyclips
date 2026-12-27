@@ -23,6 +23,7 @@ import platform
 import signal
 import subprocess
 import threading
+import time
 import weakref
 
 import psutil
@@ -384,9 +385,30 @@ def _resume(pid: int) -> None:
         return
     _suspended.discard(pid)
     try:
-        psutil.Process(pid).resume()
+        p = psutil.Process(pid)
+        p.resume()
     except (psutil.Error, OSError):
-        pass
+        return
+    if WAKE_AGAIN:
+        threading.Thread(target=_wake_again, args=(p, WAKE_AGAIN), name="sharkyclips-wake", daemon=True).start()
+
+
+# after 1.2.137: on macOS (seen on 26.7) a wake-up that comes while the stop is still under way is lost: the process counts
+# as running, but stands still for good. The next wake-up frees it; for one that runs it does nothing. Seconds after the first.
+WAKE_AGAIN: tuple[float, ...] = (0.1, 0.5, 2.0) if platform.system() == "Darwin" else ()
+
+
+def _wake_again(p: psutil.Process, after: tuple[float, ...]) -> None:
+    t0 = time.monotonic()
+    for s in after:
+        threading.Event().wait(max(0.0, t0 + s - time.monotonic()))
+        with _lock:
+            if p.pid in _suspended:
+                return  # paused again meanwhile: that pause stays
+            try:
+                p.resume()  # (never another process: psutil compares its start time)
+            except (psutil.Error, OSError):
+                return
 
 
 def suspend_all(keep=None) -> int:

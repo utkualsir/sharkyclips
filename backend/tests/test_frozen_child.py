@@ -98,6 +98,42 @@ def test_a_child_paused_in_its_last_moment_still_ends(child):
     assert p.wait(20) == 0
 
 
+@pytest.fixture
+def lost_wake_up(monkeypatch):
+    """macOS 26, seen on a busy CI machine: the first wake-up comes while the stop is still under way and is lost. The
+    process counts as running, but stands still until the next wake-up."""
+    calls, orig = [], psutil.Process.resume
+
+    def resume(self):
+        calls.append(self.pid)
+        if calls.count(self.pid) > 1:
+            orig(self)
+
+    monkeypatch.setattr(procs, "WAKE_AGAIN", (0.05, 0.1))
+    monkeypatch.setattr(psutil.Process, "resume", resume)
+    return calls
+
+
+def test_a_lost_wake_up_is_repeated(child, lost_wake_up):
+    p = procs.track(child("import time; time.sleep(0.5)"))
+    procs.suspend_all()
+    assert _frozen(p)
+    procs.resume_all()
+    assert p.wait(20) == 0
+
+
+def test_a_repeated_wake_up_never_ends_a_new_pause(child, monkeypatch):
+    monkeypatch.setattr(procs, "WAKE_AGAIN", (0.3,))
+    p = procs.track(child())
+    procs.suspend_all()
+    assert _frozen(p)
+    procs.resume_all()
+    procs.suspend_all()  # before the repeated wake-up comes
+    assert _frozen(p)
+    time.sleep(0.8)
+    assert _stopped(p)
+
+
 def test_a_child_is_paused_once_and_goes_on_after_one_resume(child):
     p = procs.track(child())
     procs.suspend_all()
