@@ -9,6 +9,8 @@ Checks, in the order a user goes:
   1. GET /api/youtube: ready (a Google client is built in), mode "shared" (not the own-project guide);
   2. POST /api/youtube/connect {"open": false}: the "Connect" button's flow starts and gives Google's sign-in URL
      (accounts.google.com, the loopback redirect, PKCE, the youtube scope);
+     1.2.136: while the website says Google's places are full (GET /api/youtube/door = "full"), the plain click must be
+     refused with "yt_full" (never Google's error page), and "I was connected before" must still open the sign-in;
   3. GET that URL from Google: the client is real (Google shows its sign-in page, not "invalid_client" /
      "OAuth client was not found" / "deleted_client"). The sign-in itself and "Allow" need a person;
   4. DELETE the flow again (the one-shot listener closes).
@@ -22,6 +24,7 @@ import argparse
 import json
 import os
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -63,11 +66,22 @@ def main() -> int:
     if token is None:
         cands = [p for p in Path(a.home).glob("*token*") if p.is_file() and p.stat().st_size < 200]
         token = cands[0].read_text(encoding="utf-8").strip() if cands else None
-    flow = _req(base, "POST", "/api/youtube/connect", token, {"open": False})
+    door = _req(base, "GET", "/api/youtube/door", token).get("state")
+    out["door"], body, refused = door, {"open": False}, True
+    if door == "full":
+        try:
+            flow = _req(base, "POST", "/api/youtube/connect", token, body)
+            refused = False  # it would have sent a new user to Google's error page
+            _req(base, "DELETE", f"/api/youtube/connect/{flow.get('id')}", token)
+        except urllib.error.HTTPError as e:
+            refused = json.loads(e.read().decode("utf-8")).get("code") == "yt_full"
+        body["before"] = True
+    flow = _req(base, "POST", "/api/youtube/connect", token, body)
     url = str(flow.get("url") or "")
     q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
     out["auth_host"] = urllib.parse.urlsplit(url).hostname
     checks = {
+        "full_is_said": refused,
         "google_host": out["auth_host"] == "accounts.google.com",
         "loopback": (q.get("redirect_uri") or [""])[0].startswith("http://127.0.0.1:"),
         "pkce": (q.get("code_challenge_method") or [""])[0] == "S256",
