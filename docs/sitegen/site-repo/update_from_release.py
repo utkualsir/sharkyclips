@@ -31,9 +31,7 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parents[1]
 APP_REPO = "utkualsir/sharkyclips"
-KEEP = {".git", ".github", "README.md", ".nojekyll", "CNAME", "status.json"}  # CNAME = the custom domain: without it the site
-# goes dark. status.json (1.2.136, sharkyclips.com only) = may new people connect YouTube: changed by hand in the site repo,
-# read by the app (ytdoor.py); no release may ever touch it
+KEEP = {".git", ".github", "README.md", ".nojekyll", "CNAME"}  # CNAME = the custom domain: without it the site goes dark
 OLD = {"url": "https://utkualsir.github.io/sharkyclips-site/", "zip": "website"}
 # what the site is made of: anything else in the zip is refused
 ALLOWED = re.compile(r"^[A-Za-z0-9_\-./]+\.(html|css|json|xml|txt|svg|png|ico|webp|webm|mp4|vtt|woff2|jpg)$")

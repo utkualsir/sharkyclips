@@ -45,8 +45,8 @@
 1. **Drop** a video file, or paste a Kick, Twitch or YouTube link.
 2. **Clips appear.** SharkyClips finds the best moments, cuts them to 9:16 with captions, bleeps
    swear words and writes the titles. The best clips come ticked.
-3. **Share.** Untick what you don't want and press Share. A connected YouTube account uploads by itself. For
-   TikTok, Instagram and YouTube without a connected account, everything is made ready for you.
+3. **Share.** Untick what you don't want and press Share. YouTube uploads by itself; TikTok and
+   Instagram open their upload page filled in for you.
 
 ## Features
 
@@ -54,13 +54,11 @@
 No account, no subscription, no watermark and no clip limits. Speech recognition, the AI that writes
 the titles and the video editing all run on your own PC. Your videos stay there.
 
-### One Share button, everything ready to post
-YouTube: one click if your account is connected. Google takes no new connections right now, so for
-new users everything is made ready and the last step is theirs. TikTok, Instagram, Facebook: the
-video, the cover and the text are ready, and the last step is yours. If you connect your own free
-Zernio account, Instagram and TikTok are posted automatically too. Zernio is another company's
-service and optional: your first two accounts are free there, and the video passes through its
-server on the way.
+### Share: one click for YouTube, filled in for TikTok and Instagram
+YouTube: one click. TikTok, Instagram, Facebook: the video, the cover and the text are ready, and
+the last step is yours. If you connect your own free Zernio account, Instagram and TikTok are posted
+automatically too. Zernio is another company's service and optional: your first two accounts are
+free there, and the video passes through its server on the way.
 
 If you connect your TikTok account, the video goes to TikTok as a draft: you copy the text here,
 paste it in TikTok on your phone and post it there. The sign-in to TikTok and Instagram passes
@@ -193,14 +191,12 @@ No. Everything is made on your PC. A clip only leaves your PC when you share it 
 connected yourself.
 
 **Does it post to TikTok and Instagram by itself?**
-YouTube: one click if your account is connected. Google takes no new connections right now, so for
-new users everything is made ready and the last step is theirs. TikTok, Instagram, Facebook: the
-video, the cover and the text are ready, and the last step is yours. If you connect your own free
-Zernio account, Instagram and TikTok are posted automatically too. SharkyClips' Google app is still
-waiting for Google's verification, so Google may show a warning screen before you allow it. While
-the app is in Google's test mode, Google lets at most 100 people connect with it. If you can't
-connect, use your own free Google project instead: Settings > YouTube > **Advanced: use your own
-Google project**. It has its own limits.
+YouTube: one click. TikTok, Instagram, Facebook: the video, the cover and the text are ready, and
+the last step is yours. If you connect your own free Zernio account, Instagram and TikTok are posted
+automatically too. SharkyClips' Google app is still waiting for Google's verification, so Google may
+show a warning screen before you allow it. While the app is in Google's test mode, Google lets at
+most 100 people connect with it. If you can't connect, use your own free Google project instead:
+Settings > YouTube > **Advanced: use your own Google project**. It has its own limits.
 
 If you connect your TikTok account, the video goes to TikTok as a draft: you copy the text here,
 paste it in TikTok on your phone and post it there.

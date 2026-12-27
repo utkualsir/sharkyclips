@@ -93,7 +93,7 @@
       "Balra a stream, jobbra a kész klip: 9:16-os, felirattal.",
       "A klip a szavakkal kezdődik és ér véget, egy mondat sem marad félbe.",
       "Minden klip címet és pontszámot kap, a legjobbak kerülnek felülre.",
-      "Egy ablak a YouTube-hoz, a TikTokhoz és az Instagramhoz: minden posztolásra kész."
+      "YouTube egy kattintással. TikTok és Instagram: posztolásra kész."
     ],
     "gallery": [
       {
@@ -104,7 +104,7 @@
       {
         "img": "share",
         "alt": "A Megosztás ablak YouTube-bal, TikTokkal és Instagrammal, mindegyikhez szöveggel",
-        "cap": "Egyetlen Megosztás gomb, minden posztolásra kész."
+        "cap": "Egy kattintás a YouTube-ra, a többi posztolásra kész."
       },
       {
         "img": "quick-pick",
@@ -127,7 +127,7 @@
       {
         "icon": "share",
         "h": "Egy Megosztás gomb",
-        "p": "YouTube: egy kattintás, ha a fiók csatlakoztatva van. A Google most nem fogad új csatlakozást, ezért az új felhasználóknak mindent előkészítünk, az utolsó lépés az övék. TikTok, Instagram, Facebook: a videó, a borító és a szöveg készen áll, az utolsó lépés a tiéd. Ha bekötöd a saját ingyenes Zernio-fiókodat, az Instagramra és a TikTokra is automatikusan megy ki. Ha csatlakoztatod a TikTok-fiókodat, a videó piszkozatként kerül a TikTokra: itt kimásolod a szöveget, a telefonodon beilleszted a TikTokba, és ott teszed közzé."
+        "p": "YouTube: egy kattintás. TikTok, Instagram, Facebook: a videó, a borító és a szöveg készen áll, az utolsó lépés a tiéd. Ha bekötöd a saját ingyenes Zernio-fiókodat, az Instagramra és a TikTokra is automatikusan megy ki. Ha csatlakoztatod a TikTok-fiókodat, a videó piszkozatként kerül a TikTokra: itt kimásolod a szöveget, a telefonodon beilleszted a TikTokba, és ott teszed közzé."
       },
       {
         "icon": "puzzle",
@@ -348,12 +348,12 @@
       {
         "id": "share",
         "eyebrow": "Megosztás",
-        "h": "Egyetlen Megosztás gomb, minden posztolásra kész",
-        "p": "YouTube: egy kattintás, ha a fiók csatlakoztatva van. A Google most nem fogad új csatlakozást, ezért az új felhasználóknak mindent előkészítünk, az utolsó lépés az övék. TikTok, Instagram, Facebook: a videó, a borító és a szöveg készen áll, az utolsó lépés a tiéd. Ha bekötöd a saját ingyenes Zernio-fiókodat, az Instagramra és a TikTokra is automatikusan megy ki. Ha csatlakoztatod a TikTok-fiókodat, a videó piszkozatként kerül a TikTokra: itt kimásolod a szöveget, a telefonodon beilleszted a TikTokba, és ott teszed közzé.",
+        "h": "Egy kattintás a YouTube-ra, a többi posztolásra kész",
+        "p": "YouTube: egy kattintás. TikTok, Instagram, Facebook: a videó, a borító és a szöveg készen áll, az utolsó lépés a tiéd. Ha bekötöd a saját ingyenes Zernio-fiókodat, az Instagramra és a TikTokra is automatikusan megy ki. Ha csatlakoztatod a TikTok-fiókodat, a videó piszkozatként kerül a TikTokra: itt kimásolod a szöveget, a telefonodon beilleszted a TikTokba, és ott teszed közzé.",
         "items": [
           "Szöveg minden platformhoz, ellenőrzött korlátokkal",
           "Megosztás most, vagy válassz időpontot",
-          "A csatlakoztatott YouTube-fiókra a klipek maguktól felkerülnek",
+          "A YouTube-ra magától feltölt, miután bekötötted",
           "Előzmények a megosztottakról, hogy semmi ne kerüljön ki kétszer"
         ],
         "img": "share",
@@ -583,7 +583,7 @@
       {
         "id": "google",
         "q": "Hogyan kötöm be a YouTube-ot? Mi az a 100 felhasználós korlát?",
-        "a": "<p>A SharkyClipsben nyisd meg a Beállításokat, nyomd meg a YouTube melletti <b>Csatlakoztatás</b> gombot, jelentkezz be a Google-be, és nyomd meg az Engedélyezést. Ezután a Megosztás magától feltölt a YouTube-ra.</p><p>A SharkyClips Google-bejelentkezése még a Google ellenőrzésére vár. Addig a Google először figyelmeztető képernyőt mutathat, és a beépített bejelentkezést legfeljebb <b>100 ember</b> használhatja, akik osztoznak a YouTube napi feltöltési keretén. Ha elérsz egy korlátot, kösd be inkább a saját ingyenes Google-projektedet (következő kérdés).</p><p><b>Most mind a 100 hely betelt, ezért új fiók addig nem csatlakoztatható, amíg a Google be nem fejezi az ellenőrzést.</b> Megosztani így is tudsz: a SharkyClips előkészíti a videót és a szövegeket, megnyitja a YouTube feltöltő oldalát, és ott te nyomod meg a Közzétételt. A már csatlakoztatott fiókok tovább működnek.</p>"
+        "a": "<p>A SharkyClipsben nyisd meg a Beállításokat, nyomd meg a YouTube melletti <b>Csatlakoztatás</b> gombot, jelentkezz be a Google-be, és nyomd meg az Engedélyezést. Ezután a Megosztás magától feltölt a YouTube-ra.</p><p>A SharkyClips Google-bejelentkezése még a Google ellenőrzésére vár. Addig a Google először figyelmeztető képernyőt mutathat, és a beépített bejelentkezést legfeljebb <b>100 ember</b> használhatja, akik osztoznak a YouTube napi feltöltési keretén. Ha elérsz egy korlátot, kösd be inkább a saját ingyenes Google-projektedet (következő kérdés).</p>"
       },
       {
         "id": "google-setup",
@@ -618,7 +618,7 @@
       {
         "id": "posting",
         "q": "Helyettem posztol TikTokra és Instagramra?",
-        "a": "<p>YouTube: egy kattintás, ha a fiók csatlakoztatva van. A Google most nem fogad új csatlakozást, ezért az új felhasználóknak mindent előkészítünk, az utolsó lépés az övék. TikTok, Instagram, Facebook: a videó, a borító és a szöveg készen áll, az utolsó lépés a tiéd. Ha bekötöd a saját ingyenes Zernio-fiókodat, az Instagramra és a TikTokra is automatikusan megy ki.</p><p>Ha csatlakoztatod a TikTok-fiókodat, a videó piszkozatként kerül a TikTokra: itt kimásolod a szöveget, a telefonodon beilleszted a TikTokba, és ott teszed közzé. A TikTok- és Instagram-bejelentkezés egy kis szolgáltatásunkon megy át, amely semmit sem tárol; a videóid soha nem mennek át rajta.</p><p>A Zernio egy másik cég szolgáltatása, és nem kötelező: ott az első két fiók ingyenes, a videó pedig az ő szerverükön halad át.</p>"
+        "a": "<p>YouTube: egy kattintás. TikTok, Instagram, Facebook: a videó, a borító és a szöveg készen áll, az utolsó lépés a tiéd. Ha bekötöd a saját ingyenes Zernio-fiókodat, az Instagramra és a TikTokra is automatikusan megy ki.</p><p>Ha csatlakoztatod a TikTok-fiókodat, a videó piszkozatként kerül a TikTokra: itt kimásolod a szöveget, a telefonodon beilleszted a TikTokba, és ott teszed közzé. A TikTok- és Instagram-bejelentkezés egy kis szolgáltatásunkon megy át, amely semmit sem tárol; a videóid soha nem mennek át rajta.</p><p>A Zernio egy másik cég szolgáltatása, és nem kötelező: ott az első két fiók ingyenes, a videó pedig az ő szerverükön halad át.</p>"
       },
       {
         "id": "mac",

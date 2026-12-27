@@ -121,7 +121,7 @@ def _caption_checks(MP):
     assert ytd["title"].startswith("Huge play 1") and "#Shorts" not in ytd["title"]
     assert ytd["hashtags"][0] == "democreator" and ytd["hashtags"][-1] == "Shorts" and len(ytd["hashtags"]) <= 15
     assert v["limits"]["reels"]["hashtags"] == 5
-    assert v["problems"] == []  # YouTube isn't connected here: made ready for the user (1.2.136)
+    assert {p["code"] for p in v["problems"]} == {"not_connected"}  # YouTube isn't connected here
     # too long / too many hashtags / long title: inline problems with one-tap fixes
     many = "Big one\n\n" + " ".join(f"#t{i}" for i in range(40))
     MP.save_clip_store(project, "c01", drafts={"reels": {"caption": many}, "tiktok": {"caption": "x" * 2300},

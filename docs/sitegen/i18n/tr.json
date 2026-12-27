@@ -93,7 +93,7 @@
       "Solda yayın, sağda hazır klip: 9:16 kesilmiş, altyazılı.",
       "Klip cümleyle başlar ve biter, hiçbir cümle yarıda kesilmez.",
       "Her klibe bir başlık ve puan verilir, en iyileri en üstte.",
-      "YouTube, TikTok ve Instagram için tek pencere: her şey paylaşıma hazır."
+      "YouTube'a tek tık. TikTok ve Instagram: paylaşıma hazır."
     ],
     "gallery": [
       {
@@ -104,7 +104,7 @@
       {
         "img": "share",
         "alt": "YouTube, TikTok ve Instagram ile her biri için açıklama içeren Paylaş penceresi",
-        "cap": "Tek Paylaş düğmesi, her şey paylaşıma hazır."
+        "cap": "YouTube'a tek tık, diğerleri paylaşıma hazır."
       },
       {
         "img": "quick-pick",
@@ -127,7 +127,7 @@
       {
         "icon": "share",
         "h": "Tek Paylaş düğmesi",
-        "p": "YouTube: hesabınız bağlıysa tek tık. Google şu anda yeni bağlantı kabul etmiyor; yeni kullanıcılarda her şey hazırlanır, son adım kullanıcınındır. TikTok, Instagram, Facebook: video, kapak ve metin hazır, son adım sizde. Kendi ücretsiz Zernio hesabınızı bağlarsanız Instagram ve TikTok da otomatik paylaşılır. TikTok hesabınızı bağlarsanız video TikTok'a taslak olarak gider: metni buradan kopyalar, telefonunuzdaki TikTok'ta yapıştırır ve orada paylaşırsınız."
+        "p": "YouTube: tek tık. TikTok, Instagram, Facebook: video, kapak ve metin hazır, son adım sizde. Kendi ücretsiz Zernio hesabınızı bağlarsanız Instagram ve TikTok da otomatik paylaşılır. TikTok hesabınızı bağlarsanız video TikTok'a taslak olarak gider: metni buradan kopyalar, telefonunuzdaki TikTok'ta yapıştırır ve orada paylaşırsınız."
       },
       {
         "icon": "puzzle",
@@ -348,12 +348,12 @@
       {
         "id": "share",
         "eyebrow": "Paylaşım",
-        "h": "Tek Paylaş düğmesi, her şey paylaşıma hazır",
-        "p": "YouTube: hesabınız bağlıysa tek tık. Google şu anda yeni bağlantı kabul etmiyor; yeni kullanıcılarda her şey hazırlanır, son adım kullanıcınındır. TikTok, Instagram, Facebook: video, kapak ve metin hazır, son adım sizde. Kendi ücretsiz Zernio hesabınızı bağlarsanız Instagram ve TikTok da otomatik paylaşılır. TikTok hesabınızı bağlarsanız video TikTok'a taslak olarak gider: metni buradan kopyalar, telefonunuzdaki TikTok'ta yapıştırır ve orada paylaşırsınız.",
+        "h": "YouTube'a tek tık, diğerleri paylaşıma hazır",
+        "p": "YouTube: tek tık. TikTok, Instagram, Facebook: video, kapak ve metin hazır, son adım sizde. Kendi ücretsiz Zernio hesabınızı bağlarsanız Instagram ve TikTok da otomatik paylaşılır. TikTok hesabınızı bağlarsanız video TikTok'a taslak olarak gider: metni buradan kopyalar, telefonunuzdaki TikTok'ta yapıştırır ve orada paylaşırsınız.",
         "items": [
           "Her platform için sınırları kontrol edilmiş bir açıklama",
           "Hemen paylaşın ya da bir zaman seçin",
-          "Bağlı bir YouTube hesabına klipler kendiliğinden yüklenir",
+          "YouTube'u bir kez bağlayın, gerisini kendisi yükler",
           "Paylaştıklarınızın geçmişi; hiçbir şey iki kez paylaşılmaz"
         ],
         "img": "share",
@@ -583,7 +583,7 @@
       {
         "id": "google",
         "q": "YouTube'u nasıl bağlarım? 100 kullanıcı sınırı nedir?",
-        "a": "<p>SharkyClips'te Ayarlar'ı açın, YouTube'un yanındaki <b>Bağla</b>'ya basın, Google'a giriş yapın ve İzin ver'e basın. Bundan sonra Paylaş, YouTube'a kendiliğinden yükler.</p><p>SharkyClips'in Google girişi hâlâ Google'ın incelemesini bekliyor. O zamana kadar Google önce bir uyarı ekranı gösterebilir ve yerleşik girişi en fazla <b>100 kişi</b> kullanabilir; bu kişiler YouTube'un günlük yükleme hakkını paylaşır. Bir sınıra takılırsanız bunun yerine kendi ücretsiz Google projenizi bağlayın (sonraki soru).</p><p><b>Şu anda 100 yerin hepsi dolu; Google incelemesini bitirene kadar yeni hesap bağlanamıyor.</b> Yine de paylaşabilirsiniz: SharkyClips videoyu ve metinleri hazırlar, YouTube'un yükleme sayfasını açar, orada Yayınla'ya siz basarsınız. Zaten bağlı olan hesaplar çalışmaya devam eder.</p>"
+        "a": "<p>SharkyClips'te Ayarlar'ı açın, YouTube'un yanındaki <b>Bağla</b>'ya basın, Google'a giriş yapın ve İzin ver'e basın. Bundan sonra Paylaş, YouTube'a kendiliğinden yükler.</p><p>SharkyClips'in Google girişi hâlâ Google'ın incelemesini bekliyor. O zamana kadar Google önce bir uyarı ekranı gösterebilir ve yerleşik girişi en fazla <b>100 kişi</b> kullanabilir; bu kişiler YouTube'un günlük yükleme hakkını paylaşır. Bir sınıra takılırsanız bunun yerine kendi ücretsiz Google projenizi bağlayın (sonraki soru).</p>"
       },
       {
         "id": "google-setup",
@@ -618,7 +618,7 @@
       {
         "id": "posting",
         "q": "TikTok ve Instagram'a benim yerime paylaşır mı?",
-        "a": "<p>YouTube: hesabınız bağlıysa tek tık. Google şu anda yeni bağlantı kabul etmiyor; yeni kullanıcılarda her şey hazırlanır, son adım kullanıcınındır. TikTok, Instagram, Facebook: video, kapak ve metin hazır, son adım sizde. Kendi ücretsiz Zernio hesabınızı bağlarsanız Instagram ve TikTok da otomatik paylaşılır.</p><p>TikTok hesabınızı bağlarsanız video TikTok'a taslak olarak gider: metni buradan kopyalar, telefonunuzdaki TikTok'ta yapıştırır ve orada paylaşırsınız. TikTok ve Instagram girişi, hiçbir şey saklamayan küçük bir hizmetimizden geçer; videolarınız oradan hiç geçmez.</p><p>Zernio başka bir şirketin hizmetidir ve isteğe bağlıdır: ilk iki hesabınız orada ücretsizdir, videonuz paylaşılırken onun sunucusundan geçer.</p>"
+        "a": "<p>YouTube: tek tık. TikTok, Instagram, Facebook: video, kapak ve metin hazır, son adım sizde. Kendi ücretsiz Zernio hesabınızı bağlarsanız Instagram ve TikTok da otomatik paylaşılır.</p><p>TikTok hesabınızı bağlarsanız video TikTok'a taslak olarak gider: metni buradan kopyalar, telefonunuzdaki TikTok'ta yapıştırır ve orada paylaşırsınız. TikTok ve Instagram girişi, hiçbir şey saklamayan küçük bir hizmetimizden geçer; videolarınız oradan hiç geçmez.</p><p>Zernio başka bir şirketin hizmetidir ve isteğe bağlıdır: ilk iki hesabınız orada ücretsizdir, videonuz paylaşılırken onun sunucusundan geçer.</p>"
       },
       {
         "id": "mac",

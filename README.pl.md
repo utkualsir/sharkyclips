@@ -45,8 +45,8 @@
 1. **Wrzuć** plik wideo albo wklej link z Kicka, Twitcha lub YouTube.
 2. **Pojawiają się klipy.** SharkyClips znajduje najlepsze momenty, tnie je do 9:16 z napisami,
    wypikuje przekleństwa i pisze tytuły. Najlepsze klipy są już zaznaczone.
-3. **Udostępnij.** Odznacz to, czego nie chcesz, i naciśnij Udostępnij. Na połączone konto YouTube
-   klipy trafiają same; dla TikToka, Instagrama i YouTube bez połączenia wszystko jest przygotowane.
+3. **Udostępnij.** Odznacz to, czego nie chcesz, i naciśnij Udostępnij. Na YouTube klipy trafiają same;
+   TikTok i Instagram otwierają stronę wysyłania już wypełnioną za ciebie.
 
 ## Funkcje
 
@@ -54,13 +54,11 @@
 Bez konta, bez subskrypcji, bez znaku wodnego i bez limitu klipów. Rozpoznawanie mowy, AI piszące
 tytuły i montaż wideo działają na twoim komputerze. Twoje filmy tam zostają.
 
-### Jeden przycisk Udostępnij, wszystko gotowe do publikacji
-YouTube: jedno kliknięcie, jeśli konto jest połączone. Google nie przyjmuje teraz nowych połączeń,
-więc dla nowych użytkowników wszystko jest przygotowane, a ostatni krok należy do nich. TikTok,
-Instagram, Facebook: film, okładka i tekst są gotowe, ostatni krok należy do ciebie. Jeśli połączysz
-własne darmowe konto Zernio, Instagram i TikTok też są publikowane automatycznie. Zernio to usługa
-innej firmy i jest opcjonalna: pierwsze dwa konta są tam darmowe, a film przechodzi przez jej
-serwer.
+### Udostępnianie: jedno kliknięcie dla YouTube, wypełnione dla TikToka i Instagrama
+YouTube: jedno kliknięcie. TikTok, Instagram, Facebook: film, okładka i tekst są gotowe, ostatni
+krok należy do ciebie. Jeśli połączysz własne darmowe konto Zernio, Instagram i TikTok też są
+publikowane automatycznie. Zernio to usługa innej firmy i jest opcjonalna: pierwsze dwa konta są tam
+darmowe, a film przechodzi przez jej serwer.
 
 Jeśli połączysz konto TikTok, film trafia do TikToka jako szkic: kopiujesz tekst tutaj, wklejasz go
 w TikToku na telefonie i tam publikujesz. Logowanie do TikToka i Instagrama przechodzi przez naszą
@@ -193,14 +191,13 @@ Nie. Wszystko powstaje na twoim komputerze. Klip opuszcza komputer tylko wtedy, 
 platformie, którą sam połączyłeś.
 
 **Czy sam publikuje na TikToku i Instagramie?**
-YouTube: jedno kliknięcie, jeśli konto jest połączone. Google nie przyjmuje teraz nowych połączeń,
-więc dla nowych użytkowników wszystko jest przygotowane, a ostatni krok należy do nich. TikTok,
-Instagram, Facebook: film, okładka i tekst są gotowe, ostatni krok należy do ciebie. Jeśli połączysz
-własne darmowe konto Zernio, Instagram i TikTok też są publikowane automatycznie. Aplikacja Google
-SharkyClips wciąż czeka na weryfikację przez Google, więc Google może pokazać ekran ostrzeżenia,
-zanim udzielisz zgody. Dopóki aplikacja jest w trybie testowym Google, Google pozwala połączyć się
-najwyżej 100 osobom. Jeśli nie możesz się połączyć, użyj własnego darmowego projektu Google:
-Ustawienia > YouTube > **Zaawansowane: użyj własnego projektu Google**. Ma on własne limity.
+YouTube: jedno kliknięcie. TikTok, Instagram, Facebook: film, okładka i tekst są gotowe, ostatni
+krok należy do ciebie. Jeśli połączysz własne darmowe konto Zernio, Instagram i TikTok też są
+publikowane automatycznie. Aplikacja Google SharkyClips wciąż czeka na weryfikację przez Google,
+więc Google może pokazać ekran ostrzeżenia, zanim udzielisz zgody. Dopóki aplikacja jest w trybie
+testowym Google, Google pozwala połączyć się najwyżej 100 osobom. Jeśli nie możesz się połączyć,
+użyj własnego darmowego projektu Google: Ustawienia > YouTube > **Zaawansowane: użyj własnego
+projektu Google**. Ma on własne limity.
 
 Jeśli połączysz konto TikTok, film trafia do TikToka jako szkic: kopiujesz tekst tutaj, wklejasz go
 w TikToku na telefonie i tam publikujesz.

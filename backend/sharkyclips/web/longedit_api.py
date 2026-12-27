@@ -12,13 +12,11 @@ What you see is what goes up: the card plays the finished file, and only that fi
 
 from __future__ import annotations
 
-import os
-import shutil
 import threading
 import time
 from pathlib import Path
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter
 from fastapi.responses import FileResponse
 
 from .. import easy as E
@@ -454,7 +452,6 @@ def view(project: Project) -> dict:
     if draft and not is_out(project) and ((x := fullvideo._parse(when)) is None or x - fullvideo._now() < fullvideo.MIN_LEAD):
         when = fullvideo._iso(fullvideo.next_free_evening(skip_project=project.id))  # (what Share would really pick)
     out["connected"] = youtube.connected()
-    out["hand_at"] = full.get("hand_at")  # 1.2.136: "I shared it" (posted by the user on YouTube's own page)
     again = None if is_out(project) or full.get("again_ok") else fullvideo.out_before(project)
     out["picked"] = (out["possible"] and mode != "off" and not is_out(project) and again is None
                      and picked(project, full, bool(plan)))
@@ -585,57 +582,6 @@ def api_long_share(project_id: str, body: dict | None = None) -> dict:
         fullvideo.patch(project, status="review" if d.get("draft") and d.get("made_for") == longfacts.mode() else "wanted")
     with explicit():
         share(project, float((body or {}).get("undo_s") or 0))
-    return view(project)
-
-
-@router.post("/api/projects/{project_id}/long/hand")
-def api_long_hand(project_id: str, request: Request) -> dict:
-    """1.2.136, no YouTube account connected: the finished long video for YouTube's own upload page. The title goes to the
-    clipboard, the page opens and the video is shown in its folder; the user does the rest (web/helped.py)."""
-    from .helped import help_out
-    from .manual import UPLOAD_PAGE
-
-    A = _app()
-    project = A._project(project_id)
-    if not A._is_local(request):
-        raise SharkyClipsError("Do this step on the computer running SharkyClips.", user_fix=True)
-    if is_out(project):
-        raise SharkyClipsError("This long video is already on YouTube.", user_fix=True)
-    src = fullvideo.source_file(project)
-    draft = (fullvideo.load(project) or {}).get("draft") or {}
-    title = str(draft.get("title") or project.load_meta().get("title") or project_id)
-    file, cover = src, draft.get("thumbnail") if draft.get("use_thumbnail", True) else None
-    folder = E.downloads_root() / E.safe_name(project.load_meta().get("title") or project.id, 60)
-    if longfacts.mode() != "raw":  # out of the app's own folder, under its title: a second name for it, no second copy
-        dest = folder / f"{E.safe_name(title, 90)}.mp4"
-        try:
-            folder.mkdir(parents=True, exist_ok=True)
-            if not (dest.is_file() and os.path.samefile(dest, src)):
-                n = 2
-                while dest.exists():
-                    dest = folder / f"{E.safe_name(title, 80)} ({n}).mp4"
-                    n += 1
-                os.link(src, dest)
-            file = dest
-        except OSError:  # another drive or a file system without links: the video where it is
-            file = src
-    try:
-        if cover:
-            folder.mkdir(parents=True, exist_ok=True)
-            cover = shutil.copyfile(cover, folder / f"{E.safe_name(title, 90)}{Path(cover).suffix}")
-    except OSError:
-        cover = None
-    out = help_out(file, title, UPLOAD_PAGE["youtube"])
-    return {**out, "file": str(file), "page": UPLOAD_PAGE["youtube"], "caption": title,
-            "parts": {"title": title, "description": draft.get("description") or "", "tags": ", ".join(draft.get("tags") or [])},
-            "cover": str(cover) if cover else None}
-
-
-@router.post("/api/projects/{project_id}/long/hand/done")
-def api_long_hand_done(project_id: str) -> dict:
-    """"I shared it": unticked, so a later connection never sends it up a second time by itself."""
-    project = _app()._project(project_id)
-    fullvideo.patch(project, hand_at=fullvideo._iso(fullvideo._now()), picked=False)
     return view(project)
 
 

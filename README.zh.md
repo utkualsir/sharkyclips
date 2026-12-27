@@ -44,15 +44,15 @@
 
 1. **拖入**一个视频文件，或粘贴 Kick、Twitch 或 YouTube 链接。
 2. **片段出现。** SharkyClips 找出最精彩的时刻，剪成带字幕的 9:16 片段，给脏话加上哔声并写好标题。最好的片段已经勾选。
-3. **分享。** 取消勾选不想要的片段，然后点“分享”。已连接的 YouTube 账号会自动上传；TikTok、Instagram 和未连接的 YouTube，一切都会为你准备好。
+3. **分享。** 取消勾选不想要的片段，然后点“分享”。YouTube 会自动上传；TikTok 和 Instagram 会打开已替你填好的上传页面。
 
 ## 功能
 
 ### 免费、本地运行
 无需账号、无需订阅、没有水印、不限片段数量。语音识别、写标题的 AI 和视频剪辑都在你自己的电脑上运行。你的视频始终留在那里。
 
-### 一个“分享”按钮，一切都已备好
-YouTube：账号已连接时一键发布。Google 目前不接受新的连接，所以新用户的一切都会准备好，最后一步由用户自己完成。TikTok、Instagram、Facebook：视频、封面和文案都已备好，最后一步由你完成。如果连接你自己的免费 Zernio 账号，Instagram 和 TikTok 也会自动发布。Zernio 是另一家公司的服务，可用可不用：前两个账号免费，视频会经过它的服务器。
+### 分享：YouTube 一键上传，TikTok 和 Instagram 自动填好
+YouTube：一键发布。TikTok、Instagram、Facebook：视频、封面和文案都已备好，最后一步由你完成。如果连接你自己的免费 Zernio 账号，Instagram 和 TikTok 也会自动发布。Zernio 是另一家公司的服务，可用可不用：前两个账号免费，视频会经过它的服务器。
 
 如果连接你的 TikTok 账号，视频会以草稿形式发送到 TikTok：在这里复制文案，在手机上的 TikTok 中粘贴并发布。TikTok 和 Instagram 的登录会经过我们的一个小服务，它不保存任何内容；你的视频绝不会经过它。
 
@@ -152,7 +152,7 @@ SharkyClips 每次启动都会检查你的硬件，并选择能运行的最快�
 不会。一切都在你的电脑上完成。只有当你把片段分享到你自己连接的平台时，它才会离开你的电脑。
 
 **它会自动发布到 TikTok 和 Instagram 吗？**
-YouTube：账号已连接时一键发布。Google 目前不接受新的连接，所以新用户的一切都会准备好，最后一步由用户自己完成。TikTok、Instagram、Facebook：视频、封面和文案都已备好，最后一步由你完成。如果连接你自己的免费 Zernio 账号，Instagram 和 TikTok 也会自动发布。SharkyClips 的 Google 应用仍在等待 Google 的验证，所以在你授权之前，Google 可能会显示一个警告页面。在应用处于 Google 测试模式期间，Google 最多只允许 100 人通过它连接。如果你无法连接，可以改用你自己的免费 Google 项目：设置 > YouTube > **高级：使用你自己的 Google 项目**。它有自己的限额。
+YouTube：一键发布。TikTok、Instagram、Facebook：视频、封面和文案都已备好，最后一步由你完成。如果连接你自己的免费 Zernio 账号，Instagram 和 TikTok 也会自动发布。SharkyClips 的 Google 应用仍在等待 Google 的验证，所以在你授权之前，Google 可能会显示一个警告页面。在应用处于 Google 测试模式期间，Google 最多只允许 100 人通过它连接。如果你无法连接，可以改用你自己的免费 Google 项目：设置 > YouTube > **高级：使用你自己的 Google 项目**。它有自己的限额。
 
 如果连接你的 TikTok 账号，视频会以草稿形式发送到 TikTok：在这里复制文案，在手机上的 TikTok 中粘贴并发布。
 

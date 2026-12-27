@@ -529,7 +529,7 @@ def accounts() -> dict:
           "avatar": bool(ch.get("thumbnail") or next((c.get("thumbnail") for c in tok_channels if c.get("thumbnail")), None)),
           "health": {"pill": yt_pill, "reason": reason, "message": (so or {}).get("reason") if so else None},
           "audited": True, "has_app": bool(st.get("ready")), "connected_at": st.get("connected_at"),
-          "encrypted": True, "stats": st["connected"], "mode": youtube_mode()}
+          "encrypted": True, "stats": st["connected"], "mode": "api"}
     # 1.2.82: the Instagram card hides Meta's development-mode note / App Review box / post counter while
     # Meta automation is off (Instagram is posted by hand or assisted)
     return {"youtube": yt, "tiktok": PF.account("tiktok"), "reels": {**PF.account("reels"), "meta_off": not PF.meta_on()},
@@ -829,18 +829,10 @@ def _title_choice(project: Project, cand: dict) -> dict:
         return {"options": [], "pick": None}
 
 
-def youtube_mode() -> str:
-    """1.2.136: api = it uploads by itself (connected, or signed out by Google: it waits for the reconnect as before);
-    semi = no account: SharkyClips prepares it and the user posts it on YouTube's own page. A share never ends here."""
-    from .. import youtube
-
-    return "api" if youtube.connected() or youtube.signed_out() is not None else "semi"
-
-
 def modes_now() -> dict:
     """semi (default): SharkyClips makes the file, copies the caption and opens the upload page,
     you paste and post; api: posted by itself (automatic posting on + a working token)."""
-    return {"youtube": youtube_mode(), **{p: PF.mode(p) for p in SOCIAL}}
+    return {"youtube": "api", **{p: PF.mode(p) for p in SOCIAL}}
 
 
 def clip_modes(project: Project, cid: str, modes: dict) -> dict:
@@ -959,7 +951,7 @@ def start(project: Project, cid: str, body: dict) -> dict:
             raise e
         held_back: dict[str, dict] = {}
         for x in (x for x in v["problems"] if x["platform"] in hand):
-            if x["fix"] in AUTO_FIXES or x["fix"] in ("shorten_title", "shorten_description"):
+            if x["fix"] in AUTO_FIXES:
                 try:
                     apply_fix(project, cid, x["platform"], x["fix"])
                     continue
@@ -977,15 +969,7 @@ def start(project: Project, cid: str, body: dict) -> dict:
                                     for p in want if p not in todo}
         results.update(held_back)
         # YouTube first: a full day moves its time, and TikTok / Instagram follow that time
-        if "youtube" in todo and v["modes"]["youtube"] == "semi":  # 1.2.136: no account: made ready for the user
-            from . import manual
-
-            try:
-                got = manual.prepare(project, cid, "youtube", fresh=True, no_account=True, remind_at=_iso(when) if when else None)
-                results["youtube"] = {"status": got["status"], "mode": "semi", "upload_page": got["upload_page"]}
-            except SharkyClipsError as exc:
-                results["youtube"] = {"status": "failed", "error": {"message": exc.message, "hint": exc.hint}}
-        elif "youtube" in todo:
+        if "youtube" in todo:
             try:
                 after = P.parse(body.get("youtube_after")) if body.get("youtube_after") else None
                 results["youtube"] = _youtube_start(project, cand, when, v["drafts"], after)
@@ -1375,13 +1359,6 @@ def _hand_file(project: Project, cid: str, platform: str, file: Path, rec: dict)
 
 def shared(project: Project, cid: str, platform: str, url: str | None = None) -> dict:
     """By hand: "I shared it" (the post is out; SharkyClips didn't post it, so no link unless given)."""
-    if platform == "youtube":  # 1.2.136
-        from . import manual
-
-        if manual.get(project, cid, "youtube").get("status") not in ("ready", "shared"):
-            raise SharkyClipsError("This post isn't waiting for you.", "Press Publish first.", user_fix=True)
-        manual.done(project, cid, "youtube", url)
-        return clip_states(project, cid)
     if platform not in SOCIAL:
         raise SharkyClipsError("Unknown platform.")
     rec = _rec(project, cid, platform)
@@ -1403,10 +1380,6 @@ def bleep_changed(project: Project, cid: str) -> list[str]:
         if rec.get("status") in ("ready", "exported") and (rec.get("mode") in HAND_MODES or rec.get("file")):
             PF.record(project, cid, p, status="idle", file=None, folder=None)
             reset.append(p)
-    from . import manual
-
-    if manual.forget(project, cid, "youtube"):  # 1.2.136
-        reset.append("youtube")
     try:
         from . import assist_api as AA
 
@@ -1442,14 +1415,6 @@ def handoff(project: Project, cid: str, platforms: list[str] | None = None) -> d
         if p == "reels":  # 1.2.50 Manual mode: title, description and hashtags to copy one by one
             out[p]["parts"] = caption_parts(caption)
             out[p]["manual_mode"] = False  # 1.2.116: the same helped steps as every other platform
-    if "youtube" in (platforms or []):  # 1.2.136: only when asked for by name
-        from . import manual
-
-        m = manual.view(project, cid, "youtube")
-        out["youtube"] = {**clip_states(project, cid)["youtube"], "file": m["file"], "folder": m["folder"],
-                          "cover": m["cover"], "caption": m["texts"]["title"], "upload_page": m["upload_page"],
-                          "parts": {k: m["texts"][k] for k in ("title", "description", "tags")},
-                          "ai_label": bool(ai["dub"]) and bool(ai["label"])}
     return {"project_id": project.id, "clip_id": cid, "platforms": out}
 
 
@@ -1977,12 +1942,8 @@ def _browser_tick(project: Project, cid: str, r: dict, now: datetime) -> str | N
 
 def retry(project: Project, cid: str, platform: str) -> dict:
     if platform == "youtube":
-        from . import manual, publishing as pub
+        from . import publishing as pub
 
-        if clip_states(project, cid)["youtube"].get("mode") == "semi" or youtube_mode() == "semi":  # 1.2.136
-            was = manual.get(project, cid, "youtube")
-            return manual.prepare(project, cid, "youtube", fresh=True, no_account=youtube_mode() == "semi",
-                                  remind_at=was.get("remind_at"))
         return pub.api_retry(project.id, cid)
     rec = _rec(project, cid, platform)
     if rec.get("status") == "published":
@@ -2225,10 +2186,7 @@ def tick(now: datetime | None = None) -> list[str]:
                 pass
     t = now.timestamp()
     meta = PF.meta_on()
-    from . import manual
-
     for project in A.list_projects():
-        acts += manual.tick(project, t)
         recs = PF.records(project)
         for cid, plats in recs.items():
             for p in SOCIAL:
@@ -2461,10 +2419,7 @@ def api_handoff(project_id: str, cid: str, platforms: str | None = None) -> dict
 def api_shared(project_id: str, cid: str, platform: str, body: dict | None = Body(default=None)) -> dict:
     project = _project(project_id)
     shared(project, cid, platform, str((body or {}).get("url") or "") or None)
-    from . import manual
-
-    yt = manual.get(project, cid, "youtube").get("status") not in (None, "idle")  # 1.2.136: its step is part of the list too
-    return handoff(project, cid, [*SOCIAL, "youtube"] if yt else None)
+    return handoff(project, cid)
 
 
 @router.get("/api/instagram/manual")

@@ -64,8 +64,7 @@ export function SlideShare({
   const [left, setLeft] = useState<Partial<Record<Target, LeftOut>>>({});
   const [already, setAlready] = useState<SharePlan["rows"][number]["already"]>([]);
   const [where, setWhere] = useState<Target[]>(["youtube", "facebook"]);
-  const [byHand, setByHand] = useState<Target[] | null>(null);
-  const [ytHand, setYtHand] = useState(false); // 1.2.136: no YouTube account: made ready, the last button is the user's
+  const [byHand, setByHand] = useState(false);
   // 1.2.119: Instagram / TikTok that could go by themselves with the user's own key (without music)
   const [selfToo, setSelfToo] = useState<Target[]>([]);
   const [connect, setConnect] = useState<Target | null>(null);
@@ -110,29 +109,22 @@ export function SlideShare({
       .then(async (p) => {
         // only what goes by itself: without a connected Facebook Page there is nothing to do by hand here
         const hand = p.rows.some((r) => r.platforms.some((x) => x.platform === "facebook" && x.by_hand));
-        const yt = !!p.platforms.youtube.by_hand;
-        const ytToo = p.rows.some((r) => r.platforms.some((x) => x.platform === "youtube" && x.by_hand));
-        const to: Target[] = [...(yt ? [] : ["youtube" as const]), ...(hand ? [] : ["facebook" as const])];
-        setYtHand(yt);
+        const to: Target[] = hand ? ["youtube"] : ["youtube", "facebook"];
         // sent to the phone = Instagram / TikTok are posted from the phone by the person: never also by themselves (double post)
         const self = v.shapes.includes("tall") && !v.phone_sent ? (["reels", "tiktok"] as Target[]).filter((x) => p.platforms[x].service || (p.platforms[x].connected && p.platforms[x].mode === "api" && x === "reels")) : [];
         setWhere(to);
-        if (hand || self.length) p = await shareApi.plan(v.id, shareBody(v, [...(yt ? (["youtube"] as const) : []), ...to, ...self]));
+        if (hand || self.length) p = await shareApi.plan(v.id, shareBody(v, [...to, ...self]));
         setSelfToo(self.filter((x) => p.rows.some((r) => r.platforms.some((y) => y.platform === x))));
         setLeft(leftOf(p));
         setAlready(p.rows.flatMap((r) => r.already ?? []));
         if (p.count) setPlan(p);
         else setResult(true);
-        setYtNew(ytToo);
       })
       .catch(() => oops(ask));
-  const [ytNew, setYtNew] = useState(false); // YouTube by hand, and not out there yet
   const publish = (to: Target[] = where) => {
-    const some = (plan?.rows ?? []).some((r) => r.platforms.some((x) => to.includes(x.platform)));
     setPlan(null);
     setWhere(to);
     setResult(true);
-    if (ytNew && plan && !some) return setByHand(["youtube"]); // nothing goes by itself: straight to the steps
     setSending(true);
     shareApi
       .publish(v.id, { ...shareBody(v, to), consent: to.includes("tiktok") })
@@ -154,7 +146,7 @@ export function SlideShare({
     }
     phone.start("video");
   };
-  const going = [...new Set((plan?.rows ?? []).flatMap((r) => r.platforms.filter((p) => !(p.platform === "youtube" && p.by_hand)).map((p) => p.platform)))].map((p) => TARGET_NAME[p]);
+  const going = [...new Set((plan?.rows ?? []).flatMap((r) => r.platforms.map((p) => p.platform)))].map((p) => TARGET_NAME[p]);
   const titles = v.words.titles.includes(v.words.title) ? v.words.titles : [v.words.title, ...v.words.titles];
   const shape = v.shapes[0];
 
@@ -293,8 +285,7 @@ export function SlideShare({
       {plan && !selfToo.length && (
         <Modal title={t("slideshow.ask_title")} onClose={() => setPlan(null)}>
           <div className="sl-ask" data-testid="sl-ask">
-            {going.length > 0 && <p>{t("slideshow.ask", { where: whereText(going, lang) })}</p>}
-            {ytNew && <p data-testid="sl-ask-yt">{t("slideshow.ask_yt")}</p>}
+            <p>{t("slideshow.ask", { where: whereText(going, lang) })}</p>
             {v.shapes.includes("tall") && <p>{t("slideshow.ask_phone")}</p>}
             <div className="sl-ask-btns">
               <button type="button" className="btn sl-btn" onClick={() => setPlan(null)} data-testid="sl-no">
@@ -311,7 +302,6 @@ export function SlideShare({
         <Result
           v={v}
           where={where}
-          ytHand={ytHand}
           left={left}
           batch={batch}
           already={already}
@@ -320,8 +310,7 @@ export function SlideShare({
           onConnect={setConnect}
           onAgain={() => publish()}
           onPhone={() => phone.start("video")}
-          onHere={() => setByHand(["reels", "tiktok"])}
-          onYoutube={() => setByHand(["youtube"])}
+          onHere={() => setByHand(true)}
         />
       )}
       {connect && (
@@ -336,14 +325,13 @@ export function SlideShare({
       {byHand && (
         <ShareSheet
           pid={v.id}
-          key={byHand.join()}
-          clipIds={byHand[0] === "youtube" ? v.shapes.map((s) => SLIDE_CID[s]) : [SLIDE_CID.tall]}
+          clipIds={[SLIDE_CID.tall]}
           everywhere
           calm
-          only={byHand}
-          byHand={byHand[0] === "youtube" ? undefined : byHand}
+          only={["reels", "tiktok"]}
+          byHand={["reels", "tiktok"]}
           onClose={() => {
-            setByHand(null);
+            setByHand(false);
             reload();
           }}
         />
@@ -360,7 +348,6 @@ function leftOf(p: SharePlan): Partial<Record<Target, LeftOut>> {
 function Result({
   v,
   where: sentTo,
-  ytHand,
   left,
   batch,
   already,
@@ -370,13 +357,10 @@ function Result({
   onAgain,
   onPhone,
   onHere,
-  onYoutube,
 }: {
   v: SlideshowView;
   /** where this video was sent by itself */
   where: Target[];
-  /** no YouTube account connected: the user posts it, with our steps */
-  ytHand: boolean;
   left: Partial<Record<Target, LeftOut>>;
   batch: Batch | null;
   already: SharePlan["rows"][number]["already"];
@@ -386,7 +370,6 @@ function Result({
   onAgain: () => void;
   onPhone: () => void;
   onHere: () => void;
-  onYoutube: () => void;
 }) {
   const { t, lang, num } = useI18n();
   const states = v.shapes.map((s) => v.share?.[s]).filter((x) => !!x);
@@ -401,7 +384,6 @@ function Result({
     const later = states.flatMap((s) => s.planned.filter((x) => x.platform === p && !x.by_hand))[0];
     const tried = (batch?.rows ?? []).filter((r) => r.platforms?.includes(p));
     const why = tried.map((r) => r.left?.[p]).find((x) => !!x) ?? left[p]; // also one that stopped before it began
-    if (p === "youtube" && ytHand && !out.length) return { kind: "hand", text: t("slideshow.res_hand", { name }) };
     const note = states.flatMap((s) => (s.notes ?? []).filter((x) => x.platform === p))[0]; // 1.2.119: the user's own key couldn't do it
     if (note && !out.length && !bad.length) return { kind: "hand", text: t("slideshow.res_hand", { name }), more: whyText(t, note.code, note.service, p as Social) };
     if (busy || (sending && !out.length)) {
@@ -440,11 +422,6 @@ function Result({
       {r.kind === "failed" && (
         <button type="button" className="btn sl-btn" onClick={onAgain}>
           {t("slideshow.try_again")}
-        </button>
-      )}
-      {r.kind === "hand" && p === "youtube" && (
-        <button type="button" className="btn sl-btn" onClick={onYoutube} data-testid="sl-yt-steps">
-          {t("slideshow.show")}
         </button>
       )}
       {r.kind === "off" && (

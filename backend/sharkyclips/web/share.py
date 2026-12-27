@@ -473,7 +473,7 @@ def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
                      "draft": p == "tiktok" and bool((tt or {}).get("draft"))}  # 1.2.131: to the TikTok inbox
             if at is not None:  # 1.2.79: a time the user picked: everything goes then (the scheduler
                 entry.update(when=P.iso(at), scheduled=True)  # checks YouTube's uploads on that day)
-            elif p == "youtube" and modes[p] != "semi":  # by hand: YouTube's own page counts nothing here
+            elif p == "youtube":
                 if yt_left > 0:
                     yt_left -= 1
                     used_today += 1
@@ -794,12 +794,7 @@ def unschedule(project: Project, cids: list[str]) -> dict:
         for p in PLATFORMS:
             st = posts[p]["status"]
             try:
-                if p == "youtube" and posts[p].get("mode") == "semi" and st in ("preparing", "scheduled", "ready", "failed"):  # 1.2.136
-                    from . import manual
-
-                    if st != "failed" and manual.forget(project, cid, p):
-                        done.append({"clip_id": cid, "platform": p})
-                elif p == "youtube" and st in ("scheduled", "preparing", "uploading"):
+                if p == "youtube" and st in ("scheduled", "preparing", "uploading"):
                     pub.api_cancel(project.id, cid)
                     done.append({"clip_id": cid, "platform": p})
                 elif p != "youtube" and (st == "scheduled" or st == "drafted" and all(  # a draft: only when you ask for just that

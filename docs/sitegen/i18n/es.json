@@ -93,7 +93,7 @@
       "Izquierda: el directo. Derecha: el clip terminado, en 9:16 y con subtítulos.",
       "El clip empieza y termina con las palabras: ninguna frase queda cortada.",
       "Cada clip recibe un título y una puntuación, y los mejores quedan arriba.",
-      "Una ventana para YouTube, TikTok e Instagram: todo listo para publicar."
+      "YouTube con un clic. TikTok e Instagram: listos para publicar."
     ],
     "gallery": [
       {
@@ -104,7 +104,7 @@
       {
         "img": "share",
         "alt": "La ventana Compartir con YouTube, TikTok e Instagram y un texto para cada uno",
-        "cap": "Un solo botón Compartir, todo listo para publicar."
+        "cap": "Un clic para YouTube, todo listo para el resto."
       },
       {
         "img": "quick-pick",
@@ -127,7 +127,7 @@
       {
         "icon": "share",
         "h": "Un botón Compartir",
-        "p": "YouTube: un clic si tu cuenta está conectada. Ahora mismo Google no admite conexiones nuevas, así que para los usuarios nuevos todo queda listo y el último paso es suyo. TikTok, Instagram, Facebook: el video, la portada y el texto están listos, y el último paso es tuyo. Si conectas tu propia cuenta gratuita de Zernio, Instagram y TikTok también se publican automáticamente. Si conectas tu cuenta de TikTok, el video llega a TikTok como borrador: copias el texto aquí, lo pegas en TikTok en tu móvil y lo publicas allí."
+        "p": "YouTube: un clic. TikTok, Instagram, Facebook: el video, la portada y el texto están listos, y el último paso es tuyo. Si conectas tu propia cuenta gratuita de Zernio, Instagram y TikTok también se publican automáticamente. Si conectas tu cuenta de TikTok, el video llega a TikTok como borrador: copias el texto aquí, lo pegas en TikTok en tu móvil y lo publicas allí."
       },
       {
         "icon": "puzzle",
@@ -348,12 +348,12 @@
       {
         "id": "share",
         "eyebrow": "Compartir",
-        "h": "Un solo botón Compartir, todo listo para publicar",
-        "p": "YouTube: un clic si tu cuenta está conectada. Ahora mismo Google no admite conexiones nuevas, así que para los usuarios nuevos todo queda listo y el último paso es suyo. TikTok, Instagram, Facebook: el video, la portada y el texto están listos, y el último paso es tuyo. Si conectas tu propia cuenta gratuita de Zernio, Instagram y TikTok también se publican automáticamente. Si conectas tu cuenta de TikTok, el video llega a TikTok como borrador: copias el texto aquí, lo pegas en TikTok en tu móvil y lo publicas allí.",
+        "h": "Un clic para YouTube, todo listo para el resto",
+        "p": "YouTube: un clic. TikTok, Instagram, Facebook: el video, la portada y el texto están listos, y el último paso es tuyo. Si conectas tu propia cuenta gratuita de Zernio, Instagram y TikTok también se publican automáticamente. Si conectas tu cuenta de TikTok, el video llega a TikTok como borrador: copias el texto aquí, lo pegas en TikTok en tu móvil y lo publicas allí.",
         "items": [
           "Un texto para cada plataforma, con sus límites comprobados",
           "Comparte ahora o elige una hora",
-          "Una cuenta de YouTube conectada recibe los clips sola",
+          "YouTube sube los clips solo cuando lo conectas",
           "Un historial de lo compartido, para que nada se publique dos veces"
         ],
         "img": "share",
@@ -583,7 +583,7 @@
       {
         "id": "google",
         "q": "¿Cómo conecto YouTube? ¿Qué es el límite de 100 usuarios?",
-        "a": "<p>En SharkyClips, abre Ajustes y pulsa <b>Conectar</b> junto a YouTube, entra en Google y pulsa Permitir. Después, Compartir sube a YouTube solo.</p><p>El inicio de sesión de Google de SharkyClips todavía espera la revisión de Google. Hasta entonces, Google puede mostrar primero una pantalla de aviso, y como máximo <b>100 personas</b> pueden usar el inicio de sesión integrado, compartiendo las subidas diarias de YouTube. Si llegas a un límite, conecta en su lugar tu propio proyecto gratuito de Google (siguiente pregunta).</p><p><b>Ahora mismo las 100 plazas están ocupadas, así que no se pueden conectar cuentas nuevas hasta que Google termine su revisión.</b> Aun así puedes compartir: SharkyClips prepara el vídeo y los textos y abre la página de subida de YouTube, y tú pulsas Publicar allí. Las cuentas ya conectadas siguen funcionando.</p>"
+        "a": "<p>En SharkyClips, abre Ajustes y pulsa <b>Conectar</b> junto a YouTube, entra en Google y pulsa Permitir. Después, Compartir sube a YouTube solo.</p><p>El inicio de sesión de Google de SharkyClips todavía espera la revisión de Google. Hasta entonces, Google puede mostrar primero una pantalla de aviso, y como máximo <b>100 personas</b> pueden usar el inicio de sesión integrado, compartiendo las subidas diarias de YouTube. Si llegas a un límite, conecta en su lugar tu propio proyecto gratuito de Google (siguiente pregunta).</p>"
       },
       {
         "id": "google-setup",
@@ -618,7 +618,7 @@
       {
         "id": "posting",
         "q": "¿Publica en TikTok e Instagram por mí?",
-        "a": "<p>YouTube: un clic si tu cuenta está conectada. Ahora mismo Google no admite conexiones nuevas, así que para los usuarios nuevos todo queda listo y el último paso es suyo. TikTok, Instagram, Facebook: el video, la portada y el texto están listos, y el último paso es tuyo. Si conectas tu propia cuenta gratuita de Zernio, Instagram y TikTok también se publican automáticamente.</p><p>Si conectas tu cuenta de TikTok, el video llega a TikTok como borrador: copias el texto aquí, lo pegas en TikTok en tu móvil y lo publicas allí. El inicio de sesión en TikTok e Instagram pasa por un pequeño servicio nuestro que no guarda nada; tus videos, nunca.</p><p>Zernio es un servicio de otra empresa y es opcional: allí tus dos primeras cuentas son gratis, y el video pasa por su servidor.</p>"
+        "a": "<p>YouTube: un clic. TikTok, Instagram, Facebook: el video, la portada y el texto están listos, y el último paso es tuyo. Si conectas tu propia cuenta gratuita de Zernio, Instagram y TikTok también se publican automáticamente.</p><p>Si conectas tu cuenta de TikTok, el video llega a TikTok como borrador: copias el texto aquí, lo pegas en TikTok en tu móvil y lo publicas allí. El inicio de sesión en TikTok e Instagram pasa por un pequeño servicio nuestro que no guarda nada; tus videos, nunca.</p><p>Zernio es un servicio de otra empresa y es opcional: allí tus dos primeras cuentas son gratis, y el video pasa por su servidor.</p>"
       },
       {
         "id": "mac",

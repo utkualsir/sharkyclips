@@ -2602,15 +2602,6 @@ def _yt_view() -> dict:
     return {**youtube.status(), "last_synced": youtube.last_synced() or None}
 
 
-@app.get("/api/youtube/door")
-def api_youtube_door() -> dict:
-    """1.2.136: may somebody new connect right now? {"state": "full" | "open" | "verified" | null}: null = not known, or
-    it doesn't concern this user (connected, connected before, own Google project). ytdoor.py asks the website."""
-    from .. import ytdoor
-
-    return {"state": ytdoor.state()}
-
-
 @app.get("/api/youtube")
 def api_youtube() -> dict:
     return _yt_view()
@@ -2674,13 +2665,6 @@ def api_youtube_connect(request: Request, body: dict | None = None) -> dict:
     if not _is_local(request):
         raise SharkyClipsError("Connect YouTube on the computer running SharkyClips.",
                                "Google sends the sign-in back to that computer's own address.", user_fix=True)
-    from .. import ytdoor
-
-    # 1.2.136: Google's page would only say no, and never tell us. "I was connected before" goes on all the same.
-    if (body or {}).get("before") is not True and ytdoor.state() == "full":
-        raise SharkyClipsError("Google lets no new accounts connect to SharkyClips right now.",
-                               "Press Share on your clip: the video and the texts are made ready, and you post them on YouTube.",
-                               code="yt_full", user_fix=True)
     return ytconnect.start(open_browser=(body or {}).get("open", True) is not False)
 
 

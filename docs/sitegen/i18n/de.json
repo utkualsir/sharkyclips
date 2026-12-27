@@ -93,7 +93,7 @@
       "Links der Stream, rechts der fertige Clip: im Format 9:16, mit Untertiteln.",
       "Der Clip beginnt und endet mit den Worten: Kein Satz wird mittendrin abgeschnitten.",
       "Jeder Clip bekommt einen Titel und eine Bewertung, die besten stehen oben.",
-      "Ein Fenster für YouTube, TikTok und Instagram: alles fertig zum Posten."
+      "YouTube mit einem Klick. TikTok und Instagram: fertig zum Posten."
     ],
     "gallery": [
       {
@@ -104,7 +104,7 @@
       {
         "img": "share",
         "alt": "Das Teilen-Fenster mit YouTube, TikTok und Instagram und einem Text für jede Plattform",
-        "cap": "Ein Teilen-Knopf, alles fertig zum Posten."
+        "cap": "Ein Klick für YouTube, fertig vorbereitet für den Rest."
       },
       {
         "img": "quick-pick",
@@ -127,7 +127,7 @@
       {
         "icon": "share",
         "h": "Ein Teilen-Knopf",
-        "p": "YouTube: ein Klick, wenn dein Konto verbunden ist. Google nimmt gerade keine neuen Verbindungen an; für neue Nutzer ist alles vorbereitet, den letzten Schritt machen sie selbst. TikTok, Instagram, Facebook: Video, Titelbild und Text sind fertig, den letzten Schritt machst du. Wenn du dein eigenes kostenloses Zernio-Konto verbindest, werden auch Instagram und TikTok automatisch gepostet. Wenn du dein TikTok-Konto verbindest, geht das Video als Entwurf zu TikTok: Du kopierst den Text hier, fügst ihn in TikTok auf dem Handy ein und postest dort."
+        "p": "YouTube: ein Klick. TikTok, Instagram, Facebook: Video, Titelbild und Text sind fertig, den letzten Schritt machst du. Wenn du dein eigenes kostenloses Zernio-Konto verbindest, werden auch Instagram und TikTok automatisch gepostet. Wenn du dein TikTok-Konto verbindest, geht das Video als Entwurf zu TikTok: Du kopierst den Text hier, fügst ihn in TikTok auf dem Handy ein und postest dort."
       },
       {
         "icon": "puzzle",
@@ -348,12 +348,12 @@
       {
         "id": "share",
         "eyebrow": "Teilen",
-        "h": "Ein Teilen-Knopf, alles fertig zum Posten",
-        "p": "YouTube: ein Klick, wenn dein Konto verbunden ist. Google nimmt gerade keine neuen Verbindungen an; für neue Nutzer ist alles vorbereitet, den letzten Schritt machen sie selbst. TikTok, Instagram, Facebook: Video, Titelbild und Text sind fertig, den letzten Schritt machst du. Wenn du dein eigenes kostenloses Zernio-Konto verbindest, werden auch Instagram und TikTok automatisch gepostet. Wenn du dein TikTok-Konto verbindest, geht das Video als Entwurf zu TikTok: Du kopierst den Text hier, fügst ihn in TikTok auf dem Handy ein und postest dort.",
+        "h": "Ein Klick für YouTube, fertig vorbereitet für den Rest",
+        "p": "YouTube: ein Klick. TikTok, Instagram, Facebook: Video, Titelbild und Text sind fertig, den letzten Schritt machst du. Wenn du dein eigenes kostenloses Zernio-Konto verbindest, werden auch Instagram und TikTok automatisch gepostet. Wenn du dein TikTok-Konto verbindest, geht das Video als Entwurf zu TikTok: Du kopierst den Text hier, fügst ihn in TikTok auf dem Handy ein und postest dort.",
         "items": [
           "Ein Text für jede Plattform, mit geprüften Grenzen",
           "Jetzt teilen oder eine Zeit wählen",
-          "Ein verbundenes YouTube-Konto bekommt die Clips von selbst",
+          "YouTube lädt von selbst hoch, sobald du es verbunden hast",
           "Ein Verlauf deiner geteilten Clips, damit nichts doppelt gepostet wird"
         ],
         "img": "share",
@@ -583,7 +583,7 @@
       {
         "id": "google",
         "q": "Wie verbinde ich YouTube? Was ist die Grenze von 100 Nutzern?",
-        "a": "<p>Öffne in SharkyClips die Einstellungen, drück neben YouTube auf <b>Verbinden</b>, melde dich bei Google an und drück auf Zulassen. Danach lädt Teilen von selbst auf YouTube hoch.</p><p>Die Google-Anmeldung von SharkyClips wartet noch auf die Prüfung durch Google. Bis dahin kann Google zuerst einen Warnhinweis zeigen, und höchstens <b>100 Personen</b> können die eingebaute Anmeldung nutzen und teilen sich die täglichen YouTube-Uploads. Wenn du an eine Grenze stößt, verbinde stattdessen dein eigenes kostenloses Google-Projekt (nächste Frage).</p><p><b>Im Moment sind alle 100 Plätze belegt. Neue Konten können erst verbunden werden, wenn Google mit der Prüfung fertig ist.</b> Teilen geht trotzdem: SharkyClips bereitet das Video und die Texte vor und öffnet die Upload-Seite von YouTube, und du drückst dort auf Veröffentlichen. Schon verbundene Konten funktionieren weiter.</p>"
+        "a": "<p>Öffne in SharkyClips die Einstellungen, drück neben YouTube auf <b>Verbinden</b>, melde dich bei Google an und drück auf Zulassen. Danach lädt Teilen von selbst auf YouTube hoch.</p><p>Die Google-Anmeldung von SharkyClips wartet noch auf die Prüfung durch Google. Bis dahin kann Google zuerst einen Warnhinweis zeigen, und höchstens <b>100 Personen</b> können die eingebaute Anmeldung nutzen und teilen sich die täglichen YouTube-Uploads. Wenn du an eine Grenze stößt, verbinde stattdessen dein eigenes kostenloses Google-Projekt (nächste Frage).</p>"
       },
       {
         "id": "google-setup",
@@ -618,7 +618,7 @@
       {
         "id": "posting",
         "q": "Postet es für mich auf TikTok und Instagram?",
-        "a": "<p>YouTube: ein Klick, wenn dein Konto verbunden ist. Google nimmt gerade keine neuen Verbindungen an; für neue Nutzer ist alles vorbereitet, den letzten Schritt machen sie selbst. TikTok, Instagram, Facebook: Video, Titelbild und Text sind fertig, den letzten Schritt machst du. Wenn du dein eigenes kostenloses Zernio-Konto verbindest, werden auch Instagram und TikTok automatisch gepostet.</p><p>Wenn du dein TikTok-Konto verbindest, geht das Video als Entwurf zu TikTok: Du kopierst den Text hier, fügst ihn in TikTok auf dem Handy ein und postest dort. Die Anmeldung bei TikTok und Instagram läuft über einen kleinen Dienst von uns, der nichts speichert; deine Videos laufen nie darüber.</p><p>Zernio ist der Dienst einer anderen Firma und freiwillig: Die ersten zwei Konten sind dort kostenlos, und das Video läuft über deren Server.</p>"
+        "a": "<p>YouTube: ein Klick. TikTok, Instagram, Facebook: Video, Titelbild und Text sind fertig, den letzten Schritt machst du. Wenn du dein eigenes kostenloses Zernio-Konto verbindest, werden auch Instagram und TikTok automatisch gepostet.</p><p>Wenn du dein TikTok-Konto verbindest, geht das Video als Entwurf zu TikTok: Du kopierst den Text hier, fügst ihn in TikTok auf dem Handy ein und postest dort. Die Anmeldung bei TikTok und Instagram läuft über einen kleinen Dienst von uns, der nichts speichert; deine Videos laufen nie darüber.</p><p>Zernio ist der Dienst einer anderen Firma und freiwillig: Die ersten zwei Konten sind dort kostenlos, und das Video läuft über deren Server.</p>"
       },
       {
         "id": "mac",
