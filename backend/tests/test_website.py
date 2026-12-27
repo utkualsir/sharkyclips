@@ -543,6 +543,24 @@ def test_the_opening_is_on_the_new_home_pages_only_and_hides_nothing(site, web):
     assert "prefers-reduced-motion" in intro.HEAD and "location.hash" in intro.HEAD
 
 
+def test_the_policy_names_the_opening_mark_on_the_new_address_only(site, web):
+    """After 1.2.137: the opening keeps `sc-intro` in the session storage; section 9 says so, in all 12 languages (the
+    English text is on every one of them). The old address has no opening, so its policy stays as it is."""
+    def section(root: Path, code: str) -> str:
+        page = (root / ("" if code == "en" else code) / "privacy.html").read_text(encoding="utf-8")
+        return " ".join(page[page.index("<h2>9. This website</h2>"):page.index("<h2>10. Children</h2>")].split())
+
+    new, old = web[1], site[1]
+    assert 'sessionStorage.setItem("sc-intro"' in (new / "index.html").read_text(encoding="utf-8")
+    for code in web[0].CODES:
+        text = section(new, code)
+        assert "opening animation only once per visit" in text and "session storage" in text, code
+        assert "deleted when you close the tab" in text and "never sent anywhere" in text, code
+        assert "works the same way, without the opening;" in text, code
+        assert "local storage" in text and "no cookies" in text, code  # what stood there still stands
+        assert "session storage" not in section(old, code), code
+
+
 def test_the_app_links_to_the_new_address_and_signs_in_at_the_old_one():
     from sharkyclips import assist, official
 

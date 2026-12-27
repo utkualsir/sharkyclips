@@ -932,22 +932,26 @@ def page_contact(code: str, texts: dict) -> str:
     return document(code, "contact", texts, k["title"], strip_tags(k["desc"]), body)
 
 
-# The Instagram sign-in page exists on the old address only (Meta knows that one): the policy on sharkyclips.com says so.
-RELAY_WORDS = [
+# What the policy on sharkyclips.com says differently: the Instagram sign-in page exists on the old address only (Meta
+# knows that one), and only the new home pages have an opening, which keeps its `sc-intro` mark (intro.py).
+WEB_WORDS = [
     ("a small page on this website\n    (<code>/connect/instagram.html</code>)",
      "a small page on our second address\n    (<code>utkualsir.github.io/sharkyclips-site/connect/instagram.html</code>)"),
     ("The page <code>/connect/instagram.html</code> only forwards",
-     "Our second address, <code>utkualsir.github.io/sharkyclips-site</code>, works the same way; its page\n"
+     "Our second address, <code>utkualsir.github.io/sharkyclips-site</code>, works the same way, without the opening; its page\n"
      "    <code>/connect/instagram.html</code> only forwards"),
+    ("that never leaves\n    your browser.",
+     "that never leaves\n    your browser. To show its short opening animation only once per visit, it also keeps a small mark in your\n"
+     "    browser's session storage. This mark is deleted when you close the tab, and it is never sent anywhere."),
 ]
 
 
 def legal_text(which: str) -> str:
     text = (HERE / "legal" / f"{which}.html").read_text(encoding="utf-8")
     if SITE == "web" and which == "privacy":
-        for old, new in RELAY_WORDS:
+        for old, new in WEB_WORDS:
             if text.count(old) != 1:
-                raise SystemExit(f"legal/privacy.html changed: RELAY_WORDS no longer fits ({old[:60]!r})")
+                raise SystemExit(f"legal/privacy.html changed: WEB_WORDS no longer fits ({old[:60]!r})")
             text = text.replace(old, new)
     return text
 
