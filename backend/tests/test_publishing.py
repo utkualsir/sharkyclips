@@ -626,6 +626,15 @@ def test_cover_images_and_first_frame_burn(tmp_path):
 
     assert cv2.imread(str(wide)).shape[:2] == (720, 1280) and cv2.imread(str(tall)).shape[:2] == (1920, 1080)
     assert cover.make_cover(project, cand, None, "peak", "No way", "wide", "en") == wide  # cached
+    # 1.2.136: a cover another post may still be sending stays (an own-key post failed: YouTube's by-hand cover, made at
+    # the same time with other words, removed it); an old one goes
+    import os
+    import time
+
+    assert cover.make_cover(project, cand, None, "peak", "Other words", "wide", "en") != wide and wide.is_file()
+    os.utime(wide, (time.time() - 2 * cover.KEEP_S,) * 2)
+    cover.make_cover(project, cand, None, "peak", "Third words", "wide", "en")
+    assert not wide.is_file()
     assert cover.best_face(project, cand, None) is None  # test pattern: no face
     with pytest.raises(SharkyClipsError):
         cover.make_cover(project, cand, None, "face", "x", "wide", "en")

@@ -62,6 +62,7 @@ def test_no_own_daily_limit_only_youtubes_real_upload_quota(share):
 
 
 def _yt_usable(monkeypatch):
+    monkeypatch.setattr("sharkyclips.web.multipost.youtube_mode", lambda: "api")
     from sharkyclips.web import share as S
 
     real = S._platforms_view
@@ -140,12 +141,13 @@ def test_already_shared_platforms_are_skipped_and_reported(share):
     assert r.status_code == 400 and "already" in r.json()["error"]
 
 
-def test_not_connected_platforms_are_left_out(share):
+def test_youtube_without_an_account_goes_by_hand(share):  # 1.2.136: left out before
     project = _project("pub-sh-conn", 2)
     p = _client().post(f"/api/share/{project.id}/plan", json={"clips": ["c01"], "platforms": ["youtube", "tiktok"]}).json()
     r = p["rows"][0]
-    assert r["not_connected"] == ["youtube"] and [x["platform"] for x in r["platforms"]] == ["tiktok"]
-    assert p["platforms"]["youtube"]["usable"] is False and p["platforms"]["tiktok"]["by_hand"]
+    assert r["not_connected"] == [] and [x["platform"] for x in r["platforms"]] == ["youtube", "tiktok"]
+    assert all(x["by_hand"] for x in r["platforms"]) and p["uses_today"] == 0
+    assert p["platforms"]["youtube"]["by_hand"] and p["platforms"]["tiktok"]["by_hand"]
 
 
 def test_instagram_pace_is_only_a_warning(share):

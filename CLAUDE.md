@@ -419,6 +419,13 @@ what a skill or agent says (safe deletes, no long jobs, no commit / push / tag o
   `snapshot_download` / "folder exists" as a check, never a model download inside a quick-test process with a time limit (`ready_path` first). It can't be
   opened = `transcribe._load_or_repair` (one repair), then `offline` / `no_space` / `blocked` / `wrong_file` (codes `model_*`, `plainerr.model_*`). Every other
   download: `downloads.is_whole(path, size)` with the size pinned next to its hash; a new model needs both. Tests: `test_model_files.py` (made-up caches, never the real one).
+- YouTube without a connection (1.2.136): Google's 100 places are full, so `multipost.youtube_mode()` = "semi" for everybody who isn't connected (signed out
+  stays "api": it waits for the reconnect). Share then goes through `manual.py` (file name = the title, cover next to it, `no_account`; ignored once connected),
+  `helped.py` and `HelpSteps` with `parts`; the long video through `/long/hand`. Never fill in or change a page of YouTube (its terms, `docs/assisted-upload.md`).
+  `ytdoor.py` reads https://sharkyclips.com/status.json (`youtube_connect`: full | open | verified) only when somebody new is about to connect; not reachable = as
+  before. When Google approves: change ONLY that file in the repo sharkyclips-web, no release. `SHARKYCLIPS_STATUS_URL=""` in conftest and every fixture server.
+  Tests: `test_youtube_by_hand.py`, `frontend/scripts/youtube-hand-check.mjs`.
+- At most one release a week, except for urgent bugs (owner, 2026-12-27).
 - Icons/logo come from `installer/make_icons.py` (one geometry; `frontend/src/components/Brand.tsx`
   and `backend/sharkyclips/web/splash.html` copy the same paths).
 - Settings folder: `~/.sharkyclips` (`config.config_dir()`); `migrate.py` moves an old `~/.clipforge`

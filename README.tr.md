@@ -45,8 +45,8 @@
 1. **Bırakın:** Bir video dosyasını sürükleyip bırakın ya da bir Kick, Twitch veya YouTube bağlantısı yapıştırın.
 2. **Klipler çıksın:** SharkyClips en iyi anları bulur, altyazılı 9:16 klipler keser, küfürleri
    bip'ler ve başlıkları yazar. En iyi klipler işaretli gelir.
-3. **Paylaşın:** İstemediklerinizin işaretini kaldırın ve Paylaş'a basın. YouTube'a kendiliğinden yüklenir;
-   TikTok ve Instagram yükleme sayfası sizin için doldurulmuş olarak açılır.
+3. **Paylaşın:** İstemediklerinizin işaretini kaldırın ve Paylaş'a basın. Bağlı YouTube hesabına kendiliğinden
+   yüklenir; TikTok, Instagram ve bağlı olmayan YouTube için her şey sizin için hazırlanır.
 
 ## Özellikler
 
@@ -54,11 +54,12 @@
 Hesap yok, abonelik yok, filigran yok, klip sınırı yok. Konuşmayı yazıya çevirme, başlıkları yazan
 yapay zekâ ve video düzenleme tamamen sizin bilgisayarınızda çalışır. Videolarınız orada kalır.
 
-### Paylaş: YouTube'a tek tık, TikTok ve Instagram için doldurulmuş sayfa
-YouTube: tek tık. TikTok, Instagram, Facebook: video, kapak ve metin hazır, son adım sizde. Kendi
-ücretsiz Zernio hesabınızı bağlarsanız Instagram ve TikTok da otomatik paylaşılır. Zernio başka bir
-şirketin hizmetidir ve isteğe bağlıdır: ilk iki hesabınız orada ücretsizdir, videonuz paylaşılırken
-onun sunucusundan geçer.
+### Tek Paylaş düğmesi, her şey paylaşıma hazır
+YouTube: hesabınız bağlıysa tek tık. Google şu anda yeni bağlantı kabul etmiyor; yeni kullanıcılarda
+her şey hazırlanır, son adım kullanıcınındır. TikTok, Instagram, Facebook: video, kapak ve metin
+hazır, son adım sizde. Kendi ücretsiz Zernio hesabınızı bağlarsanız Instagram ve TikTok da otomatik
+paylaşılır. Zernio başka bir şirketin hizmetidir ve isteğe bağlıdır: ilk iki hesabınız orada
+ücretsizdir, videonuz paylaşılırken onun sunucusundan geçer.
 
 TikTok hesabınızı bağlarsanız video TikTok'a taslak olarak gider: metni buradan kopyalar,
 telefonunuzdaki TikTok'ta yapıştırır ve orada paylaşırsınız. TikTok ve Instagram girişi, hiçbir şey
@@ -189,12 +190,13 @@ Hayır. Her şey sizin bilgisayarınızda yapılır. Bir klip, yalnızca kendini
 paylaştığınızda bilgisayarınızdan çıkar.
 
 **TikTok ve Instagram'a kendisi paylaşıyor mu?**
-YouTube: tek tık. TikTok, Instagram, Facebook: video, kapak ve metin hazır, son adım sizde. Kendi
-ücretsiz Zernio hesabınızı bağlarsanız Instagram ve TikTok da otomatik paylaşılır. SharkyClips'in
-Google uygulaması hâlâ Google'ın doğrulamasını bekliyor; bu yüzden izin vermeden önce Google bir
-uyarı ekranı gösterebilir. Uygulama Google'ın test modundayken Google en fazla 100 kişinin
-bağlanmasına izin verir. Bağlanamazsanız kendi ücretsiz Google projenizi kullanın: Ayarlar > YouTube >
-**Gelişmiş: kendi Google projenizi kullanın**. Onun kendi sınırları vardır.
+YouTube: hesabınız bağlıysa tek tık. Google şu anda yeni bağlantı kabul etmiyor; yeni kullanıcılarda
+her şey hazırlanır, son adım kullanıcınındır. TikTok, Instagram, Facebook: video, kapak ve metin
+hazır, son adım sizde. Kendi ücretsiz Zernio hesabınızı bağlarsanız Instagram ve TikTok da otomatik
+paylaşılır. SharkyClips'in Google uygulaması hâlâ Google'ın doğrulamasını bekliyor; bu yüzden izin
+vermeden önce Google bir uyarı ekranı gösterebilir. Uygulama Google'ın test modundayken Google en
+fazla 100 kişinin bağlanmasına izin verir. Bağlanamazsanız kendi ücretsiz Google projenizi kullanın:
+Ayarlar > YouTube > **Gelişmiş: kendi Google projenizi kullanın**. Onun kendi sınırları vardır.
 
 TikTok hesabınızı bağlarsanız video TikTok'a taslak olarak gider: metni buradan kopyalar,
 telefonunuzdaki TikTok'ta yapıştırır ve orada paylaşırsınız.

@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { urls } from "../api";
 import { useI18n } from "../i18n";
-import { isMade, isOut, longApi, type LongPlan, type LongView } from "../long";
+import { isMade, isOut, longApi, type LongHand, type LongPlan, type LongView } from "../long";
 import { shareChanged, whenText } from "../share";
 import { useToast } from "../toast";
+import { ConnectDialog } from "./Accounts";
+import { HelpSteps } from "./Handoff";
 import { Icon } from "./Icons";
 import { LongSheet } from "./LongSheet";
 import { PlatformIcon } from "./PlatformIcons";
@@ -53,7 +55,7 @@ export function useLongStatus(v: LongView): { text: string; progress?: number | 
   const err = up.error ?? v.error;
   if (err) return { text: err.message, tone: "bad" };
   if (up.share) return { text: t("long.s_share") };
-  if (isMade(v)) return { text: v.connected ? t("long.s_ready") : t("long.s_connect") };
+  if (isMade(v)) return { text: t(v.hand_at ? "long.s_hand_done" : v.connected ? "long.s_ready" : "long.s_by_hand"), ...(v.hand_at ? { tone: "ok" as const } : {}) };
   if (up.status === "wanted") return { text: t("long.s_later") };
   return { text: t("long.s_none", { min: v.settings.target_min, max: v.settings.target_max }) };
 }
@@ -147,7 +149,7 @@ export function LongCard({
   if (!v.possible || (v.mode === "off" && !v.plan && !out)) return null;
   const made = isMade(v);
   const edited = v.mode === "edited" ? v.plan : undefined;
-  const again = v.upload.again;
+  const again = v.upload.again ?? (v.hand_at ? { title: null, url: null } : null);
   const canTick = v.connected && !out && v.mode !== "off" && !again;
   const canShare = !out && v.mode !== "off" && !v.upload.share;
   const stopAsking = () => {
@@ -243,12 +245,25 @@ export function LongCard({
               <PlatformIcon p="youtube" size={15} /> {t("long.yt")}
             </button>
           ) : (
-            <a className="btn btn-sm" href="#/settings" data-testid="lv-connect">
-              <PlatformIcon p="youtube" size={15} /> {t("yt.connect")}
-            </a>
+            // 1.2.136: no account connected: YouTube's own page, with everything made ready
+            made && (
+              <button type="button" className="btn btn-sm lv-yt" aria-expanded={asking} onClick={() => setAsking(!asking)} data-testid="lv-share">
+                <PlatformIcon p="youtube" size={15} /> {t("long.yt")}
+              </button>
+            )
           ))}
       </div>
-      {asking && canShare && (
+      {asking && canShare && !v.connected && made && (
+        <LongByHand
+          pid={pid}
+          onDone={(x) => {
+            setAsking(false);
+            setView(x);
+          }}
+          onClose={() => setAsking(false)}
+        />
+      )}
+      {asking && canShare && v.connected && (
         <div
           className="lv-ask"
           role="group"
@@ -264,7 +279,7 @@ export function LongCard({
               : made
                 ? t("long.ask", { length: spell(edited?.duration ?? v.source_duration), when: whenText(v.upload.publish_at, lang) })
                 : t("long.ask_wait")}{" "}
-            {again && (
+            {again?.url && (
               <a href={again.url} target="_blank" rel="noreferrer">
                 {t("long.open_yt")}
               </a>
@@ -280,5 +295,67 @@ export function LongCard({
       )}
       {open && <LongSheet pid={pid} view={v} setView={setView} onClose={() => setOpen(false)} />}
     </section>
+  );
+}
+
+/** 1.2.136: the long video without a connected account: the title is copied, YouTube's upload page is open and the video
+ * is shown in its folder; the same steps as a clip's (HelpSteps). */
+function LongByHand({ pid, onDone, onClose }: { pid: string; onDone: (v: LongView) => void; onClose: () => void }) {
+  const { t } = useI18n();
+  const toast = useToast();
+  const [s, setS] = useState<LongHand | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [connect, setConnect] = useState(false);
+  const first = useRef<LongHand | null>(null); // the call that opened everything counts as the first "help"
+  const asked = useRef(false);
+  const fail = (e: any) => toast({ kind: "err", text: e.message, hint: e.hint });
+  useEffect(() => {
+    if (asked.current) return;
+    asked.current = true;
+    longApi
+      .hand(pid)
+      .then((r) => {
+        first.current = r;
+        setS(r);
+      })
+      .catch((e) => {
+        fail(e);
+        onClose();
+      });
+  }, [pid]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="lv-ask lv-hand" role="group" aria-label={t("long.yt")} data-testid="lv-hand">
+      {!s ? (
+        <span className="spinner" />
+      ) : (
+        <div className="ho-ready">
+          <HelpSteps
+            help={() => {
+              const r = first.current;
+              first.current = null;
+              return r ? Promise.resolve(r) : longApi.hand(pid);
+            }}
+            p="youtube"
+            s={{ file: s.file, caption: s.caption, upload_page: s.page, ai_label: false, parts: s.parts, cover: s.cover }}
+            auto
+            busy={busy}
+            doneLabel={t("mp.ho_done_btn")}
+            onShared={() => {
+              setBusy(true);
+              longApi.handDone(pid).then(onDone).catch(fail).finally(() => setBusy(false));
+            }}
+          />
+          <div className="ho-tools">
+            <button type="button" className="link-btn" onClick={onClose}>
+              {t("mp.ho_skip")}
+            </button>
+            <button type="button" className="link-btn" onClick={() => setConnect(true)} data-testid="lv-connect">
+              {t("yt.connect")}
+            </button>
+          </div>
+        </div>
+      )}
+      {connect && <ConnectDialog p="youtube" onClose={() => setConnect(false)} />}
+    </div>
   );
 }

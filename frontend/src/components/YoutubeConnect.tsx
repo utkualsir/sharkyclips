@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { api, type ConnectFlow, type YoutubeStatus } from "../api";
 import { useAppState } from "../appstate";
@@ -41,7 +41,8 @@ export const hideImg = (e: { currentTarget: HTMLImageElement }) => {
 
 // ---------------------------------------------------------------- the connect flow
 
-type Phase = "idle" | "tip" | "waiting";
+/** full (1.2.136): Google takes no new accounts right now; its page would only say no */
+type Phase = "idle" | "checking" | "full" | "tip" | "waiting";
 
 /** The whole sign-in: optional warning tip, the browser, waiting, the outcome. */
 export function useYoutubeConnect(
@@ -57,9 +58,11 @@ export function useYoutubeConnect(
   const [since, setSince] = useState(0);
   const flowId = useRef<string | null>(null);
 
+  const before = useRef(false); // "I was connected before": Google's 100 are only new people
+
   const open = async () => {
     try {
-      const r = await api.youtubeConnect(true);
+      const r = await api.youtubeConnect(true, before.current);
       flowId.current = r.id;
       setUrl(r.url);
       setFlow({
@@ -74,16 +77,35 @@ export function useYoutubeConnect(
       setPhase("waiting");
       if (!r.opened) window.open(r.url, "_blank", "noopener");
     } catch (e: any) {
+      if (e.code === "yt_full") return setPhase("full");
       setPhase("idle");
       toast({ kind: "err", text: e.message, hint: e.hint });
     }
   };
 
-  const start = () => {
-    const warn = yt?.mode === "shared" && yt.shared.verification !== "verified";
+  const go = (verified = false) => {
+    const warn = !verified && yt?.mode === "shared" && yt.shared.verification !== "verified";
     if (warn && !tipSeen()) setPhase("tip");
     else open();
   };
+  const start = async () => {
+    before.current = false;
+    setPhase("checking");
+    const door = await api.youtubeDoor().catch(() => ({ state: null })); // not known: as always
+    if (door.state === "full") setPhase("full");
+    else go(door.state === "verified");
+  };
+  const startBefore = () => {
+    before.current = true;
+    go();
+  };
+  /** Said before anything is pressed (only where a new user stands in front of the button). */
+  const peek = useCallback(() => {
+    api
+      .youtubeDoor()
+      .then((d) => d.state === "full" && setPhase((p) => (p === "idle" ? "full" : p)))
+      .catch(() => {});
+  }, []);
 
   const cancel = async () => {
     const id = flowId.current;
@@ -130,6 +152,8 @@ export function useYoutubeConnect(
     url,
     since,
     start,
+    startBefore,
+    peek,
     open,
     cancel,
     closeTip: () => setPhase("idle"),
@@ -162,6 +186,27 @@ function OwnProjectSetup({
   );
 }
 
+/** 1.2.136: Google's limit of 100 people is reached. One sentence, the way that works now, and the door for the people
+ * who are among the 100 already. */
+export function YoutubeFull({ onBefore, advanced }: { onBefore: () => void; advanced?: () => void }) {
+  const { t } = useI18n();
+  return (
+    <div className="ytc-full" role="status" data-testid="yt-full">
+      <p style={{ margin: 0 }}>{t("ytc.full")}</p>
+      <div className="ytc-row">
+        <button type="button" className="btn btn-sm" onClick={onBefore} data-testid="yt-full-before">
+          <GoogleG size={14} /> {t("ytc.full_before")}
+        </button>
+        {advanced && (
+          <button type="button" className="link-btn" onClick={advanced}>
+            {t("ytc.cap_own")}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** The big "Connect with Google" button and everything that follows it. */
 export function ConnectYoutube({
   yt,
@@ -180,6 +225,10 @@ export function ConnectYoutube({
   const { t } = useI18n();
   const meta = useMeta();
   const c = useYoutubeConnect(yt, onStatus);
+  const fresh = !!yt && yt.ready && !yt.connected && !yt.signed_out && meta?.is_local !== false;
+  useEffect(() => {
+    if (fresh) c.peek();
+  }, [fresh, c.peek]);
   if (meta && !meta.is_local)
     return <p className="muted">{t("yt.local_only")}</p>;
   if (yt && !yt.ready) return <OwnProjectSetup yt={yt} onStatus={onStatus} onAdvanced={onAdvanced} />;
@@ -192,12 +241,14 @@ export function ConnectYoutube({
           own={yt?.mode === "own"}
           onCancel={c.cancel}
         />
+      ) : c.phase === "full" ? (
+        <YoutubeFull onBefore={c.startBefore} advanced={onAdvanced} />
       ) : (
         <>
           <button
             className={`gbtn${big ? " gbtn-big" : ""}`}
             onClick={c.start}
-            disabled={!yt}
+            disabled={!yt || c.phase === "checking"}
           >
             <span className="gbtn-g">
               <GoogleG size={big ? 20 : 18} />

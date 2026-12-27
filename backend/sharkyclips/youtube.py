@@ -401,6 +401,10 @@ def shared_info() -> dict:
     client = _parse_client(data)
     verification = data.get("verification")
     verification = verification if verification in VERIFICATION else "production"
+    from . import ytdoor
+
+    if ytdoor.known() == "verified":  # 1.2.136: Google has checked the app since this version was made
+        verification = "verified"
     return {"available": client is not None, "client": client, "verification": verification,
             "user_cap": int(data.get("user_cap") or 100), "project_id": (client or {}).get("project_id")}
 

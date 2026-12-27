@@ -93,7 +93,7 @@
       "À gauche, le live. À droite, le clip fini : recadré en 9:16, avec sous-titres.",
       "Le clip commence et finit avec les mots : aucune phrase n'est coupée au milieu.",
       "Chaque clip reçoit un titre et une note, les meilleurs sont en haut.",
-      "YouTube en un clic. TikTok et Instagram : prêts à publier."
+      "Une fenêtre pour YouTube, TikTok et Instagram : tout est prêt à publier."
     ],
     "gallery": [
       {
@@ -104,7 +104,7 @@
       {
         "img": "share",
         "alt": "La fenêtre Partager avec YouTube, TikTok et Instagram et un texte pour chacun",
-        "cap": "Un clic pour YouTube, tout prêt pour le reste."
+        "cap": "Un seul bouton Partager, tout est prêt à publier."
       },
       {
         "img": "quick-pick",
@@ -127,7 +127,7 @@
       {
         "icon": "share",
         "h": "Un seul bouton Partager",
-        "p": "YouTube : un clic. TikTok, Instagram, Facebook : la vidéo, la couverture et le texte sont prêts, et la dernière étape est à vous. Si vous connectez votre propre compte Zernio gratuit, Instagram et TikTok sont aussi publiés automatiquement. Si vous connectez votre compte TikTok, la vidéo arrive dans TikTok comme brouillon : vous copiez le texte ici, vous le collez dans TikTok sur votre téléphone et vous publiez là-bas."
+        "p": "YouTube : un clic si votre compte est connecté. Google n'accepte pas de nouvelles connexions pour l'instant ; pour les nouveaux utilisateurs, tout est préparé et la dernière étape est à eux. TikTok, Instagram, Facebook : la vidéo, la couverture et le texte sont prêts, et la dernière étape est à vous. Si vous connectez votre propre compte Zernio gratuit, Instagram et TikTok sont aussi publiés automatiquement. Si vous connectez votre compte TikTok, la vidéo arrive dans TikTok comme brouillon : vous copiez le texte ici, vous le collez dans TikTok sur votre téléphone et vous publiez là-bas."
       },
       {
         "icon": "puzzle",
@@ -348,12 +348,12 @@
       {
         "id": "share",
         "eyebrow": "Partage",
-        "h": "Un clic pour YouTube, tout prêt pour le reste",
-        "p": "YouTube : un clic. TikTok, Instagram, Facebook : la vidéo, la couverture et le texte sont prêts, et la dernière étape est à vous. Si vous connectez votre propre compte Zernio gratuit, Instagram et TikTok sont aussi publiés automatiquement. Si vous connectez votre compte TikTok, la vidéo arrive dans TikTok comme brouillon : vous copiez le texte ici, vous le collez dans TikTok sur votre téléphone et vous publiez là-bas.",
+        "h": "Un seul bouton Partager, tout est prêt à publier",
+        "p": "YouTube : un clic si votre compte est connecté. Google n'accepte pas de nouvelles connexions pour l'instant ; pour les nouveaux utilisateurs, tout est préparé et la dernière étape est à eux. TikTok, Instagram, Facebook : la vidéo, la couverture et le texte sont prêts, et la dernière étape est à vous. Si vous connectez votre propre compte Zernio gratuit, Instagram et TikTok sont aussi publiés automatiquement. Si vous connectez votre compte TikTok, la vidéo arrive dans TikTok comme brouillon : vous copiez le texte ici, vous le collez dans TikTok sur votre téléphone et vous publiez là-bas.",
         "items": [
           "Un texte pour chaque plateforme, limites vérifiées",
           "Partagez maintenant ou choisissez une heure",
-          "YouTube reçoit l'envoi tout seul une fois connecté",
+          "Un compte YouTube connecté reçoit les clips tout seul",
           "Un historique de vos partages, pour ne rien publier deux fois"
         ],
         "img": "share",
@@ -583,7 +583,7 @@
       {
         "id": "google",
         "q": "Comment connecter YouTube ? C'est quoi, la limite de 100 utilisateurs ?",
-        "a": "<p>Dans SharkyClips, ouvre les Réglages et appuie sur <b>Connecter</b> à côté de YouTube, connecte-toi à Google et appuie sur Autoriser. Ensuite, Partager envoie sur YouTube tout seul.</p><p>La connexion Google de SharkyClips attend encore la vérification de Google. D'ici là, Google peut d'abord afficher un écran d'avertissement, et au plus <b>100 personnes</b> peuvent utiliser la connexion intégrée, en se partageant les envois quotidiens de YouTube. Si tu atteins une limite, connecte plutôt ton propre projet Google gratuit (question suivante).</p>"
+        "a": "<p>Dans SharkyClips, ouvre les Réglages et appuie sur <b>Connecter</b> à côté de YouTube, connecte-toi à Google et appuie sur Autoriser. Ensuite, Partager envoie sur YouTube tout seul.</p><p>La connexion Google de SharkyClips attend encore la vérification de Google. D'ici là, Google peut d'abord afficher un écran d'avertissement, et au plus <b>100 personnes</b> peuvent utiliser la connexion intégrée, en se partageant les envois quotidiens de YouTube. Si tu atteins une limite, connecte plutôt ton propre projet Google gratuit (question suivante).</p><p><b>Pour l'instant, les 100 places sont prises : aucun nouveau compte ne peut être connecté tant que Google n'a pas fini sa vérification.</b> Tu peux quand même partager : SharkyClips prépare la vidéo et les textes et ouvre la page d'envoi de YouTube, et tu appuies là-bas sur Publier. Les comptes déjà connectés continuent de fonctionner.</p>"
       },
       {
         "id": "google-setup",
@@ -618,7 +618,7 @@
       {
         "id": "posting",
         "q": "Publie-t-il sur TikTok et Instagram à ma place ?",
-        "a": "<p>YouTube : un clic. TikTok, Instagram, Facebook : la vidéo, la couverture et le texte sont prêts, et la dernière étape est à vous. Si vous connectez votre propre compte Zernio gratuit, Instagram et TikTok sont aussi publiés automatiquement.</p><p>Si vous connectez votre compte TikTok, la vidéo arrive dans TikTok comme brouillon : vous copiez le texte ici, vous le collez dans TikTok sur votre téléphone et vous publiez là-bas. La connexion à TikTok et Instagram passe par un petit service à nous qui ne garde rien ; vos vidéos n'y passent jamais.</p><p>Zernio est le service d'une autre entreprise et il est facultatif : vos deux premiers comptes y sont gratuits, et la vidéo passe par son serveur.</p>"
+        "a": "<p>YouTube : un clic si votre compte est connecté. Google n'accepte pas de nouvelles connexions pour l'instant ; pour les nouveaux utilisateurs, tout est préparé et la dernière étape est à eux. TikTok, Instagram, Facebook : la vidéo, la couverture et le texte sont prêts, et la dernière étape est à vous. Si vous connectez votre propre compte Zernio gratuit, Instagram et TikTok sont aussi publiés automatiquement.</p><p>Si vous connectez votre compte TikTok, la vidéo arrive dans TikTok comme brouillon : vous copiez le texte ici, vous le collez dans TikTok sur votre téléphone et vous publiez là-bas. La connexion à TikTok et Instagram passe par un petit service à nous qui ne garde rien ; vos vidéos n'y passent jamais.</p><p>Zernio est le service d'une autre entreprise et il est facultatif : vos deux premiers comptes y sont gratuits, et la vidéo passe par son serveur.</p>"
       },
       {
         "id": "mac",

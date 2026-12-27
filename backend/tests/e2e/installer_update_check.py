@@ -275,7 +275,7 @@ def main() -> int:
                SHARKYCLIPS_QUEUE_HOME=str(root / "queue"), SHARKYCLIPS_UPDATE_API=base + "/api/latest",
                SHARKYCLIPS_ALLOW_LOCAL_HTTP="1", SHARKYCLIPS_UPDATE_CHECK_DELAY="2", SHARKYCLIPS_NO_MIGRATE="1",
                SHARKYCLIPS_LOL_EVENTS="0", SHARKYCLIPS_LOL_DEFAULT_PORT="0", SHARKYCLIPS_TEST_JOBS="1",
-               SHARKYCLIPS_VOD_COOKIES="none",
+               SHARKYCLIPS_VOD_COOKIES="none", SHARKYCLIPS_STATUS_URL="",
                BROWSER=str(fake_browser), SHARKYCLIPS_INSTALLER_ARGS="/SCTESTNOICONS=1")
     os.environ["SHARKYCLIPS_HOME"] = str(home)  # this process: the same api token
     app = App(root, env)

@@ -31,7 +31,7 @@ function Pill({ on }: { on: boolean }) {
   );
 }
 
-function YoutubeButton({ a, onDone }: { a: SimpleAccount; onDone: () => void }) {
+function YoutubeButton({ a, full, onFull, onDone }: { a: SimpleAccount; /** Google takes no new accounts (1.2.136) */ full: boolean; onFull: () => void; onDone: () => void }) {
   const { t } = useI18n();
   const meta = useMeta();
   const [yt, setYt] = useState<YoutubeStatus | null>(null);
@@ -43,6 +43,9 @@ function YoutubeButton({ a, onDone }: { a: SimpleAccount; onDone: () => void }) 
     accountsChanged();
     onDone();
   });
+  useEffect(() => {
+    if (c.phase === "full") onFull();
+  }, [c.phase]); // eslint-disable-line react-hooks/exhaustive-deps
   if (a.connected || meta?.is_local === false) return null;
   // no Google sign-in in this build: the existing guided way in (rare; kept as it was)
   if (yt && !yt.ready) return <ConnectYoutube yt={yt} onStatus={(s) => (setYt(s), onDone())} />;
@@ -55,8 +58,12 @@ function YoutubeButton({ a, onDone }: { a: SimpleAccount; onDone: () => void }) 
             {t("common.cancel")}
           </button>
         </span>
+      ) : full || c.phase === "full" ? (
+        <button type="button" className="btn btn-sm" disabled={!yt} onClick={c.startBefore} data-testid="yt-full-before">
+          {t("ytc.full_before")}
+        </button>
       ) : (
-        <button type="button" className="btn btn-sm btn-primary" disabled={!yt} onClick={c.start}>
+        <button type="button" className="btn btn-sm btn-primary" disabled={!yt || c.phase === "checking"} onClick={c.start}>
           {t(a.reconnect ? "acc.simple_reconnect" : "acc.simple_connect")}
         </button>
       )}
@@ -186,6 +193,7 @@ function Disconnect({ p, onDone }: { p: Target; onDone: () => void }) {
 export function SimpleAccounts() {
   const { t } = useI18n();
   const [a, setA] = useState<Simple | null>(null);
+  const [full, setFull] = useState(false);
   const alive = useRef(true);
   const load = useCallback(() => {
     accountsApi
@@ -202,6 +210,15 @@ export function SimpleAccounts() {
       window.removeEventListener("sc-accounts", load);
     };
   }, [load]);
+  const newHere = !!a && !a.youtube.connected && !a.youtube.reconnect;
+  useEffect(() => {
+    setFull(false);
+    if (newHere)
+      api
+        .youtubeDoor()
+        .then((d) => alive.current && setFull(d.state === "full"))
+        .catch(() => {});
+  }, [newHere]);
   return (
     <div className="sacc">
       <p className="muted sacc-lede">{t("acc.simple_lede")}</p>
@@ -224,6 +241,12 @@ export function SimpleAccounts() {
                     <bdi>{x.service_account}</bdi> · {t("svc.via", { service: x.service })}
                   </span>
                 )}
+                {/* 1.2.136: without a connection YouTube goes the ready-made way too */}
+                {x && p === "youtube" && newHere && (
+                  <span className="muted sacc-note" data-testid="sacc-note-youtube">
+                    {t(full ? "ytc.full" : "acc.simple_helped")}
+                  </span>
+                )}
                 {/* 1.2.132: what a connected TikTok does (drafts, until TikTok's audit), before and after Connect */}
                 {x?.drafts_only && !x.note?.message && (
                   <span className="muted sacc-note" data-testid="sacc-draft-note">
@@ -237,7 +260,7 @@ export function SimpleAccounts() {
                 )}
               </div>
               {x ? <Pill on={x.connected || !!x.service} /> : <span className="sacc-pill-ph" aria-hidden="true" />}
-              {x && (p === "youtube" ? <YoutubeButton a={x} onDone={load} /> : <SocialButton a={x} onDone={load} />)}
+              {x && (p === "youtube" ? <YoutubeButton a={x} full={full} onFull={() => setFull(true)} onDone={load} /> : <SocialButton a={x} onDone={load} />)}
               {x?.connected && <Disconnect p={p} onDone={load} />}
             </li>
           );

@@ -93,7 +93,7 @@
       "Po lewej: transmisja. Po prawej: gotowy klip, przycięty do 9:16, z napisami.",
       "Klip zaczyna się i kończy razem ze słowami, więc żadne zdanie nie jest ucięte w połowie.",
       "Każdy klip dostaje tytuł i wynik, więc najlepsze są na górze.",
-      "YouTube jednym kliknięciem. TikTok i Instagram: gotowe do publikacji."
+      "Jedno okno dla YouTube, TikToka i Instagrama: wszystko gotowe do publikacji."
     ],
     "gallery": [
       {
@@ -104,7 +104,7 @@
       {
         "img": "share",
         "alt": "Okno Udostępnij z YouTube, TikTokiem i Instagramem oraz opisem dla każdego",
-        "cap": "Jedno kliknięcie dla YouTube, reszta gotowa do publikacji."
+        "cap": "Jeden przycisk Udostępnij, wszystko gotowe do publikacji."
       },
       {
         "img": "quick-pick",
@@ -127,7 +127,7 @@
       {
         "icon": "share",
         "h": "Jeden przycisk Udostępnij",
-        "p": "YouTube: jedno kliknięcie. TikTok, Instagram, Facebook: film, okładka i tekst są gotowe, ostatni krok należy do ciebie. Jeśli połączysz własne darmowe konto Zernio, Instagram i TikTok też są publikowane automatycznie. Jeśli połączysz konto TikTok, film trafia do TikToka jako szkic: kopiujesz tekst tutaj, wklejasz go w TikToku na telefonie i tam publikujesz."
+        "p": "YouTube: jedno kliknięcie, jeśli konto jest połączone. Google nie przyjmuje teraz nowych połączeń, więc dla nowych użytkowników wszystko jest przygotowane, a ostatni krok należy do nich. TikTok, Instagram, Facebook: film, okładka i tekst są gotowe, ostatni krok należy do ciebie. Jeśli połączysz własne darmowe konto Zernio, Instagram i TikTok też są publikowane automatycznie. Jeśli połączysz konto TikTok, film trafia do TikToka jako szkic: kopiujesz tekst tutaj, wklejasz go w TikToku na telefonie i tam publikujesz."
       },
       {
         "icon": "puzzle",
@@ -348,12 +348,12 @@
       {
         "id": "share",
         "eyebrow": "Udostępnianie",
-        "h": "Jedno kliknięcie dla YouTube, reszta gotowa do publikacji",
-        "p": "YouTube: jedno kliknięcie. TikTok, Instagram, Facebook: film, okładka i tekst są gotowe, ostatni krok należy do ciebie. Jeśli połączysz własne darmowe konto Zernio, Instagram i TikTok też są publikowane automatycznie. Jeśli połączysz konto TikTok, film trafia do TikToka jako szkic: kopiujesz tekst tutaj, wklejasz go w TikToku na telefonie i tam publikujesz.",
+        "h": "Jeden przycisk Udostępnij, wszystko gotowe do publikacji",
+        "p": "YouTube: jedno kliknięcie, jeśli konto jest połączone. Google nie przyjmuje teraz nowych połączeń, więc dla nowych użytkowników wszystko jest przygotowane, a ostatni krok należy do nich. TikTok, Instagram, Facebook: film, okładka i tekst są gotowe, ostatni krok należy do ciebie. Jeśli połączysz własne darmowe konto Zernio, Instagram i TikTok też są publikowane automatycznie. Jeśli połączysz konto TikTok, film trafia do TikToka jako szkic: kopiujesz tekst tutaj, wklejasz go w TikToku na telefonie i tam publikujesz.",
         "items": [
           "Opis dla każdej platformy, ze sprawdzonymi limitami",
           "Udostępnij teraz lub wybierz godzinę",
-          "Na YouTube wysyła sam, gdy go połączysz",
+          "Na połączone konto YouTube klipy trafiają same",
           "Historia udostępnień, więc nic nie jest publikowane dwa razy"
         ],
         "img": "share",
@@ -583,7 +583,7 @@
       {
         "id": "google",
         "q": "Jak połączyć YouTube? Czym jest limit 100 użytkowników?",
-        "a": "<p>W SharkyClips otwórz Ustawienia i naciśnij <b>Połącz</b> obok YouTube, zaloguj się do Google i naciśnij Zezwól. Od tej pory Udostępnij wysyła na YouTube samo.</p><p>Logowanie Google w SharkyClips wciąż czeka na weryfikację przez Google. Do tego czasu Google może najpierw pokazać ekran ostrzeżenia, a z wbudowanego logowania może korzystać najwyżej <b>100 osób</b>, które dzielą dzienny limit wysyłek YouTube. Jeśli trafisz na limit, połącz zamiast tego własny, darmowy projekt Google (następne pytanie).</p>"
+        "a": "<p>W SharkyClips otwórz Ustawienia i naciśnij <b>Połącz</b> obok YouTube, zaloguj się do Google i naciśnij Zezwól. Od tej pory Udostępnij wysyła na YouTube samo.</p><p>Logowanie Google w SharkyClips wciąż czeka na weryfikację przez Google. Do tego czasu Google może najpierw pokazać ekran ostrzeżenia, a z wbudowanego logowania może korzystać najwyżej <b>100 osób</b>, które dzielą dzienny limit wysyłek YouTube. Jeśli trafisz na limit, połącz zamiast tego własny, darmowy projekt Google (następne pytanie).</p><p><b>Teraz wszystkie 100 miejsc jest zajętych, więc nowych kont nie można połączyć, dopóki Google nie skończy weryfikacji.</b> Nadal możesz udostępniać: SharkyClips przygotuje film i teksty i otworzy stronę przesyłania YouTube, a Ty naciśniesz tam Opublikuj. Już połączone konta działają dalej.</p>"
       },
       {
         "id": "google-setup",
@@ -618,7 +618,7 @@
       {
         "id": "posting",
         "q": "Czy publikuje za mnie na TikToku i Instagramie?",
-        "a": "<p>YouTube: jedno kliknięcie. TikTok, Instagram, Facebook: film, okładka i tekst są gotowe, ostatni krok należy do ciebie. Jeśli połączysz własne darmowe konto Zernio, Instagram i TikTok też są publikowane automatycznie.</p><p>Jeśli połączysz konto TikTok, film trafia do TikToka jako szkic: kopiujesz tekst tutaj, wklejasz go w TikToku na telefonie i tam publikujesz. Logowanie do TikToka i Instagrama przechodzi przez naszą małą usługę, która niczego nie przechowuje; twoje filmy nigdy przez nią nie przechodzą.</p><p>Zernio to usługa innej firmy i jest opcjonalna: pierwsze dwa konta są tam darmowe, a film przechodzi przez jej serwer.</p>"
+        "a": "<p>YouTube: jedno kliknięcie, jeśli konto jest połączone. Google nie przyjmuje teraz nowych połączeń, więc dla nowych użytkowników wszystko jest przygotowane, a ostatni krok należy do nich. TikTok, Instagram, Facebook: film, okładka i tekst są gotowe, ostatni krok należy do ciebie. Jeśli połączysz własne darmowe konto Zernio, Instagram i TikTok też są publikowane automatycznie.</p><p>Jeśli połączysz konto TikTok, film trafia do TikToka jako szkic: kopiujesz tekst tutaj, wklejasz go w TikToku na telefonie i tam publikujesz. Logowanie do TikToka i Instagrama przechodzi przez naszą małą usługę, która niczego nie przechowuje; twoje filmy nigdy przez nią nie przechodzą.</p><p>Zernio to usługa innej firmy i jest opcjonalna: pierwsze dwa konta są tam darmowe, a film przechodzi przez jej serwer.</p>"
       },
       {
         "id": "mac",

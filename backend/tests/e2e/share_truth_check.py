@@ -28,7 +28,7 @@ import golden_path as G  # noqa: E402
 PID = "layout-check-stream-0001"
 #        state     clip   platforms ticked       go up by themselves   prepared for you
 STATES = [("cant-go", "c14", ["tiktok"], [], []),
-          ("none", "c11", ["tiktok", "reels"], [], ["tiktok", "reels"]),
+          ("none", "c11", ["youtube", "tiktok", "reels"], [], ["youtube", "tiktok", "reels"]),
           ("own-key", "c12", ["tiktok", "reels"], ["tiktok", "reels"], []),
           ("mixed", "c13", ["youtube", "tiktok"], ["youtube"], ["tiktok"])]
 

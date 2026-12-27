@@ -215,6 +215,9 @@ export interface HandoffPlatform extends PostState {
   caption: string;
   upload_page: string;
   ai_label: boolean;
+  /** 1.2.136 YouTube by hand: its page has a field for each, and a picture next to the video */
+  parts?: { title: string; description: string; tags?: string };
+  cover?: string | null;
 }
 
 /** 1.2.50: Instagram posts waiting for you (Manual mode) and the paused automatic ones. */
@@ -247,7 +250,7 @@ export const igManualApi = {
 export interface Handoff {
   project_id: string;
   clip_id: string;
-  platforms: Partial<Record<Social, HandoffPlatform>>;
+  platforms: Partial<Record<Target, HandoffPlatform>>;
 }
 
 export interface StartResult {
@@ -336,8 +339,8 @@ export function todo(posts: ClipPosts | undefined | null, targets: Target[]): Ta
 
 /** The platforms that go "by hand" after Publish: semi mode and not out yet. */
 export function byHand(targets: Target[], modes: Partial<Record<Target, PostMode>> | null | undefined, posts?: ClipPosts | null): Target[] {
-  return (["reels", "facebook", "tiktok"] as Target[]).filter(
-    (p) => targets.includes(p) && (modes?.[p] ?? "semi") === "semi" && posts?.[p]?.status !== "published",
+  return (["youtube", "reels", "facebook", "tiktok"] as Target[]).filter(
+    (p) => targets.includes(p) && (modes?.[p] ?? (p === "youtube" ? "api" : "semi")) === "semi" && posts?.[p]?.status !== "published",
   );
 }
 

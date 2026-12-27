@@ -584,7 +584,12 @@ export function ShareSheet({
 
                 {tg.filter((p) => board.platforms[p].assist || board.platforms[p].by_hand).map((p) => (
                   <p key={p} className="shs-line">
-                    <PlatformIcon p={p} size={14} /> {t(board.platforms[p].assist ? "ss.line_assist" : "ss.line_hand", { p: TARGET_NAME[p] })}
+                    <PlatformIcon p={p} size={14} /> {t(board.platforms[p].assist ? "ss.line_assist" : p === "youtube" ? "ss.line_hand_yt" : "ss.line_hand", { p: TARGET_NAME[p] })}
+                    {p === "youtube" && (
+                      <button type="button" className="link-btn" onClick={() => setConnect(p)} data-testid="shs-yt-connect">
+                        {t("yt.connect")}
+                      </button>
+                    )}
                   </p>
                 ))}
 
@@ -1247,7 +1252,7 @@ function Result({
                         <HandStep
                           pid={pid}
                           cid={c.id}
-                          p={p as Social}
+                          p={p}
                           auto={auto || opened === key}
                           calm={calm}
                           next={hands.find((x) => x.key !== key && !later.includes(x.key))?.p ?? null}
@@ -1291,7 +1296,7 @@ function DraftText({ pid, cid }: { pid: string; cid: string }) {
 }
 
 /** 1.2.116: the two steps of a platform SharkyClips can't post to by itself, right in the result list. */
-function HandStep({ pid, cid, p, auto, calm, next, onShared, onLater }: { pid: string; cid: string; p: Social; auto: boolean; calm: boolean; next: Target | null; onShared: () => void; onLater: () => void }) {
+function HandStep({ pid, cid, p, auto, calm, next, onShared, onLater }: { pid: string; cid: string; p: Target; auto: boolean; calm: boolean; next: Target | null; onShared: () => void; onLater: () => void }) {
   const { t } = useI18n();
   const toast = useToast();
   const [s, setS] = useState<HandoffPlatform | null>(null);
@@ -1306,8 +1311,7 @@ function HandStep({ pid, cid, p, auto, calm, next, onShared, onLater }: { pid: s
   return (
     <div className="ho-ready shs-hand">
       <HelpSteps
-        pid={pid}
-        cid={cid}
+        help={() => publishApi.help(pid, cid, p)}
         p={p}
         s={s}
         auto={auto}

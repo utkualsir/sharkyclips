@@ -78,7 +78,8 @@ def env_for(home: Path, google: str, meta: str = "", relay: str = "") -> dict:
             "SHARKYCLIPS_YT_ENDPOINT": google, "SHARKYCLIPS_NO_BROWSER": "1", "SHARKYCLIPS_NO_KEYCHAIN": "1",
             "SHARKYCLIPS_NO_GOVERNOR": "1", "SHARKYCLIPS_SUPERVISED": "1", "PYTHONUNBUFFERED": "1",
             "PYTHONIOENCODING": "utf-8",
-            "SHARKYCLIPS_YTDLP_AUTOUPDATE": "0", "SHARKYCLIPS_VOD_COOKIES": "none", "SHARKYCLIPS_VOD_CAPTURE": "0"}  # 1.2.95
+            "SHARKYCLIPS_YTDLP_AUTOUPDATE": "0", "SHARKYCLIPS_VOD_COOKIES": "none", "SHARKYCLIPS_VOD_CAPTURE": "0",  # 1.2.95
+            "SHARKYCLIPS_STATUS_URL": ""}  # 1.2.136: never ask the real website
 
 
 def connect_channel() -> None:

@@ -93,7 +93,7 @@
       "Left: the stream. Right: the finished clip, cut to 9:16, with subtitles.",
       "The clip starts and ends with the words, so no sentence is cut in half.",
       "Every clip gets a title and a score, so the best ones are on top.",
-      "YouTube in one click. TikTok and Instagram: ready to post."
+      "One window for YouTube, TikTok and Instagram: everything is ready to post."
     ],
     "gallery": [
       {
@@ -104,7 +104,7 @@
       {
         "img": "share",
         "alt": "The Share window with YouTube, TikTok and Instagram and a caption for each",
-        "cap": "One click for YouTube, ready to post for the rest."
+        "cap": "One Share button, everything ready to post."
       },
       {
         "img": "quick-pick",
@@ -127,7 +127,7 @@
       {
         "icon": "share",
         "h": "One Share button",
-        "p": "YouTube: one click. TikTok, Instagram, Facebook: the video, the cover and the text are ready, and the last step is yours. If you connect your own free Zernio account, Instagram and TikTok are posted automatically too. If you connect your TikTok account, the video goes to TikTok as a draft: you copy the text here, paste it in TikTok on your phone and post it there."
+        "p": "YouTube: one click if your account is connected. Google takes no new connections right now, so for new users everything is made ready and the last step is theirs. TikTok, Instagram, Facebook: the video, the cover and the text are ready, and the last step is yours. If you connect your own free Zernio account, Instagram and TikTok are posted automatically too. If you connect your TikTok account, the video goes to TikTok as a draft: you copy the text here, paste it in TikTok on your phone and post it there."
       },
       {
         "icon": "puzzle",
@@ -348,12 +348,12 @@
       {
         "id": "share",
         "eyebrow": "Sharing",
-        "h": "One click for YouTube, ready to post for the rest",
-        "p": "YouTube: one click. TikTok, Instagram, Facebook: the video, the cover and the text are ready, and the last step is yours. If you connect your own free Zernio account, Instagram and TikTok are posted automatically too. If you connect your TikTok account, the video goes to TikTok as a draft: you copy the text here, paste it in TikTok on your phone and post it there.",
+        "h": "One Share button, everything ready to post",
+        "p": "YouTube: one click if your account is connected. Google takes no new connections right now, so for new users everything is made ready and the last step is theirs. TikTok, Instagram, Facebook: the video, the cover and the text are ready, and the last step is yours. If you connect your own free Zernio account, Instagram and TikTok are posted automatically too. If you connect your TikTok account, the video goes to TikTok as a draft: you copy the text here, paste it in TikTok on your phone and post it there.",
         "items": [
           "A caption for each platform, with its limits checked",
           "Share now or pick a time",
-          "YouTube uploads by itself once you connect it",
+          "A connected YouTube account gets your clips by itself",
           "A history of what you shared, so nothing is posted twice"
         ],
         "img": "share",
@@ -583,7 +583,7 @@
       {
         "id": "google",
         "q": "How do I connect YouTube? What is the 100-user limit?",
-        "a": "<p>In SharkyClips, open Settings and press <b>Connect</b> next to YouTube, sign in to Google and press Allow. After that, Share uploads to YouTube by itself.</p><p>SharkyClips' Google sign-in is still waiting for Google's review. Until then, Google may show a warning screen first, and at most <b>100 people</b> can use the built-in sign-in, sharing YouTube's uploads for the day. If you hit a limit, connect your own free Google project instead (next question).</p>"
+        "a": "<p>In SharkyClips, open Settings and press <b>Connect</b> next to YouTube, sign in to Google and press Allow. After that, Share uploads to YouTube by itself.</p><p>SharkyClips' Google sign-in is still waiting for Google's review. Until then, Google may show a warning screen first, and at most <b>100 people</b> can use the built-in sign-in, sharing YouTube's uploads for the day. If you hit a limit, connect your own free Google project instead (next question).</p><p><b>Right now all 100 places are taken, so new accounts can't be connected until Google has finished its review.</b> You can still share: SharkyClips makes the video and the texts ready and opens YouTube's upload page, and you press Publish there. Accounts that are already connected keep working.</p>"
       },
       {
         "id": "google-setup",
@@ -618,7 +618,7 @@
       {
         "id": "posting",
         "q": "Does it post to TikTok and Instagram for me?",
-        "a": "<p>YouTube: one click. TikTok, Instagram, Facebook: the video, the cover and the text are ready, and the last step is yours. If you connect your own free Zernio account, Instagram and TikTok are posted automatically too.</p><p>If you connect your TikTok account, the video goes to TikTok as a draft: you copy the text here, paste it in TikTok on your phone and post it there. The sign-in to TikTok and Instagram passes through a small service of ours that keeps nothing; your videos never do.</p><p>Zernio is another company's service and optional: your first two accounts are free there, and the video passes through its server on the way.</p>"
+        "a": "<p>YouTube: one click if your account is connected. Google takes no new connections right now, so for new users everything is made ready and the last step is theirs. TikTok, Instagram, Facebook: the video, the cover and the text are ready, and the last step is yours. If you connect your own free Zernio account, Instagram and TikTok are posted automatically too.</p><p>If you connect your TikTok account, the video goes to TikTok as a draft: you copy the text here, paste it in TikTok on your phone and post it there. The sign-in to TikTok and Instagram passes through a small service of ours that keeps nothing; your videos never do.</p><p>Zernio is another company's service and optional: your first two accounts are free there, and the video passes through its server on the way.</p>"
       },
       {
         "id": "mac",

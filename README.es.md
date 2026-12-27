@@ -45,8 +45,8 @@
 1. **Suelta** un archivo de video o pega un enlace de Kick, Twitch o YouTube.
 2. **Aparecen los clips.** SharkyClips encuentra los mejores momentos, los corta en 9:16 con
    subtítulos, pone un pitido sobre las groserías y escribe los títulos. Los mejores clips vienen marcados.
-3. **Comparte.** Desmarca lo que no quieras y pulsa Compartir. YouTube los sube solo; TikTok e
-   Instagram abren su página de subida ya rellenada para ti.
+3. **Comparte.** Desmarca lo que no quieras y pulsa Compartir. Una cuenta de YouTube conectada
+   los sube sola; para TikTok, Instagram y YouTube sin conexión, todo queda listo para ti.
 
 ## Funciones
 
@@ -54,11 +54,13 @@
 Sin cuenta, sin suscripción, sin marca de agua y sin límite de clips. El reconocimiento de voz, la IA
 que escribe los títulos y la edición de video funcionan en tu propio PC. Tus videos se quedan ahí.
 
-### Compartir: un clic para YouTube, rellenado para TikTok e Instagram
-YouTube: un clic. TikTok, Instagram, Facebook: el video, la portada y el texto están listos, y el
-último paso es tuyo. Si conectas tu propia cuenta gratuita de Zernio, Instagram y TikTok también se
-publican automáticamente. Zernio es un servicio de otra empresa y es opcional: allí tus dos primeras
-cuentas son gratis, y el video pasa por su servidor.
+### Un solo botón Compartir, todo listo para publicar
+YouTube: un clic si tu cuenta está conectada. Ahora mismo Google no admite conexiones nuevas, así
+que para los usuarios nuevos todo queda listo y el último paso es suyo. TikTok, Instagram, Facebook:
+el video, la portada y el texto están listos, y el último paso es tuyo. Si conectas tu propia cuenta
+gratuita de Zernio, Instagram y TikTok también se publican automáticamente. Zernio es un servicio de
+otra empresa y es opcional: allí tus dos primeras cuentas son gratis, y el video pasa por su
+servidor.
 
 Si conectas tu cuenta de TikTok, el video llega a TikTok como borrador: copias el texto aquí, lo
 pegas en TikTok en tu móvil y lo publicas allí. El inicio de sesión en TikTok e Instagram pasa por
@@ -193,13 +195,15 @@ No. Todo se hace en tu PC. Un clip solo sale de tu PC cuando lo compartes en una
 conectaste tú mismo.
 
 **¿Publica solo en TikTok e Instagram?**
-YouTube: un clic. TikTok, Instagram, Facebook: el video, la portada y el texto están listos, y el
-último paso es tuyo. Si conectas tu propia cuenta gratuita de Zernio, Instagram y TikTok también se
-publican automáticamente. La app de Google de SharkyClips todavía espera la verificación de Google,
-así que Google puede mostrar una pantalla de aviso antes de que des permiso. Mientras la app está en
-el modo de prueba de Google, Google deja conectarse como máximo a 100 personas. Si no puedes
-conectarte, usa tu propio proyecto gratuito de Google: Configuración > YouTube > **Avanzado: usa tu
-propio proyecto de Google**. Tiene sus propios límites.
+YouTube: un clic si tu cuenta está conectada. Ahora mismo Google no admite conexiones nuevas, así
+que para los usuarios nuevos todo queda listo y el último paso es suyo. TikTok, Instagram, Facebook:
+el video, la portada y el texto están listos, y el último paso es tuyo. Si conectas tu propia cuenta
+gratuita de Zernio, Instagram y TikTok también se publican automáticamente. La app de Google de
+SharkyClips todavía espera la verificación de Google, así que Google puede mostrar una pantalla de
+aviso antes de que des permiso. Mientras la app está en el modo de prueba de Google, Google deja
+conectarse como máximo a 100 personas. Si no puedes conectarte, usa tu propio proyecto gratuito de
+Google: Configuración > YouTube > **Avanzado: usa tu propio proyecto de Google**. Tiene sus propios
+límites.
 
 Si conectas tu cuenta de TikTok, el video llega a TikTok como borrador: copias el texto aquí, lo
 pegas en TikTok en tu móvil y lo publicas allí.

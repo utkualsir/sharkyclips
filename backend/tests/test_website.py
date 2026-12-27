@@ -446,8 +446,8 @@ def test_the_old_address_is_built_as_before(tmp_path):
     a, b = tree(out), tree(committed)
     assert sorted(a) == sorted(b) and [n for n in b if a[n] != b[n]] == []
     assert "CNAME" not in a and "connect/instagram.html" in a
-    # (the Updates page may name the new address: a changelog entry tells about it)
-    assert [n for n, x in a.items() if b"sharkyclips.com" in x and not n.endswith("updates.html")] == []
+    # (the Updates page may name the new address: a changelog entry tells about it; the privacy policy too: the status file, 1.2.136)
+    assert [n for n, x in a.items() if b"sharkyclips.com" in x and not n.endswith(("updates.html", "privacy.html"))] == []
 
 
 def test_the_new_address_names_only_itself(web):

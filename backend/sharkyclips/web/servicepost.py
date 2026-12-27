@@ -226,7 +226,7 @@ def _prepare(project: Project, cid: str, platform: str, file: Path, rec: dict, s
     if cover:
         try:
             cover_url = SV.z_upload(cover, "image/jpeg", None, lambda: M._check_cancel(job), tries=1)
-        except SV.ServiceError:
+        except (SV.ServiceError, FileNotFoundError):
             pass  # the clip's best second instead
     s["options"] = SV.z_options(platform, cover_url=cover_url, cover_ms=rec.get("cover_ms"), ai=bool(rec.get("ai_label")),
                                 settings=rec.get("settings"), rules=rules, consent=bool(rec.get("consent_at")))

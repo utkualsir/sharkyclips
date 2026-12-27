@@ -125,7 +125,7 @@ def test_upload_manually_saves_the_file_and_texts_then_marks_it_shared(now_env):
     assert v["upload_page"] == "https://www.youtube.com/upload"
     _wait(_idle, 60)
     v = c.get(f"/api/manual/{p.id}/c01/youtube").json()
-    assert v["status"] == "ready" and v["file"] and v["file"].endswith("- YouTube.mp4"), v
+    assert v["status"] == "ready" and v["file"] and v["file"].endswith("Huge play 1.mp4"), v  # 1.2.136: only the title: YouTube's page takes it from the name
     assert v["texts"]["title"].startswith("Huge play 1")  # 1.2.104: the English Shorts style (sentence case)
     assert v["texts"]["hashtags"].startswith("#")
     txt = v["file"][:-4] + ".txt"

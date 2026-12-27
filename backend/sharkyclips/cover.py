@@ -18,9 +18,11 @@ Short can get the cover burned in as its first ~0.3 s instead (`burn_first_frame
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import tempfile
+import time
 import wave
 from pathlib import Path
 from typing import Callable
@@ -37,6 +39,7 @@ KINDS = ("peak", "action", "face", "ai", "custom", "none")
 SIZES = {"wide": (1280, 720), "tall": (1080, 1920)}
 FIRST_FRAME_S = 0.3
 MAX_FRAMES = 40
+KEEP_S = 3600.0  # a cover another post may still be sending is never removed (1.2.136)
 
 
 def folder(project: Project) -> Path:
@@ -344,6 +347,10 @@ def make_cover(project: Project, cand: dict, facecam: Facecam | None, kind: str,
     key = _sig("cover3", kind, frame, text, bg_t, face_t, face, lang, _style(lang))
     dest = folder(project) / f"{cand['id']}_{kind}_{frame}_{key}.jpg"
     if dest.is_file():
+        try:
+            os.utime(dest)  # in use now
+        except OSError:
+            pass
         return dest
     folder(project).mkdir(parents=True, exist_ok=True)
     ffmpeg = require_tool("ffmpeg")
@@ -382,8 +389,11 @@ def make_cover(project: Project, cand: dict, facecam: Facecam | None, kind: str,
     finally:
         shutil.rmtree(work, ignore_errors=True)
     for old in folder(project).glob(f"{cand['id']}_{kind}_{frame}_*.jpg"):  # keep the folder small
-        if old != dest:
-            old.unlink(missing_ok=True)
+        try:
+            if old != dest and time.time() - old.stat().st_mtime > KEEP_S:
+                old.unlink(missing_ok=True)
+        except OSError:
+            pass  # removed or being read by somebody else
     return dest
 
 

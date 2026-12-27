@@ -9,19 +9,201 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
-## Next version (not released yet)
+## [1.2.136] - 2026-12-27
+You can share to YouTube without connecting an account. SharkyClips makes everything ready, and you press Publish on YouTube.
 
-These changes are ready and wait for the next version. With that version they move into its own entry (in every language), and this
-part is removed. The app doesn't show it.
+### New
+- **Share to YouTube without an account in the app.** Press Share: SharkyClips makes the video, the title, the description, the tags and a cover ready, copies the title and opens YouTube's upload page. You drop the video in and press Publish. The long video works the same way.
+- **Why:** Google lets only 100 people connect until it has checked SharkyClips, and all 100 places are taken. The app now tells you this in one sentence and doesn't send you to a Google error page.
 
 ### Improved
+- **Already connected? Nothing changes.** Your clips still go up by themselves. If you were connected before, press "I was connected before".
+- When Google finishes its check, connecting opens for everybody without a new version.
 - **SharkyClips has its own web address: [sharkyclips.com](https://sharkyclips.com/).** The links in the app (privacy policy, terms) open there. The old address keeps working.
 
 <!-- lang:tr -->
 **Türkçe**
 
+Hesap bağlamadan da YouTube'a paylaşabilirsiniz. SharkyClips her şeyi hazırlar, YouTube'da Yayınla'ya siz basarsınız.
+
+### Yeni
+- **Uygulamaya hesap bağlamadan YouTube'a paylaşın.** Paylaş'a basın: SharkyClips videoyu, başlığı, açıklamayı, etiketleri ve bir kapağı hazırlar, başlığı kopyalar ve YouTube'un yükleme sayfasını açar. Siz videoyu bırakıp Yayınla'ya basarsınız. Uzun video da aynı şekilde çalışır.
+- **Neden:** Google, SharkyClips'i inceleyene kadar yalnızca 100 kişinin bağlanmasına izin veriyor ve 100 yerin hepsi dolu. Uygulama bunu artık tek cümleyle söylüyor, sizi bir Google hata sayfasına göndermiyor.
+
 ### İyileştirmeler
+- **Zaten bağlıysanız hiçbir şey değişmez.** Klipleriniz yine kendiliğinden yüklenir. Daha önce bağlandıysanız "Daha önce bağlanmıştım"a basın.
+- Google incelemesini bitirince bağlanma, yeni bir sürüm gerekmeden herkese açılır.
 - **SharkyClips'in artık kendi web adresi var: [sharkyclips.com](https://sharkyclips.com/).** Uygulamadaki bağlantılar (gizlilik politikası, kullanım koşulları) orada açılır. Eski adres de çalışmaya devam eder.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+
+Puedes compartir en YouTube sin conectar una cuenta. SharkyClips lo prepara todo y tú pulsas Publicar en YouTube.
+
+### Nuevo
+- **Comparte en YouTube sin una cuenta en la app.** Pulsa Compartir: SharkyClips prepara el vídeo, el título, la descripción, las etiquetas y una portada, copia el título y abre la página de subida de YouTube. Tú sueltas el vídeo y pulsas Publicar. El vídeo largo funciona igual.
+- **Por qué:** Google solo deja conectar a 100 personas hasta que revise SharkyClips, y las 100 plazas están ocupadas. La app ahora te lo dice en una frase y no te manda a una página de error de Google.
+
+### Mejoras
+- **¿Ya estás conectado? Nada cambia.** Tus clips siguen subiendo solos. Si te conectaste antes, pulsa "Ya me conecté antes".
+- Cuando Google termine su revisión, todos podrán conectarse sin una versión nueva.
+- **SharkyClips tiene su propia dirección web: [sharkyclips.com](https://sharkyclips.com/).** Los enlaces de la app (política de privacidad, términos) se abren allí. La dirección antigua sigue funcionando.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+
+Você pode compartilhar no YouTube sem conectar uma conta. O SharkyClips prepara tudo, e você aperta Publicar no YouTube.
+
+### Novo
+- **Compartilhe no YouTube sem uma conta no app.** Aperte Compartilhar: o SharkyClips prepara o vídeo, o título, a descrição, as tags e uma capa, copia o título e abre a página de envio do YouTube. Você solta o vídeo e aperta Publicar. O vídeo longo funciona do mesmo jeito.
+- **Por quê:** o Google só deixa 100 pessoas se conectarem até revisar o SharkyClips, e as 100 vagas estão ocupadas. O app agora diz isso em uma frase e não manda você para uma página de erro do Google.
+
+### Melhorias
+- **Já está conectado? Nada muda.** Seus clipes continuam subindo sozinhos. Se você já se conectou antes, aperte "Já me conectei antes".
+- Quando o Google terminar a revisão, todos poderão se conectar sem uma nova versão.
+- **O SharkyClips tem seu próprio endereço: [sharkyclips.com](https://sharkyclips.com/).** Os links do app (política de privacidade, termos) abrem lá. O endereço antigo continua funcionando.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+
+Du kannst auf YouTube teilen, ohne ein Konto zu verbinden. SharkyClips bereitet alles vor, und du drückst auf YouTube auf Veröffentlichen.
+
+### Neu
+- **Auf YouTube teilen, ohne Konto in der App.** Drück auf Teilen: SharkyClips bereitet Video, Titel, Beschreibung, Tags und ein Titelbild vor, kopiert den Titel und öffnet die Upload-Seite von YouTube. Du ziehst das Video hinein und drückst auf Veröffentlichen. Das lange Video funktioniert genauso.
+- **Warum:** Bei Google können sich nur 100 Personen verbinden, bis SharkyClips geprüft ist, und alle 100 Plätze sind belegt. Die App sagt dir das jetzt in einem Satz und schickt dich nicht auf eine Fehlerseite von Google.
+
+### Verbessert
+- **Schon verbunden? Nichts ändert sich.** Deine Clips gehen weiter von selbst hoch. Warst du früher verbunden, drück auf "Ich war schon verbunden".
+- Wenn Google mit der Prüfung fertig ist, können sich alle verbinden, ohne neue Version.
+- **SharkyClips hat eine eigene Webadresse: [sharkyclips.com](https://sharkyclips.com/).** Die Links in der App (Datenschutz, Nutzungsbedingungen) öffnen sich dort. Die alte Adresse funktioniert weiter.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+
+Tu peux partager sur YouTube sans connecter de compte. SharkyClips prépare tout, et tu appuies sur Publier sur YouTube.
+
+### Nouveau
+- **Partage sur YouTube sans compte dans l'appli.** Appuie sur Partager : SharkyClips prépare la vidéo, le titre, la description, les tags et une couverture, copie le titre et ouvre la page d'envoi de YouTube. Tu y déposes la vidéo et tu appuies sur Publier. La vidéo longue marche de la même façon.
+- **Pourquoi :** Google ne laisse que 100 personnes se connecter tant qu'il n'a pas vérifié SharkyClips, et les 100 places sont prises. L'appli te le dit maintenant en une phrase et ne t'envoie pas sur une page d'erreur de Google.
+
+### Améliorations
+- **Déjà connecté ? Rien ne change.** Tes clips partent toujours tout seuls. Si ton compte était connecté avant, appuie sur "Mon compte était déjà connecté".
+- Quand Google aura fini sa vérification, tout le monde pourra se connecter sans nouvelle version.
+- **SharkyClips a sa propre adresse web : [sharkyclips.com](https://sharkyclips.com/).** Les liens de l'appli (confidentialité, conditions) s'ouvrent là-bas. L'ancienne adresse fonctionne toujours.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+
+Fiók csatlakoztatása nélkül is megoszthatsz a YouTube-on. A SharkyClips mindent előkészít, te pedig a YouTube-on megnyomod a Közzétételt.
+
+### Új
+- **Megosztás a YouTube-on fiók nélkül.** Nyomd meg a Megosztást: a SharkyClips előkészíti a videót, a címet, a leírást, a címkéket és egy borítót, kimásolja a címet, és megnyitja a YouTube feltöltő oldalát. Te behúzod a videót, és megnyomod a Közzétételt. A hosszú videó ugyanígy működik.
+- **Miért:** a Google csak 100 embert enged csatlakozni, amíg nem ellenőrizte a SharkyClipset, és mind a 100 hely betelt. Az app ezt most egy mondatban elmondja, és nem küld a Google hibaoldalára.
+
+### Fejlesztések
+- **Már csatlakoztál? Semmi sem változik.** A klipjeid továbbra is maguktól mennek fel. Ha korábban már csatlakoztál, nyomd meg a "Korábban már csatlakoztam" gombot.
+- Amikor a Google befejezi az ellenőrzést, új verzió nélkül is mindenki csatlakozhat.
+- **A SharkyClipsnek saját webcíme van: [sharkyclips.com](https://sharkyclips.com/).** Az app linkjei (adatvédelem, feltételek) ott nyílnak meg. A régi cím továbbra is működik.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+
+Публиковать на YouTube можно и без подключения аккаунта. SharkyClips всё подготовит, а «Опубликовать» на YouTube нажмёте вы.
+
+### Новое
+- **Публикация на YouTube без аккаунта в приложении.** Нажмите «Поделиться»: SharkyClips подготовит видео, название, описание, теги и обложку, скопирует название и откроет страницу загрузки YouTube. Вы перетащите видео и нажмёте «Опубликовать». Длинное видео работает так же.
+- **Почему:** пока Google не проверил SharkyClips, он разрешает подключиться только 100 людям, и все 100 мест заняты. Теперь приложение говорит об этом одной фразой и не отправляет вас на страницу ошибки Google.
+
+### Улучшения
+- **Уже подключены? Ничего не меняется.** Ваши клипы по-прежнему загружаются сами. Если вы подключались раньше, нажмите «Мой аккаунт уже был подключён».
+- Когда Google закончит проверку, подключиться смогут все, без новой версии.
+- **У SharkyClips есть свой адрес: [sharkyclips.com](https://sharkyclips.com/).** Ссылки в приложении (конфиденциальность, условия) открываются там. Старый адрес продолжает работать.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+
+يمكنك المشاركة على YouTube من دون ربط حساب. يجهّز SharkyClips كل شيء، وتضغط أنت نشر على YouTube.
+
+### جديد
+- **شارك على YouTube من دون حساب في التطبيق.** اضغط مشاركة: يجهّز SharkyClips الفيديو والعنوان والوصف والوسوم وصورة غلاف، وينسخ العنوان ويفتح صفحة الرفع في YouTube. تسحب الفيديو إليها وتضغط نشر. الفيديو الطويل يعمل بالطريقة نفسها.
+- **لماذا:** لا يسمح Google إلا لـ 100 شخص بالربط حتى يراجع SharkyClips، والأماكن المئة كلها مشغولة. يخبرك التطبيق بذلك الآن بجملة واحدة ولا يرسلك إلى صفحة خطأ من Google.
+
+### تحسينات
+- **حسابك مرتبط من قبل؟ لا يتغير شيء.** تستمر مقاطعك في الرفع وحدها. إذا كنت مرتبطًا سابقًا فاضغط "كنت مرتبطًا من قبل".
+- عندما ينتهي Google من مراجعته يُفتح الربط للجميع من دون إصدار جديد.
+- **أصبح لـ SharkyClips عنوانه الخاص: [sharkyclips.com](https://sharkyclips.com/).** تُفتح روابط التطبيق (سياسة الخصوصية والشروط) هناك. ويستمر العنوان القديم في العمل.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+
+不连接账号也能分享到 YouTube。SharkyClips 会准备好一切，你在 YouTube 上点“发布”。
+
+### 新功能
+- **应用里没有账号也能分享到 YouTube。** 点“分享”：SharkyClips 会准备好视频、标题、简介、标签和封面，复制标题并打开 YouTube 的上传页面。你把视频拖进去，再点“发布”。长视频也一样。
+- **原因：** 在 Google 审核 SharkyClips 之前，只允许 100 人连接，而 100 个名额已满。应用现在会用一句话告诉你，不会再把你送到 Google 的错误页面。
+
+### 改进
+- **已经连接了？一切不变。** 你的片段仍会自动上传。如果以前连接过，请点“我以前连接过”。
+- Google 审核完成后，无需新版本，所有人都可以连接。
+- **SharkyClips 有了自己的网址：[sharkyclips.com](https://sharkyclips.com/)。** 应用里的链接（隐私政策、条款）会在那里打开。旧网址仍然可用。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+
+アカウントを接続しなくても YouTube に共有できます。SharkyClips がすべて用意し、YouTube で公開ボタンを押すだけです。
+
+### 新機能
+- **アプリにアカウントがなくても YouTube に共有。** 「共有」を押すと、SharkyClips が動画、タイトル、説明、タグ、カバーを用意し、タイトルをコピーして YouTube のアップロードページを開きます。動画をドラッグして公開してください。長い動画も同じです。
+- **理由：** Google は SharkyClips の審査が終わるまで 100 人しか接続を認めず、その 100 人分が埋まっています。アプリはそれを一文で伝え、Google のエラーページには送りません。
+
+### 改善
+- **すでに接続済みなら何も変わりません。** クリップは今までどおり自動でアップロードされます。以前に接続していた場合は「以前に接続したことがあります」を押してください。
+- Google の審査が終われば、新しいバージョンなしで誰でも接続できるようになります。
+- **SharkyClips 専用のアドレスができました：[sharkyclips.com](https://sharkyclips.com/)。** アプリのリンク（プライバシー、利用規約）はそこで開きます。前のアドレスも使えます。
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+
+Możesz udostępniać na YouTube bez łączenia konta. SharkyClips wszystko przygotuje, a Ty naciśniesz Opublikuj na YouTube.
+
+### Nowości
+- **Udostępnianie na YouTube bez konta w aplikacji.** Naciśnij Udostępnij: SharkyClips przygotuje film, tytuł, opis, tagi i okładkę, skopiuje tytuł i otworzy stronę przesyłania YouTube. Przeciągasz film i naciskasz Opublikuj. Długi film działa tak samo.
+- **Dlaczego:** dopóki Google nie sprawdzi SharkyClips, pozwala połączyć się tylko 100 osobom, a wszystkie miejsca są zajęte. Aplikacja mówi to teraz jednym zdaniem i nie wysyła Cię na stronę błędu Google.
+
+### Ulepszenia
+- **Konto jest już połączone? Nic się nie zmienia.** Klipy nadal trafiają na YouTube same. Jeśli było połączone wcześniej, naciśnij "Moje konto było już połączone".
+- Gdy Google skończy sprawdzanie, połączyć będzie mógł się każdy, bez nowej wersji.
+- **SharkyClips ma własny adres: [sharkyclips.com](https://sharkyclips.com/).** Linki w aplikacji (prywatność, warunki) otwierają się tam. Stary adres nadal działa.
+
+</details>
 
 ## [1.2.135] - 2026-12-26
 If the download of the speech model was cut off, SharkyClips now notices it and downloads only what is missing. The sound of videos ending in .ts no longer comes late.

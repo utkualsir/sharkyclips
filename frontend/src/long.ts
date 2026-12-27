@@ -34,6 +34,8 @@ export interface LongView {
   /** 1.2.134: only a part of a video, and "the full video as it is" is chosen: nothing to share */
   raw_part?: boolean;
   connected: boolean;
+  /** 1.2.136: when you said "I shared it" (posted by hand, no account connected) */
+  hand_at?: string | null;
   picked: boolean;
   status: string | null;
   error: Problem | null;
@@ -61,6 +63,18 @@ export interface LongView {
   texts?: { title: string; titles: string[]; description: string; cover: string | null; cover_text: string };
 }
 
+/** 1.2.136: the finished long video for YouTube's own upload page */
+export interface LongHand {
+  copied: boolean;
+  opened: boolean;
+  stalls?: boolean;
+  page: string;
+  file: string;
+  caption: string;
+  cover: string | null;
+  parts: { title: string; description: string; tags: string };
+}
+
 const L = (pid: string) => `/api/projects/${encodeURIComponent(pid)}/long`;
 export const longApi = {
   view: (pid: string) => req<LongView>("GET", L(pid)),
@@ -72,6 +86,9 @@ export const longApi = {
   share: (pid: string, undo_s = 0, again = false) => req<LongView>("POST", `${L(pid)}/share`, { undo_s, again }),
   chapter: (pid: string, t: number, label: string) => req<LongView>("POST", `${L(pid)}/chapters`, { t, label }),
   rewriteChapters: (pid: string) => req<LongView>("POST", `${L(pid)}/chapters`, { rewrite: true }),
+  /** copies the title, opens YouTube's upload page, shows the video in its folder */
+  hand: (pid: string) => req<LongHand>("POST", `${L(pid)}/hand`),
+  handDone: (pid: string) => req<LongView>("POST", `${L(pid)}/hand/done`),
   unshare: (pid: string) => req<LongView>("POST", `${L(pid)}/unshare`),
   settings: () => req<LongSettings & { mode: LongMode }>("GET", "/api/settings/long-video"),
   saveSettings: (body: Partial<LongSettings & { mode: LongMode }>) =>
