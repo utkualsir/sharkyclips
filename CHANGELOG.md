@@ -9,12 +9,12 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
-## Next version (not released yet)
+## [1.2.137] - 2026-12-27
 The start page and the clip page are calmer: one box for your video, one button to share.
 
 ### Improved
 - **Start page:** the video box is the only big thing now. The language and "Bleep swears" stand in one line under it. The type of video and "What happened in this match?" are inside "Options". "Video from photos" is one line below.
-- **Clip page:** one big button shares all the ticked clips on every platform. Do you want to look first? Press the small "Check first". The button stays on the screen when you scroll down.
+- **Clip page:** one big button shares all the ticked clips. On some platforms the last step is still yours. Do you want to look first? Press the small "Check first". The button stays on the screen when you scroll down.
 - **Clip cards** show the video, the title, the bleep switch and Edit. The rest is in the "..." menu of the card.
 - **Share window:** the Share button is always in sight, also with large text. If a clip can't go to a platform, the window says why.
 - The example video shows only until you have your first video.
@@ -30,7 +30,7 @@ Ana sayfa ve klip sayfası sadeleşti: videonuz için tek kutu, paylaşmak için
 
 ### İyileştirmeler
 - **Ana sayfa:** artık tek büyük şey video kutusu. Dil ve "Küfürleri biple" altında tek satırda duruyor. İçerik türü ve "Bu maçta ne oldu?" "Seçenekler"in içinde. "Fotoğraftan video" onun altında tek satır.
-- **Klip sayfası:** tek büyük düğme, seçili kliplerin hepsini her platformda paylaşır. Önce bakmak isterseniz küçük "Önce kontrol et"e basın. Aşağı kaydırdığınızda düğme ekranda kalır.
+- **Klip sayfası:** tek büyük düğme, seçili kliplerin hepsini paylaşır. Bazı platformlarda son adım yine sizde. Önce bakmak isterseniz küçük "Önce kontrol et"e basın. Aşağı kaydırdığınızda düğme ekranda kalır.
 - **Klip kartlarında** video, başlık, bip anahtarı ve Düzenle var. Kalanı kartın "..." menüsünde.
 - **Paylaşma penceresi:** Paylaş düğmesi büyük yazıda da hep görünür. Bir klip bir platforma gidemiyorsa pencere nedenini söyler.
 - Örnek video yalnızca ilk videonuzu ekleyene kadar görünür.
@@ -47,7 +47,7 @@ La página de inicio y la de clips son más tranquilas: un cuadro para tu vídeo
 
 ### Mejoras
 - **Inicio:** el cuadro del vídeo es ahora lo único grande. El idioma y el pitido de palabrotas están en una línea debajo. El tipo de vídeo y "¿Qué pasó en esta partida?" están en "Opciones". El vídeo con fotos es una línea más abajo.
-- **Página de clips:** un botón grande comparte todos los clips marcados en cada plataforma. ¿Quieres mirar antes? Pulsa el enlace pequeño de al lado. El botón sigue en pantalla cuando bajas.
+- **Página de clips:** un botón grande comparte todos los clips marcados. En algunas plataformas el último paso sigue siendo tuyo. ¿Quieres mirar antes? Pulsa el enlace pequeño de al lado. El botón sigue en pantalla cuando bajas.
 - **Las tarjetas** muestran el vídeo, el título, el interruptor del pitido y Editar. Lo demás está en el menú "..." de la tarjeta.
 - **Ventana de compartir:** el botón siempre se ve, también con letra grande. Si un clip no puede ir a una plataforma, la ventana dice por qué.
 - El vídeo de ejemplo solo aparece hasta que tengas tu primer vídeo.
@@ -66,7 +66,7 @@ A página inicial e a de clipes estão mais calmas: uma caixa para o seu vídeo 
 
 ### Melhorias
 - **Início:** a caixa do vídeo é agora a única coisa grande. O idioma e o bipe de palavrões ficam em uma linha embaixo. O tipo de vídeo e "O que aconteceu nesta partida?" estão em "Opções". O vídeo de fotos é uma linha logo abaixo.
-- **Página de clipes:** um botão grande compartilha todos os clipes marcados em cada plataforma. Quer olhar antes? Aperte o link pequeno ao lado. O botão continua na tela quando você desce.
+- **Página de clipes:** um botão grande compartilha todos os clipes marcados. Em algumas plataformas o último passo ainda é seu. Quer olhar antes? Aperte o link pequeno ao lado. O botão continua na tela quando você desce.
 - **Os cartões** mostram o vídeo, o título, a chave do bipe e Editar. O resto está no menu "..." do cartão.
 - **Janela de compartilhar:** o botão está sempre à vista, também com letras grandes. Se um clipe não pode ir para uma plataforma, a janela diz por quê.
 - O vídeo de exemplo só aparece até você ter o seu primeiro vídeo.
@@ -85,7 +85,7 @@ Startseite und Clip-Seite sind ruhiger: ein Feld für dein Video, ein Knopf zum 
 
 ### Verbessert
 - **Startseite:** Das Videofeld ist jetzt das einzige Große. Sprache und Schimpfwort-Piepton stehen in einer Zeile darunter. Die Art des Videos und "Was ist in diesem Match passiert?" sind in "Optionen". Das Video aus Fotos ist eine Zeile darunter.
-- **Clip-Seite:** Ein großer Knopf teilt alle ausgewählten Clips auf jeder Plattform. Willst du vorher schauen? Drück auf den kleinen Link daneben. Der Knopf bleibt beim Scrollen im Bild.
+- **Clip-Seite:** Ein großer Knopf teilt alle ausgewählten Clips. Auf manchen Plattformen machst du den letzten Schritt weiterhin selbst. Willst du vorher schauen? Drück auf den kleinen Link daneben. Der Knopf bleibt beim Scrollen im Bild.
 - **Clip-Karten** zeigen Video, Titel, Piepton-Schalter und Bearbeiten. Der Rest ist im Menü "..." der Karte.
 - **Teilen-Fenster:** Der Knopf ist immer zu sehen, auch mit großer Schrift. Kann ein Clip nicht auf eine Plattform, sagt das Fenster, warum.
 - Das Beispielvideo erscheint nur, bis du dein erstes Video hast.
@@ -104,7 +104,7 @@ La page d'accueil et la page des clips sont plus calmes : un cadre pour ta vidé
 
 ### Améliorations
 - **Accueil :** le cadre de la vidéo est maintenant le seul grand élément. La langue et le bip des gros mots sont sur une ligne en dessous. Le type de vidéo et "Que s'est-il passé dans ce match ?" sont dans "Options". La vidéo à partir de photos est une ligne plus bas.
-- **Page des clips :** un grand bouton partage tous les clips cochés sur chaque plateforme. Tu veux regarder avant ? Appuie sur le petit lien à côté. Le bouton reste à l'écran quand tu descends.
+- **Page des clips :** un grand bouton partage tous les clips cochés. Sur certaines plateformes, la dernière étape reste à toi. Tu veux regarder avant ? Appuie sur le petit lien à côté. Le bouton reste à l'écran quand tu descends.
 - **Les cartes** montrent la vidéo, le titre, l'interrupteur du bip et Modifier. Le reste est dans le menu "..." de la carte.
 - **Fenêtre de partage :** le bouton est toujours visible, même en grandes lettres. Si un clip ne peut pas aller sur une plateforme, la fenêtre dit pourquoi.
 - La vidéo d'exemple n'apparaît que jusqu'à ta première vidéo.
@@ -123,7 +123,7 @@ Nyugodtabb a kezdőlap és a klipek oldala: egy mező a videódnak, egy gomb a m
 
 ### Fejlesztések
 - **Kezdőlap:** most a videó mezője az egyetlen nagy dolog. A nyelv és a káromkodás kisípolása egy sorban van alatta. A tartalom típusa és a "Mi történt ebben a meccsben?" a "Lehetőségek" alatt van. A fotókból készült videó egy sorral lejjebb.
-- **Klipek oldala:** egy nagy gomb az összes bejelölt klipet megosztja minden platformon. Előbb megnéznéd? Nyomd meg mellette a kis linket. A gomb görgetéskor is a képernyőn marad.
+- **Klipek oldala:** egy nagy gomb az összes bejelölt klipet megosztja. Néhány platformon az utolsó lépés továbbra is a tiéd. Előbb megnéznéd? Nyomd meg mellette a kis linket. A gomb görgetéskor is a képernyőn marad.
 - **A klipkártyákon** a videó, a cím, a sípolás kapcsolója és a Szerkesztés látszik. A többi a kártya "..." menüjében van.
 - **Megosztás ablak:** a gomb mindig látszik, nagy betűkkel is. Ha egy klip nem mehet egy platformra, az ablak megmondja, miért.
 - A mintavideó csak az első videódig látszik.
@@ -142,7 +142,7 @@ Nyugodtabb a kezdőlap és a klipek oldala: egy mező a videódnak, egy gomb a m
 
 ### Улучшения
 - **Главная страница:** теперь крупное только поле для видео. Язык и запикивание мата стоят в одной строке под ним. Тип видео и вопрос «Что произошло в этом матче?» находятся в «Параметрах». Видео из фото — одной строкой ниже.
-- **Страница клипов:** одна большая кнопка публикует все отмеченные клипы на каждой платформе. Хотите сначала посмотреть? Нажмите маленькую ссылку рядом. Кнопка остаётся на экране при прокрутке.
+- **Страница клипов:** одна большая кнопка делится всеми отмеченными клипами. На некоторых платформах последний шаг по-прежнему за вами. Хотите сначала посмотреть? Нажмите маленькую ссылку рядом. Кнопка остаётся на экране при прокрутке.
 - **На карточках** видны видео, название, переключатель запикивания и «Изменить». Остальное в меню «...» карточки.
 - **Окно публикации:** кнопка всегда видна, и с крупным шрифтом тоже. Если клип нельзя отправить на платформу, окно говорит почему.
 - Пример видео показывается только до вашего первого видео.
@@ -161,7 +161,7 @@ Nyugodtabb a kezdőlap és a klipek oldala: egy mező a videódnak, egy gomb a m
 
 ### تحسينات
 - **صفحة البداية:** مربع الفيديو هو الآن الشيء الكبير الوحيد. اللغة وتصفير الشتائم في سطر واحد تحته. نوع المحتوى وسؤال "ماذا حدث في هذه المباراة؟" داخل "الخيارات". والفيديو من الصور سطر واحد في الأسفل.
-- **صفحة المقاطع:** زر كبير واحد يشارك كل المقاطع المحددة على كل منصة. تريد أن تنظر أولًا؟ اضغط الرابط الصغير بجانبه. يبقى الزر على الشاشة عند التمرير.
+- **صفحة المقاطع:** زر كبير واحد يشارك كل المقاطع المحددة. وفي بعض المنصات تبقى الخطوة الأخيرة لك. تريد أن تنظر أولًا؟ اضغط الرابط الصغير بجانبه. يبقى الزر على الشاشة عند التمرير.
 - **بطاقات المقاطع** تعرض الفيديو والعنوان ومفتاح التصفير والتعديل. والباقي في قائمة "..." في البطاقة.
 - **نافذة المشاركة:** الزر ظاهر دائمًا، ومع الخط الكبير أيضًا. وإذا تعذر إرسال مقطع إلى منصة، تقول النافذة السبب.
 - يظهر الفيديو التجريبي فقط حتى تضيف أول فيديو لك.
@@ -180,7 +180,7 @@ Nyugodtabb a kezdőlap és a klipek oldala: egy mező a videódnak, egy gomb a m
 
 ### 改进
 - **首页**：现在只有视频框是大的。语言和脏话消音排在它下面的一行里。视频类型和“这场比赛发生了什么？”放在“选项”里。照片做视频是再下面的一行。
-- **片段页面**：一个大按钮把所有勾选的片段分享到每个平台。想先看看？点旁边的小链接。向下滚动时按钮一直在屏幕上。
+- **片段页面**：一个大按钮分享所有勾选的片段。在有些平台上，最后一步仍由您完成。想先看看？点旁边的小链接。向下滚动时按钮一直在屏幕上。
 - **片段卡片**只显示视频、标题、消音开关和编辑。其余的在卡片的“...”菜单里。
 - **分享窗口**：分享按钮始终可见，大字模式也一样。如果某个片段不能发到某个平台，窗口会说明原因。
 - 示例视频只在您添加第一个视频之前显示。
@@ -199,7 +199,7 @@ Nyugodtabb a kezdőlap és a klipek oldala: egy mező a videódnak, egy gomb a m
 
 ### 改善
 - **ホーム**：大きいのは動画の枠だけになりました。言語と暴言のピー音は、その下の1行に並びます。動画の種類と「この試合で何がありましたか？」は「オプション」の中です。写真から作る動画は、その下の1行です。
-- **クリップの画面**：大きなボタンひとつで、チェックしたクリップをすべてのプラットフォームに共有します。先に確認したいときは、横の小さなリンクを押してください。下にスクロールしてもボタンは画面に残ります。
+- **クリップの画面**：大きなボタンひとつで、チェックしたクリップをすべて共有します。プラットフォームによっては、最後の操作はご自身で行います。先に確認したいときは、横の小さなリンクを押してください。下にスクロールしてもボタンは画面に残ります。
 - **クリップのカード**には、動画、タイトル、ピー音のスイッチ、編集だけが出ます。ほかはカードの「...」メニューにあります。
 - **共有ウィンドウ**：ボタンはいつも見えます。大きな文字でも同じです。クリップを送れないプラットフォームがあれば、その理由が出ます。
 - サンプル動画は、最初の動画を入れるまでだけ表示されます。
@@ -207,6 +207,25 @@ Nyugodtabb a kezdőlap és a klipek oldala: egy mező a videódnak, egy gomb a m
 ### 修正
 - 共有ボタンの数字は、チェックしたクリップの数になりました。前は長い動画も数えていました。今は、長い動画も一緒に送ることを別の行で伝えます。
 - 大きなボタンを使ったあと、編集から1本だけ共有すると、確認なしで始まることがありました。今は必ず確認します。
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+
+Strona główna i strona klipów są spokojniejsze: jedno pole na Twój film i jeden przycisk do udostępniania.
+
+### Ulepszenia
+- **Strona główna:** pole na film jest teraz jedyną dużą rzeczą. Język i wypikiwanie przekleństw są w jednej linii pod nim. Rodzaj filmu i pytanie, co się stało w tym meczu, są w "Opcje". Film ze zdjęć jest o jedną linię niżej.
+- **Strona klipów:** jeden duży przycisk udostępnia wszystkie zaznaczone klipy. Na niektórych platformach ostatni krok nadal należy do Ciebie. Chcesz najpierw zobaczyć? Naciśnij mały link obok. Przycisk zostaje na ekranie, gdy przewijasz w dół.
+- **Karty klipów** pokazują film, tytuł, przełącznik wypikiwania i Edytuj. Reszta jest w menu "..." na karcie.
+- **Okno udostępniania:** przycisk jest zawsze widoczny, także przy dużym tekście. Jeśli klip nie może trafić na platformę, okno mówi dlaczego.
+- Przykładowy film widać tylko do czasu, gdy dodasz swój pierwszy film.
+
+### Poprawki
+- Liczba na przycisku Udostępnij to teraz liczba zaznaczonych klipów. Wcześniej liczył się też długi film; teraz osobna linia mówi, że on też zostanie wysłany.
+- Po użyciu dużego przycisku udostępnianie jednego klipu z okna Edytuj mogło zacząć się bez pytania. Teraz aplikacja zawsze pyta.
 
 </details>
 
