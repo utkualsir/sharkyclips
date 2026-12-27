@@ -1240,6 +1240,7 @@ const ru: Record<string, string> = {
   "pub.skip.on_youtube": "Уже на YouTube",
   "pub.skip.uploading": "Сейчас загружается",
   "pub.skip.no_time": "Время не выбрано",
+  "pub.skip.sample": "Это пример, он не публикуется.",
   "pub.calendar": "Календарь",
   "pub.cal_prev": "Назад",
   "pub.cal_next": "Вперёд",

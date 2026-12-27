@@ -154,7 +154,10 @@ def submit_upload(project_id: str, cid: str, platform: str, file: str, text: str
                   attempt: int = 1, ai_label: bool = False):
     from pathlib import Path
 
+    from .. import sample
+
     A = _app()
+    sample.refuse_publish(A.get_project(project_id))
 
     def run(job):
         project = A.get_project(project_id)
@@ -328,7 +331,10 @@ def api_post(platform: str, project_id: str, cid: str, request: Request,
     """One click: export with the platform preset; semi mode answers with the caption + upload page
     (the UI copies / opens them), API mode uploads by itself afterwards. body (1.2.20, optional):
     {"ai_voice_note": bool, "ai_label": bool} for a dubbed clip, both on by default."""
+    from .. import sample
+
     _check(platform)
+    sample.refuse_publish(_app()._project(project_id))
     flags = ai_flags(body)
     j = active_job(project_id, cid, platform) or submit_export(project_id, cid, platform, flags)
     A = _app()

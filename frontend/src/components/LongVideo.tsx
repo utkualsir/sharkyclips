@@ -92,10 +92,10 @@ export function Strip({ plan, total, children, onPick }: { plan: LongPlan; total
 export function useShareLong(pid: string, setView: (v: LongView) => void) {
   const { t } = useI18n();
   const toast = useToast();
-  return useCallback(() => {
+  return useCallback((again = false) => {
     const bad = (e: { message: string; hint?: string }) => toast({ kind: "err", text: e.message, hint: e.hint });
     return longApi
-      .share(pid, 10)
+      .share(pid, 10, again)
       .then((v) => {
         setView(v);
         toast({
@@ -127,6 +127,7 @@ export function LongCard({
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState(false);
+  const shareLong = useShareLong(pid, setView);
   const yes = useRef<HTMLButtonElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -158,7 +159,8 @@ export function LongCard({
   };
   const share = () => {
     setAsking(false);
-    run(longApi.share(pid, 0, !!again)).then(shareChanged);
+    setBusy(true);
+    shareLong(!!again).finally(() => setBusy(false));
   };
   const failed = !v.job && !!v.error;
   const canMake = !v.job && !made && !out && (failed || (!v.plan && v.upload.status !== "wanted" && !v.upload.share));

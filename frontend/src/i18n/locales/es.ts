@@ -1282,6 +1282,7 @@ const es: Record<string, string> = {
   "pub.skip.on_youtube": "Ya está en YouTube",
   "pub.skip.uploading": "Subiendo ahora mismo",
   "pub.skip.no_time": "No se eligió horario",
+  "pub.skip.sample": "Esto es un ejemplo y no se comparte.",
   "pub.calendar": "Calendario",
   "pub.cal_prev": "Anterior",
   "pub.cal_next": "Siguiente",

@@ -9,6 +9,166 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## Next version (not released yet)
+Sharing does exactly what you ask: one clip means one clip, and the long video has an Undo too.
+
+### Fixed
+- "Share only this clip" sends that clip and nothing else. The long video went along when this clip was the only ticked one.
+- When only the long video goes to YouTube, you can press "Undo" for 10 seconds, like with clips.
+- The example video can't be shared in any way any more.
+- The privacy page of sharkyclips.com now says that the site keeps a small mark in your browser, so its opening shows only once per visit. The mark goes when you close the tab and is never sent anywhere.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Paylaşım tam olarak istediğinizi yapıyor: bir klip bir klip demek, uzun videoda da Geri al var.
+
+### Düzeltmeler
+- "Sadece bu klibi paylaş" yalnızca o klibi gönderir. Seçili tek klip oysa uzun video da onunla gidiyordu.
+- YouTube'a yalnızca uzun video giderken de 10 saniye boyunca "Geri al"a basabilirsiniz, kliplerdeki gibi.
+- Örnek video artık hiçbir yoldan paylaşılamaz.
+- sharkyclips.com'un gizlilik sayfası artık şunu da söylüyor: site, açılışını bir ziyarette bir kez göstermek için tarayıcınızda küçük bir işaret tutar. İşaret sekmeyi kapatınca silinir ve hiçbir yere gönderilmez.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+
+Compartir hace justo lo que pides: un clip es un clip, y el vídeo largo también se puede deshacer.
+
+### Correcciones
+- "Compartir solo este clip" envía ese clip y nada más. Antes el vídeo largo iba también cuando era el único clip marcado.
+- Cuando solo va el vídeo largo a YouTube, puedes pulsar "Deshacer" durante 10 segundos, como con los clips.
+- El vídeo de ejemplo ya no se puede compartir de ninguna manera.
+- La página de privacidad de sharkyclips.com dice ahora que el sitio guarda una pequeña marca en tu navegador para mostrar su apertura una sola vez por visita. La marca se borra al cerrar la pestaña y nunca se envía a ningún sitio.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+
+Compartilhar faz exatamente o que você pede: um clipe é um clipe, e o vídeo longo também pode ser desfeito.
+
+### Correções
+- "Compartilhar só este clipe" envia esse clipe e nada mais. Antes o vídeo longo ia junto quando esse era o único clipe marcado.
+- Quando só o vídeo longo vai para o YouTube, você pode apertar "Desfazer" durante 10 segundos, como nos clipes.
+- O vídeo de exemplo não pode mais ser compartilhado de nenhum jeito.
+- A página de privacidade de sharkyclips.com agora diz que o site guarda uma pequena marca no seu navegador para mostrar a abertura só uma vez por visita. A marca some quando você fecha a aba e nunca é enviada a lugar nenhum.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+
+Teilen macht genau, was du willst: Ein Clip ist ein Clip, und auch das lange Video lässt sich rückgängig machen.
+
+### Behoben
+- "Nur diesen Clip teilen" schickt diesen Clip und sonst nichts. Das lange Video ging mit, wenn er der einzige ausgewählte Clip war.
+- Geht nur das lange Video zu YouTube, kannst du 10 Sekunden lang auf "Rückgängig" drücken, wie bei Clips.
+- Das Beispielvideo lässt sich jetzt auf keinem Weg mehr teilen.
+- Die Datenschutzseite von sharkyclips.com sagt jetzt: Die Website merkt sich mit einer kleinen Markierung in deinem Browser, dass du ihre Eröffnung bei diesem Besuch schon gesehen hast. Die Markierung verschwindet, wenn du den Tab schließt, und wird nie irgendwohin gesendet.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+
+Le partage fait exactement ce que tu demandes : un clip, c'est un clip, et la vidéo longue peut aussi être annulée.
+
+### Corrections
+- "Partager seulement ce clip" envoie ce clip et rien d'autre. Avant, la vidéo longue partait aussi quand c'était le seul clip coché.
+- Quand seule la vidéo longue part sur YouTube, tu peux appuyer sur "Annuler" pendant 10 secondes, comme pour les clips.
+- La vidéo d'exemple ne peut plus être partagée d'aucune façon.
+- La page de confidentialité de sharkyclips.com dit maintenant que le site garde une petite marque dans ton navigateur pour montrer son ouverture une seule fois par visite. La marque disparaît quand tu fermes l'onglet et n'est jamais envoyée nulle part.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+
+A megosztás pontosan azt teszi, amit kérsz: egy klip egy klip, és a hosszú videót is visszavonhatod.
+
+### Javítások
+- A "Csak ezt a klipet osztom meg" csak azt a klipet küldi el. Eddig a hosszú videó is ment vele, ha ez volt az egyetlen bejelölt klip.
+- Ha csak a hosszú videó megy a YouTube-ra, 10 másodpercig megnyomhatod a "Visszavonás" gombot, mint a klipeknél.
+- A mintavideót most már semmilyen módon nem lehet megosztani.
+- A sharkyclips.com adatvédelmi oldala most azt is leírja, hogy az oldal egy kis jelet tart a böngésződben, hogy a nyitó animáció látogatásonként csak egyszer jelenjen meg. A jel a lap bezárásakor törlődik, és sehová nem küldjük el.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+
+Публикация делает ровно то, что вы просите: один клип значит один клип, а длинное видео тоже можно отменить.
+
+### Исправления
+- «Опубликовать только этот клип» отправляет этот клип и больше ничего. Раньше длинное видео уходило вместе с ним, если он был единственным отмеченным.
+- Когда на YouTube идёт только длинное видео, 10 секунд можно нажать «Отменить», как с клипами.
+- Видео-пример теперь нельзя опубликовать никаким способом.
+- На странице конфиденциальности sharkyclips.com теперь сказано, что сайт хранит в вашем браузере маленькую метку, чтобы показывать заставку один раз за посещение. Метка удаляется, когда вы закрываете вкладку, и никуда не отправляется.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+
+المشاركة تفعل ما تطلبه بالضبط: مقطع واحد يعني مقطعًا واحدًا، ويمكن التراجع عن الفيديو الطويل أيضًا.
+
+### إصلاحات
+- زر «شارك هذا المقطع فقط» يرسل هذا المقطع ولا شيء غيره. كان الفيديو الطويل يذهب معه إذا كان المقطع الوحيد المحدد.
+- عندما يذهب الفيديو الطويل وحده إلى YouTube، يمكنك الضغط على «تراجع» خلال 10 ثوانٍ، كما في المقاطع.
+- لم يعد من الممكن مشاركة الفيديو المثال بأي طريقة.
+- تقول صفحة الخصوصية في sharkyclips.com الآن إن الموقع يحفظ علامة صغيرة في متصفحك ليعرض افتتاحيته مرة واحدة في كل زيارة. تُحذف العلامة عند إغلاق علامة التبويب ولا تُرسل إلى أي مكان.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+
+分享完全按你的要求来：一个片段就是一个片段，长视频也可以撤销。
+
+### 修复
+- “只分享这个片段”只会发送这个片段。以前如果它是唯一勾选的片段，长视频也会一起发出去。
+- 只有长视频发到 YouTube 时，你也可以在 10 秒内按“撤销”，和片段一样。
+- 示例视频现在无法通过任何方式分享。
+- sharkyclips.com 的隐私页面现在写明：网站会在你的浏览器里保存一个小标记，让开场动画每次访问只显示一次。关闭标签页后标记就会删除，也不会发送到任何地方。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+
+共有は頼んだとおりに動きます。1 本のクリップなら 1 本だけ。長い動画も取り消せます。
+
+### 修正
+- 「このクリップだけを共有」は、そのクリップだけを送ります。以前は、選んだクリップがそれだけのとき、長い動画も一緒に送られていました。
+- 長い動画だけを YouTube に送るときも、クリップと同じように 10 秒間「取り消す」を押せます。
+- サンプル動画は、どの方法でも共有できなくなりました。
+- sharkyclips.com のプライバシーのページに説明を加えました。サイトは、オープニングを 1 回の訪問で 1 度だけ見せるために、小さな印をブラウザーに残します。印はタブを閉じると消え、どこにも送られません。
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+
+Udostępnianie robi dokładnie to, o co prosisz: jeden klip to jeden klip, a długi film też można cofnąć.
+
+### Poprawki
+- "Udostępnij tylko ten klip" wysyła ten klip i nic więcej. Wcześniej długi film szedł razem z nim, gdy był to jedyny zaznaczony klip.
+- Gdy na YouTube idzie tylko długi film, przez 10 sekund możesz nacisnąć "Cofnij", tak jak przy klipach.
+- Przykładowego filmu nie można już udostępnić w żaden sposób.
+- Strona prywatności sharkyclips.com mówi teraz, że witryna zapisuje w przeglądarce mały znacznik, aby pokazać swoje otwarcie tylko raz podczas wizyty. Znacznik znika po zamknięciu karty i nigdy nie jest nigdzie wysyłany.
+
+</details>
+
 ## [1.2.137] - 2026-12-27
 The start page and the clip page are calmer: one box for your video, one button to share.
 

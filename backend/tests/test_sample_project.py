@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 
 import pytest
+from safe_delete import safe_rmtree
 
 from sharkyclips import sample
 from sharkyclips.errors import SharkyClipsError
@@ -65,6 +66,83 @@ def test_the_sample_is_never_posted():
         easy.upload(p, "c01", "now")
     with pytest.raises(SharkyClipsError):
         multipost.start(p, "c01", {"platforms": ["youtube"]})
+
+
+DOORS = [  # every request that sends a video out, plans it, or makes it ready for an upload page
+    ("/api/projects/{p}/long/share", {"undo_s": 10}),
+    ("/api/projects/{p}/long/share", {"again": True}),
+    ("/api/projects/{p}/long/hand", {}),
+    ("/api/projects/{p}/full-upload", {}),
+    ("/api/projects/{p}/clips/c01/upload", {"title": "x"}),
+    ("/api/share/{p}/publish", {"clips": ["c01"], "platforms": ["youtube"]}),
+    ("/api/share/{p}/publish", {"clips": ["c01"], "platforms": [], "everywhere": True}),
+    ("/api/publish/{p}/c01", {"platforms": ["youtube"]}),
+    ("/api/publish/{p}/c01/retry/youtube", {}),
+    ("/api/platforms/tiktok/clips/{p}/c01", {}),
+    ("/api/manual/{p}/c01/youtube", {}),
+    ("/api/easy/clips/{p}/c01/upload", {}),
+    ("/api/library/{p}/c01/publish-now", {}),
+    ("/api/library/{p}/c01/reschedule", {"publish_at": "2099-01-01T18:00:00Z"}),
+    ("/api/library/{p}/c01/retry", {}),
+]
+
+
+@pytest.fixture()
+def ready_sample(monkeypatch):
+    """The sample with two clips and a finished long video, YouTube connected: without the rule it would go up."""
+    from sharkyclips import fullvideo, youtube
+    from sharkyclips.web import app as A
+
+    p = sample.prepare()
+    (p.dir / "source.mp4").write_bytes(b"x")
+    p.save_meta({**p.load_meta(), "duration": 104.0})
+    sample.mark(p)
+    _hl(p)
+    fullvideo.patch(p, status="review", draft={"title": "Neon Drift", "description": "", "tags": []}, share=False)
+    monkeypatch.setattr(youtube, "connected", lambda: True)
+    before = {j.id for j in A.jobs.for_project(p.id)}
+    yield p, lambda: [j.kind for j in A.jobs.for_project(p.id) if j.id not in before]
+    safe_rmtree(p.dir)  # the next test makes it again
+
+
+@pytest.mark.parametrize("url,body", DOORS, ids=[f"{u.split('/', 3)[2]}:{u.rsplit('/', 1)[1]}:{'-'.join(b)}" for u, b in DOORS])
+def test_the_server_never_uploads_the_sample(ready_sample, url, body):
+    """After 1.2.137: the screens don't offer it, and the server says no to every request too (the long video had no such check)."""
+    from fastapi.testclient import TestClient
+
+    from sharkyclips import fullvideo, publishing as P
+    from sharkyclips.web import app as A
+
+    p, started = ready_sample
+    r = TestClient(A.app).post(url.format(p=p.id), json=body)
+    assert r.status_code == 400 and r.json()["code"] == "sample", r.text
+    assert started() == []
+    d = fullvideo.load(p)
+    assert d["status"] == "review" and not d.get("share")  # nothing is left behind that a later tick would send
+    assert not [k for k in P.load() if k.startswith(p.id)]
+
+
+def test_the_library_plans_other_clips_but_not_the_sample(ready_sample):
+    from fastapi.testclient import TestClient
+
+    from sharkyclips.web import app as A
+
+    p, _started = ready_sample
+    r = TestClient(A.app).post("/api/library/schedule", json={"mode": "auto", "clips": [{"project_id": p.id, "clip_id": "c01"}]}).json()
+    assert r["planned"] == [] and [x["reason"] for x in r["skipped"]] == ["sample"]
+
+
+def test_a_kept_or_repeated_upload_job_of_the_sample_is_refused(ready_sample):
+    """A job that is started again after a restart, or by the publish loop, doesn't pass the screens' requests."""
+    from sharkyclips.web import app as A, fullvideo_api, platforms_api
+
+    p, started = ready_sample
+    for go in (lambda: A.submit_upload(p.id, "c01", {"title": "x"}), lambda: fullvideo_api.submit_upload(p.id),
+               lambda: platforms_api.submit_upload(p.id, "c01", "tiktok", str(p.dir / "source.mp4"), "x")):
+        with pytest.raises(SharkyClipsError) as ei:
+            go()
+        assert ei.value.code == "sample"
+    assert started() == []
 
 
 # ---------------------------------------------------------------- 1.2.125

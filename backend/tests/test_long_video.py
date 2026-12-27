@@ -783,6 +783,11 @@ def test_the_same_recording_never_goes_up_twice_unasked(app_project, yt):  # noq
 
             submit_upload(p.id)
         assert len(yt.videos) == before
+        # after 1.2.137: a yes that was undone is no yes for the next Share (neither ticked nor sent without a question)
+        assert c.post(f"/api/projects/{p.id}/long/share", json={"again": True, "undo_s": 30}).json()["upload"]["share"]
+        v = c.post(f"/api/projects/{p.id}/long/unshare").json()
+        assert not v["upload"]["share"] and v["upload"]["again"]["url"] == "https://youtu.be/abc" and not v["picked"]
+        assert c.post(f"/api/projects/{p.id}/long/share", json={}).status_code >= 400 and len(yt.videos) == before
         assert c.post(f"/api/projects/{p.id}/long/share", json={"again": True}).status_code == 200  # you said yes
         _moving(c, p, lambda x: x["upload"]["status"] == "scheduled")
         assert len(yt.videos) == before + 1

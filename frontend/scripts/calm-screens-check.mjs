@@ -8,6 +8,9 @@
 //     own; Share can be pressed after scrolling to the very end; a card's "..." menu opens inside the window
 //   * share window: the Share button can be pressed at once, and still after the list was scrolled to its end;
 //     with several clips their little pictures are in sight above it
+//   * after 1.2.137: "Share only this clip" sends that clip and nothing else, also when it is the only ticked one and
+//     the long video is ticked; when only the long video goes there are 10 seconds of Undo too, on all three ways
+//     (the big button with clips that can't go, the big button with no clip ticked, the long video's own button)
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -241,6 +244,120 @@ try {
       await page.keyboard.press("Escape");
     }
     await ctx.close();
+  }
+
+  // -------------------------------------------------------------- one clip alone, the long video alone (nothing is really sent)
+  {
+    const cards = (await (await fetch(`${base}/api/deck/${P}`)).json()).cards.map((c) => c.id);
+    const ticks = async (clips, on) => {
+      if (!clips.length) return;
+      const r = await fetch(`${base}/api/deck/${P}/check`, { method: "POST", headers: { ...H, "Content-Type": "application/json" }, body: JSON.stringify({ clips, on }) });
+      if (!r.ok) throw new Error(`ticks: HTTP ${r.status}`);
+    };
+    /** The clip screen with the long video ticked. `none`: no clip can go anywhere. `sent` = what the page asked the server for. */
+    const board = async ({ clips, none = false }) => {
+      await ticks(cards, false);
+      await ticks(clips, true);
+      const o = await open({ hash: `#/p/${P}`, ready: ".share-grid .sh-card" });
+      const { page } = o;
+      const sent = [];
+      let plan = null;
+      let sharing = false;
+      const viewOf = async (route) => {
+        const r = await route.fetch({ url: `${base}/api/projects/${P}/long`, method: "GET", postData: undefined });
+        const v = await r.json();
+        return { response: r, json: { ...v, connected: true, picked: !sharing, upload: { ...v.upload, status: "review", share: sharing } } };
+      };
+      await page.route(/\/long$/, async (route) => route.fulfill(await viewOf(route)));
+      await page.route(/\/long\/(share|unshare)$/, async (route) => {
+        sharing = route.request().url().endsWith("/share");
+        sent.push(`long ${sharing ? `share ${route.request().postDataJSON().undo_s}` : "unshare"}`);
+        await route.fulfill(await viewOf(route));
+      });
+      await page.route(/\/api\/share\/[^/]+\/plan$/, async (route) => {
+        const r = await route.fetch();
+        plan = await r.json();
+        if (none) plan = { ...plan, count: 0, rows: plan.rows.map((x) => ({ ...x, platforms: [], problems: [], left: {} })) };
+        await route.fulfill({ response: r, json: plan });
+      });
+      await page.route(/\/api\/share\/[^/]+\/publish$/, (route) => {
+        sent.push(`clips ${route.request().postDataJSON().clips.join("+")}`);
+        return route.fulfill({ json: { batch: { id: "b1", state: "waiting", go_at: Date.now() / 1000 + 10, rows: [] }, plan } });
+      });
+      await page.route(/\/batch\/(undo|go)$/, (route) => route.fulfill({ json: { batch: null } }));
+      await page.reload();
+      await page.locator(".share-grid .sh-card").first().waitFor();
+      await page.locator(`${id("lv-tick")}:checked`).waitFor();
+      // (an answer still on its way when the window closes would fail the whole check)
+      const bye = () => page.unrouteAll({ behavior: "ignoreErrors" }).then(() => o.ctx.close());
+      return { page, sent, bye };
+    };
+    const undo = ".shs-undo-btn";
+    const seen = (page, sel, ms = 8000) => page.locator(sel).first().waitFor({ timeout: ms }).then(() => true, () => false);
+    const one = cards[0];
+
+    // the only ticked clip, from its Edit window
+    {
+      const { page, sent, bye } = await board({ clips: [one] });
+      await page.locator(`.sh-card[data-clip="${one}"]`).locator(id("sh-edit-open")).click();
+      await page.locator(id("ces-share")).click();
+      await page.locator(`${id("shs-go")}:not([disabled])`).waitFor();
+      check(!(await page.locator(id("shs-long")).count()), "Share only this clip: the window doesn't add the long video");
+      await shot(page, "calm-only-this-clip");
+      await page.locator(id("shs-go")).click();
+      check(await seen(page, undo), "Share only this clip: the 10 seconds start");
+      await page.locator(undo).click();
+      await page.locator(id("shs-go")).waitFor();
+      check(sent.join(", ") === `clips ${one}`, `Share only this clip sends that clip alone (${sent.join(", ")})`);
+      await bye();
+    }
+    // the same clip by the board's own way: the long video is ticked, so it goes along, and Undo takes both back
+    {
+      const { page, sent, bye } = await board({ clips: [one] });
+      await page.locator(id("share-go")).click();
+      await page.locator(`${id("shs-go")}:not([disabled])`).waitFor();
+      check((await page.locator(id("shs-long")).count()) === 1, "Check first: the ticked long video goes along, and the window says so");
+      await page.locator(id("shs-go")).click();
+      await page.locator(undo).click();
+      await page.locator(id("shs-go")).waitFor();
+      check(sent.join(", ") === `clips ${one}, long share 10, long unshare`, `Check first, then Undo: both are taken back (${sent.join(", ")})`);
+      await bye();
+    }
+    // the big button, no clip can go anywhere: only the long video goes
+    for (const press of ["undo", "now"]) {
+      const { page, sent, bye } = await board({ clips: [one], none: true });
+      await page.locator(id("share-everywhere")).click();
+      const there = await seen(page, undo);
+      check(there, `only the long video goes: Undo is there (${press})`);
+      if (there) {
+        await shot(page, "calm-long-undo");
+        const says = await page.locator(".shs-count").innerText();
+        const head = await page.locator("#shs-title").innerText();
+        check(/long video/i.test(says) && /long video/i.test(head), `and the window says what goes ("${head}": "${says.split("\n").find((x) => /[a-z]{4}/i.test(x))}")`);
+        await page.locator(press === "undo" ? undo : ".shs-count-btns .btn-ghost").click();
+        if (press === "undo") await page.locator(".modal-share").waitFor({ state: "detached" });
+        else await page.locator(id("shs-result")).waitFor();
+      }
+      const want = press === "undo" ? "long share 10, long unshare" : "long share 10, long share 0";
+      check(sent.join(", ") === want, `only the long video goes, ${press}: ${sent.join(", ")}`);
+      await bye();
+    }
+    // no clip ticked: the big button, and the long video's own button (which asks first)
+    for (const way of ["button", "card"]) {
+      const { page, sent, bye } = await board({ clips: [] });
+      if (way === "button") await page.locator(id("share-everywhere")).click();
+      else {
+        await page.locator(id("lv-share")).click();
+        await page.locator(id("lv-ask-yes")).click();
+      }
+      const back = page.locator(".toasts button", { hasText: "Undo" });
+      const there = await back.waitFor({ timeout: 8000 }).then(() => true, () => false);
+      check(there, `the long video alone (${way}): Undo is there`);
+      if (there) await back.click();
+      await page.waitForTimeout(300);
+      check(sent.join(", ") === "long share 10, long unshare", `the long video alone (${way}), then Undo: ${sent.join(", ")}`);
+      await bye();
+    }
   }
 } catch (e) {
   failures.push(String(e));

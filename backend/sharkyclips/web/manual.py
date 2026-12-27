@@ -287,7 +287,10 @@ def run(project_id: str, cid: str, platform: str, job=None) -> dict:
 def prepare(project: Project, cid: str, platform: str, fresh: bool = False, no_account: bool = False,
             remind_at: str | None = None) -> dict:
     """Make the file. `fresh`: a new Share always makes it again (the clip may have been changed since the last one)."""
+    from .. import sample
+
     _check(platform)
+    sample.refuse_publish(project)
     _app()._cand(project, cid)  # 404 for an unknown clip
     st = get(project, cid, platform)
     if not fresh and st.get("status") == "ready" and st.get("file") and Path(st["file"]).is_file():

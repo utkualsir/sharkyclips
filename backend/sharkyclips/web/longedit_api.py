@@ -397,7 +397,8 @@ def unshare(project: Project) -> None:
             if j.kind == "full_upload" and j.status in ACTIVE:
                 jobs.cancel(j.id)
         jobs.clear_tombstones(project.id, ("full_upload",))
-        fullvideo.patch(project, share=False, status="review" if d.get("status") == "uploading" else d.get("status"))
+        # (a yes to "share it a second time?" that is taken back is asked for again)
+        fullvideo.patch(project, share=False, again_ok=False, status="review" if d.get("status") == "uploading" else d.get("status"))
 
 
 WANTED_S = 48 * 3600.0
@@ -566,10 +567,11 @@ def api_long_pick(project_id: str, body: dict) -> dict:
 @router.post("/api/projects/{project_id}/long/share")
 def api_long_share(project_id: str, body: dict | None = None) -> dict:
     """"Share" with the long video ticked: now, or by itself as soon as it is made ({"undo_s"})."""
-    from .. import youtube
+    from .. import sample, youtube
     from .jobs import explicit
 
     project = _app()._project(project_id)
+    sample.refuse_publish(project)
     if not possible(project):
         raise SharkyClipsError("This project has no video to make a long video from.")
     if is_out(project):
@@ -594,11 +596,13 @@ def api_long_share(project_id: str, body: dict | None = None) -> dict:
 def api_long_hand(project_id: str, request: Request) -> dict:
     """1.2.136, no YouTube account connected: the finished long video for YouTube's own upload page. The title goes to the
     clipboard, the page opens and the video is shown in its folder; the user does the rest (web/helped.py)."""
+    from .. import sample
     from .helped import help_out
     from .manual import UPLOAD_PAGE
 
     A = _app()
     project = A._project(project_id)
+    sample.refuse_publish(project)
     if not A._is_local(request):
         raise SharkyClipsError("Do this step on the computer running SharkyClips.", user_fix=True)
     if is_out(project):

@@ -1195,6 +1195,7 @@ const tr: Record<string, string> = {
   "pub.skip.on_youtube": "Zaten YouTube'da",
   "pub.skip.uploading": "Şu an yükleniyor",
   "pub.skip.no_time": "Zaman seçilmedi",
+  "pub.skip.sample": "Bu bir örnek, paylaşılmaz.",
   "pub.calendar": "Takvim",
   "pub.cal_prev": "Önceki",
   "pub.cal_next": "Sonraki",

@@ -96,8 +96,11 @@ export function ShareBoardView({
   const storedSeq = useRef<Record<string, number>>({}); // cid -> number of its last tick (Infinity: not stored yet)
   // the share window: which clips, and (1.2.116) `every` = the main button's "every platform, no question". One state on
   // purpose: as two, "Share only this clip" kept the main button's `every` and went out without asking (fixed in 1.2.137)
-  const [sheet, setSheet] = useState<{ ids: string[]; every: boolean } | null>(null);
-  const openSheet = (ids: string[], every = false) => setSheet({ ids, every });
+  // `ticked` = opened for what is ticked: only then the ticked long video goes along. "Share only this clip" never
+  // takes it, also when that clip happens to be the only ticked one
+  const [sheet, setSheet] = useState<{ ids: string[]; every: boolean; ticked: boolean } | null>(null);
+  const openSheet = (ids: string[]) => setSheet({ ids, every: false, ticked: false });
+  const openTicked = (ids: string[], every = false) => setSheet({ ids, every, ticked: true });
   const [card, setCard] = useState<string | null>(null); // the Edit sheet
   const [manual, setManual] = useState<{ cid: string; title: string; platform: Target } | null>(null);
   const [freeOpen, setFreeOpen] = useState(false);
@@ -413,7 +416,7 @@ export function ShareBoardView({
           onBleeps={canCut && sel.length > 0 ? bleepMany : null}
         />
         {/* the share screen first: title, platforms, day; then you press Share there */}
-        <button type="button" className="link-btn share-go" onClick={() => openSheet(sel)} disabled={!sel.length} data-testid="share-go">
+        <button type="button" className="link-btn share-go" onClick={() => openTicked(sel)} disabled={!sel.length} data-testid="share-go">
           {t("share.check_first")}
         </button>
         {/* the big button goes to all of them: that has to be in sight before it is pressed */}
@@ -431,7 +434,7 @@ export function ShareBoardView({
         <button
           type="button"
           className="btn btn-primary btn-lg share-everywhere"
-          onClick={() => (sel.length ? openSheet(sel, true) : shareLong())}
+          onClick={() => (sel.length ? openTicked(sel, true) : shareLong())}
           disabled={!sel.length && !longOn}
           title={sel.length ? ORDER.map((p) => TARGET_NAME[p]).join(", ") : undefined}
           aria-describedby={sel.length ? "share-to" : undefined}
@@ -508,7 +511,7 @@ export function ShareBoardView({
           pid={id}
           clipIds={sheet.ids}
           everywhere={sheet.every}
-          long={longOn && sheet.ids.length === sel.length && sheet.ids.every((c) => sel.includes(c)) ? long : null}
+          long={longOn && sheet.ticked && sheet.ids.length === sel.length && sheet.ids.every((c) => sel.includes(c)) ? long : null}
           onClose={() => {
             setSheet(null);
             load();
@@ -537,7 +540,7 @@ export function ShareBoardView({
           }}
           onShare={(cids) => {
             setSwiping(false);
-            openSheet(cids);
+            openTicked(cids);
           }}
         />
       )}

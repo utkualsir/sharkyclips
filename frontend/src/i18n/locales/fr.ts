@@ -1418,6 +1418,7 @@ const fr: Record<string, string> = {
   "pub.skip.on_youtube": "Déjà sur YouTube",
   "pub.skip.uploading": "Téléchargement en cours",
   "pub.skip.no_time": "Aucun horaire choisi",
+  "pub.skip.sample": "Ceci est un exemple, il n'est pas partagé.",
   "pub.calendar": "Calendrier",
   "pub.cal_prev": "Précédent",
   "pub.cal_next": "Suivant",

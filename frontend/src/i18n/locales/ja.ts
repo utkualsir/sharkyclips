@@ -1418,6 +1418,7 @@ const ja: Record<string, string> = {
   "pub.skip.on_youtube": "YouTube に既にアップロード済み",
   "pub.skip.uploading": "現在アップロード中",
   "pub.skip.no_time": "時刻が選択されていません",
+  "pub.skip.sample": "これはサンプルなので、投稿されません。",
   "pub.calendar": "カレンダー",
   "pub.cal_prev": "前へ",
   "pub.cal_next": "次へ",

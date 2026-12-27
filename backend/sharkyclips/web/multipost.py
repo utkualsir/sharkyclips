@@ -1977,6 +1977,9 @@ def _browser_tick(project: Project, cid: str, r: dict, now: datetime) -> str | N
 
 
 def retry(project: Project, cid: str, platform: str) -> dict:
+    from .. import sample
+
+    sample.refuse_publish(project)
     if platform == "youtube":
         from . import manual, publishing as pub
 

@@ -1522,7 +1522,7 @@ export interface Playlist {
 
 export interface ScheduleResult {
   planned: { key: string; publish_at: string; moved: boolean }[];
-  skipped: { key: string; reason: "missing" | "on_youtube" | "uploading" | "no_time" }[];
+  skipped: { key: string; reason: "missing" | "sample" | "on_youtube" | "uploading" | "no_time" }[];
 }
 
 export interface UploadBody {

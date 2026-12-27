@@ -1200,6 +1200,7 @@ const hu: Record<string, string> = {
   "pub.skip.on_youtube": "Már fent van a YouTube-on",
   "pub.skip.uploading": "Éppen töltődik fel",
   "pub.skip.no_time": "Nincs időpont",
+  "pub.skip.sample": "Ez egy minta, nem osztjuk meg.",
   "pub.calendar": "Naptár",
   "pub.cal_prev": "Előző",
   "pub.cal_next": "Következő",

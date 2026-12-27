@@ -29,7 +29,7 @@ from pathlib import Path
 from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse
 
-from .. import config, cover, governor, gpugate, publishing as P, shortscheck
+from .. import config, cover, governor, gpugate, publishing as P, sample, shortscheck
 from ..clips import Facecam
 from ..errors import SharkyClipsError
 from ..project import Project
@@ -400,6 +400,9 @@ def schedule(clips: list[dict], mode: str, dry_run: bool = False, now: datetime 
             A._cand(project, cid)
         except Exception:  # noqa: BLE001 - HTTPException / SharkyClipsError
             skipped.append({"key": key, "reason": "missing"})
+            continue
+        if sample.is_sample(project):
+            skipped.append({"key": key, "reason": "sample"})
             continue
         if state.live_upload(project, cid):
             skipped.append({"key": key, "reason": "on_youtube"})
@@ -1165,6 +1168,7 @@ def api_reschedule(project_id: str, cid: str, body: dict) -> dict:
     from .. import youtube
 
     project, cand, key = _key_parts(project_id, cid)
+    sample.refuse_publish(project)
     _restart_clip(project.id, cid)
     wanted = P.parse(body.get("publish_at"))
     if wanted is None:
@@ -1192,6 +1196,7 @@ def api_publish_now(project_id: str, cid: str) -> dict:
     from .. import youtube
 
     project, cand, key = _key_parts(project_id, cid)
+    sample.refuse_publish(project)
     _restart_clip(project.id, cid)
     item = _item_for(project, cid)
     privacy = item["meta"].get("privacy") or "public"
@@ -1291,6 +1296,7 @@ def api_stuck() -> dict:
 def api_retry(project_id: str, cid: str) -> dict:
     """The fix button of a clip that needs attention."""
     project, cand, key = _key_parts(project_id, cid)
+    sample.refuse_publish(project)
     _restart_clip(project.id, cid)
     item = P.get(key)
     if item is None:

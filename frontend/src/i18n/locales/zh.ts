@@ -1177,6 +1177,7 @@ const zh: Record<string, string> = {
   "pub.skip.on_youtube": "已在 YouTube 上",
   "pub.skip.uploading": "正在上传",
   "pub.skip.no_time": "未选择时间",
+  "pub.skip.sample": "这是一个示例，不会被分享。",
   "pub.calendar": "日历",
   "pub.cal_prev": "上一页",
   "pub.cal_next": "下一页",

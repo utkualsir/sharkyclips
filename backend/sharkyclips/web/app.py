@@ -643,11 +643,12 @@ def _upload_source(project: Project, cid: str, source: str) -> Path:
 
 def submit_upload(project_id: str, cid: str, body: dict, job_id: str | None = None, attempt: int = 1) -> Job:
     """YouTube upload (network lane: runs while the GPU renders)."""
-    from .. import youtube
+    from .. import sample, youtube
 
     from .. import hookscore
 
     project = get_project(project_id)
+    sample.refuse_publish(project)  # the last door before YouTube: also a job started again after a restart
     cand = _cand(project, cid)
     source = str(body.get("source") or "clip")
     path = _upload_source(project, cid, source)
@@ -2754,9 +2755,10 @@ def api_uploads(project_id: str) -> dict:
 
 @app.post("/api/projects/{project_id}/clips/{cid}/upload")
 def api_upload_clip(project_id: str, cid: str, body: dict) -> dict:
-    from .. import youtube
+    from .. import sample, youtube
 
     project = _project(project_id)
+    sample.refuse_publish(project)
     if not youtube.connected():
         raise SharkyClipsError("Connect YouTube first (Settings > YouTube).", code="not_connected")
     _cand(project, cid)

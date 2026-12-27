@@ -120,7 +120,8 @@ export function ShareSheet({
   const [every, setEvery] = useState(everywhere);
   const [left, setLeft] = useState<Record<string, Partial<Record<Target, LeftOut>>>>({});
   const everyBusy = useRef(false);
-  const [batch, setBatch] = useState<{ id: string; goAt: number; ids: string[]; plats: Target[]; auto: Target[]; hand: Target[]; draft: Target[] } | null>(null);
+  // id null: no clip goes, only the long video (its 10 seconds run on the server like a batch's)
+  const [batch, setBatch] = useState<{ id: string | null; goAt: number; ids: string[]; plats: Target[]; auto: Target[]; hand: Target[]; draft: Target[] } | null>(null);
   const [nowMs, setNowMs] = useState(Date.now());
   const [connect, setConnect] = useState<Target | null>(null);
   const [tab, setTab] = useState<Target | null>(null);
@@ -224,11 +225,11 @@ export function ShareSheet({
 
   const undo = useCallback(() => {
     if (!batch) return;
-    shareApi
-      .undo(pid, batch.id)
+    const back: Promise<unknown> = batch.id ? shareApi.undo(pid, batch.id) : longApi.unshare(pid);
+    back
       .then(() => {
         if (longNow.current) {
-          longApi.unshare(pid).catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
+          if (batch.id) longApi.unshare(pid).catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
           sentLong.current = false;
         }
         longNow.current = false;
@@ -370,11 +371,19 @@ export function ShareSheet({
   };
 
   // 1.2.116: one press. The server fixes what it can and leaves out what can't go, with the reason
-  const sendLong = (to: Target[]) => {
+  const sendLong = async (to: Target[]): Promise<boolean> => {
     longNow.current = !!long && !sentLong.current && to.length === ORDER.length;
-    if (!longNow.current) return;
+    if (!longNow.current) return false;
     sentLong.current = true;
-    longApi.share(pid, UNDO_S).then(shareChanged).catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
+    try {
+      await longApi.share(pid, UNDO_S);
+      shareChanged();
+      return true;
+    } catch (e) {
+      longNow.current = false;
+      toast({ kind: "err", text: e instanceof Error ? e.message : String(e), hint: e instanceof ApiError ? e.hint : null });
+      return false;
+    }
   };
   const goEverywhere = async (to: Target[] = ORDER) => {
     if (everyBusy.current) return;
@@ -389,14 +398,18 @@ export function ShareSheet({
       const p = await shareApi.plan(pid, ask);
       noteLeft(p.rows);
       if (p.count === 0) {
-        // no clip can go anywhere: the long video still goes, as the board said
-        sendLong(to);
-        setPhase("progress");
+        // no clip can go anywhere: the long video still goes, as the board said, with its own seconds to undo
+        const goAt = Date.now() + UNDO_S * 1000; // (counted from before the request: it never says "Undo" too long)
+        if (await sendLong(to)) {
+          setBatch({ id: null, goAt, ids: cards.map((c) => c.id), plats: ["youtube"], auto: ["youtube"], hand: [], draft: [] });
+          setNowMs(Date.now());
+          setPhase("countdown");
+        } else setPhase("progress");
         return;
       }
       // TikTok's one line stands next to the button that started this, and in the countdown
       const r = await shareApi.publish(pid, { ...ask, consent: !!p.tiktok_line, own_key: !!p.tiktok_line, undo_s: calm ? 0 : UNDO_S });
-      sendLong(to);
+      void sendLong(to);
       noteLeft(r.plan.rows);
       const plats = ORDER.filter((x) => r.plan.rows.some((row) => row.platforms.some((y) => y.platform === x)));
       setBatch({ id: r.batch.id, goAt: (r.batch.go_at ?? Date.now() / 1000) * 1000, ids: cards.map((c) => c.id), plats, ...handDraft(r.plan) });
@@ -437,7 +450,7 @@ export function ShareSheet({
     }
   };
 
-  const titleText = phase === "progress" ? t("ss.result_title") : many ? t("ss.title_n", { n: num(cards.length) }) : t("ss.title_single");
+  const titleText = phase === "countdown" && batch && !batch.id ? t("long.share_btn") : phase === "progress" ? t("ss.result_title") : many ? t("ss.title_n", { n: num(cards.length) }) : t("ss.title_single");
   const shown: Target = tab && tg.includes(tab) ? tab : tg[0] ?? "youtube";
   if (board?.sample) return <SampleNote onClose={onClose} />;
 
@@ -698,7 +711,7 @@ export function ShareSheet({
               </div>
             </div>
           ) : phase === "countdown" && batch ? (
-            <Countdown tiktok={!!board.platforms.tiktok.service && batch.plats.includes("tiktok")} left={Math.max(0, batch.goAt - nowMs) / 1000} auto={names(batch.auto)} hand={names(batch.hand)} draft={batch.draft.length > 0} n={batch.ids.length} onUndo={undo} onNow={() => shareApi.go(pid, batch.id).then(() => setPhase("progress")).catch(() => setPhase("progress"))} />
+            <Countdown title={batch.id ? undefined : t("long.shared")} tiktok={!!board.platforms.tiktok.service && batch.plats.includes("tiktok")} left={Math.max(0, batch.goAt - nowMs) / 1000} auto={names(batch.auto)} hand={names(batch.hand)} draft={batch.draft.length > 0} n={batch.ids.length} onUndo={undo} onNow={() => (batch.id ? shareApi.go(pid, batch.id) : longApi.share(pid, 0)).then(() => setPhase("progress")).catch(() => setPhase("progress"))} />
           ) : (
             <Result
               pid={pid}
@@ -1046,7 +1059,7 @@ function LanguagePick({ pid, value, onChanged }: { pid: string; value: string; o
 
 // ---------------------------------------------------------------- the 10 seconds
 
-function Countdown({ left, auto, hand, draft, n, tiktok, onUndo, onNow }: { tiktok: boolean; draft: boolean; left: number; auto: string; hand: string; n: number; onUndo: () => void; onNow: () => void }) {
+function Countdown({ title, left, auto, hand, draft, n, tiktok, onUndo, onNow }: { /** instead of "Sharing to ..." */ title?: string; tiktok: boolean; draft: boolean; left: number; auto: string; hand: string; n: number; onUndo: () => void; onNow: () => void }) {
   const { t, num } = useI18n();
   const s = Math.ceil(left);
   const frac = Math.max(0, Math.min(1, left / UNDO_S));
@@ -1059,7 +1072,8 @@ function Countdown({ left, auto, hand, draft, n, tiktok, onUndo, onNow }: { tikt
           {num(s)}
         </text>
       </svg>
-      {auto && <p className="shs-count-title">{n > 1 ? t("ss.counting_n", { n: num(n), where: auto }) : t("ss.counting", { where: auto })}</p>}
+      {title && <p className="shs-count-title">{title}</p>}
+      {auto && !title && <p className="shs-count-title">{n > 1 ? t("ss.counting_n", { n: num(n), where: auto }) : t("ss.counting", { where: auto })}</p>}
       {draft && <p className="shs-count-title">{t("ss.counting_draft")}</p>}
       {hand && <p className="shs-count-title">{t("ss.preparing_for", { where: hand })}</p>}
       <p className="muted" style={{ margin: 0 }}>

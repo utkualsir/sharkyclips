@@ -1178,6 +1178,7 @@ const ar: Record<string, string> = {
   "pub.skip.on_youtube": "موجود على YouTube بالفعل",
   "pub.skip.uploading": "يُرفع الآن",
   "pub.skip.no_time": "لم يُختر وقت",
+  "pub.skip.sample": "هذا مثال ولا تتم مشاركته.",
   "pub.calendar": "التقويم",
   "pub.cal_prev": "السابق",
   "pub.cal_next": "التالي",

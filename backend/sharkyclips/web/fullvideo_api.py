@@ -93,10 +93,11 @@ def resume_upload(project_id: str, job_id: str | None, attempt: int) -> Job | No
 
 def submit_upload(project_id: str, job_id: str | None = None, attempt: int = 1) -> Job:
     """Resumable upload of the original file, private + publishAt (never at once)."""
-    from .. import youtube
+    from .. import sample, youtube
 
     A = _app()
     project = A.get_project(project_id)
+    sample.refuse_publish(project)
     d = fullvideo.load(project) or {}
     draft = d.get("draft")
     if not draft:
