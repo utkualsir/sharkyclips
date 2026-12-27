@@ -155,6 +155,21 @@
     "oss_h": "Grátis, aberto, privado",
     "oss_p": "O SharkyClips tem licença MIT: sem assinatura, sem créditos, sem marca d'água. Não há conta nem rastreamento, e seus vídeos ficam no seu PC, a não ser que você compartilhe. O código e todas as versões estão no <a href='{gh}'>GitHub</a>."
   },
+  "about": {
+    "h": "O que é o SharkyClips e por que ele usa dados do YouTube",
+    "what_h": "O que é",
+    "what": "O SharkyClips é um aplicativo de computador gratuito para streamers. Você entrega a gravação da sua própria live. Ele encontra os melhores momentos e faz clipes verticais curtos com eles, no seu próprio computador.",
+    "why_h": "Por que ele pede acesso ao YouTube",
+    "why_p": "Conectar o seu canal do YouTube é opcional. Se você conectar, o SharkyClips usa o acesso só para isto:",
+    "why": [
+      "enviar ao seu próprio canal os clipes que você escolher, e agendar, alterar ou excluir esses clipes quando você pedir",
+      "mostrar qual canal está conectado e quantas visualizações e curtidas esses clipes têm",
+      "só se você ativar: ler os títulos e os números dos seus próprios vídeos, para que os títulos sugeridos tenham o seu jeito, e procurar “!clip” no chat da sua própria live"
+    ],
+    "how_h": "Como os seus dados são tratados",
+    "how": "O SharkyClips usa os Serviços da API do YouTube oficiais, e só depois que você autoriza na página do próprio Google. Os dados ficam guardados apenas no seu computador. Nós nunca os recebemos, nunca os vendemos e nunca os usamos para anúncios. Você pode desconectar quando quiser.",
+    "details": "Todas as permissões em detalhe"
+  },
   "results": {
     "h": "Resultados reais",
     "lead": "Cada par mostra um momento da live longa e o mesmo momento no clipe que o SharkyClips fez sozinho a partir dela: cortado, em 9:16, com legendas e um título.",

@@ -1250,7 +1250,7 @@ const ar: Record<string, string> = {
   "pub.verify.site": "صفحة رئيسية عامة وسياسة خصوصية وشروط",
   "pub.verify.site_body": "اجعل المستودع عامًا وانشر موقع المشروع (GitHub Pages).",
   "pub.verify.domain": "وثّق نطاق الموقع",
-  "pub.verify.domain_body": "Google Search Console، خاصية بادئة عنوان URL لـ utkualsir.github.io.",
+  "pub.verify.domain_body": "Google Search Console، خاصية النطاق sharkyclips.com.",
   "pub.verify.consent": "أكمل شاشة موافقة OAuth",
   "pub.verify.consent_body": "اسم التطبيق وشعار 120×120 وبريد الدعم والنطاق المعتمد والروابط الثلاثة.",
   "pub.verify.scopes": "أدرج نطاقات التطبيق بالضبط",

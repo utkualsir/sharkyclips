@@ -155,6 +155,21 @@
     "oss_h": "Gratis, abierto, privado",
     "oss_p": "SharkyClips tiene licencia MIT: sin suscripción, sin créditos, sin marca de agua. No hay cuenta ni rastreo, y tus vídeos se quedan en tu PC salvo que los compartas. El código y todas las versiones están en <a href='{gh}'>GitHub</a>."
   },
+  "about": {
+    "h": "Qué es SharkyClips y por qué usa datos de YouTube",
+    "what_h": "Qué es",
+    "what": "SharkyClips es una aplicación de escritorio gratuita para streamers. Le das la grabación de tu propio directo. Encuentra los mejores momentos y hace con ellos clips verticales cortos, en tu propio ordenador.",
+    "why_h": "Por qué pide acceso a YouTube",
+    "why_p": "Conectar tu canal de YouTube es opcional. Si lo conectas, SharkyClips usa el acceso solo para esto:",
+    "why": [
+      "subir a tu propio canal los clips que elijas, y programarlos, cambiarlos o borrarlos cuando lo pidas",
+      "mostrar qué canal está conectado y cuántas visualizaciones y me gusta tienen esos clips",
+      "solo si lo activas: leer los títulos y las cifras de tus propios vídeos, para que los títulos sugeridos suenen a ti, y buscar “!clip” en el chat de tu propio directo"
+    ],
+    "how_h": "Cómo se tratan tus datos",
+    "how": "SharkyClips usa los Servicios de la API de YouTube oficiales, y solo después de que aceptes en la página de Google. Los datos se guardan únicamente en tu ordenador. Nunca los recibimos, nunca los vendemos y nunca los usamos para anuncios. Puedes desconectar cuando quieras.",
+    "details": "Todos los permisos en detalle"
+  },
   "results": {
     "h": "Resultados reales",
     "lead": "Cada pareja muestra un momento del directo largo y el mismo momento en el clip que SharkyClips hizo con él por sí solo: recortado, pasado a 9:16, con subtítulos y un título.",

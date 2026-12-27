@@ -1,0 +1,4 @@
+{
+ "old": {"url": "https://utkualsir.github.io/sharkyclips-site/", "repo": "utkualsir/sharkyclips-site", "zip": "website", "watch": true},
+ "web": {"url": "https://sharkyclips.com/", "repo": "utkualsir/sharkyclips-web", "zip": "website-sharkyclips.com", "watch": false}
+}

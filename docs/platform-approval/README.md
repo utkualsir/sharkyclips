@@ -35,6 +35,9 @@ platform reviews once, and every user then just presses **Connect** (the platfor
 
 ## Public pages the forms point to (already live on the website)
 
+TikTok and Meta know the address below, so it stays open as it is (no custom domain, no redirect). Google's form
+points to https://sharkyclips.com/ (`google.md`): the same website, with "why it uses YouTube data" on its home page.
+
 | What | URL |
 |---|---|
 | Website / app homepage | https://utkualsir.github.io/sharkyclips-site/ |

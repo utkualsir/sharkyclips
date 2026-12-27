@@ -155,6 +155,21 @@
     "oss_h": "Ingyenes, nyílt, privát",
     "oss_p": "A SharkyClips MIT-licences: nincs előfizetés, nincs kredit, nincs vízjel. Nincs fiók és nincs követés, a videóid pedig a gépeden maradnak, hacsak meg nem osztod őket. A forráskód és minden verzió a <a href='{gh}'>GitHubon</a> van."
   },
+  "about": {
+    "h": "Mi a SharkyClips, és miért használ YouTube-adatokat",
+    "what_h": "Mi ez",
+    "what": "A SharkyClips egy ingyenes asztali program streamereknek. Megadod neki a saját streamed felvételét. Megkeresi a legjobb pillanatokat, és rövid függőleges klipeket készít belőlük, a saját gépeden.",
+    "why_h": "Miért kér hozzáférést a YouTube-hoz",
+    "why_p": "A YouTube-csatornád csatlakoztatása nem kötelező. Ha csatlakoztatod, a SharkyClips csak erre használja a hozzáférést:",
+    "why": [
+      "feltölti az általad választott klipeket a saját csatornádra, és ha kéred, időzíti, módosítja vagy törli őket",
+      "megmutatja, melyik csatorna van csatlakoztatva, és hány megtekintést és kedvelést kaptak ezek a klipek",
+      "csak ha bekapcsolod: elolvassa a saját videóid címeit és számait, hogy a javasolt címek rád hasonlítsanak, és megkeresi a „!clip” szót a saját élő csevegésedben"
+    ],
+    "how_h": "Mi történik az adataiddal",
+    "how": "A SharkyClips a hivatalos YouTube API-szolgáltatásokat használja, és csak azután, hogy a Google saját oldalán engedélyezted. Az adatok csak a te gépeden vannak tárolva. Mi soha nem kapjuk meg, nem adjuk el, és nem használjuk őket hirdetésre. Bármikor leválaszthatod.",
+    "details": "Minden engedély részletesen"
+  },
   "results": {
     "h": "Valódi eredmények",
     "lead": "Minden pár egy pillanatot mutat a hosszú streamből, és ugyanazt a pillanatot a klipben, amit a SharkyClips magától készített belőle: vágva, 9:16-ra alakítva, felirattal és címmel.",

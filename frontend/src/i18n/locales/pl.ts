@@ -1347,7 +1347,7 @@ const pl: Record<string, string> = {
   "pub.verify.site": "Publiczna strona główna, polityka prywatności i regulamin",
   "pub.verify.site_body": "Upublicznij repozytorium i opublikuj stronę projektu (GitHub Pages).",
   "pub.verify.domain": "Zweryfikuj domenę strony",
-  "pub.verify.domain_body": "Google Search Console, usługa z prefiksem URL dla utkualsir.github.io.",
+  "pub.verify.domain_body": "Google Search Console, usługa domeny dla sharkyclips.com.",
   "pub.verify.consent": "Uzupełnij ekran zgody OAuth",
   "pub.verify.consent_body": "Nazwa aplikacji, logo 120×120, e-mail pomocy, autoryzowana domena i trzy linki.",
   "pub.verify.scopes": "Wypisz dokładnie zakresy aplikacji",

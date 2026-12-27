@@ -99,6 +99,20 @@ def test_a_stopped_update_chain_is_reported_even_when_the_site_is_current():
         assert len(found) == 1 and "update workflow" in found[0] and "gh workflow run" in found[0]
 
 
+def test_both_addresses_are_watched_and_one_that_is_not_on_the_air_yet_is_not():
+    gh = FakeGitHub()
+    sites = {k: {**s, "watch": True} for k, s in W.SITES.items()}
+    web = sites["web"]["url"]
+    assert set(sites) == {"old", "web"} and web == "https://sharkyclips.com/" and W.SITES["old"]["watch"] is True
+    read = lambda u: _site("1.2.100" if u == web else "1.2.101")  # noqa: E731
+    found = W.problems(api=gh, read_site=read, latest=lambda _r: REL, now=NOW, sites=sites)
+    assert len([f for f in found if not f.startswith("  ")]) == 1 and web in found[0]
+    asked = [c[1] for c in gh.calls if "/actions/workflows/" in c[1]]
+    assert [a.split("/")[3] for a in asked] == ["sharkyclips-site", "sharkyclips-web"]
+    sites["web"]["watch"] = False
+    assert W.problems(api=gh, read_site=read, latest=lambda _r: REL, now=NOW, sites=sites) == []
+
+
 def test_site_workflow_restarts_itself_and_the_cron_is_only_a_backup():
     wf = yaml.safe_load((SITEGEN / "site-repo" / "update.yml").read_text(encoding="utf-8"))
     on = wf.get("on") or wf.get(True)

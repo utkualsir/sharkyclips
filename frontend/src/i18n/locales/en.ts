@@ -1292,7 +1292,7 @@ const en: Record<string, string> = {
   "pub.verify.site": "Public homepage, privacy policy and terms",
   "pub.verify.site_body": "Make the repo public and publish the project site (GitHub Pages).",
   "pub.verify.domain": "Verify the site's domain",
-  "pub.verify.domain_body": "Google Search Console, URL-prefix property for utkualsir.github.io.",
+  "pub.verify.domain_body": "Google Search Console, domain property for sharkyclips.com.",
   "pub.verify.consent": "Complete the OAuth consent screen",
   "pub.verify.consent_body": "App name, 120×120 logo, support e-mail, authorized domain and the three links.",
   "pub.verify.scopes": "List exactly the app's scopes",

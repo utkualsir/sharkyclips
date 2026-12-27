@@ -1249,7 +1249,7 @@ const zh: Record<string, string> = {
   "pub.verify.site": "公开的主页、隐私政策和条款",
   "pub.verify.site_body": "把仓库设为公开并发布项目网站（GitHub Pages）。",
   "pub.verify.domain": "验证网站域名",
-  "pub.verify.domain_body": "Google Search Console，为 utkualsir.github.io 添加网址前缀资源。",
+  "pub.verify.domain_body": "Google Search Console，为 sharkyclips.com 添加网域资源。",
   "pub.verify.consent": "完成 OAuth 同意屏幕",
   "pub.verify.consent_body": "应用名称、120×120 标志、支持邮箱、已授权域名和三个链接。",
   "pub.verify.scopes": "准确列出应用的权限范围",

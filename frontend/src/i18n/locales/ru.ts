@@ -1312,7 +1312,7 @@ const ru: Record<string, string> = {
   "pub.verify.site": "Публичная главная страница, политика конфиденциальности и условия",
   "pub.verify.site_body": "Сделайте репозиторий публичным и опубликуйте сайт проекта (GitHub Pages).",
   "pub.verify.domain": "Подтвердите домен сайта",
-  "pub.verify.domain_body": "Google Search Console, ресурс с префиксом URL для utkualsir.github.io.",
+  "pub.verify.domain_body": "Google Search Console, доменный ресурс для sharkyclips.com.",
   "pub.verify.consent": "Заполните экран согласия OAuth",
   "pub.verify.consent_body": "Название, логотип 120×120, e-mail поддержки, разрешённый домен и три ссылки.",
   "pub.verify.scopes": "Укажите ровно те области доступа, что у приложения",

@@ -9,6 +9,20 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## Next version (not released yet)
+
+These changes are ready and wait for the next version. With that version they move into its own entry (in every language), and this
+part is removed. The app doesn't show it.
+
+### Improved
+- **SharkyClips has its own web address: [sharkyclips.com](https://sharkyclips.com/).** The links in the app (privacy policy, terms) open there. The old address keeps working.
+
+<!-- lang:tr -->
+**Türkçe**
+
+### İyileştirmeler
+- **SharkyClips'in artık kendi web adresi var: [sharkyclips.com](https://sharkyclips.com/).** Uygulamadaki bağlantılar (gizlilik politikası, kullanım koşulları) orada açılır. Eski adres de çalışmaya devam eder.
+
 ## [1.2.135] - 2026-12-26
 If the download of the speech model was cut off, SharkyClips now notices it and downloads only what is missing. The sound of videos ending in .ts no longer comes late.
 

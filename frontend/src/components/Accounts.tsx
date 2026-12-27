@@ -21,8 +21,8 @@ const LINKS = {
   meta_apps: "https://developers.facebook.com/apps/",
   meta_docs: "https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login",
   ig_invites: "https://www.instagram.com/accounts/manage_access/",
-  site_terms: "https://utkualsir.github.io/sharkyclips-site/terms.html",
-  site_privacy: "https://utkualsir.github.io/sharkyclips-site/privacy.html",
+  site_terms: "https://sharkyclips.com/terms.html",
+  site_privacy: "https://sharkyclips.com/privacy.html",
 };
 
 let cache: Promise<Accounts> | null = null;

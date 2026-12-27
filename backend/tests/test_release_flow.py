@@ -38,9 +38,10 @@ def _files(folder: Path, v: str = V, site_version: str | None = None) -> Path:
     (folder / f"SharkyClips-Setup-{v}.exe.sha256").write_text(f"{h['setup']} *SharkyClips-Setup-{v}.exe\n")
     (folder / "install.sh").write_bytes(sh)
     (folder / "install.sh.sha256").write_text(f"{h['install_sh']}  install.sh\n")
-    with zipfile.ZipFile(folder / f"website-{v}.zip", "w") as z:
-        z.writestr("release.json", json.dumps({"version": site_version or v, "files": {k: {"sha256": x} for k, x in h.items()}}))
-        z.writestr("download.html", " ".join(h.values()))
+    for web in ("website", "website-sharkyclips.com"):
+        with zipfile.ZipFile(folder / f"{web}-{v}.zip", "w") as z:
+            z.writestr("release.json", json.dumps({"version": site_version or v, "files": {k: {"sha256": x} for k, x in h.items()}}))
+            z.writestr("download.html", " ".join(h.values()))
     return folder
 
 
@@ -106,7 +107,8 @@ def test_a_complete_release_is_ready(rel, tmp_path):
     assert rel.problems(_files(tmp_path), V) == []
 
 
-@pytest.mark.parametrize("name", [f"SharkyClips-Setup-{V}.exe", f"SharkyClips-Setup-{V}.exe.sha256", "install.sh", "install.sh.sha256", f"website-{V}.zip"])
+@pytest.mark.parametrize("name", [f"SharkyClips-Setup-{V}.exe", f"SharkyClips-Setup-{V}.exe.sha256", "install.sh", "install.sh.sha256", f"website-{V}.zip",
+                                  f"website-sharkyclips.com-{V}.zip"])
 def test_a_missing_file_keeps_it_a_draft(rel, tmp_path, name):
     _files(tmp_path)
     (tmp_path / name).unlink()
@@ -240,6 +242,27 @@ def test_the_readmes_move_together_and_only_after_the_download_worked(rel, monke
     monkeypatch.setattr(rel, "move_readmes", lambda v: pytest.fail("moved without a working download"))
     with pytest.raises(SystemExit, match="no installer"):
         rel.main(["readme"])
+
+
+def test_the_readmes_take_the_new_address_with_the_next_release(rel, tmp_path):
+    (tmp_path / ".github" / "ISSUE_TEMPLATE").mkdir(parents=True)
+    for f in (*rel.README_FILES, ".github/ISSUE_TEMPLATE/config.yml"):
+        shutil.copy(ROOT / f, tmp_path / f)
+    rel.move_site_links(tmp_path)
+    for f in rel.README_FILES:
+        t = (tmp_path / f).read_text(encoding="utf-8")
+        lang = "" if f == "README.md" else f.split(".")[1] + "/"
+        assert "sharkyclips-site" not in t and f"[sharkyclips.com](https://sharkyclips.com/{lang})" in t, f
+        assert f"https://sharkyclips.com/{lang}privacy.html" in t, f
+    assert rel.move_site_links(tmp_path) == []
+
+
+def test_no_release_while_the_address_the_app_links_to_does_not_open(rel):
+    seen = []
+    rel.site_opens(fetch=lambda url, dest: seen.append(url))
+    assert seen == ["https://sharkyclips.com/privacy.html", "https://sharkyclips.com/terms.html"]
+    with pytest.raises(SystemExit, match="does not open"):
+        rel.site_opens(fetch=lambda url, dest: (_ for _ in ()).throw(OSError("no such host")))
 
 
 # ------------------------------------------------------------------ the workflow

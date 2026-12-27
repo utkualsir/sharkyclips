@@ -1290,7 +1290,7 @@ const de: Record<string, string> = {
   "pub.verify.site": "Öffentliche Startseite, Datenschutzerklärung und Nutzungsbedingungen",
   "pub.verify.site_body": "Repo öffentlich machen und die Projektseite veröffentlichen (GitHub Pages).",
   "pub.verify.domain": "Domain der Seite bestätigen",
-  "pub.verify.domain_body": "Google Search Console, URL-Präfix-Property für utkualsir.github.io.",
+  "pub.verify.domain_body": "Google Search Console, Domain-Property für sharkyclips.com.",
   "pub.verify.consent": "OAuth-Zustimmungsbildschirm ausfüllen",
   "pub.verify.consent_body": "App-Name, 120×120-Logo, Support-E-Mail, autorisierte Domain und die drei Links.",
   "pub.verify.scopes": "Genau die Scopes der App angeben",

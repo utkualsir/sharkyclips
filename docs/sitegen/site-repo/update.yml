@@ -1,7 +1,7 @@
 name: Update from the latest release
 
-# 1.2.78: copied into utkualsir/sharkyclips-site by docs/publish-site.sh (source: the app repo's
-# docs/sitegen/site-repo/). Every release of the app carries the website built for it
+# 1.2.78: copied into utkualsir/sharkyclips-site and utkualsir/sharkyclips-web by docs/publish-site.sh (source: the
+# app repo's docs/sitegen/site-repo/; .github/site.json says which site this is). Every release of the app carries the website built for it
 # (website-<version>.zip, with the release's real sizes and checksums); this puts the newest one
 # live and fails when the live site and the release differ. Uses only this repo's own token.
 #
@@ -28,6 +28,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  PYTHONDONTWRITEBYTECODE: "1"  # no __pycache__ in the commits
   WATCH_MIN: "25"  # each run watches this long for a new release, then hands over to the next run
 
 jobs:
@@ -58,7 +59,9 @@ jobs:
         if: steps.up.outputs.waiting != '1'
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 .github/check_release.py --site "https://utkualsir.github.io/sharkyclips-site/" --wait 900
+        run: |
+          url="$(python3 .github/update_from_release.py --url)"
+          python3 .github/check_release.py --site "$url" --wait 900
 
   next:
     # Always, also after a failed update: the chain must not stop (the watchdog reports failures).

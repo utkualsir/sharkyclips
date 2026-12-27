@@ -32,6 +32,15 @@ def site(tmp_path_factory):
     return mod, out
 
 
+@pytest.fixture(scope="module")
+def web(tmp_path_factory):
+    """The same website for https://sharkyclips.com/ (after 1.2.135), with its pictures and fonts."""
+    mod = _load("sitegen_build_web", SITEGEN / "build.py")
+    out = tmp_path_factory.mktemp("web")
+    assert mod.main(["--site", "web", "--out", str(out)]) == 0
+    return mod, out
+
+
 def test_every_language_has_every_text():
     spec = importlib.util.spec_from_file_location("sitegen_build2", SITEGEN / "build.py")
     mod = importlib.util.module_from_spec(spec)
@@ -286,7 +295,8 @@ def test_every_release_publishes_the_website():
     assert 'release.py attach "website-$v.zip"' in job
     daily = (ROOT / ".github" / "workflows" / "site-check.yml").read_text(encoding="utf-8")
     assert "schedule:" in daily and "site_watchdog.py" in daily  # 1.2.101: check_release + the update chain
-    assert 'SITE_URL = "https://utkualsir.github.io/sharkyclips-site/"' in (SITEGEN / "site_watchdog.py").read_text(encoding="utf-8")
+    assert "build.py --site web --out site-web" in job and "check_release.py --site site-web" in job
+    assert '"website-sharkyclips.com-$v.zip"' in job  # both addresses, every release
     site_wf = (SITEGEN / "site-repo" / "update.yml").read_text(encoding="utf-8")
     assert "update_from_release.py" in site_wf and "check_release.py" in site_wf
     publish = (ROOT / "docs" / "publish-site.sh").read_text(encoding="utf-8")
@@ -304,21 +314,25 @@ def test_site_repo_update_refuses_odd_files():
     assert '".." in n.split("/")' in upd and 'n.startswith("/")' in upd
 
 
-def test_site_repo_update_unpacks_the_release_zip(site, tmp_path, monkeypatch):
-    """The site repo's script with a fake release: old site + website-<v>.zip -> the new site, own files kept."""
+@pytest.mark.parametrize("which,zip_name", [("site", "website"), ("web", "website-sharkyclips.com")])
+def test_site_repo_update_unpacks_the_release_zip(which, zip_name, request, tmp_path, monkeypatch):
+    """The site repo's script with a fake release: old site + its zip -> the new site, own files kept."""
     import io
     import json
     import shutil
     import sys
     import zipfile
 
-    mod, out = site
+    mod, out = request.getfixturevalue(which)
     v = mod.VERSION
     repo = tmp_path / "site-repo"
     (repo / ".github").mkdir(parents=True)
     shutil.copy(SITEGEN / "site-repo" / "update_from_release.py", repo / ".github")
     shutil.copy(SITEGEN / "check_release.py", repo / ".github")
     (repo / "README.md").write_text("keep", encoding="utf-8")
+    if which == "web":
+        (repo / "CNAME").write_text("sharkyclips.com\n", encoding="utf-8")
+        (repo / ".github" / "site.json").write_text(json.dumps({"url": mod.BASE, "zip": zip_name}), encoding="utf-8")
     (repo / "old.html").write_text("stale", encoding="utf-8")
     (repo / "release.json").write_text(json.dumps({"version": "0.0.1"}), encoding="utf-8")
     built = {p.relative_to(out).as_posix(): p.read_bytes() for p in out.rglob("*") if p.is_file()}
@@ -336,18 +350,27 @@ def test_site_repo_update_unpacks_the_release_zip(site, tmp_path, monkeypatch):
     sys.modules.pop("check_release", None)
     upd = _load("update_from_release", repo / ".github" / "update_from_release.py")
     chk = sys.modules["check_release"]
-    rel_api = {"tag_name": f"v{v}", "assets": [{"name": f"website-{v}.zip", "browser_download_url": "https://x/z"}]}
+    other = "website" if which == "web" else "website-sharkyclips.com"
+    rel_api = {"tag_name": f"v{v}", "assets": [{"name": f"{other}-{v}.zip", "browser_download_url": "https://x/other"},
+                                               {"name": f"{zip_name}-{v}.zip", "browser_download_url": "https://x/z"}]}
     rel = {"version": v, "files": {"setup": {"name": mod.SETUP_NAME, "sha256": sums["setup"], "bytes": 7},
                                    "install_sh": {"name": "install.sh", "sha256": sums["install_sh"], "bytes": 7}}}
     monkeypatch.setattr(chk, "_get", lambda url, api=False: json.dumps(rel_api).encode())
     monkeypatch.setattr(chk, "latest_release", lambda repo_name=None: rel)
-    monkeypatch.setattr(upd, "_get", lambda url: buf.getvalue())
+    monkeypatch.setattr(upd, "_get", lambda url: buf.getvalue() if url == "https://x/z" else pytest.fail(url))
+    assert upd.me()["url"] == mod.BASE
     monkeypatch.delenv("GITHUB_OUTPUT", raising=False)
     assert upd.main() == 0
     assert json.loads((repo / "release.json").read_text(encoding="utf-8"))["version"] == v
     assert (repo / "README.md").read_text(encoding="utf-8") == "keep" and not (repo / "old.html").exists()
     assert (repo / ".github" / "check_release.py").is_file() and (repo / "tr" / "download.html").is_file()
     assert upd.main() == 0  # second run: already current, nothing to do
+    if which == "web":
+        assert (repo / "CNAME").read_text(encoding="utf-8") == "sharkyclips.com\n"  # else the domain is lost
+    # the other address' website is refused
+    (repo / "release.json").write_text(json.dumps({"version": "0.0.1"}), encoding="utf-8")
+    monkeypatch.setattr(upd, "me", lambda: {"url": "https://example.org/", "zip": zip_name})
+    assert upd.main() == 1 and (repo / "tr" / "download.html").is_file()
     # a zip with a script in it is refused and the site stays as it is
     bad = io.BytesIO()
     with zipfile.ZipFile(bad, "w") as z:
@@ -392,3 +415,124 @@ def test_every_language_tells_what_the_sign_in_service_gets(site):
     for old in (r"[Tt]here is no SharkyClips server(?! in between)", r"It has no server"):  # "in between": said of YouTube, true
         for f in [*out.rglob("*.html"), ROOT / "README.md", ROOT / "docs/sitegen/legal/terms.html"]:
             assert not re.search(old, " ".join(f.read_text(encoding="utf-8").split())), (old, f.name)
+
+
+# ---- after 1.2.135: two addresses. The old one (TikTok, Meta, proof files) stays as it is; people and Google get sharkyclips.com
+
+OLD_URL, WEB_URL = "https://utkualsir.github.io/sharkyclips-site/", "https://sharkyclips.com/"
+
+
+def _pages(out: Path) -> dict[str, str]:
+    return {p.relative_to(out).as_posix(): p.read_text(encoding="utf-8") for p in out.rglob("*.html")}
+
+
+def test_the_old_address_is_built_as_before(tmp_path):
+    """Byte for byte what is committed (only the sitemap carries today's date), without a word about the new address."""
+    import shutil
+
+    mod = _load("sitegen_build_old", SITEGEN / "build.py")
+    committed, out = ROOT / "docs" / "site", tmp_path / "old"
+    shutil.copytree(committed, out)
+    for f in [*out.rglob("*.html"), *out.rglob("*.vtt"), *(out / n for n in ("site.css", "release.json", "sitemap.xml", "robots.txt"))]:
+        f.write_bytes(b"stale")  # so that every one of them has to be written again
+    assert mod.main(["--out", str(out)]) == 0
+    day = re.compile(rb"<lastmod>[^<]*</lastmod>")
+
+    def tree(root: Path) -> dict[str, bytes]:
+        text = (".html", ".vtt", ".css", ".json", ".xml", ".txt", ".svg")
+        raw = {p.relative_to(root).as_posix(): p for p in root.rglob("*") if p.is_file()}
+        return {n: day.sub(b"", p.read_bytes().replace(b"\r\n", b"\n")) if p.suffix in text else p.read_bytes() for n, p in raw.items()}
+
+    a, b = tree(out), tree(committed)
+    assert sorted(a) == sorted(b) and [n for n in b if a[n] != b[n]] == []
+    assert "CNAME" not in a and "connect/instagram.html" in a
+    # (the Updates page may name the new address: a changelog entry tells about it)
+    assert [n for n, x in a.items() if b"sharkyclips.com" in x and not n.endswith("updates.html")] == []
+
+
+def test_the_new_address_names_only_itself(web):
+    mod, out = web
+    pages = _pages(out)
+    assert len(pages) == 12 * 8 + 1  # no sign-in page, no proof file: Meta, TikTok and the file check know the old address
+    for name, html in pages.items():
+        for m in re.finditer(r'<(?:link|meta)\b[^>]*(?:href|content)="(https?://[^"]+)"', html):
+            assert m.group(1).startswith(WEB_URL), (name, m.group(0)[:140])
+        if name != "404.html":
+            path = "" if name == "index.html" else name.replace("/index.html", "/")
+            assert f'<link rel="canonical" href="{WEB_URL}{path}">' in html, name
+            assert f'<meta property="og:url" content="{WEB_URL}{path}">' in html, name
+        assert f'href="{OLD_URL}' not in html and "google-site-verification" not in html, name
+    sitemap = (out / "sitemap.xml").read_text(encoding="utf-8")
+    assert sitemap.count(f"<loc>{WEB_URL}") == 96 and "github.io" not in sitemap
+    assert (out / "robots.txt").read_text(encoding="utf-8").endswith(f"Sitemap: {WEB_URL}sitemap.xml\n")
+
+
+@pytest.mark.parametrize("which", ["site", "web"])
+def test_no_link_inside_the_website_is_broken(which, request):
+    """Every link, picture, font and #anchor of every page leads to something that is there."""
+    from urllib.parse import unquote, urljoin, urlsplit
+
+    mod, out = request.getfixturevalue(which)
+    pages = _pages(out)
+    ids = {n: set(re.findall(r'\bid="([^"]+)"', h)) for n, h in pages.items()}
+    bad, checked = [], 0
+    for name, html in pages.items():
+        here = mod.BASE + name
+        refs = re.findall(r'\b(?:href|src|poster)="([^"]+)"', html)
+        refs += [x.split()[0] for s in re.findall(r'\bsrcset="([^"]+)"', html) for x in s.split(",")]
+        for ref in refs:
+            full = urljoin(here, ref.replace("&amp;", "&"))
+            if not full.startswith(mod.BASE):
+                assert urlsplit(full).scheme in ("https", "mailto", "http"), (name, ref)
+                continue
+            checked += 1
+            path, _, anchor = full[len(mod.BASE):].partition("#")
+            path = unquote(path.split("?")[0])
+            path = path + "index.html" if path == "" or path.endswith("/") else path
+            if not (out / path).is_file() and not (which == "site" and (ROOT / "docs" / "site" / path).is_file()):
+                bad.append((name, ref))
+            elif anchor and path in ids and anchor not in ids[path]:
+                bad.append((name, ref))
+    assert checked > 3000 and bad == []
+
+
+def test_the_new_home_page_says_what_it_is_and_why_it_uses_youtube(web):
+    """What Google's review looks for, in every language, without opening anything."""
+    mod, out = web
+    texts = mod.load_texts()
+    for code in mod.CODES:
+        home = (out / ("" if code == "en" else code) / "index.html").read_text(encoding="utf-8")
+        a, t = texts[code]["about"], texts[code]
+        part = home[home.index('<section id="about"'):]
+        part = part[:part.index("</section>")]
+        assert home.index('<section class="hero">') < home.index('<section id="about"') < home.index('id="results"'), code
+        for s in (a["h"], a["what"], a["why_p"], *a["why"], a["how"]):
+            assert mod.esc(s) in part, (code, s)
+        assert "SharkyClips" in a["what"] and "YouTube" in a["why_p"] and len(a["why"]) == 3, code
+        for page in ("privacy", "terms"):
+            assert f'<a class="btn" href="{"" if code == "en" else "../" + code + "/"}{page}.html">{mod.esc(t[page]["h1"])}</a>' in part, code
+        yt = home[home.index('<section id="youtube"'):]
+        yt = yt[:yt.index("</section>")]
+        assert "<code>youtube</code>" in yt and "<details" not in yt, code  # every permission in plain sight
+        assert "<form" not in home and 'type="password"' not in home, code
+        if code != "en":  # written in that language, not left in English
+            assert not {a["h"], a["what"], a["how"]} & {texts["en"]["about"][k] for k in ("h", "what", "how")}, code
+    policy = " ".join((out / "privacy.html").read_text(encoding="utf-8").split())
+    assert "on this website (<code>/connect" not in policy  # the sign-in page is not on this address, and the policy says where it is
+    assert policy.count("utkualsir.github.io/sharkyclips-site") >= 2 and "SharkyClips uses the <b>YouTube API Services</b>" in policy
+
+
+def test_the_app_links_to_the_new_address_and_signs_in_at_the_old_one():
+    from sharkyclips import assist, official
+
+    assert official.RELAY == OLD_URL + "connect/instagram.html"  # registered at Meta
+    assert OLD_URL + "connect/instagram.html" in (ROOT / "relay" / "worker.js").read_text(encoding="utf-8")
+    assert assist.store_manifest("1.2.3", "edge")["homepage_url"] == WEB_URL
+    for f in (ROOT / "frontend" / "src").rglob("*.ts*"):
+        assert "github.io/sharkyclips-site" not in f.read_text(encoding="utf-8"), f
+    import json
+
+    forms = json.loads((ROOT / "docs" / "platform-approval" / "form-fields.json").read_text(encoding="utf-8"))
+    assert forms["tiktok"]["website_url" if "website_url" in forms["tiktok"] else "app"] and OLD_URL in json.dumps(forms["tiktok"])
+    assert WEB_URL not in json.dumps([forms["tiktok"], forms["meta"]]) and forms["google"]["home_url"] == WEB_URL
+    assert forms["google"]["privacy_url"].startswith(WEB_URL + "privacy.html")

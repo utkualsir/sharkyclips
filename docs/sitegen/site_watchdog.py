@@ -2,9 +2,10 @@
 
     python docs/sitegen/site_watchdog.py [--wait SECONDS] [--no-grace] [--dry-run]
 
-The site repo (utkualsir/sharkyclips-site) puts every release's website live by itself (its "Update
+The site repos (sites.json: utkualsir/sharkyclips-site and utkualsir/sharkyclips-web = https://sharkyclips.com/;
+"watch": false = not on the air yet, skipped) put every release's website live by themselves (their "Update
 from the latest release" workflow, a self-restarting chain since 1.2.101; before, GitHub's hourly cron
-ran only every 10-12 hours). This checks two things and reports a problem as ONE open issue titled
+ran only every 10-12 hours). For each site this checks two things and reports a problem as ONE open issue titled
 "[site-watchdog] ..." (a comment is added when it is still open; it is closed by itself once all is
 well again):
 
@@ -30,8 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_release  # noqa: E402
 
 APP_REPO = "utkualsir/sharkyclips"
-SITE_REPO = "utkualsir/sharkyclips-site"
-SITE_URL = "https://utkualsir.github.io/sharkyclips-site/"
+SITES = json.loads((Path(__file__).resolve().parent / "sites.json").read_text(encoding="utf-8"))
 WORKFLOW = "update.yml"
 GRACE_H = 2.0  # a new release may take this long to reach the website (the installer build ~40 min)
 CHAIN_H = 3.0  # the chain finishes a run about every 30-45 min; nothing for this long = it stopped
@@ -59,30 +59,35 @@ def _age_h(iso: str | None, now: float) -> float | None:
 
 
 def problems(api=_api, read_site=check_release.read_site, latest=check_release.latest_release,
-             now: float | None = None, grace_h: float = GRACE_H) -> list[str]:
-    """Everything wrong right now (empty = the website and its update chain are fine)."""
+             now: float | None = None, grace_h: float = GRACE_H, sites: dict | None = None) -> list[str]:
+    """Everything wrong right now (empty = both websites and their update chains are fine)."""
     now = time.time() if now is None else now
     out: list[str] = []
     rel_raw = api("GET", f"/repos/{APP_REPO}/releases/latest")
     rel_age = _age_h(rel_raw.get("published_at"), now)
-    try:
-        rel = latest(APP_REPO)
-        site_problems = check_release.compare(read_site(SITE_URL), rel)
-    except OSError as exc:
-        site_problems = [f"the live site could not be read: {exc}"]
-        rel = {"version": rel_raw.get("tag_name", "?").lstrip("v")}
-    if site_problems and (rel_age is None or rel_age >= grace_h):
-        age = f"{rel_age:.1f} h" if rel_age is not None else "?"
-        out.append(f"The live website does not offer release v{rel['version']} (published {age} ago):")
-        out += [f"  - {p}" for p in site_problems]
-    runs = api("GET", f"/repos/{SITE_REPO}/actions/workflows/{WORKFLOW}/runs?per_page=20")
-    finished = [r for r in runs.get("workflow_runs", []) if r.get("status") == "completed"]
-    last = max((r.get("updated_at") or "" for r in finished), default="")
-    last_age = _age_h(last or None, now)
-    if last_age is None or last_age >= CHAIN_H:
-        when = f"{last_age:.1f} h ago" if last_age is not None else "never"
-        out.append(f"The site's update workflow last finished a run {when} (expected: every hour at most). "
-                   f"Restart it: gh workflow run {WORKFLOW} -R {SITE_REPO}")
+    rel: dict | None = None
+    for site in (sites or SITES).values():
+        if not site["watch"]:
+            continue
+        url, repo = site["url"], site["repo"]
+        try:
+            rel = rel or latest(APP_REPO)
+            site_problems = check_release.compare(read_site(url), rel)
+        except OSError as exc:
+            site_problems = [f"the live site could not be read: {exc}"]
+        if site_problems and (rel_age is None or rel_age >= grace_h):
+            age = f"{rel_age:.1f} h" if rel_age is not None else "?"
+            v = rel["version"] if rel else rel_raw.get("tag_name", "?").lstrip("v")
+            out.append(f"The live website {url} does not offer release v{v} (published {age} ago):")
+            out += [f"  - {p}" for p in site_problems]
+        runs = api("GET", f"/repos/{repo}/actions/workflows/{WORKFLOW}/runs?per_page=20")
+        finished = [r for r in runs.get("workflow_runs", []) if r.get("status") == "completed"]
+        last = max((r.get("updated_at") or "" for r in finished), default="")
+        last_age = _age_h(last or None, now)
+        if last_age is None or last_age >= CHAIN_H:
+            when = f"{last_age:.1f} h ago" if last_age is not None else "never"
+            out.append(f"The update workflow of {url} last finished a run {when} (expected: every hour at most). "
+                       f"Restart it: gh workflow run {WORKFLOW} -R {repo}")
     return out
 
 
@@ -98,7 +103,7 @@ def report(found: list[str], api=_api, dry_run: bool = False) -> str:
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     if found:
         body = (f"Checked {stamp} by the \"Website matches the release\" workflow.\n\n" + "\n".join(found) +
-                f"\n\nBy hand: `python docs/sitegen/check_release.py --site {SITE_URL}`\n"
+                "\n\nBy hand: `python docs/sitegen/check_release.py --site <address>`\n"
                 "This issue closes by itself once the website is current again.")
         if dry_run:
             return "would " + ("comment" if issue else "open") + ":\n" + body
@@ -130,7 +135,7 @@ def main(argv: list[str] | None = None) -> int:
             break
         print(f"not yet: {found[0]} (checking again)")
         time.sleep(60)
-    print("\n".join(found) or "the website and its update chain are current")
+    print("\n".join(found) or "every watched website and its update chain are current")
     print(report(found, dry_run=a.dry_run))
     return 1 if found else 0
 

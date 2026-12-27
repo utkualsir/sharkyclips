@@ -1273,7 +1273,7 @@ const hu: Record<string, string> = {
   "pub.verify.site": "Nyilvános kezdőlap, adatvédelmi irányelvek és feltételek",
   "pub.verify.site_body": "Tedd nyilvánossá a repót, és tedd közzé a projektoldalt (GitHub Pages).",
   "pub.verify.domain": "A webhely domainjének ellenőrzése",
-  "pub.verify.domain_body": "Google Search Console, URL-előtag tulajdon az utkualsir.github.io-hoz.",
+  "pub.verify.domain_body": "Google Search Console, domaintulajdon a sharkyclips.com címhez.",
   "pub.verify.consent": "Az OAuth-hozzájárulási képernyő kitöltése",
   "pub.verify.consent_body": "Alkalmazásnév, 120×120-as logó, támogatási e-mail, engedélyezett domain és a három link.",
   "pub.verify.scopes": "Pontosan az alkalmazás hatóköreit add meg",

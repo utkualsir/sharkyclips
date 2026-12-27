@@ -87,7 +87,8 @@ jobs:
 
   website:
     # 1.2.78: build the website with this release's real version, sizes and SHA-256 (and its Updates page) and
-    # attach it as website-<v>.zip; the site repo's own workflow puts it live once the release is public
+    # attach it as website-<v>.zip (the old address) and website-sharkyclips.com-<v>.zip (docs/sitegen/sites.json);
+    # the two site repos' own workflow puts them live once the release is public
     # (docs/sitegen/site-repo/) and "Website matches the release" checks it daily.
     name: Build the website
     needs: [macos-script, build-test-release]
@@ -107,16 +108,20 @@ jobs:
         run: |
           v="$(tr -d '[:space:]' < VERSION)"
           python3 docs/sitegen/build.py --stats --require-release
+          python3 docs/sitegen/build.py --site web --out site-web
           python3 docs/sitegen/check_release.py --site docs/site --tag "v$v"
-      - name: Attach website-<v>.zip to the draft
+          python3 docs/sitegen/check_release.py --site site-web --tag "v$v"
+      - name: Attach both websites to the draft
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           v="$(tr -d '[:space:]' < VERSION)"
-          (cd docs/site && python3 -c "import pathlib,sys,zipfile; z=zipfile.ZipFile(sys.argv[1],'w',zipfile.ZIP_DEFLATED); [z.write(p, p.as_posix()) for p in sorted(pathlib.Path('.').rglob('*')) if p.is_file()]; z.close()" "../../website-$v.zip")
-          python3 scripts/release.py attach "website-$v.zip"
-          ls -l "website-$v.zip"
+          pack() { (cd "$1" && python3 -c "import pathlib,sys,zipfile; z=zipfile.ZipFile(sys.argv[1],'w',zipfile.ZIP_DEFLATED); [z.write(p, p.as_posix()) for p in sorted(pathlib.Path('.').rglob('*')) if p.is_file()]; z.close()" "$2"); }
+          pack docs/site "$PWD/website-$v.zip"
+          pack site-web "$PWD/website-sharkyclips.com-$v.zip"
+          python3 scripts/release.py attach "website-$v.zip" "website-sharkyclips.com-$v.zip"
+          ls -l website-*.zip
 
   publish:
     name: Check every file, then publish

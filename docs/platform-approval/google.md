@@ -11,10 +11,10 @@ Where: Google Cloud Console > the SharkyClips project > **Google Auth Platform**
 | App name | SharkyClips |
 | User support email | FILL_BY_HAND (the owner's support address) |
 | App logo | the SharkyClips logo, 120 x 120 PNG (from `installer/make_icons.py`) |
-| Application home page | https://utkualsir.github.io/sharkyclips-site/ |
-| Privacy policy link | https://utkualsir.github.io/sharkyclips-site/privacy.html |
-| Terms of service link | https://utkualsir.github.io/sharkyclips-site/terms.html |
-| Authorized domain | utkualsir.github.io |
+| Application home page | https://sharkyclips.com/ |
+| Privacy policy link | https://sharkyclips.com/privacy.html |
+| Terms of service link | https://sharkyclips.com/terms.html |
+| Authorized domain | sharkyclips.com (Search Console: domain property, proved by a TXT record) |
 | OAuth client type | Desktop app (loopback redirect `http://127.0.0.1:<port>/`, PKCE) |
 
 The privacy policy's section **"4. YouTube data"** (`privacy.html#youtube`) says what is read, why, where it is

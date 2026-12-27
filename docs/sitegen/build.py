@@ -7,6 +7,9 @@
     python docs/sitegen/build.py --stats --require-release
                                                  the same, but fail when this VERSION's release has no installer
                                                  checksums yet (the CI "Publish the website" job, 1.2.78)
+    python docs/sitegen/build.py --site web --out <dir>
+                                                 the same website for its own address, https://sharkyclips.com/ (SITES)
+    --stats-file <file>                          read / refresh this copy instead of stats.json
 
 Sources: docs/sitegen/i18n/<lang>.json (texts; English is the reference, every other file must
 have the same keys), docs/sitegen/legal/*.html (the English privacy policy and terms, the text
@@ -25,6 +28,7 @@ import html
 import json
 import os
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -35,7 +39,15 @@ REPO = HERE.parents[1]
 OUT = REPO / "docs" / "site"
 sys.path.insert(0, str(REPO / "backend"))
 
-BASE = "https://utkualsir.github.io/sharkyclips-site/"
+# The two addresses of the website. "old" (docs/site, repo sharkyclips-site) stays exactly as it is: the TikTok
+# application, Meta's sign-in page (connect/instagram.html) and the proof files are bound to it. "web" (repo
+# sharkyclips-web, never committed here) is the address for people and for Google's OAuth review: its home page says
+# in plain sight what the app is and why it uses YouTube data. sites.json is also read by the watchdog.
+SITES = json.loads((HERE / "sites.json").read_text(encoding="utf-8"))
+SITE = "old"
+BASE = SITES[SITE]["url"]
+# what `--site web` takes over from docs/site as it is (everything else is written by the build)
+STATIC = ["favicon.ico", "favicon.svg", "apple-touch-icon.png", "fonts", "img"]
 GH = "https://github.com/utkualsir/sharkyclips"
 VERSION = (REPO / "VERSION").read_text(encoding="utf-8").strip()
 SETUP_URL = f"{GH}/releases/download/v{VERSION}/SharkyClips-Setup-{VERSION}.exe"
@@ -74,6 +86,14 @@ COMPARE_SOURCES = [
     "https://www.streamladder.com/clip-editor/word-censoring",
     "https://www.streamladder.com/clip-editor/captions",
 ]
+
+
+def use_site(name: str, out: Path | None = None) -> None:
+    """Build this one of SITES, into `out` ("old": docs/site)."""
+    global SITE, BASE, OUT
+    SITE, BASE = name, SITES[name]["url"]
+    if out is not None:
+        OUT = out
 
 
 def load_json(p: Path) -> dict:
@@ -341,6 +361,7 @@ def md_block(md: str) -> str:
 
 
 # Google's proof that we own the site (branding check): the file and the home page's meta tag must both stay
+# (the old address only: sharkyclips.com is proved by a TXT record of the domain)
 GOOGLE_FILE = "google182e06ea924d62bd.html"
 GOOGLE_META = '\n<meta name="google-site-verification" content="iOInMi9T_bFTHisYL5jzp2Wgl0TOkQDsVzai_t736vk" />'
 
@@ -355,7 +376,7 @@ def head(code: str, page: str, t: dict, title: str, desc: str, extra_ld: list[di
                  for d in extra_ld)
     return f"""<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">{GOOGLE_META if (code, page) == ("en", "index") else ""}
+<meta name="viewport" content="width=device-width, initial-scale=1">{GOOGLE_META if (SITE, code, page) == ("old", "en", "index") else ""}
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{url(code, page)}">
@@ -624,6 +645,35 @@ def compare(code: str, t: dict) -> str:
 </section>"""
 
 
+def about(code: str, t: dict) -> str:
+    """sharkyclips.com, right below the first screen: what the app is, why and how it uses YouTube data, the policy
+    and the terms (what Google's OAuth review looks for on a home page)."""
+    if SITE != "web":
+        return ""
+    a = t["about"]
+    c = ctx_for(code)
+    why = "".join(f"<li>{esc(x)}</li>" for x in a["why"])
+    return f"""
+<section id="about" aria-labelledby="about-h">
+  <h2 id="about-h">{esc(a['h'])}</h2>
+  <div class="grid">
+    <div class="card"><h3>{esc(a['what_h'])}</h3><p>{esc(a['what'])}</p></div>
+    <div class="card"><h3>{esc(a['why_h'])}</h3><p>{esc(a['why_p'])}</p><ul class="muted">{why}</ul></div>
+    <div class="card"><h3>{esc(a['how_h'])}</h3><p>{esc(a['how'])}</p></div>
+  </div>
+  <div class="cta" style="margin-top:20px"><a class="btn" href="{c['privacy']}">{esc(t['privacy']['h1'])}</a><a class="btn" href="{c['terms']}">{esc(t['terms']['h1'])}</a><a class="btn" href="#youtube">{esc(a['details'])}</a></div>
+</section>"""
+
+
+def youtube_details(t: dict, c: dict) -> str:
+    """Every YouTube permission: folded on the old address, in plain sight on sharkyclips.com."""
+    h = t["home"]
+    if SITE == "web":
+        return fill(h["yt_html"], c)
+    return (f'<details class="more" id="youtube-details"><summary>{esc(h["yt_show"])}</summary>'
+            f'<div class="more-body">{fill(h["yt_html"], c)}</div></details>')
+
+
 def page_index(code: str, texts: dict) -> str:
     t = texts[code]
     h = t["home"]
@@ -650,7 +700,7 @@ def page_index(code: str, texts: dict) -> str:
     <div class="trust">{trust_badges(code, t)}{sha_line}</div>
   </div>
   {demo_video(code, t)}
-</section>
+</section>{about(code, t)}
 {results(code, t)}
 <section id="how" aria-labelledby="how-h">
   <h2 id="how-h">{esc(h['how_h'])}</h2>
@@ -667,7 +717,7 @@ def page_index(code: str, texts: dict) -> str:
 <section id="youtube" aria-labelledby="yt-h">
   <h2 id="yt-h">{esc(h['yt_h'])}</h2>
   <p>{fill(h['yt_short'], c)}</p>
-  <details class="more" id="youtube-details"><summary>{esc(h['yt_show'])}</summary><div class="more-body">{fill(h['yt_html'], c)}</div></details>
+  {youtube_details(t, c)}
 </section>
 <section aria-labelledby="oss-h">
   <h2 id="oss-h">{esc(h['oss_h'])}</h2>
@@ -860,11 +910,31 @@ def page_contact(code: str, texts: dict) -> str:
     return document(code, "contact", texts, k["title"], strip_tags(k["desc"]), body)
 
 
+# The Instagram sign-in page exists on the old address only (Meta knows that one): the policy on sharkyclips.com says so.
+RELAY_WORDS = [
+    ("a small page on this website\n    (<code>/connect/instagram.html</code>)",
+     "a small page on our second address\n    (<code>utkualsir.github.io/sharkyclips-site/connect/instagram.html</code>)"),
+    ("The page <code>/connect/instagram.html</code> only forwards",
+     "Our second address, <code>utkualsir.github.io/sharkyclips-site</code>, works the same way; its page\n"
+     "    <code>/connect/instagram.html</code> only forwards"),
+]
+
+
+def legal_text(which: str) -> str:
+    text = (HERE / "legal" / f"{which}.html").read_text(encoding="utf-8")
+    if SITE == "web" and which == "privacy":
+        for old, new in RELAY_WORDS:
+            if text.count(old) != 1:
+                raise SystemExit(f"legal/privacy.html changed: RELAY_WORDS no longer fits ({old[:60]!r})")
+            text = text.replace(old, new)
+    return text
+
+
 def page_legal(code: str, texts: dict, which: str) -> str:
     t = texts[code]
     k = t[which]
     c = ctx_for(code)
-    english = (HERE / "legal" / f"{which}.html").read_text(encoding="utf-8")
+    english = legal_text(which)
     english = english.replace("<table>", '<div class="tablewrap"><table>').replace("</table>", "</table></div>")
     english = english.replace("{privacy}", c["privacy"]).replace("{home}", rel(code, code, "index")).replace(
         "{contact}", c["contact"])
@@ -996,7 +1066,30 @@ def connect_page() -> str:
     return page.replace("__HASH__", digest).replace("__SCRIPT__", js)
 
 
+def option(argv: list[str], name: str) -> str | None:
+    return argv[argv.index(name) + 1] if name in argv else None
+
+
+def copy_static() -> None:
+    for name in STATIC:
+        src, dst = REPO / "docs" / "site" / name, OUT / name
+        if src.is_dir():
+            shutil.copytree(src, dst, dirs_exist_ok=True)
+        else:
+            shutil.copy2(src, dst)
+
+
 def main(argv: list[str]) -> int:
+    global STATS_FILE
+    if site := option(argv, "--site"):
+        if site not in SITES or (site != "old" and "--out" not in argv):
+            print(f"--site is one of {', '.join(SITES)}; every one but old needs --out <dir>")
+            return 1
+        use_site(site)
+    if out := option(argv, "--out"):
+        use_site(SITE, Path(out).resolve())
+    if stats := option(argv, "--stats-file"):
+        STATS_FILE = Path(stats).resolve()
     texts = load_texts()
     problems = check_texts(texts)
     if problems:
@@ -1013,6 +1106,8 @@ def main(argv: list[str]) -> int:
             print(f"release v{VERSION} has no installer checksums yet")
             return 2
     OUT.mkdir(parents=True, exist_ok=True)
+    if SITE != "old":
+        copy_static()
     (OUT / "site.css").write_text(build_css(), encoding="utf-8", newline="\n")
     n = 0
     for code in CODES:
@@ -1030,16 +1125,22 @@ def main(argv: list[str]) -> int:
     for code in CODES:
         (OUT / "img" / f"demo-{code}.vtt").write_text(vtt(code, texts), encoding="utf-8", newline="\n")
     (OUT / "404.html").write_text(page_404(texts), encoding="utf-8", newline="\n")
-    (OUT / "connect").mkdir(parents=True, exist_ok=True)
-    (OUT / "connect" / "instagram.html").write_text(connect_page(), encoding="utf-8", newline="\n")
     (OUT / "release.json").write_text(release_json(), encoding="utf-8", newline="\n")
     (OUT / "sitemap.xml").write_text(sitemap(), encoding="utf-8", newline="\n")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n", encoding="utf-8", newline="\n")
+    if SITE == "old":
+        write_old_only()
+    print(f"{n} pages written to {OUT}")
+    return 0
+
+
+def write_old_only() -> None:
+    """What other companies know at the old address: Meta's sign-in page, TikTok's and Google's proof files."""
+    (OUT / "connect").mkdir(parents=True, exist_ok=True)
+    (OUT / "connect" / "instagram.html").write_text(connect_page(), encoding="utf-8", newline="\n")
     # TikTok for Developers URL-prefix verification: written by the build because the site repo's update keeps only what the release zip has
     (OUT / "tiktokJut78feHROUj3TPM3EDCQXug5TQNChq9.txt").write_text("tiktok-developers-site-verification=Jut78feHROUj3TPM3EDCQXug5TQNChq9", encoding="utf-8", newline="\n")
     (OUT / GOOGLE_FILE).write_text(f"google-site-verification: {GOOGLE_FILE}", encoding="utf-8", newline="\n")
-    print(f"{n} pages written to {OUT}")
-    return 0
 
 
 if __name__ == "__main__":

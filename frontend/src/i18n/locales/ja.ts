@@ -1491,7 +1491,7 @@ const ja: Record<string, string> = {
   "pub.verify.site": "公開ホームページ、プライバシーポリシー、利用規約",
   "pub.verify.site_body": "リポジトリを公開し、プロジェクトサイト（GitHub Pages）を公開してください。",
   "pub.verify.domain": "サイトのドメインを検証する",
-  "pub.verify.domain_body": "Google Search Console、utkualsir.github.io の URL プレフィックスプロパティ。",
+  "pub.verify.domain_body": "Google Search Console、sharkyclips.com のドメイン プロパティ。",
   "pub.verify.consent": "OAuth 同意画面を完了する",
   "pub.verify.consent_body": "アプリ名、120×120 ロゴ、サポートメール、承認されたドメイン、3 つのリンク。",
   "pub.verify.scopes": "アプリのスコープを正確にリストする",

@@ -1268,7 +1268,7 @@ const tr: Record<string, string> = {
   "pub.verify.site": "Herkese açık ana sayfa, gizlilik politikası ve koşullar",
   "pub.verify.site_body": "Depoyu herkese açın ve proje sitesini yayınlayın (GitHub Pages).",
   "pub.verify.domain": "Sitenin alan adını doğrula",
-  "pub.verify.domain_body": "Google Search Console, utkualsir.github.io için URL öneki mülkü.",
+  "pub.verify.domain_body": "Google Search Console, sharkyclips.com için alan adı mülkü.",
   "pub.verify.consent": "OAuth izin ekranını tamamlayın",
   "pub.verify.consent_body": "Uygulama adı, 120×120 logo, destek e-postası, yetkili alan adı ve üç bağlantı.",
   "pub.verify.scopes": "Uygulamanın kapsamlarını tam olarak listele",

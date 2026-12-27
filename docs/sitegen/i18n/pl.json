@@ -155,6 +155,21 @@
     "oss_h": "Darmowy, open source, prywatny",
     "oss_p": "SharkyClips ma licencję MIT: bez subskrypcji, bez kredytów, bez znaku wodnego. Nie ma konta ani śledzenia, a twoje filmy zostają na twoim komputerze, dopóki ich nie udostępnisz. Kod źródłowy i każde wydanie są na <a href='{gh}'>GitHubie</a>."
   },
+  "about": {
+    "h": "Czym jest SharkyClips i po co mu dane z YouTube",
+    "what_h": "Co to jest",
+    "what": "SharkyClips to darmowy program na komputer dla streamerów. Dajesz mu nagranie swojej własnej transmisji. Program znajduje najlepsze momenty i robi z nich krótkie pionowe klipy, na twoim własnym komputerze.",
+    "why_h": "Dlaczego prosi o dostęp do YouTube",
+    "why_p": "Połączenie kanału YouTube jest opcjonalne. Jeśli go połączysz, SharkyClips używa dostępu tylko do tego:",
+    "why": [
+      "wrzuca wybrane przez ciebie klipy na twój własny kanał, a na twoje życzenie planuje je, zmienia lub usuwa",
+      "pokazuje, który kanał jest połączony i ile wyświetleń i polubień mają te klipy",
+      "tylko jeśli to włączysz: czyta tytuły i liczby twoich własnych filmów, żeby proponowane tytuły brzmiały jak twoje, i szuka „!clip” na czacie twojej własnej transmisji"
+    ],
+    "how_h": "Co się dzieje z twoimi danymi",
+    "how": "SharkyClips używa oficjalnych usług YouTube API, i to dopiero po twojej zgodzie na stronie Google. Dane są zapisane tylko na twoim komputerze. Nigdy ich nie dostajemy, nie sprzedajemy i nie używamy do reklam. W każdej chwili możesz się rozłączyć.",
+    "details": "Wszystkie uprawnienia ze szczegółami"
+  },
   "results": {
     "h": "Prawdziwe wyniki",
     "lead": "Każda para pokazuje moment z długiej transmisji i ten sam moment w klipie, który SharkyClips sam z niej zrobił: wycięty, obrócony do 9:16, z napisami i tytułem.",

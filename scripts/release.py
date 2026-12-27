@@ -39,6 +39,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import issue_notes  # noqa: E402
 
 REPO = os.environ.get("GH_REPO") or "utkualsir/sharkyclips"
+SITES = json.loads((ROOT / "docs" / "sitegen" / "sites.json").read_text(encoding="utf-8"))
 README_FILES = ["README.md", *(f"README.{x}.md" for x in ("tr", "es", "pt", "de", "fr", "hu", "pl", "ru", "ar", "zh", "ja"))]
 MIN_SETUP = 200_000_000  # the installer is about 390 MB: a cut-off file never goes out
 
@@ -50,7 +51,12 @@ def version(root: Path = ROOT) -> str:
 def names(v: str) -> list[str]:
     """Every file a release must have."""
     setup = f"SharkyClips-Setup-{v}.exe"
-    return [setup, f"{setup}.sha256", "install.sh", "install.sh.sha256", f"website-{v}.zip"]
+    return [setup, f"{setup}.sha256", "install.sh", "install.sh.sha256", *websites(v)]
+
+
+def websites(v: str) -> list[str]:
+    """The website, built for each of its addresses (docs/sitegen/sites.json)."""
+    return [f"{s['zip']}-{v}.zip" for s in SITES.values()]
 
 
 def gh(*args: str) -> str:
@@ -238,17 +244,19 @@ def problems(folder: Path, v: str, digests: dict[str, str] | None = None) -> lis
     for n, d in (digests or {}).items():
         if n in real and d.startswith("sha256:") and d[7:].lower() != real[n]:
             out.append(f"{n}: GitHub's own checksum differs")
-    try:
-        with zipfile.ZipFile(folder / f"website-{v}.zip") as z:
-            site = json.loads(z.read("release.json"))
-            page = z.read("download.html").decode("utf-8")
-    except (zipfile.BadZipFile, KeyError, ValueError) as exc:
-        return [*out, f"website-{v}.zip is broken: {exc!r}"]
-    if site.get("version") != v:
-        out.append(f"the website offers {site.get('version')}")
-    for kind, n in (("setup", setup.name), ("install_sh", "install.sh")):
-        if ((site.get("files") or {}).get(kind) or {}).get("sha256") != real[n] or real[n] not in page:
-            out.append(f"the website shows another checksum for {n}")
+    for web in websites(v):
+        try:
+            with zipfile.ZipFile(folder / web) as z:
+                site = json.loads(z.read("release.json"))
+                page = z.read("download.html").decode("utf-8")
+        except (zipfile.BadZipFile, KeyError, ValueError) as exc:
+            out.append(f"{web} is broken: {exc!r}")
+            continue
+        if site.get("version") != v:
+            out.append(f"{web} offers {site.get('version')}")
+        for kind, n in (("setup", setup.name), ("install_sh", "install.sh")):
+            if ((site.get("files") or {}).get(kind) or {}).get("sha256") != real[n] or real[n] not in page:
+                out.append(f"{web} shows another checksum for {n}")
     return out
 
 
@@ -323,6 +331,29 @@ def move_readmes(v: str, root: Path = ROOT) -> list[str]:
     return done
 
 
+def move_site_links(root: Path = ROOT) -> list[str]:
+    """The READMEs (and GitHub's "New issue" page) name the website's own address, https://sharkyclips.com/."""
+    old, new = (SITES[k]["url"].removeprefix("https://").rstrip("/") for k in ("old", "web"))
+    done = []
+    for f in (*README_FILES, ".github/ISSUE_TEMPLATE/config.yml"):
+        text = (root / f).read_bytes().decode("utf-8")
+        if old in text:
+            (root / f).write_bytes(text.replace(old, new).encode("utf-8"))
+            done.append(f)
+    return done
+
+
+def site_opens(fetch=_fetch) -> None:
+    """The app links to the privacy policy and the terms on sharkyclips.com: no release while they don't open."""
+    for page in ("privacy.html", "terms.html"):
+        url = SITES["web"]["url"] + page
+        with tempfile.TemporaryDirectory() as tmp:
+            try:
+                fetch(url, Path(tmp) / page)
+            except OSError as exc:
+                raise SystemExit(f"{url} does not open ({exc!r}), and this version links to it") from exc
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("step", choices=["gate", "draft", "attach", "publish", "live", "readme"])
@@ -332,6 +363,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.step in ("gate", "draft", "attach", "publish") and not re.fullmatch(r"[0-9a-f]{40}", a.sha):
         ap.error("--sha: the full commit is needed")
     if a.step == "gate":
+        site_opens()
         gate(a.sha)
     elif a.step == "draft":
         draft(a.sha)
@@ -342,7 +374,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         live()
         if a.step == "readme":
-            print("changed:", ", ".join(move_readmes(version())) or "nothing")
+            print("changed:", ", ".join(dict.fromkeys(move_readmes(version()) + move_site_links())) or "nothing")
     return 0
 
 

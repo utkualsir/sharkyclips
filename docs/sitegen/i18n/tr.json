@@ -155,6 +155,21 @@
     "oss_h": "Ücretsiz, açık kaynak, gizli",
     "oss_p": "SharkyClips MIT lisanslıdır: abonelik yok, kredi yok, filigran yok. Hesap ve takip yok; videolarınız siz paylaşmadıkça bilgisayarınızda kalır. Kaynak kodu ve her sürüm <a href='{gh}'>GitHub</a>'da."
   },
+  "about": {
+    "h": "SharkyClips nedir ve YouTube verisini neden kullanır",
+    "what_h": "Nedir",
+    "what": "SharkyClips yayıncılar için ücretsiz bir masaüstü uygulamasıdır. Kendi yayınınızın kaydını verirsiniz. Uygulama en iyi anları bulur ve bunlardan kısa dikey klipler yapar; hepsi kendi bilgisayarınızda olur.",
+    "why_h": "YouTube erişimini neden ister",
+    "why_p": "YouTube kanalınızı bağlamak isteğe bağlıdır. Bağlarsanız SharkyClips bu erişimi yalnızca şunlar için kullanır:",
+    "why": [
+      "seçtiğiniz klipleri kendi kanalınıza yüklemek; siz istediğinizde zamanlamak, değiştirmek veya silmek",
+      "hangi kanalın bağlı olduğunu ve bu kliplerin kaç izlenme ve beğeni aldığını göstermek",
+      "yalnızca siz açarsanız: önerilen başlıklar size benzesin diye kendi videolarınızın başlıklarını ve sayılarını okumak, kendi canlı sohbetinizde “!clip” yazısını bulmak"
+    ],
+    "how_h": "Verileriniz nasıl korunur",
+    "how": "SharkyClips resmi YouTube API Hizmetlerini kullanır ve bunu ancak siz Google'ın kendi sayfasında izin verdikten sonra yapar. Veriler yalnızca bilgisayarınızda saklanır. Biz bu verileri hiç almayız, satmayız ve reklam için kullanmayız. Bağlantıyı istediğiniz zaman kesebilirsiniz.",
+    "details": "Bütün izinler, ayrıntılı"
+  },
   "results": {
     "h": "Gerçek sonuçlar",
     "lead": "Her çift, uzun yayından bir anı ve SharkyClips'in o andan kendi başına yaptığı klipteki aynı anı gösterir: kesilmiş, 9:16'ya çevrilmiş, altyazılı ve başlıklı.",

@@ -18,10 +18,10 @@ projects are no longer forced to private since 2 November 2026, see `backend/sha
 | API client / product name | SharkyClips |
 | Google Cloud project number | `<number: Cloud Console → Dashboard → Project info>` |
 | Project ID | `sharkyclips` |
-| Website | https://utkualsir.github.io/sharkyclips-site/ |
+| Website | https://sharkyclips.com/ |
 | Source code | https://github.com/utkualsir/sharkyclips (public, MIT) |
-| Privacy policy | https://utkualsir.github.io/sharkyclips-site/privacy.html |
-| Terms of use | https://utkualsir.github.io/sharkyclips-site/terms.html |
+| Privacy policy | https://sharkyclips.com/privacy.html |
+| Terms of use | https://sharkyclips.com/terms.html |
 | Platform | Installed desktop app (Windows, macOS); local web UI on 127.0.0.1; optional phone page on the same Wi-Fi (PIN protected) |
 | Monetization | None. Free, no ads, no paid tier |
 | Users | Streamers and video creators uploading their own clips to their own channel |

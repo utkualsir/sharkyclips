@@ -1,11 +1,10 @@
 # Google verification (YouTube uploads)
 
 > **Türkçe özet:** Amaç, SharkyClips'in Google OAuth uygulamasını doğrulatıp 100 kullanıcı sınırını
-> kaldırmak. Hazır olanlar: `utkualsir.github.io` alan adı için Search Console doğrulama dosyası
-> yayında (https://utkualsir.github.io/google182e06ea924d62bd.html), site ve gizlilik politikası
+> kaldırmak. Hazır olanlar: `sharkyclips.com`
+> alan adı Search Console'da doğrulandı (TXT kaydı), site ve gizlilik politikası
 > Google/YouTube kurallarına göre güncellendi, 120x120 logo `docs/logo-120.png`. Senin yapacakların:
-> (1) Search Console'da `https://utkualsir.github.io/` için "HTML dosyası" yöntemiyle **Doğrula**'ya
-> bas, (2) aşağıdaki "Branding" alanlarını Google Cloud Console'a kopyala, (3) tek kapsamı (scope)
+> (1) Search Console'a artık dokunma, (2) aşağıdaki "Branding" alanlarını Google Cloud Console'a kopyala, (3) tek kapsamı (scope)
 > ekleyip gerekçe metnini yapıştır, (4) demo videosunu senaryoya göre kaydedip YouTube'a
 > **liste dışı** yükle ve bağlantısını forma ekle, (5) **Doğrulamaya gönder**. Uygulama 1.2.81'den beri tek kapsam
 > istiyor: `youtube` (sadece yükleme değil; gizlilik politikası buna göre doğru yazıldı).
@@ -18,17 +17,12 @@ has been submitted yet. SharkyClips' own form texts (Google, TikTok, Instagram) 
 
 ## 1. Domain proof (Search Console)
 
-- Property: **URL prefix** `https://utkualsir.github.io/` (domain properties need DNS, which
-  GitHub Pages does not give you).
-- Method: **HTML file**. The file is live:
-  https://utkualsir.github.io/google182e06ea924d62bd.html (returns
-  `google-site-verification: google182e06ea924d62bd.html`, HTTP 200).
-- It is served by the public repo
-  [utkualsir/utkualsir.github.io](https://github.com/utkualsir/utkualsir.github.io) (your GitHub
-  Pages user site). Its `index.html` redirects to the SharkyClips site. **Do not delete that file
-  or repo**: Google re-checks it from time to time.
-- `github.io` is on the Public Suffix List, so `utkualsir.github.io` counts as your own domain and
-  can be an authorized domain. The SharkyClips site at `/sharkyclips-site/` is under that domain.
+- Property: **Domain** `sharkyclips.com`, proved by the `google-site-verification` TXT record at Cloudflare (done,
+  27 Dec 2026). **Do not delete that record**: Google re-checks it from time to time.
+- The site is served by the public repo [utkualsir/sharkyclips-web](https://github.com/utkualsir/sharkyclips-web)
+  (GitHub Pages, custom domain; built from `docs/sitegen` with `--site web`).
+- The old address (`utkualsir.github.io/sharkyclips-site/`, URL-prefix property with an HTML file in
+  `utkualsir/utkualsir.github.io`) stays online for TikTok and Meta. Do not delete that file or repo either.
 
 ## 2. Branding (OAuth consent screen)
 
@@ -37,10 +31,10 @@ has been submitted yet. SharkyClips' own form texts (Google, TikTok, Instagram) 
 | App name | `SharkyClips` (exactly as the app and the site show it) |
 | User support email | Pick your own Google account's address from the dropdown (or a Google Group you own). Google only offers addresses you control. Users see it on the consent screen. |
 | App logo | `docs/logo-120.png` (120x120 PNG, made by `python installer/make_icons.py --google`). Optional: a logo adds a brand check and can make the review slower. |
-| Application home page | `https://utkualsir.github.io/sharkyclips-site/` |
-| Application privacy policy link | `https://utkualsir.github.io/sharkyclips-site/privacy.html` |
-| Application terms of service link | `https://utkualsir.github.io/sharkyclips-site/terms.html` |
-| Authorized domains | `utkualsir.github.io` |
+| Application home page | `https://sharkyclips.com/` |
+| Application privacy policy link | `https://sharkyclips.com/privacy.html` |
+| Application terms of service link | `https://sharkyclips.com/terms.html` |
+| Authorized domains | `sharkyclips.com` |
 | Developer contact information | Your own email address (Google uses it to send review messages; it is not shown to users). |
 
 What the site already covers (checked 11 Dec 2026):

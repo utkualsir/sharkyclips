@@ -37,6 +37,11 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   website" job attaches `website-<v>.zip` (real sizes + SHA-256), the site repo's hourly workflow puts it live,
   `site-check.yml` goes red daily when the live site != the newest release. Check by hand:
   `python docs/sitegen/check_release.py --site https://utkualsir.github.io/sharkyclips-site/`.
+- Two addresses, one sitegen (after 1.2.135, `docs/sitegen/sites.json`): "old" = docs/site -> repo sharkyclips-site; TikTok's application,
+  Meta's sign-in page (`connect/instagram.html`, `official.RELAY`) and the proof files are bound to it: never a custom domain, a redirect or a
+  removed page there. "web" = https://sharkyclips.com/ -> repo sharkyclips-web (`build.py --site web --out <dir>`, never committed here): the app,
+  the READMEs and Google's form link to it; its home page says why YouTube data is used (`about` in the texts). Its zip on the release is
+  `website-sharkyclips.com-<v>.zip`; its CNAME file must stay. By hand: `bash docs/publish-site.sh [--web] "message"`.
 - Before tagging, run EVERY CI check locally (1.2.93 owner rule): axe, layout, preview, release-note
   length / language checks (`test_updates_page.py`, `test_welcome.py`), i18n, ruff, the golden paths
   (`golden_path.py`, `swipe_check.py`, `timeline_check.py`, `manual-clip-check.mjs`). A check that can't run

@@ -155,6 +155,21 @@
     "oss_h": "Free, open source, private",
     "oss_p": "SharkyClips is MIT-licensed: no subscription, no credits, no watermark. There is no account and no tracking, and your videos stay on your PC unless you share them. The source code and every release are on <a href='{gh}'>GitHub</a>."
   },
+  "about": {
+    "h": "What SharkyClips is, and why it uses YouTube data",
+    "what_h": "What it is",
+    "what": "SharkyClips is a free desktop app for streamers. You give it the recording of your own stream. It finds the best moments and makes short vertical clips from them, on your own computer.",
+    "why_h": "Why it asks for YouTube access",
+    "why_p": "Connecting your YouTube channel is optional. If you connect it, SharkyClips uses the access only for this:",
+    "why": [
+      "to upload the clips you choose to your own channel, and to schedule, change or delete them when you ask",
+      "to show which channel is connected and how many views and likes those clips have",
+      "only if you turn it on: to read the titles and numbers of your own videos, so suggested titles sound like you, and to find “!clip” in your own live chat"
+    ],
+    "how_h": "How your data is handled",
+    "how": "SharkyClips uses the official YouTube API Services, and only after you agree on Google's own page. The data is stored only on your computer. We never receive it, never sell it and never use it for ads. You can disconnect at any time.",
+    "details": "Every permission in detail"
+  },
   "results": {
     "h": "Real results",
     "lead": "Each pair shows a moment in the long stream and the same moment in the clip SharkyClips made from it by itself: cut, turned to 9:16, with subtitles and a title.",

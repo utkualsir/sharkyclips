@@ -1491,7 +1491,7 @@ const fr: Record<string, string> = {
   "pub.verify.site": "Site public, politique de confidentialité et conditions générales",
   "pub.verify.site_body": "Rendez le repo public et publiez le site du projet (GitHub Pages).",
   "pub.verify.domain": "Vérifiez le domaine du site",
-  "pub.verify.domain_body": "Google Search Console, propriété URL-prefix pour utkualsir.github.io.",
+  "pub.verify.domain_body": "Google Search Console, propriété de domaine pour sharkyclips.com.",
   "pub.verify.consent": "Terminez l'écran de consentement OAuth",
   "pub.verify.consent_body": "Nom de l'app, logo 120×120, e-mail support, domaine autorisé et les trois liens.",
   "pub.verify.scopes": "Liste exactement les scopes de l'app",

@@ -1,4 +1,6 @@
-"""Runs in the public website repo (utkualsir/sharkyclips-site), copied there by docs/publish-site.sh (1.2.78).
+"""Runs in the two public website repos (utkualsir/sharkyclips-site and, for https://sharkyclips.com/,
+utkualsir/sharkyclips-web), copied there by docs/publish-site.sh (1.2.78). `.github/site.json` says which site a repo
+is (its address and the name of its zip); without that file it is the old one.
 
 Every release of SharkyClips carries the website built for it (website-<version>.zip, made by the
 "Publish the website" job of installer.yml with that release's real sizes and checksums). This
@@ -11,6 +13,7 @@ workflow. It needs no token of the app repo: release assets of a public repo are
         1.2.101: waits up to 25 minutes for a release whose website the live site doesn't offer yet
         (exit 0 at once when there is one, also 0 when the time is up): the workflow then starts its next
         run, so the site no longer depends on GitHub's unreliable hourly cron.
+    python .github/update_from_release.py --url      this site's address (for check_release.py)
 """
 
 from __future__ import annotations
@@ -28,13 +31,20 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parents[1]
 APP_REPO = "utkualsir/sharkyclips"
-KEEP = {".git", ".github", "README.md", ".nojekyll"}
+KEEP = {".git", ".github", "README.md", ".nojekyll", "CNAME"}  # CNAME = the custom domain: without it the site goes dark
+OLD = {"url": "https://utkualsir.github.io/sharkyclips-site/", "zip": "website"}
 # what the site is made of: anything else in the zip is refused
 ALLOWED = re.compile(r"^[A-Za-z0-9_\-./]+\.(html|css|json|xml|txt|svg|png|ico|webp|webm|mp4|vtt|woff2|jpg)$")
 MAX_BYTES = 200_000_000
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_release  # noqa: E402  (copied next to this file)
+
+
+def me() -> dict:
+    """This repo's site: {"url", "zip"}."""
+    f = SITE / ".github" / "site.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.is_file() else OLD
 
 
 def _get(url: str) -> bytes:
@@ -53,9 +63,10 @@ def main() -> int:
     if not check_release.compare(live, rel):
         print(f"site already offers {version}")
         return 0
-    asset = next((a for a in rel_api.get("assets", []) if a["name"] == f"website-{version}.zip"), None)
+    zip_name = f"{me()['zip']}-{version}.zip"
+    asset = next((a for a in rel_api.get("assets", []) if a["name"] == zip_name), None)
     if not asset:
-        print(f"release v{version} has no website-{version}.zip yet (the release job may still run)")
+        print(f"release v{version} has no {zip_name} yet (the release job may still run)")
         if os.environ.get("GITHUB_OUTPUT"):
             with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
                 f.write("waiting=1" + chr(10))
@@ -74,6 +85,8 @@ def main() -> int:
         z.extractall(tmp)
     built = {n: (tmp / n).read_text(encoding="utf-8") for n in ("release.json", "download.html", "updates.html")}
     problems = check_release.compare(built, rel)
+    if f"Sitemap: {me()['url']}sitemap.xml" not in ((tmp / "robots.txt").read_text(encoding="utf-8") if "robots.txt" in names else ""):
+        problems.append(f"it was built for another address than {me()['url']}")
     if problems:
         print("the release's website doesn't match the release:\n" + "\n".join(problems))
         return 1
@@ -94,14 +107,11 @@ def main() -> int:
     return 0
 
 
-LIVE = "https://utkualsir.github.io/sharkyclips-site/release.json"
-
-
 def live_version() -> str | None:
     try:
         import time
 
-        return json.loads(check_release._get(f"{LIVE}?watch={int(time.time())}")).get("version")
+        return json.loads(check_release._get(f"{me()['url']}release.json?watch={int(time.time())}")).get("version")
     except (OSError, ValueError):
         return None
 
@@ -110,7 +120,7 @@ def new_release_waiting() -> str | None:
     """The newest release's version when its website zip is attached and the live site offers another one."""
     rel = json.loads(check_release._get(f"https://api.github.com/repos/{APP_REPO}/releases/latest", api=True))
     version = rel["tag_name"].lstrip("v")
-    if not any(a["name"] == f"website-{version}.zip" for a in rel.get("assets", [])):
+    if not any(a["name"] == f"{me()['zip']}-{version}.zip" for a in rel.get("assets", [])):
         return None
     return version if live_version() != version else None
 
@@ -137,6 +147,9 @@ def watch(minutes: float, every: float = 120.0, sleep=None, clock=None) -> str |
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--url"]:
+        print(me()["url"])
+        sys.exit(0)
     if len(sys.argv) >= 3 and sys.argv[1] == "--watch":
         watch(float(sys.argv[2]))
         sys.exit(0)
