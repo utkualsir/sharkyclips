@@ -59,7 +59,17 @@ const SCREENS = [
   }],
   ["settings", "pro", "#/settings", "main"],
   ["easy-home", "easy", "#/", ".ez-create"],
+  // 1.2.137: "Options" open, a card's own "..." menu
+  ["easy-home-options", "easy", "#/", ".ez-create", async (page) => {
+    await page.locator('[data-testid="home-options"]').click();
+    await page.waitForSelector("#ez-options");
+  }],
   ["easy-project", "easy", `#/p/${P}`, ".share-grid"],
+  ["card-more", "easy", `#/p/${P}`, ".share-grid", async (page) => {
+    await page.locator('[data-testid="sh-card-more"]').first().click();
+    await page.waitForSelector(".sh-card .sh-more-pop");
+    await page.waitForTimeout(200);
+  }],
   // 1.2.90 Swipe to pick: the deck, its title options and the summary (nothing is decided by these views)
   ["easy-swipe-deck", "easy", `#/p/${P}`, ".share-grid", async (page) => {
     await page.request.post(`${base}/api/deck/${P}/again`, { headers: H });

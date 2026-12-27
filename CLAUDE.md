@@ -426,6 +426,17 @@ what a skill or agent says (safe deletes, no long jobs, no commit / push / tag o
   `ytdoor.py` reads https://sharkyclips.com/status.json (`youtube_connect`: full | open | verified) only when somebody new is about to connect; not reachable = as
   before. When Google approves: change ONLY that file in the repo sharkyclips-web, no release. `SHARKYCLIPS_STATUS_URL=""` in conftest and every fixture server.
   Tests: `test_youtube_by_hand.py`, `frontend/scripts/youtube-hand-check.mjs`.
+- Calm screens (1.2.137, owner's order): `EasyHome` = one focus box (gold only there), under it ONE line (`home-row`: language, bleep, closed "Options" with content
+  type + "What happened in this match?", what is set stands on the line), one thin line "Video from photos"; the sample only for somebody without a project. `ShareClips` = one
+  main button `share-everywhere` ("Share {n} clips": n = ticked CLIPS; the long video is named by `share-long`, alone it gets its own words), small link `share-go` ("Check
+  first" = the share window), both in the sticky `.share-act`; a card shows tick, score, play, bleep switch, Edit and `sh-card-more` (`components/ActionMenu.tsx`), nothing else.
+  `ShareSheet`: button + what will happen in the fixed foot `.shs-foot`; a platform where nothing can go says why (`shs-stop-<p>`). Must fit 1280x720 in 12 languages, large
+  text too: `frontend/scripts/calm-screens-check.mjs` (golden-path action, "simple").
+- The opening of sharkyclips.com (1.2.137) = `docs/sitegen/intro.py`, home pages of the site "web" ONLY (never the old address), once per visit, 1.44 s, <= 15 KB, only
+  transform / opacity, the same page for everybody (no bot check). Decided in <head> before the first paint; without JS / with "#..." / reduce motion it never comes; the
+  stylesheet alone ends it at 2.4 s. The letters are shapes from Archivo 800 / 125 %: a new header font or logo = make them again. Check:
+  `frontend/scripts/intro-check.mjs <web folder>` (CI, job "layout-checks", with `check-site.mjs`). The new address also decides its language bar right under the header
+  and holds the first paint until the first screen is read (`FIRST_SCREEN`): no layout shift.
 - At most one release a week, except for urgent bugs (owner, 2026-12-27).
 - Icons/logo come from `installer/make_icons.py` (one geometry; `frontend/src/components/Brand.tsx`
   and `backend/sharkyclips/web/splash.html` copy the same paths).

@@ -205,6 +205,15 @@ jobs:
       - name: Say clip it + Disk space in 12 languages, 3 presets, light / dark (axe + layout, 1280x800)
         working-directory: frontend
         run: node scripts/voice-disk-check.mjs http://127.0.0.1:8799
+      - name: The website sharkyclips.com (every page, axe, links) and its opening
+        # 1.2.137 docs/sitegen/intro.py: in time, once, skippable, lands on the header, never on the old site
+        working-directory: frontend
+        env:
+          CHECK_CHANNEL: chromium
+        run: |
+          python ../docs/sitegen/build.py --site web --out "$RUNNER_TEMP/site-web"
+          node scripts/intro-check.mjs "$RUNNER_TEMP/site-web" ../docs/site
+          node ../docs/sitegen/check-site.mjs "$RUNNER_TEMP/site-web" https://sharkyclips.com/
       - name: Accessibility (axe, Classic light / dark) + delete / undo flow
         working-directory: frontend
         run: AXE_PRESETS=classic node scripts/axe-check.mjs http://127.0.0.1:8799 "$LAYOUT_PID"

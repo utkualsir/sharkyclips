@@ -108,12 +108,8 @@ html[data-motion="full"] .topbar :is(.brand-mark, .brand-name) {
   }
 
   /* heads of cards and panels: a pane of light on the upper edge, the text stays on the solid surface */
-  html[data-glass="on"] :is(.modal-head, .pz-head, .lv-card, .ez-progress, .sh-body, .ez-drop) {
+  html[data-glass="on"] :is(.modal-head, .pz-head, .lv-card, .ez-progress, .sh-body) {
     background-image: linear-gradient(var(--glass-sheen), transparent 72px);
-  }
-  html[data-glass="on"] .ez-drop {
-    background-image: linear-gradient(var(--glass-sheen), transparent 72px),
-      repeating-linear-gradient(-45deg, transparent 0 14px, var(--surface-2) 14px 15px);
   }
   html[data-glass="on"] .modal-head {
     border-start-start-radius: inherit;

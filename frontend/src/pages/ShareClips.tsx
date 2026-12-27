@@ -15,6 +15,7 @@ import { href } from "../router";
 import { gb, shareApi, shareChanged, whenText, type Batch, type ShareBoard, type ShareCard, type ShareKind } from "../share";
 import { useToast } from "../toast";
 import { useMeta } from "../meta";
+import { ActionMenu } from "../components/ActionMenu";
 import { Icon } from "../components/Icons";
 import { TikTokLine } from "../components/OwnKeys";
 import { PlatformIcon } from "../components/PlatformIcons";
@@ -28,7 +29,7 @@ import { AlreadyShared } from "../components/SharedBefore";
 import { ClipEditSheet } from "../components/ClipEditSheet";
 import { BleepSwitch } from "../components/BleepSwitch";
 import SwipeDeck from "../components/SwipeDeck";
-import { ChangeTitlesButton } from "../components/TitleOptions";
+import { useChangeTitles } from "../components/TitleOptions";
 import { TitleHelper } from "../components/TitleHelper";
 import LiveClip from "../components/LiveClip";
 import { ScoreBadge } from "../components/ScoreWhy";
@@ -93,8 +94,10 @@ export function ShareBoardView({
   const seq = useRef(0);
   const shownSeq = useRef(0);
   const storedSeq = useRef<Record<string, number>>({}); // cid -> number of its last tick (Infinity: not stored yet)
-  const [sheet, setSheet] = useState<string[] | null>(null);
-  const [every, setEvery] = useState(false); // 1.2.116: the sheet was opened by "Share everywhere"
+  // the share window: which clips, and (1.2.116) `every` = the main button's "every platform, no question". One state on
+  // purpose: as two, "Share only this clip" kept the main button's `every` and went out without asking (fixed in 1.2.137)
+  const [sheet, setSheet] = useState<{ ids: string[]; every: boolean } | null>(null);
+  const openSheet = (ids: string[], every = false) => setSheet({ ids, every });
   const [card, setCard] = useState<string | null>(null); // the Edit sheet
   const [manual, setManual] = useState<{ cid: string; title: string; platform: Target } | null>(null);
   const [freeOpen, setFreeOpen] = useState(false);
@@ -103,6 +106,18 @@ export function ShareBoardView({
   const [playing, setPlaying] = useState<string | null>(null);
   const [swiping, setSwiping] = useState(false);
   const [pending, setPending] = useState<Record<string, number>>({}); // cid -> undo timer
+  // the Share line sticks under the top bar: once it does, it gets a ground and an edge
+  const [stuck, setStuck] = useState(false);
+  const watch = useRef<IntersectionObserver | null>(null);
+  const mark = useCallback((el: HTMLDivElement | null) => {
+    watch.current?.disconnect();
+    if (!el) return;
+    watch.current = new IntersectionObserver((all) => {
+      const e = all[all.length - 1]; // a fast scroll brings several at once: the last one is now
+      setStuck(!e.isIntersecting && e.boundingClientRect.top < 100);
+    }, { rootMargin: "-50px 0px 0px" });
+    watch.current.observe(el);
+  }, []);
   const pendingRef = useRef(pending);
   pendingRef.current = pending;
 
@@ -249,7 +264,6 @@ export function ShareBoardView({
   const isOn = (c: ShareCard) => tickable(c) && (over[c.id] ?? !!c.checked);
   const sel = clips.filter(isOn).map((c) => c.id);
   const longOn = !!long?.possible && long.mode !== "off" && long.connected && long.picked && !long.upload.share;
-  const nShare = sel.length + (longOn ? 1 : 0);
   const open = clips.filter(tickable);
   // 1.2.90 Quick pick: the clips not shared anywhere yet
   const deckCount = open.length;
@@ -354,12 +368,17 @@ export function ShareBoardView({
   return (
     <div className={`share-board${easy ? " is-easy" : ""}`}>
       <div className="share-head">
-        <div style={{ minWidth: 0 }}>
-          <h1 className="display" dir="auto">
-            {easy ? board.title : t("share.title")}
-          </h1>
-          <PartLine part={board.part} />
-          <p className="muted share-lede" data-testid="share-picked" aria-live="polite">
+        <h1 className="display" dir="auto">
+          {easy ? board.title : t("share.title")}
+        </h1>
+        <PartLine part={board.part} />
+      </div>
+
+      {/* 1.2.137: one line with the ticks and the one Share button; it stays in reach while you scroll */}
+      <div className="share-act-mark" ref={mark} aria-hidden="true" />
+      <div className={`share-act${stuck ? " is-stuck" : ""}`}>
+        <div className="share-act-say">
+          <p className="share-lede" data-testid="share-picked" aria-live="polite">
             {open.length === 0
               ? t("ss.board_lede")
               : sel.length
@@ -368,19 +387,57 @@ export function ShareBoardView({
                   ? t("long.only")
                   : t("pick.none")}
           </p>
+          {/* the button counts clips only: a long video that goes along is said in words */}
+          {longOn && sel.length > 0 && (
+            <p className="share-long" data-testid="share-long">
+              <PlatformIcon p="youtube" size={14} /> {t("long.goes_too")}
+            </p>
+          )}
         </div>
-        {/* 1.2.116: one press, every platform, no question; the button next to it opens the share screen first */}
-        <button type="button" className="btn btn-primary btn-lg share-everywhere" onClick={() => (setEvery(true), setSheet(sel))} disabled={!sel.length} data-testid="share-everywhere">
-          <Icon name="upload" /> {t("ev.btn")}
+        {open.length > 0 && (
+          <button
+            type="button"
+            className="link-btn share-all"
+            data-testid="share-select-all"
+            data-all={allOn ? "1" : "0"}
+            onClick={() => setTicks(open.filter((c) => isOn(c) === allOn).map((c) => c.id), !allOn)}
+          >
+            {allOn ? t("pick.none_btn") : t("share.select_all")}
+          </button>
+        )}
+        <span className="share-act-gap" />
+        <BoardMenu
+          onQuickPick={deckCount > 0 ? openDeck : null}
+          onNewClip={canCut ? () => setEditing("") : null}
+          quickN={deckCount}
+          onBleeps={canCut && sel.length > 0 ? bleepMany : null}
+        />
+        {/* the share screen first: title, platforms, day; then you press Share there */}
+        <button type="button" className="link-btn share-go" onClick={() => openSheet(sel)} disabled={!sel.length} data-testid="share-go">
+          {t("share.check_first")}
         </button>
+        {/* the big button goes to all of them: that has to be in sight before it is pressed */}
+        {sel.length > 0 && (
+          <span className="share-to" data-testid="share-to">
+            <span className="sr-only" id="share-to">
+              {ORDER.map((p) => TARGET_NAME[p]).join(", ")}
+            </span>
+            {ORDER.map((p) => (
+              <PlatformIcon key={p} p={p} size={16} />
+            ))}
+          </span>
+        )}
+        {/* 1.2.116: one press, every platform, no question */}
         <button
           type="button"
-          className="btn btn-lg share-go"
-          onClick={() => (setEvery(false), sel.length || board.sample ? setSheet(sel) : shareLong())}
-          disabled={!nShare}
-          data-testid="share-go"
+          className="btn btn-primary btn-lg share-everywhere"
+          onClick={() => (sel.length ? openSheet(sel, true) : shareLong())}
+          disabled={!sel.length && !longOn}
+          title={sel.length ? ORDER.map((p) => TARGET_NAME[p]).join(", ") : undefined}
+          aria-describedby={sel.length ? "share-to" : undefined}
+          data-testid="share-everywhere"
         >
-          {nShare ? t("share.share_selected", { n: num(nShare) }) : t("share.share")}
+          <Icon name="upload" /> {sel.length ? t("share.n_clips", { n: num(sel.length) }) : longOn ? t("long.share_btn") : t("share.share")}
         </button>
       </div>
 
@@ -389,19 +446,8 @@ export function ShareBoardView({
       {board.title_helper && <TitleHelper size={board.title_helper.size_mb} onChanged={load} />}
       {batch && <BatchPanel pid={id} batch={batch} clips={clips} onChanged={load} onUnschedule={unschedule} />}
 
-      <div className="share-toolbar">
-        {open.length > 0 && (
-          <button
-            type="button"
-            className="btn btn-ghost"
-            data-testid="share-select-all"
-            data-all={allOn ? "1" : "0"}
-            onClick={() => setTicks(open.filter((c) => isOn(c) === allOn).map((c) => c.id), !allOn)}
-          >
-            <Icon name={allOn ? "x" : "check"} /> {allOn ? t("pick.none_btn") : t("share.select_all")}
-          </button>
-        )}
-        {counts.shared > 0 && (
+      {counts.shared > 0 && (
+        <div className="share-toolbar">
           <div className="share-tabs" role="group" aria-label={t("share.filter")}>
             {(["all", "not_shared", "shared"] as Filter[]).map((f) => (
               <button key={f} type="button" aria-pressed={filter === f} onClick={() => viewTransition("tab", () => setFilter(f))} data-testid={`share-filter-${f}`}>
@@ -409,15 +455,8 @@ export function ShareBoardView({
               </button>
             ))}
           </div>
-        )}
-        <span className="share-toolbar-gap" />
-        <BoardMenu
-          onQuickPick={deckCount > 0 ? openDeck : null}
-          onNewClip={canCut ? () => setEditing("") : null}
-          quickN={deckCount}
-          onBleeps={canCut && sel.length > 0 ? bleepMany : null}
-        />
-      </div>
+        </div>
+      )}
 
       {!clips.length ? (
         <EmptyScreen title={t("share.no_clips")} body={t("empty.no_clips_do")} label={t("easy.new_video")} to={href.library} />
@@ -440,6 +479,9 @@ export function ShareBoardView({
               onPlay={(on) => setPlaying((p) => (on ? c.id : p === c.id ? null : p))}
               pending={c.id in pending}
               onEdit={() => openCard(c.id)}
+              onTrim={board.has_source && canCut ? () => (setPlaying(null), setEditing(c.id)) : null}
+              onShare={c.video.kind !== "none" && c.status.kind !== "working" ? () => openSheet([c.id]) : null}
+              onManual={c.video.kind !== "none" && !board.sample ? () => setManual({ cid: c.id, title: c.title, platform: firstUsable }) : null}
               onRetry={() => retry([c.id])}
               onRetryOn={(p) => retryOn(c.id, p)}
               onUnschedule={() =>
@@ -464,9 +506,9 @@ export function ShareBoardView({
       {sheet && (
         <ShareSheet
           pid={id}
-          clipIds={sheet}
-          everywhere={every}
-          long={longOn && sheet.length === sel.length && sheet.every((c) => sel.includes(c)) ? long : null}
+          clipIds={sheet.ids}
+          everywhere={sheet.every}
+          long={longOn && sheet.ids.length === sel.length && sheet.ids.every((c) => sel.includes(c)) ? long : null}
           onClose={() => {
             setSheet(null);
             load();
@@ -495,7 +537,7 @@ export function ShareBoardView({
           }}
           onShare={(cids) => {
             setSwiping(false);
-            setSheet(cids);
+            openSheet(cids);
           }}
         />
       )}
@@ -505,14 +547,14 @@ export function ShareBoardView({
           card={editCard}
           onClose={closeCard}
           onTrim={board.has_source && canCut ? () => (setCard(null), setEditing(editCard.id)) : null}
-          onShare={editCard.video.kind !== "none" && editCard.status.kind !== "working" ? () => (setCard(null), setSheet([editCard.id])) : null}
+          onShare={editCard.video.kind !== "none" && editCard.status.kind !== "working" ? () => (setCard(null), openSheet([editCard.id])) : null}
           onManual={editCard.video.kind !== "none" && !board.sample ? () => (setCard(null), setManual({ cid: editCard.id, title: editCard.title, platform: firstUsable })) : null}
           sample={!!board.sample}
           onChanged={load}
         />
       )}
       {freeOpen && <FreeSpaceDialog pid={id} onClose={() => setFreeOpen(false)} onDone={load} />}
-      {editing !== null && <ClipEditor pid={id} cid={editing || null} onClose={() => setEditing(null)} onDone={load} onShare={(cid) => setSheet([cid])} />}
+      {editing !== null && <ClipEditor pid={id} cid={editing || null} onClose={() => setEditing(null)} onDone={load} onShare={(cid) => openSheet([cid])} />}
     </div>
   );
 }
@@ -637,6 +679,9 @@ function Tile({
   onPlay,
   pending,
   onEdit,
+  onTrim,
+  onShare,
+  onManual,
   onRetry,
   onRetryOn,
   onUnschedule,
@@ -657,6 +702,10 @@ function Tile({
   onPlay: (on: boolean) => void;
   pending: boolean;
   onEdit: () => void;
+  /** the lines of the card's "..." menu (null: not possible for this clip) */
+  onTrim: (() => void) | null;
+  onShare: (() => void) | null;
+  onManual: (() => void) | null;
   onRetry: () => void;
   onRetryOn: (p: Target) => void;
   onUnschedule: () => void;
@@ -666,6 +715,7 @@ function Tile({
 }) {
   const { t, lang, num } = useI18n();
   const vid = useRef<HTMLVideoElement>(null);
+  const titles = useChangeTitles(pid, c.id, onScoreChanged);
   const hover = useRef<number | null>(null);
   const [sound, setSound] = useState(false);
   const s = c.status;
@@ -922,24 +972,33 @@ function Tile({
               <Icon name="copy" /> {t("share.p_by_hand")}
             </button>
           )}
-          {kind === "scheduled" && (
-            <button type="button" className="btn" onClick={onUnschedule}>
-              <Icon name={drafted ? "refresh" : "x"} /> {t(drafted ? "share.draft_again" : "share.unschedule")}
-            </button>
-          )}
-          {kind === "working" && (
-            <button type="button" className="btn" onClick={onUnschedule} aria-describedby={titleId}>
-              <Icon name="stop" /> {t("share.stop")}
-            </button>
-          )}
           {/* 1.2.102: one Edit (title options, slow-motion replay, score, lengthen / shorten, share this one) */}
           <button type="button" className="btn sh-edit-btn" onClick={onEdit} aria-describedby={titleId} data-testid="sh-edit-open">
             <Icon name="wand" /> {t("ces.edit")}
           </button>
-          {/* 1.2.104: "Change titles" right on the card (3 new options, never one shown before) */}
-          {(c.title_choice?.options.length ?? 0) >= 2 && !pending && (kind === "not_shared" || kind === "failed") && (
-            <ChangeTitlesButton pid={pid} cid={c.id} onChanged={onScoreChanged} testid="sh-title-change" />
-          )}
+          {/* 1.2.137: the card shows the video, its title, the bleeps and Edit; everything else is in here */}
+          <ActionMenu
+            className="sh-card-more"
+            button="btn icon-btn"
+            label={t("ce.more", { title: c.title || t("mc.untitled", { from: fmtTime(c.start), to: fmtTime(c.end) }) })}
+            testid="sh-card-more"
+            busy={titles.busy}
+            items={[
+              kind === "working" && { icon: "stop", label: t("share.stop"), run: onUnschedule, testid: "sh-stop" },
+              kind === "scheduled" && { icon: drafted ? "refresh" : "x", label: t(drafted ? "share.draft_again" : "share.unschedule"), run: onUnschedule, testid: "sh-unschedule" },
+              // 1.2.104: 3 new title options, never one shown before
+              (c.title_choice?.options.length ?? 0) >= 2 && !pending && (kind === "not_shared" || kind === "failed") && {
+                icon: "sparkles",
+                label: t("topt.again"),
+                run: () => void titles.start(false),
+                testid: "sh-title-change",
+                disabled: titles.busy,
+              },
+              onTrim && { icon: "scissors", label: t("ce.edit_btn"), run: onTrim, testid: "sh-trim" },
+              onShare && { icon: "upload", label: t("ces.share_this"), run: onShare, testid: "sh-share-this" },
+              onManual && { icon: "download", label: t("share.manual"), run: onManual, testid: "sh-by-self" },
+            ]}
+          />
         </div>
       </div>
     </li>
@@ -962,92 +1021,21 @@ function BoardMenu({
   onBleeps: ((on: boolean) => void) | null;
 }) {
   const { t, num } = useI18n();
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  const byKey = useRef(false);
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
-    const items = () => [...(box.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [])];
-    // 1.2.129: the whole menu works from the keyboard: it opens on its first line, the arrows walk through it
-    const esc = (e: KeyboardEvent) => {
-      if (e.key === "Tab") return setOpen(false);
-      const all = items();
-      const at = all.indexOf(document.activeElement as HTMLButtonElement);
-      const to =
-        e.key === "ArrowDown" ? (at + 1) % all.length
-        : e.key === "ArrowUp" ? (at <= 0 ? all.length : at) - 1
-        : e.key === "Home" ? 0
-        : e.key === "End" ? all.length - 1
-        : null;
-      if (to === null && e.key !== "Escape") return;
-      e.preventDefault();
-      if (to !== null) return all[to]?.focus();
-      setOpen(false);
-      box.current?.querySelector<HTMLButtonElement>(".sh-more-btn")?.focus();
-    };
-    if (byKey.current) items()[0]?.focus();
-    window.addEventListener("mousedown", close);
-    window.addEventListener("keydown", esc);
-    return () => {
-      window.removeEventListener("mousedown", close);
-      window.removeEventListener("keydown", esc);
-    };
-  }, [open]);
-  if (!onQuickPick && !onNewClip && !onBleeps) return null;
-  const pick = (fn: () => void) => () => {
-    // the chosen line goes away: its button takes the focus, so a window it opens gives it back there when it closes
-    box.current?.querySelector<HTMLButtonElement>(".sh-more-btn")?.focus();
-    setOpen(false);
-    fn();
-  };
   return (
-    <div className="sh-more share-more" ref={box}>
-      <button
-        type="button"
-        className="btn sh-more-btn"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={(e) => {
-          byKey.current = e.detail === 0; // Enter / Space, not the mouse
-          setOpen((v) => !v);
-        }}
-        onKeyDown={(e) => {
-          if (open || e.key !== "ArrowDown") return;
-          e.stopPropagation(); // (the open menu listens on the window: this press would move on to the second line)
-          e.preventDefault();
-          byKey.current = true;
-          setOpen(true);
-        }}
-        data-testid="share-more"
-      >
-        <Icon name="more" /> {t("pick.more")}
-      </button>
-      {open && (
-        <div className="sh-more-pop" role="menu" aria-label={t("pick.more")}>
-          {onQuickPick && (
-            <button type="button" role="menuitem" data-testid="swipe-open" onClick={pick(onQuickPick)} title={t("swipe.open_title")}>
-              <Icon name="layers" size={15} /> {t("swipe.open")} <span className="share-pick-n mono">{num(quickN)}</span>
-            </button>
-          )}
-          {onNewClip && (
-            <button type="button" role="menuitem" data-testid="ce-new" onClick={pick(onNewClip)}>
-              <Icon name="scissors" size={15} /> {t("ce.new_btn")}
-            </button>
-          )}
-          {onBleeps && (
-            <>
-              <button type="button" role="menuitem" data-testid="bleep-bulk-on" onClick={pick(() => onBleeps(true))}>
-                <Icon name="volume-x" size={15} /> {t("bleep.bulk_on")}
-              </button>
-              <button type="button" role="menuitem" data-testid="bleep-bulk-off" onClick={pick(() => onBleeps(false))}>
-                <Icon name="volume" size={15} /> {t("bleep.bulk_off")}
-              </button>
-            </>
-          )}
-        </div>
-      )}
-    </div>
+    <ActionMenu
+      className="share-more"
+      button="btn btn-ghost"
+      label={t("pick.more")}
+      testid="share-more"
+      items={[
+        onQuickPick && { icon: "layers", label: t("swipe.open"), title: t("swipe.open_title"), n: num(quickN), run: onQuickPick, testid: "swipe-open" },
+        onNewClip && { icon: "scissors", label: t("ce.new_btn"), run: onNewClip, testid: "ce-new" },
+        onBleeps && { icon: "volume-x", label: t("bleep.bulk_on"), run: () => onBleeps(true), testid: "bleep-bulk-on" },
+        onBleeps && { icon: "volume", label: t("bleep.bulk_off"), run: () => onBleeps(false), testid: "bleep-bulk-off" },
+      ]}
+    >
+      <Icon name="more" /> <span>{t("pick.more")}</span>
+    </ActionMenu>
   );
 }
 

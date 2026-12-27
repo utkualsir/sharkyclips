@@ -117,7 +117,8 @@ try {
     await id(page, "shs-go").waitFor();
   };
   await share("c11");
-  await page.getByText(say("en", "ss.line_hand_yt")).waitFor();
+  // 1.2.137: what happens is said once, next to the button
+  await page.locator('[data-testid="shs-confirm"] [data-way="hand"]').filter({ hasText: "YouTube" }).waitFor();
   check(await id(page, "shs-yt-connect").isVisible(), "the share window says what happens, and Connect is small next to it");
   await page.screenshot({ path: join(shots, "sheet.png") });
   await id(page, "shs-go").click();

@@ -5,12 +5,77 @@
 }
 
 .share-head {
+  margin: 6px 0 10px;
+}
+.share-head .display {
+  text-wrap: balance;
+}
+
+/* 1.2.137 the Share line: what is ticked, and one button. It sticks under the (slimmer) top bar */
+.share-act {
+  position: sticky;
+  top: calc(var(--topbar-h) - 13px); /* (1 px under the top bar: no gap between the two) */
+  z-index: 15;
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin: 6px 0 18px;
+  align-items: center;
+  gap: 10px 18px;
+  margin: 0 -16px 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.15s var(--ease);
+}
+/* its ground is a layer of its own, so the menu's glass still works */
+.share-act::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg);
+  opacity: 0;
+  transition: opacity 0.15s var(--ease);
+}
+.share-act.is-stuck {
+  border-color: var(--border-strong);
+}
+.share-act.is-stuck::before {
+  opacity: 1;
+}
+.share-act-mark {
+  height: 0;
+}
+.share-to {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-end: -6px;
+}
+.share-act-say {
+  min-width: 0;
+}
+.share-act .share-lede {
+  margin: 0;
+  color: var(--strong);
+  font-weight: 600;
+}
+.share-long {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+.share-act-gap {
+  flex: 1;
+}
+.share-act .link-btn {
+  flex: none;
+  min-height: 40px;
+  font-size: var(--fs-md);
+}
+.share-act .link-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 .share-head .display {
   margin: 0;
@@ -133,6 +198,7 @@
 }
 
 .sh-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -403,6 +469,23 @@
   flex: 1 1 auto;
   height: 40px;
 }
+/* 1.2.137: the bleep switches of a row stand on one line, however long the titles are */
+.sh-body > .bleep-line {
+  margin-top: auto;
+}
+.sh-body > .bleep-line + .sh-actions {
+  margin-top: 0;
+}
+/* reached with the keyboard: never behind the top bar and the Share line */
+.share-grid :is(button, a, input) {
+  scroll-margin-top: calc(var(--topbar-h) + 84px);
+  scroll-margin-bottom: 16px;
+}
+@media (max-width: 720px) {
+  .share-grid :is(button, a, input) {
+    scroll-margin-top: calc(var(--topbar-h) + 140px);
+  }
+}
 /* polish-1: one clear Share button; "Upload manually" is a small link under it */
 .sh-actions .sh-manual {
   flex-basis: 100%;
@@ -445,17 +528,14 @@
 .share-bar-text .muted {
   font-size: var(--fs-sm);
 }
-.share-go,
 .share-everywhere {
-  height: 52px;
+  flex: none;
+  height: 48px;
   padding: 0 26px;
   font-size: var(--fs-lg);
   font-weight: 700;
 }
 /* 1.2.90 Swipe to pick: the button next to Share, the "clips are ready" offer, skipped cards */
-.share-head > div:first-child {
-  flex: 1 1 320px;
-}
 .share-pick {
   height: 52px;
   padding: 0 20px;
@@ -528,9 +608,11 @@
   .share-bar .btn-ghost {
     display: none;
   }
-  .share-go,
-  .share-everywhere {
-    flex: 1 1 100%;
+  .share-act {
+    flex-wrap: wrap;
+  }
+  .share-act .share-everywhere {
+    flex: 1 1 auto;
   }
 }
 
@@ -1481,8 +1563,8 @@
 .share-more .share-pick-n {
   margin-inline-start: auto;
 }
-.sh-edit-btn {
-  margin-inline-start: auto;
+.sh-actions .sh-card-more .btn {
+  width: 40px;
 }
 
 /* 1.2.104 "Change titles": the "new description too" choice, and the small button on the board card */

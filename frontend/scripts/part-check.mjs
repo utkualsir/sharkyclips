@@ -57,7 +57,7 @@ async function open({ lang = "en", w = 1280, h = 900, big = false, full = 15128,
     await route.fulfill({ response: r, json: { ...(await r.json()), big } });
   });
   await page.goto(`${base}/#/`, { waitUntil: "load" });
-  if (mode === "easy") await page.locator('[data-testid="part-pick"]').waitFor({ timeout: 20000 });
+  if (mode === "easy") await page.locator('[data-testid="part-toggle"]').waitFor({ timeout: 20000 });
   if (big) await page.locator('html[data-big="on"]').waitFor({ state: "attached" });
   return { ctx, page, sent, asked, say: () => page.locator('[data-testid="part-say"]').innerText() };
 }

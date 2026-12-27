@@ -12,7 +12,7 @@ html[data-big="on"] {
   --fs-2xl: 24px;
   --muted: var(--text); /* pale grey is hard to read */
 }
-html[data-big="on"] :is(.btn, .btn.btn-sm, .btn.btn-lg, button:not(.toggle, .btn, [role="slider"], .pz-swatch), select, summary, .nav a, .ez-tabs button) { min-height: 48px; }
+html[data-big="on"] :is(.btn, .btn.btn-sm, .btn.btn-lg, button:not(.toggle, .btn, [role="slider"], .pz-swatch, .shs-strip-x), select, summary, .nav a, .ez-tabs button) { min-height: 48px; }
 html[data-big="on"] input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]) { min-height: 48px; }
 html[data-big="on"] .btn { height: auto; padding: 8px 18px; white-space: normal; line-height: 1.25; text-align: center; }
 html[data-big="on"] .btn.btn-sm { padding: 8px 14px; }
@@ -28,7 +28,21 @@ html[data-big="on"][dir="rtl"] .toggle[aria-checked="true"]::after { transform: 
 html[data-big="on"] :is(.chip, .badge, .acc-pill) { height: auto; min-height: 28px; }
 html[data-big="on"] .link-btn { display: inline-flex; align-items: center; gap: 8px; }
 
+html[data-big="on"] .shs-phone { max-width: clamp(170px, calc((100dvh - 356px) * 9 / 16), 300px); }
+/* the little x on a clip picture: round, and easy to hit all around it */
+html[data-big="on"] .shs-strip { gap: 18px; }
+html[data-big="on"] .shs-strip-x { width: 32px; height: 32px; min-height: 32px; }
+html[data-big="on"] .shs-strip-x::after { content: ""; position: absolute; inset: -8px; }
+@media (min-width: 761px) {
+  html[data-big="on"] .shs-left:has(.shs-strip) .shs-phone { max-width: clamp(150px, calc((100dvh - 416px) * 9 / 16), 300px); }
+}
+
+/* bigger letters, the same small laptop: the start page still fits without scrolling */
+html[data-big="on"] .ez-home { padding-top: 14px; }
+html[data-big="on"] .ez-home .ez-hero { margin-bottom: 14px; }
+html[data-big="on"] .ez-home .ez-drop { gap: 9px; padding: 16px 24px; min-height: clamp(270px, calc(100vh - 460px), 440px); }
+
 /* fewer things at once (all of it is there again with the switch off) */
-html[data-big="on"] :is(.ez-create-row, .pz-preview, .pz-accents, [data-testid="pz-glass"], .swp-keys, .kbd-hint) { display: none; }
+html[data-big="on"] :is(.pz-preview, .pz-accents, [data-testid="pz-glass"], .swp-keys, .kbd-hint) { display: none; }
 html[data-big="on"] .pz-fieldset:has(.pz-accents) { display: none; }
 html[data-big="on"] .pz-body { grid-template-columns: minmax(0, 1fr); }

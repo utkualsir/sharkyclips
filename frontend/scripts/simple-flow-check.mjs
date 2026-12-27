@@ -4,6 +4,7 @@
 //   * 1280x800, in all 3 looks (Classic / Ocean / High contrast) and light + dark: the project page shows the
 //     title, Share and the first clip cards without scrolling; no Pro switch anywhere; the card has only
 //     preview, score, title, tick box and Edit
+//   * 1.2.137 (the calm screens have their own check: calm-screens-check.mjs): a card shows only its few controls
 //   * the best clips come ticked; "Select none" turns Share off (nothing goes by itself); "Select all" on again;
 //     a reload keeps the ticks
 //   * Edit: the slow-motion replay switch is off; switched on it is on for THAT clip only and the live preview
@@ -69,7 +70,7 @@ try {
       const { ctx, page } = await open({ theme, preset });
       await page.waitForSelector(".share-grid .sh-card", { timeout: 30000 });
       await page.waitForTimeout(500);
-      const go = await page.locator('[data-testid="share-go"]').boundingBox();
+      const go = await page.locator('[data-testid="share-everywhere"]').boundingBox();
       const first = await page.locator(".share-grid .sh-card").first().boundingBox();
       const tag = `${preset}/${theme}`;
       check(!!go && go.y + go.height <= 800 && go.y >= 0, `${tag}: Share is on the first screen (1280x800)`);
@@ -78,7 +79,10 @@ try {
       if (preset === "classic" && theme === "light") {
         const card = page.locator(".share-grid .sh-card").first();
         check((await card.locator('[data-testid="sh-edit-open"]').count()) === 1, "a card has one Edit button");
-        check(!(await card.locator(".sh-more-btn, .to-wrap, .tlo, [data-testid='sh-manual']").count()), "a card has no '...' menu, title options or upload button any more");
+        // 1.2.137: tick, score and play on the picture, bleep switch, Edit and "..."; everything else is inside "..."
+        const seen = await card.locator("button, a, input, select").evaluateAll((els) => els.filter((e) => e.checkVisibility()).map((e) => e.dataset.testid || e.getAttribute("role") || e.className));
+        check(seen.join() === "sh-tick,sh-score,sh-play,switch,sh-edit-open,sh-card-more", `a card shows only its few controls (${seen.join(", ")})`);
+        check(!(await card.locator(".to-wrap, .tlo, [data-testid='sh-manual'], [data-testid='sh-by-self']").count()), "a card has no title options or upload button in the open");
         check(!(await page.locator('[data-testid="swipe-offer"]').count()), "no Quick pick banner on the board (it is in More)");
         if (shotDir) await page.screenshot({ path: join(shotDir, "simple-1280x800.png") });
       }
@@ -106,7 +110,8 @@ try {
       }));
     const ticks = () => page.locator('[data-testid="sh-tick"]').evaluateAll((els) => els.filter((e) => e.checked).length);
     check((await ticks()) > 0, "the best clips come ticked");
-    check(!(await page.locator('[data-testid="share-go"]').isDisabled()), "Share is on with ticked clips");
+    const off = async () => (await page.locator('[data-testid="share-go"]').isDisabled()) && (await page.locator('[data-testid="share-everywhere"]').isDisabled());
+    check(!(await page.locator('[data-testid="share-go"]').isDisabled()) && !(await page.locator('[data-testid="share-everywhere"]').isDisabled()), "Share is on with ticked clips");
     const all = page.locator('[data-testid="share-select-all"]');
     if ((await all.getAttribute("data-all")) !== "1") await all.click(); // Select all
     await page.waitForSelector('[data-testid="share-select-all"][data-all="1"]');
@@ -122,12 +127,12 @@ try {
       .waitForFunction(() => ![...document.querySelectorAll('[data-testid="sh-tick"]')].some((e) => e.checked), null, { timeout: 10000 })
       .catch(async () => check(false, `Select none left ticks: ${JSON.stringify(await state())}`));
     check(await stored((c) => c.every((x) => x.decision === "skip")), "Select none: the server has it");
-    check(await page.locator('[data-testid="share-go"]').isDisabled(), "nothing ticked: Share is off (no 'every new clip')");
+    check(await off(), "nothing ticked: Share is off (no 'every new clip')");
     await page.reload({ waitUntil: "load" });
     await page.waitForSelector('[data-testid="share-select-all"][data-all="0"]');
-    check((await ticks()) === 0 && (await page.locator('[data-testid="share-go"]').isDisabled()), "after a reload: still nothing ticked, Share still off");
+    check((await ticks()) === 0 && (await off()), "after a reload: still nothing ticked, Share still off");
     await page.locator('[data-testid="sh-tick"]').first().check();
-    const on = await page.waitForSelector('[data-testid="share-go"]:not([disabled])', { timeout: 10000 }).then(() => true, () => false);
+    const on = await page.waitForSelector('[data-testid="share-everywhere"]:not([disabled])', { timeout: 10000 }).then(() => true, () => false);
     check(on, "one tick: Share is on again");
     check(!errors.length, `no page errors (${errors.slice(0, 2).join(" | ")})`);
     await ctx.close();

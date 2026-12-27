@@ -34,7 +34,8 @@
 .shs-phone {
   position: relative;
   width: 100%;
-  max-width: 300px;
+  /* a low window: the whole picture and what stands under it stay in sight above the Share line */
+  max-width: clamp(170px, calc((100dvh - 300px) * 9 / 16), 300px);
   aspect-ratio: 9 / 16;
   border-radius: 22px;
   overflow: hidden;
@@ -147,7 +148,7 @@
 .shs-strip {
   list-style: none;
   margin: 0;
-  padding: 8px 4px 0;
+  padding: 8px 12px 0; /* (room for the little x of the last picture) */
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -210,8 +211,13 @@
 /* platform tiles */
 .shs-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
+}
+@media (max-width: 860px) {
+  .shs-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .shs-tile {
   position: relative;
@@ -305,20 +311,17 @@
 
 /* which account a clip goes to (1.2.105) */
 .shs-who {
-  list-style: none;
-  margin: -4px 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  font-size: var(--fs-sm);
-}
-.shs-who li {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+.shs-out-connect {
+  flex: none;
+  margin-inline-start: auto;
+  max-width: 40%;
+  text-align: end;
 }
 .shs-right .mp-tt {
   margin: 0;
@@ -394,10 +397,42 @@
   font-size: var(--fs-sm);
 }
 
+/* 1.2.137: the last line of the window never scrolls away: what will happen on the left, the one big button on the right */
+.modal.modal-share:has(> .shs-foot) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal-share:has(> .shs-foot) > .modal-head {
+  flex: none;
+}
+.modal-share:has(> .shs-foot) > .shs-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.modal-foot.shs-foot {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 380px);
+  align-items: center;
+  gap: 12px 20px;
+  background: var(--surface);
+}
+.shs-foot-say {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  max-height: 34vh;
+  overflow: auto;
+}
+
 /* the one big button */
 .shs-go {
   width: 100%;
-  min-height: 56px;
+  min-height: 52px;
+  height: auto;
   font-size: var(--fs-lg);
   justify-content: center;
   white-space: normal;
@@ -406,11 +441,9 @@
 .shs-reassure {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 6px;
-  margin: -8px 0 0;
+  margin: 0;
   font-size: var(--fs-sm);
-  text-align: center;
 }
 
 /* More options */
@@ -693,7 +726,34 @@
   font-size: var(--fs-sm);
 }
 
+/* several clips: their little pictures stay above the Share line too (a low window: one row that moves sideways) */
+@media (min-width: 761px) {
+  .shs-left:has(.shs-strip) .shs-phone {
+    max-width: clamp(170px, calc((100dvh - 385px) * 9 / 16), 300px);
+  }
+}
+@media (min-width: 761px) and (max-height: 900px) {
+  .shs-strip {
+    max-width: 100%;
+    flex-wrap: nowrap;
+    justify-content: safe center;
+    overflow: auto hidden;
+    scrollbar-width: thin;
+  }
+  .shs-strip li {
+    flex: none;
+  }
+}
+
 @media (max-width: 760px) {
+  .modal-foot.shs-foot {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px 16px;
+    gap: 10px;
+  }
+  .shs-foot-say {
+    max-height: 26vh;
+  }
   .shs-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
@@ -812,11 +872,18 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  padding: 8px 12px;
-  border-radius: var(--r-sm);
-  background: var(--surface-2);
   color: var(--text);
   font-weight: 600;
+}
+.shs-confirm > svg {
+  flex: none;
+}
+[data-testid="shs-confirm"] {
+  display: grid;
+  gap: 4px;
+}
+.shs-foot-say .ok-tiktok {
+  margin: 0;
 }
 
 /* 1.2.104: YouTube's description under its title in "What goes out" (every platform's own text) */

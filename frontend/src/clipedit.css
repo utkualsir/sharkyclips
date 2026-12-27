@@ -295,6 +295,24 @@
   font: inherit;
   cursor: pointer;
 }
+.sh-more-pop button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+/* on a clip card: as wide as the card, over the picture (the card's cut corner clips whatever leaves it) */
+.sh-card-more {
+  position: static;
+  flex: none;
+}
+.sh-card-more .sh-more-pop {
+  inset-inline: 10px;
+  inset-block-end: 62px;
+  min-width: 0;
+}
+.sh-more-pop button span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .sh-more-pop button:hover,
 .sh-more-pop button:focus-visible {
   background: var(--surface-2);

@@ -118,7 +118,8 @@ try {
   tk = await ticks();
   if (!tk.some((x) => x.on)) {
     // nothing ticked: Share is off (the old "nothing picked = every new clip" is gone)
-    if (!(await page.locator('[data-testid="share-go"]').isDisabled())) fail("Share is not off with nothing ticked");
+    for (const b of ["share-go", "share-everywhere"])
+      if (!(await page.locator(`[data-testid="${b}"]`).isDisabled())) fail(`Share is not off with nothing ticked (${b})`);
     say("nothing ticked: Share is off");
     const other = tk.find((x) => x.id !== unticked);
     if (!other) fail("only one clip: can't share another one");
@@ -134,7 +135,10 @@ try {
     const on = [...document.querySelectorAll('.sh-card [data-testid="sh-tick"]')].filter((e) => e.checked).map((e) => e.closest(".sh-card").getAttribute("data-clip"));
     return on.length === want.length && want.every((w) => on.includes(w));
   }, going, { timeout: 15000 }).catch(() => fail("the ticks did not survive a reload"));
-  await page.locator('[data-testid="share-go"]').click();
+  // 1.2.137: the number on the button = the clips that are ticked
+  const says = await page.locator('[data-testid="share-everywhere"]').innerText();
+  if (!new RegExp(`(^|\\D)${going.length}(\\D|$)`).test(says)) fail(`${going.length} clips are ticked, the button says "${says}"`);
+  await page.locator('[data-testid="share-go"]').click(); // "Check first": the share window
   await page.locator('[data-testid="shs-go"]').waitFor({ timeout: 20000 }).catch(() => fail("Share did not open the share sheet"));
   for (const tile of await page.locator(".shs-tile").all()) {
     const name = (await tile.textContent()) || "";

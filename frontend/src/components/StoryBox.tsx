@@ -127,7 +127,7 @@ const clean = (s: string) => s.replace(/\s+/g, " ").trim().slice(0, MAX);
 
 /** The same question on the add-video screen (no project yet: sent with the import; 1.2.125: what is typed after the
  *  video was dropped is saved when its project opens, see lateStory; the screen itself empties it when you leave). */
-export function StoryPick() {
+export function StoryPick({ onText }: { onText?: (v: string) => void }) {
   const { t } = useI18n();
   const id = useId();
   const [text, setText] = useState(pickedStory);
@@ -150,6 +150,7 @@ export function StoryPick() {
           typedAt = Date.now();
           setText(e.target.value);
           setPickedStory(e.target.value);
+          onText?.(e.target.value);
         }}
       />
     </div>

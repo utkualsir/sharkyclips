@@ -370,6 +370,12 @@ export function ShareSheet({
   };
 
   // 1.2.116: one press. The server fixes what it can and leaves out what can't go, with the reason
+  const sendLong = (to: Target[]) => {
+    longNow.current = !!long && !sentLong.current && to.length === ORDER.length;
+    if (!longNow.current) return;
+    sentLong.current = true;
+    longApi.share(pid, UNDO_S).then(shareChanged).catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
+  };
   const goEverywhere = async (to: Target[] = ORDER) => {
     if (everyBusy.current) return;
     everyBusy.current = true;
@@ -383,16 +389,14 @@ export function ShareSheet({
       const p = await shareApi.plan(pid, ask);
       noteLeft(p.rows);
       if (p.count === 0) {
+        // no clip can go anywhere: the long video still goes, as the board said
+        sendLong(to);
         setPhase("progress");
         return;
       }
       // TikTok's one line stands next to the button that started this, and in the countdown
       const r = await shareApi.publish(pid, { ...ask, consent: !!p.tiktok_line, own_key: !!p.tiktok_line, undo_s: calm ? 0 : UNDO_S });
-      longNow.current = !!long && !sentLong.current && to.length === ORDER.length;
-      if (longNow.current) {
-        sentLong.current = true;
-        longApi.share(pid, UNDO_S).catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
-      }
+      sendLong(to);
       noteLeft(r.plan.rows);
       const plats = ORDER.filter((x) => r.plan.rows.some((row) => row.platforms.some((y) => y.platform === x)));
       setBatch({ id: r.batch.id, goAt: (r.batch.go_at ?? Date.now() / 1000) * 1000, ids: cards.map((c) => c.id), plats, ...handDraft(r.plan) });
@@ -565,55 +569,58 @@ export function ShareSheet({
                   })}
                 </div>
 
-                {/* 1.2.105: which account a clip goes to (TikTok has its own line in its panel) */}
-                {tg.some((p) => (p !== "tiktok" || board.platforms[p].service) && whoOf(board.platforms[p])) && (
-                  <ul className="shs-who" aria-label={t("mp.tt_posting_as")}>
-                    {tg
-                      .filter((p) => (p !== "tiktok" || board.platforms[p].service) && whoOf(board.platforms[p]))
-                      .map((p) => (
-                        <li key={p} data-testid={`shs-who-${p}`}>
-                          <AccountPicture platform={p} name={board.platforms[p].handle} has={board.platforms[p].avatar} stamp={board.platforms[p].connected_at} small />
-                          <span>
-                            {t("mp.tt_posting_as")} <b>{whoOf(board.platforms[p])}</b>
-                          </span>
-                          <PlatformIcon p={p} size={14} />
-                        </li>
-                      ))}
-                  </ul>
-                )}
-
-                {tg.filter((p) => board.platforms[p].assist || board.platforms[p].by_hand).map((p) => (
-                  <p key={p} className="shs-line">
-                    <PlatformIcon p={p} size={14} /> {t(board.platforms[p].assist ? "ss.line_assist" : p === "youtube" ? "ss.line_hand_yt" : "ss.line_hand", { p: TARGET_NAME[p] })}
-                    {p === "youtube" && (
-                      <button type="button" className="link-btn" onClick={() => setConnect(p)} data-testid="shs-yt-connect">
-                        {t("yt.connect")}
-                      </button>
-                    )}
-                  </p>
-                ))}
-
+                {/* 1.2.137: one line per platform: which account (1.2.105; TikTok's own panel names it itself), and its text.
+                    What happens there stands on its tile and, in full, next to the Share button */}
                 {tg.length > 0 && view && (
                   <section className="shs-out" aria-label={t("ss.goes_out")}>
                     <h3 className="shs-h">{t("ss.goes_out")}</h3>
                     <ul>
-                      {tg.map((p) => (
-                        <li key={p}>
-                          <PlatformIcon p={p} size={16} />
-                          <span className="shs-out-col">
-                            <span className="shs-out-text" dir="auto">
-                              {p === "youtube" ? view.drafts.youtube.title : view.drafts[p].caption}
-                            </span>
-                            {/* 1.2.104: every platform's own text: YouTube's description shows too */}
-                            {p === "youtube" && view.drafts.youtube.full_description && (
-                              <span className="shs-out-desc" dir="auto" data-testid="share-yt-desc">
-                                <span className="sr-only">{t("ss.yt_desc_short")}: </span>
-                                {view.drafts.youtube.full_description.split("\n\n").slice(0, 2).join(" · ")}
+                      {tg.map((p) => {
+                        const pl = board.platforms[p];
+                        const who = p !== "tiktok" || pl.service ? whoOf(pl) : "";
+                        // nothing goes there: its line says why instead of a text that nobody will see
+                        const stop = plan && !goingPlats.includes(p) ? plan.rows.flatMap((r) => r.dropped ?? []).find((x) => x.platform === p) : undefined;
+                        if (stop)
+                          return (
+                            <li key={p} className="shs-out-stop" data-testid={`shs-stop-${p}`}>
+                              <PlatformIcon p={p} size={16} />
+                              <span className="shs-out-col">
+                                <b>{t("ss.cant_here")}</b>
+                                <span className="shs-out-desc">{problemText(stop, t)}</span>
                               </span>
+                            </li>
+                          );
+                        return (
+                          <li key={p}>
+                            <PlatformIcon p={p} size={16} />
+                            <span className="shs-out-col">
+                              {who && (
+                                <span className="shs-who" data-testid={`shs-who-${p}`}>
+                                  <AccountPicture platform={p} name={pl.handle} has={pl.avatar} stamp={pl.connected_at} small />
+                                  <span>
+                                    {t("mp.tt_posting_as")} <b>{who}</b>
+                                  </span>
+                                </span>
+                              )}
+                              <span className="shs-out-text" dir="auto">
+                                {p === "youtube" ? view.drafts.youtube.title : view.drafts[p].caption}
+                              </span>
+                              {/* 1.2.104: every platform's own text: YouTube's description shows too */}
+                              {p === "youtube" && view.drafts.youtube.full_description && (
+                                <span className="shs-out-desc" dir="auto" data-testid="share-yt-desc">
+                                  <span className="sr-only">{t("ss.yt_desc_short")}: </span>
+                                  {view.drafts.youtube.full_description.split("\n\n").slice(0, 2).join(" \u00b7 ")}
+                                </span>
+                              )}
+                            </span>
+                            {p === "youtube" && pl.by_hand && (
+                              <button type="button" className="link-btn shs-out-connect" onClick={() => setConnect(p)} data-testid="shs-yt-connect">
+                                {t("yt.connect")}
+                              </button>
                             )}
-                          </span>
-                        </li>
-                      ))}
+                          </li>
+                        );
+                      })}
                     </ul>
                   </section>
                 )}
@@ -630,61 +637,8 @@ export function ShareSheet({
                   </p>
                 )}
 
-                {warn && (
-                  <div className="shs-warn" role="alert" id="shs-why" data-testid="shs-why">
-                    <Icon name="alert" size={16} />
-                    <span>{warn.text}</span>
-                    {warn.action && (
-                      <button type="button" className="btn btn-sm" onClick={warn.action.run}>
-                        {warn.action.label}
-                      </button>
-                    )}
-                  </div>
-                )}
-
                 {/* 1.2.105: TikTok's rules want its questions and the account on the share screen itself */}
                 {ttApi && view?.tiktok && <TikTokPanel view={view} onSet={saveTikTok} innerRef={ttRef} />}
-
-                {plan?.needs_consent && (
-                  <label className="shs-consent">
-                    <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-                    <TikTokDeclaration view={view} branded={!!view?.tiktok?.settings?.disclose && !!view?.tiktok?.settings?.brand_content} />
-                  </label>
-                )}
-
-                {plan?.tiktok_line && <TikTokLine />}
-
-                {/* 1.2.102: one line says what happens before you confirm: how many clips, which platforms */}
-                {plan && plan.count > 0 && goingPlats.length > 0 && (
-                  <div data-testid="shs-confirm" role="status" style={{ display: "grid", gap: 6 }}>
-                    {shareGroups(plan).map((g) => (
-                      <p key={`${g.way}-${g.n}`} className="shs-confirm" data-way={g.way}>
-                        <Icon name={g.way === "hand" ? "copy" : "check"} size={14} />{" "}
-                        {g.way === "draft" ? `${later ? `${whenText(when, lang)}: ` : ""}${t(g.n > 1 ? "ss.confirm_drafts" : "ss.confirm_draft")}` : t(g.way === "wait" ? "ss.confirm_wait" : `ss.confirm_${g.way === "hand" ? "hand" : "line"}${later ? "_later" : ""}`, {
-                          n: num(g.n),
-                          where: names(g.platforms),
-                          when: later ? whenText(when, lang) : "",
-                        })}
-                      </p>
-                    ))}
-                  </div>
-                )}
-                {long && (
-                  <p className="shs-confirm" data-testid="shs-long">
-                    <Icon name="check" size={14} />{" "}
-                    {long.upload.publish_at && !long.job
-                      ? t("long.with_share", { length: spell(long.mode === "edited" && long.plan ? long.plan.duration : long.source_duration), when: whenText(long.upload.publish_at, lang) })
-                      : t("long.with_share_wait")}
-                  </p>
-                )}
-                <button type="button" className="btn btn-primary btn-lg shs-go" data-testid="shs-go" onClick={go} disabled={disabled} aria-describedby={warn ? "shs-why" : undefined}>
-                  {busy ? <span className="spinner" /> : <Icon name={cantGo ? "alert" : later ? "calendar" : "upload"} />} <span>{label}</span>
-                </button>
-                {!disabled && (
-                  <p className="shs-reassure muted">
-                    <Icon name="refresh" size={13} /> {t(ways.hand.length && !ways.auto.length && !ways.draft.length ? "ss.undo_note_hand" : "ss.undo_note", { s: num(UNDO_S) })}
-                  </p>
-                )}
 
                 <button type="button" className="shs-more-btn" aria-expanded={more} aria-controls="shs-more" onClick={() => setMore((m) => !m)}>
                   <Icon name={more ? "chevron-up" : "chevron-down"} size={15} /> {t("ss.more")}
@@ -772,6 +726,64 @@ export function ShareSheet({
             />
           )}
         </div>
+        {/* 1.2.137: Share never scrolls away: what happens, and the button, stand on a line of their own */}
+        {phase === "compose" && !every && board && card && targets && (
+          <div className="modal-foot shs-foot">
+            <div className="shs-foot-say">
+              {warn && (
+                <div className="shs-warn" role="alert" id="shs-why" data-testid="shs-why">
+                  <Icon name="alert" size={16} />
+                  <span>{warn.text}</span>
+                  {warn.action && (
+                    <button type="button" className="btn btn-sm" onClick={warn.action.run}>
+                      {warn.action.label}
+                    </button>
+                  )}
+                </div>
+              )}
+              {plan?.needs_consent && (
+                <label className="shs-consent">
+                  <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+                  <TikTokDeclaration view={view} branded={!!view?.tiktok?.settings?.disclose && !!view?.tiktok?.settings?.brand_content} />
+                </label>
+              )}
+
+              {plan?.tiktok_line && <TikTokLine />}
+
+              {/* 1.2.102: one line says what happens before you confirm: how many clips, which platforms */}
+              {plan && plan.count > 0 && goingPlats.length > 0 && (
+                <div data-testid="shs-confirm" role="status">
+                  {shareGroups(plan).map((g) => (
+                    <p key={`${g.way}-${g.n}`} className="shs-confirm" data-way={g.way}>
+                      <Icon name={g.way === "hand" ? "copy" : "check"} size={14} />{" "}
+                      {g.way === "draft" ? `${later ? `${whenText(when, lang)}: ` : ""}${t(g.n > 1 ? "ss.confirm_drafts" : "ss.confirm_draft")}` : t(g.way === "wait" ? "ss.confirm_wait" : `ss.confirm_${g.way === "hand" ? "hand" : "line"}${later ? "_later" : ""}`, {
+                        n: num(g.n),
+                        where: names(g.platforms),
+                        when: later ? whenText(when, lang) : "",
+                      })}
+                    </p>
+                  ))}
+                </div>
+              )}
+              {long && (
+                <p className="shs-confirm" data-testid="shs-long">
+                  <Icon name="check" size={14} />{" "}
+                  {long.upload.publish_at && !long.job
+                    ? t("long.with_share", { length: spell(long.mode === "edited" && long.plan ? long.plan.duration : long.source_duration), when: whenText(long.upload.publish_at, lang) })
+                    : t("long.with_share_wait")}
+                </p>
+              )}
+              {!disabled && (
+                <p className="shs-reassure muted">
+                  <Icon name="refresh" size={13} /> {t(ways.hand.length && !ways.auto.length && !ways.draft.length ? "ss.undo_note_hand" : "ss.undo_note", { s: num(UNDO_S) })}
+                </p>
+              )}
+            </div>
+            <button type="button" className="btn btn-primary btn-lg shs-go" data-testid="shs-go" onClick={go} disabled={disabled} aria-describedby={warn ? "shs-why" : undefined}>
+              {busy ? <span className="spinner" /> : <Icon name={cantGo ? "alert" : later ? "calendar" : "upload"} />} <span>{label}</span>
+            </button>
+          </div>
+        )}
         {phase === "progress" && (
           <div className="modal-foot">
             <span className="muted shs-bg-note">{t(batch && batch.hand.length === batch.plats.length ? "ss.bg_note_hand" : "ss.bg_note")}</span>

@@ -34,4 +34,6 @@ def test_no_turkish_text_says_sen():
 
 
 def test_the_share_button_says_check_first():
-    assert TEXTS["share.share_selected_one"] == "Kontrol edip paylaş ({n})"
+    # 1.2.137: one big button that shares at once, and a small link for a look before that
+    assert TEXTS["share.n_clips_one"] == TEXTS["share.n_clips_other"] == "{n} klibi paylaş"
+    assert TEXTS["share.check_first"] == "Önce kontrol et"

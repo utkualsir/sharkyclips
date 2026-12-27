@@ -71,6 +71,9 @@ const SCREENS = [
   { name: "easy-clip-edit", mode: "easy", hash: `#/p/${P}`, ready: ".share-grid", tabs: ['[data-testid="sh-edit-open"]'] },
   { name: "easy-long-video", mode: "easy", hash: `#/p/${P}`, ready: '[data-testid="long-card"]', tabs: ['[data-testid="lv-edit"]'] }, // 1.2.109
   { name: "easy-board-more", mode: "easy", hash: `#/p/${P}`, ready: ".share-grid", tabs: ['[data-testid="share-more"]'] },
+  // 1.2.137: the start page with "Options" open, a card's "..." menu
+  { name: "easy-home-options", mode: "easy", hash: "#/", ready: ".ez-create", tabs: ['[data-testid="home-options"]'] },
+  { name: "easy-card-more", mode: "easy", hash: `#/p/${P}`, ready: ".share-grid", tabs: ['[data-testid="sh-card-more"]'] },
   { name: "approve", mode: "easy", hash: "#/approve", ready: ".approve-card, .approve-empty" },
   { name: "project", mode: "pro", hash: `#/p/${P}`, ready: ".side-tabs", tabs: [null, ".side-tablist button:nth-child(2)"] },
   { name: "projects", mode: "pro", hash: "#/", ready: "main" },

@@ -171,9 +171,20 @@ export const tourOver = () => void (tourWanted = false);
 export function EasyTour({ onDone }: { onDone: () => void }) {
   const { t } = useI18n();
   const [i, setI] = useState(0);
+  // the sample is offered only while there is no video yet (1.2.137): then the tour has a third step, else two
+  const [steps, setSteps] = useState<readonly (typeof TOUR)[number][]>(TOUR.slice(0, 2));
+  useEffect(() => {
+    const look = () => setSteps((s) => {
+      const now = document.querySelector('[data-tour="sample"]') ? 3 : 2;
+      return s.length === now ? s : TOUR.slice(0, now);
+    });
+    look();
+    const iv = window.setInterval(look, 300);
+    return () => window.clearInterval(iv);
+  }, []);
   const [box, setBox] = useState<{ top: number; left: number; width: number; below: boolean } | null>(null);
   const tipRef = useRef<HTMLDivElement>(null);
-  const step = TOUR[i];
+  const step = steps[Math.min(i, steps.length - 1)];
 
   useLayoutEffect(() => {
     const place = () => {
@@ -204,7 +215,7 @@ export function EasyTour({ onDone }: { onDone: () => void }) {
     return () => window.removeEventListener("keydown", key);
   }, [i, onDone]);
 
-  const last = i === TOUR.length - 1;
+  const last = i >= steps.length - 1;
   return (
     <div
       ref={tipRef}
@@ -216,7 +227,7 @@ export function EasyTour({ onDone }: { onDone: () => void }) {
       style={box ? { top: box.top, left: box.left, width: box.width } : { top: 96, insetInlineEnd: 16, width: 300 }}
     >
       <div className="ez-tip-count mono">
-        {i + 1} / {TOUR.length}
+        {Math.min(i + 1, steps.length)} / {steps.length}
       </div>
       <h2 id="ez-tip-title">{t(`easy.tour.${step}_title`)}</h2>
       <p>{t(`easy.tour.${step}_body`)}</p>

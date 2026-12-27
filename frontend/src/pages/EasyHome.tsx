@@ -1,7 +1,7 @@
 import { StoryPick } from "../components/StoryBox";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
-import { api, ApiError, easyApi, setPickedBleep, lateStory, resetPickedStory, uploadEasyFile, urls, type EasyProjectRow, type Job, type Mode } from "../api";
+import { api, ApiError, easyApi, pickedStory, setPickedBleep, lateStory, resetPickedStory, uploadEasyFile, urls, type EasyProjectRow, type Job, type Mode } from "../api";
 import { clientLog, fileInfo, onDroppedVideo } from "../importFlow";
 import { EasyProgress, ModeChip } from "../components/Easy";
 import { Icon } from "../components/Icons";
@@ -11,7 +11,7 @@ import { SetupDownloads } from "../components/SetupDownloads";
 import { useAppState } from "../appstate";
 import { useUiMode } from "../uimode";
 import { DeleteDialog, useUndoToast } from "../components/Trash";
-import { PartPick, usePart } from "../components/PartPick";
+import { PartPick, PartToggle, usePart } from "../components/PartPick";
 import type { PartAsk } from "../part";
 import { ProgressBar, Toggle } from "../components/ui";
 import { ImportFix } from "../components/ImportFix";
@@ -52,6 +52,9 @@ interface Sending { file: File; promise: Promise<Job>; at: number; show: (p: num
 let sending: Sending | null = null;
 
 /** Easy mode home: one big drop zone, one button. */
+/** what was just opened is in sight on a small laptop too (once: the function stays the same between renders) */
+const intoView = (el: HTMLElement | null) => el?.scrollIntoView({ block: "nearest" });
+
 export default function EasyHome() {
   const { t, num, lang } = useI18n();
   const meta = useMeta();
@@ -62,6 +65,8 @@ export default function EasyHome() {
   const [mode, setMode] = useState<Mode | "auto">("auto");
   // 1.2.122 "Bleep swears" for the next video: the Settings default until you flip it here
   const [bleepPick, setBleepPick] = useState<boolean | null>(null);
+  const [options, setOptions] = useState(false); // content type + "What happened in this match?", closed at first
+  const [storyText, setStoryText] = useState(pickedStory);
   const [drag, setDrag] = useState(false);
   const [busy, setBusy] = useState(false);
   const [upload, setUpload] = useState<number | null>(null);
@@ -301,21 +306,24 @@ export default function EasyHome() {
       );
   }
 
+  // 1.2.137: what only some videos need stays folded away; the closed line says what you set in there
+  const story = storyText.trim();
+  const picked = [mode === "auto" ? "" : t(`mode.${mode}`), story ? `\u201c${story}\u201d` : ""].filter(Boolean);
+
   return (
-    <main className="page ez-page">
+    <main className="page ez-page ez-home">
       <div className="ez-hero">
         <h1 className="display">{t("easy.create_title")}</h1>
         <p className="lede">{t("easy.create_lede")}</p>
-        <div className="ez-lang">
-          <LanguageSwitcher big />
-        </div>
       </div>
 
       {/* the speech and AI files, when the video path needs them (the photo path never asks) */}
       {chosen && state?.setup_needed && <SetupDownloads />}
-      <div className="sl-home-row">
       {working ? (
         <div className="ez-working">
+          <div className="ez-row ez-row-end">
+            <LanguageSwitcher big />
+          </div>
           {importBefore && <AlreadyShared h={importBefore} />}
           <EasyProgress
             steps={[
@@ -327,7 +335,7 @@ export default function EasyHome() {
             ]}
             eta={null}
           />
-          <StoryPick />
+          <StoryPick onText={setStoryText} />
         </div>
       ) : (
         <form
@@ -360,9 +368,6 @@ export default function EasyHome() {
               <div className="ez-file">
                 <strong dir="auto">{file.name}</strong>
                 <span className="muted mono">{(file.size / 1024 ** 3).toFixed(2)} GB</span>
-                <button type="button" className="link-btn" onClick={() => (setFile(null), setHeld(false))}>
-                  {t("easy.change_video")}
-                </button>
               </div>
             ) : (
               <>
@@ -392,11 +397,20 @@ export default function EasyHome() {
                     </button>
                   )}
                 </label>
+              </>
+            )}
+            <div className="ez-drop-more">
+              {file ? (
+                <button type="button" className="link-btn ez-choose" onClick={() => (setFile(null), setHeld(false))}>
+                  {t("easy.change_video")}
+                </button>
+              ) : (
                 <button type="button" className="link-btn ez-choose" onClick={() => input.current?.click()}>
                   {t("easy.choose_file")}
                 </button>
-              </>
-            )}
+              )}
+              <PartToggle p={part} disabled={busy} />
+            </div>
             <input ref={input} type="file" accept="video/*,.mkv,.flv,.ts" hidden onChange={(e) => pick(e.target.files?.[0])} />
             {upload != null && (
               <div className="ez-upload-bar">
@@ -406,33 +420,9 @@ export default function EasyHome() {
             )}
           </div>
 
-          <PartPick p={part} disabled={busy} action={startBtn} />
+          <PartPick p={part} disabled={busy} action={startBtn} apart />
           {held && !part.open && startBtn}
           {before && <AlreadyShared h={before} />}
-          {!file && !link && (
-            <div className="ez-sample" data-tour="sample">
-              <span className="muted">{t("sample.no_video")}</span>
-              <button type="button" className="btn btn-sm" onClick={trySample} disabled={busy || !!pending}>
-                <Icon name="play" size={14} /> {t("sample.try")}
-              </button>
-            </div>
-          )}
-          <div className="ez-create-row" data-tour="find">
-            <ModeChip value={mode} onChange={setMode} allowAuto showLabel />
-            {/* 1.2.122 "Bleep swears" for THIS video (starts as in Settings) */}
-            <span className="ez-chip ez-bleep" data-testid="import-bleep" data-on={bleep ? "1" : "0"}>
-              <span className="ez-chip-label">{t("bleep.switch")}</span>
-              <Toggle checked={bleep} onChange={pickBleep} label={`${t("bleep.switch")}, ${t("bleep.video_hint")}`} disabled={busy} describedBy="ez-bleep-note" />
-            </span>
-          </div>
-          <StoryPick />
-          <div id="ez-bleep-note" aria-live="polite">
-            {!bleep && (
-              <p className="muted ez-hint ez-bleep-note" role="note">
-                {t("bleep.off_note")}
-              </p>
-            )}
-          </div>
           {error && (
             <div className="notice notice-danger" role="alert">
               <Icon name="alert" />
@@ -443,21 +433,57 @@ export default function EasyHome() {
               </div>
             </div>
           )}
+
+          {/* the two things worth a look before every video, and the closed line with the rest */}
+          <div className="ez-row" data-tour="find" data-testid="home-row">
+            <LanguageSwitcher big />
+            {/* 1.2.122 "Bleep swears" for THIS video (starts as in Settings) */}
+            <span className="ez-bleep" data-testid="import-bleep" data-on={bleep ? "1" : "0"}>
+              <span>{t("bleep.switch")}</span>
+              <Toggle checked={bleep} onChange={pickBleep} label={`${t("bleep.switch")}, ${t("bleep.video_hint")}`} disabled={busy} describedBy="ez-bleep-note" />
+            </span>
+            <button type="button" className="ez-options-btn" aria-expanded={options} aria-controls="ez-options" onClick={() => setOptions(!options)} data-testid="home-options">
+              <Icon name="settings" size={16} /> <b>{t("easy.options")}</b>
+              {picked.length > 0 && (
+                <span className="ez-options-set" dir="auto" data-testid="home-options-set">
+                  {picked.join(" \u00b7 ")}
+                </span>
+              )}
+              <Icon name="chevron-down" size={16} className="part-arrow" />
+            </button>
+          </div>
+          <div id="ez-bleep-note" aria-live="polite">
+            {!bleep && (
+              <p className="muted ez-hint ez-bleep-note" role="note">
+                {t("bleep.off_note")}
+              </p>
+            )}
+          </div>
+          {options && (
+            <div className="ez-options" id="ez-options" role="group" ref={intoView} aria-label={t("easy.options")}>
+              <ModeChip value={mode} onChange={setMode} allowAuto showLabel />
+              <StoryPick onText={setStoryText} />
+            </div>
+          )}
+          {/* the sample is for somebody who has no video here yet */}
+          {recent && recent.length === 0 && !file && !link && (
+            <div className="ez-sample" data-tour="sample">
+              <span className="muted">{t("sample.no_video")}</span>
+              <button type="button" className="btn btn-sm" onClick={trySample} disabled={busy || !!pending}>
+                <Icon name="play" size={14} /> {t("sample.try")}
+              </button>
+            </div>
+          )}
         </form>
       )}
 
-      {/* 1.2.117: photos instead of a video */}
+      {/* 1.2.117: photos instead of a video; 1.2.137: one thin line, always in sight */}
       <a className="sl-home" href={href.slideshows} data-testid="sl-home">
-        <span className="sl-home-icon" aria-hidden="true">
-          <Icon name="image" size={34} />
-        </span>
-        <span>
-          <b>{t("slideshow.home_title")}</b>
-          <span>{t("slideshow.home_text")}</span>
-        </span>
-        <Icon name="chevron-right" size={26} className="flip-rtl" />
+        <Icon name="image" size={18} />
+        <b>{t("slideshow.home_title")}</b>
+        <span className="sl-home-text">{t("slideshow.home_text")}</span>
+        <Icon name="chevron-right" size={16} className="flip-rtl" />
       </a>
-      </div>
 
       {!chosen && <ConnectChannelCard />}
 

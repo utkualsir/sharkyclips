@@ -37,7 +37,9 @@ os.environ.setdefault("SHARKYCLIPS_VOD_COOKIES", "none")  # never this computer'
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 OUT = REPO / "docs" / "site"
-sys.path.insert(0, str(REPO / "backend"))
+sys.path[:0] = [str(REPO / "backend"), str(HERE)]  # (the tests load this file by its path)
+
+import intro  # noqa: E402
 
 # The two addresses of the website. "old" (docs/site, repo sharkyclips-site) stays exactly as it is: the TikTok
 # application, Meta's sign-in page (connect/instagram.html) and the proof files are bound to it. "web" (repo
@@ -366,6 +368,17 @@ GOOGLE_FILE = "google182e06ea924d62bd.html"
 GOOGLE_META = '\n<meta name="google-site-verification" content="iOInMi9T_bFTHisYL5jzp2Wgl0TOkQDsVzai_t736vk" />'
 
 
+# the browser waits with its first picture until the whole first screen is read (up to the section "about"): on a slow
+# computer it was painted half, then moved
+FIRST_SCREEN = '<link rel="expect" href="#about" blocking="render">'
+
+
+def has_intro(page: str, ld: list[dict] | None) -> bool:
+    """1.2.137: the opening (intro.py) is on the home pages of the new address only; the old one stays as it is.
+    (404.html is written as "index" too, but it tells search engines nothing about the app: no ld.)"""
+    return SITE == "web" and page == "index" and bool(ld)
+
+
 def head(code: str, page: str, t: dict, title: str, desc: str, extra_ld: list[dict]) -> str:
     _, _, hl, og_loc, _ = next(x for x in LANGS if x[0] == code)
     root = "" if code == "en" else "../"
@@ -401,7 +414,7 @@ def head(code: str, page: str, t: dict, title: str, desc: str, extra_ld: list[di
 <meta property="og:locale" content="{og_loc}">
 {og_alt}
 <meta name="twitter:card" content="summary_large_image">
-<script>try{{var s=localStorage.getItem("sc-theme");if(s==="light"||s==="dark")document.documentElement.dataset.theme=s}}catch(e){{}}</script>
+<script>try{{var s=localStorage.getItem("sc-theme");if(s==="light"||s==="dark")document.documentElement.dataset.theme=s}}catch(e){{}}</script>{FIRST_SCREEN + intro.HEAD + intro.css() if has_intro(page, extra_ld) else ""}
 {ld}
 </head>"""
 
@@ -455,7 +468,8 @@ def footer(code: str, t: dict) -> str:
 </footer>"""
 
 
-def script(code: str, page: str, texts: dict) -> str:
+def script(code: str, page: str, texts: dict) -> tuple[str, str]:
+    """(right under the header, at the end of the page)."""
     hints = {c: {"t": texts[c]["ui"]["langhint"], "go": texts[c]["ui"]["langhint_go"], "x": texts[c]["ui"]["close"],
                  "h": rel(code, c, page)} for c in CODES}
     js = """(function(){var d=document.documentElement,b=document.getElementById("theme");
@@ -466,22 +480,30 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&l.open){l.o
 var v=document.getElementById("demo");if(v&&matchMedia("(prefers-reduced-motion: reduce)").matches){v.removeAttribute("autoplay");v.pause()}
 function yt(){var y=document.getElementById("youtube-details");if(y&&/^#youtube/.test(location.hash))y.open=true}yt();addEventListener("hashchange",yt);
 document.querySelectorAll("[data-setlang]").forEach(function(a){a.addEventListener("click",function(){try{localStorage.setItem("sc-lang",a.dataset.setlang)}catch(e){}})});
-var H=%s,me="%s",pick=null;try{if(localStorage.getItem("sc-lang"))return}catch(e){return}
+<<hint>>var H=%s,me="%s",pick=null;try{if(localStorage.getItem("sc-lang"))return}catch(e){return}
 (navigator.languages||[navigator.language||""]).some(function(x){var c=String(x).slice(0,2).toLowerCase();if(H[c]){pick=c;return true}return false});
 if(!pick||pick===me)return;var h=H[pick],bar=document.getElementById("langhint"),go=document.getElementById("langhint-go"),x=document.getElementById("langhint-x");
 document.getElementById("langhint-text").textContent=h.t;go.textContent=h.go;go.href=h.h;go.lang=pick;bar.lang=pick;x.textContent=h.x;
 go.addEventListener("click",function(){try{localStorage.setItem("sc-lang",pick)}catch(e){}});
 x.addEventListener("click",function(){bar.hidden=true;try{localStorage.setItem("sc-lang",me)}catch(e){}});bar.hidden=false})();"""
-    return "<script>" + js % (json.dumps(hints, ensure_ascii=False, separators=(",", ":")), code) + "</script>"
+    own, hint = js.split("<<hint>>")
+    hint %= (json.dumps(hints, ensure_ascii=False, separators=(",", ":")), code)
+    if SITE == "old":
+        return "", "<script>" + own + hint + "</script>"
+    # 1.2.137, the new address: the bar "this page is there in your language" is decided right under the header, before
+    # the page is painted. At the end of the page it pushed everything down on a slow computer
+    return "<script>(function(){" + hint + "</script>", "<script>" + own.rstrip() + "})();</script>"
 
 
 def document(code: str, page: str, texts: dict, title: str, desc: str, body: str, ld: list[dict] | None = None) -> str:
     t = texts[code]
     _, _, hl, _, direction = next(x for x in LANGS if x[0] == code)
+    first, last = script(code, page, texts)
     return (f'<!doctype html>\n<html lang="{hl}" dir="{direction}">\n'
             + head(code, page, t, title, desc, ld or [])
-            + "\n<body>\n" + header(code, page, t) + f'\n<main id="main">\n{body}\n</main>\n'
-            + footer(code, t) + "\n" + script(code, page, texts) + "\n</body>\n</html>\n")
+            + "\n<body>\n" + (intro.markup() + "\n" if has_intro(page, ld) else "") + header(code, page, t) + first
+            + ("\n" + intro.JS if has_intro(page, ld) else "") + f'\n<main id="main">\n{body}\n</main>\n'
+            + footer(code, t) + "\n" + last + "\n</body>\n</html>\n")
 
 
 # ===================================================================== pieces

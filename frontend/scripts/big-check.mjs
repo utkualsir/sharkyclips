@@ -22,6 +22,8 @@ const id = (x) => `[data-testid="${x}"]`;
 /** name, address, what has to be there, clicks that open something */
 export const SCREENS = [
   ["home", "#/", ".ez-create"],
+  ["home-options", "#/", ".ez-create", id("home-options")],
+  ["card-more", `#/p/${P}`, ".share-grid", id("sh-card-more")],
   ["board", `#/p/${P}`, ".share-grid"],
   ["board-more", `#/p/${P}`, ".share-grid", id("share-more")],
   ["clip-edit", `#/p/${P}`, ".share-grid", id("sh-edit-open")],

@@ -7,6 +7,8 @@ import { checkPart, type PartAsk, type PartCheck, type VideoPart } from "../part
 import { Icon } from "./Icons";
 
 export interface PartChoice {
+  /** ties the button to its box, wherever the two stand */
+  id: string;
   open: boolean;
   setOpen: (v: boolean) => void;
   start: string;
@@ -54,6 +56,7 @@ export function usePart(file: File | null, link: string): PartChoice {
   const [looking, setLooking] = useState(false);
   const [asked, setAsked] = useState(false);
   const focus = useRef<HTMLDivElement>(null);
+  const id = useId();
   const source = link.trim();
   // only while it is open: closed, nothing is asked and nothing is read
   useEffect(() => {
@@ -87,6 +90,7 @@ export function usePart(file: File | null, link: string): PartChoice {
   }, [open, file, source]);
   const check = checkPart(start, end, full);
   return {
+    id,
     open,
     setOpen: (v) => (setOpen(v), setAsked(false)),
     start,
@@ -109,10 +113,22 @@ export function usePart(file: File | null, link: string): PartChoice {
   };
 }
 
-/** `action`: the start button of a screen where a video otherwise starts by itself. */
-export function PartPick({ p, disabled, action }: { p: PartChoice; disabled?: boolean; action?: React.ReactNode }) {
+/** The button that opens it. */
+export function PartToggle({ p, disabled }: { p: PartChoice; disabled?: boolean }) {
   const { t } = useI18n();
-  const id = useId();
+  return (
+    <button type="button" className="part-toggle" aria-expanded={p.open} aria-controls={`${p.id}-box`} onClick={() => p.setOpen(!p.open)} disabled={disabled} data-testid="part-toggle">
+      <Icon name="scissors" size={16} /> <span>{t("part.title")}</span>
+      <Icon name="chevron-down" size={16} className="part-arrow" />
+    </button>
+  );
+}
+
+/** `action`: the start button of a screen where a video otherwise starts by itself. `apart`: the button that opens it
+ * (PartToggle) stands somewhere else (the home screen has it in the video box). */
+export function PartPick({ p, disabled, action, apart }: { p: PartChoice; disabled?: boolean; action?: React.ReactNode; apart?: boolean }) {
+  const { t } = useI18n();
+  const id = p.id;
   const [left, setLeft] = useState<{ start?: boolean; end?: boolean }>({});
   const { problem, field, length, part } = p.check;
   // a problem shows when its field was left (an end can be half typed: "1:3"), or when you want to start
@@ -140,12 +156,10 @@ export function PartPick({ p, disabled, action }: { p: PartChoice; disabled?: bo
       </span>
     </label>
   );
+  if (apart && !p.open) return null;
   return (
     <div className={`part-pick${p.open ? " is-open" : ""}`} data-testid="part-pick">
-      <button type="button" className="part-toggle" aria-expanded={p.open} aria-controls={`${id}-box`} onClick={() => p.setOpen(!p.open)} disabled={disabled} data-testid="part-toggle">
-        <Icon name="scissors" size={16} /> <span>{t("part.title")}</span>
-        <Icon name="chevron-down" size={16} className="part-arrow" />
-      </button>
+      {!apart && <PartToggle p={p} disabled={disabled} />}
       {p.open && (
         <div className="part-box" id={`${id}-box`} ref={p.focus} role="group" aria-label={t("part.title")}>
           <div className="part-fields">

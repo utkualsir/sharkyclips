@@ -4,7 +4,7 @@
   grid-template-columns: 208px minmax(0, 1fr) auto;
   gap: 18px;
   align-items: center;
-  margin: 0 0 18px;
+  margin: 20px 0 18px;
   padding: 14px;
   border: 1px solid var(--border);
   border-radius: var(--r-lg);

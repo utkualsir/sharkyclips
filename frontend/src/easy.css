@@ -70,21 +70,28 @@
 .ez-hero .lede { font-size: var(--fs-xl); max-width: 56ch; margin: 0; }
 
 /* create screen */
-.ez-create { display: grid; gap: 20px; max-width: 860px; }
+.ez-create { display: grid; gap: 14px; }
+/* 1.2.137 the home screen: one column in the middle, the video box is the one thing to look at (the only gold here) */
+.ez-home { padding-top: 26px; }
+.ez-home > * { width: min(100%, 880px); margin-inline: auto; }
+.ez-home .ez-hero { margin-bottom: 20px; text-align: center; }
+.ez-home .ez-hero .display { font-size: var(--fs-4xl); margin: 0 0 6px; }
+.ez-home .ez-hero .lede { font-size: var(--fs-lg); max-width: none; text-wrap: balance; }
 .ez-drop {
   display: grid;
   justify-items: center;
+  align-content: center;
   gap: 14px;
-  padding: 44px 28px;
-  border: 2px dashed var(--border-strong);
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  background-image: repeating-linear-gradient(-45deg, transparent 0 14px, var(--surface-2) 14px 15px);
+  min-height: clamp(290px, calc(100vh - 400px), 440px);
+  padding: 28px;
+  border: 2px dashed var(--gold-line);
+  border-radius: var(--r-xl, 18px);
+  background: radial-gradient(70% 90% at 50% 0, var(--gold-soft), transparent 75%), var(--surface);
   text-align: center;
   transition: border-color 0.15s, background 0.15s;
 }
 .ez-drop.drag { border-color: var(--gold); background: var(--gold-soft); }
-.ez-drop.has-file { border-style: solid; border-color: var(--gold-line); }
+.ez-drop.has-file { border-style: solid; }
 .ez-drop-icon {
   display: grid;
   place-items: center;
@@ -121,12 +128,47 @@
   padding: 0;
 }
 .ez-link .input:focus { outline: none; box-shadow: none; }
-.ez-choose { font-size: var(--fs-lg); min-height: 44px; }
+.ez-choose { font-size: var(--fs-md); min-height: 40px; }
+/* under the link: the two quieter ways, side by side */
+.ez-drop-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 22px; }
+.ez-drop-more .part-toggle { min-height: 40px; padding: 4px 2px; border: 0; border-radius: 6px; font-size: var(--fs-md); color: var(--text); }
+.ez-drop-more .part-toggle:hover:not(:disabled) { color: var(--strong); }
+.ez-drop-more .part-toggle span { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-strong); }
 .ez-file { display: grid; gap: 4px; justify-items: center; }
 .ez-file strong { font-size: var(--fs-xl); color: var(--strong); overflow-wrap: anywhere; }
 .ez-file .link-btn { min-height: 40px; }
 .ez-upload-bar { display: grid; gap: 6px; width: min(100%, 420px); }
-.ez-create-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+/* language, bleeps and the closed "Options": one line, one height */
+.ez-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ez-row .lang-btn, .ez-bleep, .ez-options-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: 500;
+}
+.ez-row .lang-btn { height: auto; }
+.ez-row .lang-switch-big .lang-menu { inset-inline-start: 0; transform: none; top: auto; bottom: calc(100% + 6px); }
+.ez-options-btn { flex: 1 1 0; min-width: 0; cursor: pointer; text-align: start; }
+.ez-row-end { justify-content: flex-end; margin-bottom: 12px; }
+.ez-row-end .lang-switch-big .lang-menu { inset-inline: auto 0; top: calc(100% + 6px); bottom: auto; }
+.ez-options { scroll-margin-bottom: 16px; }
+.ez-options-btn:hover, .ez-row .lang-btn:hover { border-color: var(--border-strong); }
+.ez-options-btn:focus-visible { outline: none; box-shadow: var(--focus); }
+.ez-options-btn > svg { flex: none; color: var(--muted); }
+.ez-options-btn b { font-weight: 500; white-space: nowrap; }
+.ez-options-btn .part-arrow { margin-inline-start: auto; }
+.ez-options-btn[aria-expanded="true"] .part-arrow { transform: rotate(180deg); }
+.ez-options-set { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.ez-options { display: grid; gap: 14px; justify-items: start; padding: 16px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
+.ez-options .story-box { width: 100%; margin: 0; }
 
 .ez-chip {
   position: relative;
@@ -222,7 +264,7 @@
 .ez-progress.compact .ez-step-bar { margin-inline: auto; inline-size: 100%; }
 
 /* recent videos */
-.ez-recent { margin-top: 48px; max-width: 860px; }
+.ez-recent { margin-top: 40px; }
 .ez-recent h2 { font-size: var(--fs-2xl); font-weight: 800; font-stretch: 118%; letter-spacing: -0.015em; color: var(--strong); margin: 0 0 12px; }
 .ez-recent-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .ez-recent-item {
@@ -559,9 +601,11 @@
 @media (max-width: 720px) {
   .ez-page { padding-top: 20px; }
   .ez-hero .display { font-size: var(--fs-4xl); }
-  .ez-drop { padding: 28px 16px; }
+  .ez-drop { min-height: 300px; padding: 24px 16px; }
   .ez-drop-title { font-size: var(--fs-xl); }
-  .ez-create-row .btn-xl { width: 100%; }
+  .ez-row > * { flex: 1 1 auto; }
+  .ez-row .lang-btn, .ez-bleep { justify-content: space-between; width: 100%; }
+  .ez-options-btn { flex-basis: 100%; }
   .ez-title { font-size: var(--fs-3xl); }
   .ez-progress { padding: 20px; }
   .ez-progress.compact .ez-steps { grid-auto-flow: row; }
@@ -815,9 +859,9 @@
 .simple-back { display: inline-flex; align-items: center; gap: 6px; }
 
 /* 1.2.122 "Bleep swears" for this video, next to the content type */
-.ez-create-row .ez-bleep { gap: 10px; }
-.ez-create-row .ez-bleep .toggle { flex: none; }
-.ez-bleep-note { margin: 4px 0 0; text-align: center; }
+.ez-bleep .toggle { flex: none; }
+.ez-bleep-note { margin: 0; }
+.ez-create > #ez-bleep-note:empty { display: none; }
 
 /* 1.2.134 "Only a part of it" */
 .part-pick { display: flex; flex-direction: column; gap: 10px; min-width: 0; }

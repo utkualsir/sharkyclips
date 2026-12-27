@@ -4655,7 +4655,6 @@ a.edit-note:hover { text-decoration: underline; }
 .lang-check { margin-inline-start: auto; color: var(--gold, currentColor); }
 .lang-switch-big .lang-menu { inset-inline-end: auto; inset-inline-start: 50%; transform: translateX(-50%); }
 [dir="rtl"] .lang-switch-big .lang-menu { transform: translateX(50%); }
-.ez-lang { display: flex; justify-content: center; margin-top: 12px; }
 @media (max-width: 560px) { .lang-menu { min-width: 200px; } }
 .perf-note { align-items: center; justify-content: space-between; flex-wrap: wrap; }
 
@@ -5004,4 +5003,4 @@ body { background-image: var(--page-glow); background-repeat: no-repeat; }
 .story-box { display: flex; flex-direction: column; gap: 4px; min-width: 0; margin-top: 10px; }
 .story-box .input { width: 100%; min-width: 0; }
 .story-ask { margin: 4px 0 0; padding: 6px 10px; font-size: var(--fs-sm); color: var(--text); background: var(--warn-soft); border-inline-start: 3px solid var(--warn); border-radius: 6px; }
-.ez-create-row .story-pick { flex-basis: 100%; margin-top: 4px; }
+

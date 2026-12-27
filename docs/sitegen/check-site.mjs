@@ -63,6 +63,8 @@ async function check(ctx, phone, theme, l, p) {
   page.on("console", (m) => m.type() === "error" && errs.push(m.text()));
   const res = await page.goto(url);
   if (!res || res.status() !== 200) problems.push(`${url}: HTTP ${res && res.status()}`);
+  // 1.2.137: the new address opens its home pages with a short picture (intro-check.mjs): the page behind it is checked
+  await page.waitForFunction(() => !document.documentElement.classList.contains("intro"), null, { timeout: 5000 }).catch(() => problems.push(`${url}: the opening stays`));
   await page.addScriptTag({ content: AXE });
   // open every FAQ / details so their content is checked too
   await page.evaluate(() => document.querySelectorAll("main details").forEach((d) => (d.open = true)));

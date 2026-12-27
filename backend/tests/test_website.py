@@ -522,6 +522,27 @@ def test_the_new_home_page_says_what_it_is_and_why_it_uses_youtube(web):
     assert policy.count("utkualsir.github.io/sharkyclips-site") >= 2 and "SharkyClips uses the <b>YouTube API Services</b>" in policy
 
 
+def test_the_opening_is_on_the_new_home_pages_only_and_hides_nothing(site, web):
+    """1.2.137 (docs/sitegen/intro.py); how it moves, ends and lands: frontend/scripts/intro-check.mjs."""
+    mod, out = web
+    homes = {("" if c == "en" else c + "/") + "index.html" for c in mod.CODES}
+    pages = _pages(out)
+    assert {n for n, h in pages.items() if 'id="intro"' in h or "sc-intro" in h} == homes
+    assert not [n for n, h in _pages(site[1]).items() if "intro" in h.lower().split("<main", 1)[0]]
+    intro = mod.intro
+    assert sum(len(x.encode()) for x in (intro.HEAD, intro.css(), intro.markup(), intro.JS)) <= 15 * 1024
+    everything = intro.HEAD + intro.css() + intro.markup() + intro.JS
+    assert not re.search(r"userAgent|bot\b|crawl|https?://(?!www\.w3\.org/2000/svg)|<video|<audio|fetch\(", everything, re.I)  # the same page for everybody
+    for name in homes:
+        h = pages[name]
+        head, body = h.split("<body>", 1)
+        assert intro.HEAD in head and body.lstrip().startswith('<div class="intro-box" id="intro" aria-hidden="true">'), name
+        assert re.search(r"<h1>[^<]{8,}</h1>", body) and body.index("<header") < body.index("<h1>"), name  # whole without a script
+    # without the script's word it is not there at all; with it, the stylesheet alone takes it away
+    assert ".intro-box{display: none}" in intro.css() and "in-gone 2.4s" in intro.css()
+    assert "prefers-reduced-motion" in intro.HEAD and "location.hash" in intro.HEAD
+
+
 def test_the_app_links_to_the_new_address_and_signs_in_at_the_old_one():
     from sharkyclips import assist, official
 

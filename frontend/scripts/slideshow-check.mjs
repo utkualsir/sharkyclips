@@ -167,8 +167,13 @@ try {
   await id("sl-home").waitFor({ timeout: 30000 });
   await page.waitForTimeout(3500); // the opening picture has gone
   await page.screenshot({ path: join(shots, "00-home.png") });
-  const card = await id("sl-home").boundingBox();
-  if (card.height < 90) fail(`the card on the first screen is small (${card.height} px)`);
+  // 1.2.137: one thin line under the video box: always in sight, big enough to read and to press
+  const line = await id("sl-home").evaluate((e) => {
+    const r = e.getBoundingClientRect();
+    return { h: r.height, bottom: r.bottom, view: innerHeight, small: Math.min(...[e, ...e.querySelectorAll("b, span")].map((x) => parseFloat(getComputedStyle(x).fontSize))) };
+  });
+  if (line.h < 48 || line.small < 16) fail(`"Video from photos" is small (${line.h} px high, letters ${line.small} px)`);
+  if (line.bottom > line.view) fail(`"Video from photos" is not on the first screen (${line.bottom} > ${line.view})`);
   await id("sl-home").click();
   await id("sl-guide").waitFor({ timeout: 15000 });
   await screen("start-help");

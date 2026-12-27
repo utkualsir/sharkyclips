@@ -91,7 +91,12 @@ try {
   // Share: nothing but the long video is ticked
   for (const box of await page.locator('[data-testid="sh-tick"]:checked:not([disabled])').all()) await box.uncheck();
   await page.locator('[data-testid="lv-tick"]').check();
-  await page.waitForFunction(() => /\b1\b/.test(document.querySelector('[data-testid="share-go"]')?.textContent ?? ""), null, { timeout: 15000 }).catch(() => fail("Share does not count the long video"));
+  // 1.2.137: the button counts clips only; the long video is named in words of its own
+  await page.locator('[data-testid="share-everywhere"]:not([disabled])').waitFor({ timeout: 15000 }).catch(() => fail("Share stays off with the long video ticked"));
+  const only = await page.locator('[data-testid="share-everywhere"]').innerText();
+  if (/\d/.test(only)) fail(`no clip is ticked, but the button counts one: "${only}"`);
+  if (!(await page.locator('[data-testid="share-go"]').isDisabled())) fail("there is no clip to check first, but the link is on");
+  // (clips and the long video together: calm-screens-check.mjs; here every clip has been shared already)
   await page.screenshot({ path: `${shots}/long-ticked.png` });
   // the card's own button: one line asks first
   await page.locator('[data-testid="lv-share"]').click();
