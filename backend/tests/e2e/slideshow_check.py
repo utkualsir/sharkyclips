@@ -196,6 +196,7 @@ def main() -> int:
         return 3
     from fake_platforms import FakePlatforms
     from fake_youtube import FakeYouTube
+    from relay_server import RelayServer
     from safe_delete import safe_rmtree
 
     root = Path(tempfile.mkdtemp(prefix="sharkyclips-slides-"))
@@ -210,7 +211,8 @@ def main() -> int:
     fake, meta = FakeYouTube(), FakePlatforms()
     google = fake.start()
     meta.state.update(fb_pages="pages", fb_page_post=True, fb_codes={"GOLDEN": True})
-    env = G.env_for(home, google, meta.url)
+    relay = RelayServer(meta.url)
+    env = G.env_for(home, google, meta.url, relay.url)
     proc = None
     log = root / "server.log"
     try:
@@ -242,6 +244,7 @@ def main() -> int:
                     proc.kill()
             proc.wait(timeout=30)
         fake.stop()
+        relay.close()
         meta.close()
         if args.keep:
             G.log(f"kept {root}")

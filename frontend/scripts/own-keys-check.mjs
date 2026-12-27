@@ -138,8 +138,11 @@ try {
       await id("sl-music-none").click();
       await rows({ "sl-res-reels": "out", "sl-res-tiktok": "out" });
     } else {
-      await id("sl-result").waitFor();
-      check(!(await id("sl-music-none").count()), "nothing is left to share");
+      // 1.2.136: Instagram and TikTok have it; YouTube has no account here, so only that one is left, by hand
+      await id("sl-ask-yt").waitFor();
+      check(!(await id("sl-music-none").count()), "nothing goes to Instagram / TikTok a second time");
+      check((await id("sl-ask").locator("p").first().getAttribute("data-testid")) === "sl-ask-yt", "nothing goes by itself, only YouTube is left");
+      await id("sl-no").click();
     }
     await page.waitForTimeout(500);
     await shot("result");
