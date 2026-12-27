@@ -10,7 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, easyApi, urls } from "../api";
 import { fmtTime } from "../format";
 import { useI18n } from "../i18n";
-import { publishApi, TARGET_NAME, type Target } from "../multipost";
+import { openHandoff, publishApi, TARGET_NAME, type Target } from "../multipost";
 import { href } from "../router";
 import { gb, shareApi, shareChanged, whenText, type Batch, type ShareBoard, type ShareCard, type ShareKind } from "../share";
 import { useToast } from "../toast";
@@ -910,6 +910,18 @@ function Tile({
                   <Icon name="refresh" /> {t("mp.retry_on", { name: TARGET_NAME[f.platform] })}
                 </button>
               ))}
+          {/* 1.2.136: made ready, not posted yet: the steps are one press away, also after the share window was closed */}
+          {!pending && s.planned.some((x) => x.by_hand) && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              data-testid="sh-by-hand"
+              aria-describedby={titleId}
+              onClick={() => openHandoff({ pid, cid: c.id, title: c.title, platforms: s.planned.filter((x) => x.by_hand).map((x) => x.platform) })}
+            >
+              <Icon name="copy" /> {t("share.p_by_hand")}
+            </button>
+          )}
           {kind === "scheduled" && (
             <button type="button" className="btn" onClick={onUnschedule}>
               <Icon name={drafted ? "refresh" : "x"} /> {t(drafted ? "share.draft_again" : "share.unschedule")}

@@ -96,7 +96,9 @@ def test_a_stopped_update_chain_is_reported_even_when_the_site_is_current():
     for last in (4.0, None):  # 4 h without a finished run / no run at all
         gh = FakeGitHub(last_run_h=last)
         found = W.problems(api=gh, read_site=lambda _u: _site("1.2.101"), latest=lambda _r: REL, now=NOW)
-        assert len(found) == 1 and "update workflow" in found[0] and "gh workflow run" in found[0]
+        watched = [x["repo"] for x in W.SITES.values() if x["watch"]]
+        assert len(watched) == 2 == len(found)  # one line for each address, with the repo to restart
+        assert all("update workflow" in f and f.endswith(f"gh workflow run update.yml -R {r}") for f, r in zip(found, watched))
 
 
 def test_both_addresses_are_watched_and_one_that_is_not_on_the_air_yet_is_not():

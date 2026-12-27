@@ -1918,7 +1918,9 @@ export const api = {
       "POST",
       "/api/youtube/shared-client/reload",
     ),
-  youtubeConnect: (open = true) => req<{ id: string; url: string; opened: boolean; port: number }>("POST", "/api/youtube/connect", { open }),
+  /** 1.2.136: may somebody new connect right now? null = not known, or it doesn't concern this user */
+  youtubeDoor: () => req<{ state: "full" | "open" | "verified" | null }>("GET", "/api/youtube/door"),
+  youtubeConnect: (open = true, before = false) => req<{ id: string; url: string; opened: boolean; port: number }>("POST", "/api/youtube/connect", { open, before }),
   youtubeConnectState: (id: string) => req<ConnectFlow>("GET", `/api/youtube/connect/${encodeURIComponent(id)}`),
   youtubeConnectCancel: (id: string) => req<ConnectFlow>("DELETE", `/api/youtube/connect/${encodeURIComponent(id)}`),
   youtubeChannel: (id: string) => req<YoutubeStatus>("POST", "/api/youtube/channel", { id }),

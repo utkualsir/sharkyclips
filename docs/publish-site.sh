@@ -29,7 +29,7 @@ if [ "$site" = web ]; then  # never committed in the app repo: built now, with t
   "$py" "$here/sitegen/check_release.py" --site "$built"
 fi
 gh repo clone "$repo" "$tmp/site" -- -q
-find "$tmp/site" -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md -exec rm -rf {} +
+find "$tmp/site" -mindepth 1 -maxdepth 1 ! -name .git ! -name README.md ! -name status.json -exec rm -rf {} +
 cp -r "$built/." "$tmp/site/"
 touch "$tmp/site/.nojekyll"
 # the site repo's own workflow that puts each release's website live (1.2.78)
@@ -38,6 +38,8 @@ cp "$here/sitegen/site-repo/update.yml" "$tmp/site/.github/workflows/update.yml"
 cp "$here/sitegen/site-repo/update_from_release.py" "$here/sitegen/check_release.py" "$tmp/site/.github/"
 if [ "$site" = web ]; then  # its custom domain, and which of the two sites this repo is
   printf '%s\n' "$url" | sed 's#^https://##; s#/$##' > "$tmp/site/CNAME"
+  # 1.2.136: may new people connect YouTube? Changed by hand in the site repo (full | open | verified): what stands there stays
+  [ -f "$tmp/site/status.json" ] || cp "$here/sitegen/site-repo/status.json" "$tmp/site/status.json"
   printf '{"url": "%s", "zip": "%s"}\n' "$url" "$(field zip)" > "$tmp/site/.github/site.json"
 fi
 cd "$tmp/site"

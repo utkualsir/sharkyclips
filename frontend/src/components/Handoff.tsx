@@ -8,14 +8,14 @@ import { plainError } from "../plainerror";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { copyText, platformsApi } from "../extras";
 import { useI18n } from "../i18n";
-import { publishApi, TARGET_NAME, type Handoff, type HandoffPlatform, type HandoffRequest, type Social, type Target } from "../multipost";
+import { publishApi, TARGET_NAME, type Handoff, type HandoffPlatform, type HandoffRequest, type Target } from "../multipost";
 import { useToast } from "../toast";
 import { Icon } from "./Icons";
 import { PlatformIcon } from "./PlatformIcons";
-import { Modal, ProgressBar } from "./ui";
+import { CopyButton, Modal, ProgressBar } from "./ui";
 
-type Step = Social;
-const STEPS: Step[] = ["reels", "facebook", "tiktok"];
+type Step = Target;
+const STEPS: Step[] = ["youtube", "reels", "facebook", "tiktok"];
 
 /** Mounted once (App): opens when Publish hands platforms over (openHandoff). */
 export function HandoffHost() {
@@ -39,8 +39,7 @@ const PASTE_KEYS = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(na
  * page and shows the video selected in its folder (one call to the app on this computer: POST .../help). With `auto`
  * that happens by itself as soon as the file is ready; on another device the browser does what it can. */
 export function HelpSteps({
-  pid,
-  cid,
+  help,
   p,
   s,
   auto,
@@ -49,10 +48,10 @@ export function HelpSteps({
   doneLabel,
   onShared,
 }: {
-  pid: string;
-  cid: string;
-  p: Social;
-  s: Pick<HandoffPlatform, "file" | "caption" | "upload_page" | "ai_label">;
+  /** copies the text, opens the page, shows the file (on the computer running SharkyClips) */
+  help: () => Promise<{ copied: boolean; opened: boolean; stalls?: boolean; page: string }>;
+  p: Target;
+  s: Pick<HandoffPlatform, "file" | "caption" | "upload_page" | "ai_label" | "parts" | "cover">;
   auto: boolean;
   /** also say how it works with clicks only (nobody has to drag) */
   clicks?: boolean;
@@ -63,13 +62,15 @@ export function HelpSteps({
   const { t } = useI18n();
   const [state, setState] = useState<"idle" | "opening" | "ok" | "nocopy">("idle");
   const [stalls, setStalls] = useState(false); // this connection hangs on the page: the tab stays empty
+  const [closed, setClosed] = useState(false); // 1.2.136: no browser opened: the page's address is a link here
   const started = useRef(false);
   const name = TARGET_NAME[p];
   const open = async (byItself = false) => {
     setState("opening");
     try {
-      const r = await publishApi.help(pid, cid, p);
+      const r = await help();
       setStalls(!!r.stalls);
+      setClosed(!r.opened);
       if (!r.opened && !byItself) window.open(r.page, "_blank", "noopener");
       setState(r.copied || (await copyText(s.caption)) ? "ok" : "nocopy");
     } catch {
@@ -101,13 +102,37 @@ export function HelpSteps({
     <>
       <div className={`ho-copied${state === "nocopy" ? " warn" : ""}`} role="status" data-testid={`help-${p}`}>
         <b>
-          <Icon name={state === "nocopy" ? "alert" : "check"} size={18} /> {state === "nocopy" ? t("mp.ho_nocopy") : t("help.ready")}
+          <Icon name={state === "nocopy" || closed ? "alert" : "check"} size={18} />{" "}
+          {state === "nocopy" ? t(s.parts ? "help.yt_nocopy" : "mp.ho_nocopy") : t(closed ? "help.no_page" : "help.ready")}
         </b>
+        {closed && (
+          <a className="btn btn-sm ho-page" href={s.upload_page} target="_blank" rel="noreferrer" data-testid={`help-page-${p}`}>
+            <Icon name="link" size={14} /> {t("mu.open_page", { name })}
+          </a>
+        )}
         <ol className="ho-steps">
           <li>
             {t(p === "reels" ? "help.drag_ig" : "help.drag")} <span className="ho-file" dir="auto">{fileName(s.file)}</span>
           </li>
-          <li>{t("help.paste", { keys: PASTE_KEYS })}</li>
+          {s.parts ? (
+            <>
+              <li>
+                {t("help.yt_title", { keys: PASTE_KEYS })} <CopyButton text={s.parts.title} label={t("mu.f_title")} />
+              </li>
+              <li>
+                {t("help.yt_rest")} <CopyButton text={s.parts.description} label={t("mu.f_description")} />
+                {s.parts.tags && <CopyButton text={s.parts.tags} label={t("mc.yt_tags")} />}
+              </li>
+              {s.cover && (
+                <li>
+                  {t("help.yt_cover")} <span className="ho-file" dir="auto">{fileName(s.cover)}</span>
+                </li>
+              )}
+              <li>{t("help.yt_publish")}</li>
+            </>
+          ) : (
+            <li>{t("help.paste", { keys: PASTE_KEYS })}</li>
+          )}
         </ol>
         {clicks && s.file && <p dir="auto">{t("slideshow.hand_click", { folder: s.file.split(/[\\/]/).slice(-4, -1).join(" › ") })}</p>}
       </div>
@@ -234,8 +259,7 @@ function HandoffDialog({ req, onClose }: { req: HandoffRequest; onClose: () => v
         {s.remind_at && <p className="field-hint">{t("mp.ho_planned", { when: new Date(s.remind_at).toLocaleString() })}</p>}
         <HelpSteps
           key={p}
-          pid={req.pid}
-          cid={req.cid}
+          help={() => publishApi.help(req.pid, req.cid, p)}
           p={p}
           s={s}
           auto={false}
@@ -243,10 +267,10 @@ function HandoffDialog({ req, onClose }: { req: HandoffRequest; onClose: () => v
           doneLabel={next ? t("mp.ho_next", { name: TARGET_NAME[next] }) : t("mp.ho_done_btn")}
           onShared={() => sharedIt(p)}
         />
-        <details className="ho-caption">
+        {!s.parts && <details className="ho-caption">
           <summary>{t("mp.ho_caption")}</summary>
           <textarea className="input" dir="auto" rows={5} readOnly value={s.caption} onFocus={(e) => e.currentTarget.select()} />
-        </details>
+        </details>}
       </div>
     );
   };

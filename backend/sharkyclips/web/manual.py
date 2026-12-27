@@ -8,6 +8,12 @@ the upload history keeps it, and SharkyClips never posts it there itself any mor
 
 State per project: <project>/manual.json  {cid: {platform: {status, file, folder, error, made_at,
 shared_at, url, job}}}  status: preparing | ready | failed | shared
+
+1.2.136: this is also how every clip goes to YouTube while no YouTube account is connected (`no_account`): Google lets
+only 100 people connect until it has checked SharkyClips, and a share must never end there. Share makes the video,
+saves the cover next to it and opens YouTube's upload page (web/helped.py); the user drops the video in, pastes the
+texts and presses Publish. SharkyClips never touches that page (docs/assisted-upload.md, "YouTube": its terms forbid
+automated access, and an app that uses its API may not change its pages without written approval).
 """
 
 from __future__ import annotations
@@ -57,6 +63,19 @@ def _put(project: Project, cid: str, platform: str, **data) -> dict:
         return cur
 
 
+def forget(project: Project, cid: str, platform: str = "youtube") -> bool:
+    """Taken back, or made with another choice since (1.2.136): the next Share makes a new file. The saved video stays in
+    the user's Downloads folder. Posts already made stay marked."""
+    st = get(project, cid, platform)
+    if st.get("status") not in ("preparing", "ready", "failed"):
+        return False
+    _put(project, cid, platform, status="idle", file=None, folder=None, cover=None, error=None, remind_at=None, no_account=None)
+    job = _job(project.id, cid, platform)
+    if job is not None:
+        _app().jobs.cancel(job.id)
+    return True
+
+
 def _check(platform: str) -> None:
     if platform not in PLATFORMS:
         raise SharkyClipsError("Unknown platform.")
@@ -74,10 +93,18 @@ def texts(project: Project, cid: str, platform: str) -> dict:
         y = d["youtube"]
         tags = " ".join(f"#{h}" for h in y["hashtags"])
         return {"title": y["title"], "description": y["full_description"], "hashtags": tags,
+                "tags": ", ".join(_tags(y.get("tags") or [])),
                 "caption": f"{y['title']}\n\n{y['full_description']}"}
     rec = PF.records(project).get(cid, {}).get(platform) or {}
     caption = rec.get("caption") if rec.get("mode") == "semi" and rec.get("caption") else d[platform]["caption"]
     return M.caption_parts(caption)
+
+
+def _tags(tags: list[str]) -> list[str]:
+    """What fits into YouTube's tag field, as at an upload by itself."""
+    from .. import youtube
+
+    return youtube.clean_tags(tags)
 
 
 def view(project: Project, cid: str, platform: str) -> dict:
@@ -90,6 +117,7 @@ def view(project: Project, cid: str, platform: str) -> dict:
     file = st.get("file")
     return {"project_id": project.id, "clip_id": cid, "platform": platform, "status": status,
             "file": file if file and Path(file).is_file() else None, "folder": st.get("folder"),
+            "cover": st.get("cover") if st.get("cover") and Path(st["cover"]).is_file() else None,
             "error": st.get("error") if status == "failed" else None, "url": st.get("url"),
             "fixed": st.get("fixed") or [], "upload_page": UPLOAD_PAGE[platform],
             "texts": texts(project, cid, platform),
@@ -116,11 +144,35 @@ def _dest(project: Project, cid: str, platform: str) -> Path:
     title = texts(project, cid, platform)["title"] or ((c.get("publish") or {}).get("titles") or [None])[0] or cid
     rank = f"{int(c.get('rank') or 0):02d}"
     name = M.NAMES[platform]
+    if platform == "youtube":  # 1.2.136: YouTube's page takes the file's name as the title: only the title is in it
+        others = {str((x or {}).get("youtube", {}).get("file") or "").lower() for k, x in load(project).items() if k != cid}
+        for n in (90, 60, 40, 20):
+            for stem in (E.safe_name(title, n), f"{E.safe_name(title, n)} ({rank})"):
+                dest = folder / f"{stem}.mp4"
+                if len(str(dest)) <= 240 and str(dest).lower() not in others:
+                    return dest
     for n in (60, 40, 20):  # Windows paths stop at 260 characters
         dest = folder / f"{rank} {E.safe_name(title, n)} - {name}.mp4"
         if len(str(dest)) <= 240:
             return dest
     return E.downloads_root() / f"{rank} {name} {project.id[-8:]}.mp4"
+
+
+def _cover(project: Project, cid: str, dest: Path, wide: bool) -> Path | None:
+    """The cover as a picture next to the video (YouTube only): the one an upload by itself would send."""
+    from . import publishing as pub, share
+
+    try:
+        review = state.load_review(project)
+        cand = state.effective_cand(_app()._cand(project, cid), review)
+        frame = "wide" if wide else "tall"
+        img = pub.make_cover_for(project, cand, review, pub.default_cover_kind(project, cid, review, frame),
+                                 share.cover_words(project, cand), frame, M._lang(project, cand, {}))
+        out = dest.with_name(f"{dest.stem}{Path(img).suffix.lower() or '.jpg'}")
+        shutil.copyfile(img, out)
+        return out
+    except Exception:  # noqa: BLE001 - the video and its texts are what counts; YouTube picks a picture itself
+        return None
 
 
 def run(project_id: str, cid: str, platform: str, job=None) -> dict:
@@ -130,7 +182,10 @@ def run(project_id: str, cid: str, platform: str, job=None) -> dict:
         src = M._file_for(project, cid, platform, {}, job)
         if job is not None:
             A.jobs.update(job, stage="checking_format", progress=None)
-        fixed_file, fixed = shortsfmt.ensure(src, platform, project.cache_dir / "shortsfix")
+        from .. import slideshow
+
+        wide = slideshow.is_wide(project, cid)  # 1.2.118: a wide video from photos goes out as it is
+        fixed_file, fixed = (src, []) if wide else shortsfmt.ensure(src, platform, project.cache_dir / "shortsfix")
         dest = _dest(project, cid, platform)
         dest.parent.mkdir(parents=True, exist_ok=True)
         try:
@@ -140,25 +195,37 @@ def run(project_id: str, cid: str, platform: str, job=None) -> dict:
                                    "Check that the Downloads folder exists and has free space.") from exc
         t = texts(project, cid, platform)
         (dest.parent / f"{dest.stem}.txt").write_text(
-            "\n\n".join(x for x in (t["title"], t["description"], t["hashtags"]) if x) + "\n", encoding="utf-8")
+            "\n\n".join(x for x in (t["title"], t["description"], t["hashtags"] if t["hashtags"] not in t["description"]
+                                     else "", t.get("tags")) if x) + "\n", encoding="utf-8")
+        pic = _cover(project, cid, dest, wide) if platform == "youtube" else None
+        if job is not None and job.cancel_requested:  # taken back while it was made
+            return {"status": "idle"}
         _put(project, cid, platform, status="ready", file=str(dest), folder=str(dest.parent), error=None,
-             made_at=time.time(), fixed=fixed)
-        shareevents.manual_ready(project, cid, platform)
+             made_at=time.time(), fixed=fixed, cover=str(pic) if pic else None)
+        if not get(project, cid, platform).get("remind_at"):  # planned for later: told at that time (tick)
+            shareevents.manual_ready(project, cid, platform)
         return {"status": "ready", "file": str(dest)}
     except SharkyClipsError as exc:
+        if job is not None and job.cancel_requested:
+            raise
         _put(project, cid, platform, status="failed", error={"message": exc.message, "hint": exc.hint})
         shareevents.failed(project, cid, platform, exc.message, exc.hint)
         raise
 
 
-def prepare(project: Project, cid: str, platform: str) -> dict:
+def prepare(project: Project, cid: str, platform: str, fresh: bool = False, no_account: bool = False,
+            remind_at: str | None = None) -> dict:
+    """Make the file. `fresh`: a new Share always makes it again (the clip may have been changed since the last one)."""
     _check(platform)
     _app()._cand(project, cid)  # 404 for an unknown clip
     st = get(project, cid, platform)
-    if st.get("status") == "ready" and st.get("file") and Path(st["file"]).is_file():
+    if not fresh and st.get("status") == "ready" and st.get("file") and Path(st["file"]).is_file():
         return view(project, cid, platform)
+    if fresh:  # pressing Share again after a Cancel is a clear yes
+        _app().jobs.clear_tombstones(project.id, ("manual",), clip_id=cid)
     if _job(project.id, cid, platform) is None:
-        _put(project, cid, platform, status="preparing", error=None)
+        more = {"file": None, "cover": None, "no_account": no_account, "remind_at": remind_at} if fresh else {}
+        _put(project, cid, platform, status="preparing", error=None, **more)
         A = _app()
         pid = project.id
         A.jobs.submit("manual", "net", pid, {"clip_id": cid, "platform": platform,
@@ -184,6 +251,9 @@ def done(project: Project, cid: str, platform: str, url: str | None = None) -> d
     return view(project, cid, platform)
 
 
+STOPPED_S = 60.0  # "preparing" with no job behind it: SharkyClips was closed meanwhile
+
+
 def overlay(project: Project, cid: str, states: dict) -> dict:
     """clip_states + what was prepared / posted by hand (so the board shows it)."""
     m = load(project).get(cid) or {}
@@ -191,6 +261,12 @@ def overlay(project: Project, cid: str, states: dict) -> dict:
         if p not in states or not isinstance(st, dict):
             continue
         cur = states[p]
+        if p == "youtube" and st.get("status") in ("preparing", "ready", "failed"):
+            if st.get("no_account") and M.youtube_mode() == "api":
+                continue  # connected since: Share uploads it by itself now
+            if cur.get("status") in ("idle", "failed", "cancelled"):
+                states[p] = _youtube_hand(project, cid, cur, st)
+            continue
         if cur.get("status") not in ("idle", "failed", "cancelled"):
             continue
         if st.get("status") == "shared":
@@ -199,6 +275,39 @@ def overlay(project: Project, cid: str, states: dict) -> dict:
             states[p] = {**cur, "status": "ready" if st["status"] == "ready" else "preparing", "mode": "semi",
                          "manual": False, "by_hand_file": st.get("file")}
     return states
+
+
+def _youtube_hand(project: Project, cid: str, cur: dict, st: dict) -> dict:
+    """1.2.136: never silent and never stuck: a file that couldn't be made says so (Try again makes it anew)."""
+    from .. import publishing as P
+
+    status, err = st["status"], st.get("error")
+    job = _job(project.id, cid, "youtube") if status == "preparing" else None
+    if status == "preparing" and job is None and time.time() - float(st.get("at") or 0) > STOPPED_S:
+        status, err = "failed", {"message": "Preparing this post stopped.", "hint": "Press Retry to make it again."}
+    out = {**cur, "status": status, "mode": "semi", "manual": False, "wait": None, "error": err if status == "failed" else None,
+           "remind_at": st.get("remind_at"), "by_hand_file": st.get("file")}
+    at = P.parse(st.get("remind_at")) if status == "ready" and st.get("remind_at") else None
+    if at is not None and at.timestamp() > time.time():
+        out["status"] = "scheduled"  # planned for later: told at that time, like the other by-hand platforms
+    if status == "preparing":
+        out["progress"] = job.progress if job is not None and job.status == "running" else None
+    return out
+
+
+def tick(project: Project, now: float) -> list[str]:
+    """Publish loop (1.2.136): a clip planned for later without a connection: its time has come, so it is told now."""
+    from .. import publishing as P
+
+    acts = []
+    for cid, plats in load(project).items():
+        st = (plats or {}).get("youtube") or {}
+        at = P.parse(st.get("remind_at")) if st.get("remind_at") else None
+        if st.get("status") == "ready" and at is not None and at.timestamp() <= now:
+            _put(project, cid, "youtube", remind_at=None)
+            shareevents.manual_ready(project, cid, "youtube")
+            acts.append(f"hand_due:youtube:{project.id}:{cid}")
+    return acts
 
 
 # ===================================================================== API
