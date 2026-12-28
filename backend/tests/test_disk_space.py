@@ -173,3 +173,35 @@ def test_limit_api(disk):
     assert c.put("/api/disk/limit", json={"gb": 50}).json()["limit_gb"] == 50
     assert c.put("/api/disk/limit", json={"gb": -1}).status_code == 400
     assert c.put("/api/disk/limit", json={"gb": 0}).json()["limit_gb"] == 0
+
+
+def test_a_full_disk_is_said_in_words_and_nothing_is_lost(tmp_path, monkeypatch):
+    """An edit on a full disk answered "Internal Server Error" (2026-12-28)."""
+    import errno
+
+    from fastapi.testclient import TestClient
+
+    from sharkyclips import config, project as PR
+    from sharkyclips.web import app as A, easy as EZ
+
+    p = PR.Project("disk-full", config.workspace_dir() / "disk-full")
+    p.dir.mkdir(parents=True, exist_ok=True)
+    p.save_meta({"id": p.id, "title": "x", "duration": 60.0})
+    f = tmp_path / "kept.json"
+    PR.write_json_atomic(f, {"a": 1})
+
+    def full(*_a, **_k):
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    monkeypatch.setattr(PR.os, "replace", full)
+    with pytest.raises(OSError):
+        PR.write_json_atomic(f, {"a": 2})
+    assert PR.read_json(f) == {"a": 1}  # the old file is still whole
+    monkeypatch.undo()
+
+    monkeypatch.setattr(EZ, "view", full)
+    c = TestClient(A.app, raise_server_exceptions=False)
+    r = c.get(f"/api/easy/projects/{p.id}")
+    assert r.status_code == 400 and "no space left" in r.json()["error"] and r.json()["code"] == "disk_full"
+    monkeypatch.setattr(EZ, "view", lambda *_a: (_ for _ in ()).throw(PermissionError("locked")))
+    assert c.get(f"/api/easy/projects/{p.id}").status_code == 500  # any other trouble stays what it was

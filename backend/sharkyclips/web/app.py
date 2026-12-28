@@ -99,6 +99,17 @@ async def _sharkyclips_error(_req: Request, exc: SharkyClipsError):
     return JSONResponse(body, status_code=400)
 
 
+@app.exception_handler(OSError)
+async def _disk_error(_req: Request, exc: OSError):
+    """A full disk is said in words (it was "Internal Server Error"); nothing was half-written (write_json_atomic)."""
+    from ..vodjoin import is_disk_full
+
+    if not is_disk_full(exc):
+        raise exc
+    return JSONResponse({"error": "There is no space left on the disk, so this couldn't be saved.",
+                         "hint": "Free up some space, then try again.", "code": "disk_full", "user_fix": True}, status_code=400)
+
+
 def _is_local(request: Request) -> bool:
     host = request.client.host if request.client else ""
     return host in LOCAL_HOSTS

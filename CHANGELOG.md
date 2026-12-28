@@ -13,6 +13,7 @@ the UI language, English where a translation is missing.
 Sharing does exactly what you ask: one clip means one clip, and the long video has an Undo too.
 
 ### Fixed
+- When the disk is full, SharkyClips says so in plain words. Before, saving an edit only showed "Internal Server Error".
 - A clip that you make longer, or cut by hand, and share at once goes out only after its new part was checked for swears. If SharkyClips closes in between, the check goes on at the next start, and the old version of the clip is never sent.
 - A clip or a long video never goes up to YouTube twice. It could, when SharkyClips was closed or the internet went away in the few seconds right after the upload.
 - "Share only this clip" sends that clip and nothing else. The long video went along when this clip was the only ticked one.
@@ -27,6 +28,7 @@ Sharing does exactly what you ask: one clip means one clip, and the long video h
 Paylaşım tam olarak istediğinizi yapıyor: bir klip bir klip demek, uzun videoda da Geri al var.
 
 ### Düzeltmeler
+- Disk doluysa SharkyClips bunu açıkça söyler. Eskiden bir değişikliği kaydederken yalnızca "Internal Server Error" yazıyordu.
 - Uzattığınız ya da elle kestiğiniz bir klibi hemen paylaşırsanız, klip ancak yeni kısmı küfür için denetlendikten sonra gider. Bu arada SharkyClips kapanırsa denetim bir sonraki açılışta sürer ve klibin eski hâli asla gönderilmez.
 - Bir klip ya da uzun video YouTube'a asla iki kez yüklenmez. Yükleme biter bitmez, o birkaç saniye içinde SharkyClips kapanır ya da internet kesilirse bu olabiliyordu.
 - "Sadece bu klibi paylaş" yalnızca o klibi gönderir. Seçili tek klip oysa uzun video da onunla gidiyordu.
@@ -42,6 +44,7 @@ Paylaşım tam olarak istediğinizi yapıyor: bir klip bir klip demek, uzun vide
 Compartir hace justo lo que pides: un clip es un clip, y el vídeo largo también se puede deshacer.
 
 ### Correcciones
+- Cuando el disco está lleno, SharkyClips lo dice con palabras claras. Antes, al guardar un cambio solo salía "Internal Server Error".
 - Un clip que alargas o cortas a mano y compartes enseguida sale solo después de revisar si hay palabrotas en la parte nueva. Si SharkyClips se cierra entretanto, la revisión sigue al abrirlo de nuevo, y nunca se envía la versión vieja del clip.
 - Un clip o un vídeo largo nunca se sube dos veces a YouTube. Podía pasar si SharkyClips se cerraba o se iba internet en los pocos segundos después de la subida.
 - "Compartir solo este clip" envía ese clip y nada más. Antes el vídeo largo iba también cuando era el único clip marcado.
@@ -59,6 +62,7 @@ Compartir hace justo lo que pides: un clip es un clip, y el vídeo largo tambié
 Compartilhar faz exatamente o que você pede: um clipe é um clipe, e o vídeo longo também pode ser desfeito.
 
 ### Correções
+- Quando o disco está cheio, o SharkyClips diz isso com palavras claras. Antes, ao salvar uma mudança só aparecia "Internal Server Error".
 - Um clipe que você alonga ou corta à mão e compartilha na hora só sai depois que a parte nova é verificada quanto a palavrões. Se o SharkyClips fechar nesse meio-tempo, a verificação continua ao abrir de novo, e a versão antiga do clipe nunca é enviada.
 - Um clipe ou um vídeo longo nunca vai duas vezes para o YouTube. Isso podia acontecer se o SharkyClips fosse fechado ou a internet caísse nos poucos segundos logo depois do envio.
 - "Compartilhar só este clipe" envia esse clipe e nada mais. Antes o vídeo longo ia junto quando esse era o único clipe marcado.
@@ -76,6 +80,7 @@ Compartilhar faz exatamente o que você pede: um clipe é um clipe, e o vídeo l
 Teilen macht genau, was du willst: Ein Clip ist ein Clip, und auch das lange Video lässt sich rückgängig machen.
 
 ### Behoben
+- Ist die Festplatte voll, sagt SharkyClips das in klaren Worten. Vorher stand beim Speichern einer Änderung nur "Internal Server Error" da.
 - Ein Clip, den du verlängerst oder von Hand schneidest und sofort teilst, geht erst raus, wenn der neue Teil auf Schimpfwörter geprüft ist. Schließt sich SharkyClips dazwischen, geht die Prüfung beim nächsten Start weiter, und die alte Version des Clips wird nie gesendet.
 - Ein Clip oder ein langes Video wird nie zweimal zu YouTube hochgeladen. Das konnte passieren, wenn SharkyClips in den wenigen Sekunden direkt nach dem Hochladen geschlossen wurde oder das Internet ausfiel.
 - "Nur diesen Clip teilen" schickt diesen Clip und sonst nichts. Das lange Video ging mit, wenn er der einzige ausgewählte Clip war.
@@ -93,6 +98,7 @@ Teilen macht genau, was du willst: Ein Clip ist ein Clip, und auch das lange Vid
 Le partage fait exactement ce que tu demandes : un clip, c'est un clip, et la vidéo longue peut aussi être annulée.
 
 ### Corrections
+- Quand le disque est plein, SharkyClips le dit clairement. Avant, l'enregistrement d'une modification affichait seulement "Internal Server Error".
 - Un clip que tu allonges ou coupes à la main et partages aussitôt ne part qu'après la vérification des gros mots dans sa nouvelle partie. Si SharkyClips se ferme entre-temps, la vérification reprend au prochain démarrage, et l'ancienne version du clip n'est jamais envoyée.
 - Un clip ou une vidéo longue n'est jamais envoyé deux fois sur YouTube. Cela pouvait arriver si SharkyClips était fermé ou si internet coupait dans les quelques secondes juste après l'envoi.
 - "Partager seulement ce clip" envoie ce clip et rien d'autre. Avant, la vidéo longue partait aussi quand c'était le seul clip coché.
@@ -110,6 +116,7 @@ Le partage fait exactement ce que tu demandes : un clip, c'est un clip, et la vi
 A megosztás pontosan azt teszi, amit kérsz: egy klip egy klip, és a hosszú videót is visszavonhatod.
 
 ### Javítások
+- Ha megtelt a lemez, a SharkyClips ezt érthetően megmondja. Eddig egy módosítás mentésekor csak az "Internal Server Error" jelent meg.
 - Ha egy klipet meghosszabbítasz vagy kézzel vágsz ki, és rögtön megosztod, csak azután megy ki, hogy az új részében ellenőriztük a káromkodásokat. Ha közben bezárul a SharkyClips, az ellenőrzés a következő indításkor folytatódik, és a klip régi változata soha nem megy ki.
 - Egy klip vagy hosszú videó soha nem kerül fel kétszer a YouTube-ra. Ez akkor fordulhatott elő, ha a feltöltés utáni néhány másodpercben bezárult a SharkyClips, vagy megszakadt az internet.
 - A "Csak ezt a klipet osztom meg" csak azt a klipet küldi el. Eddig a hosszú videó is ment vele, ha ez volt az egyetlen bejelölt klip.
@@ -127,6 +134,7 @@ A megosztás pontosan azt teszi, amit kérsz: egy klip egy klip, és a hosszú v
 Публикация делает ровно то, что вы просите: один клип значит один клип, а длинное видео тоже можно отменить.
 
 ### Исправления
+- Если диск заполнен, SharkyClips говорит об этом простыми словами. Раньше при сохранении правки было видно только «Internal Server Error».
 - Клип, который вы удлинили или вырезали вручную и сразу публикуете, уходит только после проверки новой части на ругательства. Если SharkyClips закроется в это время, проверка продолжится при следующем запуске, а старая версия клипа никогда не отправится.
 - Клип или длинное видео никогда не загружается на YouTube дважды. Такое могло случиться, если в первые секунды после загрузки SharkyClips закрывался или пропадал интернет.
 - «Опубликовать только этот клип» отправляет этот клип и больше ничего. Раньше длинное видео уходило вместе с ним, если он был единственным отмеченным.
@@ -144,6 +152,7 @@ A megosztás pontosan azt teszi, amit kérsz: egy klip egy klip, és a hosszú v
 المشاركة تفعل ما تطلبه بالضبط: مقطع واحد يعني مقطعًا واحدًا، ويمكن التراجع عن الفيديو الطويل أيضًا.
 
 ### إصلاحات
+- عندما يمتلئ القرص، يقول SharkyClips ذلك بكلمات واضحة. كان حفظ التعديل يعرض سابقًا "Internal Server Error" فقط.
 - المقطع الذي تطيله أو تقصه يدويًا وتشاركه فورًا لا يخرج إلا بعد فحص جزئه الجديد بحثًا عن الشتائم. إذا أُغلق SharkyClips في هذه الأثناء، يستمر الفحص عند التشغيل التالي، ولا تُرسل النسخة القديمة من المقطع أبدًا.
 - لا يُرفع المقطع أو الفيديو الطويل إلى YouTube مرتين أبدًا. كان ذلك ممكنًا إذا أُغلق SharkyClips أو انقطع الإنترنت في الثواني القليلة بعد الرفع مباشرة.
 - زر «شارك هذا المقطع فقط» يرسل هذا المقطع ولا شيء غيره. كان الفيديو الطويل يذهب معه إذا كان المقطع الوحيد المحدد.
@@ -161,6 +170,7 @@ A megosztás pontosan azt teszi, amit kérsz: egy klip egy klip, és a hosszú v
 分享完全按你的要求来：一个片段就是一个片段，长视频也可以撤销。
 
 ### 修复
+- 磁盘已满时，SharkyClips 会用简单的话告诉你。以前保存修改时只显示“Internal Server Error”。
 - 如果你把片段加长或手动剪出片段后马上分享，要等新的部分检查完脏话后才会发出。如果 SharkyClips 在这期间关闭，下次启动时会继续检查，也绝不会发出片段的旧版本。
 - 片段或长视频绝不会在 YouTube 上传两次。以前，如果在上传刚完成的几秒内关闭 SharkyClips 或断网，就可能发生这种情况。
 - “只分享这个片段”只会发送这个片段。以前如果它是唯一勾选的片段，长视频也会一起发出去。
@@ -178,6 +188,7 @@ A megosztás pontosan azt teszi, amit kérsz: egy klip egy klip, és a hosszú v
 共有は頼んだとおりに動きます。1 本のクリップなら 1 本だけ。長い動画も取り消せます。
 
 ### 修正
+- ディスクがいっぱいのとき、SharkyClips がわかりやすい言葉で知らせます。以前は、変更を保存すると「Internal Server Error」とだけ表示されていました。
 - クリップを長くしたり手で切り出したりしてすぐに共有すると、新しい部分の悪い言葉の確認が終わってから送られます。途中で SharkyClips が閉じても、次の起動で確認が続き、クリップの古い版が送られることはありません。
 - クリップや長い動画が YouTube に 2 回アップロードされることはなくなりました。以前は、アップロード直後の数秒間に SharkyClips が閉じたりインターネットが切れたりすると、起こることがありました。
 - 「このクリップだけを共有」は、そのクリップだけを送ります。以前は、選んだクリップがそれだけのとき、長い動画も一緒に送られていました。
@@ -195,6 +206,7 @@ A megosztás pontosan azt teszi, amit kérsz: egy klip egy klip, és a hosszú v
 Udostępnianie robi dokładnie to, o co prosisz: jeden klip to jeden klip, a długi film też można cofnąć.
 
 ### Poprawki
+- Gdy dysk jest pełny, SharkyClips mówi o tym prostymi słowami. Wcześniej przy zapisywaniu zmiany widać było tylko "Internal Server Error".
 - Klip, który wydłużysz lub wytniesz ręcznie i od razu udostępnisz, wychodzi dopiero po sprawdzeniu nowej części pod kątem przekleństw. Jeśli SharkyClips w tym czasie się zamknie, sprawdzanie trwa dalej przy następnym uruchomieniu, a stara wersja klipu nigdy nie zostanie wysłana.
 - Klip ani długi film nigdy nie trafi na YouTube dwa razy. Mogło się tak stać, gdy w ciągu kilku sekund tuż po wysłaniu SharkyClips został zamknięty albo zniknął internet.
 - "Udostępnij tylko ten klip" wysyła ten klip i nic więcej. Wcześniej długi film szedł razem z nim, gdy był to jedyny zaznaczony klip.
