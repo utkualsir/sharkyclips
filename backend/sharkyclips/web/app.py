@@ -701,9 +701,49 @@ def submit_upload(project_id: str, cid: str, body: dict, job_id: str | None = No
 
         project = get_project(project_id)
         live = state.live_upload(project, cid)
-        if live:  # e.g. the other A/B variant was uploaded meanwhile
+        if live and not live.get("finishing"):  # e.g. the other A/B variant was uploaded meanwhile
             raise SharkyClipsError("This clip is already on YouTube: SharkyClips uploads each clip once.",
                                    f"It is here: {live.get('url')}", user_fix=True)
+
+        # The video is written down the moment it is up, marked "finishing"; the rest (cover, plan, notice) comes after.
+        # An app closed in between goes on from here: written down last, the clip went up a second time (2026-12-28).
+        entry = live or _send(job, project)
+        vid = entry["video_id"]
+        requested, short = entry["requested_privacy"], entry["short"]
+        got = entry["privacy"]
+        thumb_note = None
+        if thumb != "none" and not youtube.thumbnail_fits():
+            thumb_note = "No custom thumbnail today: Google's API quota for thumbnails is used up."
+        elif thumb != "none":
+            jobs.update(job, stage="thumbnail", progress=None)
+            try:
+                img = _thumbnail_file(project, cid, cand, thumb, str(body.get("title") or "") or None)
+                youtube.set_thumbnail(vid, img)
+            except SharkyClipsError as exc:  # the video is up; a missing thumbnail is only a note
+                thumb_note = exc.message + (f" {exc.hint}" if exc.hint else "")
+            except Exception as exc:  # noqa: BLE001 - no internet right now (requests' own errors): a note too
+                thumb_note = f"The cover didn't reach YouTube ({type(exc).__name__})."
+        entry.update(thumbnail_error=thumb_note)
+        if plan_key:
+            from . import publishing
+
+            entry.update(publishing.on_uploaded(plan_key, entry, body) or {})
+        entry.pop("finishing", None)
+        state.patch_upload(project, cid, vid, {**{k: entry.get(k) for k in ("thumbnail_error", "playlist_error") if k in entry},
+                                               "finishing": False})
+        try:  # 1.2.68: "Shared to YouTube ✓" (or "uploaded as private") + the upload history
+            from . import shareevents
+
+            forced_private = got == "private" and requested in ("public", "unlisted") and not entry["publish_at"]
+            shareevents.shared(project, cid, "youtube", entry["url"], video_id=vid, private=forced_private,
+                               title=entry["title"], short=short, out_at=entry["publish_at"])
+        except Exception:  # noqa: BLE001 - the upload is done; a notice never undoes it
+            pass
+        return {**entry, "clip_id": cid}
+
+    def _send(job: Job, project: Project) -> dict:
+        """The upload itself -> its record, already saved."""
+        from .. import youtube
 
         send = path
         fixed: list[str] = []
@@ -717,16 +757,6 @@ def submit_upload(project_id: str, cid: str, body: dict, job_id: str | None = No
         vid = video.get("id")
         if not vid:
             raise SharkyClipsError("YouTube didn't return a video ID.")
-        thumb_note = None
-        if thumb != "none" and not youtube.thumbnail_fits():
-            thumb_note = "No custom thumbnail today: Google's API quota for thumbnails is used up."
-        elif thumb != "none":
-            jobs.update(job, stage="thumbnail", progress=None)
-            try:
-                img = _thumbnail_file(project, cid, cand, thumb, str(body.get("title") or "") or None)
-                youtube.set_thumbnail(vid, img)
-            except SharkyClipsError as exc:  # the video is up; a missing thumbnail is only a note
-                thumb_note = exc.message + (f" {exc.hint}" if exc.hint else "")
         st = video.get("status") or {}
         requested = yt["status"]["privacyStatus"]
         got = st.get("privacyStatus") or requested
@@ -741,27 +771,13 @@ def submit_upload(project_id: str, cid: str, body: dict, job_id: str | None = No
         entry = {"video_id": vid, "url": link, "short": short, "title": yt["snippet"]["title"],
                  "privacy": got, "requested_privacy": requested,
                  "publish_at": yt["status"].get("publishAt"), "file": path.name, "uploaded_at": state.now_iso(),
-                 "made_for_kids": yt["status"]["selfDeclaredMadeForKids"], "thumbnail_error": thumb_note,
-                 "format_fixed": fixed or None, **hook}
+                 "made_for_kids": yt["status"]["selfDeclaredMadeForKids"], "thumbnail_error": None,
+                 "format_fixed": fixed or None, "finishing": True, **hook}
         if ai_voice["dub"]:  # kept when the description is edited later (Library)
             entry["ai_voice"] = ai_voice
         state.save_upload(project, cid, entry)
-        if plan_key:
-            from . import publishing
-
-            extra = publishing.on_uploaded(plan_key, entry, body)
-            if extra:
-                state.patch_upload(project, cid, vid, extra)
-                entry.update(extra)
-        try:  # 1.2.68: "Shared to YouTube ✓" (or "uploaded as private") + the upload history
-            from . import shareevents
-
-            forced_private = got == "private" and requested in ("public", "unlisted") and not yt["status"].get("publishAt")
-            shareevents.shared(project, cid, "youtube", entry["url"], video_id=vid, private=forced_private,
-                               title=entry["title"], short=short, out_at=entry["publish_at"])
-        except Exception:  # noqa: BLE001 - the upload is done; a notice never undoes it
-            pass
-        return {**entry, "clip_id": cid}
+        youtube.upload_recorded(key)
+        return entry
 
     params = {"clip_id": cid, "rank": cand["rank"], "body": body, "duration": cand["duration"],
               "title": yt["snippet"]["title"], "file": path.name, "size_bytes": path.stat().st_size,
@@ -797,7 +813,7 @@ def api_ai_voice(project_id: str, cid: str, source: str = "clip") -> dict:
 def _never_twice(project: Project, cid: str, job_id: str | None) -> None:
     """A clip goes to YouTube once: not again, and not its other A/B variant."""
     live = state.live_upload(project, cid)
-    if live:
+    if live and not live.get("finishing"):  # (cut off right after the upload: the job goes on with the cover and the plan)
         raise SharkyClipsError("This clip is already on YouTube: SharkyClips uploads each clip once.",
                                f"It is here: {live.get('url')} (the A/B test compares hook styles across different clips).",
                                user_fix=True)

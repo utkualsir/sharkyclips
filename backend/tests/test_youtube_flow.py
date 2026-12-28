@@ -148,7 +148,9 @@ def test_resumable_upload_in_chunks(http, tmp_path):
     assert out["id"] == "VID1" and progress[-1] == 1.0 and 0 < progress[0] < 1
     ranges = [c[2]["headers"]["Content-Range"] for c in fake.calls[1:]]
     assert ranges == [f"bytes 0-{youtube.CHUNK - 1}/{size}", f"bytes {youtube.CHUNK}-{size - 1}/{size}"]
-    assert "p:c01" not in youtube._sessions()  # finished: the session is forgotten
+    assert youtube.upload(path, {}, key="p:c01")["id"] == "VID1"  # not written down yet: the same video, nothing sent
+    youtube.upload_recorded("p:c01")
+    assert "p:c01" not in youtube._sessions()  # written down: the session is forgotten
     assert youtube.uploads_used() == 1
 
 

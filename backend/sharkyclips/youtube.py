@@ -1049,19 +1049,36 @@ def _sessions() -> dict:
     return _read("sessions.json") or {}
 
 
-def _save_session(key: str, uri: str | None) -> None:
+def _save_session(key: str, uri: str | None, done: dict | None = None) -> None:
     with _lock:
         s = {k: v for k, v in _sessions().items() if time.time() - v.get("created", 0) < 6 * 86400}
         if uri:
-            s[key] = {"uri": uri, "created": time.time()}
+            s[key] = {"uri": uri, "created": time.time(), **({"done": done} if done else {})}
         else:
             s.pop(key, None)
         _write("sessions.json", s)
 
 
+def upload_recorded(key: str) -> None:
+    """The caller wrote the finished upload down: its session is no longer needed."""
+    _save_session(key, None)
+
+
 def upload(path: Path, body: dict, key: str, on_progress: Callable[[float], None] | None = None,
            checkpoint: Callable[[], None] | None = None) -> dict:
-    """Resumable upload. `key` identifies this upload (restart = continue). Returns the video."""
+    """Resumable upload. `key` identifies this upload (restart = continue). Returns the video.
+
+    The session stays until the caller has written the video down and calls `upload_recorded(key)`: an app closed
+    in between gets the same video back, never a second one (2026-12-28)."""
+    try:
+        return _upload(path, body, key, on_progress, checkpoint)
+    except _http().RequestException as exc:  # no internet before the first byte: tried again later, like any network trouble
+        raise _err("The upload kept failing (network or YouTube trouble).",
+                   "Retry it from the queue; it continues where it stopped.", reason="network") from exc
+
+
+def _upload(path: Path, body: dict, key: str, on_progress: Callable[[float], None] | None,
+            checkpoint: Callable[[], None] | None) -> dict:
     requests = _http()
     size = path.stat().st_size
     mime = {".mp4": "video/mp4", ".mov": "video/quicktime", ".webm": "video/webm"}.get(path.suffix.lower(),
@@ -1069,15 +1086,24 @@ def upload(path: Path, body: dict, key: str, on_progress: Callable[[float], None
     saved = _sessions().get(key)
     uri = saved["uri"] if saved else None
     offset = 0
+    if saved and saved.get("done"):  # it was up already when the app closed
+        return saved["done"]
     if uri:  # ask how much arrived before the restart
-        res = requests.put(uri, headers={"Authorization": f"Bearer {access_token()}", "Content-Length": "0",
-                                         "Content-Range": f"bytes */{size}"}, timeout=60)
+        for attempt in (1, 2):
+            res = requests.put(uri, headers={"Authorization": f"Bearer {access_token()}", "Content-Length": "0",
+                                             "Content-Range": f"bytes */{size}"}, timeout=60)
+            if res.status_code != 401 or attempt == 2:
+                break
+            _expire_access()
         if res.status_code in (200, 201):
-            _save_session(key, None)
+            _save_session(key, uri, _json(res))
             return _json(res)
         if res.status_code == 308:
             rng = res.headers.get("Range")
             offset = int(rng.split("-")[1]) + 1 if rng else 0
+        elif res.status_code >= 500 or res.status_code in (401, 429):  # "not now" doesn't say the upload is unknown
+            raise _err("The upload kept failing (network or YouTube trouble).",
+                       "Retry it from the queue; it continues where it stopped.", reason="network", status=res.status_code)
         else:
             uri = None
     if not uri:
@@ -1111,7 +1137,7 @@ def upload(path: Path, body: dict, key: str, on_progress: Callable[[float], None
             except requests.RequestException:
                 res = None
             if res is not None and res.status_code in (200, 201):
-                _save_session(key, None)
+                _save_session(key, uri, _json(res))
                 if on_progress:
                     on_progress(1.0)
                 return _json(res)
@@ -1136,7 +1162,7 @@ def upload(path: Path, body: dict, key: str, on_progress: Callable[[float], None
                 st = requests.put(uri, headers={"Authorization": f"Bearer {access_token()}", "Content-Length": "0",
                                                 "Content-Range": f"bytes */{size}"}, timeout=60)
                 if st.status_code in (200, 201):
-                    _save_session(key, None)
+                    _save_session(key, uri, _json(st))
                     return _json(st)
                 if st.status_code == 308:
                     rng = st.headers.get("Range")

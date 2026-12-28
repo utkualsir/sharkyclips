@@ -142,8 +142,12 @@ def submit_upload(project_id: str, job_id: str | None = None, attempt: int = 1) 
                 raise
         if not video.get("id"):
             raise SharkyClipsError("YouTube didn't return a video ID.")
+        # written down first, the cover after: closed in between, the next start never uploads it again (2026-12-28)
+        out = fullvideo.after_upload(project, video, body, {**draft, "retries": retries})
+        youtube.upload_recorded(key)
         note = None
         if cur.get("draft", {}).get("use_thumbnail", True) and draft.get("thumbnail"):
+            fullvideo.patch(project, thumbnail_error="The cover wasn't set: SharkyClips was closed right after the upload.")
             A.jobs.update(job, stage="thumbnail", progress=None)
             try:
                 from pathlib import Path
@@ -151,10 +155,10 @@ def submit_upload(project_id: str, job_id: str | None = None, attempt: int = 1) 
                 youtube.set_thumbnail(video["id"], Path(draft["thumbnail"]))
             except SharkyClipsError as exc:  # the video is up; the thumbnail is only a note
                 note = exc.message
-        out = fullvideo.after_upload(project, video, body, {**draft, "retries": retries})
-        longrender.keep_only(project, set())  # (the encoded parts were only for a faster next cut)
-        if note:
+            except Exception as exc:  # noqa: BLE001 - no internet right now (requests' own errors): a note too
+                note = f"The cover didn't reach YouTube ({type(exc).__name__})."
             fullvideo.patch(project, thumbnail_error=note)
+        longrender.keep_only(project, set())  # (the encoded parts were only for a faster next cut)
         return {"video_id": video["id"], "url": out["upload"]["url"], "publish_at": out["upload"]["publish_at"],
                 "locked": out["upload"]["locked"]}
 

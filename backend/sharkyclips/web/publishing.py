@@ -683,6 +683,8 @@ def on_uploaded(key: str, entry: dict, body: dict) -> dict:
             youtube.add_to_playlist(pl, entry["video_id"])
         except SharkyClipsError as exc:
             note = exc.message
+        except Exception as exc:  # noqa: BLE001 - no internet right now: the video is up, only the playlist is missing
+            note = f"The video isn't in its playlist yet ({type(exc).__name__})."
     P.patch(key, video_id=entry["video_id"], uploaded_at=entry.get("uploaded_at"), attempts=0, error=None,
             attention=False, next_try_at=None, now=False)
     return {"playlist_error": note} if note else {}
