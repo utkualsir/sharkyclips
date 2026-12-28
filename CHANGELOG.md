@@ -13,6 +13,7 @@ the UI language, English where a translation is missing.
 Sharing does exactly what you ask: one clip means one clip, and the long video has an Undo too.
 
 ### Fixed
+- A clip that you make longer, or cut by hand, and share at once goes out only after its new part was checked for swears. If SharkyClips closes in between, the check goes on at the next start, and the old version of the clip is never sent.
 - A clip or a long video never goes up to YouTube twice. It could, when SharkyClips was closed or the internet went away in the few seconds right after the upload.
 - "Share only this clip" sends that clip and nothing else. The long video went along when this clip was the only ticked one.
 - When only the long video goes to YouTube, you can press "Undo" for 10 seconds, like with clips.
@@ -26,6 +27,7 @@ Sharing does exactly what you ask: one clip means one clip, and the long video h
 Paylaşım tam olarak istediğinizi yapıyor: bir klip bir klip demek, uzun videoda da Geri al var.
 
 ### Düzeltmeler
+- Uzattığınız ya da elle kestiğiniz bir klibi hemen paylaşırsanız, klip ancak yeni kısmı küfür için denetlendikten sonra gider. Bu arada SharkyClips kapanırsa denetim bir sonraki açılışta sürer ve klibin eski hâli asla gönderilmez.
 - Bir klip ya da uzun video YouTube'a asla iki kez yüklenmez. Yükleme biter bitmez, o birkaç saniye içinde SharkyClips kapanır ya da internet kesilirse bu olabiliyordu.
 - "Sadece bu klibi paylaş" yalnızca o klibi gönderir. Seçili tek klip oysa uzun video da onunla gidiyordu.
 - YouTube'a yalnızca uzun video giderken de 10 saniye boyunca "Geri al"a basabilirsiniz, kliplerdeki gibi.
@@ -40,6 +42,7 @@ Paylaşım tam olarak istediğinizi yapıyor: bir klip bir klip demek, uzun vide
 Compartir hace justo lo que pides: un clip es un clip, y el vídeo largo también se puede deshacer.
 
 ### Correcciones
+- Un clip que alargas o cortas a mano y compartes enseguida sale solo después de revisar si hay palabrotas en la parte nueva. Si SharkyClips se cierra entretanto, la revisión sigue al abrirlo de nuevo, y nunca se envía la versión vieja del clip.
 - Un clip o un vídeo largo nunca se sube dos veces a YouTube. Podía pasar si SharkyClips se cerraba o se iba internet en los pocos segundos después de la subida.
 - "Compartir solo este clip" envía ese clip y nada más. Antes el vídeo largo iba también cuando era el único clip marcado.
 - Cuando solo va el vídeo largo a YouTube, puedes pulsar "Deshacer" durante 10 segundos, como con los clips.
@@ -56,6 +59,7 @@ Compartir hace justo lo que pides: un clip es un clip, y el vídeo largo tambié
 Compartilhar faz exatamente o que você pede: um clipe é um clipe, e o vídeo longo também pode ser desfeito.
 
 ### Correções
+- Um clipe que você alonga ou corta à mão e compartilha na hora só sai depois que a parte nova é verificada quanto a palavrões. Se o SharkyClips fechar nesse meio-tempo, a verificação continua ao abrir de novo, e a versão antiga do clipe nunca é enviada.
 - Um clipe ou um vídeo longo nunca vai duas vezes para o YouTube. Isso podia acontecer se o SharkyClips fosse fechado ou a internet caísse nos poucos segundos logo depois do envio.
 - "Compartilhar só este clipe" envia esse clipe e nada mais. Antes o vídeo longo ia junto quando esse era o único clipe marcado.
 - Quando só o vídeo longo vai para o YouTube, você pode apertar "Desfazer" durante 10 segundos, como nos clipes.
@@ -72,6 +76,7 @@ Compartilhar faz exatamente o que você pede: um clipe é um clipe, e o vídeo l
 Teilen macht genau, was du willst: Ein Clip ist ein Clip, und auch das lange Video lässt sich rückgängig machen.
 
 ### Behoben
+- Ein Clip, den du verlängerst oder von Hand schneidest und sofort teilst, geht erst raus, wenn der neue Teil auf Schimpfwörter geprüft ist. Schließt sich SharkyClips dazwischen, geht die Prüfung beim nächsten Start weiter, und die alte Version des Clips wird nie gesendet.
 - Ein Clip oder ein langes Video wird nie zweimal zu YouTube hochgeladen. Das konnte passieren, wenn SharkyClips in den wenigen Sekunden direkt nach dem Hochladen geschlossen wurde oder das Internet ausfiel.
 - "Nur diesen Clip teilen" schickt diesen Clip und sonst nichts. Das lange Video ging mit, wenn er der einzige ausgewählte Clip war.
 - Geht nur das lange Video zu YouTube, kannst du 10 Sekunden lang auf "Rückgängig" drücken, wie bei Clips.
@@ -88,6 +93,7 @@ Teilen macht genau, was du willst: Ein Clip ist ein Clip, und auch das lange Vid
 Le partage fait exactement ce que tu demandes : un clip, c'est un clip, et la vidéo longue peut aussi être annulée.
 
 ### Corrections
+- Un clip que tu allonges ou coupes à la main et partages aussitôt ne part qu'après la vérification des gros mots dans sa nouvelle partie. Si SharkyClips se ferme entre-temps, la vérification reprend au prochain démarrage, et l'ancienne version du clip n'est jamais envoyée.
 - Un clip ou une vidéo longue n'est jamais envoyé deux fois sur YouTube. Cela pouvait arriver si SharkyClips était fermé ou si internet coupait dans les quelques secondes juste après l'envoi.
 - "Partager seulement ce clip" envoie ce clip et rien d'autre. Avant, la vidéo longue partait aussi quand c'était le seul clip coché.
 - Quand seule la vidéo longue part sur YouTube, tu peux appuyer sur "Annuler" pendant 10 secondes, comme pour les clips.
@@ -104,6 +110,7 @@ Le partage fait exactement ce que tu demandes : un clip, c'est un clip, et la vi
 A megosztás pontosan azt teszi, amit kérsz: egy klip egy klip, és a hosszú videót is visszavonhatod.
 
 ### Javítások
+- Ha egy klipet meghosszabbítasz vagy kézzel vágsz ki, és rögtön megosztod, csak azután megy ki, hogy az új részében ellenőriztük a káromkodásokat. Ha közben bezárul a SharkyClips, az ellenőrzés a következő indításkor folytatódik, és a klip régi változata soha nem megy ki.
 - Egy klip vagy hosszú videó soha nem kerül fel kétszer a YouTube-ra. Ez akkor fordulhatott elő, ha a feltöltés utáni néhány másodpercben bezárult a SharkyClips, vagy megszakadt az internet.
 - A "Csak ezt a klipet osztom meg" csak azt a klipet küldi el. Eddig a hosszú videó is ment vele, ha ez volt az egyetlen bejelölt klip.
 - Ha csak a hosszú videó megy a YouTube-ra, 10 másodpercig megnyomhatod a "Visszavonás" gombot, mint a klipeknél.
@@ -120,6 +127,7 @@ A megosztás pontosan azt teszi, amit kérsz: egy klip egy klip, és a hosszú v
 Публикация делает ровно то, что вы просите: один клип значит один клип, а длинное видео тоже можно отменить.
 
 ### Исправления
+- Клип, который вы удлинили или вырезали вручную и сразу публикуете, уходит только после проверки новой части на ругательства. Если SharkyClips закроется в это время, проверка продолжится при следующем запуске, а старая версия клипа никогда не отправится.
 - Клип или длинное видео никогда не загружается на YouTube дважды. Такое могло случиться, если в первые секунды после загрузки SharkyClips закрывался или пропадал интернет.
 - «Опубликовать только этот клип» отправляет этот клип и больше ничего. Раньше длинное видео уходило вместе с ним, если он был единственным отмеченным.
 - Когда на YouTube идёт только длинное видео, 10 секунд можно нажать «Отменить», как с клипами.
@@ -136,6 +144,7 @@ A megosztás pontosan azt teszi, amit kérsz: egy klip egy klip, és a hosszú v
 المشاركة تفعل ما تطلبه بالضبط: مقطع واحد يعني مقطعًا واحدًا، ويمكن التراجع عن الفيديو الطويل أيضًا.
 
 ### إصلاحات
+- المقطع الذي تطيله أو تقصه يدويًا وتشاركه فورًا لا يخرج إلا بعد فحص جزئه الجديد بحثًا عن الشتائم. إذا أُغلق SharkyClips في هذه الأثناء، يستمر الفحص عند التشغيل التالي، ولا تُرسل النسخة القديمة من المقطع أبدًا.
 - لا يُرفع المقطع أو الفيديو الطويل إلى YouTube مرتين أبدًا. كان ذلك ممكنًا إذا أُغلق SharkyClips أو انقطع الإنترنت في الثواني القليلة بعد الرفع مباشرة.
 - زر «شارك هذا المقطع فقط» يرسل هذا المقطع ولا شيء غيره. كان الفيديو الطويل يذهب معه إذا كان المقطع الوحيد المحدد.
 - عندما يذهب الفيديو الطويل وحده إلى YouTube، يمكنك الضغط على «تراجع» خلال 10 ثوانٍ، كما في المقاطع.
@@ -152,6 +161,7 @@ A megosztás pontosan azt teszi, amit kérsz: egy klip egy klip, és a hosszú v
 分享完全按你的要求来：一个片段就是一个片段，长视频也可以撤销。
 
 ### 修复
+- 如果你把片段加长或手动剪出片段后马上分享，要等新的部分检查完脏话后才会发出。如果 SharkyClips 在这期间关闭，下次启动时会继续检查，也绝不会发出片段的旧版本。
 - 片段或长视频绝不会在 YouTube 上传两次。以前，如果在上传刚完成的几秒内关闭 SharkyClips 或断网，就可能发生这种情况。
 - “只分享这个片段”只会发送这个片段。以前如果它是唯一勾选的片段，长视频也会一起发出去。
 - 只有长视频发到 YouTube 时，你也可以在 10 秒内按“撤销”，和片段一样。
@@ -168,6 +178,7 @@ A megosztás pontosan azt teszi, amit kérsz: egy klip egy klip, és a hosszú v
 共有は頼んだとおりに動きます。1 本のクリップなら 1 本だけ。長い動画も取り消せます。
 
 ### 修正
+- クリップを長くしたり手で切り出したりしてすぐに共有すると、新しい部分の悪い言葉の確認が終わってから送られます。途中で SharkyClips が閉じても、次の起動で確認が続き、クリップの古い版が送られることはありません。
 - クリップや長い動画が YouTube に 2 回アップロードされることはなくなりました。以前は、アップロード直後の数秒間に SharkyClips が閉じたりインターネットが切れたりすると、起こることがありました。
 - 「このクリップだけを共有」は、そのクリップだけを送ります。以前は、選んだクリップがそれだけのとき、長い動画も一緒に送られていました。
 - 長い動画だけを YouTube に送るときも、クリップと同じように 10 秒間「取り消す」を押せます。
@@ -184,6 +195,7 @@ A megosztás pontosan azt teszi, amit kérsz: egy klip egy klip, és a hosszú v
 Udostępnianie robi dokładnie to, o co prosisz: jeden klip to jeden klip, a długi film też można cofnąć.
 
 ### Poprawki
+- Klip, który wydłużysz lub wytniesz ręcznie i od razu udostępnisz, wychodzi dopiero po sprawdzeniu nowej części pod kątem przekleństw. Jeśli SharkyClips w tym czasie się zamknie, sprawdzanie trwa dalej przy następnym uruchomieniu, a stara wersja klipu nigdy nie zostanie wysłana.
 - Klip ani długi film nigdy nie trafi na YouTube dwa razy. Mogło się tak stać, gdy w ciągu kilku sekund tuż po wysłaniu SharkyClips został zamknięty albo zniknął internet.
 - "Udostępnij tylko ten klip" wysyła ten klip i nic więcej. Wcześniej długi film szedł razem z nim, gdy był to jedyny zaznaczony klip.
 - Gdy na YouTube idzie tylko długi film, przez 10 sekund możesz nacisnąć "Cofnij", tak jak przy klipach.

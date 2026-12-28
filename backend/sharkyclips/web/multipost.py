@@ -742,11 +742,11 @@ def _varied_caption(project: Project, cand: dict, caption: str) -> str:
 def _source_info(project: Project, cid: str) -> dict:
     """Which file TikTok / Instagram get: the rendered 9:16 clip (ready / still rendering) or an
     export with the platform preset made first (clips that were never rendered)."""
-    from .easy import _render_jobs
+    from .easy import _render_jobs, waits_for_check
 
     j = _render_jobs(project.id).get(cid)
     clip = state.load_clips(project).get(cid)
-    if j is not None and j.status in ACTIVE:
+    if (j is not None and j.status in ACTIVE) or waits_for_check(project, cid):
         return {"kind": "rendering", "file": None}
     if clip and (project.dir / "clips" / clip["file"]).is_file() and not _clip_outdated(project, cid, clip):
         return {"kind": "clip", "file": str(project.dir / "clips" / clip["file"]), "stamp": clip.get("rendered_at")}
@@ -762,6 +762,10 @@ def _clip_outdated(project: Project, cid: str, clip: dict) -> bool:
 
         if bleep_stale(project, cid, clip):
             return True  # 1.2.122: made with the other "Bleep swears" choice: a fresh one, never this file
+        from .easy import current_cut
+
+        if not current_cut(project, _app()._cand(project, cid)):
+            return True  # made before you moved its start / end
     except Exception:  # noqa: BLE001 - can't tell: a fresh export, never a file that may have the wrong sound
         return True
     if "edit_fp" not in clip and "bleep_fp" not in clip:
@@ -872,7 +876,8 @@ def _youtube_start(project: Project, cand: dict, when: datetime | None, d: dict,
     if item is None:
         # a photo slideshow's one video is always sent as it is (it has no recording to cut it from again)
         ready = E.load(project)["easy"] or project.load_meta().get("kind") == "slideshow"
-        easy = ready and _source_info(project, cand["id"])["kind"] != "export"
+        # (a clip whose new part is still to be checked for swears goes out as its own render, after that check)
+        easy = ready and (WE.hold_for_check(project, cand["id"]) or _source_info(project, cand["id"])["kind"] != "export")
         item = WE._plan_meta(project, cand, E.clip_prefs(E.load(project), cand["id"])) if easy \
             else pub._item_for(project, cand["id"])
     meta = {**item["meta"], "title": youtube.clean_text(d["youtube"]["title"], 100),
@@ -1180,14 +1185,20 @@ def _file_for(project: Project, cid: str, platform: str, rec: dict, job: Job | N
         # resuming: exactly the bytes TikTok / Instagram already got; 1.2.47 file_fixed: the project
         # was deleted with "keep the posts", this is the video kept for this post
         return Path(rec["file"])
+    from .easy import hold_for_check
+
     A = _app()
-    src = _source_info(project, cid)
+
+    def source() -> dict:  # the swear check of a new part first, also one a restart lost
+        return {"kind": "rendering"} if hold_for_check(project, cid) else _source_info(project, cid)
+
+    src = source()
     while src["kind"] == "rendering":
         A.jobs.hurry_clip(project.id, cid)  # 1.2.108: before any analysis
         if job is not None:
             A.jobs.update(job, stage="waiting_render", progress=None)
         _wait(job, 3.0)
-        src = _source_info(project, cid)
+        src = source()
     if state.bleep_hold(project, cid):
         raise SharkyClipsError("A swear in this clip is still heard.",
                                "Listen to the clip (Bleep report), then press \"I checked it\".")

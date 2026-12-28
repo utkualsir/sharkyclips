@@ -287,6 +287,77 @@ def _checks_first(project: Project, ids: list[str]) -> bool:
     return False
 
 
+def _lost_check(project: Project, cid: str) -> bool:
+    """A clip that needs a new video, and nobody has listened to all of it: its strict swear check was only waiting in
+    the queue when the app closed (an edit that made it longer, a clip cut by hand; 2026-12-28), or hasn't come yet.
+    Starts it (True: the video follows). Once per clip and app start: a check that fails holds nothing back for ever."""
+    from .. import sample
+    from ..voices import swearscan
+    from .voices_api import submit_swearscan, unchecked
+
+    if os.environ.get("SHARKYCLIPS_LOST_CHECKS") == "0" or E.extras_settings()["swear_strict"] != "auto":  # (tests)
+        return False
+    jobs = _app().jobs
+    with _lost_lock:  # (the posts of one clip ask at the same moment: one check)
+        if cid in _own_pending.get(project.id, ()):
+            return _being_checked(project, cid)  # over: its video is next
+        if (sample.is_sample(project) or not project.transcript_path.is_file()
+                or (swearscan.keep_of(project) is None and not pipeline_busy(project.id))  # a project without a deep check
+                or jobs.cancelled_kind(project.id, "swearscan")  # you stopped it: that stays so
+                or any(j.kind == "swearscan" and not j.params.get("long") and cid in (j.params.get("clip_ids") or [cid])
+                       for j in jobs.for_project(project.id))
+                or not unchecked(project, cid)):
+            return False
+        if submit_swearscan(project.id, clip_ids=[cid]).status not in ACTIVE:
+            return False
+        with _own_lock:
+            _own_pending.setdefault(project.id, set()).add(cid)
+    return True
+
+
+def _being_checked(project: Project, cid: str) -> bool:
+    return any(x.kind in ("voices", "swearscan") and x.status in ACTIVE and not x.params.get("long")
+               and cid in (x.params.get("clip_ids") or []) for x in _app().jobs.for_project(project.id))
+
+
+def current_cut(project: Project, cand: dict) -> bool:
+    """The clip's video shows the range you chose (one with no range written down, or a video from photos: yes)."""
+    clip = state.load_clips(project).get(cand["id"])
+    if has_video(project, clip) and (clip.get("start") is None or clip.get("end") is None
+                                     or project.load_meta().get("kind") == "slideshow"):
+        return True
+    return _same_cut(project, clip, cand, state.load_review(project))
+
+
+def waits_for_check(project: Project, cid: str) -> bool:
+    """The clip was edited / cut by hand / found just now, and its new video waits for the swear check."""
+    if cid in _own_pending.get(project.id, ()):
+        return True
+    return _being_checked(project, cid) and not current_cut(project, _app()._cand(project, cid))
+
+
+def hold_for_check(project: Project, cid: str) -> bool:
+    """A share asks: may a file of this clip be made / sent now? True = wait, its swear check comes first (here it goes
+    before any analysis). A check that is over: the clip's own render starts at once, never the video from before the edit."""
+    A = _app()
+    pending = cid in _own_pending.get(project.id, ())
+    if _being_checked(project, cid):
+        if pending or not current_cut(project, A._cand(project, cid)):
+            A.jobs.hurry_clip(project.id, cid)
+            return True
+        return False
+    if pending:
+        with _own_lock:
+            _own_pending.get(project.id, set()).discard(cid)
+        ensure_renders(project, auto=False, only=cid, explicit=True)
+        A.jobs.hurry_clip(project.id, cid)
+        return cid in _own_pending.get(project.id, ())
+    if not current_cut(project, A._cand(project, cid)) and _lost_check(project, cid):
+        A.jobs.hurry_clip(project.id, cid)
+        return True
+    return False
+
+
 def _ensure_renders(project: Project, auto: bool, only: str | None, explicit: bool,
                     keep_existing: bool = False, front: bool = False) -> list[str]:
     A = _app()
@@ -336,6 +407,8 @@ def _ensure_renders(project: Project, auto: bool, only: str | None, explicit: bo
             continue
         if not explicit and A.jobs.is_cancelled("render", project.id, f"render:{project.id}:{c['id']}"):
             continue  # the user cancelled it: only they start it again
+        if not _same_cut(project, clips.get(c["id"]), c, review) and _lost_check(project, c["id"]):
+            continue  # its video follows the check
         job = A.submit_render_clip(project.id, c["id"], opts, hook, {"easy": True}, front=front)
         if not job.blocked:
             out.append(c["id"])
@@ -498,21 +571,16 @@ def clip_step(project: Project, cand: dict) -> tuple[str, dict]:
     # 1.2.108: what this clip still waits for (its swear check, its render) goes before any analysis
     A, cid = _app(), cand["id"]
     A.jobs.hurry_clip(project.id, cid)
-    if cid in _own_pending.get(project.id, ()):  # edited / made by hand just now: never the old video
-        if not any(x.kind in ("voices", "swearscan") and x.status in ACTIVE and cid in (x.params.get("clip_ids") or [])
-                   for x in A.jobs.for_project(project.id)):
-            with _own_lock:
-                _own_pending.get(project.id, set()).discard(cid)
-            ensure_renders(project, auto=False, only=cid, explicit=True)
-            A.jobs.hurry_clip(project.id, cid)
-        else:
-            return "wait", {"reason": "render"}
+    if hold_for_check(project, cid):  # edited / made by hand just now: never the old video
+        return "wait", {"reason": "render"}
     j = _render_jobs(project.id).get(cand["id"])
     if j is not None and j.status in ACTIVE:
         return "wait", {"reason": "render"}
     clip = state.load_clips(project).get(cand["id"])
-    if clip and (project.dir / "clips" / clip["file"]).is_file() and bleep_stale(project, cid, clip):
-        ensure_renders(project, auto=False, only=cid, explicit=True)  # 1.2.122: never the file with the old sound
+    if clip and (project.dir / "clips" / clip["file"]).is_file() and (
+            bleep_stale(project, cid, clip) or not current_cut(project, cand)):
+        # 1.2.122: never the file with the old sound; 2026-12-28: nor the one from before your cut (closed in between)
+        ensure_renders(project, auto=False, only=cid, explicit=True)
         A.jobs.hurry_clip(project.id, cid)
         j = _render_jobs(project.id).get(cid)  # no render started -> the watchdog says so
         return "wait", {"reason": "render" if j is not None and j.status in ACTIVE else "render_missing"}
@@ -815,6 +883,7 @@ _installed: list = []
 # their render, by project id. In memory: after a restart, opening the project renders them.
 _own_pending: dict[str, set[str]] = {}
 _own_lock = threading.Lock()
+_lost_lock = threading.Lock()
 
 
 _own_ai_later: dict[str, set[str]] = {}  # 1.2.85: "Let the AI write" asked before the clips were found

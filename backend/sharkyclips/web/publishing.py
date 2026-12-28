@@ -475,6 +475,10 @@ def next_step(project: Project, cand: dict, item: dict) -> tuple[str, dict]:
         from .easy import clip_step
 
         return clip_step(project, cand)
+    from .easy import hold_for_check
+
+    if hold_for_check(project, cand["id"]):  # its new part is checked for swears first
+        return "wait", {"reason": "render"}
     prep = dict(item.get("prep") or {})
     base = _prep_sig(project, cand, meta, "base")
     sig = P.signature(base, "export")
