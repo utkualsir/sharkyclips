@@ -257,6 +257,7 @@ def test_resumable_upload_survives_a_failed_chunk(tmp_path, monkeypatch):
     assert res["id"] == "VID123" and bytes(got) == video.read_bytes()
     assert progress[-1] == 1.0
     assert youtube.uploads_used() == 1 and youtube.quota_used() == 0  # its own bucket
+    youtube.upload_recorded("k1")  # (kept until the caller has written the video down: test_upload_once.py)
     assert "k1" not in youtube._sessions()
     youtube._forget_token()
 
