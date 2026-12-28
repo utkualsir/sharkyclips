@@ -21,8 +21,9 @@ from fake_tiktok_studio import FakeStudio, ahead  # noqa: E402
 from sharkyclips import config, platforms as PF, tiktok_browser as TB  # noqa: E402
 from test_publishing import cfg  # noqa: E402,F401 - fixture
 
-ENV = {"SHARKYCLIPS_TT_HEADLESS": "1", "SHARKYCLIPS_TT_PACE": "0.01,0.03", "SHARKYCLIPS_TT_TYPE_MS": "0,2",
-       "SHARKYCLIPS_TT_TIMEOUT_SCALE": "0.15"}
+ENV = {"SHARKYCLIPS_TT_HEADLESS": "1", "SHARKYCLIPS_TT_PACE": "0.01,0.03", "SHARKYCLIPS_TT_TYPE_MS": "0,2"}
+# The app's own time limits (no SHARKYCLIPS_TT_TIMEOUT_SCALE): at 0.15 a page had 4.5 s to open and a click 1.2 s, which a
+# busy macOS runner missed. Only a test that waits for something that never comes shortens them (`short_waits`).
 
 CAPTION = ("Akali'yle kaçırılan combo suçlu kanka mıydı?\n\nTakım savaşında her şey ters gitti.\n\n"
            "#lol #leagueoflegends #oyun #shorts\n\nYouTube: https://youtube.com/@democreator · Instagram @democreator48")
@@ -32,22 +33,27 @@ CAPTION = ("Akali'yle kaçırılan combo suçlu kanka mıydı?\n\nTakım savaş�
 def studio():
     s = FakeStudio().start()
     env = {**ENV, "SHARKYCLIPS_TT_STUDIO": s.url}
-    old = {k: os.environ.get(k) for k in env}
-    os.environ.update(env)
-    try:
-        with TB._Session() as sess:  # logs the fake account in (a cookie in the profile)
-            sess.page.goto(s.url + "/__autologin")
-            assert sess.session_cookie()
-    except TB.Blocked as exc:  # no Chrome / Edge / Chromium on this machine
-        s.stop()
-        for k, v in old.items():
-            os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
-        pytest.skip(f"no browser: {exc.message} {exc.hint}")
-    TB._save(logged_in=True, username="fakeuser", login_at=time.time(), checked_at=time.time(), blocked=None)
-    yield s
-    s.stop()
-    for k, v in old.items():
-        os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+    # MonkeyPatch.context puts the environment back whatever happens in here: a login that failed left the fake
+    # address behind, and the share tests after it opened 127.0.0.1 instead of tiktok.com (macOS, 2026-12-27)
+    with pytest.MonkeyPatch.context() as mp:
+        for k, v in env.items():
+            mp.setenv(k, v)
+        try:
+            try:
+                with TB._Session() as sess:  # logs the fake account in (a cookie in the profile)
+                    sess.page.goto(s.url + "/__autologin")
+                    assert sess.session_cookie()
+            except TB.Blocked as exc:  # no Chrome / Edge / Chromium on this machine
+                pytest.skip(f"no browser: {exc.message} {exc.hint}")
+            TB._save(logged_in=True, username="fakeuser", login_at=time.time(), checked_at=time.time(), blocked=None)
+            yield s
+        finally:
+            s.stop()
+
+
+@pytest.fixture
+def short_waits(monkeypatch):
+    monkeypatch.setenv("SHARKYCLIPS_TT_TIMEOUT_SCALE", "0.15")
 
 
 @pytest.fixture
@@ -145,7 +151,7 @@ def test_upload_failure_stops(fresh, video, tmp_path):
     assert fresh.posts == []
 
 
-def test_changed_ui_stops_instead_of_guessing(fresh, video, tmp_path):
+def test_changed_ui_stops_instead_of_guessing(fresh, video, tmp_path, short_waits):
     fresh.mode = "uichanged"
     with pytest.raises(TB.Blocked) as e:
         TB.post(video, CAPTION, shots_dir=tmp_path)

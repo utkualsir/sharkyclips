@@ -461,7 +461,9 @@ def test_job_list_and_governor_never_deadlock(tmp_path):
             got = []
             q = threading.Thread(target=lambda: got.append(jm.list()), daemon=True)
             q.start()
-            q.join(2.0)
+            # a deadlock never ends, so a long wait finds it just as well; 2 s was missed once on an overloaded macOS
+            # runner, where the thread saving without a break (unlike the app) got the lock again and again
+            q.join(30.0)
             assert got, "the job list stopped answering (governor / job list deadlock)"
             answers += 1
         stop.set()
