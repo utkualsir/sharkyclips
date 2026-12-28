@@ -561,6 +561,36 @@ def test_the_policy_names_the_opening_mark_on_the_new_address_only(site, web):
         assert "session storage" not in section(old, code), code
 
 
+def _ld_dates(node):
+    """Every date in a page's structured data: (type.property, value). By the property's name, so a date in any other form counts too."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if isinstance(v, str) and (re.search(r"(Date|date[A-Z]\w*|Until|validFrom|validThrough|expires)$", k) or re.match(r"\d{4}-\d\d", v)):
+                yield f"{node.get('@type')}.{k}", v
+            else:
+                yield from _ld_dates(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from _ld_dates(v)
+
+
+def test_dates_for_search_engines_carry_time_and_time_zone(web):
+    """Google Search Console, 2026-12-28: "Datetime property 'uploadDate' is missing a time zone". On every page of sharkyclips.com
+    (the old address keeps the day alone: it stays as it was reviewed)."""
+    import json
+    from datetime import datetime
+
+    found = []
+    for name, html in _pages(web[1]).items():
+        for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S):
+            for what, value in _ld_dates(json.loads(block)):
+                assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(Z|[+-]\d\d:\d\d)", value), (name, what, value)
+                assert datetime.fromisoformat(value) <= datetime.now().astimezone(), (name, what, value)
+                found.append((name, what))
+    homes = ["index.html", *(f"{x[0]}/index.html" for x in web[0].LANGS if x[0] != "en")]
+    assert len(homes) == 12 and sorted(found) == sorted((n, "VideoObject.uploadDate") for n in homes)
+
+
 def test_the_app_links_to_the_new_address_and_signs_in_at_the_old_one():
     from sharkyclips import assist, official
 

@@ -70,6 +70,8 @@ DEMO_CUES = [(0.0, 3.5), (3.5, 7.5), (7.5, 13.5), (13.5, 19.5), (19.5, 25.0), (2
 RESULTS = 6
 DEMO_SIZE = (1280, 720)
 DEMO_DATE = "2026-11-28"
+# sharkyclips.com only (the old address stays as it is): Google wants the time and the time zone too
+DEMO_DATETIME = f"{DEMO_DATE}T12:00:00+03:00"
 # the comparison table (home page): official pages only, read on this date (docs/phase-d7.md lists the quotes)
 COMPARE_CHECKED = "2026-11-28"
 COMPARE_SOURCES = [
@@ -751,7 +753,7 @@ def page_index(code: str, texts: dict) -> str:
                             "inLanguage": next(x[2] for x in LANGS if x[0] == code)},
           {"@context": "https://schema.org", "@type": "VideoObject", "name": h["demo_alt"], "description": h["demo_cap"],
            "thumbnailUrl": BASE + "img/demo-poster.webp", "contentUrl": BASE + "img/demo.mp4",
-           "uploadDate": DEMO_DATE, "duration": f"PT{round(DEMO_CUES[-1][1])}S"}]
+           "uploadDate": DEMO_DATETIME if SITE == "web" else DEMO_DATE, "duration": f"PT{round(DEMO_CUES[-1][1])}S"}]
     return document(code, "index", texts, h["title"], strip_tags(h["desc"]), body, ld)
 
 
