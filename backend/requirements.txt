@@ -13,7 +13,7 @@ sherpa-onnx>=2.0.3,!=2.0.4  # laughter / shouting detection (small ONNX audio-ev
 # Apple Silicon (M1/M2/M3/M4...) only:
 mlx-whisper>=0.4.3; platform_system == "Darwin" and platform_machine == "arm64"
 # Phase 5 - web UI + 9:16 rendering
-fastapi>=0.168.4
+fastapi>=0.168.5
 opentelemetry-api>=1.46.2  # 1.2.52: CVE-2026-126360 (pulled in by fastapi)
 uvicorn>=0.58.0
 opencv-python-headless>=4.14.0.94,<5   # facecam detection: 5.x dropped CascadeClassifier + the bundled face model (1.2.83, PR #33)
@@ -36,8 +36,8 @@ playwright>=1.66.1
 pillow>=13.0.0              # via matplotlib, pystray, rapidocr
 pycryptodomex>=3.24.2       # via yt-dlp[default]
 curl-cffi>=0.17.1           # via yt-dlp[curl-cffi] (PYSEC-2026-2431)
-httpx2>=2.18.1              # via huggingface_hub (faster-whisper)
-httpcore2>=2.18.1           # via httpx2
+httpx2>=2.18.2              # via huggingface_hub (faster-whisper)
+httpcore2>=2.18.2           # via httpx2
 bottle>=0.13.5              # via pywebview (PYSEC-2022-227, PYSEC-2021-129)
 anyio>=4.16.0               # via fastapi / starlette
 certifi>=2026.11.20         # via requests
