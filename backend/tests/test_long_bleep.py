@@ -35,7 +35,6 @@ def swearing(app_project):  # noqa: F811
     write_json_atomic(p.dir / "transcript.json", tr)
     write_json_atomic(p.dir / "highlights.json", {"created_at": "x", "candidates": [
         {"id": "c01", "start": 38.0, "end": 46.0, "peak": 41.5, "rank": 1, "reasons": [], "hype_score": 60}]})
-    E.save(p, easy=True)
     return p, c, A
 
 
@@ -180,23 +179,26 @@ def test_locked_once_it_is_on_youtube(swearing, yt):  # noqa: F811
 
 def test_without_bleeps_the_swear_check_holds_nothing_up(swearing, monkeypatch):
     p, c, _A = swearing
-    listening, fake = threading.Event(), swearscan.run_scan
+    listening, fake, stopped = threading.Event(), swearscan.run_scan, []
 
     def slow(project, ranges=None, merge=False, on_progress=None, **kw):
         listening.set()
         end = time.time() + 30
         while time.time() < end:  # (a check that takes minutes)
-            on_progress("rechecking", 0.1)
+            try:
+                on_progress("rechecking", 0.1)
+            except longrender.Yielded:
+                stopped.append(1)
+                raise
             time.sleep(0.05)
         return fake(project, ranges=ranges, merge=merge)
 
     monkeypatch.setattr(swearscan, "run_scan", slow)
     c.post(f"/api/projects/{p.id}/long/make", json={})
     _until(listening.is_set)
-    t0 = time.time()
     assert _bleep(c, p, False).status_code == 200
-    v = _ready(c, p)
-    assert time.time() - t0 < 28 and not v["bleep"]["on"] and c.heard == [] and _tone(p) < 0.05
+    v = _ready(c, p)  # (no clock: a slow Mac needs a minute for the encode alone)
+    assert stopped and not v["bleep"]["on"] and c.heard == [] and _tone(p) < 0.05
     # bleeps on again: now the parts nobody listened to are checked first
     monkeypatch.setattr(swearscan, "run_scan", fake)
     _bleep(c, p, True)
