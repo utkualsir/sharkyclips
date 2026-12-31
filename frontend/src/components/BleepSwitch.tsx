@@ -31,6 +31,43 @@ export function BleepSwitch({
   title?: string;
   onChanged?: (on: boolean) => void;
 }) {
+  return (
+    <BleepLine
+      on={on}
+      shared={shared}
+      disabled={disabled}
+      compact={compact}
+      title={title}
+      testId={compact ? "sh-bleep" : "ces-bleep"}
+      save={async (v) => {
+        await easyApi.edit(pid, cid, { bleep: v });
+        onChanged?.(v);
+      }}
+    />
+  );
+}
+
+/** The switch itself, the same for a clip and for the long video (LongVideo.tsx). */
+export function BleepLine({
+  on,
+  shared,
+  disabled,
+  compact,
+  title,
+  locked,
+  testId,
+  save,
+}: {
+  on: boolean;
+  shared?: boolean;
+  disabled?: boolean;
+  compact?: boolean;
+  title?: string;
+  /** why it can't be changed any more (one sentence, always in sight) */
+  locked?: string | null;
+  testId: string;
+  save: (on: boolean) => Promise<unknown>;
+}) {
   const { t } = useI18n();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
@@ -44,12 +81,11 @@ export function BleepSwitch({
     setBusy(true);
     setMine(v);
     try {
-      await easyApi.edit(pid, cid, { bleep: v });
+      await save(v);
       if (compact && (!v || shared)) {
         toast({ kind: "info", text: shared ? t("bleep.shared_note") : t("bleep.off_note"), hint: shared && !v ? t("bleep.off_note") : undefined });
       }
       shareChanged();
-      onChanged?.(v);
     } catch (e) {
       setMine(null);
       const err = e as { message?: string; hint?: string };
@@ -60,13 +96,18 @@ export function BleepSwitch({
   };
 
   return (
-    <div className={`toggle-line bleep-line${compact ? " is-compact" : ""}`} data-testid={compact ? "sh-bleep" : "ces-bleep"} data-on={value ? "1" : "0"}>
+    <div className={`toggle-line bleep-line${compact ? " is-compact" : ""}`} data-testid={testId} data-on={value ? "1" : "0"}>
       <span>
         <b>{t("bleep.switch")}</b>
         {/* always there, so the note is read out when it appears (a polite live region) and with the switch */}
-        {!compact && (
+        {(!compact || locked) && (
           <span id={noteId} aria-live="polite">
-            {!value && (
+            {locked && (
+              <span className="muted ez-hint" role="note" data-testid="bleep-locked-note">
+                {locked}
+              </span>
+            )}
+            {!value && !locked && (
               <span className="muted ez-hint" role="note" data-testid="bleep-off-note">
                 {t("bleep.off_note")}
               </span>
@@ -83,9 +124,9 @@ export function BleepSwitch({
         checked={value}
         onChange={(v) => void set(v)}
         label={title ? `${t("bleep.switch")}: ${title}` : t("bleep.switch")}
-        describedBy={!compact ? noteId : undefined}
+        describedBy={!compact || locked ? noteId : undefined}
         busy={busy}
-        disabled={disabled}
+        disabled={disabled || !!locked}
       />
     </div>
   );

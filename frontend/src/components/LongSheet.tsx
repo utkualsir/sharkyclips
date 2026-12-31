@@ -10,7 +10,7 @@ import { CUT_KINDS, isOut, longApi, toOut, toSource, type CutKind, type LongView
 import { shareChanged } from "../share";
 import { useToast } from "../toast";
 import { Icon } from "./Icons";
-import { Strip, useLongStatus, useSpell } from "./LongVideo";
+import { LongBleep, Strip, useLongStatus, useSpell } from "./LongVideo";
 import { localInput } from "./PublishTools";
 import { Modal, ProgressBar, Toggle } from "./ui";
 
@@ -227,6 +227,7 @@ export function LongSheet({ pid, view: v, setView, onClose }: { pid: string; vie
               </ul>
             </details>
 
+            <LongBleep pid={pid} v={v} setView={setView} />
             {plan.can_open && (
               <div className="toggle-line lv-switch">
                 <span>

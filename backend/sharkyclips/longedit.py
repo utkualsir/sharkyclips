@@ -586,6 +586,8 @@ def digest(plan: dict) -> str:
     raw = [plan["fps"], [[s["fa"], s["fb"], s["dip_in"], s["dip_out"]] for s in plan["segments"]]]
     if plan.get("bleep") is False:  # 1.2.122: the same cut without bleeps sounds different (older digests stay)
         raw.append("no-bleep")
+    elif plan.get("bleep"):  # your own "on" where the project's options have none
+        raw.append("bleep")
     return hashlib.sha1(json.dumps(raw).encode()).hexdigest()[:16]
 
 

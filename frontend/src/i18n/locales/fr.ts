@@ -4367,6 +4367,8 @@ const fr: Record<string, string> = {
   "long.s_uploading": "Envoi sur YouTube",
   "long.s_scheduled": "Sur YouTube. Publique : {when}",
   "long.s_published": "Publique sur YouTube",
+  "long.bleep_out": "Cette vidéo est déjà sur YouTube, son son ne peut donc plus être changé.",
+  "long.bleep_uploading": "La vidéo est en cours d'envoi sur YouTube, son son ne peut donc pas être changé.",
   "long.kept_cut": "{to} gardées sur {from}",
   "long.k_kept": "Gardé",
   "long.k_quiet": "Moment calme",

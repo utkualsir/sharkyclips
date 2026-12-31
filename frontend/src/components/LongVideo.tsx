@@ -7,6 +7,7 @@ import { isMade, isOut, longApi, type LongHand, type LongPlan, type LongView } f
 import { shareChanged, whenText } from "../share";
 import { useToast } from "../toast";
 import { ConnectDialog } from "./Accounts";
+import { BleepLine } from "./BleepSwitch";
 import { HelpSteps } from "./Handoff";
 import { Icon } from "./Icons";
 import { LongSheet } from "./LongSheet";
@@ -85,6 +86,22 @@ export function Strip({ plan, total, children, onPick }: { plan: LongPlan; total
       ))}
       {children}
     </div>
+  );
+}
+
+/** "Bleep swears" of the long video alone (no clip changes): the same switch as on a clip, on the card and in the sheet. */
+export function LongBleep({ pid, v, setView, compact }: { pid: string; v: LongView; setView: (v: LongView) => void; compact?: boolean }) {
+  const { t } = useI18n();
+  if (!v.bleep) return null;
+  return (
+    <BleepLine
+      on={v.bleep.on}
+      locked={v.bleep.lock && t(v.bleep.lock === "out" ? "long.bleep_out" : "long.bleep_uploading")}
+      compact={compact}
+      title={t("long.title")}
+      testId={compact ? "lv-bleep" : "lvs-bleep"}
+      save={(on) => longApi.bleep(pid, on).then(setView)}
+    />
   );
 }
 
@@ -202,6 +219,7 @@ export function LongCard({
           )}
         </p>
         {status.progress !== undefined && <ProgressBar value={status.progress} label={status.text} />}
+        <LongBleep pid={pid} v={v} setView={setView} compact />
       </div>
       <div className="lv-side">
         {canTick && (

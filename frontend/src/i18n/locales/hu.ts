@@ -4127,6 +4127,8 @@ const hu: Record<string, string> = {
   "long.s_uploading": "Feltöltés a YouTube-ra",
   "long.s_scheduled": "A YouTube-on van. Nyilvános: {when}",
   "long.s_published": "Nyilvános a YouTube-on",
+  "long.bleep_out": "Ez a videó már fent van a YouTube-on, ezért a hangja már nem módosítható.",
+  "long.bleep_uploading": "A videó éppen feltöltődik a YouTube-ra, ezért a hangja most nem módosítható.",
   "long.kept_cut": "{from} felvételből {to} marad",
   "long.k_kept": "Marad",
   "long.k_quiet": "Csendes rész",

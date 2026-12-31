@@ -4124,6 +4124,8 @@ const tr: Record<string, string> = {
   "long.s_uploading": "YouTube'a yükleniyor",
   "long.s_scheduled": "YouTube'da. Yayın zamanı: {when}",
   "long.s_published": "YouTube'da yayında",
+  "long.bleep_out": "Bu video zaten YouTube'da, bu yüzden sesi artık değiştirilemez.",
+  "long.bleep_uploading": "Video şu anda YouTube'a yükleniyor, bu yüzden sesi değiştirilemez.",
   "long.kept_cut": "{from} içinden {to} kalıyor",
   "long.k_kept": "Kalan",
   "long.k_quiet": "Sessiz kısım",

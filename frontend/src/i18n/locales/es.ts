@@ -4231,6 +4231,8 @@ const es: Record<string, string> = {
   "long.s_uploading": "Subiendo a YouTube",
   "long.s_scheduled": "En YouTube. Público: {when}",
   "long.s_published": "Público en YouTube",
+  "long.bleep_out": "Este vídeo ya está en YouTube, así que su sonido ya no se puede cambiar.",
+  "long.bleep_uploading": "El vídeo se está subiendo a YouTube, así que ahora no se puede cambiar su sonido.",
   "long.kept_cut": "Quedan {to} de {from}",
   "long.k_kept": "Se queda",
   "long.k_quiet": "Silencio",

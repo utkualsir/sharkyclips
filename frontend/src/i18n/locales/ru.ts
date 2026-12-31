@@ -4227,6 +4227,8 @@ const ru: Record<string, string> = {
   "long.s_uploading": "Загружается на YouTube",
   "long.s_scheduled": "На YouTube. Откроется: {when}",
   "long.s_published": "Опубликовано на YouTube",
+  "long.bleep_out": "Это видео уже на YouTube, поэтому его звук больше нельзя изменить.",
+  "long.bleep_uploading": "Видео сейчас загружается на YouTube, поэтому его звук нельзя изменить.",
   "long.kept_cut": "Остаётся {to} из {from}",
   "long.k_kept": "Остаётся",
   "long.k_quiet": "Тихая часть",

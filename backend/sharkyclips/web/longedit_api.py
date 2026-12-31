@@ -22,7 +22,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse
 
 from .. import easy as E
-from .. import fullvideo, longedit, longfacts, longrender, part
+from .. import fullvideo, longedit, longfacts, longrender, longsound, part
 from ..errors import SharkyClipsError
 from ..project import Project
 from .jobs import ACTIVE, Job, JobCancelled
@@ -88,8 +88,9 @@ def submit_long(project_id: str, *, fresh: bool = False, job_id: str | None = No
         res = job.result or {}
         if res.get("check"):
             submit_check(project_id, res["check"])
-        elif res.get("later"):
-            submit_long(project_id)
+        elif not res.get("skipped") and (res.get("later")
+                                         or longedit.load(A.get_project(project_id)).get("status") == "rendering"):
+            submit_long(project_id)  # (also what you changed in the job's very last moment: it was still "running" then)
 
     return A.jobs.submit("long_video", "gpu", project_id, {"fresh": fresh}, lambda job: _run(job, project_id), again,
                          key=key, persist=True, job_id=job_id, attempt=attempt)
@@ -103,11 +104,15 @@ def submit_check(project_id: str, ranges: list) -> Job:
         from ..voices import swearscan
 
         def note(stage: str, f: float | None) -> None:
-            if _urgent(job):  # the clips of a new video never wait for it: stop here, it is asked again after them
+            # the clips of a new video never wait for it: stop here, it is asked again after them. And without bleeps
+            # nobody needs to know where the swears are.
+            if _urgent(job) or not _bleeped(A.get_project(project_id)):
                 raise longrender.Yielded
             A.jobs.update(job, stage=f"swears_{stage}", progress=f)
 
         try:
+            if not _bleeped(A.get_project(project_id)):  # switched off while it waited
+                raise longrender.Yielded
             data = swearscan.run_scan(A.get_project(project_id), ranges=[(float(a), float(b)) for a, b in ranges],
                                       merge=True, on_progress=note)
         except longrender.Yielded:
@@ -187,8 +192,11 @@ def replan(project: Project, d: dict | None = None) -> dict:
     with _lock:
         d = longedit.load(project) if d is None else d
         plan = longedit.finish(d["auto"], d.get("user"), longfacts.light(project))
-        if E.load(project).get("bleep") is False:  # 1.2.122: the video's "Bleep swears" switch
+        own = d.get("bleep") if isinstance(d.get("bleep"), bool) else None  # the long video's own switch wins
+        if own is False or (own is None and E.load(project).get("bleep") is False):  # 1.2.122: the video's switch
             plan["bleep"] = False
+        elif own and not longsound.bleeped(project):
+            plan["bleep"] = True
         d = {**d, "plan": plan, "digest": longedit.digest(plan)}
         if d.get("chapters"):
             from .. import longchapters
@@ -197,13 +205,19 @@ def replan(project: Project, d: dict | None = None) -> dict:
         return longedit.save(project, d)
 
 
+def _bleeped(project: Project, plan: dict | None = None) -> bool:
+    plan = longedit.load(project).get("plan") or {} if plan is None else plan
+    return longsound.bleeped(project, plan.get("bleep"))
+
+
 def _unchecked(project: Project, plan: dict) -> list[tuple[float, float]]:
-    """Kept parts the deep swear check never heard (Strict only)."""
+    """Kept parts the deep swear check never heard (Strict only; without bleeps there is nothing to check)."""
     from .. import sample
     from ..easy import extras_settings
     from ..voices import swearscan
 
-    if extras_settings()["swear_strict"] != "auto" or sample.is_sample(project) or not project.transcript_path.is_file():
+    if (extras_settings()["swear_strict"] != "auto" or sample.is_sample(project) or not project.transcript_path.is_file()
+            or not _bleeped(project, plan)):
         return []
     fps = plan["fps"][0] / plan["fps"][1]
     kept = [(max(0.0, s["fa"] / fps - 0.3), min(plan["source_duration"], s["fb"] / fps + 0.3)) for s in plan["segments"]]
@@ -244,7 +258,10 @@ def _run(job: Job, project_id: str) -> dict:
     except JobCancelled:
         patch(project, status="stopped")
         raise
-    patch(project, status="ready", error=None)
+    with _lock:
+        if mode != "raw" and ready_file(project) is None:  # changed while the texts were written: that file first
+            return {"later": True}
+        patch(project, status="ready", error=None)
     upload_when_ready(project)
     return {"duration": (longedit.load(project).get("plan") or {}).get("duration")}
 
@@ -356,7 +373,40 @@ def upload_when_ready(project: Project) -> bool:
             return False
 
 
-_share_lock = threading.Lock()
+_share_lock = threading.Lock()  # (taken before longedit.LOCK, never while holding it)
+
+
+def upload_job(project_id: str) -> Job | None:
+    return next((j for j in _app().jobs.for_project(project_id) if j.kind == "full_upload" and j.status in ACTIVE), None)
+
+
+def hand_at(project: Project, full: dict) -> str | None:
+    """1.2.136: "I shared it" (posted by the user on YouTube's own page): that video, not one made after a new cut."""
+    made = project.source_path if longfacts.mode() == "raw" else ready_file(project)
+    return full.get("hand_at") if made and full.get("hand_file") == made.name else None
+
+
+def sound_lock(project: Project) -> str | None:
+    """Why "Bleep swears" of the long video can't be changed: "uploading" | "out" (on YouTube) | None."""
+    full = fullvideo.load(project) or {}
+    if full.get("status") in ("scheduled", "published") or hand_at(project, full):
+        return "out"
+    return "uploading" if full.get("status") == "uploading" or upload_job(project.id) is not None else None
+
+
+def begin_upload(project: Project, path: Path) -> bool:
+    """The upload's first step. False: the long video was changed after "Share" was pressed, so `path` is an old file:
+    it never goes up, the new one does as soon as it is made."""
+    with _share_lock:
+        try:
+            same = fullvideo.source_file(project) == path
+        except SharkyClipsError:
+            same = False
+        if same:
+            fullvideo.patch(project, status="uploading", error=None)
+        else:
+            fullvideo.patch(project, status="review", share=True, share_at=0)
+        return same
 
 
 def _finishing(project_id: str) -> bool:
@@ -448,16 +498,17 @@ def view(project: Project) -> dict:
             "width": d["file"].get("width"), "height": d["file"].get("height"), "lufs": d["file"].get("lufs"),
             "duration": d["file"].get("duration")}
     draft = full.get("draft") or None
-    up = next((j for j in _app().jobs.for_project(project.id) if j.kind == "full_upload" and j.status in ACTIVE), None)
+    up = upload_job(project.id)
     from .. import youtube
 
     when = (full.get("upload") or draft or {}).get("publish_at")
     if draft and not is_out(project) and ((x := fullvideo._parse(when)) is None or x - fullvideo._now() < fullvideo.MIN_LEAD):
         when = fullvideo._iso(fullvideo.next_free_evening(skip_project=project.id))  # (what Share would really pick)
     out["connected"] = youtube.connected()
-    # 1.2.136: "I shared it" (posted by the user on YouTube's own page): that video, not one made after a new cut
-    made = project.source_path if longfacts.mode() == "raw" else ready_file(project)
-    out["hand_at"] = full.get("hand_at") if made and full.get("hand_file") == made.name else None
+    out["hand_at"] = hand_at(project, full)
+    if mode == "edited":  # its own "Bleep swears" (never a clip's)
+        own = d.get("bleep") if isinstance(d.get("bleep"), bool) else None
+        out["bleep"] = {"on": longsound.bleeped(project, own), "lock": sound_lock(project)}
     again = None if is_out(project) or full.get("again_ok") else fullvideo.out_before(project)
     out["picked"] = (out["possible"] and mode != "off" and not is_out(project) and again is None
                      and picked(project, full, bool(plan)))
@@ -548,6 +599,39 @@ def api_long_edit(project_id: str, body: dict) -> dict:
     if ready_file(project) is not None:
         fullvideo.refresh_chapters(project)
     else:
+        with explicit():
+            submit_long(project_id)
+    return view(project)
+
+
+@router.post("/api/projects/{project_id}/long/bleep")
+def api_long_bleep(project_id: str, body: dict) -> dict:
+    """"Bleep swears" of the long video alone ({"on": bool}): the same cut with another sound (the encoded parts are used
+    again), no clip changes. The file with the old sound is not "ready" from this moment on, so nothing sends it."""
+    from .jobs import explicit
+
+    project = _app()._project(project_id)
+    on = body.get("on")
+    if not isinstance(on, bool):
+        raise SharkyClipsError("Bleep must be on or off.")
+    if longfacts.mode() != "edited":
+        raise SharkyClipsError("Only the edited long video has its own bleep switch.", user_fix=True)
+    with _share_lock, _lock:  # (an upload can't begin between the look and the change)
+        lock = sound_lock(project)
+        if lock:
+            raise SharkyClipsError("This long video is already on YouTube." if lock == "out" else
+                                   "This long video is being uploaded, so its sound can't change now.", user_fix=True)
+        d = longedit.load(project)
+        if not d.get("auto"):  # not made yet: it is made with this sound
+            patch(project, bleep=on)
+            return view(project)
+        d = replan(project, {**d, "bleep": on, "edited_at": time.time(), "checked": False, "error": None})
+        ready = ready_file(project, d) is not None
+        if ready:
+            patch(project, status="ready", checked=True)
+        else:
+            patch(project, status="rendering")
+    if not ready:
         with explicit():
             submit_long(project_id)
     return view(project)

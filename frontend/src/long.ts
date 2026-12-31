@@ -1,5 +1,5 @@
 // 1.2.109 the long video: types, calls, and the two clocks (the recording's time <-> the finished video's time).
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { req } from "./api";
 import { useJobs } from "./jobs";
 
@@ -36,6 +36,8 @@ export interface LongView {
   connected: boolean;
   /** 1.2.136: when you said "I shared it" (posted by hand, no account connected) */
   hand_at?: string | null;
+  /** its own "Bleep swears" (edited only); lock = why it can't be changed: going up, or on YouTube already */
+  bleep?: { on: boolean; lock: "uploading" | "out" | null };
   picked: boolean;
   status: string | null;
   error: Problem | null;
@@ -81,6 +83,7 @@ export const longApi = {
   make: (pid: string, fresh = false) => req<LongView>("POST", `${L(pid)}/make`, { fresh }),
   edit: (pid: string, body: { do?: "restore" | "cut" | "undo" | "reset"; a?: number; b?: number; cold_open?: boolean }) =>
     req<LongView>("POST", `${L(pid)}/edit`, body),
+  bleep: (pid: string, on: boolean) => req<LongView>("POST", `${L(pid)}/bleep`, { on }),
   cover: (pid: string, body: { text?: string; t?: number }) => req<LongView>("POST", `${L(pid)}/cover`, body),
   pick: (pid: string, on: boolean) => req<LongView>("POST", `${L(pid)}/pick`, { on }),
   share: (pid: string, undo_s = 0, again = false) => req<LongView>("POST", `${L(pid)}/share`, { undo_s, again }),
@@ -117,9 +120,19 @@ export function toOut(p: LongPlan, src: number): number | null {
 /** The long video of a project, kept fresh: every 2 s while something happens, else now and then. */
 export function useLong(pid: string) {
   const { finishedTick } = useJobs();
-  const [view, setView] = useState<LongView | null>(null);
+  const [view, setRaw] = useState<LongView | null>(null);
+  const changes = useRef(0);
+  /** the answer to something you did: a look sent before it never undoes it */
+  const setView = useCallback((v: LongView) => {
+    changes.current++;
+    setRaw(v);
+  }, []);
   const reload = useCallback(() => {
-    longApi.view(pid).then(setView).catch(() => {});
+    const at = changes.current;
+    longApi
+      .view(pid)
+      .then((v) => at === changes.current && setRaw(v))
+      .catch(() => {});
   }, [pid]);
   useEffect(reload, [reload, finishedTick]);
   const busy = !!view && (!!view.job || view.upload.status === "uploading" || view.upload.share);

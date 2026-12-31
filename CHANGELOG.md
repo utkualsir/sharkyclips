@@ -9,6 +9,178 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## Next version (not released yet)
+The long video has its own switch for swears now.
+
+### New
+- The card of the long video has a "Bleep swears" switch, like the one on a clip. It changes only the long video, never your clips. If you don't touch it, the choice for the whole video counts, as before.
+- After a change, the long video is made again with the new sound. If you share it meanwhile, YouTube gets the new one, never the old one. Once it is on YouTube or going up, the switch is locked.
+
+### Fixed
+- When you changed the long video while it waited to go up, the old version could go to YouTube. Now the new one goes.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Uzun videonun artık küfürler için kendi anahtarı var.
+
+### Yeni
+- Uzun videonun kartında, kliplerdeki gibi bir "Küfürleri biple" anahtarı var. Yalnızca uzun videoyu değiştirir, klipleriniz aynı kalır. Dokunmazsanız eskisi gibi videonun ayarı geçerlidir.
+- Anahtarı değiştirince uzun video yeni sesle yeniden hazırlanır. Bu arada paylaşırsanız YouTube'a yenisi gider, eskisi asla gitmez. Video YouTube'daysa ya da yükleniyorsa anahtar kilitlidir.
+
+### Düzeltmeler
+- Yüklenmeyi bekleyen uzun videoyu değiştirdiğinizde YouTube'a eski hâli gidebiliyordu. Artık yenisi gidiyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+
+El vídeo largo tiene ahora su propio interruptor para las palabrotas.
+
+### Nuevo
+- La tarjeta del vídeo largo tiene el interruptor "Pitar palabrotas", como el de un clip. Cambia solo el vídeo largo, nunca tus clips. Si no lo tocas, vale la opción de todo el vídeo, como antes.
+- Después de un cambio, el vídeo largo se hace de nuevo con el sonido nuevo. Si lo compartes mientras tanto, a YouTube va el nuevo, nunca el viejo. Cuando ya está en YouTube o subiendo, el interruptor queda bloqueado.
+
+### Correcciones
+- Si cambiabas el vídeo largo mientras esperaba para subir, a YouTube podía ir la versión vieja. Ahora va la nueva.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+
+O vídeo longo agora tem a sua própria chave para palavrões.
+
+### Novo
+- O cartão do vídeo longo tem a chave "Bipar palavrões", como a de um clipe. Ela muda só o vídeo longo, nunca os seus clipes. Se você não mexer, vale a escolha do vídeo inteiro, como antes.
+- Depois de uma mudança, o vídeo longo é feito de novo com o som novo. Se você compartilhar nesse meio-tempo, o YouTube recebe o novo, nunca o antigo. Quando ele já está no YouTube ou sendo enviado, a chave fica travada.
+
+### Correções
+- Se você mudava o vídeo longo enquanto ele esperava o envio, a versão antiga podia ir para o YouTube. Agora vai a nova.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+
+Das lange Video hat jetzt einen eigenen Schalter für Schimpfwörter.
+
+### Neu
+- Auf der Karte des langen Videos gibt es den Schalter "Schimpfwörter überpiepen", wie bei einem Clip. Er ändert nur das lange Video, nie deine Clips. Lässt du ihn, wie er ist, gilt wie bisher die Wahl für das ganze Video.
+- Nach einer Änderung wird das lange Video mit dem neuen Ton noch einmal gemacht. Teilst du es in der Zwischenzeit, bekommt YouTube das neue, nie das alte. Ist es auf YouTube oder wird es gerade hochgeladen, ist der Schalter gesperrt.
+
+### Behoben
+- Hast du das lange Video geändert, während es auf das Hochladen wartete, konnte die alte Version zu YouTube gehen. Jetzt geht die neue.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+
+La vidéo longue a maintenant son propre interrupteur pour les gros mots.
+
+### Nouveau
+- La carte de la vidéo longue a un interrupteur "Biper les gros mots", comme celui d'un clip. Il change seulement la vidéo longue, jamais tes clips. Si tu n'y touches pas, le choix de toute la vidéo compte, comme avant.
+- Après un changement, la vidéo longue est refaite avec le nouveau son. Si tu la partages entre-temps, YouTube reçoit la nouvelle, jamais l'ancienne. Quand elle est sur YouTube ou en cours d'envoi, l'interrupteur est bloqué.
+
+### Corrections
+- Si tu changeais la vidéo longue pendant qu'elle attendait son envoi, l'ancienne version pouvait partir sur YouTube. Maintenant, c'est la nouvelle.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+
+A hosszú videónak már saját kapcsolója van a káromkodásokhoz.
+
+### Új
+- A hosszú videó kártyáján ott a "Káromkodás kisípolása" kapcsoló, mint egy klipnél. Csak a hosszú videót módosítja, a klipjeidet soha. Ha nem nyúlsz hozzá, az egész videó beállítása számít, mint eddig.
+- Módosítás után a hosszú videó újra elkészül az új hanggal. Ha közben megosztod, a YouTube-ra az új kerül, a régi soha. Ha már fent van a YouTube-on, vagy éppen feltöltődik, a kapcsoló le van zárva.
+
+### Javítások
+- Ha akkor módosítottad a hosszú videót, amikor a feltöltésre várt, a régi változat kerülhetett a YouTube-ra. Most már az új megy.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+
+У длинного видео теперь свой переключатель для мата.
+
+### Новое
+- На карточке длинного видео есть переключатель «Запикивать мат», как у клипа. Он меняет только длинное видео, ваши клипы остаются прежними. Если его не трогать, действует выбор для всего видео, как раньше.
+- После изменения длинное видео создаётся заново с новым звуком. Если вы в это время его публикуете, на YouTube уйдёт новое, старое никогда. Когда видео уже на YouTube или загружается, переключатель заблокирован.
+
+### Исправления
+- Если вы меняли длинное видео, пока оно ждало загрузки, на YouTube могла уйти старая версия. Теперь уходит новая.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+
+أصبح للفيديو الطويل مفتاح خاص به للشتائم.
+
+### جديد
+- في بطاقة الفيديو الطويل مفتاح «تصفير الشتائم»، مثل مفتاح المقطع. يغيّر الفيديو الطويل فقط، ولا يغيّر مقاطعك أبدًا. إذا لم تلمسه، يبقى اختيار الفيديو كله ساريًا كما كان.
+- بعد التغيير يُصنع الفيديو الطويل من جديد بالصوت الجديد. إذا شاركته في هذه الأثناء، يصل الجديد إلى YouTube ولا يصل القديم أبدًا. عندما يكون الفيديو على YouTube أو قيد الرفع، يكون المفتاح مقفلًا.
+
+### إصلاحات
+- إذا غيّرت الفيديو الطويل وهو ينتظر الرفع، كان من الممكن أن تصل النسخة القديمة إلى YouTube. الآن تصل الجديدة.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+
+长视频现在有自己的脏话开关了。
+
+### 新功能
+- 长视频的卡片上有“脏话消音”开关，和片段上的一样。它只改动长视频，绝不会改动你的片段。如果你不动它，就和以前一样按整个视频的设置来。
+- 更改后，长视频会用新的声音重新制作。如果你在这期间分享，发到 YouTube 的是新视频，绝不会是旧的。视频已经在 YouTube 上或正在上传时，开关会锁定。
+
+### 修复
+- 以前，如果你在长视频等待上传时更改它，旧版本可能会发到 YouTube。现在发出的是新版本。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+
+長い動画に、悪い言葉のための専用スイッチがつきました。
+
+### 新機能
+- 長い動画のカードに、クリップと同じ「暴言にピー音を入れる」スイッチがあります。変わるのは長い動画だけで、クリップは変わりません。触らなければ、これまでどおり動画全体の設定に従います。
+- 切り替えると、長い動画は新しい音声で作り直されます。その間に共有しても、YouTube に送られるのは新しい動画で、古い動画が送られることはありません。YouTube にあるときやアップロード中は、スイッチはロックされます。
+
+### 修正
+- アップロード待ちの長い動画を変更すると、古い版が YouTube に送られることがありました。今は新しい版が送られます。
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+
+Długi film ma teraz własny przełącznik przekleństw.
+
+### Nowości
+- Na karcie długiego filmu jest przełącznik "Wypikiwanie przekleństw", taki jak przy klipie. Zmienia tylko długi film, nigdy Twoje klipy. Jeśli go nie ruszysz, liczy się wybór dla całego filmu, tak jak dotąd.
+- Po zmianie długi film powstaje na nowo z nowym dźwiękiem. Jeśli w tym czasie go udostępnisz, na YouTube trafi nowy, nigdy stary. Gdy film jest już na YouTube albo jest wysyłany, przełącznik jest zablokowany.
+
+### Poprawki
+- Gdy długi film był zmieniany podczas czekania na wysłanie, na YouTube mogła trafić stara wersja. Teraz trafia nowa.
+
+</details>
+
 ## [1.2.138] - 2026-12-31
 Two sharing problems are fixed: a video never goes up to YouTube twice, and a clip you just changed goes out only after its new part was checked for swears.
 

@@ -4179,6 +4179,8 @@ const en: Record<string, string> = {
   "long.s_uploading": "Going up to YouTube",
   "long.s_scheduled": "On YouTube. Public: {when}",
   "long.s_published": "Public on YouTube",
+  "long.bleep_out": "This video is already on YouTube, so its sound can't change any more.",
+  "long.bleep_uploading": "The video is going up to YouTube right now, so its sound can't change.",
   "long.kept_cut": "{to} of {from} stay in",
   "long.k_kept": "Stays in",
   "long.k_quiet": "Quiet",

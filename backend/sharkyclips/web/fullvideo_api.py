@@ -94,6 +94,7 @@ def resume_upload(project_id: str, job_id: str | None, attempt: int) -> Job | No
 def submit_upload(project_id: str, job_id: str | None = None, attempt: int = 1) -> Job:
     """Resumable upload of the original file, private + publishAt (never at once)."""
     from .. import sample, youtube
+    from . import longedit_api
 
     A = _app()
     project = A.get_project(project_id)
@@ -117,7 +118,8 @@ def submit_upload(project_id: str, job_id: str | None = None, attempt: int = 1) 
         cur = fullvideo.load(project) or {}
         if (cur.get("upload") or {}).get("video_id"):
             return {"video_id": cur["upload"]["video_id"], "already": True}
-        fullvideo.patch(project, status="uploading", error=None)
+        if not longedit_api.begin_upload(project, path):  # (its sound or its cut was changed since: never the old file)
+            return {"later": True}
         A.jobs.update(job, stage="uploading", progress=0.0)
         key = f"full:{project_id}:{path.name}:{path.stat().st_size}"
         retries = int(cur.get("retries") or 0)
@@ -165,7 +167,12 @@ def submit_upload(project_id: str, job_id: str | None = None, attempt: int = 1) 
     params = {"title": body["snippet"]["title"], "file": path.name, "size_bytes": path.stat().st_size,
               "publish_at": body["status"].get("publishAt"),
               "project_title": project.load_meta().get("title") or project_id}
-    return A.jobs.submit("full_upload", "net", project_id, params, run, key=f"full_upload:{project_id}",
+
+    def then(job: Job) -> None:
+        if (job.result or {}).get("later"):
+            longedit_api.upload_when_ready(A.get_project(project_id))
+
+    return A.jobs.submit("full_upload", "net", project_id, params, run, then=then, key=f"full_upload:{project_id}",
                          persist=True, job_id=job_id, attempt=attempt)
 
 

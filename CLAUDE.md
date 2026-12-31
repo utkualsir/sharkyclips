@@ -437,6 +437,10 @@ what a skill or agent says (safe deletes, no long jobs, no commit / push / tag o
   stylesheet alone ends it at 2.4 s. The letters are shapes from Archivo 800 / 125 %: a new header font or logo = make them again. Check:
   `frontend/scripts/intro-check.mjs <web folder>` (CI, job "layout-checks", with `check-site.mjs`). The new address also decides its language bar right under the header
   and holds the first paint until the first screen is read (`FIRST_SCREEN`): no layout shift.
+- The long video's own "Bleep swears" (after 1.2.138) = `long_edit.json` "bleep" (true / false / missing = the video's setting), POST `/long/bleep`. `replan` puts it
+  into the plan and so into the file's digest: another choice = another file, only the sound is made again (`encoded` 0). Off = no deep swear check (`_unchecked`);
+  captions, cover and texts stay clean like a clip's. `sound_lock` = why it is locked; `begin_upload` is the upload's first step and refuses a file that was
+  changed since Share. `_share_lock` before `longedit.LOCK`, never the other way round. UI: `BleepLine` (one switch for clips and the long video). Tests: `test_long_bleep.py`.
 - At most one release a week, except for urgent bugs (owner, 2026-12-27).
 - Icons/logo come from `installer/make_icons.py` (one geometry; `frontend/src/components/Brand.tsx`
   and `backend/sharkyclips/web/splash.html` copy the same paths).

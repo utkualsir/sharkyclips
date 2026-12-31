@@ -4105,6 +4105,8 @@ const ar: Record<string, string> = {
   "long.s_uploading": "جارٍ الرفع إلى YouTube",
   "long.s_scheduled": "على YouTube. يصبح عامًا: {when}",
   "long.s_published": "منشور على YouTube",
+  "long.bleep_out": "هذا الفيديو موجود بالفعل على YouTube، لذلك لا يمكن تغيير صوته بعد الآن.",
+  "long.bleep_uploading": "يُرفع الفيديو إلى YouTube الآن، لذلك لا يمكن تغيير صوته.",
   "long.kept_cut": "يبقى {to} من {from}",
   "long.k_kept": "يبقى",
   "long.k_quiet": "هدوء",

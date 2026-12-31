@@ -4167,6 +4167,8 @@ const de: Record<string, string> = {
   "long.s_uploading": "Wird auf YouTube hochgeladen",
   "long.s_scheduled": "Auf YouTube. Öffentlich: {when}",
   "long.s_published": "Auf YouTube öffentlich",
+  "long.bleep_out": "Dieses Video ist schon auf YouTube, deshalb lässt sich sein Ton nicht mehr ändern.",
+  "long.bleep_uploading": "Das Video wird gerade auf YouTube hochgeladen, deshalb lässt sich sein Ton nicht ändern.",
   "long.kept_cut": "{to} von {from} bleiben drin",
   "long.k_kept": "Bleibt drin",
   "long.k_quiet": "Ruhige Stelle",

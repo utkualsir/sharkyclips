@@ -1,7 +1,8 @@
 // 1.2.109 the long video on the project page, on a real server with a connected (fake) YouTube (golden_path.py):
 //   card -> "Make it" -> made -> the sheet plays exactly the planned length -> a part taken out -> undo brings it
-//   back -> taken out again -> a chapter renamed, the others written again (yours stays) -> ticked alone, counted by the
-//   big Share -> "Share to YouTube" on the card: one line asks, Cancel, again, yes -> on YouTube, with its link.
+//   back -> taken out again -> a chapter renamed, the others written again (yours stays) -> "Bleep swears" off on the
+//   card: another file, no picture made again, no clip changed; on again; off -> ticked alone, counted by the big Share
+//   -> "Share to YouTube" on the card: one line asks, Cancel, again, yes -> on YouTube, with its link, the switch locked.
 //   node frontend/scripts/long-video-check.mjs <app> <project-id> <shots dir> <budget s>
 // Last stdout line: {"duration": s, "publish_at": ...}.
 import { createRequire } from "node:module";
@@ -88,6 +89,28 @@ try {
   await page.keyboard.press("Escape");
   await page.locator('[data-testid="long-sheet"]').waitFor({ state: "detached", timeout: 20000 });
 
+  // "Bleep swears" of the long video alone: on the card, without opening it
+  const line = page.locator('[data-testid="lv-bleep"]');
+  const sw = line.getByRole("switch");
+  const clips = () => page.evaluate(async (id) => (await (await fetch(`/api/share/${encodeURIComponent(id)}`)).json()).clips.map((c) => [c.id, c.bleep, c.video]), pid);
+  const flip = async (on) => {
+    const was = (await view()).file.url;
+    await sw.click();
+    const v = await until(`bleeps ${on ? "on" : "off"}`, (x) => made(x) && x.bleep.on === on && x.file.url !== was);
+    await page.waitForFunction((x) => document.querySelector('[data-testid="lv-bleep"]')?.dataset.on === x, on ? "1" : "0", { timeout: 20000 });
+    return v;
+  };
+  const clipsBefore = JSON.stringify(await clips());
+  if ((await sw.getAttribute("aria-checked")) !== "true" || (await view()).bleep.lock) fail("the long video's bleep switch isn't on and free");
+  const loud = await flip(false);
+  if (!near(loud.file.duration, last.file.duration, 0.05)) fail("without bleeps the long video has another length");
+  await page.screenshot({ path: `${shots}/long-bleep-off.png` });
+  if ((await flip(true)).file.url !== last.file.url) fail("bleeps on again gave another video than before");
+  const sent = await flip(false);
+  if (JSON.stringify(await clips()) !== clipsBefore) fail("the long video's switch changed the clips");
+  if (sent.texts.title !== last.texts.title) fail("the switch changed the title");
+  say("bleeps off, on, off: only the long video's sound");
+
   // Share: nothing but the long video is ticked
   for (const box of await page.locator('[data-testid="sh-tick"]:checked:not([disabled])').all()) await box.uncheck();
   await page.locator('[data-testid="lv-tick"]').check();
@@ -110,6 +133,10 @@ try {
   const up = await until("the upload", (v) => v.upload.status === "scheduled");
   await page.waitForFunction(() => document.querySelector('[data-testid="long-card"] a[href*="youtu"]'), null, { timeout: 30000 }).catch(() => fail("the card has no link to the video"));
   if (!/watch|youtu\.be|studio/.test(up.upload.url) || /shorts/.test(up.upload.url)) fail(`a strange link: ${up.upload.url}`);
+  if (up.bleep.lock !== "out" || up.file.url !== sent.file.url) fail(`on YouTube, but the switch says ${JSON.stringify(up.bleep)}`);
+  await line.locator('[data-testid="bleep-locked-note"]').waitFor({ timeout: 20000 }).catch(() => fail("the locked switch doesn't say why"));
+  if (!(await sw.isDisabled())) fail("the switch of a video on YouTube can still be pressed");
+  await page.screenshot({ path: `${shots}/long-locked.png` });
   if (errors.length) fail("page errors: " + errors.slice(0, 5).join(" | "));
   say(`on YouTube, public ${up.upload.publish_at}`);
   console.log(JSON.stringify({ duration: last.file.duration, size: last.file.size, title: up.texts.title, publish_at: up.upload.publish_at }));

@@ -4334,6 +4334,8 @@ const ja: Record<string, string> = {
   "long.s_uploading": "YouTube にアップロード中",
   "long.s_scheduled": "YouTube にあります。公開：{when}",
   "long.s_published": "YouTube で公開中",
+  "long.bleep_out": "この動画はもう YouTube にあるため、音声は変更できません。",
+  "long.bleep_uploading": "動画を YouTube にアップロードしているため、今は音声を変更できません。",
   "long.kept_cut": "{from} のうち {to} を残します",
   "long.k_kept": "残す部分",
   "long.k_quiet": "静かな部分",

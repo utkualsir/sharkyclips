@@ -99,6 +99,15 @@
 .lv-status.is-bad {
   color: var(--danger);
 }
+/* its own "Bleep swears" (the clip cards' line): locked once the video is on YouTube or on its way there */
+:is([data-testid="lv-bleep"], [data-testid="lvs-bleep"]) .toggle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.lvs-sec > .bleep-line {
+  justify-content: space-between;
+  gap: 16px;
+}
 .lv-side {
   display: grid;
   gap: 10px;

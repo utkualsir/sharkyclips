@@ -4075,6 +4075,8 @@ const zh: Record<string, string> = {
   "long.s_uploading": "正在上传到 YouTube",
   "long.s_scheduled": "已在 YouTube。公开时间：{when}",
   "long.s_published": "已在 YouTube 公开",
+  "long.bleep_out": "这个视频已经在 YouTube 上了，所以不能再更改它的声音。",
+  "long.bleep_uploading": "视频正在上传到 YouTube，所以现在不能更改它的声音。",
   "long.kept_cut": "{from} 中保留 {to}",
   "long.k_kept": "保留",
   "long.k_quiet": "安静部分",

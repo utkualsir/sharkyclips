@@ -52,28 +52,40 @@ def merged_edit(project: Project) -> dict:
     return {k: v for k, v in out.items() if v}
 
 
-def options(project: Project):
-    """The project's clip options with everything off that isn't about swears."""
+def options(project: Project, on: bool | None = None):
+    """The project's clip options with everything off that isn't about swears. on: the long video's own "Bleep swears"
+    switch (None = not touched: the video's setting, as before)."""
     from .clips import ClipOptions
     from .web import state
 
     o = dict((state.load_review(project).get("options") or {}))
     from . import easy as E
 
-    if E.load(project).get("bleep") is False:  # 1.2.122: the video's "Bleep swears" switch (add-video screen)
+    if on is not None:
+        o.update(E.bleep_options(on))
+        if on and o.get("profanity") == "off":
+            o["profanity"] = "bleep"
+    elif E.load(project).get("bleep") is False:  # 1.2.122: the video's "Bleep swears" switch (add-video screen)
         o.update(E.bleep_options(False))
     return ClipOptions.from_dict({**o, "cuts": "off", "zoom": "off", "music": False, "brand": False, "loop": False,
                                   "replay": "off", "memes": "off", "chat_bubbles": False, "dub": "",
                                   "hook_flash": False, "speedup": "off"})
 
 
-def bleeps(project: Project, kept: list[tuple[float, float]]) -> tuple[list[tuple[float, float]], str, str]:
+def bleeped(project: Project, on: bool | None = None) -> bool:
+    """Does the long video bleep its swears? (on: its own switch, None = not touched)"""
+    o = options(project, on)
+    return bool(o.bleep_audio) and o.profanity != "off"
+
+
+def bleeps(project: Project, kept: list[tuple[float, float]], on: bool | None = None
+           ) -> tuple[list[tuple[float, float]], str, str]:
     """(source ranges, "bleep" | "mute" | "off", sound) for the kept parts: the same rules as a Short."""
     from .edit import plan as plan_mod
     from .longedit import subtract, union
     from .voices import swearscan
 
-    opts, edit = options(project), merged_edit(project)
+    opts, edit = options(project, on), merged_edit(project)
     scan = swearscan.load(project) or {}
     seen = union([(float(a), float(b)) for a, b in scan.get("ranges") or []])
     regions = []  # a part the deep check heard and one it didn't are looked at apart (it counts only where it ran)
@@ -277,7 +289,7 @@ def build(project: Project, plan: dict, folder: Path, on_progress: Callable[[flo
         raise SharkyClipsError("The original video of this project is missing.")
     fps = Fraction(*plan["fps"])
     kept = [(float(s["fa"] / fps), float(s["fb"] / fps)) for s in plan["segments"]]
-    ranges, mode, sound = bleeps(project, kept)
+    ranges, mode, sound = bleeps(project, kept, plan.get("bleep"))  # (what the file's digest says, not the switch right now)
     beeper = Bleeper(ranges, mode, sound, voice_level(project, kept))
     raw, dest = folder / "sound.raw.f32", folder / "sound.f32"
     want = sample_of(plan["frames"], fps)
