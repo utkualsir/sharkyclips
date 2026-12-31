@@ -116,14 +116,26 @@ def test_a_busy_youtube_after_the_restart_is_no_reason_to_start_again(yt, tmp_pa
     assert youtube.upload(f, body, key="k")["id"] == vid and len(yt.videos) == 1
 
 
+@pytest.fixture
+def whole_recording():
+    """Long video: Raw, for these tests only (left on, it changed the settings test of test_long_video.py)."""
+    from sharkyclips import config
+
+    old = config.load().get("long_video")
+    config.update(long_video="raw")
+    yield
+    now = config.load()
+    now.pop("long_video", None) if old is None else now.__setitem__("long_video", old)
+    config.save(now)
+
+
 @pytest.mark.parametrize("name", ["set_thumbnail", "after_upload"])
-def test_the_full_video_goes_up_once_too(yt, monkeypatch, name):  # noqa: F811
-    from sharkyclips import config, fullvideo
+def test_the_full_video_goes_up_once_too(yt, whole_recording, monkeypatch, name):  # noqa: F811
+    from sharkyclips import fullvideo
     from sharkyclips.web import app as A
     from sharkyclips.web import fullvideo_api
     from test_channel_style import _draft, make_project
 
-    config.update(long_video="raw")
     p = make_project("pub-full-once")
     with open(p.source_path, "ab") as f:  # a recording of its own: the same one is never uploaded twice
         f.write(name.encode())
@@ -153,12 +165,11 @@ def test_the_full_video_goes_up_once_too(yt, monkeypatch, name):  # noqa: F811
     assert list(yt.videos) == [vid] and d["status"] == "scheduled" and d["upload"]["video_id"] == vid
 
 
-def test_no_internet_never_leaves_the_full_video_on_uploading(yt, monkeypatch):  # noqa: F811
-    from sharkyclips import config, fullvideo
+def test_no_internet_never_leaves_the_full_video_on_uploading(yt, whole_recording, monkeypatch):  # noqa: F811
+    from sharkyclips import fullvideo
     from sharkyclips.web import fullvideo_api
     from test_channel_style import _draft, make_project
 
-    config.update(long_video="raw")
     p = make_project("pub-full-offline")
     with open(p.source_path, "ab") as f:
         f.write(b"offline")
