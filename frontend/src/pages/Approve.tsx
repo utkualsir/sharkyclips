@@ -49,7 +49,7 @@ export default function Approve() {
     async (action: "upload" | "skip") => {
       if (!cur || busy) return;
       if (action !== "skip" && !youtube) {
-        toast({ kind: "err", text: t("approve.no_youtube") });
+        toast({ kind: "err", text: t("approve.no_youtube"), noReport: true });
         setDx(0);
         return;
       }

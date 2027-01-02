@@ -39,11 +39,12 @@ def test_only_right_and_natural_titles_stay():
     assert got["body"] == "I played Kayle in a long match. We lost in the end."  # no "watch for ..."
 
 
-def test_your_champion_and_the_big_moment_lead():
+def test_your_champion_leads_and_the_fixed_pattern_comes_last():
+    """After 1.2.138: "The best moments of my Kayle match" only when there is nothing better to choose from."""
+    got = _write(Model(["The other team played well today", "I played Kayle and lost the game"]))
+    assert got["titles"] == ["I played Kayle and lost the game", "The other team played well today"]
     got = _write(Model(["The other team played well today"]), event="Pentakill")
-    assert got["titles"][0] == "Kayle, pentakill | League of Legends"
-    got = _write(Model(["The other team played well today"]))
-    assert "Kayle" in got["titles"][0] and "The other team played well today" in got["titles"]
+    assert got["titles"] == ["The other team played well today", "Kayle, pentakill | League of Legends"]
     other = _write(Model(["I played Kayle and lost the game"], "I played Darius in this match. It was a long one."))
     assert "Darius" not in other["body"] and "Kayle" in other["body"]
     ev = [{"key": "lol_shutdown", "label": "Shutdown"}, {"key": "lol_pentakill", "label": "Pentakill"}]

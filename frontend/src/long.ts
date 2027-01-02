@@ -89,6 +89,8 @@ export const longApi = {
   share: (pid: string, undo_s = 0, again = false) => req<LongView>("POST", `${L(pid)}/share`, { undo_s, again }),
   chapter: (pid: string, t: number, label: string) => req<LongView>("POST", `${L(pid)}/chapters`, { t, label }),
   rewriteChapters: (pid: string) => req<LongView>("POST", `${L(pid)}/chapters`, { rewrite: true }),
+  /** "Refresh the titles": others to choose from; a title you typed stays */
+  newTitles: (pid: string) => req<LongView>("POST", `${L(pid)}/titles`),
   /** copies the title, opens YouTube's upload page, shows the video in its folder */
   hand: (pid: string) => req<LongHand>("POST", `${L(pid)}/hand`),
   handDone: (pid: string) => req<LongView>("POST", `${L(pid)}/hand/done`),

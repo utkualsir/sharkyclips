@@ -88,7 +88,7 @@ export function MyGuideCard({ easy }: { easy?: boolean }) {
     if (!f) return;
     if (input.current) input.current.value = "";
     if (f.size > MAX_BYTES || !/\.(md|markdown|txt)$/i.test(f.name)) {
-      toast({ kind: "err", text: t("guide.bad_file") });
+      toast({ kind: "err", text: t("guide.bad_file"), noReport: true });
       return;
     }
     setBusy(true);

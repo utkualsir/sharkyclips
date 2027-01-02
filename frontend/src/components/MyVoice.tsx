@@ -77,7 +77,7 @@ export function VoiceSetup({ onClose, onReady }: { onClose: () => void; onReady?
         }
       }, 1000);
     } catch {
-      toast({ kind: "err", text: t("voice.mic_denied"), hint: t("voice.mic_hint") });
+      toast({ kind: "err", text: t("voice.mic_denied"), hint: t("voice.mic_hint"), noReport: true });
     }
   };
 

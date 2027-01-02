@@ -311,20 +311,29 @@ def compose_description(body: str, chap: str, hashtags: list[str], lang: str) ->
 
 
 def prepare(project: Project, on_stage=None, force: bool = False) -> dict:
-    """Write the draft (LLM: the channel's long-video style) and open the confirm screen."""
+    """Write the draft (LLM: the channel's long-video style) and open the confirm screen.
+
+    Never touched: what is on YouTube. A draft that waits keeps its title and text when only its chapters or its cut are
+    made again; new ones come with "Refresh the titles" (new_titles) or force, and a title you typed stays even then."""
     from . import channelstyle, longfacts
 
     cur = load(project) or {}
-    if cur.get("status") in ("uploading", "scheduled", "published") and not force:
+    if is_out(cur):
         return cur
+    old = cur.get("draft") or {}
     patch(project, status="preparing", error=None)
     try:
         lang = languages.content_language(None, project)
-        meta = _texts(project, lang, force, on_stage)
+        kept = {k: old.get(k) for k in ("titles", "body", "hashtags", "tags", "language")} if old.get("title") and not force else None
+        meta = {**kept, "profile": old.get("style")} if kept else _texts(project, lang, force, on_stage)
         lang = meta.get("language") or lang
         chap = _long_chapters(project, lang, meta, on_stage)
         hashtags = channelstyle.ensure_hashtags(list(meta.get("hashtags") or []), 15)
         body = meta.get("body") or ""
+        was = chapters_text(old.get("chapters") or [], lang)
+        mine = bool(kept) and bool(old.get("description")) and old["description"] != compose_description(body, was, hashtags, lang)
+        if kept and longfacts.mode() == "raw":  # now the whole recording goes: the text no longer says that something was cut
+            body = without_cut(body)
         description = compose_description(body, chapters_text(chap, lang), hashtags, lang)
         tags = list(meta.get("tags") or [])
         for h in channelstyle.edits()["always_hashtags"]:
@@ -333,7 +342,10 @@ def prepare(project: Project, on_stage=None, force: bool = False) -> dict:
                 tags.append(w)
         thumb = _thumbnail(project, meta)
         kind = _kind(project)
-        draft = {"title": (meta.get("titles") or [project.load_meta().get("title") or ""])[0][:100],
+        title = old["title"] if kept or typed(old) else (meta.get("titles") or [project.load_meta().get("title") or ""])[0][:100]
+        if mine:  # what you changed in the description stays too, only its chapters are new
+            description = old["description"].replace(was, chapters_text(chap, lang)) if was else old["description"]
+        draft = {"title": title,
                  "titles": meta.get("titles") or [], "description": description, "body": body,
                  "chapters": chap, "hashtags": hashtags, "tags": tags[:30],
                  "category": CATEGORY.get(kind, "20"), "made_for_kids": False, "language": lang,
@@ -348,6 +360,52 @@ def prepare(project: Project, on_stage=None, force: bool = False) -> dict:
         raise
 
 
+def without_cut(text: str) -> str:
+    """The app's own text without its sentence about the quiet parts that were cut out."""
+    from .titles import longplain, stylebank_long
+
+    for s in (*longplain.CUT.values(), *stylebank_long.CUT_ONLY):
+        text = text.replace(f" {s}", "").replace(s, "")
+    return text.strip()
+
+
+def is_out(d: dict | None) -> bool:
+    return (d or {}).get("status") in ("uploading", "scheduled", "published")
+
+
+def typed(draft: dict) -> bool:
+    """Is the title your own (none of those it was offered)?"""
+    from . import youtube
+
+    def key(t) -> str:
+        return youtube.clean_text(str(t or ""), 100)
+
+    return bool(draft.get("title")) and bool(draft.get("titles")) and key(draft["title"]) not in {key(t) for t in draft["titles"]}
+
+
+def new_titles(project: Project, on_stage=None) -> dict:
+    """"Refresh the titles": other titles and the text that goes with them, for a long video that still waits. A title
+    you typed stays (the new ones are offered), and so does a description you changed."""
+    d = load(project) or {}
+    old = d.get("draft") or {}
+    if is_out(d) or not old:
+        return d
+    meta = _texts(project, old.get("language") or languages.content_language(None, project), True, on_stage)
+    with _lock:  # (what happened while it was writing wins: an upload that began, a title you typed)
+        d = load(project) or {}
+        draft = dict(d.get("draft") or {})
+        ts = [t for t in meta.get("titles") or [] if t]
+        if is_out(d) or not draft or not ts:
+            return d
+        if not typed(draft):
+            draft["title"] = ts[0][:100]
+        draft["titles"] = ts
+        before, body = draft.get("body") or "", meta.get("body") or ""
+        if body and before and before in (draft.get("description") or ""):
+            draft.update(description=draft["description"].replace(before, body, 1), body=body)
+        return patch(project, draft=draft)
+
+
 def _llm_ready() -> bool:
     from .web.app import llm_available
 
@@ -355,19 +413,19 @@ def _llm_ready() -> bool:
 
 
 def _texts(project: Project, lang: str, force: bool, on_stage) -> dict:
-    """Titles, description, hashtags: the local AI in the creator's style; without it (or without analyzed clips)
-    the plain texts the project already has, never an empty video."""
+    """Titles, description, hashtags (longmeta). Without the local AI, or without analyzed clips, from the same
+    hand-written lines; a project without any clip gets its own name. Never an empty video, never a Short's title."""
     from . import longmeta
     from .titles import banks
     from .web import state
 
     hl = state.load_highlights(project) or {}
     cands = sorted(hl.get("candidates") or [], key=lambda c: c.get("rank") or 999)
-    if _llm_ready() and any((c.get("publish") or {}).get("available") for c in cands):
-        return longmeta.write(project, kind="full", lang=lang, force=force, on_stage=on_stage)
+    if cands:
+        ai = _llm_ready() and any((c.get("publish") or {}).get("available") for c in cands)
+        return longmeta.write(project, kind="full", lang=lang, force=force, on_stage=on_stage, **({} if ai else {"ai": False}))
     game = banks.project_game(project)
-    best = next((t for c in cands for t in (c.get("publish") or {}).get("titles") or []), "")
-    title = _short_label(best, 90) if best else str(project.load_meta().get("title") or project.id)
+    title = str(project.load_meta().get("title") or project.id)
     return {"titles": [title], "body": "", "language": lang, "profile": "plain", "tags": [],
             "hashtags": [f"#{''.join(x for x in game['name'].title() if x.isalnum())}"] if game.get("known") else []}
 

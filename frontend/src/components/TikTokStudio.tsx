@@ -43,7 +43,7 @@ export function TikTokStudioBox({ a, onChange }: { a: Account; onChange: () => v
           poll.current = null;
           if (s.login.state === "done") toast({ kind: "ok", text: t("tts.login_ok", { name: s.username ? `@${s.username}` : "TikTok" }) });
           if (s.login.state === "error") toast({ kind: "err", text: s.login.error || t("tts.login_failed") });
-          if (s.login.state === "not_logged_in") toast({ kind: "err", text: t("tts.not_logged_in") });
+          if (s.login.state === "not_logged_in") toast({ kind: "err", text: t("tts.not_logged_in"), noReport: true });
           onChange();
         }
       } catch {

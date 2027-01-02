@@ -5,7 +5,9 @@ From the analyzed clips (what happens, facts, moment type) the local LLM writes 
 the long description ("... ile karşınızdayım!" opener, one story paragraph, "İyi seyirler!",
 like / subscribe / comment CTA), checked against the style rules and written again when they
 fail; hashtags and tags follow the creator's long-video pattern. Without a style of their own
-(1.2.109) titles/longtext.py writes them: natural, from the certain facts of the match.
+they come from the certain facts of the match: titles/longplain.py (hand-written, 12 languages),
+and titles/longtext.py (1.2.109) when nothing is certain. Both a guide and the plain voice may
+quote what was clearly said and never repeat a title of the match's own Shorts.
 
 Saved in highlights.json -> "long_metadata" (cached per clip list, style and model).
 """
@@ -15,6 +17,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from contextlib import contextmanager, nullcontext
 from datetime import datetime, timezone
 from typing import Callable
 
@@ -26,6 +29,8 @@ from .titles import style as style_mod
 
 MAX_ITEMS = 12
 VERSION = 2  # 2: 1.2.109 natural texts without a style of your own
+FULL_VERSION = 1  # the whole match only: 1: after 1.2.138, its own lines (titles/longplain.py, stylebank_long.py) and quotes
+SEEN = 40  # titles this long video already showed ("Refresh the titles" never brings one back)
 
 
 def _merge_facts(facts: list[dict]) -> dict:
@@ -68,8 +73,10 @@ The best moments, in order:
 
 
 def write(project: Project, items: list[dict] | None = None, *, kind: str = "full", lang: str | None = None,
-          force: bool = False, on_stage: Callable[[str], None] | None = None, model_name: str | None = None) -> dict:
-    """{titles, description, hashtags, tags, checks}; items: candidates (default: the top analyzed clips)."""
+          force: bool = False, on_stage: Callable[[str], None] | None = None, model_name: str | None = None,
+          ai: bool = True) -> dict:
+    """{titles, description, hashtags, tags, checks}; items: candidates (default: the top analyzed clips).
+    ai=False: no local AI here, the code picks from the hand-written lines alone."""
     from . import llm
     from .analyze import SYSTEM, _forbidden, game_names, lang_name, too_similar
     from .titles import banks, feedback, glossary as glossary_mod
@@ -83,6 +90,8 @@ def write(project: Project, items: list[dict] | None = None, *, kind: str = "ful
     if items is None:
         items = sorted([c for c in hl["candidates"] if (c.get("publish") or {}).get("available")],
                        key=lambda c: c["rank"])[:MAX_ITEMS]
+        if not items and not ai:
+            items = sorted(hl["candidates"], key=lambda c: c.get("rank") or 999)[:MAX_ITEMS]
         items = sorted(items, key=lambda c: c["start"])
     if not items:
         raise SharkyClipsError("Analyze the clips with the AI first.", user_fix=True)
@@ -95,14 +104,19 @@ def write(project: Project, items: list[dict] | None = None, *, kind: str = "ful
     transcript = project.load_transcript() if project.transcript_path.is_file() else {}
     facts = _merge_facts([banks.clip_facts(bank, c, transcript) for c in items])
     clip_text = "\n".join(x["text"] for c in items for x in sentences(transcript, c["start"], c["end"]))[:4000]
-    strong = llm.metadata_boost()
-    name = model_name or (llm.choose_model(ignore_fast=True) if strong else llm.choose_model())
+    strong = ai and llm.metadata_boost()
+    name = "" if not ai else model_name or (llm.choose_model(ignore_fast=True) if strong else llm.choose_model())
     payload = [VERSION, kind, name, lang, gid, style_mod.digest(lang, gid, "long") if style_mod.active(lang) else "sample",
                [[c["id"], c["start"], c["end"], (c.get("llm") or {}).get("what_happens")] for c in items]]
     from .analyze import story_of
 
     if story_of(meta):  # 1.2.123: the creator's note (only when there is one: other keys stay the same)
         payload.append(story_of(meta))
+    shorts = shorts_titles(hl) if kind == "full" else []
+    if kind == "full":
+        from .titles import bank as title_bank
+
+        payload += [FULL_VERSION, title_bank.long_version(), hashlib.sha1("\n".join(shorts).encode()).hexdigest()[:12]]
     key = hashlib.sha1(json.dumps(payload, ensure_ascii=False).encode()).hexdigest()[:20]
     cache = project.cache_dir / "llm" / f"long_{key}.json"
     if cache.is_file() and not force:
@@ -117,8 +131,10 @@ def write(project: Project, items: list[dict] | None = None, *, kind: str = "ful
     moment = _moment(items)
     what = "; ".join(((c.get("llm") or {}).get("what_happens") or "")[:160] for c in items[:6])
     known = bool(game.get("known"))
-    if not style_mod.active(lang):
-        out = _natural(project, hl, items, name=name, lang=lang, game=game, bank=bank, gl=gl, facts=facts, moment=moment, kind=kind, b=b)
+    said = _quotes(transcript, items, lang, gid, gl, facts) if kind == "full" else []
+    if not style_mod.active(lang) or not ai and not mine.get("guide"):
+        out = _natural(project, hl, items, name=name, lang=lang, game=game, bank=bank, gl=gl, facts=facts, moment=moment, kind=kind,
+                       b=b, meta=meta, said=said, shorts=shorts, what=what, ai=ai)
         write_json_atomic(cache, out)
         if kind == "full":
             _keep(hl_path, out)
@@ -130,7 +146,8 @@ def write(project: Project, items: list[dict] | None = None, *, kind: str = "ful
         gl.allowed.update(w.casefold() for n in b["names"] for w in n.split())
     if mine.get("guide"):  # 1.2.123: the creator's own guide (1.2.124: from the bank, facts only)
         out = _guided(project, mine["guide"], meta=meta, name=name, lang=lang, game=game, bank=bank, facts=facts, b=b,
-                      transcript=transcript, moment=moment, kind=kind, items=items, strong=strong)
+                      transcript=transcript, moment=moment, kind=kind, items=items, strong=strong, said=said, shorts=shorts,
+                      what=what, ai=ai)
         write_json_atomic(cache, out)
         if kind == "full":
             _keep(hl_path, out)
@@ -197,8 +214,10 @@ def guide_facts(facts: dict, m: dict | None) -> dict:
 
 
 def _guided(project: Project, g: dict, *, meta: dict, name: str, lang: str, game: dict, bank: dict, facts: dict,
-            b: dict, transcript: dict, moment: str, kind: str, items: list[dict], strong: bool) -> dict:
-    """The creator's own guide: every text from the hand-written bank (1.2.124), no AI."""
+            b: dict, transcript: dict, moment: str, kind: str, items: list[dict], strong: bool, said: list[str],
+            shorts: list[str], what: str, ai: bool) -> dict:
+    """The creator's own guide: every text from the hand-written bank (1.2.124); the AI may only say which line fits best."""
+    from . import llm, longfacts
     from .analyze import _forbidden, story_of
     from .titles import banks, bankfacts, guidewrite, mytemplate
 
@@ -208,14 +227,19 @@ def _guided(project: Project, g: dict, *, meta: dict, name: str, lang: str, game
     cf = bankfacts.of_match(
         items, gid=gid, project_dir=project.dir, note=story_of(meta), title=meta.get("title") or "", whole=kind == "full",
         texts=[" ".join(x["text"] for x in sentences(transcript, c["start"], c["end"])) for c in items])
+    if longfacts.mode() == "raw":
+        cf.add("raw")  # the whole recording as it is: no line says that something was cut out
     champion = cf.values.get("c")
     # the certain champion, not the name's guess (the guess leaves the facts too)
     others = [t for t in gf.get("terms") or [] if isinstance(t, dict) and t.get("kind") not in mytemplate.NAME_KINDS]
     gf = {**gf, "terms": ([{"term": champion, "kind": mytemplate.NAME_KINDS[0], "src": "game"}] if champion else []) + others}
     old = (saved(project) or {}) if kind == "full" else {}
     key = f"{project.id}:{kind}"
-    tw = guidewrite.write_titles(None, g, cf, fmt="long", gid=gid, facts=gf, story=story_of(meta), moment=moment, key=key,
-                                 forbidden=_forbidden(game["id"]), seen=old.get("titles") or ())
+    seen = _seen(old)
+    with _picker(llm, name, ai and kind == "full") as model:
+        tw = guidewrite.write_titles(model, g, cf, fmt="long", gid=gid, facts=gf, story=story_of(meta), moment=moment, key=key,
+                                     forbidden=_forbidden(game["id"]), used_titles=shorts, seen=seen, reliable=said, what=what,
+                                     said=" / ".join(said))
     d = guidewrite.write_description(g, cf, fmt="long", facts=gf, story=story_of(meta), moment=moment, key=key,
                                      title=(tw["titles"] or [{"text": ""}])[0]["text"])
     hashtags = guidewrite.hashtags(g, fmt="long", gid=gid, game_name=game["name"] if known else "", facts=gf,
@@ -227,7 +251,55 @@ def _guided(project: Project, g: dict, *, meta: dict, name: str, lang: str, game
             "hashtags": hashtags, "tags": tags, "language": lang, "model": name, "strong": strong,
             "game": {"id": game["id"], "name": game["name"]}, "clips": [c["id"] for c in items],
             "checks": {**tw["checks"], "description": d["problems"]}, "hook": tw.get("hook") or "",
-            "profile": "guide", "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+            "seen": seen, "profile": "guide", "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+
+
+@contextmanager
+def _picker(llm, name: str, wanted: bool):
+    """The local model, loaded only when it is really asked; None without one. A model that can't start stops nothing."""
+    if not wanted:
+        yield None
+        return
+    with llm.lazy_session(name or None) as model:
+        yield model
+
+
+def _seen(old: dict) -> list[str]:
+    return list(dict.fromkeys([*(old.get("seen") or []), *(old.get("titles") or [])]))[-SEEN:]
+
+
+def shorts_titles(hl: dict) -> list[str]:
+    """Every title the match's own clips have or offer: the long video never copies one."""
+    out = []
+    for c in hl.get("candidates") or []:
+        pub = c.get("publish") or {}
+        out += [str(t) for t in pub.get("titles") or [] if t] + [str(o["text"]) for o in pub.get("title_options") or [] if o.get("text")]
+    return list(dict.fromkeys(out))
+
+
+def _quotes(transcript: dict, items: list[dict], lang: str, gid: str | None, gl, facts: dict) -> list[str]:
+    """What was clearly said in the match's best moments (no swear word, no doubt): only in the language of the texts."""
+    from .analyze import quality_inputs
+
+    if str(transcript.get("language") or "")[:2] != lang:
+        return []
+    out: list[str] = []
+    for c in items:
+        try:
+            out += quality_inputs(transcript, c, lang, gid, gl, facts)["reliable"][:3]
+        except Exception:  # noqa: BLE001 - no quote then
+            continue
+    return list(dict.fromkeys(out))[:16]
+
+
+def _sayable(said: list[str], lang: str, bad) -> list[str]:
+    """The quotes a title may carry without a style of your own: 3-7 words, a reaction first."""
+    from .titles import bankfacts, options
+
+    got = [q.strip().strip('"“”„«» ').rstrip(".,;:… ") for q in said]
+    got = [q for q in got if len(q) <= 45 and '"' not in q and (lang in ("zh", "ja") or 3 <= len(q.split()) <= 7) and not bad(q)
+           and (lang != "tr" or bankfacts.telling(q))]
+    return sorted(dict.fromkeys(got), key=lambda q: -options._said_rank(q, lang))
 
 
 def _keep(hl_path, out: dict) -> None:
@@ -238,14 +310,14 @@ def _keep(hl_path, out: dict) -> None:
 
 def _basis(project: Project, meta: dict, game: dict, facts: dict, kind: str, lang: str) -> tuple[dict, dict]:
     """What is certain: (facts with the biggest event first and YOUR champion only, {m, names, mine, event, plain, minutes})."""
-    from .titles import longtext, mytemplate, quality
+    from .titles import bankfacts, longtext, mytemplate
 
     title = str(meta.get("title") or "")
     m = longtext.match_facts(project) if kind == "full" else None
     names = [t["term"] for t in facts.get("terms") or [] if t.get("kind") in mytemplate.NAME_KINDS]
     facts = {**facts, "events": longtext.ranked(facts.get("events") or [])}
     event = next((str(e.get("label") or "") for e in facts["events"]), "")
-    mine = (m or {}).get("champion") or quality.champion_in(title, game["id"])
+    mine = (m or {}).get("champion") or bankfacts.my_champion_in(title, game["id"] if game.get("known") else None)
     if mine:  # (yours, not one of the other nine)
         names = [mine, *[n for n in names if n != mine]]
         facts["terms"] = [{"term": mine, "kind": mytemplate.NAME_KINDS[0]}]
@@ -270,29 +342,52 @@ def _with_plain(model, titles: list[dict], plain: list[str], mine: dict, lang: s
 
 
 def _natural(project: Project, hl: dict, items: list[dict], *, name: str, lang: str, game: dict, bank: dict, gl,
-             facts: dict, moment: str, kind: str, b: dict) -> dict:
-    """No style of the creator's own: plain, natural texts from what is certain (titles/longtext.py)."""
-    from . import llm
-    from .analyze import SYSTEM, _forbidden, has_profanity, lang_name, scrub_profanity, too_similar
-    from .titles import banks, is_rude, longtext, quality
+             facts: dict, moment: str, kind: str, b: dict, meta: dict, said: list[str], shorts: list[str], what: str,
+             ai: bool) -> dict:
+    """No style of the creator's own: natural texts from what is certain. What the match proves = the hand-written lines
+    (titles/longplain.py), the model only says which fits; nothing proven = it writes them (titles/longtext.py)."""
+    from . import llm, longfacts
+    from .analyze import SYSTEM, _forbidden, has_profanity, lang_name, scrub_profanity, story_of, too_similar
+    from .titles import bankfacts, banks, is_rude, longplain, longtext, quality
 
     gid = game["id"]
     moments = [scrub_profanity(str((c.get("llm") or {}).get("what_happens") or ""))[:170] for c in items]
     gname = game["name"] if game.get("known") else ""
     allowed = quality.project_allowed(gid, lang, extra=[*gl.terms, *b["names"]])
-    with llm.session(name) as model:
-        got = longtext.write(model, system=SYSTEM, lang=lang, lang_label=lang_name(lang), game_name=gname, m=b["m"],
+    cut = longfacts.mode() != "raw"
+
+    def rude(t: str) -> bool:
+        return has_profanity(t) or is_rude(t, lang)
+
+    gaming = (hl.get("mode") or meta.get("mode") or "gaming") == "gaming"
+    tr = lang == "tr"  # (the note and the project's name are read with Turkish words)
+    cf = bankfacts.of_match(items, gid=gid if gname and gaming else None, project_dir=project.dir, whole=kind == "full",
+                            note=story_of(meta) if tr else "", title=(meta.get("title") or "") if tr else "")
+    if b["mine"] and "champ" not in cf:
+        cf.give("c", b["mine"])
+    seen = _seen(saved(project) or {}) if kind == "full" else []
+    good = _sayable(said, lang, lambda q: rude(q) or bool(_forbidden(gid)(q)))
+    got = None
+    if kind == "full" and gaming and longplain.candidates(cf, lang):
+        with _picker(llm, name, ai) as model:
+            picks = longplain.ask(model, cf, lang, what)
+        ts = longplain.titles(cf, lang, key=project.id, seen=seen, shorts=shorts, said=good, picks=picks,
+                              ok=lambda t: not rude(t) and not _forbidden(gid)(t))
+        if ts:
+            got = {"titles": ts, "body": longplain.body(cf, lang, ts[0], ts, cut=cut), "checks": {"style": "proven", "picks": picks}}
+    with (llm.session(name) if ai and got is None else nullcontext()) as model:
+        got = got or longtext.write(model, system=SYSTEM, lang=lang, lang_label=lang_name(lang), game_name=gname, m=b["m"],
                              minutes=b["minutes"], moments=[x for x in moments if x][:6],
                              allowed=allowed, forbidden=_forbidden(gid),
-                             rude=lambda t: has_profanity(t) or is_rude(t, lang), too_similar=too_similar, plain=b["plain"],
-                             name=b["mine"], event=b["event"])
+                             rude=rude, too_similar=too_similar, plain=b["plain"], name=b["mine"], event=b["event"],
+                             unproven=(lambda t: longplain.unproven(t, lang, cf, gid if gname else None)) if gaming else None, cut=cut)
     tag = "".join(w[:1].upper() + w[1:] for w in re.findall(r"\w+", gname)) or None
     hashtags = quality.clip_hashtags(game_tag=tag, facts=facts, lo=1)
     return {"kind": kind, "titles": got["titles"], "title_styles": ["natural"] * len(got["titles"]),
             "description": style_mod.compose(got["body"], hashtags) if got["body"] else "", "body": got["body"],
             "hashtags": hashtags, "tags": banks.build_tags(bank, facts, moment, lang), "language": lang, "model": name,
             "strong": False, "game": {"id": gid, "name": game["name"]}, "clips": [c["id"] for c in items],
-            "checks": got["checks"], "profile": "natural",
+            "checks": got["checks"], "profile": "natural", "seen": seen,
             "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
 
 

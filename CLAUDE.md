@@ -441,6 +441,12 @@ what a skill or agent says (safe deletes, no long jobs, no commit / push / tag o
   into the plan and so into the file's digest: another choice = another file, only the sound is made again (`encoded` 0). Off = no deep swear check (`_unchecked`);
   captions, cover and texts stay clean like a clip's. `sound_lock` = why it is locked; `begin_upload` is the upload's first step and refuses a file that was
   changed since Share. `_share_lock` before `longedit.LOCK`, never the other way round. UI: `BleepLine` (one switch for clips and the long video). Tests: `test_long_bleep.py`.
+- Titles of the long video (after 1.2.138): with "My style" = `titles/stylebank_long.py` (own file, `bank.long_version()`; `bank.version()` is part of every Short's key and must
+  not change because of a long line) -> `bankpick.long_titles` (whole match: biggest event + how it ended; hook <= 50 characters, four builds, one real quote, own memory
+  `recent["long"]`, never a title of the match's own Shorts; "general" lines only when nothing of the match is left). Without a style = `titles/longplain.py` (12 languages, by hand, only what
+  `bankfacts.of_match` proves; the model picks, never writes); the model writes only when neither an event nor your champion is known (`longplain.unproven` checks it), the fixed
+  pattern `longtext.PLAIN` is the last resort. No line tells a feeling or a row in the voice chat nobody proved; no gendered verb. A waiting draft changes only by "Refresh the
+  titles" (`fullvideo.new_titles`, POST `/long/titles`, job `long_titles`); a typed title and everything on YouTube stay. Tests: `test_style_bank.py`, `test_long_plain.py`.
 - At most one release a week, except for urgent bugs (owner, 2026-12-27).
 - Icons/logo come from `installer/make_icons.py` (one geometry; `frontend/src/components/Brand.tsx`
   and `backend/sharkyclips/web/splash.html` copy the same paths).

@@ -1,6 +1,6 @@
 // 1.2.109 the long video on the project page, on a real server with a connected (fake) YouTube (golden_path.py):
 //   card -> "Make it" -> made -> the sheet plays exactly the planned length -> a part taken out -> undo brings it
-//   back -> taken out again -> a chapter renamed, the others written again (yours stays) -> "Bleep swears" off on the
+//   back -> taken out again -> a chapter renamed, the others written again (yours stays) -> the titles refreshed -> "Bleep swears" off on the
 //   card: another file, no picture made again, no clip changed; on again; off -> ticked alone, counted by the big Share
 //   -> "Share to YouTube" on the card: one line asks, Cancel, again, yes -> on YouTube, with its link, the switch locked.
 //   node frontend/scripts/long-video-check.mjs <app> <project-id> <shots dir> <budget s>
@@ -86,6 +86,17 @@ try {
   if (now.some((c, i) => c.t !== had[i].t)) fail("writing the names again moved a chapter");
   await page.screenshot({ path: `${shots}/long-chapters.png` });
   say(`chapters: ${now.map((c) => c.label).join(" | ")}`);
+  // after 1.2.138: "Refresh the titles": others to choose from, no clip's title, the chapters stay
+  const old = (await view()).texts;
+  await page.locator('[data-testid="lvs-new-titles"]:not([disabled])').click();
+  await page.waitForTimeout(300);
+  const fresh = (await until("the titles written again", (v) => !v.job)).texts;
+  const shorts = await page.evaluate(async (id) => (await (await fetch(`/api/share/${encodeURIComponent(id)}`)).json()).clips.map((c) => c.title), pid);
+  if (!fresh.title || !(fresh.titles ?? []).includes(fresh.title)) fail(`no title after the refresh: ${JSON.stringify(fresh.titles)}`);
+  if (fresh.titles.some((x) => shorts.includes(x))) fail(`a clip's title on the long video: ${JSON.stringify(fresh.titles)}`);
+  if (!fresh.description.includes("Benim bölümüm ĞÜŞİ")) fail("the refresh lost the chapters in the text");
+  await page.screenshot({ path: `${shots}/long-titles.png` });
+  say(`titles: ${old.title} -> ${fresh.titles.join(" | ")}`);
   await page.keyboard.press("Escape");
   await page.locator('[data-testid="long-sheet"]').waitFor({ state: "detached", timeout: 20000 });
 
@@ -108,7 +119,7 @@ try {
   if ((await flip(true)).file.url !== last.file.url) fail("bleeps on again gave another video than before");
   const sent = await flip(false);
   if (JSON.stringify(await clips()) !== clipsBefore) fail("the long video's switch changed the clips");
-  if (sent.texts.title !== last.texts.title) fail("the switch changed the title");
+  if (sent.texts.title !== fresh.title) fail("the switch changed the title");
   say("bleeps off, on, off: only the long video's sound");
 
   // Share: nothing but the long video is ticked

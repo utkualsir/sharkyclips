@@ -7,6 +7,10 @@ dominance, rage, chaos in the team) and something that was really said. No line 
 DELİRECEĞİM" per video, none of the last 100 titles. The local model never writes: it may only say which of the
 candidates fits best; without it the same code picks.
 
+The long video (after 1.2.138, long_titles) has its own lines, its own memory of what the last videos used, and its own
+rules: the hook is over within 50 characters, the four are built differently, one quotes what was really said, none repeats
+a title of the match's own Shorts.
+
 What you like is learned on this PC only (<settings>/style/bank.json): titles you tap move up, titles you pass with
 "Change titles" move down, and a title you typed can become a line of your own.
 """
@@ -28,7 +32,9 @@ QUOTE_MIN = 25        # a quote needs a few words more to say something
 # "I am going mad / I am fed up": once per video, else every clip sounds the same
 RAGE = re.compile(r"\b(?:delir|cildir)(?:dim|dik|iyorum|iyoruz|ecegim|acagim)\b|\bbikti(?:m|k)\b|\bkafayi (?:yedi[mk]|yiyecegim|yiyorum)\b|"
                   r"\bkir(?:acagim|arim)\b|\bsinir krizi\b")
-KEEP = {"title": 100, "hook": 60, "question": 60, "desc": 60, "intro": 10, "story": 30, "topic": 10}
+HOOK_MAX = 50         # the long video: the first part of a title is over by then
+# "long" / "quote": what the last ~25 / 12 long videos used (the Shorts' list above turns over within two videos)
+KEEP = {"title": 100, "long": 100, "quote": 12, "longplain": 80, "hook": 60, "question": 60, "desc": 60, "intro": 10, "story": 30, "topic": 10}
 OWN_MAX = 100
 GENERAL = "general"
 MODEL_BONUS = (14, 9, 5)
@@ -385,8 +391,10 @@ def titles(g: dict, f: Facts, *, fmt: str, gid: str | None, used=(), seen=(), qu
            moment: str | None = None, picks=(), key: str = "") -> list[dict]:
     """[{text, style, core, line, situation}]: the guide's number of titles, all different, never none.
     used: the titles of the project's other clips; seen: every title this clip ever showed."""
+    if fmt == "long":
+        return long_titles(g, f, gid=gid, shorts=used, seen=seen, quotes=quotes, forbidden=forbidden, picks=picks, key=key)
     d = memory()
-    n = g["rules"]["long_titles"] if fmt == "long" else g["rules"]["short_titles"]
+    n = g["rules"]["short_titles"]
     gone = {ln.id for ln in map(line_of, [*used, *seen]) if ln}
     uses: dict[str, int] = {}
     for t in used:
@@ -394,20 +402,16 @@ def titles(g: dict, f: Facts, *, fmt: str, gid: str | None, used=(), seen=(), qu
             uses[ln.situation] = uses.get(ln.situation, 0) + 1
     uses = {s: (c + 1) // 2 for s, c in uses.items()}  # (a clip shows about two titles of its situation)
     pool = _candidates("title", f, fmt, d, uses=uses, moment=moment, picks=picks, key=key)
-    lo, hi = g["rules"]["long_len"] if fmt == "long" else SHORT_LEN
+    lo, hi = SHORT_LEN
     out: list[dict | None] = [None] * n
     taken: list[str] = []
     named = 0
     raged = any(rages(t) for t in used)
     slots = range(n)
-    if fmt == "long":  # the label slots first: a label needs a shorter title
-        labels = guidewrite.label_slots(g)
-        slots = [x for x in labels if x < n] + [x for x in range(n) if x not in labels]
 
     def make(ln: Line, slot: int, loose: bool = False) -> str | None:
         core = filled(ln, f)
-        lab = guidewrite.label_for(g, gid, slot) if fmt == "long" and slot in guidewrite.label_slots(g) else ""
-        text = guidewrite.with_label(_with_emojis(core, ln, g, fmt, key, (100 if loose else hi) - (len(lab) + 1 if lab else 0)), lab)
+        text = _with_emojis(core, ln, g, fmt, key, 100 if loose else hi)
         errs = form_problems(text, g, fmt, slot, gid)
         if loose:
             errs = [e for e in errs if not e.startswith(("length", "hook ends"))]
@@ -420,7 +424,7 @@ def titles(g: dict, f: Facts, *, fmt: str, gid: str | None, used=(), seen=(), qu
 
     for slot in slots:
         last = slot >= len(SHAPES)
-        if last and fmt == "short" and quotes and (q := _quote(quotes, g, forbidden, [*taken, *used, *seen], key)):
+        if last and quotes and (q := _quote(quotes, g, forbidden, [*taken, *used, *seen], key)):
             out[slot] = q
             taken.append(q["text"])
             continue
@@ -436,7 +440,7 @@ def titles(g: dict, f: Facts, *, fmt: str, gid: str | None, used=(), seen=(), qu
             # score's order; about half of the titles carry the champion's name, one situation doesn't fill all four
             name = "c" in ln.slots
             return (ln.situation == GENERAL, must and not name, ln.shape in had, lead and not (name and _rank(ln) >= 0.8 * top),
-                    i + (6 if fmt == "short" else 14) * here.count(ln.situation) + 4 * (name != name_next))
+                    i + 6 * here.count(ln.situation) + 4 * (name != name_next))
 
         for part in _passes(pool, d["recent"]["title"], gone):
             top = max((_rank(ln) for ln in part), default=0)
@@ -450,7 +454,7 @@ def titles(g: dict, f: Facts, *, fmt: str, gid: str | None, used=(), seen=(), qu
                 raged = raged or rages(text)
                 break
     if None in out:  # a guide with unusual lengths: the closest line rather than no title at all
-        spare = pool + ([] if fmt == "short" else _candidates("title", f, "short", d, key=key))
+        spare = pool
         for slot in [i for i, o in enumerate(out) if o is None]:
             fits = [(abs(max(lo - len(t), len(t) - hi, 0)), i, ln, t) for i, ln in enumerate(spare[:120])
                     if ln.id not in gone and (t := make(ln, slot, loose=True))]
@@ -460,6 +464,139 @@ def titles(g: dict, f: Facts, *, fmt: str, gid: str | None, used=(), seen=(), qu
                 taken.append(text)
     done = [o for o in out if o]
     _remember("title", [o.get("line") for o in done])
+    return done
+
+
+# ---------------------------------------------------------------- the long video: one title for the whole match
+
+
+def hook_part(text: str) -> str:
+    """The first part of a title: up to its first mark (a quote: up to its end) or the turn ("... AMA ...")."""
+    t = style.strip_emojis(text).strip()
+    if t.startswith('"') and (q := t.find('"', 1)) > 0:
+        return t[:q + 1]
+    m = re.search(r"[.,:;!?…]| AMA ", t)
+    return t[:m.start() + 1].rstrip() if m else t
+
+
+def build_of(text: str, f: Facts | None = None) -> tuple:
+    """How a title is built (so four titles are not one title four times): what it opens with, its turn, its length."""
+    t = guidewrite._core(text)
+    name = _up(f.values.get("c") or "") if f else ""
+    opens = "quote" if t.startswith('"') else "name" if name and t.startswith(name) else "event"
+    parts = len([x for x in re.split(r"[.,:;!?…]+", t) if x.strip()])
+    return opens, "?" if "?" in t else ":" if ":" in t else "!", min(3, parts)
+
+
+def echoes(text: str, others) -> bool:
+    """Does it say a title of `others` again (the match's own Shorts)? The same line, a whole part of it, or 4 words in a row."""
+    mine = guidewrite._shingles(text, 4)
+    return any(t and (mine & guidewrite._shingles(t, 4) or guidewrite.same_clause(text, t)) for t in others)
+
+
+def _long_recent(d: dict, kind: str) -> list[str]:
+    return [*d["recent"]["title"], *d["recent"]["long"]] if kind == "title" else d["recent"]["quote"]
+
+
+def _long_quote(g: dict, f: Facts, d: dict, make, *, quotes, forbidden, shorts, seen, slot: int, key: str) -> dict | None:
+    """What was really said (clearly heard, no swear word), and how the match around it went."""
+    from ..analyze import has_profanity
+    from . import is_rude
+
+    said = [q.strip('"') for q in guidewrite.quote_cores(quotes, "tr") if telling(q)]
+    said.sort(key=lambda q: -options._said_rank(q, "tr"))
+    told = " | ".join(_words(t) for t in [*shorts, *seen])
+    for q in dict.fromkeys(said):
+        if has_profanity(q) or is_rude(q, "tr") or style.is_swear(q, "tr") or (forbidden and forbidden(q)) or guidewrite.copies(q, g) or _words(q) in told:
+            continue
+        fq = Facts()
+        fq.tokens, fq.values = f.tokens | {"said"}, {**f.values, "q": q.upper() if q.isascii() and "i" not in q.lower() else style.upper(q, "tr")}
+        pool = [ln for ln in _candidates("quote", fq, "long", d, key=key) if ln.id not in d["recent"]["quote"]]
+        for ln in pool:
+            if text := make(ln, slot, fq):
+                return {"text": text, "style": "quote", "core": filled(ln, fq), "line": ln.id, "situation": ln.situation}
+    return None
+
+
+def long_titles(g: dict, f: Facts, *, gid: str | None, shorts=(), seen=(), quotes=(), forbidden=None, picks=(),
+                key: str = "") -> list[dict]:
+    """The guide's number of titles for the whole match: the biggest event and how it ended first. shorts: the titles of the
+    match's own clips (never said again); seen: every title this long video ever showed."""
+    d = memory()
+    n = g["rules"]["long_titles"]
+    lo, hi = g["rules"]["long_len"]
+    gone = {ln.id for ln in map(line_of, seen) if ln}
+    pool = _candidates("title", f, "long", d, picks=picks, key=key)
+    taste = _taste(d)
+    labels = [x for x in guidewrite.label_slots(g) if x < n]
+    free = [x for x in range(n) if x not in labels]
+    quote_slot = free[-1] if free and quotes else None
+    out: list[dict | None] = [None] * n
+    taken: list[str] = []
+    raged = any(rages(t) for t in shorts)
+
+    def make(ln: Line, slot: int, facts: Facts = f, loose: bool = False) -> str | None:
+        core = filled(ln, facts)
+        lab = guidewrite.label_for(g, gid, slot) if slot in labels else ""
+        text = guidewrite.with_label(_with_emojis(core, ln, g, "long", key, (100 if loose else hi) - (len(lab) + 1 if lab else 0)), lab)
+        errs = form_problems(text, g, "long", slot, gid)
+        if loose:
+            errs = [e for e in errs if not e.startswith("length")]
+        elif len(hook_part(core)) > HOOK_MAX or raged and rages(core):
+            return None
+        if not (lo <= len(text) <= hi or loose and len(text) <= 100) or errs or copied(ln, core, g) \
+                or (forbidden and forbidden(core)) or echoes(core, shorts) or not all(_apart(text, t) for t in taken):
+            return None
+        return text
+
+    def put(slot: int, got: dict) -> None:
+        nonlocal raged
+        out[slot] = got
+        taken.append(got["text"])
+        raged = raged or rages(got["text"])
+
+    for slot in [*labels, *([quote_slot] if quote_slot is not None else []), *[x for x in free if x != quote_slot]]:
+        if slot == quote_slot and (q := _long_quote(g, f, d, make, quotes=quotes, forbidden=forbidden, shorts=shorts, seen=seen,
+                                                    slot=slot, key=key)):
+            put(slot, q)
+            continue
+        done = [o for o in out if o]
+        here = [o["situation"] for o in done]
+        shapes = {o["style"] for o in done}
+        builds = {build_of(o["text"], f) for o in done}
+        named = sum("c" in (bank.by_id(o["line"]) or pool[0]).slots for o in done) if done else 0
+        must = "champ" in f and not named and len(done) == n - 1
+
+        def points(ln: Line) -> float:
+            """Its situation first; then a situation, a mood and a name the others don't have yet."""
+            return _score(ln, taste=taste, uses={}, moment=None, picks=picks, key=key) - 45 * here.count(ln.situation) \
+                - 20 * (ln.shape in shapes) + (12 if "c" in ln.slots and (slot == 0 or named * 2 < len(done)) else 0) \
+                + 500 * (must and "c" in ln.slots) - 1000 * (ln.situation == GENERAL)
+
+        def pick() -> dict | None:
+            for part in _passes(pool, _long_recent(d, "title"), gone):
+                ranked = sorted(part, key=lambda ln: -points(ln))
+                # a line that fits every match only when nothing of this one is left, however it is built
+                for general, other_build in ((False, True), (False, False), (True, True), (True, False)):
+                    for ln in ranked:
+                        if (ln.situation == GENERAL) != general or other_build and build_of(filled(ln, f), f) in builds:
+                            continue
+                        if text := make(ln, slot):
+                            return {"text": text, "style": ln.shape, "core": filled(ln, f), "line": ln.id, "situation": ln.situation}
+            return None
+
+        if got := pick():
+            put(slot, got)
+    spare = pool + _candidates("title", f, "short", d, key=key) if None in out else []
+    for slot in [i for i, o in enumerate(out) if o is None]:  # a guide with unusual lengths: the closest line, never no title
+        fits = [(max(lo - len(t), len(t) - hi, 0), i, ln, t) for i, ln in enumerate(spare[:160])
+                if ln.id not in gone and (t := make(ln, slot, loose=True))]
+        if fits:
+            _x, _i, ln, text = min(fits, key=lambda x: x[:2])
+            put(slot, {"text": text, "style": ln.shape, "core": filled(ln, f), "line": ln.id, "situation": ln.situation})
+    done = [o for o in out if o]
+    _remember("long", [o["line"] for o in done if o["style"] != "quote"])
+    _remember("quote", [o["line"] for o in done if o["style"] == "quote"])
     return done
 
 
@@ -530,7 +667,27 @@ def question(g: dict, f: Facts, *, near: str | None = None, key: str = "", avoid
     return got[1] if got else ""
 
 
-def story(g: dict, f: Facts, *, key: str = "") -> dict:
+def _intro(g: dict, f: Facts, near: Line | None, title: str, key: str) -> str:
+    """The first sentence under the long video: as loud as its title and about the same thing, never the title again."""
+    d = memory()
+    about = set(near.needs) - set(bank.SLOT_FACTS.values()) if near else set()
+
+    def points(ln: Line) -> float:
+        needs = set(ln.needs) - set(bank.SLOT_FACTS.values())
+        return 1000 * bool(needs) + 120 * len(needs & about) - 40 * len(about - needs) * bool(about) + _rank(ln) + _jitter(key, ln.id) % 8
+
+    pool = sorted((ln for ln in bank.of("intro", "long") if proven(ln, f)), key=lambda ln: -points(ln))
+    for fresh in (True, False):
+        for ln in pool:
+            text = filled(ln, f, False)
+            if fresh and (ln.id in d["recent"]["intro"] or title and echoes(text, [title])) or guidewrite.copies(text, g, "description"):
+                continue
+            _remember("intro", [ln.id])
+            return text
+    return ""
+
+
+def story(g: dict, f: Facts, *, key: str = "", title: str = "") -> dict:
     """The long video's text: {intro, story: [3-4 sentences], comment_topic}, in the order of a match story."""
     from . import stylebank_more
 
@@ -552,9 +709,9 @@ def story(g: dict, f: Facts, *, key: str = "") -> dict:
                 chosen.insert(max(1, len(chosen) - 1), ln)
     _remember("story", [ln.id for ln in chosen])
     clean = [t for ln in chosen if not guidewrite.copies(t := filled(ln, f, False), g, "description")]
-    intro = one("intro", f, fmt="long", key=key, ok=lambda t: not guidewrite.copies(t, g, "description"))
+    intro = _intro(g, f, line_of(title) if title else None, title, key)
     topic = one("topic", f, fmt="long", key=key, ok=lambda t: not guidewrite.copies(t, g, "description"))
-    return {"intro": intro[1] if intro else "", "story": clean, "comment_topic": topic[1] if topic else ""}
+    return {"intro": intro, "story": clean, "comment_topic": topic[1] if topic else ""}
 
 
 def _same_fact(a: Line, b: Line) -> bool:
@@ -569,7 +726,8 @@ PICK_SCHEMA = {"type": "object", "properties": {"best": {"type": "array", "items
                "required": ["best"]}
 
 
-def ask_model(model, f: Facts, *, what: str, said: str, moment: str | None, used=(), seen=(), key: str = "") -> list[str]:
+def ask_model(model, f: Facts, *, what: str, said: str, moment: str | None, used=(), seen=(), key: str = "",
+              fmt: str = "short") -> list[str]:
     """The ids of the lines the model likes best for this clip ([] = no model, no answer: the code picks alone)."""
     from .. import llm
 
@@ -577,7 +735,9 @@ def ask_model(model, f: Facts, *, what: str, said: str, moment: str | None, used
         return []
     d = memory()
     gone = {ln.id for ln in map(line_of, [*used, *seen]) if ln} | set(d["recent"]["title"])
-    pool = [ln for ln in _candidates("title", f, "short", d, moment=moment, key=key)
+    if fmt == "long":
+        gone |= set(d["recent"]["long"])
+    pool = [ln for ln in _candidates("title", f, fmt, d, moment=moment, key=key)
             if ln.id not in gone and ln.situation != GENERAL][:12]
     if len(pool) < 3:
         return []
@@ -585,6 +745,11 @@ def ask_model(model, f: Facts, *, what: str, said: str, moment: str | None, used
            "true for this clip:\n" + "\n".join(f"{i}. {filled(ln, f)}" for i, ln in enumerate(pool, 1))
            + "\n\nWhich 3 fit this clip best? Pick what a player would shout at that moment: hard, angry or chaotic. Never pick a "
              "soft, calm or jokey line. Answer with their numbers, the best first.")
+    if fmt == "long":
+        ask = ask.replace("A gaming clip: ", "A whole match as one long video: ", 1).replace("true for this clip:", "true for this match:", 1) \
+            .replace("Which 3 fit this clip best? Pick what a player would shout at that moment: hard, angry or chaotic.",
+                     "Which 3 fit the whole match best? Pick the ones that tell its biggest moment and how it ended, the way a player "
+                     "would shout it: hard, angry or chaotic.", 1)
     try:
         got = model.json("You choose titles for a gamer's clips. Answer only with JSON that matches the schema.", ask,
                          PICK_SCHEMA, temperature=0.1, num_predict=60)

@@ -5,6 +5,9 @@ subscribe"): from a whole match the small local model made loud nonsense of it. 
 champion, kills / deaths / assists and the result from the match data, the strongest moments) and the natural rules of
 1.2.104 (titles/natural.py, titles/profiles.py); what reads AI-written, invented or wrong is dropped, and a plain title
 from the facts alone ("Viktor, pentakill | League of Legends", "Kayle ile maçın en iyi anları") is always there.
+
+After 1.2.138 a match whose result or big moment is proven gets its titles from titles/longplain.py; this is for the
+others, and the fixed patterns (PLAIN) are the very last resort.
 """
 
 from __future__ import annotations
@@ -40,8 +43,8 @@ PLAIN_BODY = {
     "de": "Mein Match mit {n} von Anfang bis Ende. Stille Stellen und Wartezeiten sind raus, die guten Momente sind drin.",
     "fr": "Ma partie avec {n} du début à la fin. J'ai enlevé les silences et les attentes, les bons moments sont restés.",
     "hu": "Egy teljes meccs az elejétől a végéig: {n}. A csendes részeket és a várakozást kivágtam, a jó pillanatok maradtak.",
-    "pl": "Mój mecz od początku do końca: {n}. Wyciąłem ciszę i czekanie, dobre momenty zostały.",
-    "ru": "Мой матч от начала до конца: {n}. Тишину и ожидание я вырезал, хорошие моменты остались.",
+    "pl": "Mój mecz od początku do końca: {n}. Cisza i czekanie są wycięte, dobre momenty zostały.",
+    "ru": "Мой матч от начала до конца: {n}. Тишина и ожидание вырезаны, хорошие моменты остались.",
     "ar": "مباراتي مع {n} من البداية إلى النهاية. أزلت الأجزاء الهادئة والانتظار وبقيت اللحظات الجميلة.",
     "zh": "{n} 这局从头到尾。安静的部分和等待都剪掉了，好看的时刻都在。",
     "ja": "{n} の試合を最初から最後まで。静かな部分と待ち時間はカットして、いい場面を残しました。",
@@ -185,13 +188,14 @@ def _good_sentences(model, text: str, lang: str, allowed: set[str]) -> str:
 
 def write(model, *, system: str, lang: str, lang_label: str, game_name: str, m: dict | None, minutes: float,
           moments: list[str], allowed: set[str], forbidden, rude, too_similar, plain: list[str], name: str = "",
-          event: str = "") -> dict:
-    """{"titles": [...], "body": text, "checks": {...}}: never empty, never a title that breaks the rules."""
+          event: str = "", unproven=None, cut: bool = True) -> dict:
+    """{"titles": [...], "body": text, "checks": {...}}: never empty, never a title that breaks the rules. model None = no
+    AI here. unproven(text): it tells a result or an event nothing proves. cut: the quiet parts really are cut out."""
     rules = profiles.rules(lang)
     good: list[tuple[float, str]] = []
     bad: list[str] = []
     body = ""
-    for _round in range(2):
+    for _round in range(2 if model is not None else 0):
         try:
             d = model.json(system, task(lang=lang, lang_label=lang_label, game_name=game_name, facts=facts_lines(m, minutes),
                                         moments=moments, bad=bad), SCHEMA, temperature=0.7, num_predict=900)
@@ -200,7 +204,8 @@ def write(model, *, system: str, lang: str, lang_label: str, game_name: str, m: 
         fresh = []
         for raw in d.get("titles") or []:
             t = lexicon.strip_emoji(natural.tidy(" ".join(str(raw).split()).strip(" \"'“”"), lang, rules)).rstrip(" .")
-            why = title_problem(t, lang=lang, allowed=allowed, forbidden=forbidden, rude=rude, m=m)
+            why = title_problem(t, lang=lang, allowed=allowed, forbidden=forbidden, rude=rude, m=m) \
+                or ("tells something that is not a certain fact" if unproven and unproven(t) else None)
             if why:
                 bad.append(f"{t}: {why}")
             elif not any(too_similar(t, x) for _s, x in [*good, *fresh]):
@@ -213,6 +218,8 @@ def write(model, *, system: str, lang: str, lang_label: str, game_name: str, m: 
                 good.append((s, t))
         if not body:
             text = _good_sentences(model, lexicon.strip_emoji(" ".join(str(d.get("description") or "").split())), lang, allowed)
+            if unproven:
+                text = " ".join(s.strip() for s in re.findall(r"[^.!?。！？؟]+[.!?。！？؟]*", text) if s.strip() and not unproven(s))
             why = description_problem(text, lang=lang, forbidden=forbidden, rude=rude)
             if why:
                 bad.append(why)
@@ -220,15 +227,15 @@ def write(model, *, system: str, lang: str, lang_label: str, game_name: str, m: 
                 body = text
         if len(good) >= N_TITLES and body:
             break
-    good.sort(key=lambda x: (natural.penalty(x[1], lang, rules), -x[0]))
-    titles = [t for _s, t in good[:N_TITLES]]
-    if plain and (event or (m or {}).get("multi") or not titles or (name and name.casefold() not in titles[0].casefold())):
-        titles.insert(0, plain[0])  # what it is about goes first: your champion, your pentakill
-    for t in plain:
-        if t and len(titles) <= N_TITLES + 1 and t not in titles:
+    good.sort(key=lambda x: (bool(name) and name.casefold() not in x[1].casefold(), natural.penalty(x[1], lang, rules), -x[0]))
+    titles = [t for _s, t in good[:N_TITLES]]  # (the one that names your champion first)
+    for t in plain:  # the fixed patterns: only when there is nothing better to choose from
+        if t and len(titles) < 2 and t not in titles:
             titles.append(t)
     if name and (name.casefold() not in body.casefold() or len(re.findall(r"[.!?。！？؟]", body)) < 2):
         body = ""  # one loose sentence, or another champion's name: not about this match
     if not body and (name or game_name):
         body = PLAIN_BODY.get(lang, PLAIN_BODY["en"]).format(n=name or game_name)
+        if not cut:  # the whole recording as it is: nothing was cut out of it
+            body = re.match(r".+?[.。](?=\s|[^\s.])", body).group(0)
     return {"titles": titles, "body": body, "checks": {"rejected": bad, "scores": [round(s, 2) for s, _t in good]}}

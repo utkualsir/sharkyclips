@@ -95,7 +95,8 @@ def _guide_error(exc: ValueError) -> SharkyClipsError:
     if str(exc) == "not_turkish":  # 1.2.123: My style follows a guide written in Turkish (Turkish texts) for now
         return SharkyClipsError("For now a style file has to be written in Turkish.",
                                 "Your texts in other languages are written as before.", user_fix=True)
-    return SharkyClipsError("Nothing usable was found in this file.", "Upload your style guide as a .md or .txt file.")
+    return SharkyClipsError("Nothing usable was found in this file.", "Upload your style guide as a .md or .txt file.",
+                            user_fix=True)
 
 
 @router.post("/api/mystyle/guide")

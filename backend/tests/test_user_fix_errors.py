@@ -108,3 +108,18 @@ def test_a_failed_job_says_it_too():
     assert "user_fix" not in run(SharkyClipsError("ffmpeg could not render the clip: x"))
     # the app marks them when the job list arrives, before any page shows the error
     assert "j.error?.user_fix" in (FRONT / "jobs.tsx").read_text(encoding="utf-8")
+
+
+def test_a_wrong_file_or_a_missing_permission_is_no_bug():
+    """#65: "Only a .md or .txt file under 250 KB ..." offered "Report": the user picks another file, nothing is broken."""
+    steps = ("guide.bad_file", "music.bad_file", "approve.no_youtube", "tts.not_logged_in", "voice.mic_denied")
+    shown = {}
+    for p in sorted(FRONT.rglob("*.tsx")):
+        for call in re.findall(r"toast\(\{ kind: \"err\", text: t\(\"([\w.]+)\"\)([^\n]*)", p.read_text(encoding="utf-8")):
+            shown[call[0]] = "noReport: true" in call[1]
+    assert {k: shown.get(k) for k in steps} == dict.fromkeys(steps, True)
+
+    from sharkyclips.web import mystyle_api
+
+    for why in ("empty", "not_turkish"):
+        assert _answer(mystyle_api._guide_error(ValueError(why)))["user_fix"] is True

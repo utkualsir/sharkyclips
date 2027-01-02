@@ -138,6 +138,7 @@ def test_every_fact_a_line_names_can_be_found():
     for k in ("baron", "dragon"):
         known |= {f"{k}_mine", f"{k}_steal", f"{k}_steal_mine", f"{k}_enemy", f"{k}_after", f"ace_then_{k}"}
     known |= {"win_now", "loss_now"}
+    known |= {"raw"}  # (longmeta._guided: the long video is the whole recording)
     assert {x for ln in bank.lines() for x in ln.needs | ln.conflicts} - known == set()
 
 
@@ -227,7 +228,7 @@ def test_a_title_is_short():
 
 def test_the_champion_comes_first():
     few = {k: (sum("c" in ln.slots for ln in ls), len(ls)) for k, ls in _situations().items()
-           if k[0] not in VOICE and not k[0].startswith("topic_") and sum("c" in ln.slots for ln in ls) < 0.4 * len(ls)}
+           if k[0] not in VOICE and not k[0].startswith(("topic_", "fps_")) and sum("c" in ln.slots for ln in ls) < 0.4 * len(ls)}
     assert few == {}
     named = [ln.text for ln in bank.lines() if ln.kind == "title" and "c" in ln.slots]
     assert sum(t.startswith("{c}") for t in named) >= 0.8 * len(named)
@@ -479,7 +480,7 @@ def test_a_free_win_needs_the_whole_match_and_next_to_nothing_from_you(tmp_path)
     baron = {"kind": "baron", "side": "me", "t": 118.0, "steal": True}
     assert "carried" not in of([START, {**baron, "last_hit": True}])  # the baron was yours
     assert "carried" not in of([START, {"kind": "first_blood", "side": "me", "t": 150.0}])
-    lines = [ln for ln in bank.lines() if "carried" in ln.needs]
+    lines = [ln for ln in bank.lines() if "carried" in ln.needs and ln.fmt != "long"]  # (the whole match: its numbers say it)
     assert lines and all({"kill", "baron_mine", "dragon_mine"} <= ln.conflicts for ln in lines)  # never over a clip that shows you doing it
 
 
@@ -933,3 +934,120 @@ def test_the_bank_is_made_ready_only_when_my_style_is_on(monkeypatch):
     bankpick._index.cache_clear()
     bankpick.warm()
     assert trdict._load.cache_info().currsize == 1 and bankpick._index.cache_info().currsize == 1
+
+
+# ===================================================================== the long video (after 1.2.138)
+
+
+MAIN = ("penta_loss", "penta_win", "penta", "quadra", "triple", "carry_win", "carry_loss", "feed_win", "feed_loss", "comeback",
+        "steal_win", "ace_win", "ace_loss", "win", "loss", "general")
+SHORTS_VERSION = "3-586c794c"  # part of every Short's key: the long video's lines must never write the Shorts again
+
+
+def longs(kind="title"):
+    return [ln for ln in bank.of(kind, "long") if ln.fmt == "long"]
+
+
+def test_the_long_video_has_enough_lines_and_the_shorts_keep_their_version():
+    sizes = {}
+    for ln in longs():
+        sizes[ln.situation] = sizes.get(ln.situation, 0) + 1
+    assert {k: sizes.get(k, 0) for k in MAIN if sizes.get(k, 0) < 12} == {}
+    assert {k: n for k, n in sizes.items() if n < 5} == {}
+    assert bank.version() == SHORTS_VERSION and bank.long_version() != bank.version()
+    assert not [ln for ln in bank._long() if ln.fmt != "long"]
+    assert not {ln.text for ln in longs()} & set(bank._retired())
+
+
+def test_the_long_hook_is_over_within_fifty_characters():
+    late = [t for ln in longs() if ln.text not in {x.text for x in bank._first()} for t in opened(ln)
+            if len(bankpick.hook_part(t)) > bankpick.HOOK_MAX]
+    assert not late, late[:10]
+    assert bankpick.hook_part("AHRI İLE GERİDEN GELDİK, KAZANDIK!") == "AHRI İLE GERİDEN GELDİK,"
+    assert bankpick.hook_part('"KAÇIN, GELİYOR!" KAZANDIK!') == '"KAÇIN, GELİYOR!"'
+
+
+def test_no_long_line_tells_a_row_in_the_voice_chat_that_nothing_proves():
+    row = re.compile(r"\b(?:ses kanal\w*|kavga cikti|bagir\w*|soyleniyor|tartis\w*)")
+    bad = [ln.text for ln in longs() if row.search(guidewrite.fold(ln.text)) and not ln.needs & {"argue", "laugh"}]
+    assert not bad, bad
+
+
+MATCHES = [("penta", "multi", "good", "kill", "loss"), ("triple", "multi", "good", "kill", "win", "ace"), ("win", "comeback"),
+           ("loss", "thrown"), ("loss",), ("win",), ("quadra", "multi", "good", "win"), ("steal", "baron_steal", "win", "good"),
+           ("loss", "ace", "good"), (), ("laugh",), ("win", "carried")]
+
+
+@pytest.mark.parametrize("tokens", MATCHES)
+def test_four_long_titles_that_differ(g, tokens):
+    f = facts(*tokens, c="Ahri")
+    out = pick(g, f, fmt="long", key="p:full")
+    assert len(out) == 4 and any("AHRI" in o["text"] for o in out)
+    assert len({bankpick.build_of(o["text"], f) for o in out}) >= 3
+    for i, o in enumerate(out):
+        assert not guidewrite.format_problems(o["text"], g, "long", i, "lol"), o
+        assert len(bankpick.hook_part(o["core"])) <= bankpick.HOOK_MAX, o
+        assert bank.by_id(o["line"]).needs <= f.tokens | {"said"}
+    if set(tokens) & {"win", "loss"}:  # a line that fits every match is never there instead of one about this match
+        assert "general" not in {o["situation"] for o in out}
+
+
+def test_a_long_video_never_takes_a_line_of_the_last_ones(g):
+    seen: list[str] = []
+    for i in range(3):
+        out = [o["line"] for o in pick(g, facts("win", c="Ahri"), fmt="long", key=f"p{i}:full")]
+        assert not set(out) & set(seen)
+        seen += out
+    d = bankpick.memory()["recent"]
+    assert set(seen) <= set(d["long"]) and not d["title"]  # the Shorts' own memory is not used up by it
+
+
+def test_a_long_video_never_says_a_title_of_its_shorts_again(g):
+    f = facts("win", "ace", "good", c="Ahri")
+    first = [o["core"] for o in pick(g, f, fmt="long", key="p:full")]
+    bankpick._path().unlink()
+    again = [o["core"] for o in pick(g, f, fmt="long", key="p:full", used=first)]
+    assert len(again) == 4 and not any(bankpick.echoes(t, first) for t in again)
+    assert bankpick.echoes("ACE ATTIK, HEPSİNİ SİLDİK, KAZANDIK!", ["Ace attık, hepsini sildik 🔥 #Shorts"])
+
+
+def test_a_real_quote_in_the_long_video(g):
+    f = facts("win", c="Ahri")
+    kw = {"fmt": "long", "key": "p:full"}
+    out = pick(g, f, quotes=["Oha kaç tane geliyor ya"], **kw)
+    hit = [i for i, o in enumerate(out) if o["style"] == "quote"]
+    assert hit == [2] and out[2]["text"].startswith('"OHA KAÇ TANE GELİYOR YA!"') and "KAZANDIK" in out[2]["text"]
+    bankpick._path().unlink()
+    for bad in (["Oha siktir kaç tane geliyor ya"], ["Lan oğlum kaç tane geliyor lan"], ["Zed bot lan"], []):
+        assert not [o for o in pick(g, f, quotes=bad, **kw) if o["style"] == "quote"], bad
+        bankpick._path().unlink()
+    said = pick(g, f, quotes=["Oha kaç tane geliyor ya"], used=['"OHA KAÇ TANE GELİYOR YA!" 🔥'], **kw)
+    assert not [o for o in said if o["style"] == "quote"]  # a Short of the match has it already
+
+
+def test_the_model_picks_for_the_long_video_too(g, monkeypatch):
+    from sharkyclips import llm
+
+    monkeypatch.setattr(llm, "available", lambda: True)
+
+    class M:
+        def json(self, _s, prompt, schema, **kw):
+            self.prompt = prompt
+            return {"best": [5]}
+
+    m, f = M(), facts("win", c="Ahri")
+    got = bankpick.ask_model(m, f, what="x", said="", moment=None, fmt="long")
+    assert "whole match" in m.prompt and bank.by_id(got[0]).fmt == "long"
+    assert got[0] in [o["line"] for o in pick(g, f, fmt="long", key="p:full", picks=got)]
+
+
+def test_the_first_sentence_of_the_text_goes_with_the_title(g):
+    f = facts("penta", "multi", "good", "kill", "loss", c="Ahri")
+    title = pick(g, f, fmt="long", key="p:full")[0]["text"]
+    intro = bankpick.story(g, f, key="p:full", title=title)["intro"]
+    assert re.search(r"penta|beş", guidewrite.fold(intro).replace("bes", "beş")), intro
+    for tokens in MATCHES:
+        x = facts(*tokens)
+        assert bankpick.story(g, x, key="p:full")["intro"]
+    raw = bankpick.story(g, facts("raw"), key="p:full")
+    assert "Boş anları attım" not in " ".join(raw["story"])

@@ -606,6 +606,11 @@ def test_made_changed_and_shared_as_a_normal_video(app_project, yt):  # noqa: F8
 
     f = longedit_api.ready_file(p)
     assert f is not None and f.read_bytes() == played
+    import time
+
+    end = time.time() + 30  # (the upload is written down first; the cover and this tidying are the job's last steps)
+    while any(j["kind"] == "full_upload" and j["status"] in ("queued", "running") for j in c.get("/api/jobs").json()) and time.time() < end:
+        time.sleep(0.05)
     assert not list(longrender.folder(p).glob("seg_*.mp4"))  # the working parts are gone
     assert not v["picked"]
     assert c.post(f"/api/projects/{p.id}/long/edit", json={"do": "reset"}).status_code >= 400

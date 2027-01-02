@@ -72,7 +72,7 @@ def ready_file(project: Project, d: dict | None = None) -> Path | None:
 def job_of(project_id: str) -> Job | None:
     """The job that works on the long video now (its swear check and its chapter names count)."""
     jobs = [j for j in _app().jobs.for_project(project_id) if j.status in ACTIVE
-            and (j.kind in ("long_video", "long_chapters") or (j.kind == "swearscan" and j.params.get("long")))]
+            and (j.kind in ("long_video", "long_chapters", "long_titles") or (j.kind == "swearscan" and j.params.get("long")))]
     return min(jobs, key=lambda j: (j.status != "running", j.created), default=None)
 
 
@@ -378,6 +378,19 @@ _share_lock = threading.Lock()  # (taken before longedit.LOCK, never while holdi
 
 def upload_job(project_id: str) -> Job | None:
     return next((j for j in _app().jobs.for_project(project_id) if j.kind == "full_upload" and j.status in ACTIVE), None)
+
+
+def submit_titles(project_id: str) -> Job:
+    """"Refresh the titles": new ones to choose from; a title you typed yourself stays."""
+    A = _app()
+
+    def run(job: Job):
+        A.jobs.update(job, stage="long_writing", progress=None)
+        d = fullvideo.new_titles(A.get_project(project_id), on_stage=lambda s: A.jobs.update(job, stage=s))
+        return {"titles": len((d.get("draft") or {}).get("titles") or [])}
+
+    return A.jobs.submit("long_titles", "gpu", project_id, {}, run, lambda job: upload_when_ready(A.get_project(project_id)),
+                         key=f"long_titles:{project_id}")
 
 
 def hand_at(project: Project, full: dict) -> str | None:
@@ -754,6 +767,21 @@ def api_long_chapters(project_id: str, body: dict) -> dict:
         hit.update(label=label, mine=True)
         patch(project, chapters=chaps)
     fullvideo.refresh_chapters(project)
+    return view(project)
+
+
+@router.post("/api/projects/{project_id}/long/titles")
+def api_long_titles(project_id: str) -> dict:
+    """"Refresh the titles": never for a video that is on YouTube (or on its way), by itself or by hand."""
+    from .jobs import explicit
+
+    project = _app()._project(project_id)
+    if sound_lock(project) is not None:
+        raise SharkyClipsError("This long video is already on YouTube: change it in YouTube Studio.", user_fix=True)
+    if not (fullvideo.load(project) or {}).get("draft"):
+        raise SharkyClipsError("This long video has no title yet. It gets one when it is ready.", user_fix=True)
+    with explicit():
+        submit_titles(project_id)
     return view(project)
 
 

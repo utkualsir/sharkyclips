@@ -4,8 +4,8 @@
 is proven about the clip (bankfacts.py -> bankpick.py); this file gives them the guide's form:
 
   titles       N options (the guide's number, 4), ALL CAPS the Turkish way (İ / I, names kept), the guide's emoji
-               count (long 2, Shorts 1-2), long videos 55-85 characters with the game label on the 1st and the 4th
-               title, Shorts 25-60 with the first part inside 40 characters; "#shorts" is added on YouTube only, when
+               count (long 2, Shorts 1-2), long videos 55-85 characters with the hook over by the 50th and the game
+               label on the 1st and the 4th title, Shorts 25-60 with the first part inside 40 characters; "#shorts" is added on YouTube only, when
                the clip is shared (multipost)
   hook         3-5 words in capitals + 1 emoji (the first seconds on screen)
   description  long: intro (+ 2 emojis), the match story ending in the guide's sign-off, the guide's like / subscribe
@@ -436,8 +436,8 @@ def write_titles(model, g: dict, cf, *, fmt: str, gid: str | None, facts: dict |
     model: only says which finished title fits best (None = the code picks alone)."""
     from . import bank, bankpick
 
-    picks = bankpick.ask_model(model, cf, what=what, said=said, moment=moment, used=used_titles, seen=seen, key=key) \
-        if fmt == "short" else []
+    picks = bankpick.ask_model(model, cf, what=what, said=said, moment=moment if fmt == "short" else None, used=used_titles,
+                               seen=seen, key=key, fmt=fmt)
     got = bankpick.titles(g, cf, fmt=fmt, gid=gid, used=used_titles, seen=seen, quotes=reliable or (), forbidden=forbidden,
                           moment=moment, picks=picks, key=key)
     first = got[0] if got else {}
@@ -458,7 +458,7 @@ def write_description(g: dict, cf, *, fmt: str, facts: dict | None = None, story
     em = ln.emojis[len(title) % len(ln.emojis)] if ln else bankpick.bank_emojis("talk")[0]
     parts: dict = {}
     if fmt == "long":
-        parts = bankpick.story(g, cf, key=key)
+        parts = bankpick.story(g, cf, key=key, title=title)
     else:
         got = bankpick.one("desc", cf, near=near, key=key, avoid=avoid, ok=lambda t: not copies(t, g, "description")
                            and not (forbidden and forbidden(t)))

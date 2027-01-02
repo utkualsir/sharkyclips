@@ -303,19 +303,30 @@ def _result(f: Facts, *, match: dict | None, codes: set[str], note: str, title: 
             f.add(f"{res}_now")
 
 
-def _comeback(tl: list[dict]) -> bool:
-    """Far behind in kills at some point (only told by a recording that saw the match from its start)."""
+def _swing(tl: list[dict]) -> tuple[int, int]:
+    """How far your team was behind (negative) and ahead in kills at some point. (0, 0): the recording didn't see the match
+    from its start, or its file doesn't know the teams."""
     if not tl or float(tl[0].get("game_time") or 1e9) - float(tl[0].get("t") or 0) > LATE_START_S \
             or any(e.get("side") == "other" for e in tl if e["kind"] in ("kill", "multikill")):
-        return False
-    diff = low = 0
+        return 0, 0
+    diff = low = high = 0
     for e in tl:
         if e["kind"] == "death":
             diff -= 1
         elif e["kind"] in ("kill", "multikill"):  # (a multikill stands for its last single kill)
             diff += 1 if _ours(e) else -1
-        low = min(low, diff)
-    return low <= -COMEBACK_BEHIND
+        low, high = min(low, diff), max(high, diff)
+    return low, high
+
+
+def _comeback(tl: list[dict]) -> bool:
+    """Far behind in kills at some point (only told by a recording that saw the match from its start)."""
+    return _swing(tl)[0] <= -COMEBACK_BEHIND
+
+
+def _thrown(tl: list[dict]) -> bool:
+    """Far ahead in kills at some point (and lost in the end): the lead was given away."""
+    return _swing(tl)[1] >= COMEBACK_BEHIND
 
 
 def _champion(f: Facts, gid: str | None, match: dict | None, title: str, note: str) -> None:
@@ -332,6 +343,13 @@ def _champion(f: Facts, gid: str | None, match: dict | None, title: str, note: s
         if len(set(map(fold, names))) == 1:
             f.give("c", names[0])
             return
+
+
+def my_champion_in(title: str, gid: str | None) -> str | None:
+    """Your champion by the project's name alone ("kayle vs teemo" = Kayle); two names and no "vs" = not certain."""
+    f = Facts()
+    _champion(f, gid, None, title, "")
+    return f.values.get("c")
 
 
 def _enemy_gave_up(*texts: str) -> bool:
@@ -593,6 +611,8 @@ def of_match(clips: list[dict], *, gid: str | None, project_dir=None, note: str 
         f.add("comeback")
         if _enemy_gave_up(note, *(texts or ())):
             f.add("enemy_ff")
+    if whole and "loss" in f and _thrown(tl):
+        f.add("thrown")
     if whole and "win" in f and _was_carried(gd, tl, match):
         f.add("carried")
     _note_words(f, note)

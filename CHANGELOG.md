@@ -10,39 +10,60 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 the UI language, English where a translation is missing.
 
 ## Next version (not released yet)
-The long video has its own switch for swears now.
+The long video has its own switch for swears now, and much better titles.
 
 ### New
 - The card of the long video has a "Bleep swears" switch, like the one on a clip. It changes only the long video, never your clips. If you don't touch it, the choice for the whole video counts, as before.
 - After a change, the long video is made again with the new sound. If you share it meanwhile, YouTube gets the new one, never the old one. Once it is on YouTube or going up, the switch is locked.
+- The window of the long video has a "Refresh the titles" button. It writes other titles to choose from. A title you typed yourself stays.
+
+### Improved
+- The titles of the long video tell the whole match now: its biggest moment and how it ended. Something you really said in the match can be one of them.
+- They say only what is certain, never repeat a title of the same match's clips, and your last long videos' titles don't come back. The first sentence of the description goes with the title. This works in all 12 languages, with and without "My style".
+- A long video that is already waiting keeps its title until you press the button. On YouTube nothing is changed.
 
 ### Fixed
 - When you changed the long video while it waited to go up, the old version could go to YouTube. Now the new one goes.
+- Picking a wrong file, for example for your style, no longer offers a "Report" button. You only need to pick another file.
 
 <!-- lang:tr -->
 **Türkçe**
 
-Uzun videonun artık küfürler için kendi anahtarı var.
+Uzun videonun artık küfürler için kendi anahtarı ve çok daha iyi başlıkları var.
 
 ### Yeni
 - Uzun videonun kartında, kliplerdeki gibi bir "Küfürleri biple" anahtarı var. Yalnızca uzun videoyu değiştirir, klipleriniz aynı kalır. Dokunmazsanız eskisi gibi videonun ayarı geçerlidir.
 - Anahtarı değiştirince uzun video yeni sesle yeniden hazırlanır. Bu arada paylaşırsanız YouTube'a yenisi gider, eskisi asla gitmez. Video YouTube'daysa ya da yükleniyorsa anahtar kilitlidir.
+- Uzun videonun penceresinde "Başlıkları yenile" düğmesi var. Seçmeniz için yeni başlıklar yazar. Kendi yazdığınız başlık kalır.
+
+### İyileştirmeler
+- Uzun videonun başlıkları artık bütün maçı anlatıyor: en büyük anı ve maçın nasıl bittiğini. Maçta gerçekten söylediğiniz bir söz de başlıklardan biri olabilir.
+- Başlıklar yalnızca kesin olanı söyler, aynı maçın kliplerindeki başlıkları tekrar etmez, son uzun videolarınızın başlıkları da geri gelmez. Açıklamanın ilk cümlesi başlığa uyar. Bu, 12 dilin hepsinde, "Benim tarzım" açıkken de kapalıyken de geçerlidir.
+- Hazır bekleyen bir uzun video, siz düğmeye basana kadar başlığını korur. YouTube'daki hiçbir şey değişmez.
 
 ### Düzeltmeler
 - Yüklenmeyi bekleyen uzun videoyu değiştirdiğinizde YouTube'a eski hâli gidebiliyordu. Artık yenisi gidiyor.
+- Yanlış bir dosya seçince (örneğin tarzınız için) artık "Bildir" düğmesi çıkmıyor. Başka bir dosya seçmeniz yeterli.
 
 <details><summary>Español</summary>
 
 <!-- lang:es -->
 
-El vídeo largo tiene ahora su propio interruptor para las palabrotas.
+El vídeo largo tiene ahora su propio interruptor para las palabrotas y títulos mucho mejores.
 
 ### Nuevo
 - La tarjeta del vídeo largo tiene el interruptor "Pitar palabrotas", como el de un clip. Cambia solo el vídeo largo, nunca tus clips. Si no lo tocas, vale la opción de todo el vídeo, como antes.
 - Después de un cambio, el vídeo largo se hace de nuevo con el sonido nuevo. Si lo compartes mientras tanto, a YouTube va el nuevo, nunca el viejo. Cuando ya está en YouTube o subiendo, el interruptor queda bloqueado.
+- La ventana del vídeo largo tiene el botón "Renovar los títulos". Escribe otros títulos para elegir. Un título que escribiste tú se queda.
+
+### Mejoras
+- Los títulos del vídeo largo cuentan ahora toda la partida: su mejor momento y cómo terminó. Algo que dijiste de verdad en la partida puede ser uno de ellos.
+- Solo dicen lo que es seguro, nunca repiten un título de los clips de la misma partida, y los de tus últimos vídeos largos no vuelven. La primera frase de la descripción va con el título. Funciona en los 12 idiomas, con "Mi estilo" y sin él.
+- Un vídeo largo que ya está esperando conserva su título hasta que pulses el botón. En YouTube no cambia nada.
 
 ### Correcciones
 - Si cambiabas el vídeo largo mientras esperaba para subir, a YouTube podía ir la versión vieja. Ahora va la nueva.
+- Si eliges un archivo equivocado, por ejemplo para tu estilo, ya no aparece el botón de informar. Solo tienes que elegir otro archivo.
 
 </details>
 
@@ -50,14 +71,21 @@ El vídeo largo tiene ahora su propio interruptor para las palabrotas.
 
 <!-- lang:pt -->
 
-O vídeo longo agora tem a sua própria chave para palavrões.
+O vídeo longo agora tem a sua própria chave para palavrões e títulos muito melhores.
 
 ### Novo
 - O cartão do vídeo longo tem a chave "Bipar palavrões", como a de um clipe. Ela muda só o vídeo longo, nunca os seus clipes. Se você não mexer, vale a escolha do vídeo inteiro, como antes.
 - Depois de uma mudança, o vídeo longo é feito de novo com o som novo. Se você compartilhar nesse meio-tempo, o YouTube recebe o novo, nunca o antigo. Quando ele já está no YouTube ou sendo enviado, a chave fica travada.
+- A janela do vídeo longo tem o botão "Renovar os títulos". Ele escreve outros títulos para você escolher. Um título que você digitou fica.
+
+### Melhorias
+- Os títulos do vídeo longo agora contam a partida inteira: o maior momento e como ela terminou. Algo que você disse de verdade na partida pode ser um deles.
+- Eles dizem só o que é certo, nunca repetem um título dos clipes da mesma partida, e os dos seus últimos vídeos longos não voltam. A primeira frase da descrição combina com o título. Isso vale nos 12 idiomas, com "Meu estilo" e sem ele.
+- Um vídeo longo que já está esperando mantém o título até você apertar o botão. No YouTube nada muda.
 
 ### Correções
 - Se você mudava o vídeo longo enquanto ele esperava o envio, a versão antiga podia ir para o YouTube. Agora vai a nova.
+- Escolher um arquivo errado, por exemplo para o seu estilo, não mostra mais o botão de relatar. Basta escolher outro arquivo.
 
 </details>
 
@@ -65,14 +93,21 @@ O vídeo longo agora tem a sua própria chave para palavrões.
 
 <!-- lang:de -->
 
-Das lange Video hat jetzt einen eigenen Schalter für Schimpfwörter.
+Das lange Video hat jetzt einen eigenen Schalter für Schimpfwörter und viel bessere Titel.
 
 ### Neu
 - Auf der Karte des langen Videos gibt es den Schalter "Schimpfwörter überpiepen", wie bei einem Clip. Er ändert nur das lange Video, nie deine Clips. Lässt du ihn, wie er ist, gilt wie bisher die Wahl für das ganze Video.
 - Nach einer Änderung wird das lange Video mit dem neuen Ton noch einmal gemacht. Teilst du es in der Zwischenzeit, bekommt YouTube das neue, nie das alte. Ist es auf YouTube oder wird es gerade hochgeladen, ist der Schalter gesperrt.
+- Im Fenster des langen Videos gibt es den Knopf "Titel erneuern". Er schreibt andere Titel zur Auswahl. Ein Titel, den du selbst geschrieben hast, bleibt.
+
+### Verbessert
+- Die Titel des langen Videos erzählen jetzt das ganze Match: den größten Moment und wie es ausging. Etwas, das du im Match wirklich gesagt hast, kann einer davon sein.
+- Sie sagen nur, was sicher ist, wiederholen nie einen Titel der Clips aus demselben Match, und die Titel deiner letzten langen Videos kommen nicht zurück. Der erste Satz der Beschreibung passt zum Titel. Das gilt in allen 12 Sprachen, mit und ohne "Mein Stil".
+- Ein langes Video, das schon wartet, behält seinen Titel, bis du den Knopf drückst. Auf YouTube ändert sich nichts.
 
 ### Behoben
 - Hast du das lange Video geändert, während es auf das Hochladen wartete, konnte die alte Version zu YouTube gehen. Jetzt geht die neue.
+- Wählst du eine falsche Datei, zum Beispiel für deinen Stil, erscheint kein Knopf zum Melden mehr. Wähle einfach eine andere Datei.
 
 </details>
 
@@ -80,14 +115,21 @@ Das lange Video hat jetzt einen eigenen Schalter für Schimpfwörter.
 
 <!-- lang:fr -->
 
-La vidéo longue a maintenant son propre interrupteur pour les gros mots.
+La vidéo longue a maintenant son propre interrupteur pour les gros mots et de bien meilleurs titres.
 
 ### Nouveau
 - La carte de la vidéo longue a un interrupteur "Biper les gros mots", comme celui d'un clip. Il change seulement la vidéo longue, jamais tes clips. Si tu n'y touches pas, le choix de toute la vidéo compte, comme avant.
 - Après un changement, la vidéo longue est refaite avec le nouveau son. Si tu la partages entre-temps, YouTube reçoit la nouvelle, jamais l'ancienne. Quand elle est sur YouTube ou en cours d'envoi, l'interrupteur est bloqué.
+- La fenêtre de la vidéo longue a un bouton "Renouveler les titres". Il écrit d'autres titres au choix. Un titre que tu as écrit toi-même reste.
+
+### Améliorations
+- Les titres de la vidéo longue racontent maintenant toute la partie : son plus grand moment et sa fin. Une phrase que tu as vraiment dite pendant la partie peut être l'un d'eux.
+- Ils disent seulement ce qui est sûr, ne répètent jamais un titre des clips de la même partie, et ceux de tes dernières vidéos longues ne reviennent pas. La première phrase de la description va avec le titre. Cela marche dans les 12 langues, avec ou sans "Mon style".
+- Une vidéo longue qui attend déjà garde son titre jusqu'à ce que tu appuies sur le bouton. Sur YouTube, rien ne change.
 
 ### Corrections
 - Si tu changeais la vidéo longue pendant qu'elle attendait son envoi, l'ancienne version pouvait partir sur YouTube. Maintenant, c'est la nouvelle.
+- Choisir un mauvais fichier, par exemple pour ton style, n'affiche plus le bouton de signalement. Il suffit de choisir un autre fichier.
 
 </details>
 
@@ -95,14 +137,21 @@ La vidéo longue a maintenant son propre interrupteur pour les gros mots.
 
 <!-- lang:hu -->
 
-A hosszú videónak már saját kapcsolója van a káromkodásokhoz.
+A hosszú videónak már saját kapcsolója van a káromkodásokhoz, és sokkal jobb címeket kap.
 
 ### Új
 - A hosszú videó kártyáján ott a "Káromkodás kisípolása" kapcsoló, mint egy klipnél. Csak a hosszú videót módosítja, a klipjeidet soha. Ha nem nyúlsz hozzá, az egész videó beállítása számít, mint eddig.
 - Módosítás után a hosszú videó újra elkészül az új hanggal. Ha közben megosztod, a YouTube-ra az új kerül, a régi soha. Ha már fent van a YouTube-on, vagy éppen feltöltődik, a kapcsoló le van zárva.
+- A hosszú videó ablakában van egy "Címek frissítése" gomb. Más címeket ír, amelyek közül választhatsz. Amit te írtál be, az megmarad.
+
+### Fejlesztések
+- A hosszú videó címei már az egész meccset elmondják: a legnagyobb pillanatot és azt, hogyan ért véget. Egy mondat, amit tényleg kimondtál a meccsen, szintén cím lehet.
+- Csak azt mondják, ami biztos, soha nem ismétlik meg ugyanannak a meccsnek a klipcímeit, és az utolsó hosszú videóid címei sem jönnek vissza. A leírás első mondata illik a címhez. Ez mind a 12 nyelven így van, "A stílusom" beállítással és nélküle is.
+- Egy már várakozó hosszú videó megtartja a címét, amíg meg nem nyomod a gombot. A YouTube-on semmi sem változik.
 
 ### Javítások
 - Ha akkor módosítottad a hosszú videót, amikor a feltöltésre várt, a régi változat kerülhetett a YouTube-ra. Most már az új megy.
+- Ha rossz fájlt választasz, például a stílusodhoz, már nem jelenik meg a hibajelentés gomb. Elég egy másik fájlt választani.
 
 </details>
 
@@ -110,14 +159,21 @@ A hosszú videónak már saját kapcsolója van a káromkodásokhoz.
 
 <!-- lang:ru -->
 
-У длинного видео теперь свой переключатель для мата.
+У длинного видео теперь свой переключатель для мата и гораздо лучшие названия.
 
 ### Новое
 - На карточке длинного видео есть переключатель «Запикивать мат», как у клипа. Он меняет только длинное видео, ваши клипы остаются прежними. Если его не трогать, действует выбор для всего видео, как раньше.
 - После изменения длинное видео создаётся заново с новым звуком. Если вы в это время его публикуете, на YouTube уйдёт новое, старое никогда. Когда видео уже на YouTube или загружается, переключатель заблокирован.
+- В окне длинного видео есть кнопка «Обновить названия». Она пишет другие названия на выбор. Название, которое вы ввели сами, остаётся.
+
+### Улучшения
+- Названия длинного видео теперь рассказывают весь матч: его главный момент и чем он закончился. Одним из них может быть фраза, которую вы правда сказали в матче.
+- Они говорят только то, что точно известно, никогда не повторяют названия клипов из того же матча, а названия ваших последних длинных видео не возвращаются. Первое предложение описания подходит к названию. Так на всех 12 языках, со своим стилем и без него.
+- Длинное видео, которое уже ждёт, сохраняет своё название, пока вы не нажмёте кнопку. На YouTube ничего не меняется.
 
 ### Исправления
 - Если вы меняли длинное видео, пока оно ждало загрузки, на YouTube могла уйти старая версия. Теперь уходит новая.
+- Если выбрать не тот файл, например для своего стиля, кнопка «Сообщить» больше не появляется. Достаточно выбрать другой файл.
 
 </details>
 
@@ -125,14 +181,21 @@ A hosszú videónak már saját kapcsolója van a káromkodásokhoz.
 
 <!-- lang:ar -->
 
-أصبح للفيديو الطويل مفتاح خاص به للشتائم.
+أصبح للفيديو الطويل مفتاح خاص به للشتائم وعناوين أفضل بكثير.
 
 ### جديد
 - في بطاقة الفيديو الطويل مفتاح «تصفير الشتائم»، مثل مفتاح المقطع. يغيّر الفيديو الطويل فقط، ولا يغيّر مقاطعك أبدًا. إذا لم تلمسه، يبقى اختيار الفيديو كله ساريًا كما كان.
 - بعد التغيير يُصنع الفيديو الطويل من جديد بالصوت الجديد. إذا شاركته في هذه الأثناء، يصل الجديد إلى YouTube ولا يصل القديم أبدًا. عندما يكون الفيديو على YouTube أو قيد الرفع، يكون المفتاح مقفلًا.
+- في نافذة الفيديو الطويل زر «تجديد العناوين». يكتب عناوين أخرى لتختار منها. والعنوان الذي كتبته بنفسك يبقى.
+
+### تحسينات
+- عناوين الفيديو الطويل تحكي الآن المباراة كلها: أكبر لحظة فيها وكيف انتهت. ويمكن أن يكون أحدها شيئًا قلته فعلًا في المباراة.
+- لا تقول إلا ما هو مؤكد، ولا تكرر أبدًا عنوانًا من مقاطع المباراة نفسها، ولا تعود عناوين آخر فيديوهاتك الطويلة. والجملة الأولى في الوصف تناسب العنوان. هذا في اللغات الـ12 كلها، مع أسلوبك الخاص أو بدونه.
+- الفيديو الطويل الذي ينتظر الآن يحتفظ بعنوانه حتى تضغط الزر. ولا يتغير شيء على YouTube.
 
 ### إصلاحات
 - إذا غيّرت الفيديو الطويل وهو ينتظر الرفع، كان من الممكن أن تصل النسخة القديمة إلى YouTube. الآن تصل الجديدة.
+- عند اختيار ملف خاطئ، لأسلوبك مثلًا، لم يعد يظهر زر الإبلاغ. يكفي أن تختار ملفًا آخر.
 
 </details>
 
@@ -140,14 +203,21 @@ A hosszú videónak már saját kapcsolója van a káromkodásokhoz.
 
 <!-- lang:zh -->
 
-长视频现在有自己的脏话开关了。
+长视频现在有自己的脏话开关，标题也好了很多。
 
 ### 新功能
 - 长视频的卡片上有“脏话消音”开关，和片段上的一样。它只改动长视频，绝不会改动你的片段。如果你不动它，就和以前一样按整个视频的设置来。
 - 更改后，长视频会用新的声音重新制作。如果你在这期间分享，发到 YouTube 的是新视频，绝不会是旧的。视频已经在 YouTube 上或正在上传时，开关会锁定。
+- 长视频的窗口里有“换一批标题”按钮。它会再写几个标题供你选择。你自己输入的标题会保留。
+
+### 改进
+- 长视频的标题现在讲的是整场比赛：最大的亮点和最后的结果。你在比赛中真正说过的一句话也可以成为标题。
+- 标题只说确定的事，绝不重复同一场比赛片段的标题，最近几个长视频的标题也不会再出现。简介的第一句话和标题相配。12 种语言都是这样，开不开“我的风格”都一样。
+- 已经在等待的长视频会保留原来的标题，直到你按下按钮。YouTube 上的内容不会改变。
 
 ### 修复
 - 以前，如果你在长视频等待上传时更改它，旧版本可能会发到 YouTube。现在发出的是新版本。
+- 选错文件时（例如为你的风格选文件），不再出现报告按钮。换一个文件就可以了。
 
 </details>
 
@@ -155,14 +225,21 @@ A hosszú videónak már saját kapcsolója van a káromkodásokhoz.
 
 <!-- lang:ja -->
 
-長い動画に、悪い言葉のための専用スイッチがつきました。
+長い動画に、悪い言葉のための専用スイッチがつき、タイトルもずっとよくなりました。
 
 ### 新機能
 - 長い動画のカードに、クリップと同じ「暴言にピー音を入れる」スイッチがあります。変わるのは長い動画だけで、クリップは変わりません。触らなければ、これまでどおり動画全体の設定に従います。
 - 切り替えると、長い動画は新しい音声で作り直されます。その間に共有しても、YouTube に送られるのは新しい動画で、古い動画が送られることはありません。YouTube にあるときやアップロード中は、スイッチはロックされます。
+- 長い動画の画面に「タイトルを新しくする」ボタンがあります。別のタイトルをいくつか書くので、そこから選べます。自分で入力したタイトルはそのままです。
+
+### 改善
+- 長い動画のタイトルは、試合全体を伝えるようになりました。一番大きな場面と、試合の結果です。試合中に本当に言った言葉がタイトルになることもあります。
+- 確かなことだけを書き、同じ試合のクリップのタイトルは繰り返しません。最近の長い動画のタイトルも戻ってきません。説明の最初の文はタイトルに合います。12の言語すべてで、「マイスタイル」がオンでもオフでも同じです。
+- すでに待っている長い動画は、ボタンを押すまでタイトルが変わりません。YouTube にあるものは何も変わりません。
 
 ### 修正
 - アップロード待ちの長い動画を変更すると、古い版が YouTube に送られることがありました。今は新しい版が送られます。
+- スタイル用などで違うファイルを選んでも、報告ボタンは出なくなりました。別のファイルを選ぶだけで大丈夫です。
 
 </details>
 
@@ -170,14 +247,21 @@ A hosszú videónak már saját kapcsolója van a káromkodásokhoz.
 
 <!-- lang:pl -->
 
-Długi film ma teraz własny przełącznik przekleństw.
+Długi film ma teraz własny przełącznik przekleństw i dużo lepsze tytuły.
 
 ### Nowości
 - Na karcie długiego filmu jest przełącznik "Wypikiwanie przekleństw", taki jak przy klipie. Zmienia tylko długi film, nigdy Twoje klipy. Jeśli go nie ruszysz, liczy się wybór dla całego filmu, tak jak dotąd.
 - Po zmianie długi film powstaje na nowo z nowym dźwiękiem. Jeśli w tym czasie go udostępnisz, na YouTube trafi nowy, nigdy stary. Gdy film jest już na YouTube albo jest wysyłany, przełącznik jest zablokowany.
+- W oknie długiego filmu jest przycisk "Odśwież tytuły". Pisze inne tytuły do wyboru. Tytuł wpisany przez Ciebie zostaje.
+
+### Ulepszenia
+- Tytuły długiego filmu opowiadają teraz cały mecz: jego największy moment i to, jak się skończył. Jednym z nich może być coś, co naprawdę padło w meczu.
+- Mówią tylko to, co pewne, nigdy nie powtarzają tytułu klipów z tego samego meczu, a tytuły Twoich ostatnich długich filmów nie wracają. Pierwsze zdanie opisu pasuje do tytułu. Tak jest we wszystkich 12 językach, z "Moim stylem" i bez niego.
+- Długi film, który już czeka, zachowuje swój tytuł, dopóki nie naciśniesz przycisku. Na YouTube nic się nie zmienia.
 
 ### Poprawki
 - Gdy długi film był zmieniany podczas czekania na wysłanie, na YouTube mogła trafić stara wersja. Teraz trafia nowa.
+- Po wybraniu złego pliku, na przykład dla Twojego stylu, nie pojawia się już przycisk zgłaszania. Wystarczy wybrać inny plik.
 
 </details>
 

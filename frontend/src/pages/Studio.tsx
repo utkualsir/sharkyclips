@@ -170,7 +170,7 @@ function MusicTab() {
   const upload = async (files: FileList | File[]) => {
     const list = [...files].filter((f) => /\.(mp3|wav|m4a|aac|ogg|opus|flac)$/i.test(f.name));
     if (!list.length) {
-      toast({ kind: "err", text: t("music.bad_file") });
+      toast({ kind: "err", text: t("music.bad_file"), noReport: true });
       return;
     }
     setUploading(list.length);

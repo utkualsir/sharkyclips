@@ -408,6 +408,15 @@ function Texts({
           ))}
         </div>
       )}
+      <button
+        type="button"
+        className="btn btn-sm lvs-rewrite"
+        disabled={busy || !!v.job}
+        onClick={() => save().then(() => run(longApi.newTitles(pid)))}
+        data-testid="lvs-new-titles"
+      >
+        <Icon name="refresh" size={14} /> {v.job?.kind === "long_titles" ? t("topt.writing") : t("long.titles_again")}
+      </button>
       <label className="field">
         <span className="field-label">{t("full.f_description")}</span>
         <textarea className="textarea" dir="auto" rows={8} value={d.description} onChange={(e) => setD({ ...d, description: e.target.value })} onBlur={() => save()} />
