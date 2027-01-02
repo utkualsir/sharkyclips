@@ -54,6 +54,17 @@ def test_every_app_language_has_every_situation():
 
 
 @pytest.mark.parametrize("lang", LANGS)
+def test_what_happened_comes_before_i_played_a_match(lang):
+    f = facts("shutdown", "champ", c="Thresh")
+    rows = longplain.candidates(f, lang)
+    plain = [t for s, t, _i in rows if s == "match"]
+    events = {t for s, t, _i in rows if s == "shutdown"}
+    assert plain and events
+    for key in "abcdef":
+        assert longplain.titles(f, lang, key=key, picks=plain)[0] not in plain
+
+
+@pytest.mark.parametrize("lang", LANGS)
 def test_many_kills_are_never_a_match_where_nothing_worked(lang):
     bad = facts("deaths_many", "loss", "champ", **FULL)
     assert "feed_loss" in {s for s, _t, _i in longplain.candidates(bad, lang)}

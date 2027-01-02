@@ -476,12 +476,14 @@ def titles(f, lang: str, *, n: int = 4, key: str = "", seen=(), shorts=(), said=
     out: list[tuple[str, str, int]] = []
     c = (f.values.get("c") or "").casefold()
 
+    event = any(x[0] != "match" for x in pool)  # something happened: "I played a match" never comes first, whatever the model likes
     # (a plain win or loss line without a name is kept for the matches whose champion nobody knows: they have no other)
     def points(x: tuple[str, str, int], at: int) -> float:
         s, t, i = x
         return -at * 0.5 - 6 * sum(o[0] == s for o in out) - 3 * sum(o[2] == i for o in out) + 4 * (t in picks) \
             - 3 * (not out and f"{lang}:{s}:{i}" in recent) + (3 if not out and c and c in t.casefold() else 0) - 30 * (x not in fresh) - 4 * (not out and "?" in t + "？؟") \
             - 5 * (bool(c) and s in ("win", "loss") and c not in t.casefold()) \
+            - 12 * (not out and s == "match" and event) \
             + int(hashlib.sha1(f"{key}:{t}".encode()).hexdigest()[:4], 16) % 100 / 60
 
     quote = next((t for q in said if (t := quoted(f, lang, q)) and options.key(t) not in gone | other
