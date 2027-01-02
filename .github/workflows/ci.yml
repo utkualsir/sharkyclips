@@ -205,6 +205,10 @@ jobs:
       - name: Say clip it + Disk space in 12 languages, 3 presets, light / dark (axe + layout, 1280x800)
         working-directory: frontend
         run: node scripts/voice-disk-check.mjs http://127.0.0.1:8799
+      - name: Report a bug / Suggest an idea = a ready e-mail, in 12 languages (nothing is sent, large text, axe)
+        # after 1.2.138 frontend/scripts/support-mail-check.mjs
+        working-directory: frontend
+        run: LAYOUT_CHANNEL=chromium node scripts/support-mail-check.mjs http://127.0.0.1:8799 "$RUNNER_TEMP/layout-shots"
       - name: The website sharkyclips.com (every page, axe, links) and its opening
         # 1.2.137 docs/sitegen/intro.py: in time, once, skippable, lands on the header, never on the old site
         working-directory: frontend

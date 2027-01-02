@@ -1815,7 +1815,8 @@ export const api = {
   setupPlan: () => req<SetupPlan>("GET", "/api/setup"),
   setupDownload: (ids: string[]) => req<Job>("POST", "/api/setup/download", { ids }),
   diag: () => req<{ text: string }>("GET", "/api/diag"),
-  feedbackReport: () => req<{ version: string; system: string; hardware: string; details: string; log: string }>("GET", "/api/feedback/report"),
+  feedbackReport: (error?: string | null) =>
+    req<{ version: string; system: string; hardware: string; details: string; log: string; error: string }>("POST", "/api/feedback/report", { error: error || "" }),
   clearDevFlag: () => req<AppState>("DELETE", "/api/app/dev"),
   meta: () => req<Meta>("GET", "/api/meta"),
   settings: () => req<Settings>("GET", "/api/settings"),

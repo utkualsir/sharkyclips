@@ -4,6 +4,7 @@ download ways tried, a masked log tail, version, system and CPU / GPU, shown bef
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 
 from sharkyclips import diag, feedback
@@ -48,6 +49,29 @@ def test_report_has_the_last_step_source_and_ways(monkeypatch, tmp_path):
         import shutil
 
         shutil.rmtree(p.dir, ignore_errors=True)
+
+
+def test_a_path_with_spaces_is_hidden_whole():
+    home = str(Path.home())
+    for path in (r"C:\Users\Ada Lovelace\Videos\my stream.mp4", r"D:\Ada Lovelace\clips", "/home/ada love/Videos/my stream.mp4",
+                 r"\\nas\ada files\my stream.mp4", os.path.join(home, "Videos", "my secret stream.mp4")):
+        out = feedback.mask(f"Can't open {path}: gone")
+        assert out.startswith("Can't open <path>") and out.endswith(": gone"), out
+    assert feedback.mask("ratio 9:16, and/or 12/14, step 3/7") == "ratio 9:16, and/or 12/14, step 3/7"
+
+
+def test_the_error_the_person_saw_is_masked_on_the_server():
+    from fastapi.testclient import TestClient
+
+    from sharkyclips.web.app import app
+
+    c = TestClient(app)
+    token = re.search(r'sharkyclips-token" content="([^"]+)"', c.get("/").text)
+    r = c.post("/api/feedback/report", json={"error": "No file C:/Users/Ada Lovelace/a b.mp4 for a.b@example.com"},
+               headers={"X-SharkyClips-Token": token.group(1)} if token else {})
+    assert r.status_code == 200, r.text
+    assert r.json()["error"] == "No file <path> for <e-mail>"
+    assert feedback.bug_report([], "x" * 5000)["error"] in ("<id>", "x" * 600)
 
 
 def test_report_endpoint_is_local_only():

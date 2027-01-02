@@ -447,6 +447,12 @@ what a skill or agent says (safe deletes, no long jobs, no commit / push / tag o
   `bankfacts.of_match` proves; the model picks, never writes); the model writes only when neither an event nor your champion is known (`longplain.unproven` checks it), the fixed
   pattern `longtext.PLAIN` is the last resort. No line tells a feeling or a row in the voice chat nobody proved; no gendered verb. A waiting draft changes only by "Refresh the
   titles" (`fullvideo.new_titles`, POST `/long/titles`, job `long_titles`); a typed title and everything on YouTube stay. Tests: `test_style_bank.py`, `test_long_plain.py`.
+- Who a long-video title blames (after 1.2.138): the flag `~team` (own lines) / `stylebank_long.BLAMES` (lines of the first files) marks every title that puts it on your own
+  team. `bankpick.long_titles`: at most one of the four, and never the first when the video before had one there (`recent["long_first"]`). A new line about the team needs the flag.
+- Writing to us (after 1.2.138): an e-mail first, GitHub second. destek@sharkyclips.com for Turkish, support@ for the rest (one mailbox; the owner's own address stands nowhere).
+  `feedback.ts` `supportMail` = one text for the window, mailto, Gmail and "Copy" (the whole link <= 1,900 characters, Windows opens no more), masked by `feedback.mask` + `scrub`
+  (the same path rule: change both). The app never sends it. Site: `docs/sitegen/mail.json` + `WEB_WORDS` / `WEB_TERMS`, sharkyclips.com only; the old address stays byte for byte.
+  Checks: `test_feedback.py`, `frontend/scripts/support-mail-check.mjs` (CI, job "layout-checks").
 - At most one release a week, except for urgent bugs (owner, 2026-12-27).
 - Icons/logo come from `installer/make_icons.py` (one geometry; `frontend/src/components/Brand.tsx`
   and `backend/sharkyclips/web/splash.html` copy the same paths).

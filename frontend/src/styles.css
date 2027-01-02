@@ -4970,9 +4970,18 @@ body { background-image: var(--page-glow); background-repeat: no-repeat; }
 .lib-switch a[aria-current="page"] { background: var(--select); color: var(--bg); }
 .lib-switch a:focus-visible { outline: none; box-shadow: var(--focus); }
 
-/* 1.2.95 bug report preview (components/BugReport.tsx) */
-.bugrep { display: grid; gap: 6px; min-width: 0; }
-.bugrep h3 { font-size: max(13px, var(--fs-min, 0px)); margin: 8px 0 0; }
+/* 1.2.95, after 1.2.138 a ready e-mail to us (components/BugReport.tsx) */
+.bugrep { display: grid; gap: 8px; min-width: 0; }
+.bugrep p { margin: 0; }
+.bugrep-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; overflow-wrap: anywhere; }
+.bugrep .bugrep-mail { max-height: min(300px, 38vh); }
+/* the e-mail's buttons stay in sight, however long the text is */
+.modal:has(.bugrep) .modal-foot { position: sticky; bottom: 0; z-index: 2; flex-wrap: wrap; background: var(--surface); }
+.bugrep-github { display: grid; gap: 6px; justify-items: start; min-width: 0; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--border); }
+.bugrep-github details { width: 100%; min-width: 0; }
+.bugrep-github pre { margin-top: 6px; }
+.bugrep-github summary { cursor: pointer; }
+.bugrep h3 { font-size: max(13px, var(--fs-min, 0px)); margin: 0; }
 .bugrep pre { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); font-size: max(12px, var(--fs-min, 0px)); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 160px; overflow: auto; }
 .bugrep .bugrep-log { max-height: 200px; }
 .bugrep-log-toggle { justify-content: flex-start; gap: 8px; }

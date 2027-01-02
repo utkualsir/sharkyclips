@@ -3,7 +3,7 @@
   GET  /api/setup              the plan: what this PC needs, sizes, what is already there
   POST /api/setup/download     {"ids": [...]}: one "setup" job (net lane, own slot) with progress
                                in job.detail (bytes, speed, time left, per-item status)
-  GET  /api/feedback/report    the bug report's details (masked; shown before the GitHub form opens)
+  GET / POST /api/feedback/report    the bug report's details (masked; shown before the e-mail or the GitHub form opens)
   GET  /api/diag               the diagnostic report (redacted; the error screen and Settings copy it)
 """
 
@@ -69,13 +69,23 @@ def api_diag(request: Request) -> dict:
     return {"text": diag.report_text()}
 
 
+@router.post("/api/feedback/report")
+def api_feedback_report_for(request: Request, error: str = Body("", embed=True)) -> dict:
+    """The same with the error message the person saw, masked here too."""
+    return _feedback_report(request, error)
+
+
 @router.get("/api/feedback/report")
 def api_feedback_report(request: Request) -> dict:
+    return _feedback_report(request, "")
+
+
+def _feedback_report(request: Request, error: str) -> dict:
     """1.2.95: what "Report a bug" fills in by itself (last step, masked log tail, version, system,
-    CPU / GPU, video source, download ways tried). The UI shows it before opening the GitHub form."""
+    CPU / GPU, video source, download ways tried). The UI shows it before the e-mail or the GitHub form opens."""
     from .. import feedback
 
     A = _app()
     if not A._is_local(request):
         raise SharkyClipsError("The bug report details are only shown on the computer running SharkyClips.", user_fix=True)
-    return feedback.bug_report(A.jobs.list())
+    return feedback.bug_report(A.jobs.list(), error)

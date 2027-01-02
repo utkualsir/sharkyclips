@@ -518,7 +518,17 @@ def ctx_for(code: str) -> dict:
             "privacy": rel(code, code, "privacy"), "terms": rel(code, code, "terms"), "faq": rel(code, code, "faq"),
             "download": rel(code, code, "download"), "features": rel(code, code, "features"),
             "contact": rel(code, code, "contact"), "updates": rel(code, code, "updates"),
-            "own_google": f"{GH}/blob/main/docs/youtube-own-project.md"}
+            "own_google": f"{GH}/blob/main/docs/youtube-own-project.md", "mail": support_mail(code), "mailto": f"mailto:{support_mail(code)}"}
+
+
+def support_mail(code: str) -> str:
+    """One mailbox with two names (frontend/src/feedback.ts supportAddress does the same)."""
+    return "destek@sharkyclips.com" if code == "tr" else "support@sharkyclips.com"
+
+
+def mail_words(code: str) -> dict:
+    """What sharkyclips.com says about writing to us by e-mail (mail.json). The old address keeps its pages as they are: {} there."""
+    return json.loads((HERE / "mail.json").read_text(encoding="utf-8"))[code] if SITE == "web" else {}
 
 
 def bug_url(source: str) -> str:
@@ -877,6 +887,8 @@ def page_download(code: str, texts: dict) -> str:
 def page_faq(code: str, texts: dict) -> str:
     t = texts[code]
     f = t["faq"]
+    if words := mail_words(code):
+        f = {**f, "more_p": words["more"], "items": [{**q, "a": words["faq"]} if q["id"] == "feedback" else q for q in f["items"]]}
     c = ctx_for(code)
     items = "".join(f'<details id="{q["id"]}"><summary>{esc(q["q"])}</summary><div class="a">{fill(q["a"], c)}</div></details>'
                     for q in f["items"])
@@ -922,10 +934,24 @@ def page_contact(code: str, texts: dict) -> str:
     t = texts[code]
     k = t["contact"]
     c = ctx_for(code)
+    words = mail_words(code)
     cards = "".join(
         f'<div class="card"><span class="ico">{icon(x["icon"])}</span><h2 class="h3">{esc(x["h"])}</h2><p>{fill(x["p"], c)}</p>'
         f'<p style="margin-top:14px"><a class="btn" href="{fill(x["href"], c)}">{esc(x["btn"])}</a></p></div>'
-        for x in k["cards"])
+        for x in k["cards"] if not (words and x["href"] == "{site_issues}"))  # (the e-mail is for that too)
+    if words:  # after 1.2.138: the e-mail first, GitHub under it
+        gmail = f"https://mail.google.com/mail/?view=cm&fs=1&to={c['mail']}"
+        body = f"""<div class="wrap">
+<div class="page-head"><h1>{esc(k['h1'])}</h1><p class="lead">{fill(words['lead'], c)}</p></div>
+<section id="mail"><div class="card"><span class="ico">{icon("mail")}</span><h2 class="h3">{esc(words['h'])}</h2><p>{esc(words['p'])}</p>
+<p style="margin-top:14px;font-size:20px;overflow-wrap:anywhere"><a href="{c['mailto']}" dir="ltr">{c['mail']}</a></p>
+<p style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px"><a class="btn primary" href="{c['mailto']}">{esc(words['btn'])}</a><a class="btn" href="{esc(gmail)}">{esc(words['gmail'])}</a></p></div>
+<div class="callout"><p>{fill(words['app_note'], c)}</p></div></section>
+<section id="github"><h2>{esc(words['github_h'])}</h2><p>{esc(words['github_p'])}</p>
+<div class="grid">{cards}</div>
+<div class="callout"><p>{fill(k['privacy_note'], c)}</p></div></section>
+</div>"""
+        return document(code, "contact", texts, k["title"], strip_tags(k["desc"]), body)
     body = f"""<div class="wrap">
 <div class="page-head"><h1>{esc(k['h1'])}</h1><p class="lead">{fill(k['lead'], c)}</p></div>
 <section><div class="grid">{cards}</div>
@@ -945,15 +971,57 @@ WEB_WORDS = [
     ("that never leaves\n    your browser.",
      "that never leaves\n    your browser. To show its short opening animation only once per visit, it also keeps a small mark in your\n"
      "    browser's session storage. This mark is deleted when you close the tab, and it is never sent anywhere."),
+    # after 1.2.138: an e-mail to us is something we do get
+    ("Last updated 27 December 2026", "Last updated 2 January 2027"),
+    ("The people who make SharkyClips never receive any of it.",
+     "The people who make SharkyClips receive none of it,\n    unless you send it to us yourself, for example in <a href=\"#contact\">an e-mail</a>."),
+    ("""<p>"Send feedback" (in Settings and in error messages) opens a GitHub page in your browser with
+    the app version and your system (for example "Windows 11") filled in. Nothing is sent until you
+    submit it there yourself, and you can change or remove anything before you do.</p>""",
+     """<p>"Send feedback" (in Settings and in error messages) prepares a message to us: the app version and your system (for
+    example "Windows 11"), and for a problem also the error, what the app did last, your processor and graphics card and, if
+    you leave it ticked, the last lines of the app's log. Passwords, keys, e-mail addresses, user names, folders and channel
+    links are hidden in it. You see it first. It opens as an e-mail in your own mail program or in Gmail, or as a form on
+    GitHub. The app sends nothing by itself: nothing leaves your computer until you send it there, and you can change or
+    remove anything before you do. What happens with an e-mail to us is in <a href="#contact">section 12</a>.</p>"""),
+    ("We do not receive, sell, rent or share YouTube data or any other data.",
+     "We do not receive, sell, rent or share YouTube data or any other data the app works with. (Only what you write to us\n"
+     "    yourself reaches us: <a href=\"#contact\">section 12</a>.)"),
+    ("""<h2>12. Contact</h2>
+  <p>Questions about this policy: open an issue on
+    <a href="https://github.com/utkualsir/sharkyclips-site/issues">GitHub</a>. For anything private,
+    use the <a href="https://github.com/utkualsir/sharkyclips-site/security/advisories/new">private
+    reporting form</a>.</p>""",
+     """<h2 id="contact">12. Contact, and what happens with your e-mail</h2>
+  <p>Write to <a href="mailto:support@sharkyclips.com">support@sharkyclips.com</a> (in Turkish also
+    <a href="mailto:destek@sharkyclips.com">destek@sharkyclips.com</a>): questions about this policy, problems, ideas and
+    anything private.</p>
+  <ul>
+    <li><b>What we see:</b> your e-mail address and what you wrote or attached.</li>
+    <li><b>What we use it for:</b> only to answer you and to solve the problem. Not for advertising, not for a mailing
+      list, and we don't share it with anyone.</li>
+    <li><b>Deleting it:</b> tell us, and we delete your e-mail and our answers.</li>
+    <li><b>How it travels:</b> e-mail to these two addresses goes through Cloudflare (Email Routing) and is forwarded to our
+      mailbox at Gmail (Google). Both handle it under their own policies: the
+      <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare Privacy Policy</a> and the
+      <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</li>
+  </ul>
+  <p>You can also open an issue on <a href="https://github.com/utkualsir/sharkyclips/issues">GitHub</a>. Everybody can read
+    it there.</p>"""),
+]
+WEB_TERMS = [
+    ("""<p>Open an issue on <a href="https://github.com/utkualsir/sharkyclips-site/issues">GitHub</a>.</p>""",
+     """<p>Write to <a href="mailto:support@sharkyclips.com">support@sharkyclips.com</a>, or open an issue on
+    <a href="https://github.com/utkualsir/sharkyclips/issues">GitHub</a>, where everybody can read it.</p>"""),
 ]
 
 
 def legal_text(which: str) -> str:
     text = (HERE / "legal" / f"{which}.html").read_text(encoding="utf-8")
-    if SITE == "web" and which == "privacy":
-        for old, new in WEB_WORDS:
+    if SITE == "web":
+        for old, new in WEB_WORDS if which == "privacy" else WEB_TERMS:
             if text.count(old) != 1:
-                raise SystemExit(f"legal/privacy.html changed: WEB_WORDS no longer fits ({old[:60]!r})")
+                raise SystemExit(f"legal/{which}.html changed: WEB_WORDS / WEB_TERMS no longer fits ({old[:60]!r})")
             text = text.replace(old, new)
     return text
 
@@ -962,6 +1030,11 @@ def page_legal(code: str, texts: dict, which: str) -> str:
     t = texts[code]
     k = t[which]
     c = ctx_for(code)
+    words = mail_words(code)
+    if words and which == "privacy":
+        if k["summary"].count(words["old"]) != 1:
+            raise SystemExit(f"i18n/{code}.json privacy.summary changed: mail.json no longer fits")
+        k = {**k, "summary": k["summary"].replace(words["old"], words["new"])}
     english = legal_text(which)
     english = english.replace("<table>", '<div class="tablewrap"><table>').replace("</table>", "</table></div>")
     english = english.replace("{privacy}", c["privacy"]).replace("{home}", rel(code, code, "index")).replace(
@@ -974,7 +1047,8 @@ def page_legal(code: str, texts: dict, which: str) -> str:
         # 1.2.105: what Channel style reads, in full in the reader's language (the English text has it in section 4)
         own = (f'<h2>{esc(k["channel_h"])}</h2>{fill(k["channel"], c)}'
                f'<h2>{esc(k["relay_h"])}</h2>{fill(k["relay"], c)}'  # 1.2.132: what our sign-in service gets and keeps
-               f'<h2>{esc(k["own_h"])}</h2>{fill(k["own"], c)}' if which == "privacy" else "")
+               f'<h2>{esc(k["own_h"])}</h2>{fill(k["own"], c)}'
+               + (f'<h2>{esc(words["priv_h"])}</h2>{words["priv"]}' if words else "") if which == "privacy" else "")
         body = (f'<div class="wrap narrow doc"><div class="page-head" style="padding-bottom:0"><h1>{esc(k["h1"])}</h1></div>'
                 f'<div class="callout"><h2 style="margin-top:0;font-size:20px">{esc(k["summary_h"])}</h2>{fill(k["summary"], c)}'
                 f'<p class="small muted">{fill(t["common"]["english_binding"], c)}</p></div>'

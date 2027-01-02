@@ -34,7 +34,8 @@ RAGE = re.compile(r"\b(?:delir|cildir)(?:dim|dik|iyorum|iyoruz|ecegim|acagim)\b|
                   r"\bkir(?:acagim|arim)\b|\bsinir krizi\b")
 HOOK_MAX = 50         # the long video: the first part of a title is over by then
 # "long" / "quote": what the last ~25 / 12 long videos used (the Shorts' list above turns over within two videos)
-KEEP = {"title": 100, "long": 100, "quote": 12, "longplain": 80, "hook": 60, "question": 60, "desc": 60, "intro": 10, "story": 30, "topic": 10}
+# "long_first": the last long videos, and whether their first title blamed the team ("team|<video>", "ok|<video>")
+KEEP = {"title": 100, "long": 100, "long_first": 3, "quote": 12, "longplain": 80, "hook": 60, "question": 60, "desc": 60, "intro": 10, "story": 30, "topic": 10}
 OWN_MAX = 100
 GENERAL = "general"
 MODEL_BONUS = (14, 9, 5)
@@ -494,6 +495,31 @@ def echoes(text: str, others) -> bool:
     return any(t and (mine & guidewrite._shingles(t, 4) or guidewrite.same_clause(text, t)) for t in others)
 
 
+TEAM = re.compile(r"\b(?:takim|ekip|ekib|bizimkiler|ormanci|destek)\w*")
+
+
+def blames_team(ln: Line | None, core: str) -> bool:
+    """Does this title put it on your own team? The long video's lines carry it as a tag; a line really said and a Shorts'
+    line or one of your own (taken only when nothing else fits) count as soon as they name the team."""
+    if ln and ln.kind == "title" and ln.fmt != "short":
+        return ln.blames
+    return bool(TEAM.search(guidewrite.fold(core).replace("karsi takim", "").replace("rakip takim", "")))
+
+
+def _last_blamed(d: dict, key: str) -> bool:
+    """Did the first title of the long video before this one blame the team?"""
+    last = next((x for x in reversed(d["recent"]["long_first"]) if x.partition("|")[2] != key), "")
+    return last.startswith("team|")
+
+
+def _remember_first(key: str, blamed: bool) -> None:
+    with _lock:
+        d = memory()
+        rows = [x for x in d["recent"]["long_first"] if x.partition("|")[2] != key]
+        d["recent"]["long_first"] = [*rows, f"{'team' if blamed else 'ok'}|{key}"][-KEEP["long_first"]:]
+        _keep(d)
+
+
 def _long_recent(d: dict, kind: str) -> list[str]:
     return [*d["recent"]["title"], *d["recent"]["long"]] if kind == "title" else d["recent"]["quote"]
 
@@ -534,9 +560,12 @@ def long_titles(g: dict, f: Facts, *, gid: str | None, shorts=(), seen=(), quote
     out: list[dict | None] = [None] * n
     taken: list[str] = []
     raged = any(rages(t) for t in shorts)
+    blamed, last_blamed = False, _last_blamed(d, key)  # your own team: in one of the titles, never first twice in a row
 
     def make(ln: Line, slot: int, facts: Facts = f, loose: bool = False) -> str | None:
         core = filled(ln, facts)
+        if (blamed or slot == 0 and last_blamed) and blames_team(ln, core):
+            return None
         lab = guidewrite.label_for(g, gid, slot) if slot in labels else ""
         text = guidewrite.with_label(_with_emojis(core, ln, g, "long", key, (100 if loose else hi) - (len(lab) + 1 if lab else 0)), lab)
         errs = form_problems(text, g, "long", slot, gid)
@@ -550,9 +579,10 @@ def long_titles(g: dict, f: Facts, *, gid: str | None, shorts=(), seen=(), quote
         return text
 
     def put(slot: int, got: dict) -> None:
-        nonlocal raged
+        nonlocal raged, blamed
         out[slot] = got
         taken.append(got["text"])
+        blamed = blamed or blames_team(bank.by_id(got["line"]), got["core"])
         raged = raged or rages(got["text"])
 
     for slot in [*labels, *([quote_slot] if quote_slot is not None else []), *[x for x in free if x != quote_slot]]:
@@ -597,6 +627,8 @@ def long_titles(g: dict, f: Facts, *, gid: str | None, shorts=(), seen=(), quote
     done = [o for o in out if o]
     _remember("long", [o["line"] for o in done if o["style"] != "quote"])
     _remember("quote", [o["line"] for o in done if o["style"] == "quote"])
+    if out and out[0]:
+        _remember_first(key, blames_team(bank.by_id(out[0]["line"]), out[0]["core"]))
     return done
 
 

@@ -47,7 +47,7 @@ def test_every_app_language_has_every_situation():
         for k, lines in rows.items():
             slots = [{x[1] for x in string.Formatter().parse(ln) if x[1]} for ln in lines]
             assert slots == [{x[1] for x in string.Formatter().parse(ln) if x[1]} for ln in longplain.LINES["en"][k]] or k not in ("quote",)
-            assert all(s <= {"c", "m", "k", "d", "q"} for s in slots) and len(set(lines)) == len(lines)
+            assert all(s <= {"c", "m", "k", "d", "q", "s"} for s in slots) and len(set(lines)) == len(lines)
             assert k == "quote" or len(lines) >= 3
         for table in (longplain.SCORE, longplain.SCORE_SHORT, longplain.CUT):
             assert table[lang]
@@ -109,6 +109,25 @@ def test_four_natural_titles_and_a_text_that_goes_with_them(lang):
     assert longplain.CUT[lang] not in longplain.body(f, lang, got[0], got, cut=False)
     again = longplain.titles(f, lang, key="p", seen=got)
     assert again and not set(again) & set(got)
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_what_was_stolen_is_named_or_not_told(lang):
+    def told(*tokens):
+        return [t for s, t, _i in longplain.candidates(facts("steal", "win", *tokens, c="Kayle"), lang) if s == "steal_win"]
+
+    unknown, baron, dragon, both = told(), told("baron_steal"), told("dragon_steal"), told("dragon_steal", "baron_steal")
+    assert len(unknown) == 2 and baron[:2] == dragon[:2] == unknown and both == baron
+    assert baron[2].startswith(longplain.STOLEN[lang][0]) and dragon[2].startswith(longplain.STOLEN[lang][1]) and baron[2] != dragon[2]
+    for t, tokens in ((baron[2], ("steal", "win")), (dragon[2], ("steal", "win"))):
+        assert not longplain.unproven(t, lang, facts(*tokens)) and len(t) <= 60
+
+
+def test_the_turkish_lines_of_the_owner():
+    f = facts("steal", "win", "baron_steal", c="Kayle")
+    assert "Baronu çaldık, maçı da aldık" in [t for _s, t, _i in longplain.candidates(f, "tr")]
+    rows = [t for _s, t, _i in longplain.candidates(facts("champ", c="Kayle"), "tr")]
+    assert rows[0] == "Kayle ile baştan sona bir maç" and len(rows) == 4 == len(set(rows))
 
 
 def test_a_quote_the_shorts_and_the_last_videos():

@@ -41,6 +41,7 @@ class Line:
     slots: tuple
     size: int        # letters without the filled-in names
     asked: bool = False  # asked for word for word: never dropped because a guide has a sentence like it
+    blames: bool = False  # the long video: says it was your own team's fault, or that nobody helped
 
     @property
     def emojis(self) -> list[str]:
@@ -61,6 +62,13 @@ def says_survived(text: str) -> bool:
 
 
 @lru_cache(maxsize=1)
+def _blames() -> frozenset:
+    from . import stylebank_long
+
+    return frozenset(stylebank_long.BLAMES)
+
+
+@lru_cache(maxsize=1)
 def _cut_only() -> frozenset:
     from . import stylebank_long
 
@@ -73,6 +81,7 @@ def make_line(raw: str, block: dict) -> Line:
     if block["kind"] in ("title", "quote"):
         shape, text = SHAPES[text[0]], text[2:]
     needs, conflicts, mood, asked = set(block["needs"]), set(), block["mood"], False
+    blames = text.strip() in _blames()
     for f in flags.split():
         if f[0] == "+":
             needs.add(f[1:])
@@ -82,6 +91,8 @@ def make_line(raw: str, block: dict) -> Line:
             mood = f[1:]
         elif f == "=":
             asked = True
+        elif f == "~team":
+            blames = True
         else:
             raise ValueError(f"unknown flag {f!r} in {raw!r}")
     slots = tuple(dict.fromkeys(SLOT.findall(text)))
@@ -93,7 +104,7 @@ def make_line(raw: str, block: dict) -> Line:
     if text.strip() in _cut_only():
         conflicts.add("raw")
     return Line(line_id(text), text.strip(), block["kind"], block["key"], block["rank"], block["fmt"], shape,
-                frozenset(needs), frozenset(conflicts), mood, slots, len(SLOT.sub("", text)), asked)
+                frozenset(needs), frozenset(conflicts), mood, slots, len(SLOT.sub("", text)), asked, blames)
 
 
 @lru_cache(maxsize=1)

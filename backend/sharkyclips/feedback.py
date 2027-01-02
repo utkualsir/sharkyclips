@@ -1,9 +1,9 @@
 """Send feedback / Report a bug (1.2.74).
 
-The UI opens a pre-filled GitHub issue form in the browser (frontend/src/feedback.ts). The only
-facts SharkyClips fills in are the app version and a short system label such as
-"Windows 11 (AMD64, build 26100)": no user name, computer name, paths, hardware serials or logs.
-Nothing is sent by the app itself; the person reads and submits the form on GitHub.
+The UI shows a ready text and opens it as an e-mail to us in the person's own mail program (after 1.2.138; the second way
+is a pre-filled GitHub form): frontend/src/feedback.ts. SharkyClips fills in the app version, a short system label such as
+"Windows 11 (AMD64, build 26100)" and, for a problem, the masked details below: no user name, computer name, paths or
+hardware serials. Nothing is sent by the app itself; the person reads the text and sends it.
 """
 
 from __future__ import annotations
@@ -49,7 +49,9 @@ LOG_LINES = 25
 _URL = re.compile(r"https?://[^\s\"'<>)]+", re.I)
 _LONG_ID = re.compile(r"\b[A-Za-z0-9_\-]{28,}\b")
 _AT_NAME = re.compile(r"(?<![\w.])@[A-Za-z0-9_.]{3,30}\b")
-_PATH = re.compile(r"\b[A-Za-z]:[\\/][^\s\"'<>|]*|(?<![\w~])/(?:Users|home|mnt|media|Volumes)/[^\s\"'<>)]*")
+# a whole path, folders and file names with spaces too ("C:\\Users\\Ada Lovelace\\my stream.mp4"); "~" = the home folder (diag._anon)
+_PATH = re.compile(r"(?:\b[A-Za-z]:|\\\\[^\s\\/:*?\"<>|]+|(?<![\w~])~|(?<![\w~/])(?=/(?:Users|home|mnt|media|private|var|tmp|Volumes)/))"
+                   r"[\\/](?:[^\\/:*?\"<>|\r\n]{1,120}[\\/])*(?:[^\\/:*?\"'<>|\r\n]{1,120}?\.[A-Za-z0-9]{2,5}\b|[^\s\"'<>|):]*)")
 _KEEP_HOSTS = ("127.0.0.1", "localhost")
 
 
@@ -81,7 +83,7 @@ def _hardware() -> str:
         m = perf.machine()
         cpu = (platform.processor() or "").strip()[:60]
         parts.append(f"CPU: {cpu or platform.machine()} ({m.threads} threads), RAM {round(m.ram_gb)} GB")
-        parts.append(f"GPU: {m.nvidia_name} {m.nvidia_vram_gb} GB" if m.nvidia_name
+        parts.append(f"GPU: {m.nvidia_name} {round(m.nvidia_vram_gb or 0)} GB" if m.nvidia_name
                      else f"GPU: {', '.join(m.igpu) if m.igpu else 'none found'}")
     except Exception as exc:  # noqa: BLE001 - the report still opens
         parts.append(f"hardware: unknown ({type(exc).__name__})")
@@ -130,9 +132,9 @@ def last_step(jobs: list[dict], now: float | None = None) -> dict:
     return out
 
 
-def bug_report(jobs: list[dict]) -> dict:
-    """What "Report a bug" fills into the GitHub form, shown to the person before anything is sent.
-    Masked here (mask()); the person can still change it on GitHub."""
+def bug_report(jobs: list[dict], error: str | None = None) -> dict:
+    """What "Report a bug" fills into the e-mail (or the GitHub form), shown to the person before anything is sent.
+    error: the message the person saw. Masked here (mask()); the person can still change everything."""
     from . import __version__
     from .diag import log_tail
 
@@ -162,5 +164,5 @@ def bug_report(jobs: list[dict]) -> dict:
         lines.append("Last opened (asked project -> file, from):")
         lines += [f"  {mask(x)[:240]}" for x in opened[-8:]]
     log = [mask(x)[:300] for x in log_tail(lines=LOG_LINES)]
-    return {"version": __version__, "system": system_label(), "hardware": _hardware(),
+    return {"version": __version__, "system": system_label(), "hardware": _hardware(), "error": mask((error or "")[:2000])[:600],
             "details": "\n".join(lines), "log": "\n".join(log)[-3500:]}

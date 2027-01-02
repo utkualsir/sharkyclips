@@ -605,3 +605,42 @@ def test_the_app_links_to_the_new_address_and_signs_in_at_the_old_one():
     assert forms["tiktok"]["website_url" if "website_url" in forms["tiktok"] else "app"] and OLD_URL in json.dumps(forms["tiktok"])
     assert WEB_URL not in json.dumps([forms["tiktok"], forms["meta"]]) and forms["google"]["home_url"] == WEB_URL
     assert forms["google"]["privacy_url"].startswith(WEB_URL + "privacy.html")
+
+
+def test_sharkyclips_com_puts_the_mail_first_in_every_language(site, web):
+    """After 1.2.138: the e-mail above GitHub, the privacy text says what we get, nothing says the opposite. The old address stays as it is."""
+    import html as H
+    import json
+
+    old, new = site[1], web[1]
+    words = json.loads((SITEGEN / "mail.json").read_text(encoding="utf-8"))
+    langs = list(site[0].load_texts())
+    assert sorted(words) == sorted(langs) and len(langs) == 12 and len({tuple(w) for w in words.values()}) == 1
+    for lang in langs:
+        at = "" if lang == "en" else lang
+        mail = "destek@sharkyclips.com" if lang == "tr" else "support@sharkyclips.com"
+        w = words[lang]
+        contact = (new / at / "contact.html").read_text(encoding="utf-8")
+        main = contact[contact.index("<main"):contact.index("</main>")]
+        assert f'href="mailto:{mail}"' in main and f">{mail}</a>" in main and H.escape(w["lead"]) in main, lang
+        assert main.index("mailto:") < main.index('id="github"') < main.index("issues/new?template=bug_report.yml"), lang
+        assert "security/advisories/new" in main and "sharkyclips-site/issues" not in main, lang
+        privacy = (new / at / "privacy.html").read_text(encoding="utf-8")
+        text = H.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", privacy)))
+        for said in ('"Send feedback" (in Settings and in error messages) opens a GitHub page', "never receive any of it", "or any other data. It is not",
+                     *([w["old"]] if lang != "en" else [])):
+            assert said not in text.replace(H.unescape(w["new"]), ""), (lang, said)  # (the Turkish new sentence ends like the old one)
+        assert 'id="contact"' in privacy and "Cloudflare (Email Routing)" in text and "Gmail (Google)" in text, lang
+        if lang != "en":  # in the reader's language too, above the binding English text
+            assert H.unescape(w["new"]) in text and privacy.index(site[0].esc(w["priv_h"])) < privacy.index('<div lang="en">'), lang
+            assert w["priv"].count("<li>") == 5 and "Cloudflare" in w["priv"] and "Gmail" in w["priv"], lang
+        faq = (new / at / "faq.html").read_text(encoding="utf-8")
+        assert faq.count(f"mailto:{mail}") >= 2 and "{" not in re.sub(r"<(script|style)\b.*?</\1>", "", main, flags=re.S), lang
+        assert f"mailto:{'support@sharkyclips.com'}" in (new / at / "terms.html").read_text(encoding="utf-8"), lang
+    for page in old.rglob("*.html"):
+        assert "@sharkyclips.com" not in page.read_text(encoding="utf-8"), page
+
+
+def test_the_app_and_the_site_use_the_same_addresses(web):
+    ts = (ROOT / "frontend" / "src" / "feedback.ts").read_text(encoding="utf-8")
+    assert {web[0].support_mail(x) for x in ("tr", "en", "ja")} == set(re.findall(r"[a-z]+@sharkyclips\.com", ts))

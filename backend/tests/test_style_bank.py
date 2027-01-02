@@ -101,6 +101,8 @@ def test_no_two_lines_read_alike():
         for (a, wa), (b, wb) in itertools.combinations(rows, 2):
             if a.needs & b.conflicts or b.needs & a.conflicts or a.asked and b.text in LIKED:
                 continue  # never on the same clip ("ÇALDIM" / "ÇALDIK"); a pair the owner asked for by name
+            if {a.fmt, b.fmt} == {"short", "long"} and (a.asked or b.asked):
+                continue  # asked for word for word; the long video never repeats a title of its Shorts (bankpick.echoes)
             sa, sb = set(wa), set(wb)
             runs = {tuple(wa[i:i + 4]) for i in range(len(wa) - 3)} & {tuple(wb[i:i + 4]) for i in range(len(wb) - 3)}
             if len(sa & sb) / max(1, len(sa | sb)) >= 0.5 or (runs and kind in ("title", "hook")):
@@ -206,7 +208,7 @@ def test_the_asked_approved_and_liked_lines_are_there_word_for_word():
     have = {ln.text for ln in bank.lines()}
     assert len(_listed(ASKED)) == 24 and len(_listed(APPROVED)) == 73 and len(_listed(LIKED)) == 19
     assert [x for x in _listed(f"{ASKED} / {APPROVED} / {LIKED}") if x not in have] == []
-    assert {ln.text for ln in bank.lines() if ln.asked} == set(_listed(ASKED))
+    assert {ln.text for ln in bank.lines() if ln.asked} == set(_listed(ASKED)) | set(ASKED_LONG)
 
 
 def test_no_pun_no_poem_and_no_calm_sentence():
@@ -990,6 +992,53 @@ def test_four_long_titles_that_differ(g, tokens):
         assert bank.by_id(o["line"]).needs <= f.tokens | {"said"}
     if set(tokens) & {"win", "loss"}:  # a line that fits every match is never there instead of one about this match
         assert "general" not in {o["situation"] for o in out}
+
+
+ASKED_LONG = ("{c} PENTAYI ATTI, KARŞIDA AYAKTA KALAN OLMADI!", "{c} İLE KAZANDIK AMA BU TAKIM ÖMRÜMDEN ÖMÜR GÖTÜRDÜ!",
+              "{c} İLE FARK YEDİK, PES ETMEDİK, MAÇI ÇEVİRİP ALDIK!", "KARŞI TAKIM DİRENDİ, BİZ BASTIRDIK, MAÇI SÖKE SÖKE ALDIK!")
+
+
+def blaming(o) -> bool:
+    return bankpick.blames_team(bank.by_id(o["line"]), o["core"])
+
+
+def test_the_lines_that_blame_the_team_are_marked():
+    from sharkyclips.titles import stylebank_long
+
+    firsts = {ln.text for ln in bank._first() if ln.fmt == "long" and ln.kind == "title"}
+    assert set(stylebank_long.BLAMES) <= firsts and not set(stylebank_long.BLAMES) & set(bank._retired())
+    marked = {ln.text for ln in longs() if ln.blames}
+    assert len(marked) >= 100
+    for words in ("BU TAKIMLA", "NASIL TAKIM", "TAKIM NEREDE", "HEDİYE ETTİ", "HELAL OLSUN, KAYBETTİK", "TAKIM YİNE", "1v9"):
+        assert not [ln.text for ln in longs() if words in ln.text and not ln.blames], words
+    assert not [ln.text for ln in longs("quote") if ln.blames]
+    assert set(ASKED_LONG) <= {ln.text for ln in longs()} and set(ASKED_LONG) & marked == {ASKED_LONG[1]}
+
+
+@pytest.mark.parametrize("tokens", MATCHES)
+def test_the_team_is_blamed_once_at_most_and_never_first_twice_in_a_row(g, tokens):
+    before, hit = False, 0
+    for i in range(14):  # more videos than the lines last: also when old ones come back
+        out = pick(g, facts(*tokens, c="Ahri"), fmt="long", key=f"p{i}:full", quotes=["Bu takım nerede ya"] if i % 3 == 0 else [])
+        assert len(out) == 4 and sum(map(blaming, out)) <= 1, [o["text"] for o in out]
+        assert not (before and blaming(out[0])), [o["text"] for o in out]
+        before = blaming(out[0])
+        hit += any(map(blaming, out))
+    assert hit  # the lines are still used
+
+
+def test_new_titles_for_the_same_video_look_at_the_video_before(g):
+    f = facts("loss", c="Ahri")
+    bankpick._remember_first("old:full", True)
+    for _ in range(4):  # "Refresh the titles": the video before it stays "old"
+        assert not blaming(pick(g, f, fmt="long", key="p:full")[0])
+    assert bankpick.memory()["recent"]["long_first"] == ["team|old:full", "ok|p:full"]
+    assert bankpick._last_blamed(bankpick.memory(), "p:full") and not bankpick._last_blamed(bankpick.memory(), "q:full")
+
+
+def test_a_real_line_about_the_team_counts_as_blame():
+    assert bankpick.blames_team(None, '"BU TAKIM NEREDE YA!" KAZANDIK!') and bankpick.blames_team(None, "EKİP UYUYOR!")
+    assert not bankpick.blames_team(None, '"KARŞI TAKIM GELİYOR!" KAZANDIK!')
 
 
 def test_a_long_video_never_takes_a_line_of_the_last_ones(g):

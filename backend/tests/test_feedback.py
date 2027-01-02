@@ -1,4 +1,5 @@
-"""1.2.74 "Send feedback / Report a bug": a pre-filled GitHub issue form, nothing personal in it."""
+"""1.2.74 "Send feedback / Report a bug": after 1.2.138 a ready e-mail to us, a pre-filled GitHub issue form as the second
+way; nothing personal in either, and the app itself sends nothing."""
 
 from __future__ import annotations
 
@@ -10,7 +11,7 @@ import shutil
 import socket
 import subprocess
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 import pytest
 
@@ -105,3 +106,98 @@ console.log(JSON.stringify({{bug: m.feedbackUrl("bug", {json.dumps(err)}), plain
     plain = {k: v[0] for k, v in parse_qs(urlparse(out["plain"]).query).items()}
     assert set(plain) == {"template", "labels", "version", "os", "source"}  # nothing else without an error
     assert "feature_request.yml" in out["idea"] and "version" not in out["idea"]
+
+
+# ---------------------------------------------------------------- after 1.2.138: the e-mail
+
+LOCALES = ROOT / "frontend" / "src" / "i18n" / "locales"
+LANGS = ("en", "tr", "es", "pt", "de", "fr", "hu", "ru", "ar", "zh", "ja", "pl")
+REPORT = {"details": "Last step: import (error, at download, 2 min ago)\nError: Download failed [vod]\nVideo source: KickVOD",
+          "hardware": "CPU: Test (16 threads), RAM 32 GB; GPU: none found", "log": "\n".join(f"line {i} " + "x" * 200 for i in range(40))}
+
+
+def _words(lang: str, kind: str) -> dict:
+    text = (LOCALES / f"{lang}.ts").read_text(encoding="utf-8")
+
+    def t(key: str) -> str:
+        return json.loads(re.search(rf'^  "{re.escape(key)}": (".*"),$', text, re.M).group(1))
+
+    return {"subject": t(f"bugrep.subject_{kind}"), "ask": t(f"bugrep.ask_{kind}"), "filled": t("bugrep.filled")}
+
+
+def _mails(tmp_path, jobs: list[dict]) -> list[dict]:
+    """feedback.ts itself, in Node: [{kind, lang, error, report, log}] -> [{to, subject, body, mailto, gmail}]."""
+    node = _node_ts()
+    if not node:
+        pytest.skip("needs Node with TypeScript support (22.18+)")
+    script = tmp_path / "mail.mjs"
+    (tmp_path / "jobs.json").write_text(json.dumps([{**j, "words": _words(j["lang"], j["kind"])} for j in jobs]), encoding="utf-8")
+    script.write_text(f"""
+import {{ readFileSync }} from "node:fs";
+const m = await import({json.dumps((ROOT / "frontend" / "src" / "feedback.ts").as_uri())});
+m.setFeedbackInfo({{version: "1.2.138", system: "Windows 11 (AMD64, build 26100)"}});
+const jobs = JSON.parse(readFileSync({json.dumps(str(tmp_path / "jobs.json"))}, "utf-8"));
+console.log(JSON.stringify(jobs.map((j) => {{
+  const x = m.supportMail(j.kind, j.lang, j.words, j.error, j.report, j.log !== false);
+  return {{...x, mailto: m.mailtoUrl(x), gmail: m.gmailUrl(x)}};
+}})));
+""", encoding="utf-8")
+    res = subprocess.run([node, str(script)], capture_output=True, text=True, timeout=60, encoding="utf-8")
+    assert res.returncode == 0, res.stderr
+    return json.loads(res.stdout)
+
+
+def test_the_mail_in_every_language(tmp_path):
+    long = "Çok uzun bir hata 💥 " * 200
+    jobs = [{"kind": k, "lang": lang, "error": e, "report": r} for lang in LANGS for k, e, r in (
+        ("bug", "Download failed", REPORT), ("bug", long, {**REPORT, "details": "é" * 9000}), ("bug", None, None), ("idea", None, None))]
+    for j, m in zip(jobs, _mails(tmp_path, jobs)):
+        words = _words(j["lang"], j["kind"])
+        assert m["to"] == ("destek@sharkyclips.com" if j["lang"] == "tr" else "support@sharkyclips.com")
+        assert m["subject"].startswith(f"SharkyClips 1.2.138: {words['subject']}") and "\n" not in m["subject"]
+        assert m["body"].startswith(words["ask"] + "\n\n") and words["filled"] in m["body"]
+        assert "SharkyClips 1.2.138" in m["body"] and "System: Windows 11 (AMD64, build 26100)" in m["body"]
+        # Windows opens an address of about 2,000 characters; what the dialog shows is what the mail program gets
+        assert len(m["mailto"]) <= 1900, (j["lang"], j["kind"], len(m["mailto"]))
+        url = urlparse(m["mailto"])
+        q = {k: v[0] for k, v in parse_qs(url.query, keep_blank_values=True).items()}
+        assert url.scheme == "mailto" and url.path == m["to"] and set(q) == {"subject", "body"}
+        assert q["body"].replace("\r\n", "\n") == m["body"] and q["subject"] == m["subject"] and "+" not in url.query
+        g = {k: v[0] for k, v in parse_qs(urlparse(m["gmail"]).query).items()}
+        assert m["gmail"].startswith("https://mail.google.com/mail/?") and g["to"] == m["to"]
+        assert g["su"] == m["subject"] and g["body"].replace("\r\n", "\n") == m["body"]
+        if j["error"] == "Download failed":
+            assert "Error: Download failed" in m["body"] and m["body"].count("Error:") == 1  # (said once)
+            assert "Last step: import" in m["body"] and "Video source: KickVOD" in m["body"] and "\nLog:\n" in m["body"]
+            assert "line 39 " in m["body"] and "line 0 " not in m["body"]  # the newest lines
+        elif j["error"]:
+            assert "…" in m["body"] and len(m["body"]) < 1500
+        else:
+            assert "Error:" not in m["body"] and "Log:" not in m["body"]
+
+
+def test_the_log_stays_out_when_it_is_not_ticked(tmp_path):
+    with_log, without = _mails(tmp_path, [{"kind": "bug", "lang": "en", "error": "x", "report": REPORT, "log": x} for x in (True, False)])
+    assert "Log:" in with_log["body"] and "line 39" in with_log["body"]
+    assert "Log:" not in without["body"] and "line 39" not in unquote(without["mailto"])
+
+
+def test_nothing_personal_goes_into_the_mail(tmp_path):
+    err = ("File not found: C:\\Users\\Ada Lovelace\\Videos\\my secret stream.mp4 - see /home/ada love/x y.log, "
+           "mail ada@example.com, token abcdefghijklmnopqrstuvwxyz0123456789, url https://www.youtube.com/watch?v=secret123")
+    masked = feedback.bug_report([], err)
+    raw, done = _mails(tmp_path, [{"kind": "bug", "lang": "en", "error": err, "report": r} for r in (None, {**masked, "log": ""})])
+    for m in (raw, done):  # without the server's answer the page masks it alone
+        whole = unquote(m["mailto"]) + m["body"] + m["subject"]
+        assert "File not found: <path>" in m["body"]
+        for leak in ("ada", "Ada", "Lovelace", "secret", "stream.mp4", "example.com", "abcdefghijklmnop", "Videos"):
+            assert leak not in whole, leak
+
+
+def test_the_app_never_sends_the_mail_itself():
+    dialog = (ROOT / "frontend" / "src" / "components" / "BugReport.tsx").read_text(encoding="utf-8")
+    ts = (ROOT / "frontend" / "src" / "feedback.ts").read_text(encoding="utf-8")
+    assert "window.open" not in dialog + ts and "fetch(" not in dialog + ts and ".click()" not in dialog + ts
+    assert dialog.index("bugrep-mail") < dialog.index('data-testid="bugrep-open"')  # the e-mail first, GitHub second
+    backend = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "backend" / "sharkyclips").rglob("*.py"))
+    assert "smtplib" not in backend and "@sharkyclips.com" not in backend

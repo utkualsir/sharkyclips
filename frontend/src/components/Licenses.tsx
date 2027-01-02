@@ -75,7 +75,7 @@ function UpdatesLink() {
   );
 }
 
-/** 1.2.74: Send feedback / Report a bug + Suggest an idea (pre-filled GitHub forms, see feedback.ts). */
+/** 1.2.74: Send feedback / Report a bug + Suggest an idea (a ready e-mail, see feedback.ts). */
 export function FeedbackButtons() {
   const { t } = useI18n();
   return (

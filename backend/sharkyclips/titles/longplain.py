@@ -7,6 +7,7 @@ model may only say which of them fits best, and the fixed pattern (longtext.PLAI
 
 A situation has up to six lines; a line with a slot is left out when its value isn't known:
   {c} your champion   {m} the multikill's name   {k} kills   {d} deaths   {q} something really said, clearly heard
+  {s} what you stole from the other team ("We stole Baron"): only when it is known
 Names stand where they need no ending; numbers where no plural changes with them ("Киллов: 21").
 The line of a situation that isn't a title becomes the first sentence of the description.
 """
@@ -32,12 +33,21 @@ MULTI = {  # triple, quadra, penta
     "ja": ("トリプルキル", "クアドラキル", "ペンタキル"), "": ("triple kill", "quadra kill", "pentakill"),
 }
 
+STOLEN = {  # Baron, a dragon: a whole sentence, so no name needs an ending
+    "en": ("We stole Baron", "We stole the dragon"), "tr": ("Baronu çaldık", "Ejderi çaldık"),
+    "es": ("Robamos el Barón", "Robamos el dragón"), "pt": ("Roubamos o Barão", "Roubamos o dragão"),
+    "de": ("Erst den Baron geklaut", "Erst den Drachen geklaut"), "fr": ("On vole le Baron", "On vole le dragon"),
+    "hu": ("Elloptuk a Bárót", "Elloptuk a sárkányt"), "pl": ("Najpierw kradzież Barona", "Najpierw kradzież smoka"),
+    "ru": ("Украли Барона", "Украли дракона"), "ar": ("سرقنا البارون", "سرقنا التنين"),
+    "zh": ("先抢到大龙", "先抢到小龙"), "ja": ("バロンを横取り", "ドラゴンを横取り"),
+}
+
 LINES: dict[str, dict[str, tuple[str, ...]]] = {
     "en": {
         "multi_win": ("{m} with {c} and we took the game", "I got the {m} on {c}, then we finished it", "{m} and the win, what a game"),
         "multi_loss": ("{m} with {c} and we still lost", "How do you lose a game with a {m}?", "I got a {m} on {c} and it wasn't enough"),
         "multi": ("{m} with {c}, and the whole match around it", "The game where I got a {m} on {c}", "One fight, one {m}"),
-        "steal_win": ("We stole it from them and won with {c}", "How did we get away with this steal?", "We stole it, then we won the game"),
+        "steal_win": ("We stole it from them and won with {c}", "How did we get away with this steal?", "{s}, then we won the game"),
         "comeback": ("We were way behind with {c} and still won", "How did we come back from this?", "This game was lost until we turned it around"),
         "thrown": ("We were far ahead with {c} and threw it", "How did we lose this lead?", "We had this game and gave it back"),
         "carry_win": ("{k} kills with {c} and the win", "I got {k} kills on {c} and carried this one", "{k} kills, and yes, we won"),
@@ -64,7 +74,7 @@ LINES: dict[str, dict[str, tuple[str, ...]]] = {
         "multi_win": ("{c} ile {m} aldım, maçı da kazandık", "{m} geldi, {c} ile maçı bırakmadık", "{m} ve galibiyet aynı maçta"),
         "multi_loss": ("{c} ile {m} aldım, yine de kaybettik", "{m} aldığım maçı nasıl kaybettik?", "{c} ile {m} bile bu maça yetmedi"),
         "multi": ("{c} ile {m} aldığım maç", "Tek kavgada {m}, {c} ile", "{m} aldım, maçın tamamı burada"),
-        "steal_win": ("{c} ile ellerinden çaldık, maçı kazandık", "Bunu çalıp maçı nasıl kazandık?", "Önce çaldık, sonra maçı aldık"),
+        "steal_win": ("{c} ile ellerinden çaldık, maçı kazandık", "Bunu çalıp maçı nasıl kazandık?", "{s}, maçı da aldık"),
         "comeback": ("{c} ile çok gerideydik, maçı çevirdik", "Bu maçı nasıl geri aldık?", "Gitti dediğimiz maçı geriden gelip aldık"),
         "thrown": ("{c} ile öndeydik, maçı elimizle verdik", "Bu farkı nasıl verdik?", "Kazanıyorduk, sonra hepsini geri verdik"),
         "carry_win": ("{c} ile {k} kill aldım, maçı kazandık", "{k} kill ve galibiyet, {c} ile güzel maçtı", "{k} kill aldım, bu sefer yetti"),
@@ -82,15 +92,15 @@ LINES: dict[str, dict[str, tuple[str, ...]]] = {
         "shutdown": ("{c} ile rakibin serisini bitirdim", "Seri yapan oyuncu düştü, altını bana kaldı", "{c} maçındaki o shutdown"),
         "laugh": ("{c} maçında gülmekten oynayamadık", "Herkes gülerken nasıl oynanır?", "{c} ile bol kahkahalı bir maç",
                   "Bu maçta gülmeyi bırakamadık", "Bu maçı ciddi oynamak mümkün değildi"),
-        "match": ("{c} ile oynadım, olanlar burada", "Bu {c} maçında neler oldu?",
-                "{c} ile bir maç böyle geçti", "{c} ile baştan sona bir maç oynadım"),
+        "match": ("{c} ile baştan sona bir maç", "Bu {c} maçında neler oldu?",
+                "{c} ile bir maç böyle geçti", "Bu sefer {c} ile oynadım"),
         "quote": ('"{q}" ve maçı kazandık', '"{q}" ve maçı kaybettik', '"{q}": {c} ile bir maç'),
     },
     "es": {
         "multi_win": ("{m} con {c} y ganamos la partida", "Hice {m} con {c} y después cerramos la partida", "{m} y victoria en la misma partida"),
         "multi_loss": ("{m} con {c} y aun así perdimos", "¿Cómo se pierde una partida con {m}?", "Hice {m} con {c} y no bastó"),
         "multi": ("{m} con {c} y la partida entera", "La partida en la que hice {m} con {c}", "Una pelea y {m}"),
-        "steal_win": ("Se lo robamos y ganamos con {c}", "¿Cómo nos salió este robo?", "Primero lo robamos, después ganamos"),
+        "steal_win": ("Se lo robamos y ganamos con {c}", "¿Cómo nos salió este robo?", "{s} y después ganamos"),
         "comeback": ("Íbamos muy por detrás con {c} y ganamos", "¿Cómo remontamos esta partida?", "La dábamos por perdida y la remontamos"),
         "thrown": ("Íbamos muy por delante con {c} y la tiramos", "¿Cómo perdimos esta ventaja?", "La teníamos ganada y la regalamos"),
         "carry_win": ("{k} kills con {c} y victoria", "Saqué {k} kills con {c} y ganamos", "{k} kills, y esta vez sí ganamos"),
@@ -115,7 +125,7 @@ LINES: dict[str, dict[str, tuple[str, ...]]] = {
         "multi_win": ("{m} com {c} e ganhamos a partida", "Fiz {m} com {c} e depois fechamos o jogo", "{m} e vitória na mesma partida"),
         "multi_loss": ("{m} com {c} e mesmo assim perdemos", "Como se perde uma partida com {m}?", "Fiz {m} com {c} e não foi suficiente"),
         "multi": ("{m} com {c} e a partida inteira", "A partida em que fiz {m} com {c}", "Uma luta e {m}"),
-        "steal_win": ("Roubamos deles e ganhamos com {c}", "Como esse roubo deu certo?", "Primeiro roubamos, depois ganhamos"),
+        "steal_win": ("Roubamos deles e ganhamos com {c}", "Como esse roubo deu certo?", "{s} e depois ganhamos"),
         "comeback": ("Estávamos muito atrás com {c} e viramos", "Como viramos essa partida?", "Essa estava perdida até a gente virar"),
         "thrown": ("Estávamos muito na frente com {c} e entregamos", "Como perdemos essa vantagem?", "A partida era nossa e a gente devolveu"),
         "carry_win": ("{k} kills com {c} e vitória", "Peguei {k} kills com {c} e ganhamos", "{k} kills, e dessa vez ganhamos"),
@@ -142,7 +152,7 @@ LINES: dict[str, dict[str, tuple[str, ...]]] = {
         "multi_win": ("{m} mit {c} und wir gewinnen", "Ich hole den {m} mit {c}, danach machen wir zu", "{m} und Sieg in einem Match"),
         "multi_loss": ("{m} mit {c} und wir verlieren trotzdem", "Wie verliert man ein Match mit {m}?", "{m} mit {c}, gereicht hat es nicht"),
         "multi": ("{m} mit {c} und das ganze Match dazu", "Das Match mit meinem {m} auf {c}", "Ein Kampf, ein {m}"),
-        "steal_win": ("Wir klauen es ihnen und gewinnen mit {c}", "Wie hat dieser Steal geklappt?", "Erst geklaut, dann gewonnen"),
+        "steal_win": ("Wir klauen es ihnen und gewinnen mit {c}", "Wie hat dieser Steal geklappt?", "{s}, dann gewonnen"),
         "comeback": ("Wir lagen weit hinten mit {c} und gewinnen noch", "Wie haben wir das noch gedreht?", "Das Match war weg, dann haben wir es gedreht"),
         "thrown": ("Wir lagen weit vorne mit {c} und haben es hergegeben", "Wie haben wir diesen Vorsprung verloren?", "Das Match war unser und wir verschenken es"),
         "carry_win": ("{k} Kills mit {c} und der Sieg", "Ich hole {k} Kills mit {c} und wir gewinnen", "{k} Kills und diesmal reicht es"),
@@ -168,7 +178,7 @@ LINES: dict[str, dict[str, tuple[str, ...]]] = {
         "multi_win": ("{m} avec {c} et on gagne la partie", "Je fais le {m} avec {c}, puis on termine", "{m} et victoire dans la même partie"),
         "multi_loss": ("{m} avec {c} et on perd quand même", "Comment perdre une partie avec un {m} ?", "{m} avec {c}, et ça n'a pas suffi"),
         "multi": ("{m} avec {c} et toute la partie autour", "La partie où je fais un {m} avec {c}", "Un combat, un {m}"),
-        "steal_win": ("On leur vole et on gagne avec {c}", "Comment ce vol est passé ?", "On vole d'abord, on gagne ensuite"),
+        "steal_win": ("On leur vole et on gagne avec {c}", "Comment ce vol est passé ?", "{s}, puis on gagne"),
         "comeback": ("On était loin derrière avec {c} et on gagne", "Comment on a retourné cette partie ?", "La partie était perdue, puis on l'a retournée"),
         "thrown": ("On était loin devant avec {c} et on l'a donnée", "Comment on a perdu cette avance ?", "La partie était à nous et on l'a rendue"),
         "carry_win": ("{k} kills avec {c} et la victoire", "Je prends {k} kills avec {c} et on gagne", "{k} kills, et cette fois on gagne"),
@@ -195,7 +205,7 @@ LINES: dict[str, dict[str, tuple[str, ...]]] = {
         "multi_win": ("{m} {c} hőssel, és megnyertük a meccset", "Meglett a {m} {c} hőssel, aztán lezártuk", "{m} és győzelem egy meccsen"),
         "multi_loss": ("{m} {c} hőssel, és mégis kikaptunk", "Hogy lehet így elveszíteni egy meccset? {m} volt", "{c} hőssel {m}, de ez sem volt elég"),
         "multi": ("{m} {c} hőssel, és a teljes meccs", "A meccs, ahol {m} jött össze {c} hőssel", "Egy harc, egy {m}"),
-        "steal_win": ("Elloptuk tőlük, és nyertünk {c} hőssel", "Hogy jött össze ez a lopás?", "Előbb elloptuk, aztán megnyertük"),
+        "steal_win": ("Elloptuk tőlük, és nyertünk {c} hőssel", "Hogy jött össze ez a lopás?", "{s}, aztán megnyertük"),
         "comeback": ("Nagyon le voltunk maradva {c} hőssel, de nyertünk", "Hogy fordítottuk meg ezt a meccset?", "Ez a meccs már elúszott, aztán megfordítottuk"),
         "thrown": ("Nagyon vezettünk {c} hőssel, és elszórtuk", "Hogy adtuk ki ezt az előnyt?", "A miénk volt ez a meccs, és visszaadtuk"),
         "carry_win": ("{k} kill {c} hőssel és győzelem", "{k} killt szedtem {c} hőssel, és nyertünk", "{k} kill, és ezúttal nyertünk is"),
@@ -222,7 +232,7 @@ LINES: dict[str, dict[str, tuple[str, ...]]] = {
         "multi_win": ("{m} na {c} i wygrywamy mecz", "Jest {m} na {c}, potem zamykamy grę", "{m} i wygrana w jednym meczu"),
         "multi_loss": ("{m} na {c} i mimo to przegrywamy", "Jak można przegrać mecz z {m}?", "{m} na {c} i to nie wystarczyło"),
         "multi": ("{m} na {c} i cały mecz dookoła", "Mecz, w którym wpadł {m} na {c}", "Jedna walka i {m}"),
-        "steal_win": ("Kradniemy im to i wygrywamy na {c}", "Jak ta kradzież się udała?", "Najpierw kradzież, potem wygrana"),
+        "steal_win": ("Kradniemy im to i wygrywamy na {c}", "Jak ta kradzież się udała?", "{s}, potem wygrana"),
         "comeback": ("Byliśmy daleko z tyłu na {c} i wygraliśmy", "Jak odwróciliśmy ten mecz?", "Ten mecz był przegrany, a jednak go odwróciliśmy"),
         "thrown": ("Mieliśmy dużą przewagę na {c} i ją oddaliśmy", "Jak straciliśmy tę przewagę?", "Ten mecz był nasz i sami go oddaliśmy"),
         "carry_win": ("Killi na {c}: {k}, i mamy wygraną", "{c}, licznik killi: {k}, mecz wygrany", "Licznik killi: {k}, i tym razem wygrana"),
@@ -247,7 +257,7 @@ LINES: dict[str, dict[str, tuple[str, ...]]] = {
         "multi_win": ("{m} на {c}, и мы выиграли матч", "Сначала {m} на {c}, потом конец матча за нами", "{m} и победа в одном матче"),
         "multi_loss": ("{m} на {c}, и мы всё равно проиграли", "Как проиграть матч, где у тебя {m}?", "{m} на {c}, и этого не хватило"),
         "multi": ("{m} на {c} и весь матч целиком", "Матч, где у меня {m} на {c}", "Одна драка и {m}"),
-        "steal_win": ("Украли у них и выиграли на {c}", "Как у нас получилась эта кража?", "Сначала украли, потом выиграли"),
+        "steal_win": ("Украли у них и выиграли на {c}", "Как у нас получилась эта кража?", "{s}, потом выиграли"),
         "comeback": ("Сильно отставали на {c} и всё же выиграли", "Как мы вытащили этот матч?", "Матч был проигран, а мы его вытащили"),
         "thrown": ("Сильно вели на {c} и всё отдали", "Как мы потеряли такое преимущество?", "Матч был наш, и мы сами его отдали"),
         "carry_win": ("Киллов на {c}: {k}, и победа", "{c}, киллов: {k}, матч за нами", "Киллов: {k}, и в этот раз мы выиграли"),
@@ -272,7 +282,7 @@ LINES: dict[str, dict[str, tuple[str, ...]]] = {
         "multi_win": ("{m} مع {c} وفزنا بالمباراة", "حققت {m} مع {c} ثم أنهينا المباراة", "{m} وفوز في مباراة واحدة"),
         "multi_loss": ("{m} مع {c} ومع ذلك خسرنا", "كيف نخسر مباراة فيها {m}؟", "حققت {m} مع {c} ولم يكن كافيا"),
         "multi": ("{m} مع {c} والمباراة كاملة", "المباراة التي حققت فيها {m} مع {c}", "معركة واحدة و{m}"),
-        "steal_win": ("سرقناها منهم وفزنا مع {c}", "كيف نجحت هذه السرقة؟", "سرقناها أولا ثم فزنا"),
+        "steal_win": ("سرقناها منهم وفزنا مع {c}", "كيف نجحت هذه السرقة؟", "{s} ثم فزنا"),
         "comeback": ("كنا متأخرين كثيرا مع {c} ثم فزنا", "كيف عدنا في هذه المباراة؟", "كانت المباراة ضائعة ثم قلبناها"),
         "thrown": ("كنا متقدمين كثيرا مع {c} وضيعناها", "كيف ضاع منا هذا التقدم؟", "كانت المباراة لنا وأعدناها لهم"),
         "carry_win": ("{k} كيل مع {c} وفوز", "أخذت {k} كيل مع {c} وفزنا", "{k} كيل وهذه المرة فزنا"),
@@ -297,7 +307,7 @@ LINES: dict[str, dict[str, tuple[str, ...]]] = {
         "multi_win": ("{c} 拿到{m}，这局也赢了", "先用 {c} 拿{m}，再把比赛结束", "{m}和胜利都在这一局"),
         "multi_loss": ("{c} 拿到{m}，还是输了", "拿了{m}的比赛怎么还能输？", "用 {c} 打出{m}，可还是不够"),
         "multi": ("{c} 在这局拿到{m}", "一波团战打出{m}", "我用 {c} 拿{m}的那一局"),
-        "steal_win": ("用 {c} 抢到手，这局赢了", "这一抢是怎么成功的？", "先抢到手，再赢下比赛"),
+        "steal_win": ("用 {c} 抢到手，这局赢了", "这一抢是怎么成功的？", "{s}，再赢下比赛"),
         "comeback": ("{c} 这局大劣势，最后赢了", "这局我们是怎么翻盘的？", "本来已经输了的一局，被我们翻了回来"),
         "thrown": ("{c} 这局大优势，结果送回去了", "这么大的优势是怎么丢的？", "本来是我们的比赛，自己送掉了"),
         "carry_win": ("{c} 拿了 {k} 个人头，赢了", "我用 {c} 拿 {k} 个人头带赢这局", "{k} 个人头，这次真的赢了"),
@@ -322,7 +332,7 @@ LINES: dict[str, dict[str, tuple[str, ...]]] = {
         "multi_win": ("{c}で{m}、そのまま試合も勝ち", "{c}で{m}を取って試合を決めた", "{m}も勝ちも取れた試合"),
         "multi_loss": ("{c}で{m}したのに負けた", "{m}を取った試合をどうして落とした？", "{c}の{m}でも足りなかった"),
         "multi": ("{c}で{m}を取った試合", "一回の集団戦で{m}", "{c}の{m}、試合をまるごと"),
-        "steal_win": ("{c}の試合、横取りして勝った", "この横取りはどうして通った？", "先に横取り、それから勝ち"),
+        "steal_win": ("{c}の試合、横取りして勝った", "この横取りはどうして通った？", "{s}、それから勝ち"),
         "comeback": ("{c}で大差から逆転勝ち", "この試合、どうやってひっくり返した？", "もう負けだと思った試合を逆転した"),
         "thrown": ("{c}で大差をつけて、そこから負けた", "このリードをどうして失った？", "勝っていた試合を自分たちで手放した"),
         "carry_win": ("{c}で{k}キル、試合も勝ち", "{c}で{k}キル取って勝った試合", "{k}キル、今回はちゃんと勝った"),
@@ -380,6 +390,9 @@ def _values(f, lang: str) -> dict[str, str]:
     best = next((i for i, x in ((2, "penta"), (1, "quadra"), (0, "triple")) if x in f), None)
     if best is not None:
         v["m"] = MULTI.get(lang, MULTI[""])[best]
+    stolen = next((i for i, x in ((0, "baron_steal"), (1, "dragon_steal")) if x in f), None)
+    if stolen is not None:
+        v["s"] = (STOLEN.get(lang) or STOLEN["en"])[stolen]
     return v
 
 

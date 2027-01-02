@@ -42,7 +42,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               {t.hint && <div className="muted" style={{ fontSize: "max(12.5px, var(--fs-min, 0px))", marginTop: 2 }}>{t.hint}</div>}
             </div>
             {!t.action && t.kind === "err" && !t.noReport && !isUserFix(t.text) && (
-              // 1.2.74: every error message offers "Report" (a pre-filled GitHub form, see feedback.ts)
+              // 1.2.74: every error message offers "Report" (a ready e-mail, see feedback.ts)
               <button
                 className="btn btn-sm btn-ghost"
                 title={tr("fb.hint")}
