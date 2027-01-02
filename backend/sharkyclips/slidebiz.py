@@ -102,12 +102,12 @@ def set_logo(part: Path) -> dict:
             img = ImageOps.exif_transpose(im).convert("RGBA")
     except Exception:  # noqa: BLE001
         raise SharkyClipsError("This picture can't be opened.", "Use a JPG or PNG picture.", code="logo_bad") from None
-    img.thumbnail((LOGO_SIDE * 2, LOGO_SIDE * 2), Image.Resampling.LANCZOS)
+    img = S.shrink(img, LOGO_SIDE * 2, Image.Resampling.LANCZOS)
     ys, xs = np.where(np.asarray(img)[:, :, 3] > 8)
     if not len(ys):
         raise SharkyClipsError("This picture is empty.", "Use a JPG or PNG picture.", code="logo_bad")
     img = img.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
-    img.thumbnail((LOGO_SIDE, LOGO_SIDE), Image.Resampling.LANCZOS)
+    img = S.shrink(img, LOGO_SIDE, Image.Resampling.LANCZOS)
     digest = hashlib.sha1(img.tobytes() + str(img.size).encode()).hexdigest()[:12]
     folder().mkdir(parents=True, exist_ok=True)
     dest = folder() / f"logo_{digest}.png"

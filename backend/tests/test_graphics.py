@@ -236,7 +236,7 @@ def test_libass_draws_where_the_plan_says(style, icon, t):
     ys, xs = np.nonzero(lit)
     got = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
     assert got == pytest.approx(want, abs=2.5), (st, got, want)
-    green = (img[:, :, 1] > 120 * st["alpha"]) & (img[:, :, 0] < 100)
+    green = img[:, :, 1] > 60 * st["alpha"]  # also a tip thinner than a pixel (the flame's), wherever it falls between two pixels
     gy, gx = np.nonzero(green)
     pts = [p for path, tone in G.ICONS[icon] if tone == "fg" for p in G.path_points(path)]
     k = b["icon"] * s / 100

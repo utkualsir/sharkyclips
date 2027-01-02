@@ -183,14 +183,14 @@ def test_the_log_stays_out_when_it_is_not_ticked(tmp_path):
 
 
 def test_nothing_personal_goes_into_the_mail(tmp_path):
-    err = ("File not found: C:\\Users\\Ada Lovelace\\Videos\\my secret stream.mp4 - see /home/ada love/x y.log, "
-           "mail ada@example.com, token abcdefghijklmnopqrstuvwxyz0123456789, url https://www.youtube.com/watch?v=secret123")
+    err = ("File not found: C:\\Users\\Ada Lovelace\\Videos\\my hidden-stream-77 stream.mp4 - see /home/ada love/x y.log, "
+           "mail ada@example.com, token abcdefghijklmnopqrstuvwxyz0123456789, url https://www.youtube.com/watch?v=hidden-video-77")
     masked = feedback.bug_report([], err)
     raw, done = _mails(tmp_path, [{"kind": "bug", "lang": "en", "error": err, "report": r} for r in (None, {**masked, "log": ""})])
     for m in (raw, done):  # without the server's answer the page masks it alone
         whole = unquote(m["mailto"]) + m["body"] + m["subject"]
         assert "File not found: <path>" in m["body"]
-        for leak in ("ada", "Ada", "Lovelace", "secret", "stream.mp4", "example.com", "abcdefghijklmnop", "Videos"):
+        for leak in ("ada", "Ada", "Lovelace", "hidden-", "stream.mp4", "example.com", "abcdefghijklmnop", "Videos"):
             assert leak not in whole, leak
 
 

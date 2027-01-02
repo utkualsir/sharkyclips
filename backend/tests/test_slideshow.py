@@ -222,6 +222,16 @@ def test_exif_rotation_is_fixed(show):
     assert bottom[2] > 150 and bottom[0] < 90, bottom
 
 
+@pytest.mark.parametrize("size,want", [((5000, 7), (480, 1)), ((7, 5000), (1, 480)), ((5000, 1), (480, 1)), ((960, 480), (480, 240)),
+                                       ((480, 3), (480, 3)), ((1, 1), (1, 1))])
+def test_a_small_copy_is_never_thinner_than_a_pixel(size, want):
+    """Pillow 13.1's own thumbnail makes 480 x 0 of a 5000 x 7 picture: no file can hold that."""
+    from PIL import Image
+
+    for mode in ("RGB", "RGBA"):
+        assert S.shrink(Image.new(mode, size), 480).size == want
+
+
 @pytest.mark.parametrize("size", [(1080, 1920), (1920, 1080), (1000, 1000), (3000, 4000), (1, 1), (7, 5000), (5000, 7),
                                   (37, 23), (1081, 1919), (4032, 3024)])
 def test_every_shape_fits_without_stretching_or_black_bars(show, size):

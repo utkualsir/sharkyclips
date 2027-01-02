@@ -144,8 +144,7 @@ def _save_jpg(a: np.ndarray, dest: Path, quality: int) -> None:
 
 def write_small(img, dest: Path) -> None:
     """The thumbnail: the whole photo."""
-    small = img.copy()
-    small.thumbnail((S.THUMB, S.THUMB))
+    small = S.shrink(img.copy(), S.THUMB)
     _save_jpg(np.asarray(small), dest, 84)
 
 

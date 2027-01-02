@@ -384,7 +384,7 @@ def _pictures(project: Project, live: list[dict], places: list[int], side: int =
     out = []
     for k in places:
         img = S.open_image(S.photos_dir(project) / live[k]["file"], side * 2)
-        img.thumbnail((side, side))
+        img = S.shrink(img, side)
         buf = io.BytesIO()
         img.save(buf, "JPEG", quality=85)
         out.append(base64.b64encode(buf.getvalue()).decode())

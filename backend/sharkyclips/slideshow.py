@@ -513,6 +513,19 @@ def _heif() -> bool:
     return _HEIF["ok"]
 
 
+def shrink(img, side: int, resample: int | None = None):
+    """At most `side` on its long side, and never thinner than one pixel: since Pillow 13.1 Image.thumbnail makes
+    nothing at all (480 x 0) of a very thin picture, which no file can hold."""
+    from PIL import Image
+
+    resample = Image.Resampling.BICUBIC if resample is None else resample
+    k = side / max(img.size)
+    if k < 1 and min(img.size) * k < 1:
+        return img.resize(tuple(max(1, round(v * k)) for v in img.size), resample)
+    img.thumbnail((side, side), resample)
+    return img
+
+
 def open_image(path: Path, max_side: int | None = None):
     """The photo the right way up (EXIF orientation), RGB, at most max_side on its long side."""
     from PIL import Image, ImageOps
@@ -539,9 +552,7 @@ def open_image(path: Path, max_side: int | None = None):
     except Exception as exc:  # noqa: BLE001
         raise SharkyClipsError("This photo can't be opened.", f"Use JPG, PNG, HEIC, WebP or AVIF ({exc}).",
                                code="photo_bad") from None
-    if max_side and max(img.size) > max_side:
-        img.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
-    return img
+    return shrink(img, max_side, Image.Resampling.LANCZOS) if max_side else img
 
 
 def _exif_date(img) -> str | None:
