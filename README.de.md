@@ -34,11 +34,23 @@
 <p align="center">
   <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.138/SharkyClips-Setup-1.2.138.exe"><img src="https://img.shields.io/badge/F%C3%BCr%20Windows%20herunterladen-kostenlos-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Für Windows herunterladen" height="44"></a>
 </p>
-<p align="center"><sub>Windows 10 / 11, 64 Bit · etwa 390 MB · <a href="#installation">macOS und andere Wege zur Installation</a> · <a href="https://github.com/utkualsir/sharkyclips/releases/latest">alle Downloads</a></sub></p>
+<p align="center"><sub>Windows 10 / 11, 64 Bit · etwa 390 MB · <a href="#installation">macOS und andere Wege zur Installation</a> · <a href="https://github.com/utkualsir/sharkyclips/releases/latest">alle Downloads</a> · <a href="mailto:support@sharkyclips.com">support@sharkyclips.com</a></sub></p>
 
 <p align="center">
   <img src="docs/readme/demo.gif" width="860" alt="Ein Video wird in SharkyClips gezogen, die Clips erscheinen mit den besten angehakt, und Teilen schickt sie los">
 </p>
+
+<!-- news -->
+## Neuigkeiten
+
+- **Nichts geht doppelt hoch.** Ein Video landet nie ein zweites Mal auf YouTube, auch wenn das Internet direkt nach dem Hochladen ausfällt.
+- **Ein geänderter Clip wird erst geprüft.** Machst du einen Clip länger und teilst ihn, wird der neue Teil vorher auf Schimpfwörter geprüft.
+- **Ruhigere Bildschirme.** Ein Feld für dein Video auf der Startseite und ein Knopf, der alle angehakten Clips teilt.
+- **YouTube, ohne ein Konto zu verbinden.** SharkyClips bereitet Video, Titel, Beschreibung und Titelbild vor und öffnet die Upload-Seite von YouTube. Du drückst auf Veröffentlichen.
+- **Unsere eigene Adresse: [sharkyclips.com](https://sharkyclips.com/de/).** Auch dort kannst du uns schreiben.
+
+[Alle Updates](https://sharkyclips.com/de/updates.html)
+<!-- /news -->
 
 ## So funktioniert's
 
@@ -66,6 +78,17 @@ Wenn du dein TikTok-Konto verbindest, geht das Video als Entwurf zu TikTok: Du k
 hier, fügst ihn in TikTok auf dem Handy ein und postest dort. Die Anmeldung bei TikTok und Instagram
 läuft über einen kleinen Dienst von uns, der nichts speichert; deine Videos laufen nie darüber.
 
+### Ein langes Video für YouTube, von selbst geschnitten
+Neben deinen Clips macht SharkyClips aus der ganzen Aufnahme ein Video von 10 bis 14 Minuten. Stille Teile, das Warten nach einem Tod und alles rund um das Match kommen heraus, deine Stimme, dein Lachen und die großen Kämpfe bleiben. Kapitel, Titel, Beschreibung und Titelbild sind auch fertig. Vor dem Teilen kannst du jeden Schnitt zurückholen.
+
+### Video aus Fotos
+Bis zu 100 Fotos werden zu einem Video: vorher und nachher, Schritt für Schritt, wie es wuchs, ein
+Produkt oder eine Erinnerung. Schick sie mit einem Code direkt vom Handy, ohne App. SharkyClips schlägt
+vor, unscharfe und ähnliche Fotos herauszunehmen, und schreibt Titel, Text und Hashtags. Betriebe können
+ihr Logo einfügen.
+
+<p align="center"><img src="docs/readme/photos.webp" width="640" alt="Video aus Fotos: Bilder vom Bau eines Pools werden zu einem Vorher-Nachher-Video"></p>
+
 ### Kick-, Twitch- und YouTube-Links
 Füge den Link eines vergangenen Streams ein. SharkyClips prüft die echte Länge, lässt Werbung weg und
 setzt einen abgebrochenen Download fort. Für Videos nur für Abonnenten kann es die Anmeldung deines
@@ -84,7 +107,7 @@ Geh deine Clips einzeln durch, im Vollbild und genau so, wie sie geteilt werden.
 Auswählen, nach links zum Überspringen und nach oben für Titelideen. Rückgängig ist immer nur eine
 Taste entfernt.
 
-<p align="center"><img src="docs/readme/quick-pick.webp" width="760" alt="Schnellauswahl: ein Clip im Vollbild mit Knöpfen zum Auswählen und Überspringen"></p>
+<p align="center"><img src="docs/readme/quick-pick.webp" width="640" alt="Schnellauswahl: ein Clip im Vollbild mit Knöpfen zum Auswählen und Überspringen"></p>
 
 ### Match-Zeitleiste und eigene Clips
 Eine Leiste unter dem ganzen Video zeigt deine Kills, Tode, Ziele, die Momente, in denen du lachst oder
@@ -93,15 +116,10 @@ SharkyClips wählt einen guten Anfang und ein gutes Ende. Du kannst Anfang und E
 
 <p align="center"><img src="docs/readme/timeline.webp" width="760" alt="Die Match-Zeitleiste unter dem Video mit Kills, Zielen und Sprechspitzen"></p>
 
-### Ein langes Video für YouTube, von selbst geschnitten
-Neben deinen Clips macht SharkyClips aus der ganzen Aufnahme ein Video von 10 bis 14 Minuten. Stille Teile, das Warten nach einem Tod und alles rund um das Match kommen heraus, deine Stimme, dein Lachen und die großen Kämpfe bleiben. Kapitel, Titel, Beschreibung und Titelbild sind auch fertig. Vor dem Teilen kannst du jeden Schnitt zurückholen.
-
 ### "Warum dieser Wert?"
 Tipp auf die Punktzahl eines Clips und sieh, woraus sie besteht: der Moment, die ersten 3 Sekunden, wie
-lange die Leute dranbleiben und mehr. Eine Zeile sagt, was stark und was schwach ist. Wenn ein kürzerer
-oder längerer Schnitt wirklich mehr Punkte bringt, bekommst du eine Korrektur mit einem Tipp.
-
-<p align="center"><img src="docs/readme/score.webp" width="520" alt="Das Punkte-Panel mit den Teilen der Punktzahl und einer Zusammenfassung in einer Zeile"></p>
+lange die Leute dranbleiben und mehr. Wenn ein kürzerer oder längerer Schnitt wirklich mehr Punkte
+bringt, bekommst du eine Korrektur mit einem Tipp.
 
 ### Schimpfwörter überpiept, und die Vorschau ist das, was du teilst
 Schimpfwörter werden in 12 Sprachen überpiept, und jeder fertige Clip wird noch einmal angehört. Ein
@@ -137,7 +155,6 @@ Version zurück. Deine Projekte und Einstellungen bleiben erhalten.
   YouTube-Kanal.
 - Clips per Handy freigeben, mit deinem eigenen kostenlosen Telegram-Bot.
 - Zeitlupen-Wiederholung eines großen Moments, pro Clip einschaltbar.
-- Video aus Fotos: bis zu 100 Fotos, direkt vom Handy, werden zu einem Schritt-für-Schritt- oder Vorher-Nachher-Video.
 - Eine Speicherplatz-Karte, die zeigt, was Platz belegt, und nur mit deinem OK Platz schafft.
 - Dunkles und helles Design, und eine Pause, während du spielst, damit dein Spiel die Grafikkarte hat.
 
@@ -189,41 +206,19 @@ funktioniert. Auf unserem Test-Laptop (NVIDIA RTX 5070 Laptop GPU, 8 GB) war der
 
 ## Häufige Fragen
 
-**Ist es kostenlos?**
-Ja. SharkyClips ist Open Source (MIT). Es gibt keine Abos, Credits, Wasserzeichen oder Clip-Grenzen.
-
-**Werden meine Videos irgendwo hochgeladen?**
-Nein. Alles passiert auf deinem PC. Ein Clip verlässt deinen PC nur, wenn du ihn auf einer Plattform
-teilst, die du selbst verbunden hast.
-
 **Postet es von selbst auf TikTok und Instagram?**
-YouTube: ein Klick, wenn dein Konto verbunden ist. Google nimmt gerade keine neuen Verbindungen an;
-für neue Nutzer ist alles vorbereitet, den letzten Schritt machen sie selbst. TikTok, Instagram,
-Facebook: Video, Titelbild und Text sind fertig, den letzten Schritt machst du. Wenn du dein eigenes
-kostenloses Zernio-Konto verbindest, werden auch Instagram und TikTok automatisch gepostet. Die
-Google-App von SharkyClips wartet noch auf die Prüfung durch Google, deshalb kann Google einen
-Warnhinweis zeigen, bevor du zustimmst. Solange die App im Testmodus von Google ist, lässt Google
-höchstens 100 Personen verbinden. Klappt das Verbinden nicht, nimm dein eigenes kostenloses
-Google-Projekt: Einstellungen > YouTube > **Erweitert: eigenes Google-Projekt verwenden**. Es hat
-seine eigenen Grenzen.
-
-Wenn du dein TikTok-Konto verbindest, geht das Video als Entwurf zu TikTok: Du kopierst den Text
-hier, fügst ihn in TikTok auf dem Handy ein und postest dort.
+Auf ein verbundenes YouTube-Konto ja; mit deinem eigenen kostenlosen Zernio-Konto auch auf Instagram und
+TikTok. Überall sonst ist alles fertig, und der letzte Schritt ist deiner. Die Google-App von SharkyClips
+wartet noch auf die Prüfung durch Google, deshalb kann Google einen Warnhinweis zeigen, bevor du
+zustimmst. Solange die App im Testmodus von Google ist, lässt Google höchstens 100 Personen verbinden.
+Klappt das Verbinden nicht, nimm dein eigenes kostenloses Google-Projekt: Einstellungen > YouTube >
+**Erweitert: eigenes Google-Projekt verwenden**. Es hat seine eigenen Grenzen.
 
 **Welche Spiele kennt es?**
 League of Legends (mit Matchdaten) und Delta Force, vom Spielbildschirm gelesen. Valorant, CS2,
 Fortnite, Apex Legends, Overwatch, PUBG, Warzone, Marvel Rivals, Dota 2, Minecraft, EA FC, GTA V und
 ARC Raiders sind in der Beta. Jedes andere Spiel und Talk-Streams funktionieren über deine Stimme, den
 Ton und den Chat.
-
-**Welche Sprachen?**
-12: Englisch, Türkisch, Spanisch, Portugiesisch (Brasilien), Deutsch, Französisch, Ungarisch,
-Polnisch, Russisch, Arabisch, Chinesisch und Japanisch. Titel können in einer anderen Sprache sein als
-der gesprochenen.
-
-**Wie aktualisiere ich?**
-Die App sagt dir, wenn eine neue Version bereit ist: Drück auf Aktualisieren. Du kannst auch selbst in
-den Einstellungen nachsehen. Deine Projekte und Einstellungen bleiben erhalten.
 
 ## Datenschutz
 
@@ -234,6 +229,7 @@ Anmeldungen werden verschlüsselt auf deinem PC gespeichert. Lies die [Datenschu
 
 ## Feedback
 
+Am schnellsten geht es per E-Mail: **[support@sharkyclips.com](mailto:support@sharkyclips.com)**.
 Fehlerberichte und Ideen sind sehr willkommen: [Fehler melden oder Idee teilen](https://github.com/utkualsir/sharkyclips/issues/new/choose).
 Code-Beiträge (Pull Requests) werden nicht angenommen; siehe [CONTRIBUTING.md](CONTRIBUTING.md).
 Sicherheitsprobleme: [SECURITY.md](SECURITY.md).

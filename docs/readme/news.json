@@ -1,0 +1,232 @@
+{
+ "heading": {
+  "en": "What's new",
+  "tr": "Son yenilikler",
+  "es": "Novedades",
+  "pt": "Novidades",
+  "de": "Neuigkeiten",
+  "fr": "Nouveautés",
+  "hu": "Újdonságok",
+  "pl": "Nowości",
+  "ru": "Что нового",
+  "ar": "الجديد",
+  "zh": "最新变化",
+  "ja": "新着情報"
+ },
+ "all": {
+  "en": "All updates",
+  "tr": "Tüm güncellemeler",
+  "es": "Todas las actualizaciones",
+  "pt": "Todas as atualizações",
+  "de": "Alle Updates",
+  "fr": "Toutes les mises à jour",
+  "hu": "Minden frissítés",
+  "pl": "Wszystkie aktualizacje",
+  "ru": "Все обновления",
+  "ar": "كل التحديثات",
+  "zh": "全部更新",
+  "ja": "すべての更新"
+ },
+ "versions": {
+  "1.2.139": {
+   "en": [
+    "**The long video has its own \"Bleep swears\" switch.** Your clips stay as they are.",
+    "**Better titles for the long video.** They tell the whole match: its biggest moment and how it ended.",
+    "**Write to us from the app.** \"Report a bug\" prepares an e-mail. You read it first, and only you send it."
+   ],
+   "tr": [
+    "**Uzun videonun kendi \"Küfürleri biple\" anahtarı var.** Klipleriniz aynı kalır.",
+    "**Uzun videoya daha iyi başlıklar.** Bütün maçı anlatırlar: en büyük anı ve maçın nasıl bittiğini.",
+    "**Uygulamadan bize yazın.** \"Hata bildir\" bir e-posta hazırlar. Önce siz okursunuz, yalnızca siz gönderirsiniz."
+   ],
+   "es": [
+    "**El vídeo largo tiene su propio interruptor «Pitar palabrotas».** Tus clips no cambian.",
+    "**Mejores títulos para el vídeo largo.** Cuentan toda la partida: su mejor momento y cómo terminó.",
+    "**Escríbenos desde la app.** «Informar de un error» prepara un correo. Primero lo lees tú, y solo tú lo envías."
+   ],
+   "pt": [
+    "**O vídeo longo tem a sua própria chave \"Bipar palavrões\".** Seus clipes não mudam.",
+    "**Títulos melhores para o vídeo longo.** Eles contam a partida inteira: o maior momento e como ela terminou.",
+    "**Escreva para nós pelo app.** \"Relatar um erro\" prepara um e-mail. Primeiro você lê, e só você envia."
+   ],
+   "de": [
+    "**Das lange Video hat einen eigenen Schalter „Schimpfwörter überpiepen“.** Deine Clips bleiben, wie sie sind.",
+    "**Bessere Titel für das lange Video.** Sie erzählen das ganze Match: den größten Moment und wie es ausging.",
+    "**Schreib uns aus der App.** „Fehler melden“ bereitet eine E-Mail vor. Du liest sie zuerst, und nur du sendest sie."
+   ],
+   "fr": [
+    "**La longue vidéo a son propre interrupteur « Biper les gros mots ».** Tes clips ne changent pas.",
+    "**De meilleurs titres pour la longue vidéo.** Ils racontent toute la partie : son plus grand moment et sa fin.",
+    "**Écris-nous depuis l'appli.** « Signaler un bug » prépare un e-mail. Tu le lis d'abord, et toi seul l'envoies."
+   ],
+   "hu": [
+    "**A hosszú videónak saját „Káromkodás kisípolása” kapcsolója van.** A klipjeid nem változnak.",
+    "**Jobb címek a hosszú videóhoz.** Az egész meccset elmondják: a legnagyobb pillanatot és azt, hogyan ért véget.",
+    "**Írj nekünk az alkalmazásból.** A „Hiba bejelentése” előkészít egy e-mailt. Előbb elolvasod, és csak te küldöd el."
+   ],
+   "pl": [
+    "**Długi film ma własny przełącznik „Wypikiwanie przekleństw”.** Twoje klipy się nie zmieniają.",
+    "**Lepsze tytuły długiego filmu.** Opowiadają cały mecz: jego największy moment i to, jak się skończył.",
+    "**Napisz do nas z aplikacji.** „Zgłoś błąd” przygotowuje e-mail. Najpierw go czytasz i tylko ty go wysyłasz."
+   ],
+   "ru": [
+    "**У длинного видео свой переключатель «Запикивать мат».** Твои клипы не меняются.",
+    "**Названия длинного видео стали лучше.** Они рассказывают весь матч: его главный момент и чем он закончился.",
+    "**Напиши нам прямо из приложения.** «Сообщить об ошибке» готовит письмо. Сначала ты его читаешь, и отправляешь только ты."
+   ],
+   "ar": [
+    "**للفيديو الطويل مفتاح «تصفير الشتائم» خاص به.** مقاطعك تبقى كما هي.",
+    "**عناوين أفضل للفيديو الطويل.** تحكي المباراة كلها: أكبر لحظة فيها وكيف انتهت.",
+    "**راسلنا من التطبيق.** «الإبلاغ عن خطأ» يجهّز رسالة بريد. تقرؤها أولًا، ولا يرسلها أحد غيرك."
+   ],
+   "zh": [
+    "**长视频有了自己的“脏话消音”开关。** 你的片段不会改变。",
+    "**长视频的标题更好了。** 它们讲述整场比赛：最大的亮点和最后的结果。",
+    "**在应用里给我们写信。** “报告问题”会准备好一封邮件。你先看，只有你能发送。"
+   ],
+   "ja": [
+    "**長い動画に専用の「暴言にピー音を入れる」スイッチ。** クリップは変わりません。",
+    "**長い動画のタイトルがよくなりました。** 一番大きな場面と試合の結果まで、試合全体を伝えます。",
+    "**アプリから私たちにメール。** 「不具合を報告」がメールを用意します。先に内容を確認でき、送信するのはあなただけです。"
+   ]
+  },
+  "1.2.138": {
+   "en": [
+    "**Nothing goes up twice.** A video is never uploaded to YouTube a second time, even if the internet goes away right after the upload.",
+    "**A changed clip is checked first.** Make a clip longer and share it: its new part is checked for swears before it goes out."
+   ],
+   "tr": [
+    "**Hiçbir şey iki kez yüklenmez.** İnternet yüklemeden hemen sonra kesilse bile bir video YouTube'a ikinci kez gitmez.",
+    "**Değişen klip önce kontrol edilir.** Bir klibi uzatıp paylaşırsanız yeni kısmı, küfür var mı diye bakıldıktan sonra gönderilir."
+   ],
+   "es": [
+    "**Nada se sube dos veces.** Un video nunca se sube a YouTube por segunda vez, aunque se vaya internet justo después de la subida.",
+    "**Un clip cambiado se revisa antes.** Si alargas un clip y lo compartes, primero se revisa si hay groserías en la parte nueva."
+   ],
+   "pt": [
+    "**Nada é enviado duas vezes.** Um vídeo nunca vai para o YouTube pela segunda vez, mesmo que a internet caia logo depois do envio.",
+    "**Um clipe alterado é conferido antes.** Se você alonga um clipe e compartilha, a parte nova é verificada quanto a palavrões antes de sair."
+   ],
+   "de": [
+    "**Nichts geht doppelt hoch.** Ein Video landet nie ein zweites Mal auf YouTube, auch wenn das Internet direkt nach dem Hochladen ausfällt.",
+    "**Ein geänderter Clip wird erst geprüft.** Machst du einen Clip länger und teilst ihn, wird der neue Teil vorher auf Schimpfwörter geprüft."
+   ],
+   "fr": [
+    "**Rien ne part deux fois.** Une vidéo n'est jamais envoyée une deuxième fois sur YouTube, même si internet coupe juste après l'envoi.",
+    "**Un clip modifié est d'abord vérifié.** Si tu allonges un clip et le partages, sa nouvelle partie est vérifiée avant l'envoi pour repérer les gros mots."
+   ],
+   "hu": [
+    "**Semmi sem megy fel kétszer.** Egy videó soha nem kerül fel másodszor a YouTube-ra, akkor sem, ha közvetlenül a feltöltés után elmegy az internet.",
+    "**A módosított klipet előbb ellenőrzi.** Ha meghosszabbítasz egy klipet és megosztod, az új részt előbb átnézi, van-e benne káromkodás."
+   ],
+   "pl": [
+    "**Nic nie trafia dwa razy.** Film nigdy nie jest wysyłany na YouTube po raz drugi, nawet gdy internet zniknie zaraz po wysłaniu.",
+    "**Zmieniony klip jest najpierw sprawdzany.** Gdy wydłużysz klip i go udostępnisz, nowa część jest najpierw sprawdzana pod kątem przekleństw."
+   ],
+   "ru": [
+    "**Ничего не загружается дважды.** Видео никогда не попадёт на YouTube второй раз, даже если интернет пропал сразу после загрузки.",
+    "**Изменённый клип сначала проверяется.** Если сделать клип длиннее и поделиться им, новая часть сначала проверяется на мат."
+   ],
+   "ar": [
+    "**لا شيء يُرفع مرتين.** لا يُرفع الفيديو إلى YouTube مرة ثانية أبدًا، حتى لو انقطع الإنترنت بعد الرفع مباشرة.",
+    "**المقطع الذي تغيّره يُفحص أولًا.** إذا أطلت مقطعًا وشاركته، يُفحص الجزء الجديد بحثًا عن الشتائم قبل إرساله."
+   ],
+   "zh": [
+    "**不会重复上传。** 即使上传刚结束就断网，视频也绝不会第二次传到 YouTube。",
+    "**改过的片段会先检查。** 把片段加长后再分享时，新增的部分会先检查有没有脏话。"
+   ],
+   "ja": [
+    "**二重にアップロードされません。** アップロード直後にネットが切れても、同じ動画が YouTube に 2 回上がることはありません。",
+    "**変更したクリップは先に確認。** クリップを長くして共有すると、新しい部分に悪い言葉がないか確認してから送られます。"
+   ]
+  },
+  "1.2.137": {
+   "en": [
+    "**Calmer screens.** One box for your video on the start page, and one button that shares all the ticked clips."
+   ],
+   "tr": [
+    "**Daha sade ekranlar.** Başlangıç sayfasında videonuz için tek bir kutu, işaretli tüm klipleri paylaşan tek bir düğme."
+   ],
+   "es": [
+    "**Pantallas más tranquilas.** Un solo recuadro para tu video al empezar y un solo botón que comparte todos los clips marcados."
+   ],
+   "pt": [
+    "**Telas mais calmas.** Uma só caixa para o seu vídeo na página inicial e um só botão que compartilha todos os clipes marcados."
+   ],
+   "de": [
+    "**Ruhigere Bildschirme.** Ein Feld für dein Video auf der Startseite und ein Knopf, der alle angehakten Clips teilt."
+   ],
+   "fr": [
+    "**Des écrans plus calmes.** Une seule zone pour ta vidéo sur la page d'accueil et un seul bouton qui partage tous les clips cochés."
+   ],
+   "hu": [
+    "**Nyugodtabb képernyők.** Egyetlen mező a videódnak a kezdőlapon, és egyetlen gomb, amely az összes bepipált klipet megosztja."
+   ],
+   "pl": [
+    "**Spokojniejsze ekrany.** Jedno pole na twój film na stronie startowej i jeden przycisk, który udostępnia wszystkie zaznaczone klipy."
+   ],
+   "ru": [
+    "**Спокойные экраны.** Одно поле для твоего видео на главной странице и одна кнопка, которая делится всеми отмеченными клипами."
+   ],
+   "ar": [
+    "**شاشات أهدأ.** مربع واحد لفيديوك في صفحة البداية، وزر واحد يشارك كل المقاطع المحددة."
+   ],
+   "zh": [
+    "**界面更清爽。** 首页只有一个放视频的框，一个按钮就能分享所有勾选的片段。"
+   ],
+   "ja": [
+    "**すっきりした画面。** スタート画面には動画を置く枠が 1 つ、チェックしたクリップをまとめて共有するボタンも 1 つです。"
+   ]
+  },
+  "1.2.136": {
+   "en": [
+    "**YouTube without connecting an account.** SharkyClips makes the video, title, description and cover ready and opens YouTube's upload page. You press Publish.",
+    "**Our own address: [sharkyclips.com](https://sharkyclips.com/).** You can also write to us there."
+   ],
+   "tr": [
+    "**Hesap bağlamadan YouTube.** SharkyClips videoyu, başlığı, açıklamayı ve kapağı hazırlar, YouTube'un yükleme sayfasını açar. Yayınla'ya siz basarsınız.",
+    "**Kendi adresimiz: [sharkyclips.com](https://sharkyclips.com/tr/).** Bize oradan da yazabilirsiniz."
+   ],
+   "es": [
+    "**YouTube sin conectar una cuenta.** SharkyClips prepara el video, el título, la descripción y la portada y abre la página de subida de YouTube. Tú pulsas Publicar.",
+    "**Nuestra propia dirección: [sharkyclips.com](https://sharkyclips.com/es/).** También puedes escribirnos desde allí."
+   ],
+   "pt": [
+    "**YouTube sem conectar uma conta.** O SharkyClips prepara o vídeo, o título, a descrição e a capa e abre a página de envio do YouTube. Você aperta Publicar.",
+    "**Nosso próprio endereço: [sharkyclips.com](https://sharkyclips.com/pt/).** Você também pode escrever para nós por lá."
+   ],
+   "de": [
+    "**YouTube, ohne ein Konto zu verbinden.** SharkyClips bereitet Video, Titel, Beschreibung und Titelbild vor und öffnet die Upload-Seite von YouTube. Du drückst auf Veröffentlichen.",
+    "**Unsere eigene Adresse: [sharkyclips.com](https://sharkyclips.com/de/).** Auch dort kannst du uns schreiben."
+   ],
+   "fr": [
+    "**YouTube sans connecter de compte.** SharkyClips prépare la vidéo, le titre, la description et la miniature et ouvre la page d'envoi de YouTube. Tu appuies sur Publier.",
+    "**Notre propre adresse : [sharkyclips.com](https://sharkyclips.com/fr/).** Tu peux aussi nous écrire là-bas."
+   ],
+   "hu": [
+    "**YouTube fiók csatlakoztatása nélkül.** A SharkyClips előkészíti a videót, a címet, a leírást és a borítót, és megnyitja a YouTube feltöltési oldalát. A Közzétételt te nyomod meg.",
+    "**Saját címünk: [sharkyclips.com](https://sharkyclips.com/hu/).** Ott is írhatsz nekünk."
+   ],
+   "pl": [
+    "**YouTube bez łączenia konta.** SharkyClips przygotowuje film, tytuł, opis i okładkę i otwiera stronę przesyłania YouTube. Ty naciskasz Opublikuj.",
+    "**Nasz własny adres: [sharkyclips.com](https://sharkyclips.com/pl/).** Tam też możesz do nas napisać."
+   ],
+   "ru": [
+    "**YouTube без подключения аккаунта.** SharkyClips готовит видео, название, описание и обложку и открывает страницу загрузки YouTube. Кнопку «Опубликовать» нажимаешь ты.",
+    "**Наш собственный адрес: [sharkyclips.com](https://sharkyclips.com/ru/).** Там тоже можно нам написать."
+   ],
+   "ar": [
+    "**YouTube من دون ربط حساب.** يجهّز SharkyClips الفيديو والعنوان والوصف والغلاف ويفتح صفحة الرفع في YouTube. وأنت تضغط نشر.",
+    "**عنواننا الخاص: [sharkyclips.com](https://sharkyclips.com/ar/).** يمكنك مراسلتنا من هناك أيضًا."
+   ],
+   "zh": [
+    "**不连接账号也能发 YouTube。** SharkyClips 会准备好视频、标题、简介和封面，并打开 YouTube 的上传页面，由你点击发布。",
+    "**我们自己的网址：[sharkyclips.com](https://sharkyclips.com/zh/)。** 也可以在那里给我们写信。"
+   ],
+   "ja": [
+    "**アカウントを接続せずに YouTube へ。** SharkyClips が動画、タイトル、説明、カバーを用意し、YouTube のアップロード画面を開きます。公開ボタンを押すのはあなたです。",
+    "**専用アドレス [sharkyclips.com](https://sharkyclips.com/ja/)。** そこからも私たちに連絡できます。"
+   ]
+  }
+ }
+}

@@ -8,7 +8,8 @@
                                                  the same, but fail when this VERSION's release has no installer
                                                  checksums yet (the CI "Publish the website" job, 1.2.78)
     python docs/sitegen/build.py --site web --out <dir>
-                                                 the same website for its own address, https://sharkyclips.com/ (SITES)
+                                                 the same website for its own address, https://sharkyclips.com/ (SITES),
+                                                 with its own texts (web.json, mail.json), pictures (web/img) and web.css
     --stats-file <file>                          read / refresh this copy instead of stats.json
 
 Sources: docs/sitegen/i18n/<lang>.json (texts; English is the reference, every other file must
@@ -90,6 +91,14 @@ COMPARE_SOURCES = [
     "https://www.streamladder.com/clip-editor/word-censoring",
     "https://www.streamladder.com/clip-editor/captions",
 ]
+
+
+# the same table on sharkyclips.com: read again on this date (docs/phase-d7.md, "Checked again"); the old address keeps its own
+WEB_COMPARE_CHECKED = "2027-01-02"
+WEB_COMPARE_SOURCES = [*COMPARE_SOURCES, "https://eklipse.gg/help/what-languages-are-supported-for-voice-command/",
+                       "https://www.streamladder.com/compare/powder"]
+WEB_RESULTS = 4  # fewer pairs there: the long video and the video from photos stand above them
+WEB_IMG = HERE / "web" / "img"  # pictures of sharkyclips.com only (docs/demo/capture_readme.py --site)
 
 
 def use_site(name: str, out: Path | None = None) -> None:
@@ -531,6 +540,69 @@ def mail_words(code: str) -> dict:
     return json.loads((HERE / "mail.json").read_text(encoding="utf-8"))[code] if SITE == "web" else {}
 
 
+def released(version: str) -> bool:
+    """Is this version out? The website is only published with a released VERSION (--require-release), so a text about the
+    next version can stand ready in web.json (under "next": {version: text}) and shows itself with that release."""
+    def num(v: str) -> list[int]:
+        return [int(x) for x in v.split(".")]
+
+    return num(version) <= num(VERSION)
+
+
+def web_words(code: str) -> dict:
+    """The texts only sharkyclips.com has (web.json); {} for the old address, which keeps its pages as they are."""
+    if SITE != "web":
+        return {}
+    w = json.loads((HERE / "web.json").read_text(encoding="utf-8"))[code]
+    for k in ("long", "photo"):
+        w[k]["points"] += [x for v, x in w[k].get("next", {}).items() if released(v)]
+    return w
+
+
+def web_texts(code: str, t: dict) -> dict:
+    """A page's texts with sharkyclips.com's own ones put in."""
+    w = web_words(code)
+    if not w:
+        return t
+    h, f, k = t["home"], t["features"], t["compare"]
+    steps = [*h["steps"][:2], {**h["steps"][2], "p": w["share"]}]
+    cards = [{x: y for x, y in h["cards"][i].items() if x != "new"} for i in (0, 4, 1)]
+    rows = [[w["compare"].get(f"{i}.{j}", cell) for j, cell in enumerate(row)] for i, row in enumerate(k["rows"])]
+    secs = []
+    langs = next(s for s in f["sections"] if s["id"] == "languages")
+    for s in f["sections"]:
+        s = {x: y for x, y in s.items() if x != "new"}
+        if s["id"] == "languages":  # one line in "lowend" says it too: the page does not grow
+            continue
+        if s["id"] == "lowend":
+            s["items"] = [*s["items"], f"{langs['h']}: {langs['p']}"]
+        if s["id"] == "slideshow":
+            for name, img in (("long", "long"), ("photo", "photos")):
+                x = w[name]
+                secs.append({**s, "id": "long-video" if name == "long" else "slideshow", "h": x["h"], "p": x["p"], "items": x["points"],
+                             "img": img, "alt": x["alt"], "eyebrow": "YouTube" if name == "long" else s["eyebrow"]})
+            continue
+        secs.append(s)
+    return {**t, "home": {**h, "lead": w["lead"], "steps": steps, "cards": cards}, "features": {**f, "sections": secs},
+            "compare": {**k, "rows": rows}}
+
+
+def more_than_clips(code: str) -> str:
+    """sharkyclips.com: the long video that cuts itself and the video from photos, next to each other, above the results."""
+    w = web_words(code)
+    if not w:
+        return ""
+    panes = "".join(
+        f'<article class="pane" id="{anchor}">{picture(code, img, w[k]["alt"], *SHOT_SIZE, sizes="(min-width: 860px) 540px, 100vw")}'
+        f'<div><h3>{esc(w[k]["h"])}</h3><p>{esc(w[k]["p"])}</p><ul>{"".join("<li>" + icon("check") + esc(x) + "</li>" for x in w[k]["points"])}</ul></div></article>'
+        for k, img, anchor in (("long", "long", "long-video"), ("photo", "photos", "photos")))
+    return f"""
+<section id="more" aria-labelledby="more-h">
+  <h2 id="more-h">{esc(w['more_h'])}</h2>
+  <div class="duo">{panes}</div>
+</section>"""
+
+
 def bug_url(source: str) -> str:
     from urllib.parse import urlencode
 
@@ -633,7 +705,7 @@ def results(code: str, t: dict) -> str:
     r = t["results"]
     en_attr = "" if code == "en" else ' lang="en"'  # the app's real AI titles (an English stream) stay as they were
     items = []
-    for i, it in enumerate(r["items"][:RESULTS], 1):
+    for i, it in enumerate(r["items"][:WEB_RESULTS if SITE == "web" else RESULTS], 1):
         items.append(
             f'<li class="ba"><figure><div class="ba-pair">'
             f'<div class="ba-before"><img src="{root}img/results/{i}-before.webp" width="640" height="360" '
@@ -663,19 +735,20 @@ def short_url(u: str) -> str:
 
 def compare(code: str, t: dict) -> str:
     k = t["compare"]
+    sources, checked = (WEB_COMPARE_SOURCES, WEB_COMPARE_CHECKED) if SITE == "web" else (COMPARE_SOURCES, COMPARE_CHECKED)
     cols = ["SharkyClips", "Eklipse", "OpusClip", "StreamLadder"]
     head_ = "".join(f'<th scope="col">{esc(x)}</th>' for x in cols)
     rows = "".join(
         f'<tr><th scope="row">{esc(r[0])}</th>' + "".join(f"<td>{esc(x)}</td>" for x in r[1:]) + "</tr>"
         for r in k["rows"])
-    src = "".join(f'<li><a href="{u}">{esc(short_url(u))}</a></li>' for u in COMPARE_SOURCES)
+    src = "".join(f'<li><a href="{u}">{esc(short_url(u))}</a></li>' for u in sources)
     return f"""<section id="compare" aria-labelledby="cmp-h">
   <h2 id="cmp-h">{esc(k['h'])}</h2>
-  <p class="lead">{esc(fill(k['lead'], {'date': fmt_date(COMPARE_CHECKED, t)}))}</p>
+  <p class="lead">{esc(fill(k['lead'], {'date': fmt_date(checked, t)}))}</p>
   <div class="tablewrap compare" tabindex="0" role="region" aria-label="{esc(k['h'] + ': ' + ', '.join(cols))}"><table>
     <thead><tr><th scope="col"><span class="vh">{esc(k['corner'])}</span></th>{head_}</tr></thead><tbody>{rows}</tbody></table></div>
   <p class="muted small">{esc(k['note'])}</p>
-  <details class="more small"><summary>{esc(fill(k['sources'], {'n': len(COMPARE_SOURCES)}))}</summary><ul class="sources">{src}</ul></details>
+  <details class="more small"><summary>{esc(fill(k['sources'], {'n': len(sources)}))}</summary><ul class="sources">{src}</ul></details>
 </section>"""
 
 
@@ -709,7 +782,7 @@ def youtube_details(t: dict, c: dict) -> str:
 
 
 def page_index(code: str, texts: dict) -> str:
-    t = texts[code]
+    t = web_texts(code, texts[code])
     h = t["home"]
     c = ctx_for(code)
     promise = "".join(f"<li>{icon('check')}{esc(x)}</li>" for x in h["promise"])
@@ -734,7 +807,7 @@ def page_index(code: str, texts: dict) -> str:
     <div class="trust">{trust_badges(code, t)}{sha_line}</div>
   </div>
   {demo_video(code, t)}
-</section>{about(code, t)}
+</section>{about(code, t)}{more_than_clips(code)}
 {results(code, t)}
 <section id="how" aria-labelledby="how-h">
   <h2 id="how-h">{esc(h['how_h'])}</h2>
@@ -768,7 +841,7 @@ def page_index(code: str, texts: dict) -> str:
 
 
 def page_features(code: str, texts: dict) -> str:
-    t = texts[code]
+    t = web_texts(code, texts[code])
     f = t["features"]
     c = ctx_for(code)
     secs = []
@@ -946,7 +1019,7 @@ def page_contact(code: str, texts: dict) -> str:
 <section id="mail"><div class="card"><span class="ico">{icon("mail")}</span><h2 class="h3">{esc(words['h'])}</h2><p>{esc(words['p'])}</p>
 <p style="margin-top:14px;font-size:20px;overflow-wrap:anywhere"><a href="{c['mailto']}" dir="ltr">{c['mail']}</a></p>
 <p style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px"><a class="btn primary" href="{c['mailto']}">{esc(words['btn'])}</a><a class="btn" href="{esc(gmail)}">{esc(words['gmail'])}</a></p></div>
-<div class="callout"><p>{fill(words['app_note'], c)}</p></div></section>
+<div class="callout"><p>{fill(words['app_note'], c)}{"".join(" " + esc(x) for v, x in web_words(code)["mail_next"].items() if released(v))}</p></div></section>
 <section id="github"><h2>{esc(words['github_h'])}</h2><p>{esc(words['github_p'])}</p>
 <div class="grid">{cards}</div>
 <div class="callout"><p>{fill(k['privacy_note'], c)}</p></div></section>
@@ -1009,6 +1082,10 @@ WEB_WORDS = [
   <p>You can also open an issue on <a href="https://github.com/utkualsir/sharkyclips/issues">GitHub</a>. Everybody can read
     it there.</p>"""),
 ]
+# 1.2.139 writes the e-mail itself. Until it is out, the policy says what the released app does; with it, the policy's date is that
+# release's (CHANGELOG.md)
+MAIL_IN_APP = "1.2.139"
+NOT_YET = [("It opens as an e-mail in your own mail program or in Gmail, or as a form on\n    GitHub.", "It opens as a form on GitHub.")]
 WEB_TERMS = [
     ("""<p>Open an issue on <a href="https://github.com/utkualsir/sharkyclips-site/issues">GitHub</a>.</p>""",
      """<p>Write to <a href="mailto:support@sharkyclips.com">support@sharkyclips.com</a>, or open an issue on
@@ -1023,6 +1100,19 @@ def legal_text(which: str) -> str:
             if text.count(old) != 1:
                 raise SystemExit(f"legal/{which}.html changed: WEB_WORDS / WEB_TERMS no longer fits ({old[:60]!r})")
             text = text.replace(old, new)
+        if which == "privacy":
+            if released(MAIL_IN_APP):
+                from datetime import date
+
+                day = re.search(rf"^## \[{re.escape(MAIL_IN_APP)}\] - (\d{{4}}-\d\d-\d\d)", (REPO / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)
+                d = date.fromisoformat(day.group(1))
+                changes = [("Last updated 2 January 2027", f"Last updated {d.day} {d:%B} {d.year}")]
+            else:
+                changes = NOT_YET
+            for old, new in changes:
+                if text.count(old) != 1:
+                    raise SystemExit(f"legal/privacy.html changed: {old[:60]!r} is not in it once")
+                text = text.replace(old, new)
     return text
 
 
@@ -1095,6 +1185,8 @@ def sitemap() -> str:
 
 def build_css() -> str:
     css = (HERE / "site.css").read_text(encoding="utf-8")
+    if SITE == "web":
+        css += (HERE / "web.css").read_text(encoding="utf-8")
     css = css.replace("@ROOT@", "").replace("@LIGHT@", LIGHT)
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
     css = re.sub(r"\s+", " ", css)
@@ -1179,6 +1271,7 @@ def copy_static() -> None:
             shutil.copytree(src, dst, dirs_exist_ok=True)
         else:
             shutil.copy2(src, dst)
+    shutil.copytree(WEB_IMG, OUT / "img", dirs_exist_ok=True)  # its own, newer pictures
 
 
 def main(argv: list[str]) -> int:

@@ -1,0 +1,446 @@
+{
+ "en": {
+  "lead": "SharkyClips finds the best moments in your stream and makes vertical clips for YouTube Shorts, TikTok and Instagram Reels, and one long video for YouTube. Your photos become a video too.",
+  "more_h": "More than clips",
+  "long": {
+   "h": "A long video that cuts itself",
+   "p": "SharkyClips also turns the whole recording into a YouTube video of 10 to 14 minutes. Quiet parts, waiting after a death and everything around the match go out. Your voice, your laughs and the big fights stay.",
+   "points": [
+    "Chapters, title, description and cover come ready",
+    "You can put any cut back before you share"
+   ],
+   "next": {
+    "1.2.139": "Its own \"Bleep swears\" switch, and titles that tell the whole match"
+   },
+   "alt": "The long video in SharkyClips: the preview, the parts that were left out, and the chapters"
+  },
+  "photo": {
+   "h": "Video from photos",
+   "p": "Up to 100 photos become a video: before and after, step by step, a product or a memory. Good for craftspeople, small shops and families, not only for streamers.",
+   "points": [
+    "Send the photos straight from your phone with one code, no app needed",
+    "Title, text and hashtags come ready, with your logo if you like"
+   ],
+   "alt": "Video from photos in SharkyClips: photos of a pool being built become a before and after video"
+  },
+  "compare": {
+   "0.2": "Free plan; Premium from $24.99 a month or $179.99 a year",
+   "2.2": "Free: preview the best moments of a recent stream; paid: depends on the plan",
+   "2.3": "Free: 60 credits a month, clips can be exported for 3 days",
+   "2.4": "No minute limits (fair use), up to 30 clips per stream; AI clipping of whole streams from the Creator plan ($27 a month); free exports in 720p",
+   "5.4": "Works on any game; does not detect events in the game",
+   "7.4": "From the Starter plan ($15 a month); on the free plan with a watermark"
+  },
+  "share": "Untick what you don't want and press Share. A connected YouTube account uploads by itself. For TikTok, Instagram and YouTube without a connected account, everything is made ready for you.",
+  "mail_next": {
+   "1.2.139": "It opens as a finished e-mail to us."
+  }
+ },
+ "tr": {
+  "lead": "SharkyClips yayınınızdaki en iyi anları bulur; YouTube Shorts, TikTok ve Instagram Reels için dikey klipler, YouTube için de bir uzun video hazırlar. Fotoğraflarınız da video olur.",
+  "more_h": "Yalnızca klip değil",
+  "long": {
+   "h": "Kendi kendine kurgulanan uzun video",
+   "p": "SharkyClips kaydın tamamını da 10-14 dakikalık bir YouTube videosuna çevirir. Sessiz kısımlar, ölümden sonraki bekleme ve maçın dışında kalanlar çıkar. Sesiniz, gülmeleriniz ve büyük savaşlar kalır.",
+   "points": [
+    "Bölümler, başlık, açıklama ve kapak hazır gelir",
+    "Paylaşmadan önce istediğiniz kesimi geri alabilirsiniz"
+   ],
+   "next": {
+    "1.2.139": "Kendi \"Küfürleri biple\" anahtarı ve bütün maçı anlatan başlıklar"
+   },
+   "alt": "SharkyClips'te uzun video: önizleme, çıkarılan kısımlar ve bölümler"
+  },
+  "photo": {
+   "h": "Fotoğraftan video",
+   "p": "100 fotoğrafa kadar video olur: önce / sonra, adım adım, ürün tanıtımı ya da anı. Yalnızca yayıncılar için değil; ustalar, küçük işletmeler ve aileler için de.",
+   "points": [
+    "Fotoğrafları tek bir kodla doğrudan telefonunuzdan gönderin, uygulama gerekmez",
+    "Başlık, metin ve etiketler hazır gelir; isterseniz logonuz da eklenir"
+   ],
+   "alt": "SharkyClips'te fotoğraftan video: yapılan bir havuzun fotoğrafları önce / sonra videosu oluyor"
+  },
+  "compare": {
+   "0.2": "Ücretsiz plan; Premium ayda 24,99 $ veya yılda 179,99 $",
+   "2.2": "Ücretsiz: yakın tarihli bir yayının en iyi anlarına önizleme; ücretli: plana göre değişir",
+   "2.3": "Ücretsiz: ayda 60 kredi, klipler 3 gün içinde dışa aktarılabilir",
+   "2.4": "Dakika sınırı yok (adil kullanım), yayın başına en fazla 30 klip; tüm yayını yapay zekâyla klipleme Creator planından (ayda 27 $); ücretsiz dışa aktarım 720p",
+   "5.4": "Her oyunda çalışır; oyun içi olayları algılamaz",
+   "7.4": "Starter planından (ayda 15 $); ücretsiz planda filigranlı"
+  },
+  "share": "İstemediklerinizin işaretini kaldırın ve Paylaş'a basın. Bağlı YouTube hesabına kendiliğinden yüklenir; TikTok, Instagram ve bağlı olmayan YouTube için her şey sizin için hazırlanır.",
+  "mail_next": {
+   "1.2.139": "Bize yazılmış hazır bir e-posta olarak açılır."
+  }
+ },
+ "es": {
+  "lead": "SharkyClips encuentra los mejores momentos de tu directo y crea clips verticales para YouTube Shorts, TikTok e Instagram Reels, y un vídeo largo para YouTube. Tus fotos también se convierten en vídeo.",
+  "more_h": "Más que clips",
+  "long": {
+   "h": "Un vídeo largo que se edita solo",
+   "p": "SharkyClips también convierte toda la grabación en un vídeo de YouTube de 10 a 14 minutos. Se quitan las partes en silencio, la espera después de una muerte y lo que rodea a la partida. Se quedan tu voz, tus risas y las grandes peleas.",
+   "points": [
+    "Capítulos, título, descripción y portada ya listos",
+    "Puedes recuperar cualquier corte antes de compartir"
+   ],
+   "next": {
+    "1.2.139": "Su propio interruptor «Pitar palabrotas» y títulos que cuentan toda la partida"
+   },
+   "alt": "El vídeo largo en SharkyClips: la vista previa, las partes que se quitaron y los capítulos"
+  },
+  "photo": {
+   "h": "Vídeo con fotos",
+   "p": "Hasta 100 fotos se convierten en un vídeo: antes y después, paso a paso, un producto o un recuerdo. Para artesanos, negocios pequeños y familias, no solo para streamers.",
+   "points": [
+    "Envía las fotos directamente desde el móvil con un código, sin instalar nada",
+    "Título, texto y hashtags ya listos, con tu logo si quieres"
+   ],
+   "alt": "Vídeo con fotos en SharkyClips: las fotos de la construcción de una piscina se convierten en un vídeo de antes y después"
+  },
+  "compare": {
+   "0.2": "Plan gratis; Premium desde 24,99 $ al mes o 179,99 $ al año",
+   "2.2": "Gratis: vista previa de los mejores momentos de un directo reciente; de pago: depende del plan",
+   "2.3": "Gratis: 60 créditos al mes, los clips se pueden exportar durante 3 días",
+   "2.4": "Sin límite de minutos (uso razonable), hasta 30 clips por directo; clips con IA de directos completos desde el plan Creator (27 $ al mes); exportación gratis en 720p",
+   "5.4": "Funciona con cualquier juego; no detecta lo que pasa en el juego",
+   "7.4": "Desde el plan Starter (15 $ al mes); en el plan gratis, con marca de agua"
+  },
+  "share": "Desmarca lo que no quieras y pulsa Compartir. Una cuenta de YouTube conectada los sube sola; para TikTok, Instagram y YouTube sin conexión, todo queda listo para ti.",
+  "mail_next": {
+   "1.2.139": "Se abre como un correo ya escrito para nosotros."
+  }
+ },
+ "pt": {
+  "lead": "O SharkyClips encontra os melhores momentos da sua live e cria clipes verticais para YouTube Shorts, TikTok e Instagram Reels, e um vídeo longo para o YouTube. Suas fotos também viram vídeo.",
+  "more_h": "Mais do que clipes",
+  "long": {
+   "h": "Um vídeo longo que se edita sozinho",
+   "p": "O SharkyClips também transforma a gravação inteira em um vídeo de 10 a 14 minutos para o YouTube. Saem as partes em silêncio, a espera depois de uma morte e o que está em volta da partida. Ficam sua voz, suas risadas e as grandes lutas.",
+   "points": [
+    "Capítulos, título, descrição e capa já vêm prontos",
+    "Você pode pôr qualquer corte de volta antes de compartilhar"
+   ],
+   "next": {
+    "1.2.139": "Sua própria chave \"Bipar palavrões\" e títulos que contam a partida inteira"
+   },
+   "alt": "O vídeo longo no SharkyClips: a prévia, as partes que saíram e os capítulos"
+  },
+  "photo": {
+   "h": "Vídeo com fotos",
+   "p": "Até 100 fotos viram um vídeo: antes e depois, passo a passo, um produto ou uma lembrança. Bom para quem faz obras e artesanato, pequenos negócios e famílias, não só para streamers.",
+   "points": [
+    "Envie as fotos direto do celular com um código, sem instalar nada",
+    "Título, texto e hashtags já vêm prontos, com o seu logo se você quiser"
+   ],
+   "alt": "Vídeo com fotos no SharkyClips: as fotos da construção de uma piscina viram um vídeo de antes e depois"
+  },
+  "compare": {
+   "0.2": "Plano grátis; Premium a partir de US$ 24,99 por mês ou US$ 179,99 por ano",
+   "2.2": "Grátis: prévia dos melhores momentos de uma live recente; pago: depende do plano",
+   "2.3": "Grátis: 60 créditos por mês, os clipes podem ser exportados por 3 dias",
+   "2.4": "Sem limite de minutos (uso justo), até 30 clipes por live; clipes com IA de lives inteiras a partir do plano Creator (US$ 27 por mês); exportação grátis em 720p",
+   "5.4": "Funciona com qualquer jogo; não detecta o que acontece no jogo",
+   "7.4": "A partir do plano Starter (US$ 15 por mês); no plano grátis, com marca d'água"
+  },
+  "share": "Desmarque o que você não quer e aperte Compartilhar. Uma conta do YouTube conectada recebe o envio sozinha; para TikTok, Instagram e YouTube sem conexão, tudo fica pronto para você.",
+  "mail_next": {
+   "1.2.139": "Ele abre como um e-mail já escrito para nós."
+  }
+ },
+ "de": {
+  "lead": "SharkyClips findet die besten Momente in deinem Stream und macht daraus vertikale Clips für YouTube Shorts, TikTok und Instagram Reels und ein langes Video für YouTube. Auch aus deinen Fotos wird ein Video.",
+  "more_h": "Mehr als Clips",
+  "long": {
+   "h": "Ein langes Video, das sich selbst schneidet",
+   "p": "SharkyClips macht auch aus der ganzen Aufnahme ein YouTube-Video von 10 bis 14 Minuten. Stille Teile, das Warten nach einem Tod und alles rund um das Match kommen heraus. Deine Stimme, dein Lachen und die großen Kämpfe bleiben.",
+   "points": [
+    "Kapitel, Titel, Beschreibung und Titelbild sind fertig",
+    "Jeden Schnitt kannst du vor dem Teilen zurückholen"
+   ],
+   "next": {
+    "1.2.139": "Ein eigener Schalter „Schimpfwörter überpiepen“ und Titel, die das ganze Match erzählen"
+   },
+   "alt": "Das lange Video in SharkyClips: die Vorschau, die herausgenommenen Teile und die Kapitel"
+  },
+  "photo": {
+   "h": "Video aus Fotos",
+   "p": "Bis zu 100 Fotos werden zu einem Video: vorher und nachher, Schritt für Schritt, ein Produkt oder eine Erinnerung. Für Handwerker, kleine Läden und Familien, nicht nur für Streamer.",
+   "points": [
+    "Schick die Fotos mit einem Code direkt vom Handy, ohne App",
+    "Titel, Text und Hashtags sind fertig, auf Wunsch mit deinem Logo"
+   ],
+   "alt": "Video aus Fotos in SharkyClips: Fotos vom Bau eines Pools werden zu einem Vorher-Nachher-Video"
+  },
+  "compare": {
+   "0.2": "Kostenloser Plan; Premium ab 24,99 $ im Monat oder 179,99 $ im Jahr",
+   "2.2": "Kostenlos: Vorschau der besten Momente eines aktuellen Streams; bezahlt: je nach Plan",
+   "2.3": "Kostenlos: 60 Credits im Monat, Clips lassen sich 3 Tage lang exportieren",
+   "2.4": "Keine Minutenlimits (Fair Use), bis zu 30 Clips pro Stream; KI-Clipping ganzer Streams ab dem Creator-Plan (27 $ im Monat); kostenlose Exporte in 720p",
+   "5.4": "Funktioniert mit jedem Spiel; erkennt keine Ereignisse im Spiel",
+   "7.4": "Ab dem Starter-Plan (15 $ im Monat); im kostenlosen Plan mit Wasserzeichen"
+  },
+  "share": "Entferne die Haken bei allem, was du nicht willst, und drück auf Teilen. Ein verbundenes YouTube-Konto lädt von selbst hoch; für TikTok, Instagram und YouTube ohne Verbindung ist alles für dich vorbereitet.",
+  "mail_next": {
+   "1.2.139": "Es öffnet sich als fertige E-Mail an uns."
+  }
+ },
+ "fr": {
+  "lead": "SharkyClips trouve les meilleurs moments de votre live et crée des clips verticaux pour YouTube Shorts, TikTok et Instagram Reels, ainsi qu'une longue vidéo pour YouTube. Vos photos deviennent aussi une vidéo.",
+  "more_h": "Plus que des clips",
+  "long": {
+   "h": "Une longue vidéo qui se monte toute seule",
+   "p": "SharkyClips transforme aussi tout l'enregistrement en une vidéo YouTube de 10 à 14 minutes. Les passages silencieux, l'attente après une mort et ce qui entoure la partie disparaissent. Votre voix, vos rires et les grands combats restent.",
+   "points": [
+    "Chapitres, titre, description et miniature sont prêts",
+    "Vous pouvez remettre n'importe quel passage coupé avant de partager"
+   ],
+   "next": {
+    "1.2.139": "Son propre interrupteur « Biper les gros mots » et des titres qui racontent toute la partie"
+   },
+   "alt": "La longue vidéo dans SharkyClips : l'aperçu, les passages retirés et les chapitres"
+  },
+  "photo": {
+   "h": "Vidéo à partir de photos",
+   "p": "Jusqu'à 100 photos deviennent une vidéo : avant et après, étape par étape, un produit ou un souvenir. Pour les artisans, les petits commerces et les familles, pas seulement pour les streamers.",
+   "points": [
+    "Envoyez les photos directement du téléphone avec un code, sans application",
+    "Titre, texte et hashtags sont prêts, avec votre logo si vous voulez"
+   ],
+   "alt": "Vidéo à partir de photos dans SharkyClips : les photos d'une piscine en construction deviennent une vidéo avant / après"
+  },
+  "compare": {
+   "0.2": "Offre gratuite ; Premium dès 24,99 $ par mois ou 179,99 $ par an",
+   "2.2": "Gratuit : aperçu des meilleurs moments d'un live récent ; payant : selon l'offre",
+   "2.3": "Gratuit : 60 crédits par mois, clips exportables pendant 3 jours",
+   "2.4": "Pas de limite de minutes (usage raisonnable), jusqu'à 30 clips par live ; clips IA de lives entiers à partir de l'offre Creator (27 $ par mois) ; exports gratuits en 720p",
+   "5.4": "Fonctionne avec tous les jeux ; ne détecte pas les événements du jeu",
+   "7.4": "À partir de l'offre Starter (15 $ par mois) ; avec filigrane dans l'offre gratuite"
+  },
+  "share": "Décochez ce que vous ne voulez pas et appuyez sur Partager. Un compte YouTube connecté reçoit l'envoi tout seul ; pour TikTok, Instagram et YouTube sans connexion, tout est préparé pour vous.",
+  "mail_next": {
+   "1.2.139": "Il s'ouvre comme un e-mail déjà écrit pour nous."
+  }
+ },
+ "hu": {
+  "lead": "A SharkyClips megtalálja a streamed legjobb pillanatait, és függőleges klipeket készít belőlük YouTube Shortsra, TikTokra és Instagram Reelsre, meg egy hosszú videót a YouTube-ra. A fotóidból is videó lesz.",
+  "more_h": "Több, mint klipek",
+  "long": {
+   "h": "Hosszú videó, amely magát vágja meg",
+   "p": "A SharkyClips az egész felvételből is készít egy 10-14 perces YouTube-videót. Kimaradnak a csendes részek, a halál utáni várakozás és a meccsen kívüli idő. A hangod, a nevetésed és a nagy csaták bent maradnak.",
+   "points": [
+    "A fejezetek, a cím, a leírás és a borító készen van",
+    "Megosztás előtt bármelyik vágást visszavonhatod"
+   ],
+   "next": {
+    "1.2.139": "Saját „Káromkodás kisípolása” kapcsoló, és címek, amelyek az egész meccset elmondják"
+   },
+   "alt": "A hosszú videó a SharkyClipsben: az előnézet, a kihagyott részek és a fejezetek"
+  },
+  "photo": {
+   "h": "Videó fotókból",
+   "p": "Akár 100 fotóból videó lesz: előtte és utána, lépésről lépésre, egy termék vagy egy emlék. Mesterembereknek, kis üzleteknek és családoknak is, nem csak streamereknek.",
+   "points": [
+    "Küldd a fotókat egyenesen a telefonodról egyetlen kóddal, alkalmazás nélkül",
+    "A cím, a szöveg és a hashtagek készen vannak, ha szeretnéd, a logóddal"
+   ],
+   "alt": "Videó fotókból a SharkyClipsben: egy épülő medence fotóiból előtte-utána videó lesz"
+  },
+  "compare": {
+   "0.2": "Ingyenes csomag; Premium havi 24,99 $-tól vagy évi 179,99 $-tól",
+   "2.2": "Ingyenes: egy friss stream legjobb pillanatainak előnézete; fizetős: csomagtól függ",
+   "2.3": "Ingyenes: havi 60 kredit, a klipek 3 napig exportálhatók",
+   "2.4": "Nincs perckorlát (méltányos használat), streamenként legfeljebb 30 klip; egész streamek MI-s klipelése a Creator csomagtól (havi 27 $); ingyenes export 720p-ben",
+   "5.4": "Bármelyik játékkal működik; a játékbeli eseményeket nem ismeri fel",
+   "7.4": "A Starter csomagtól (havi 15 $); az ingyenes csomagban vízjellel"
+  },
+  "share": "Vedd ki a pipát abból, amit nem szeretnél, és nyomd meg a Megosztást. A csatlakoztatott YouTube-fiókra magától feltölti; a TikTokhoz, az Instagramhoz és a nem csatlakoztatott YouTube-hoz mindent előkészít neked.",
+  "mail_next": {
+   "1.2.139": "Kész, nekünk szóló e-mailként nyílik meg."
+  }
+ },
+ "pl": {
+  "lead": "SharkyClips znajduje najlepsze momenty twojej transmisji i robi z nich pionowe klipy na YouTube Shorts, TikToka i Rolki na Instagramie oraz jeden długi film na YouTube. Z twoich zdjęć też powstaje film.",
+  "more_h": "Więcej niż klipy",
+  "long": {
+   "h": "Długi film, który montuje się sam",
+   "p": "SharkyClips robi też z całego nagrania film na YouTube trwający 10-14 minut. Znikają ciche fragmenty, czekanie po śmierci i wszystko poza meczem. Twój głos, śmiech i duże walki zostają.",
+   "points": [
+    "Rozdziały, tytuł, opis i okładka są gotowe",
+    "Przed udostępnieniem możesz przywrócić każde cięcie"
+   ],
+   "next": {
+    "1.2.139": "Własny przełącznik „Wypikiwanie przekleństw” i tytuły, które opowiadają cały mecz"
+   },
+   "alt": "Długi film w SharkyClips: podgląd, wycięte fragmenty i rozdziały"
+  },
+  "photo": {
+   "h": "Film ze zdjęć",
+   "p": "Do 100 zdjęć staje się filmem: przed i po, krok po kroku, produkt albo wspomnienie. Dla rzemieślników, małych sklepów i rodzin, nie tylko dla streamerów.",
+   "points": [
+    "Wyślij zdjęcia prosto z telefonu jednym kodem, bez żadnej aplikacji",
+    "Tytuł, tekst i hashtagi są gotowe, a jeśli chcesz, także z twoim logo"
+   ],
+   "alt": "Film ze zdjęć w SharkyClips: ze zdjęć z budowy basenu powstaje film przed i po"
+  },
+  "compare": {
+   "0.2": "Darmowy plan; Premium od 24,99 $ miesięcznie lub 179,99 $ rocznie",
+   "2.2": "Za darmo: podgląd najlepszych momentów z ostatniej transmisji; płatne: zależy od planu",
+   "2.3": "Za darmo: 60 kredytów miesięcznie, klipy można eksportować przez 3 dni",
+   "2.4": "Bez limitów minut (dozwolony użytek), do 30 klipów z transmisji; klipy AI z całych transmisji od planu Creator (27 $ miesięcznie); darmowe eksporty w 720p",
+   "5.4": "Działa z każdą grą; nie wykrywa zdarzeń w grze",
+   "7.4": "Od planu Starter (15 $ miesięcznie); w darmowym planie ze znakiem wodnym"
+  },
+  "share": "Odznacz to, czego nie chcesz, i naciśnij Udostępnij. Na połączone konto YouTube klipy trafiają same; dla TikToka, Instagrama i YouTube bez połączenia wszystko jest przygotowane.",
+  "mail_next": {
+   "1.2.139": "Otwiera się jako gotowy e-mail do nas."
+  }
+ },
+ "ru": {
+  "lead": "SharkyClips находит лучшие моменты вашего стрима и делает вертикальные клипы для YouTube Shorts, TikTok и Instagram Reels, а ещё одно длинное видео для YouTube. Ваши фотографии тоже становятся видео.",
+  "more_h": "Не только клипы",
+  "long": {
+   "h": "Длинное видео, которое монтируется само",
+   "p": "SharkyClips превращает и всю запись в видео для YouTube на 10-14 минут. Тихие места, ожидание после смерти и всё вокруг матча убираются. Ваш голос, смех и большие драки остаются.",
+   "points": [
+    "Главы, название, описание и обложка уже готовы",
+    "Перед публикацией любую вырезанную часть можно вернуть"
+   ],
+   "next": {
+    "1.2.139": "Свой переключатель «Запикивать мат» и названия, которые рассказывают весь матч"
+   },
+   "alt": "Длинное видео в SharkyClips: предпросмотр, убранные части и главы"
+  },
+  "photo": {
+   "h": "Видео из фотографий",
+   "p": "До 100 фотографий становятся видео: до и после, шаг за шагом, товар или воспоминание. Для мастеров, небольших магазинов и семей, а не только для стримеров.",
+   "points": [
+    "Отправьте фотографии прямо с телефона по одному коду, без приложения",
+    "Название, текст и хештеги уже готовы, а если хотите, то и с вашим логотипом"
+   ],
+   "alt": "Видео из фотографий в SharkyClips: фотографии строящегося бассейна становятся видео «до и после»"
+  },
+  "compare": {
+   "0.2": "Бесплатный тариф; Premium от 24,99 $ в месяц или 179,99 $ в год",
+   "2.2": "Бесплатно: предпросмотр лучших моментов недавнего стрима; платно: зависит от тарифа",
+   "2.3": "Бесплатно: 60 кредитов в месяц, клипы можно экспортировать 3 дня",
+   "2.4": "Без лимита минут (разумное использование), до 30 клипов со стрима; нарезка целых стримов ИИ с тарифа Creator (27 $ в месяц); бесплатный экспорт в 720p",
+   "5.4": "Работает с любой игрой; события в игре не распознаёт",
+   "7.4": "С тарифа Starter (15 $ в месяц); на бесплатном тарифе с водяным знаком"
+  },
+  "share": "Снимите отметку с того, что не нужно, и нажмите «Поделиться». В подключённый аккаунт YouTube клипы загружаются сами; для TikTok, Instagram и YouTube без подключения всё подготовлено за вас.",
+  "mail_next": {
+   "1.2.139": "Он открывается как готовое письмо нам."
+  }
+ },
+ "ar": {
+  "lead": "يجد SharkyClips أفضل اللحظات في بثك ويصنع منها مقاطع عمودية لـ YouTube Shorts وTikTok وInstagram Reels، وفيديو طويلًا لـ YouTube. وصورك تصبح فيديو أيضًا.",
+  "more_h": "أكثر من مقاطع",
+  "long": {
+   "h": "فيديو طويل يُحرَّر وحده",
+   "p": "يحوّل SharkyClips التسجيل كله أيضًا إلى فيديو لـ YouTube مدته من 10 إلى 14 دقيقة. تُحذف الأجزاء الهادئة والانتظار بعد الموت وكل ما حول المباراة. ويبقى صوتك وضحكك والمعارك الكبيرة.",
+   "points": [
+    "الفصول والعنوان والوصف والغلاف جاهزة",
+    "يمكنك إعادة أي جزء مقطوع قبل المشاركة"
+   ],
+   "next": {
+    "1.2.139": "مفتاح «تصفير الشتائم» خاص به، وعناوين تحكي المباراة كلها"
+   },
+   "alt": "الفيديو الطويل في SharkyClips: المعاينة والأجزاء المحذوفة والفصول"
+  },
+  "photo": {
+   "h": "فيديو من الصور",
+   "p": "حتى 100 صورة تصبح فيديو: قبل وبعد، أو خطوة بخطوة، أو منتج، أو ذكرى. للحرفيين والمتاجر الصغيرة والعائلات، وليس لصنّاع البث فقط.",
+   "points": [
+    "أرسل الصور مباشرة من هاتفك برمز واحد، من دون أي تطبيق",
+    "العنوان والنص والوسوم جاهزة، ومعها شعارك إن أردت"
+   ],
+   "alt": "فيديو من الصور في SharkyClips: صور بناء مسبح تصبح فيديو قبل وبعد"
+  },
+  "compare": {
+   "0.2": "خطة مجانية؛ Premium من 24.99 $ شهريًا أو 179.99 $ سنويًا",
+   "2.2": "مجانًا: معاينة أفضل لحظات بث حديث؛ المدفوع: حسب الخطة",
+   "2.3": "مجانًا: 60 رصيدًا شهريًا، ويمكن تصدير المقاطع خلال 3 أيام",
+   "2.4": "لا حدود للدقائق (استخدام عادل)، وحتى 30 مقطعًا لكل بث؛ تقطيع البث كاملًا بالذكاء الاصطناعي من خطة Creator (27 $ شهريًا)؛ التصدير المجاني بدقة 720p",
+   "5.4": "يعمل مع أي لعبة؛ لا يكتشف أحداث اللعبة",
+   "7.4": "من خطة Starter (15 $ شهريًا)؛ وفي الخطة المجانية مع علامة مائية"
+  },
+  "share": "ألغِ تحديد ما لا تريده واضغط مشاركة. يستقبل حساب YouTube المرتبط المقاطع وحده، أما TikTok و Instagram و YouTube من دون ربط فنجهّز لك كل شيء.",
+  "mail_next": {
+   "1.2.139": "ويُفتح كرسالة بريد جاهزة إلينا."
+  }
+ },
+ "zh": {
+  "lead": "SharkyClips 找出直播中的精彩时刻，做成适合 YouTube Shorts、TikTok 和 Instagram Reels 的竖屏短片，还会做一个 YouTube 长视频。你的照片也能变成视频。",
+  "more_h": "不只是短片",
+  "long": {
+   "h": "自动剪好的长视频",
+   "p": "SharkyClips 还会把整段录像变成 10 到 14 分钟的 YouTube 视频。安静的部分、阵亡后的等待和比赛之外的内容会被去掉，你的声音、笑声和大战都会留下。",
+   "points": [
+    "章节、标题、简介和封面都已准备好",
+    "分享之前，任何剪掉的部分都可以放回来"
+   ],
+   "next": {
+    "1.2.139": "自己的“脏话消音”开关，以及讲述整场比赛的标题"
+   },
+   "alt": "SharkyClips 中的长视频：预览、去掉的部分和章节"
+  },
+  "photo": {
+   "h": "照片变视频",
+   "p": "最多 100 张照片变成一个视频：前后对比、一步一步、产品或回忆。不只适合主播，也适合手艺人、小店和家庭。",
+   "points": [
+    "用一个码直接从手机发送照片，无需安装应用",
+    "标题、文字和话题标签都已准备好，也可以加上你的标志"
+   ],
+   "alt": "SharkyClips 中的照片变视频：泳池施工照片变成前后对比视频"
+  },
+  "compare": {
+   "0.2": "有免费方案；Premium 每月 24.99 美元起，或每年 179.99 美元",
+   "2.2": "免费：预览一场近期直播的精彩时刻；付费：取决于方案",
+   "2.3": "免费：每月 60 积分，短视频可在 3 天内导出",
+   "2.4": "无分钟限制（合理使用），每场直播最多 30 个短视频；整场直播的 AI 剪辑从 Creator 方案起（每月 27 美元）；免费导出为 720p",
+   "5.4": "适用于任何游戏；不识别游戏内事件",
+   "7.4": "Starter 方案起（每月 15 美元）；免费方案带水印"
+  },
+  "share": "取消勾选不想要的片段，然后点“分享”。已连接的 YouTube 账号会自动上传；TikTok、Instagram 和未连接的 YouTube，一切都会为你准备好。",
+  "mail_next": {
+   "1.2.139": "它会以一封写好的邮件打开，收件人是我们。"
+  }
+ },
+ "ja": {
+  "lead": "SharkyClips は配信の見どころを見つけ、YouTube Shorts、TikTok、Instagram Reels 向けの縦型クリップと、YouTube 用の長い動画を 1 本作ります。写真も動画になります。",
+  "more_h": "クリップだけではありません",
+  "long": {
+   "h": "自動で編集される長い動画",
+   "p": "SharkyClips は録画全体も 10〜14 分の YouTube 動画にします。静かな部分、倒された後の待ち時間、試合の外の時間は取り除かれ、あなたの声、笑い、大きな戦いは残ります。",
+   "points": [
+    "チャプター、タイトル、説明、カバーも用意されます",
+    "共有する前に、どのカットも元に戻せます"
+   ],
+   "next": {
+    "1.2.139": "専用の「暴言にピー音を入れる」スイッチと、試合全体を伝えるタイトル"
+   },
+   "alt": "SharkyClips の長い動画：プレビュー、取り除かれた部分、チャプター"
+  },
+  "photo": {
+   "h": "写真から動画",
+   "p": "最大 100 枚の写真が動画になります。前と後、手順、商品、思い出など。配信者だけでなく、職人さん、小さなお店、ご家族にも。",
+   "points": [
+    "コード 1 つでスマホから写真を直接送れます。アプリは不要です",
+    "タイトル、文章、ハッシュタグも用意され、ロゴも入れられます"
+   ],
+   "alt": "SharkyClips の写真から動画：プール工事の写真が前と後の動画になります"
+  },
+  "compare": {
+   "0.2": "無料プランあり。Premium は月 24.99 ドルまたは年 179.99 ドルから",
+   "2.2": "無料：最近の配信 1 本の見どころをプレビュー。有料：プランによる",
+   "2.3": "無料：月 60 クレジット、クリップの書き出しは 3 日以内",
+   "2.4": "分数の制限なし（公正利用の範囲）、配信 1 本につき最大 30 クリップ。配信全体の AI クリップは Creator プラン（月 27 ドル）から。無料の書き出しは 720p",
+   "5.4": "どのゲームでも使えるが、ゲーム内の出来事は検出しない",
+   "7.4": "Starter プラン（月 15 ドル）から。無料プランでは透かし入り"
+  },
+  "share": "いらないクリップのチェックを外して「共有」を押すだけ。接続済みの YouTube アカウントには自動でアップロードされます。TikTok、Instagram、未接続の YouTube は、すべて準備された状態になります。",
+  "mail_next": {
+   "1.2.139": "私たち宛ての完成したメールとして開きます。"
+  }
+ }
+}

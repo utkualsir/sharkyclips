@@ -316,6 +316,24 @@ def live(v: str | None = None, tries: int = 10, sleep=time.sleep, fetch=_fetch) 
     raise SystemExit(f"{url} does not give the installer: {last}")
 
 
+NEWS_MARKS = ("<!-- news -->", "<!-- /news -->")
+NEWS_MAX = 5
+
+
+def news_block(lang: str, v: str) -> str:
+    """"What's new" at the top of a README (docs/readme/news.json): the newest lines up to version v, at most five. The next
+    version's lines may stand in the file already; they show up with the step "readme", so only after that release is public."""
+    data = json.loads((ROOT / "docs" / "readme" / "news.json").read_text(encoding="utf-8"))
+
+    def num(x: str) -> tuple[int, ...]:
+        return tuple(int(n) for n in x.split("."))
+
+    lines = [x for w in sorted(data["versions"], key=num, reverse=True) if num(w) <= num(v) for x in data["versions"][w][lang]]
+    page = SITES["web"]["url"] + ("" if lang == "en" else f"{lang}/") + "updates.html"
+    return "\n".join([NEWS_MARKS[0], f"## {data['heading'][lang]}", "", *(f"- {x}" for x in lines[:NEWS_MAX]), "",
+                      f"[{data['all'][lang]}]({page})", NEWS_MARKS[1]])
+
+
 def move_readmes(v: str, root: Path = ROOT) -> list[str]:
     """Badge, link and file names of all 12 READMEs to version v."""
     done = []
@@ -325,6 +343,8 @@ def move_readmes(v: str, root: Path = ROOT) -> list[str]:
         if len(old) != 1:
             raise SystemExit(f"{f} names these installers: {old}")
         new = text.replace(old.pop(), v)
+        a, z = (new.index(m) for m in NEWS_MARKS)
+        new = new[:a] + news_block(f.split(".")[1] if f.count(".") == 2 else "en", v) + new[z + len(NEWS_MARKS[1]):]
         if new != text:
             (root / f).write_bytes(new.encode("utf-8"))
             done.append(f)

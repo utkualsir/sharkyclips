@@ -103,3 +103,32 @@ def test_readme_media_stays_small():
     for f in (ROOT / "docs" / "readme").iterdir():
         limit = 4_000_000 if f.suffix == ".gif" else 400_000
         assert f.stat().st_size < limit, f"{f.name} is {f.stat().st_size // 1024} KB"
+
+
+def test_news_photos_and_mail_in_every_language():
+    """After 1.2.138: at most five news lines, all of released versions, on top; the e-mail in sight; the video from photos with its picture."""
+    import json
+    import sys
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import release
+
+    news = json.loads((ROOT / "docs" / "readme" / "news.json").read_text(encoding="utf-8"))
+    langs = ["en", *LANGS]
+    for part in (news["heading"], news["all"], *news["versions"].values()):
+        assert sorted(part) == sorted(langs)
+    for v, lines in news["versions"].items():
+        assert re.fullmatch(r"\d+\.\d+\.\d+", v) and len({len(x) for x in lines.values()}) == 1, v
+    for lang, name in zip(langs, FILES, strict=True):
+        text = _read(name)
+        offered = re.search(r"SharkyClips-Setup-(\d+\.\d+\.\d+)\.exe", text).group(1)
+        a, z = (text.index(m) for m in release.NEWS_MARKS)
+        block = text[a:z]
+        assert block + release.NEWS_MARKS[1] == release.news_block(lang, offered), f"{name}: run scripts/release.py readme"
+        assert 1 <= block.count("\n- ") <= 5 and a < text.index("\n## ", z), name
+        for v, lines in news["versions"].items():
+            if _num(v) > _num(offered):  # written, but not out yet
+                assert not any(x in text for x in lines[lang]), (name, v)
+        mail = "destek@sharkyclips.com" if lang == "tr" else "support@sharkyclips.com"
+        assert text.count(f"mailto:{mail}") == 2 and text.index(f"mailto:{mail}") < a, name
+        assert text.count("docs/readme/photos.webp") == 1 and "100" in text, name

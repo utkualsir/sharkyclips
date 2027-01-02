@@ -1,16 +1,23 @@
 """Retake the README / website media from the real app (Phase 5, 1.2.104).
 
-    .venv/Scripts/python docs/demo/capture_readme.py [--out docs/readme] [--site] [--hero] [--keep] [--timeout 1800]
+    .venv/Scripts/python docs/demo/capture_readme.py [--out docs/readme] [--site] [--hero] [--photos <folder>]
+                                                     [--app <folder>] [--cpu] [--keep] [--timeout 1800]
+
+--app: the pictures show the app of this folder, a `git worktree add --detach <folder> v<released version>` with its own
+frontend/node_modules: what is on main but not released yet must not be in a picture. (docs/demo and docs/capture.mjs come from here.)
+--cpu: for a PC whose graphics card is busy (a game the owner plays; rule 5 still asks for the owner's word first).
+--site: pictures of sharkyclips.com only (docs/sitegen/web/img). The old address keeps the ones it was reviewed with (docs/site/img).
 
 1. checks that no game runs (scripts/game_guard.py, CLAUDE.md rule 5),
 2. makes the synthetic demo stream (docs/demo/make_demo.py: drawn game, computer voice, generated chat),
 3. starts SharkyClips (cli.py serve) on a FRESH throwaway settings folder with a fake YouTube channel
    (backend/tests/fake_youtube.py): nothing personal, no real account, nothing is really posted,
 4. drops the video like a user, waits for the clips (real Whisper, local AI, renders), and lets
-   docs/capture.mjs take the stills and record "drop -> clips -> Share",
+   docs/capture.mjs take the stills and record "drop -> clips -> Share", then makes the long video and, with
+   --photos (docs/demo/slidephotos.py pool <folder>), a video from photos,
 5. starts a second server on the layout fixture (frontend/scripts/layout-fixture.py: a LoL match with
    events) for the match-timeline still,
-6. writes <out>/demo.gif (+ quick-pick / score / timeline / share .webp) and with --site the website shots.
+6. writes <out>/demo.gif (+ quick-pick / score / timeline / photos .webp) and with --site the website shots.
 
 Hard limit: --timeout seconds for everything (default 30 minutes). Only processes it started itself are
 stopped (by PID), and only its own temp folder is removed (backend/tests/safe_delete.py).
@@ -37,6 +44,8 @@ sys.path.insert(0, str(BACKEND / "tests"))
 sys.path.insert(0, str(BACKEND / "tests" / "e2e"))
 sys.path.insert(0, str(BACKEND))
 sys.path.insert(0, str(REPO / "scripts"))
+WEB_IMG = REPO / "docs/sitegen/web/img"
+APP = REPO  # the checkout whose app is shown (--app)
 FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
@@ -74,8 +83,8 @@ def base_env(home: Path) -> dict:
 
 def serve(env: dict, port: int, logf: Path) -> subprocess.Popen:
     out = open(logf, "w", encoding="utf-8")  # noqa: SIM115 - lives as long as the server
-    proc = subprocess.Popen([sys.executable, str(BACKEND / "cli.py"), "serve", "--no-browser", "--port", str(port)],
-                            env=env, cwd=str(BACKEND), stdout=out, stderr=subprocess.STDOUT, creationflags=FLAGS)
+    proc = subprocess.Popen([sys.executable, str(APP / "backend/cli.py"), "serve", "--no-browser", "--port", str(port)],
+                            env=env, cwd=str(APP / "backend"), stdout=out, stderr=subprocess.STDOUT, creationflags=FLAGS)
     log(f"server PID {proc.pid} on port {port}")
     wait("server up", lambda: get(f"http://127.0.0.1:{port}", "/api/app").get("version"), 120, 0.5)
     return proc
@@ -122,12 +131,11 @@ def make_gif(stage: Path, a_lead: float, b_lead: float, dst: Path) -> None:
 
 
 def make_hero(stage: Path, a_lead: float, b_lead: float) -> None:
-    """The website's hero video (docs/site/img/demo.mp4, 31 s, captions demo-<lang>.vtt keep their times):
+    """The hero video of sharkyclips.com (docs/sitegen/web/img/demo.mp4, 31 s, captions demo-<lang>.vtt keep their times):
     0-7.5 s the drop + progress (new), 7.5-25 s the old stream-next-to-clip part (no app screens in it),
     25-31 s ticks -> Share (new, the last 6 s of the share recording)."""
-    site = REPO / "docs/site/img"
-    old = stage / "hero-old.mp4"
-    shutil.copyfile(site / "demo.mp4", old)
+    site = WEB_IMG
+    old = REPO / "docs/site/img/demo.mp4"
     b_len = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
                                   str(stage / "b-share.webm")], capture_output=True, text=True, check=True).stdout.strip() or 0)
     fit = "fps=30,scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2:color=0x0A1020,setsar=1,format=yuv420p"
@@ -142,17 +150,23 @@ def make_hero(stage: Path, a_lead: float, b_lead: float) -> None:
 
 
 def main() -> int:
+    global APP
     for s in (sys.stdout, sys.stderr):
         if hasattr(s, "reconfigure"):
             s.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(REPO / "docs/readme"))
-    ap.add_argument("--site", action="store_true", help="also write the website shots (docs/site/img/shots via build.py --shots)")
+    ap.add_argument("--site", action="store_true", help="also write the pictures of sharkyclips.com (docs/sitegen/web/img/shots)")
+    ap.add_argument("--app", type=Path, default=REPO, help="the checkout whose app is shown (a worktree of the released version)")
     ap.add_argument("--port", type=int, default=8131)
     ap.add_argument("--keep", action="store_true")
-    ap.add_argument("--hero", action="store_true", help="also remake the website's hero video (docs/site/img/demo.mp4)")
+    ap.add_argument("--hero", action="store_true", help="also remake the hero video of sharkyclips.com")
     ap.add_argument("--timeout", type=float, default=1800.0)
+    ap.add_argument("--photos", help="a folder of photos for the video from photos (docs/demo/slidephotos.py pool <folder>)")
+    ap.add_argument("--cpu", action="store_true", help="never touch the graphics card (small speech model, no local AI, CPU encoder)")
     args = ap.parse_args()
+
+    APP = args.app.resolve()
 
     import game_guard
 
@@ -170,11 +184,15 @@ def main() -> int:
     home, ws = root / "home", root / "workspace"
     for d in (home, ws, stage, root / "in"):
         d.mkdir(parents=True)
-    version = (REPO / "VERSION").read_text(encoding="utf-8").strip()
+    version = (APP / "VERSION").read_text(encoding="utf-8").strip()
     (home / "config.json").write_text(json.dumps({
         "workspace_dir": str(ws), "onboarding_done": True, "ui_mode": "easy", "ui_language": "en",
         "content_language": "en", "seen_version": version, "updates_seen": [version], "easy_tour_done": True,
-        "performance_mode": "turbo"}), encoding="utf-8")
+        "performance_mode": "turbo",
+        **({"llm_enabled": False, "ollama_url": "http://127.0.0.1:9", "video_encoder": "libx264", "transcribe_model": "small"} if args.cpu else {}),
+    }), encoding="utf-8")
+    if args.cpu:  # (CUDA_VISIBLE_DEVICES hides the card from Whisper and from ffmpeg's decoder; capture.mjs reads the other one)
+        os.environ.update(CUDA_VISIBLE_DEVICES="-1", CAPTURE_NO_GPU="1")
     fake = FakeYouTube()
     fake.channel_names = ["Neon Drift"]  # the demo channel (no "Fake Channel" in a README shot)
     google = fake.start()
@@ -186,7 +204,7 @@ def main() -> int:
         subprocess.run([sys.executable, str(REPO / "docs/demo/make_demo.py"), str(root / "in")], check=True, timeout=600,
                        creationflags=FLAGS)
         video = next((root / "in").glob("*.mp4"))
-        r = subprocess.run([sys.executable, str(BACKEND / "tests/e2e/golden_path.py"), "--connect"], env=env, cwd=str(BACKEND),
+        r = subprocess.run([sys.executable, str(APP / "backend/tests/e2e/golden_path.py"), "--connect"], env=env, cwd=str(APP / "backend"),
                            capture_output=True, text=True, encoding="utf-8", timeout=120, creationflags=FLAGS)
         if r.returncode != 0:
             raise RuntimeError(f"connecting the fake channel failed:\n{r.stdout}\n{r.stderr}")
@@ -212,13 +230,17 @@ def main() -> int:
         make_gif(stage, a.get("lead", 0) + 0.3, b.get("lead", 0), out / "demo.gif")
         if args.hero:
             make_hero(stage, a.get("lead", 0) + 0.3, b.get("lead", 0))
-        for name, width in (("quick-pick", 1280), ("score", None), ("share", 1280)):
+        for name, width in (("quick-pick", 1280), ("score", None)):
             webp(stage / f"{name}.png", out / f"{name}.webp", width)
+        node("long", app, pid, str(stage), timeout=min(600, left()))
+        if args.photos:
+            node("photos", app, args.photos, str(stage), timeout=min(700, left()))
+            webp(stage / "photos.png", out / "photos.webp", 1280)
         stop(procs.pop())
 
         # the match timeline: the layout fixture has a LoL match with events matched to its video
         fx = root / "fixture"
-        r = subprocess.run([sys.executable, str(REPO / "frontend/scripts/layout-fixture.py"), str(fx)], check=True,
+        r = subprocess.run([sys.executable, str(APP / "frontend/scripts/layout-fixture.py"), str(fx)], check=True,
                            capture_output=True, text=True, encoding="utf-8", timeout=600, creationflags=FLAGS)
         fx_pid = r.stdout.strip().splitlines()[-1].strip()
         procs.append(serve(base_env(fx / "home"), args.port + 1, root / "server-fixture.log"))
@@ -227,13 +249,17 @@ def main() -> int:
         if args.site:
             shots = root / "site-shots"
             shots.mkdir()
-            shutil.copyfile(stage / "home.png", shots / "easy-home.png")
-            shutil.copyfile(stage / "board.png", shots / "easy-project.png")
-            shutil.copyfile(stage / "share.png", shots / "share.png")
-            shutil.copyfile(stage / "quick-pick.png", shots / "quick-pick.png")
-            shutil.copyfile(stage / "timeline.png", shots / "timeline.png")
-            subprocess.run([sys.executable, str(REPO / "docs/sitegen/build.py"), "--shots", str(shots)], check=True,
-                           timeout=600, creationflags=FLAGS)
+            names = {"home": "easy-home", "board": "easy-project", "share": "share", "quick-pick": "quick-pick", "timeline": "timeline",
+                     "long": "long", "photos": "photos"}
+            for src, name in names.items():
+                if (stage / f"{src}.png").is_file():
+                    shutil.copyfile(stage / f"{src}.png", shots / f"{name}.png")
+            sys.path.insert(0, str(REPO / "docs/sitegen"))
+            import build
+
+            build.OUT = WEB_IMG.parent
+            build.convert_shots(shots)
+            build.make_og()  # the picture of shared links, with the new screens
         for f in sorted(out.iterdir()):
             log(f"{f.name}: {f.stat().st_size // 1024} KB")
         ok = True

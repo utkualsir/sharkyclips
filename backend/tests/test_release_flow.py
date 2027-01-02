@@ -244,6 +244,23 @@ def test_the_readmes_move_together_and_only_after_the_download_worked(rel, monke
         rel.main(["readme"])
 
 
+def test_the_next_versions_news_waits_for_its_release(rel, tmp_path):
+    """docs/readme/news.json may hold the next version's lines: they show up when the READMEs move to it, never before."""
+    news = json.loads((ROOT / "docs" / "readme" / "news.json").read_text(encoding="utf-8"))["versions"]
+    num = lambda v: [int(x) for x in v.split(".")]  # noqa: E731
+    newest = max(news, key=num)
+    before = f"{newest.rsplit('.', 1)[0]}.{num(newest)[-1] - 1}"
+    for lang in news[newest]:
+        new, old = rel.news_block(lang, newest), rel.news_block(lang, before)
+        assert all(x in new and x not in old for x in news[newest][lang]), lang
+        assert new.count("\n- ") <= 5 and old.count("\n- ") <= 5
+    for f in rel.README_FILES:
+        shutil.copy(ROOT / f, tmp_path / f)
+    rel.move_readmes(newest, tmp_path)
+    assert news[newest]["ja"][0] in (tmp_path / "README.ja.md").read_text(encoding="utf-8")
+    assert news[newest]["en"][0] in (tmp_path / "README.md").read_text(encoding="utf-8")
+
+
 def test_the_readmes_take_the_new_address_with_the_next_release(rel, tmp_path):
     (tmp_path / ".github" / "ISSUE_TEMPLATE").mkdir(parents=True)
     for f in (*rel.README_FILES, ".github/ISSUE_TEMPLATE/config.yml"):

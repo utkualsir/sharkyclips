@@ -122,3 +122,15 @@ Rusçada "Светлая" (renk anlamında "açık") diye çevrilmiş. Bir uygul
   in 91.6 s = 2.9 x the 1 h run's 31.9 s, so scaling with length holds). Light/CPU: one run on a 10-minute
   piece of the same recording (announced, 30-minute hard stop), scaled to 1 h and 3 h; both marked
   "estimated". Formula (`build.bench_seconds`): (total - render) x length / measured length + render per clip x 6.
+
+#### Checked again on 2027-01-02 (sharkyclips.com only; the old address keeps the table of 2026-11-28)
+- Cells that changed are in `docs/sitegen/web.json` ("compare", row.column); date and sources: `WEB_COMPARE_*` in `docs/sitegen/build.py`.
+- Eklipse: "Eklipse has a Free plan and a paid plan"; "$24.99 per month ... $179.99 per year"; free: "Scan a recent stream, preview your best
+  moments", "Up to 720p, with an Eklipse watermark"; "Clip limits depend on your Eklipse plan" (the word "unlimited" is gone); "more than 3,000
+  games, with highlight detection tuned for each game category"; "Voice Command currently supports English". Censoring and the list of caption
+  languages: still not found on their pages = "Not stated".
+- OpusClip: "60 credits per month" (no longer "minutes"); "After 3 days, the clips will no longer be exportable"; Starter $15, Pro $29; "Auto censor
+  curse words" only from Pro; over 25 languages; Kick is in the list of sources. Detection of events per game: not stated.
+- StreamLadder: "Unlimited within fair use", "Up to 30" clips from each stream, ClipGPT from Creator ($27); "AI word censoring" is now marked in the
+  table: from Starter ($15); on Free "a clip that uses them exports with a StreamLadder watermark"; "ClipGPT doesn't detect in-game events such as
+  headshots and goals" (compare/powder); over 90 caption languages.

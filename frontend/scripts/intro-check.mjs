@@ -8,7 +8,7 @@
 //   * a script that breaks: gone after 2.5 s all the same, and the header's logo is there
 //   * the page is whole in the HTML; only transform and opacity move; <= 15 KB; nothing is loaded for it
 //   * a slow computer (6 x slower): still over in time and no jump at the end
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { dirname, extname, join } from "node:path";
@@ -122,7 +122,8 @@ try {
   check(parts.every((p) => p.length > 100) && size <= 15 * 1024, `the opening is ${(size / 1024).toFixed(1)} KB in all (at most 15)`);
   const moved = [...parts[1].matchAll(/@keyframes [\w-]+\{((?:[^{}]*\{[^{}]*\})*)\}/g)].flatMap((m) => [...m[1].matchAll(/([a-z-]+):/g)].map((x) => x[1]));
   check(moved.length > 10 && moved.every((p) => ["transform", "opacity", "visibility"].includes(p)), `only transform and opacity move (${[...new Set(moved)].join(", ")})`);
-  check(statSync(join(web, "site.css")).size === statSync(join(old, "site.css")).size, "the shared stylesheet is the same on both sites");
+  const css = (folder) => readFileSync(join(folder, "site.css"), "utf8").trim();
+  check(css(web).startsWith(css(old)) && !/intro-box|in-clock/.test(css(web)), "the shared stylesheet is the same on both sites (web.css comes after it), nothing of the opening in it");
 
   // ------------------------------------------------------------------ it plays: times, landing, layout shift
   const plays = [

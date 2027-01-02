@@ -1,0 +1,12 @@
+
+/* ---- sharkyclips.com only (site.css belongs to both addresses): the long video and the video from photos */
+.duo { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); margin-top: 24px; }
+@media (min-width: 860px) { .duo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pane { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; overflow: hidden; }
+.pane img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--border); }
+.pane > div { padding: 20px 22px 22px; }
+.pane h3 { font-size: 23px; }
+.pane p { margin: 0; color: var(--muted); }
+.pane ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.pane li { display: flex; gap: 10px; align-items: flex-start; }
+.pane li svg { width: 20px; height: 20px; flex: none; margin-top: 3px; color: var(--ok); stroke-width: 2.6; }

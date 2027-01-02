@@ -34,11 +34,23 @@
 <p align="center">
   <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.138/SharkyClips-Setup-1.2.138.exe"><img src="https://img.shields.io/badge/Let%C3%B6lt%C3%A9s%20Windowsra-ingyenes-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Letöltés Windowsra" height="44"></a>
 </p>
-<p align="center"><sub>Windows 10 / 11, 64 bites · kb. 390 MB · <a href="#telepítés">macOS és más telepítési módok</a> · <a href="https://github.com/utkualsir/sharkyclips/releases/latest">minden letöltés</a></sub></p>
+<p align="center"><sub>Windows 10 / 11, 64 bites · kb. 390 MB · <a href="#telepítés">macOS és más telepítési módok</a> · <a href="https://github.com/utkualsir/sharkyclips/releases/latest">minden letöltés</a> · <a href="mailto:support@sharkyclips.com">support@sharkyclips.com</a></sub></p>
 
 <p align="center">
   <img src="docs/readme/demo.gif" width="860" alt="Egy videót behúznak a SharkyClipsbe, megjelennek a klipek, a legjobbak bepipálva, és a Megosztás elküldi őket">
 </p>
+
+<!-- news -->
+## Újdonságok
+
+- **Semmi sem megy fel kétszer.** Egy videó soha nem kerül fel másodszor a YouTube-ra, akkor sem, ha közvetlenül a feltöltés után elmegy az internet.
+- **A módosított klipet előbb ellenőrzi.** Ha meghosszabbítasz egy klipet és megosztod, az új részt előbb átnézi, van-e benne káromkodás.
+- **Nyugodtabb képernyők.** Egyetlen mező a videódnak a kezdőlapon, és egyetlen gomb, amely az összes bepipált klipet megosztja.
+- **YouTube fiók csatlakoztatása nélkül.** A SharkyClips előkészíti a videót, a címet, a leírást és a borítót, és megnyitja a YouTube feltöltési oldalát. A Közzétételt te nyomod meg.
+- **Saját címünk: [sharkyclips.com](https://sharkyclips.com/hu/).** Ott is írhatsz nekünk.
+
+[Minden frissítés](https://sharkyclips.com/hu/updates.html)
+<!-- /news -->
 
 ## Hogyan működik?
 
@@ -66,6 +78,17 @@ Ha csatlakoztatod a TikTok-fiókodat, a videó piszkozatként kerül a TikTokra:
 a telefonodon beilleszted a TikTokba, és ott teszed közzé. A TikTok- és Instagram-bejelentkezés egy
 kis szolgáltatásunkon megy át, amely semmit sem tárol; a videóid soha nem mennek át rajta.
 
+### Hosszú videó a YouTube-ra, magától megvágva
+A klipjeid mellett a SharkyClips az egész felvételből is készít egy 10-14 perces videót. Kivágja a csendes részeket, a halál utáni várakozást és a meccsen kívüli időt, a hangod, a nevetésed és a nagy csaták viszont bent maradnak. A fejezetek, a cím, a leírás és a borító is készen van. Megosztás előtt bármelyik vágást visszavonhatod.
+
+### Videó fotókból
+Akár 100 fotóból videó lesz: előtte és utána, lépésről lépésre, ahogy haladt, egy termék vagy egy emlék.
+Küldd őket egyenesen a telefonodról egyetlen kóddal, alkalmazás nélkül. A SharkyClips felajánlja, hogy
+kiveszi a homályos és hasonló fotókat, és megírja a címet, a szöveget és a hashtageket. Egy vállalkozás a
+logóját is hozzáadhatja.
+
+<p align="center"><img src="docs/readme/photos.webp" width="640" alt="Videó fotókból: egy épülő medence képeiből előtte-utána videó lesz"></p>
+
 ### Kick-, Twitch- és YouTube-linkek
 Illeszd be egy korábbi stream linkjét. A SharkyClips ellenőrzi a valódi hosszt, kihagyja a
 reklámokat, és folytatja a félbeszakadt letöltést. A csak előfizetőknek szóló videókhoz a böngésződ
@@ -84,7 +107,7 @@ Nézd végig a klipjeidet egyenként, teljes képernyőn, pontosan úgy, ahogy m
 Jobbra húzva kiválasztod, balra húzva kihagyod, felfelé húzva címötleteket kapsz. A visszavonás
 mindig csak egy gombnyomás.
 
-<p align="center"><img src="docs/readme/quick-pick.webp" width="760" alt="Gyors válogatás: egy klip teljes képernyőn, kiválasztás és kihagyás gombokkal"></p>
+<p align="center"><img src="docs/readme/quick-pick.webp" width="640" alt="Gyors válogatás: egy klip teljes képernyőn, kiválasztás és kihagyás gombokkal"></p>
 
 ### Meccs-idővonal és saját klipek
 A teljes videó alatti sáv mutatja a killjeidet, haláljaidat, a célokat, azokat a pillanatokat,
@@ -93,15 +116,10 @@ gombra, és a SharkyClips jó kezdetet és véget választ. A kezdetet és a vé
 
 <p align="center"><img src="docs/readme/timeline.webp" width="760" alt="A meccs-idővonal a videó alatt killekkel, célokkal és beszédcsúcsokkal"></p>
 
-### Hosszú videó a YouTube-ra, magától megvágva
-A klipjeid mellett a SharkyClips az egész felvételből is készít egy 10-14 perces videót. Kivágja a csendes részeket, a halál utáni várakozást és a meccsen kívüli időt, a hangod, a nevetésed és a nagy csaták viszont bent maradnak. A fejezetek, a cím, a leírás és a borító is készen van. Megosztás előtt bármelyik vágást visszavonhatod.
-
 ### „Miért ez a pontszám?”
-Koppints egy klip pontszámára, és megnézheted, miből áll: maga a pillanat, az első 3 másodperc,
-mennyire nézik tovább az emberek, és még több. Egy sor elmondja, mi az erős és mi a gyenge. Ha egy
-rövidebb vagy hosszabb vágás tényleg több pontot ér, egy koppintással javíthatsz.
-
-<p align="center"><img src="docs/readme/score.webp" width="520" alt="A pontszám-panel a pontszám részeivel és egysoros összefoglalóval"></p>
+Koppints egy klip pontszámára, és megnézheted, miből áll: maga a pillanat, az első 3 másodperc, mennyire
+nézik tovább az emberek, és még több. Ha egy rövidebb vagy hosszabb vágás tényleg több pontot ér, egy
+koppintással javíthatsz.
 
 ### Kisípolt káromkodás, és az előnézet az, amit megosztasz
 A káromkodást 12 nyelven sípolja ki, és minden kész klipet még egyszer meghallgat. Ha egy
@@ -135,7 +153,6 @@ vissza régebbi verzióra. A projektjeid és beállításaid megmaradnak.
   YouTube-csatornádról.
 - Klipek jóváhagyása telefonról, a saját ingyenes Telegram-botoddal.
 - Egy nagy pillanat lassított visszajátszása, klipenként bekapcsolható.
-- Fotó-diavetítés: 1-30 fotóból függőleges videó.
 - Egy tárhelykártya, amely megmutatja, mi foglal helyet, és csak a jóváhagyásoddal szabadít fel.
 - Sötét és világos téma, és szünet, amíg játszol, hogy a játékodé legyen a videokártya.
 
@@ -187,39 +204,19 @@ választja. A teszt-laptopunkon (NVIDIA RTX 5070 Laptop GPU, 8 GB) egy 42 perces
 
 ## Gyakori kérdések
 
-**Ingyenes?**
-Igen. A SharkyClips nyílt forráskódú (MIT). Nincs előfizetés, kredit, vízjel vagy klipkorlát.
-
-**Feltöltődnek valahová a videóim?**
-Nem. Minden a gépeden készül. Egy klip csak akkor hagyja el a gépedet, ha megosztod egy olyan
-platformon, amelyet te magad kötöttél be.
-
 **Magától posztol a TikTokra és az Instagramra?**
-YouTube: egy kattintás, ha a fiók csatlakoztatva van. A Google most nem fogad új csatlakozást, ezért
-az új felhasználóknak mindent előkészítünk, az utolsó lépés az övék. TikTok, Instagram, Facebook: a
-videó, a borító és a szöveg készen áll, az utolsó lépés a tiéd. Ha bekötöd a saját ingyenes
-Zernio-fiókodat, az Instagramra és a TikTokra is automatikusan megy ki. A SharkyClips
-Google-alkalmazása még a Google ellenőrzésére vár, ezért a Google figyelmeztető képernyőt mutathat,
-mielőtt engedélyezed. Amíg az alkalmazás a Google tesztmódjában van, a Google legfeljebb 100 embert
-enged csatlakozni. Ha nem tudsz csatlakozni, használd a saját ingyenes Google-projektedet:
-Beállítások > YouTube > **Speciális: saját Google-projekt használata**. Ennek saját korlátai vannak.
-
-Ha csatlakoztatod a TikTok-fiókodat, a videó piszkozatként kerül a TikTokra: itt kimásolod a szöveget,
-a telefonodon beilleszted a TikTokba, és ott teszed közzé.
+Csatlakoztatott YouTube-fiókra igen; a saját ingyenes Zernio-fiókoddal az Instagramra és a TikTokra is.
+Mindenhol máshol minden készen áll, és az utolsó lépés a tiéd. A SharkyClips Google-alkalmazása még a
+Google ellenőrzésére vár, ezért a Google figyelmeztető képernyőt mutathat, mielőtt engedélyezed. Amíg az
+alkalmazás a Google tesztmódjában van, a Google legfeljebb 100 embert enged csatlakozni. Ha nem tudsz
+csatlakozni, használd a saját ingyenes Google-projektedet: Beállítások > YouTube > **Speciális: saját
+Google-projekt használata**. Ennek saját korlátai vannak.
 
 **Milyen játékokat ismer?**
 A League of Legendst (meccsadatokkal) és a Delta Force-t, a játék képernyőjéről olvasva. A Valorant,
 CS2, Fortnite, Apex Legends, Overwatch, PUBG, Warzone, Marvel Rivals, Dota 2, Minecraft, EA FC, GTA V és
 ARC Raiders béta állapotban van. Minden más játék és a beszélgetős streamek a hangod, a játék hangja
 és a chat alapján működnek.
-
-**Milyen nyelveken?**
-12 nyelven: angol, török, spanyol, portugál (brazil), német, francia, magyar, lengyel, orosz, arab,
-kínai és japán. A címek más nyelven is lehetnek, mint amin beszélsz.
-
-**Hogyan frissítek?**
-Az alkalmazás szól, ha kész egy új verzió: nyomd meg a Frissítés gombot. A Beállításokban magad is
-megnézheted. A projektjeid és beállításaid megmaradnak.
 
 ## Adatvédelem
 
@@ -230,6 +227,7 @@ gépeden. Olvasd el az [adatvédelmi szabályzatot](https://sharkyclips.com/hu/p
 
 ## Visszajelzés
 
+A leggyorsabb az e-mail: **[support@sharkyclips.com](mailto:support@sharkyclips.com)**.
 A hibajelentéseket és ötleteket szívesen fogadjuk: [jelents hibát vagy oszd meg az ötleted](https://github.com/utkualsir/sharkyclips/issues/new/choose).
 Kódhozzájárulást (pull requestet) nem fogadunk el; lásd [CONTRIBUTING.md](CONTRIBUTING.md).
 Biztonsági problémák: [SECURITY.md](SECURITY.md).

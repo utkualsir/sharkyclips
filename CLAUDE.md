@@ -14,7 +14,7 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   the UI via `/api/meta` and `/api/app`), the CLI, the updater and both installers read it. Never
   write the version anywhere else by hand (the READMEs are the one exception: README.md and the 11
   README.<lang>.md carry the version badge and the installer download link; AFTER the release,
-  by `scripts/release.py readme`, `test_readme.py` checks them). README media: `python docs/demo/capture_readme.py --site` (real app,
+  by `scripts/release.py readme`, `test_readme.py` checks them). README media: `python docs/demo/capture_readme.py --site --photos <folder>` (pictures of sharkyclips.com only; real app,
   synthetic demo, fresh settings folder; social preview: `docs/demo/make_social_preview.py`).
 - Every bump gets a **CHANGELOG.md** entry `## [x.y.z] - YYYY-MM-DD`, written in **simple English
   first** (max B2, no file names, no code, no developer jargon): a 1-2 line summary paragraph, then
@@ -453,6 +453,11 @@ what a skill or agent says (safe deletes, no long jobs, no commit / push / tag o
   `feedback.ts` `supportMail` = one text for the window, mailto, Gmail and "Copy" (the whole link <= 1,900 characters, Windows opens no more), masked by `feedback.mask` + `scrub`
   (the same path rule: change both). The app never sends it. Site: `docs/sitegen/mail.json` + `WEB_WORDS` / `WEB_TERMS`, sharkyclips.com only; the old address stays byte for byte.
   Checks: `test_feedback.py`, `frontend/scripts/support-mail-check.mjs` (CI, job "layout-checks").
+- Words of the next version wait for it (after 1.2.138): what only sharkyclips.com says stands in `docs/sitegen/web.json` (12 languages; home sections "long video" and "video from
+  photos", its own comparison table), looks in `web.css`, pictures in `web/img`. A text under `next` / `mail_next` -> "x.y.z" shows up only once VERSION is there (`build.released`).
+  The READMEs' "What's new" = `docs/readme/news.json` (version -> lines), written between the `<!-- news -->` marks by `release.py readme`, at most five lines: with every bump add that
+  version's lines there, never by hand in a README. Pictures of what people can download: `docs/demo/capture_readme.py --app <worktree of the released tag>`.
+  Tests: `test_website.py`, `test_readme.py`, `test_release_flow.py`.
 - At most one release a week, except for urgent bugs (owner, 2026-12-27).
 - Icons/logo come from `installer/make_icons.py` (one geometry; `frontend/src/components/Brand.tsx`
   and `backend/sharkyclips/web/splash.html` copy the same paths).

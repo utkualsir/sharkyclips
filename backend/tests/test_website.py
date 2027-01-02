@@ -644,3 +644,76 @@ def test_sharkyclips_com_puts_the_mail_first_in_every_language(site, web):
 def test_the_app_and_the_site_use_the_same_addresses(web):
     ts = (ROOT / "frontend" / "src" / "feedback.ts").read_text(encoding="utf-8")
     assert {web[0].support_mail(x) for x in ("tr", "en", "ja")} == set(re.findall(r"[a-z]+@sharkyclips\.com", ts))
+
+
+# ---- after 1.2.138: the long video and the video from photos on sharkyclips.com, its own comparison, nothing that is not out yet
+
+
+def test_the_new_home_page_shows_the_long_video_and_the_video_from_photos(site, web):
+    import json
+
+    mod, out = web
+    words = json.loads((SITEGEN / "web.json").read_text(encoding="utf-8"))
+    assert sorted(words) == sorted(mod.CODES)
+
+    def shape(x):
+        return {k: shape(v) for k, v in x.items()} if isinstance(x, dict) else len(x) if isinstance(x, list) else str
+    assert len({json.dumps(shape(w), default=str, sort_keys=True) for w in words.values()}) == 1
+    for name in ("long", "photos"):
+        for w in (640, 1280):
+            assert (out / "img" / "shots" / f"{name}-{w}.webp").is_file()
+    for code, w in words.items():
+        at = out / ("" if code == "en" else code)
+        home = (at / "index.html").read_text(encoding="utf-8")
+        assert home.index('id="about"') < home.index('id="more"') < home.index('id="results"'), code
+        part = home[home.index('id="more"'):]
+        part = part[:part.index("</section>")]
+        for k in ("long", "photo"):
+            assert all(mod.esc(x) in part for x in (w[k]["h"], w[k]["p"], w[k]["alt"])), (code, k)
+        features = (at / "features.html").read_text(encoding="utf-8")
+        assert 'id="long-video"' in features and 'id="slideshow"' in features and 'id="lowend"' in features, code
+        if code != "en":
+            assert not {w["lead"], w["long"]["p"], w["photo"]["p"], *w["compare"].values()} & {
+                words["en"]["lead"], words["en"]["long"]["p"], words["en"]["photo"]["p"], *words["en"]["compare"].values()}, code
+    for page in site[1].rglob("*.html"):
+        assert "img/shots/photos" not in page.read_text(encoding="utf-8"), page
+
+
+def test_texts_of_the_next_version_wait_for_it(web, tmp_path, monkeypatch):
+    """What is written for a version that is not out yet stands on no page; with that VERSION it is there by itself."""
+    import json
+
+    words = json.loads((SITEGEN / "web.json").read_text(encoding="utf-8"))
+    mod = _load("sitegen_build_next", SITEGEN / "build.py")
+    waits = {(code, v, x) for code, w in words.items() for part in (w["long"]["next"], w["photo"].get("next", {}), w["mail_next"]) for v, x in part.items()}
+    assert len(waits) >= 24
+    changelog = tmp_path / "repo" / "CHANGELOG.md"
+    for now in ("1.2.138", "1.2.139"):
+        out = tmp_path / now
+        monkeypatch.setattr(mod, "VERSION", now)
+        mod.use_site("web", out)
+        pages = {}
+        if now == "1.2.139":  # the policy takes that release's date from the changelog
+            changelog.parent.mkdir()
+            changelog.write_text("## [1.2.139] - 2027-01-09\n", encoding="utf-8")
+            monkeypatch.setattr(mod, "REPO", changelog.parent)
+        texts = mod.load_texts()
+        for code in mod.CODES:
+            pages[code] = mod.page_index(code, texts) + mod.page_contact(code, texts) + mod.page_features(code, texts)
+        for code, v, x in waits:
+            assert (mod.esc(x) in pages[code]) == (v == now), (now, code, x)
+        policy = mod.legal_text("privacy")
+        assert ("opens as an e-mail in your own mail program" in policy) == (now == "1.2.139")
+        assert ("Last updated 9 January 2027" if now == "1.2.139" else "Last updated 2 January 2027") in policy
+
+
+def test_the_comparison_on_the_new_address_was_read_again(site, web):
+    mod, out = web
+    home = (out / "index.html").read_text(encoding="utf-8")
+    table = home[home.index('id="compare"'):home.index("</section>", home.index('id="compare"'))]
+    assert "2 January 2027" in table and "28 November 2026" not in table and table.count("<tr>") == 1 + 9
+    assert "Free plan; Premium from $24.99" in table and "From the Starter plan ($15 a month)" in table and "60 credits" in table
+    for u in mod.WEB_COMPARE_SOURCES:
+        assert u.startswith(("https://eklipse.gg/", "https://www.opus.pro/", "https://help.opus.pro/", "https://streamladder.com/",
+                             "https://www.streamladder.com/")) and f'href="{u}"' in table
+    assert "2 January 2027" not in (site[1] / "index.html").read_text(encoding="utf-8")  # the old address keeps its table

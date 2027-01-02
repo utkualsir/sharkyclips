@@ -6,6 +6,8 @@
 //   node docs/capture.mjs drop     <app> <video> <stage-dir>            -> records the drop, prints {"project_id"}
 //   node docs/capture.mjs shots    <app> <project-id> <stage-dir>       -> stills + records ticks -> Share
 //   node docs/capture.mjs timeline <app> <project-id> <stage-dir>       -> the match timeline still (layout fixture)
+//   node docs/capture.mjs long     <app> <project-id> <stage-dir>       -> makes the long video, its window (long.png)
+//   node docs/capture.mjs photos   <app> <folder> <stage-dir>           -> video from the photos in that folder (photos.png)
 //   node docs/capture.mjs home     <app> - <stage-dir>                  -> only the home screen still
 //
 // Microsoft Edge headless ("msedge": Playwright's Chromium can't play H.264). Run from the repo root.
@@ -15,11 +17,11 @@ import { join, resolve } from "node:path";
 
 const { chromium } = createRequire(resolve("frontend/package.json"))("playwright");
 const [mode, app, arg, stage] = process.argv.slice(2);
-if (!stage) throw new Error("usage: node docs/capture.mjs drop|shots|timeline <app> <video|project-id> <stage-dir>");
+if (!stage) throw new Error("usage: node docs/capture.mjs drop|shots|long|photos|timeline|home <app> <video|project-id|folder> <stage-dir>");
 mkdirSync(stage, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const W = 1280, H = 760;
-const browser = await chromium.launch({ channel: "msedge", headless: true });
+const browser = await chromium.launch({ channel: "msedge", headless: true, args: process.env.CAPTURE_NO_GPU ? ["--disable-gpu"] : [] });
 
 async function context({ theme = "dark", video = null } = {}) {
   const opts = { viewport: { width: W, height: H }, deviceScaleFactor: 1 };
@@ -155,6 +157,47 @@ if (mode === "drop") {
     await finishVideo(ctx, vdir, "b-share.webm");
     console.log(JSON.stringify({ lead }));
   }
+} else if (mode === "long") {
+  // the long video SharkyClips cut by itself: its window with the preview, what was left out, chapters and titles
+  const ctx = await context();
+  const page = await ctx.newPage();
+  await page.goto(`${app}/#/p/${encodeURIComponent(arg)}`);
+  const card = page.locator('[data-testid="long-card"]');
+  await card.waitFor({ timeout: 60000 });
+  const make = page.locator('[data-testid="lv-make"]');
+  if (await make.count()) await make.click();
+  await page.waitForSelector('[data-testid="long-card"][data-ready="1"]', { timeout: 400000 });
+  await sleep(1500);
+  await card.scrollIntoViewIfNeeded();
+  await card.screenshot({ path: join(stage, "long-card.png") });
+  await page.locator('[data-testid="lv-edit"]').click();
+  const video = page.locator('[data-testid="lvs-video"]');
+  await page.waitForFunction(() => document.querySelector('[data-testid="lvs-video"]')?.readyState >= 2, null, { timeout: 30000 });
+  await video.evaluate((v) => new Promise((ok) => { v.onseeked = ok; v.currentTime = v.duration * 0.28; }));
+  await sleep(1500);
+  await page.screenshot({ path: join(stage, "long.png") });
+  await ctx.close();
+} else if (mode === "photos") {
+  const ctx = await context();
+  const page = await ctx.newPage();
+  const id = (x) => page.locator(`[data-testid="${x}"]`);
+  await page.addInitScript(() => { delete window.showOpenFilePicker; }); // the page then uses its normal file field
+  await page.goto(`${app}/#/slideshow`);
+  await id("sl-choose").waitFor({ timeout: 60000 });
+  const list = readdirSync(arg).filter((f) => /\.jpe?g$/i.test(f)).map((f) => join(arg, f));
+  const [c] = await Promise.all([page.waitForEvent("filechooser", { timeout: 15000 }), id("sl-choose").click()]);
+  await c.setFiles(list);
+  await page.waitForFunction((n) => document.querySelectorAll(".sl-grid > li").length === n, list.length, { timeout: 120000 });
+  await sleep(6000);
+  await page.screenshot({ path: join(stage, "photos.png") });
+  await page.screenshot({ path: join(stage, "photos-full.png"), fullPage: true });
+  await id("sl-next").click();
+  await id("sl-title").first().waitFor({ timeout: 400000 });
+  await page.waitForFunction(() => !document.querySelector('[data-testid="sl-looking"]'), null, { timeout: 200000 });
+  await sleep(2500);
+  await page.screenshot({ path: join(stage, "photos-done.png") });
+  await page.screenshot({ path: join(stage, "photos-done-full.png"), fullPage: true });
+  await ctx.close();
 } else if (mode === "home") {
   const ctx = await context();
   const page = await ctx.newPage();

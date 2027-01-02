@@ -34,11 +34,23 @@
 <p align="center">
   <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.138/SharkyClips-Setup-1.2.138.exe"><img src="https://img.shields.io/badge/Download%20for%20Windows-free-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows" height="44"></a>
 </p>
-<p align="center"><sub>Windows 10 / 11, 64-bit · about 390 MB · <a href="#install">macOS and other ways to install</a> · <a href="https://github.com/utkualsir/sharkyclips/releases/latest">all downloads</a></sub></p>
+<p align="center"><sub>Windows 10 / 11, 64-bit · about 390 MB · <a href="#install">macOS and other ways to install</a> · <a href="https://github.com/utkualsir/sharkyclips/releases/latest">all downloads</a> · <a href="mailto:support@sharkyclips.com">support@sharkyclips.com</a></sub></p>
 
 <p align="center">
   <img src="docs/readme/demo.gif" width="860" alt="A video is dropped into SharkyClips, the clips appear with the best ones ticked, and Share sends them out">
 </p>
+
+<!-- news -->
+## What's new
+
+- **Nothing goes up twice.** A video is never uploaded to YouTube a second time, even if the internet goes away right after the upload.
+- **A changed clip is checked first.** Make a clip longer and share it: its new part is checked for swears before it goes out.
+- **Calmer screens.** One box for your video on the start page, and one button that shares all the ticked clips.
+- **YouTube without connecting an account.** SharkyClips makes the video, title, description and cover ready and opens YouTube's upload page. You press Publish.
+- **Our own address: [sharkyclips.com](https://sharkyclips.com/).** You can also write to us there.
+
+[All updates](https://sharkyclips.com/updates.html)
+<!-- /news -->
 
 ## How it works
 
@@ -66,6 +78,18 @@ If you connect your TikTok account, the video goes to TikTok as a draft: you cop
 paste it in TikTok on your phone and post it there. The sign-in to TikTok and Instagram passes
 through a small service of ours that keeps nothing; your videos never do.
 
+### A long video for YouTube, cut by itself
+Next to your clips, SharkyClips turns the whole recording into a video of 10 to 14 minutes. It cuts out
+quiet parts, waiting after a death and everything around the match, and keeps your voice, your laughs and the
+big fights. Chapters, title, description and cover are ready too. You can put any cut back before you share.
+
+### Video from photos
+Up to 100 photos become a video: before and after, step by step, how it grew, a product or a memory. Send
+them straight from your phone with one code, no app needed. SharkyClips offers to take out blurred and
+similar photos, and writes the title, the text and the hashtags. A business can add its logo.
+
+<p align="center"><img src="docs/readme/photos.webp" width="640" alt="Video from photos: pictures of a pool being built become a before and after video"></p>
+
 ### Kick, Twitch and YouTube links
 Paste the link of a past stream. SharkyClips checks the real length, leaves out ads and continues a
 download that stopped. For subscriber-only videos it can use your browser's sign-in. The chat
@@ -82,7 +106,7 @@ Every other game works through your voice, the sound and the chat.
 Go through your clips one by one, full screen, playing exactly as they will be shared. Swipe right to
 pick, left to skip, up for title ideas. Undo is always one key away.
 
-<p align="center"><img src="docs/readme/quick-pick.webp" width="760" alt="Quick pick: one clip full screen with pick and skip buttons"></p>
+<p align="center"><img src="docs/readme/quick-pick.webp" width="640" alt="Quick pick: one clip full screen with pick and skip buttons"></p>
 
 ### Match timeline and your own clips
 A bar under the full video shows your kills, deaths, objectives, the moments you laugh or shout and
@@ -91,17 +115,9 @@ You can also set the start and end yourself.
 
 <p align="center"><img src="docs/readme/timeline.webp" width="760" alt="The match timeline under the video with kills, objectives and talk peaks"></p>
 
-### A long video for YouTube, cut by itself
-Next to your clips, SharkyClips turns the whole recording into a video of 10 to 14 minutes. It cuts out
-quiet parts, waiting after a death and everything around the match, and keeps your voice, your laughs and the
-big fights. Chapters, title, description and cover are ready too. You can put any cut back before you share.
-
 ### "Why this score?"
 Tap a clip's score to see what it is made of: the moment, the first 3 seconds, how well people keep
-watching, and more. One line says what is strong and what is weak. When a shorter or longer cut
-really scores higher, you get a one-tap fix.
-
-<p align="center"><img src="docs/readme/score.webp" width="520" alt="The score panel with the parts of the score and a one-line summary"></p>
+watching, and more. When a shorter or longer cut really scores higher, you get a one-tap fix.
 
 ### Swear bleeps, and the preview is what you share
 Swear words are bleeped in 12 languages, and every finished clip is listened to again. A clip with a
@@ -134,7 +150,6 @@ projects and settings are kept.
   YouTube channel.
 - Approve clips from your phone with your own free Telegram bot.
 - Slow-motion replay of a big moment, switched on per clip.
-- Video from photos: up to 100 photos, straight from your phone, become a step by step or before / after video.
 - A disk space card that shows what takes up room and frees it only with your OK.
 - Dark and light themes, and a pause while you play so your game gets the graphics card.
 
@@ -185,39 +200,19 @@ laptop (NVIDIA RTX 5070 Laptop GPU, 8 GB), the first clip of a 42-minute video w
 
 ## FAQ
 
-**Is it free?**
-Yes. SharkyClips is open source (MIT). There are no subscriptions, credits, watermarks or clip limits.
-
-**Are my videos uploaded anywhere?**
-No. Everything is made on your PC. A clip only leaves your PC when you share it to a platform you
-connected yourself.
-
 **Does it post to TikTok and Instagram by itself?**
-YouTube: one click if your account is connected. Google takes no new connections right now, so for
-new users everything is made ready and the last step is theirs. TikTok, Instagram, Facebook: the
-video, the cover and the text are ready, and the last step is yours. If you connect your own free
-Zernio account, Instagram and TikTok are posted automatically too. SharkyClips' Google app is still
-waiting for Google's verification, so Google may show a warning screen before you allow it. While
-the app is in Google's test mode, Google lets at most 100 people connect with it. If you can't
-connect, use your own free Google project instead: Settings > YouTube > **Advanced: use your own
-Google project**. It has its own limits.
-
-If you connect your TikTok account, the video goes to TikTok as a draft: you copy the text here,
-paste it in TikTok on your phone and post it there.
+To a connected YouTube account, yes; with your own free Zernio account also to Instagram and TikTok.
+Everywhere else everything is ready and the last step is yours. SharkyClips' Google app is still waiting
+for Google's verification, so Google may show a warning screen before you allow it. While the app is in
+Google's test mode, Google lets at most 100 people connect with it. If you can't connect, use your own
+free Google project instead: Settings > YouTube > **Advanced: use your own Google project**. It has its
+own limits.
 
 **Which games does it know?**
 League of Legends (with match data) and Delta Force, read from the game screen. Valorant, CS2,
 Fortnite, Apex Legends, Overwatch, PUBG, Warzone, Marvel Rivals, Dota 2, Minecraft, EA FC, GTA V and
 ARC Raiders are in beta. Any other game, and talking streams, work through your voice, the sound and
 the chat.
-
-**Which languages?**
-12: English, Turkish, Spanish, Portuguese (Brazil), German, French, Hungarian, Polish, Russian,
-Arabic, Chinese and Japanese. Titles can be in another language than the one spoken.
-
-**How do I update?**
-The app tells you when a new version is ready: press Update. You can also check yourself in
-Settings. Your projects and settings are kept.
 
 ## Privacy
 
@@ -228,6 +223,7 @@ Read the [privacy policy](https://sharkyclips.com/privacy.html).
 
 ## Feedback
 
+The quickest way is an e-mail: **[support@sharkyclips.com](mailto:support@sharkyclips.com)**.
 Bug reports and ideas are very welcome: [report a bug or share an idea](https://github.com/utkualsir/sharkyclips/issues/new/choose).
 Code contributions (pull requests) are not accepted; see [CONTRIBUTING.md](CONTRIBUTING.md).
 Security problems: [SECURITY.md](SECURITY.md).

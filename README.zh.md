@@ -34,11 +34,23 @@
 <p align="center">
   <a href="https://github.com/utkualsir/sharkyclips/releases/download/v1.2.138/SharkyClips-Setup-1.2.138.exe"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%20Windows%20%E7%89%88-%E5%85%8D%E8%B4%B9-1F6FE5?style=for-the-badge&logo=windows&logoColor=white" alt="下载 Windows 版" height="44"></a>
 </p>
-<p align="center"><sub>Windows 10 / 11，64 位 · 约 390 MB · <a href="#安装">macOS 及其他安装方式</a> · <a href="https://github.com/utkualsir/sharkyclips/releases/latest">全部下载</a></sub></p>
+<p align="center"><sub>Windows 10 / 11，64 位 · 约 390 MB · <a href="#安装">macOS 及其他安装方式</a> · <a href="https://github.com/utkualsir/sharkyclips/releases/latest">全部下载</a> · <a href="mailto:support@sharkyclips.com">support@sharkyclips.com</a></sub></p>
 
 <p align="center">
   <img src="docs/readme/demo.gif" width="860" alt="把视频拖入 SharkyClips，片段随即出现，最好的已勾选，点“分享”即可发出">
 </p>
+
+<!-- news -->
+## 最新变化
+
+- **不会重复上传。** 即使上传刚结束就断网，视频也绝不会第二次传到 YouTube。
+- **改过的片段会先检查。** 把片段加长后再分享时，新增的部分会先检查有没有脏话。
+- **界面更清爽。** 首页只有一个放视频的框，一个按钮就能分享所有勾选的片段。
+- **不连接账号也能发 YouTube。** SharkyClips 会准备好视频、标题、简介和封面，并打开 YouTube 的上传页面，由你点击发布。
+- **我们自己的网址：[sharkyclips.com](https://sharkyclips.com/zh/)。** 也可以在那里给我们写信。
+
+[全部更新](https://sharkyclips.com/zh/updates.html)
+<!-- /news -->
 
 ## 使用方法
 
@@ -56,6 +68,14 @@ YouTube：账号已连接时一键发布。Google 目前不接受新的连接，
 
 如果连接你的 TikTok 账号，视频会以草稿形式发送到 TikTok：在这里复制文案，在手机上的 TikTok 中粘贴并发布。TikTok 和 Instagram 的登录会经过我们的一个小服务，它不保存任何内容；你的视频绝不会经过它。
 
+### 自动剪好的 YouTube 长视频
+除了片段，SharkyClips 还会把整段录像变成 10 到 14 分钟的视频。它会去掉安静的部分、阵亡后的等待和比赛之外的内容，保留你的声音、笑声和大战。章节、标题、简介和封面也都准备好了。分享之前，任何剪掉的部分都可以放回来。
+
+### 照片变视频
+最多 100 张照片变成一个视频：前后对比、一步一步讲解、进展过程、产品或回忆。用一个码直接从手机发送照片，无需安装应用。SharkyClips 会建议去掉模糊和相似的照片，并写好标题、文字和话题标签。商家可以加上自己的标志。
+
+<p align="center"><img src="docs/readme/photos.webp" width="640" alt="照片变视频：泳池施工照片变成前后对比视频"></p>
+
 ### Kick、Twitch 和 YouTube 链接
 粘贴一场过往直播的链接。SharkyClips 会核对真实时长、跳过广告，并从中断的地方继续下载。对于仅限订阅者的视频，它可以使用你浏览器中的登录状态。聊天回放能帮助找到弹幕刷屏的时刻。
 
@@ -65,20 +85,15 @@ YouTube：账号已连接时一键发布。Google 目前不接受新的连接，
 ### 快速挑选
 逐个全屏浏览片段，播放效果与分享出去的完全一样。向右滑选中，向左滑跳过，向上滑查看标题建议。随时一键撤销。
 
-<p align="center"><img src="docs/readme/quick-pick.webp" width="760" alt="快速挑选：一个全屏片段，带有选中和跳过按钮"></p>
+<p align="center"><img src="docs/readme/quick-pick.webp" width="640" alt="快速挑选：一个全屏片段，带有选中和跳过按钮"></p>
 
 ### 对局时间轴和自己的片段
 完整视频下方的时间条会显示你的击杀、死亡、目标，你大笑或喊叫的时刻，以及你自己的标记。指向某个时刻，点击“从这里剪辑”，SharkyClips 会选好合适的开头和结尾。你也可以自己设置开头和结尾。
 
 <p align="center"><img src="docs/readme/timeline.webp" width="760" alt="视频下方的对局时间轴，显示击杀、目标和说话高峰"></p>
 
-### 自动剪好的 YouTube 长视频
-除了片段，SharkyClips 还会把整段录像变成 10 到 14 分钟的视频。它会去掉安静的部分、阵亡后的等待和比赛之外的内容，保留你的声音、笑声和大战。章节、标题、简介和封面也都准备好了。分享之前，任何剪掉的部分都可以放回来。
-
 ### “为什么是这个分数？”
-点一下片段的分数，就能看到它由哪些部分组成：时刻本身、前 3 秒、观众会不会继续看等等。一句话说明哪里强、哪里弱。如果更短或更长的剪法确实能得更高分，你会看到一键修改的建议。
-
-<p align="center"><img src="docs/readme/score.webp" width="520" alt="分数面板，列出分数的各个部分和一句话总结"></p>
+点一下片段的分数，就能看到它由哪些部分组成：时刻本身、前 3 秒、观众会不会继续看等等。如果更短或更长的剪法确实能得更高分，你会看到一键修改的建议。
 
 ### 脏话哔声，预览即成品
 12 种语言的脏话都会被哔掉，每个完成的片段都会再听一遍。如果某个片段里仍能听到脏话，它会被暂缓，直到你亲自听过。实时预览与成品视频使用相同的版式、字幕和哔声：所见即所发。
@@ -102,7 +117,6 @@ YouTube：账号已连接时一键发布。Google 目前不接受新的连接，
 - 直播结束后自动出片：来自你的 OBS 录像文件夹，或你在 Kick、Twitch、YouTube 的频道。
 - 通过你自己的免费 Telegram 机器人在手机上审核片段。
 - 精彩时刻的慢动作回放，可按片段单独开启。
-- 照片幻灯片：把 1 到 30 张照片做成竖屏视频。
 - 磁盘空间卡片：显示什么占用了空间，只有经你同意才会释放。
 - 深色和浅色主题；你玩游戏时自动暂停，把显卡留给游戏。
 
@@ -145,25 +159,11 @@ SharkyClips 每次启动都会检查你的硬件，并选择能运行的最快�
 
 ## 常见问题
 
-**免费吗？**
-是的。SharkyClips 是开源软件（MIT）。没有订阅、点数、水印或片段数量限制。
-
-**我的视频会被上传到哪里吗？**
-不会。一切都在你的电脑上完成。只有当你把片段分享到你自己连接的平台时，它才会离开你的电脑。
-
 **它会自动发布到 TikTok 和 Instagram 吗？**
-YouTube：账号已连接时一键发布。Google 目前不接受新的连接，所以新用户的一切都会准备好，最后一步由用户自己完成。TikTok、Instagram、Facebook：视频、封面和文案都已备好，最后一步由你完成。如果连接你自己的免费 Zernio 账号，Instagram 和 TikTok 也会自动发布。SharkyClips 的 Google 应用仍在等待 Google 的验证，所以在你授权之前，Google 可能会显示一个警告页面。在应用处于 Google 测试模式期间，Google 最多只允许 100 人通过它连接。如果你无法连接，可以改用你自己的免费 Google 项目：设置 > YouTube > **高级：使用你自己的 Google 项目**。它有自己的限额。
-
-如果连接你的 TikTok 账号，视频会以草稿形式发送到 TikTok：在这里复制文案，在手机上的 TikTok 中粘贴并发布。
+已连接的 YouTube 账号可以；用你自己的免费 Zernio 账号，Instagram 和 TikTok 也可以。其他情况下一切都准备好，最后一步由你完成。SharkyClips 的 Google 应用仍在等待 Google 的验证，所以在你授权之前，Google 可能会显示一个警告页面。在应用处于 Google 测试模式期间，Google 最多只允许 100 人通过它连接。如果你无法连接，可以改用你自己的免费 Google 项目：设置 > YouTube > **高级：使用你自己的 Google 项目**。它有自己的限额。
 
 **它认识哪些游戏？**
 英雄联盟（带对局数据）和 Delta Force，会从游戏画面中识别。Valorant、CS2、Fortnite、Apex Legends、Overwatch、PUBG、Warzone、Marvel Rivals、Dota 2、Minecraft、EA FC、GTA V 和 ARC Raiders 处于测试阶段。其他任何游戏以及聊天类直播，都能通过你的声音、游戏声音和聊天来识别。
-
-**支持哪些语言？**
-12 种：英语、土耳其语、西班牙语、葡萄牙语（巴西）、德语、法语、匈牙利语、波兰语、俄语、阿拉伯语、中文和日语。标题可以使用与说话不同的语言。
-
-**怎么更新？**
-有新版本时应用会提醒你：点“更新”即可。你也可以在设置中自己检查。你的项目和设置都会保留。
 
 ## 隐私
 
@@ -171,6 +171,7 @@ YouTube：账号已连接时一键发布。Google 目前不接受新的连接，
 
 ## 反馈
 
+最快的方式是发邮件：**[support@sharkyclips.com](mailto:support@sharkyclips.com)**。
 非常欢迎报告问题和提出想法：[报告问题或分享想法](https://github.com/utkualsir/sharkyclips/issues/new/choose)。不接受代码贡献（pull request），详见 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题：[SECURITY.md](SECURITY.md)。
 
 ## 许可证
